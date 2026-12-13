@@ -1,0 +1,501 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 67122,
+ "nativeId": "HeaVna107_01586",
+ "name": "無法傳達的心意",
+ "level": 50,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1011241,
+    "define": "ACTOR0",
+    "name": "蒂耶蒙",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "THIERREMONT"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "structure"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1011903,
+    "define": "ACTOR1",
+    "name": "伊索多爾",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#10 == 1",
+       "args": "[{\"result\": 10}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YSAUDORE"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 3,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YSAUDORE"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "order:trade-by-step-type"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 3,
+     "playAfter": 2,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2001573,
+     "name": "暖和的包裹"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "order-exact"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1011241,
+    "define": "ACTOR0",
+    "name": "蒂耶蒙",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "THIERREMONT"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [],
+   "alignCost": 1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "order-exact"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1011231,
+    "define": "ACTOR2",
+    "name": "雷德沃爾德",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 4}, {\"expr\": \"ret#4[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "REDWALD"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "structure"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1011903,
+    "define": "ACTOR1",
+    "name": "伊索多爾",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YSAUDORE"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "order-exact"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false,
+  "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+ },
+ "alignCost": 1.7,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [],
+ "eventItemVars": [
+  {
+   "sequence": 0,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2001573,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 1,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2001573,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ],
+ "e28": {
+  "lane": "xdef-hw-1",
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 4,
+   "readable": true,
+   "compared": 4,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR1"
+    }
+   ],
+   "exactPairing": "4 IsAcceptEvent listeners vs 6 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "note": "pipeline scene map; confidence fields are the pipeline values (work/lane-scenes/PATCH.md); e28IsAcceptPin marks an extra pin of an order-dp interaction; remaining order-dp interactions are candidates only"
+ }
+}

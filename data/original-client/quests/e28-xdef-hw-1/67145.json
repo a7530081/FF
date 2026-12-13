@@ -1,0 +1,960 @@
+{
+ "schema": "e28-xdef-hw-1-quest/1",
+ "lane": "xdef-hw-1",
+ "questId": 67145,
+ "name": "融冰之旅",
+ "nativeId": "HeaVna308_01609",
+ "level": 52,
+ "genre": "蒼天伊修加爾德",
+ "journalCategory": "蒼天伊修加爾德主線任務",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "chain": {
+  "position": 30,
+  "of": 138,
+  "slice": 1,
+  "orderKey": 10310,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67144
+  ],
+  "previousNames": [
+   "千年的背叛"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 52,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1012609,
+  "name": "伊塞勒",
+  "territoryId": 397,
+  "levelRow": 5856208,
+  "position": [
+   -688.763,
+   121.518,
+   -390.478
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-hw patch",
+   "territory": 397,
+   "instanceId": 5856208,
+   "policy": "quest-gated",
+   "layer": "QST_HeaVna308"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1011916,
+  "name": "馬塞尚",
+  "kind": "ENpcResident",
+  "territoryId": 398,
+  "levelRow": 5796581,
+  "position": [
+   470.047,
+   -49.891,
+   20.386
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-hw patch",
+   "territory": 398,
+   "instanceId": 5796581,
+   "policy": "standing",
+   "layer": "QST_ENPC_001_HANDLER"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "臥龍島的伊塞勒想要向德拉瓦尼亞山麓地出發。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012609,
+     "name": "伊塞勒",
+     "territoryId": 397,
+     "levelRow": 5856208,
+     "position": [
+      -688.763,
+      121.518,
+      -390.478
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 5856208,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna308"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1012609,
+     "actorName": "伊塞勒",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1014317,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1014318,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "unknown",
+   "alsoTypes": [],
+   "kinds": [
+    "zone-arrival"
+   ],
+   "journalText": "和伊塞勒進行了交談。前往德拉瓦尼亞山麓地。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "前往德拉瓦尼亞山麓地",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 5856636,
+     "territoryId": 398,
+     "position": [
+      870.273,
+      -3.559,
+      352.255
+     ],
+     "radius": 2.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-exact",
+     "isAcceptConflict": null,
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "cutscene"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "到達了德拉瓦尼亞山麓地。和德拉瓦尼亞山麓地陸行鳥之森的伊塞勒對話。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和伊塞勒對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012612,
+     "name": "伊塞勒",
+     "territoryId": 398,
+     "levelRow": 5856209,
+     "position": [
+      801.922,
+      -19.785,
+      311.763
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 398,
+      "instanceId": 5856209,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna308"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-exact",
+     "isAcceptConflict": null,
+     "actorId": 1012612,
+     "actorName": "伊塞勒",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012610,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012611,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "talk"
+    },
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和伊塞勒進行了交談。在前往索姆阿爾靈峰之前，需要在半路上的村落裡做些準備。和德拉瓦尼亞山麓地尾羽部落的馬塞尚對話。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和馬塞尚對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1011916,
+     "name": "馬塞尚",
+     "territoryId": 398,
+     "levelRow": 5796581,
+     "position": [
+      470.047,
+      -49.891,
+      20.386
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 398,
+      "instanceId": 5796581,
+      "policy": "standing",
+      "layer": "QST_ENPC_001_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1011916,
+     "actorName": "馬塞尚",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "reward"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1012609,
+   "name": "伊塞勒",
+   "levelRow": 5856208,
+   "territoryId": 397,
+   "position": [
+    -688.763,
+    121.518,
+    -390.478
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5856208,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna308"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1014317,
+   "name": "阿爾菲諾",
+   "levelRow": 5908345,
+   "territoryId": 397,
+   "position": [
+    -687.464,
+    121.608,
+    -387.823
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5908345,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna308"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1014318,
+   "name": "艾斯蒂尼安",
+   "levelRow": 5908346,
+   "territoryId": 397,
+   "position": [
+    -692.965,
+    121.628,
+    -389.949
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5908346,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna308"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012612,
+   "name": "伊塞勒",
+   "levelRow": 5856209,
+   "territoryId": 398,
+   "position": [
+    801.922,
+    -19.785,
+    311.763
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 398,
+    "instanceId": 5856209,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna308"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012610,
+   "name": "阿爾菲諾",
+   "levelRow": 5864374,
+   "territoryId": 398,
+   "position": [
+    799.863,
+    -19.668,
+    312.367
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 398,
+    "instanceId": 5864374,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna308"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012611,
+   "name": "艾斯蒂尼安",
+   "levelRow": 5864373,
+   "territoryId": 398,
+   "position": [
+    796.832,
+    -20.079,
+    311.485
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 398,
+    "instanceId": 5864373,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna308"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1011916,
+   "name": "馬塞尚",
+   "levelRow": 5796581,
+   "territoryId": 398,
+   "position": [
+    470.047,
+    -49.891,
+    20.386
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 398,
+    "instanceId": 5796581,
+    "policy": "standing",
+    "layer": "QST_ENPC_001_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 398,
+    "name": "德拉瓦尼亞山麓地",
+    "bg": "ex1/02_dra_d2/fld/d2f1/level/d2f1"
+   }
+  ],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 589,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 10678,
+     "name": "聖虹禦敵襯衫",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 10720,
+     "name": "聖虹制敵襯衫",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 10762,
+     "name": "聖虹強襲襯衫",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 10846,
+     "name": "聖虹游擊襯衫",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 5,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_N_01",
+   "cutsceneId": 812,
+   "path": "cut/ex1/heavna/heavna30810/heavna30810.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/67145.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 4,
+   "order-exact": 2
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 7,
+   "readable": true,
+   "compared": 5,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR5"
+    }
+   ],
+   "exactPairing": "7 IsAcceptEvent listeners vs 8 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   397,
+   398
+  ],
+  "notServed": [
+   398
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": true,
+  "openCount": 0,
+  "open": [],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [],
+  "territoriesNotServed": [
+   398
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 398 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 398
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-hw-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

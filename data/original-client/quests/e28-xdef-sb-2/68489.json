@@ -1,0 +1,1359 @@
+{
+ "schema": "e28-xdef-sb-2-quest/1",
+ "lane": "xdef-sb-2",
+ "questId": 68489,
+ "name": "節儉持家",
+ "nativeId": "StmBda327_02953",
+ "level": 62,
+ "genre": "紅蓮解放者",
+ "journalCategory": "紅蓮解放者主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 43,
+  "of": 162,
+  "slice": 2,
+  "orderKey": 20530,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68016
+  ],
+  "previousNames": [
+   "失去鬥志的協助者"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 62,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1021507,
+  "name": "加志加",
+  "territoryId": 613,
+  "levelRow": 6861870,
+  "position": [
+   57.249,
+   1.541,
+   -578.216
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 613,
+   "instanceId": 6861870,
+   "policy": "standing",
+   "layer": "QST_ENPC_004_HANDLER"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1021507,
+  "name": "加志加",
+  "territoryId": 613,
+  "levelRow": 6861870,
+  "position": [
+   57.249,
+   1.541,
+   -578.216
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 613,
+   "instanceId": 6861870,
+   "policy": "standing",
+   "layer": "QST_ENPC_004_HANDLER"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "痙攣寨的加志加在尋找身手高強的人。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1021507,
+     "name": "加志加",
+     "territoryId": 613,
+     "levelRow": 6861870,
+     "position": [
+      57.249,
+      1.541,
+      -578.216
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 613,
+      "instanceId": 6861870,
+      "policy": "standing",
+      "layer": "QST_ENPC_004_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1021507,
+     "actorName": "加志加",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "alsoTypes": [],
+   "kinds": [
+    "kill"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找牛鬼的屍體 擊退攔路的敵人",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [
+    {
+     "bnpcBaseId": 8029,
+     "qty": 1,
+     "todoIndex": 0,
+     "names": [
+      {
+       "bnpcNameId": 5734,
+       "name": "牛鬼"
+      }
+     ],
+     "nameStatus": "candidate-unique-text-name",
+     "nameEvidence": "plain todo text contains the BNpcName text; 1 sheet row(s) carry exactly this text",
+     "observedNames": [],
+     "placement": {
+      "levelRows": [
+       {
+        "levelRow": 7011281,
+        "territoryId": 613,
+        "position": [
+         -377.383,
+         3.353,
+         -532.267
+        ],
+        "radius": 6.0,
+        "levelType": 9,
+        "evidence": "client-sheet Level row (type 9, Object = BNpcBase)"
+       }
+      ],
+      "instances": 1,
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {
+      "613": false
+     },
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 7011301,
+     "territoryId": 613,
+     "position": [
+      -393.655,
+      -0.546,
+      -540.8
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2009002,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2009003,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2009004,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2008572,
+     "actorName": null,
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021507,
+     "actorName": "加志加",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "other"
+    },
+    {
+     "scene": 4,
+     "role": "system-message"
+    },
+    {
+     "scene": 5,
+     "role": "empty-handler"
+    },
+    {
+     "scene": 8,
+     "role": "empty-handler"
+    },
+    {
+     "scene": 9,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "從牛鬼的屍體身上獲取〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002387,
+       "name": "尚可使用的箭矢",
+       "raw": [
+        2002387,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023682,
+     "name": "牛鬼的屍體",
+     "territoryId": 613,
+     "levelRow": 7011272,
+     "position": [
+      -367.961,
+      3.372,
+      -534.456
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 613,
+      "instanceId": 7011272,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda327"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 2009002,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2009003,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2009004,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021507,
+     "actorName": "加志加",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 12,
+     "role": "empty-handler"
+    },
+    {
+     "scene": 13,
+     "role": "empty-handler"
+    },
+    {
+     "scene": 14,
+     "role": "empty-handler"
+    },
+    {
+     "scene": 15,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "從牛鬼的屍體身上獲取〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002388,
+       "name": "牛鬼尾肉",
+       "raw": [
+        2002388,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023682,
+     "name": "牛鬼的屍體",
+     "territoryId": 613,
+     "levelRow": 7011272,
+     "position": [
+      -367.961,
+      3.372,
+      -534.456
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 613,
+      "instanceId": 7011272,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda327"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1023682,
+     "actorName": "牛鬼的屍體",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 17,
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕和〔…〕交給加志加",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002387,
+       "name": "尚可使用的箭矢",
+       "raw": [
+        2002387,
+        0
+       ]
+      },
+      {
+       "sheet": "EventItem",
+       "id": 2002388,
+       "name": "牛鬼尾肉",
+       "raw": [
+        2002388,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1021507,
+     "name": "加志加",
+     "territoryId": 613,
+     "levelRow": 6861870,
+     "position": [
+      57.249,
+      1.541,
+      -578.216
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 613,
+      "instanceId": 6861870,
+      "policy": "standing",
+      "layer": "QST_ENPC_004_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1021507,
+     "actorName": "加志加",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 19,
+     "scenes": [
+      19,
+      20
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 20,
+       "playAfter": 19,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002387,
+       "name": "尚可使用的箭矢"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2002388,
+       "name": "牛鬼尾肉"
+      }
+     ],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 19,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 20,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1021507,
+   "name": "加志加",
+   "levelRow": 6861870,
+   "territoryId": 613,
+   "position": [
+    57.249,
+    1.541,
+    -578.216
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 613,
+    "instanceId": 6861870,
+    "policy": "standing",
+    "layer": "QST_ENPC_004_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1023682,
+   "name": "牛鬼的屍體",
+   "levelRow": 7011272,
+   "territoryId": 613,
+   "position": [
+    -367.961,
+    3.372,
+    -534.456
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 613,
+    "instanceId": 7011272,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda327"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002387,
+    "name": "尚可使用的箭矢",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   },
+   {
+    "eventItemId": 2002388,
+    "name": "牛鬼尾肉",
+    "instruction": "ITEM1",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   19
+  ],
+  "trade": [
+   {
+    "sequence": 255,
+    "actorDefine": "ACTOR0",
+    "scenes": [
+     19
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002387,
+      "name": "尚可使用的箭矢"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2002388,
+      "name": "牛鬼尾肉"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 2,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002387,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 3,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002387,
+      "var": "UI8BH"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2002388,
+      "var": "UI8BL"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002387,
+      "var": "UI8BH"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2002388,
+      "var": "UI8BL"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 695,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/68489.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 8,
+   "join": 2
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    2
+   ],
+   "stepsWithOrderDpOnly": [
+    3
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 6,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 7,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 11,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 16,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 18,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 5000000,
+     "define": null,
+     "name": null,
+     "listenerKind": "other"
+    },
+    "stepType": "kill"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 8029,
+     "define": null,
+     "name": null,
+     "listenerKind": "area"
+    },
+    "stepType": "kill"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1023682,
+     "define": "ACTOR1",
+     "name": "牛鬼的屍體",
+     "listenerKind": "npc"
+    },
+    "stepType": "kill"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1023682,
+     "define": "ACTOR1",
+     "name": "牛鬼的屍體",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 3,
+    "actor": {
+     "id": 1021507,
+     "define": "ACTOR0",
+     "name": "加志加",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 13,
+   "readable": true,
+   "compared": 10,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR0"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "event-enemies",
+  "hand-over"
+ ],
+ "closedCapabilities": [
+  "event-enemies"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   613
+  ],
+  "notServed": [
+   613
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 10,
+  "open": [
+   {
+    "kind": "kill-name-open",
+    "datum": "seq 1 BNpcBase 8029 (todo 0): BNpcName not bound (candidate-unique-text-name); Level rows [7011281]",
+    "bnpcBaseId": 8029,
+    "status": "candidate-unique-text-name",
+    "candidates": [
+     {
+      "bnpcNameId": 5734,
+      "name": "牛鬼"
+     }
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor None (EOBJECT0): alignment is order-dp only, candidate scene run [2]",
+    "sequence": 1,
+    "actorId": 2009002,
+    "candidateScenes": [
+     2
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor None (EOBJECT1): alignment is order-dp only, candidate scene run [4]",
+    "sequence": 1,
+    "actorId": 2009003,
+    "candidateScenes": [
+     4
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor None (EOBJECT2): alignment is order-dp only, candidate scene run [5]",
+    "sequence": 1,
+    "actorId": 2009004,
+    "candidateScenes": [
+     5
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor None (EOBJECT3): alignment is order-dp only, candidate scene run [8]",
+    "sequence": 1,
+    "actorId": 2008572,
+    "candidateScenes": [
+     8
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (EOBJECT0): alignment is order-dp only, candidate scene run [12]",
+    "sequence": 2,
+    "actorId": 2009002,
+    "candidateScenes": [
+     12
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (EOBJECT1): alignment is order-dp only, candidate scene run [13]",
+    "sequence": 2,
+    "actorId": 2009003,
+    "candidateScenes": [
+     13
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (EOBJECT2): alignment is order-dp only, candidate scene run [14]",
+    "sequence": 2,
+    "actorId": 2009004,
+    "candidateScenes": [
+     14
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [3, 6, 7, 10, 11, 16, 18]",
+    "sequence": 2,
+    "candidateScenes": [
+     3,
+     6,
+     7,
+     10,
+     11,
+     16,
+     18
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 牛鬼的屍體 (ACTOR1): alignment is order-dp only, candidate scene run [17]",
+    "sequence": 3,
+    "actorId": 1023682,
+    "candidateScenes": [
+     17
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 613 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 613
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-1 (inventory, draft definitions and scene maps of this id)"
+ }
+}

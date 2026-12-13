@@ -1,0 +1,632 @@
+{
+ "schema": "e28-xdef-hw-2-quest/1",
+ "questId": 67172,
+ "name": "皇都騷動",
+ "nativeId": "HeaVna335_01636",
+ "level": 56,
+ "genre": "蒼天伊修加爾德",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "expansion": {
+  "id": 1,
+  "name": "蒼天伊修加爾德"
+ },
+ "journalCategory": "蒼天伊修加爾德主線任務",
+ "placeName": {
+  "id": 2002,
+  "name": "德拉瓦尼亞雲海"
+ },
+ "station": 57,
+ "orderKey": 11100,
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67171
+  ],
+  "previousNames": [
+   "龍詩之始"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "level2": null,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1014110,
+  "name": "艾斯蒂尼安",
+  "territoryId": 400,
+  "levelRow": 5899672,
+  "position": [
+   -753.711,
+   123.573,
+   212.594
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/400.json",
+   "present": true,
+   "source": "extra",
+   "instanceId": 5899672,
+   "policy": "quest-gated",
+   "questIds": [
+    67171,
+    67172
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna334",
+   "layerSets": [
+    2
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1012750,
+  "name": "奧爾什方",
+  "territoryId": 418,
+  "levelRow": 5861457,
+  "position": [
+   -163.877,
+   27.979,
+   -116.398
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/418.json",
+   "present": true,
+   "source": "repo",
+   "instanceId": 5861457,
+   "policy": "quest-gated",
+   "questIds": [
+    67172,
+    67173
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna335",
+   "layerSets": [
+    3
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [
+    "accept"
+   ],
+   "todos": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1014110,
+     "name": "艾斯蒂尼安",
+     "territoryId": 400,
+     "levelRow": 5899672,
+     "position": [
+      -753.711,
+      123.573,
+      212.594
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/400.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5899672,
+      "policy": "quest-gated",
+      "questIds": [
+       67171,
+       67172
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna334",
+      "layerSets": [
+       2
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1013172,
+     "name": "伊塞勒"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "basis": [
+      "structure: QuestOffer / QuestAccepted calls in the decoded script"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1014110,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR0",
+     "actorKind": "offer"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 2 vs non-offer scene order): actor branch, non-talk scene"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013172,
+     "actorName": "伊塞勒",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": "天極白堊宮的艾斯蒂尼安還是覺得有些事沒有弄清楚。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "report"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和奧爾什方對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5861457,
+       "territoryId": 418,
+       "position": [
+        -163.877,
+        27.979,
+        -116.398
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1012750,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012750,
+     "name": "奧爾什方",
+     "territoryId": 418,
+     "levelRow": 5861457,
+     "position": [
+      -163.877,
+      27.979,
+      -116.398
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/418.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5861457,
+      "policy": "quest-gated",
+      "questIds": [
+       67172,
+       67173
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna335",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1012748,
+     "name": "艾斯蒂尼安"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "structure",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 3 vs non-offer scene order): reward-scene"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012750,
+     "actorName": "奧爾什方",
+     "actorDefine": "ACTOR2",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 4 vs non-offer scene order): speaker name 艾斯蒂尼安"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012748,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR3",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": null
+  }
+ ],
+ "sequences": [
+  0,
+  255
+ ],
+ "todoCount": 1,
+ "eventItems": [],
+ "eventItemVars": [],
+ "actors": [
+  {
+   "enpcBaseId": 1012748,
+   "name": "艾斯蒂尼安",
+   "defines": [
+    "ACTOR3"
+   ],
+   "placements": [
+    {
+     "levelRow": 5861455,
+     "territoryId": 418,
+     "position": [
+      -164.961,
+      27.979,
+      -114.292
+     ],
+     "table": {
+      "file": "npcs/418.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5861455,
+      "policy": "quest-gated",
+      "questIds": [
+       67172,
+       67173
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna335",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012750,
+   "name": "奧爾什方",
+   "defines": [
+    "ACTOR2"
+   ],
+   "placements": [
+    {
+     "levelRow": 5861457,
+     "territoryId": 418,
+     "position": [
+      -163.877,
+      27.979,
+      -116.398
+     ],
+     "table": {
+      "file": "npcs/418.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5861457,
+      "policy": "quest-gated",
+      "questIds": [
+       67172,
+       67173
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna335",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1013172,
+   "name": "伊塞勒",
+   "defines": [
+    "ACTOR1"
+   ],
+   "placements": [
+    {
+     "levelRow": 5860836,
+     "territoryId": 400,
+     "position": [
+      -756.1,
+      123.729,
+      214.801
+     ],
+     "table": {
+      "file": "npcs/400.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5860836,
+      "policy": "quest-gated",
+      "questIds": [
+       67171,
+       67172
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna334",
+      "layerSets": [
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1014110,
+   "name": "艾斯蒂尼安",
+   "defines": [
+    "ACTOR0"
+   ],
+   "placements": [
+    {
+     "levelRow": 5899672,
+     "territoryId": 400,
+     "position": [
+      -753.711,
+      123.573,
+      212.594
+     ],
+     "table": {
+      "file": "npcs/400.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5899672,
+      "policy": "quest-gated",
+      "questIds": [
+       67171,
+       67172
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna334",
+      "layerSets": [
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "eobjs": [],
+ "popRanges": [
+  {
+   "define": "POPRANGE0",
+   "levelRow": 5861454,
+   "territoryId": 418,
+   "position": [
+    -160.975,
+    27.979,
+    -111.687
+   ],
+   "radius": 1.0,
+   "levelType": 40
+  }
+ ],
+ "territories": [
+  {
+   "territoryType": 400,
+   "bg": "d2f3",
+   "placeName": "德拉瓦尼亞雲海",
+   "npcTable": "present (extra)"
+  },
+  {
+   "territoryType": 418,
+   "bg": "r2t1",
+   "placeName": "伊修加爾德下層",
+   "npcTable": "present (repo)"
+  }
+ ],
+ "instances": [],
+ "questBattles": [],
+ "cutscenes": [
+  {
+   "define": "CUT_SCENE_N_01",
+   "cutsceneId": 846,
+   "path": "cut/ex1/heavna/heavna33510/heavna33510.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_02",
+   "cutsceneId": 847,
+   "path": "cut/ex1/heavna/heavna33520/heavna33520.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_03",
+   "cutsceneId": 848,
+   "path": "cut/ex1/heavna/heavna33530/heavna33530.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_04",
+   "cutsceneId": 849,
+   "path": "cut/ex1/heavna/heavna40105/heavna40105.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_05",
+   "cutsceneId": 850,
+   "path": "cut/ex1/heavna/heavna40110/heavna40110.cutb"
+  }
+ ],
+ "rewards": {
+  "gil": 681,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 10806,
+    "name": "祝聖青麻精準工作服",
+    "count": 1
+   },
+   {
+    "itemId": 10890,
+    "name": "祝聖青麻治癒工作服",
+    "count": 1
+   },
+   {
+    "itemId": 10932,
+    "name": "祝聖青麻詠咒工作服",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 5
+   }
+  ],
+  "currency": null,
+  "emote": null,
+  "action": null,
+  "generalActions": [],
+  "systemRewards": [],
+  "otherReward": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "unlocks": [],
+  "sheetSpecialColumns": {},
+  "evidence": "client-sheet (Quest)"
+ },
+ "unlockParams": [],
+ "capabilities": [
+  "cutscene",
+  "scene-zone-move"
+ ],
+ "capabilityNotes": "e25d tokens; area/EObj steps use eobj-interact (e25d EOBJ_TYPES), kills of quest-layer enemies use event-enemies; no token was invented",
+ "sceneDispatch": "order-dp",
+ "sceneMapFile": "scenes/67172.json",
+ "sceneSchema": 2,
+ "clientEvidenceComplete": false,
+ "order": -1,
+ "inPlayableJson": false,
+ "needsTestGrant": [
+  67171
+ ],
+ "prerequisitesInList": false,
+ "missing": [
+  {
+   "kind": "scene-dispatch",
+   "datum": "EventStart scene id per (sequence, actor): the hook-chain alignment does not pin 1 interaction(s); one live log of the scene ids each interaction plays settles all of them",
+   "pairs": [
+    {
+     "seq": 0,
+     "kind": "npc",
+     "define": "ACTOR1",
+     "scenes": [
+      2
+     ]
+    }
+   ],
+   "unassignedBranches": []
+  },
+  {
+   "kind": "scene-trigger",
+   "datum": "scene(s) [3] are reached by no IsAcceptEvent branch: their trigger (director, range, duty result, quest battle or continuation of a neighbouring scene) is not in the client script",
+   "scenes": [
+    {
+     "scene": 3,
+     "kinds": [
+      "animation",
+      "talk"
+     ],
+     "speakers": [
+      "ICEHEART"
+     ],
+     "cutscenes": [],
+     "popMessage": false,
+     "empty": false
+    }
+   ]
+  }
+ ],
+ "e28": {
+  "lane": "xdef-hw-2",
+  "station": 57,
+  "status": "DEFINITION (engineering data); never played; not an offer list"
+ }
+}

@@ -1,0 +1,3609 @@
+{
+ "schema": "e28-xdef-ew-4-quest/1",
+ "lane": "xdef-ew-4",
+ "questId": 70284,
+ "name": "虛無界的英雄",
+ "nativeId": "AktKml105_04748",
+ "level": 90,
+ "genre": "嶄新的冒險",
+ "journalCategory": "嶄新的冒險主線任務",
+ "groups": [
+  "msq:endwalker"
+ ],
+ "chain": {
+  "position": 150,
+  "of": 155,
+  "slice": 4,
+  "orderKey": 38340,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70283
+  ],
+  "previousNames": [
+   "超越時空的思念"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 90,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1045662,
+  "name": "瓦爾桑",
+  "territoryId": 1162,
+  "levelRow": 10110171,
+  "position": [
+   32.919,
+   56.683,
+   468.164
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 1162,
+   "instanceId": 10110171,
+   "policy": "quest-gated",
+   "layer": "QST_AktKml105",
+   "position": [
+    32.9193,
+    56.6829,
+    468.1643
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1045671,
+  "name": "零",
+  "territoryId": 1162,
+  "levelRow": 10110311,
+  "position": [
+   27.242,
+   56.636,
+   480.337
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 1162,
+   "instanceId": 10110311,
+   "policy": "quest-gated",
+   "layer": "QST_AktKml105",
+   "position": [
+    27.2418,
+    56.6358,
+    480.3375
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "紅月的瓦爾桑下定了決心。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045662,
+     "name": "瓦爾桑",
+     "territoryId": 1162,
+     "levelRow": 10110171,
+     "position": [
+      32.919,
+      56.683,
+      468.164
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 1162,
+      "instanceId": 10110171,
+      "policy": "quest-gated",
+      "layer": "QST_AktKml105",
+      "position": [
+       32.9193,
+       56.6829,
+       468.1643
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1045662,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045663,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045664,
+     "actorName": "零",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045665,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    },
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "interact-eobj"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "other:special"
+   ],
+   "journalText": "和瓦爾桑進行了交談。為了打倒澤羅姆斯，救出阿珠達雅的靈魂，突破異界深淵月面地下溪谷。\n\n※透過和進入點附近的同伴對話並選擇「編成小隊」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "突破異界深淵月面地下溪谷",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013408,
+     "name": "移動到紅月",
+     "role": "area-target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 10110340,
+       "territoryId": 1164,
+       "position": [
+        0.226,
+        219.9,
+        -421.587
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1164
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 10110340,
+     "territoryId": 1164,
+     "position": [
+      0.226,
+      219.9,
+      -421.587
+     ],
+     "radius": 3.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045662,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045663,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045664,
+     "actorName": "零",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045665,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    },
+    {
+     "scene": 9,
+     "role": "talk"
+    },
+    {
+     "scene": 10,
+     "role": "talk"
+    },
+    {
+     "scene": 11,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "interact-eobj"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "zone-arrival"
+   ],
+   "journalText": "在前往討伐澤羅姆斯的途中，冒險者發現一塊憶晶石，並被其帶入記憶的世界。在記憶的世界中，冒險者一行人親自體驗了一場過去的戰鬥——杜蘭特為阻止被暗之力侵蝕的高貝扎與其生死相搏。對決之後，杜蘭特跪倒在高貝扎的面前。\n離開紅月後，可以從嘆息海南部再次前往。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "突破異界深淵月面地下溪谷",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013408,
+     "name": "移動到紅月",
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRows": [
+      {
+       "levelRow": 10110409,
+       "territoryId": 1184,
+       "position": [
+        -374.168,
+        -570.32,
+        -428.647
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1184
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013409,
+     "name": "移動到溪谷深處",
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRows": [
+      {
+       "levelRow": 10110409,
+       "territoryId": 1184,
+       "position": [
+        -374.168,
+        -570.32,
+        -428.647
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1184
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 10110409,
+     "territoryId": 1184,
+     "position": [
+      -374.168,
+      -570.32,
+      -428.647
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013409,
+     "actorName": "移動到溪谷深處",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 13,
+     "role": "cutscene"
+    },
+    {
+     "scene": 14,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 15,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 16,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "真相揭開，迄今為止與冒險者對峙的高貝扎，是繼承了英雄之名的杜蘭特。和溪谷深處的零談談。\n離開溪谷深處後，可以從紅月再次前往。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和零對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045667,
+     "name": "零",
+     "territoryId": 1184,
+     "levelRow": 10110405,
+     "position": [
+      -374.18,
+      -567.339,
+      -440.616
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 1184,
+      "instanceId": 10110405,
+      "policy": "quest-gated",
+      "layer": "QST_AktKml105",
+      "position": [
+       -374.1798,
+       -567.3385,
+       -440.6161
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1045667,
+     "actorName": "零",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 18,
+     "scenes": [
+      18
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013409,
+     "actorName": "移動到溪谷深處",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 19,
+     "scenes": [
+      19
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 20,
+     "scenes": [
+      20
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045668,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 21,
+     "scenes": [
+      21
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045669,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 22,
+     "scenes": [
+      22
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045670,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 23,
+     "scenes": [
+      23
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 17,
+     "role": "talk"
+    },
+    {
+     "scene": 18,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 19,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 20,
+     "role": "talk"
+    },
+    {
+     "scene": 21,
+     "role": "talk"
+    },
+    {
+     "scene": 22,
+     "role": "talk"
+    },
+    {
+     "scene": 23,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "interact-eobj",
+    "talk"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "talk",
+    "zone-arrival"
+   ],
+   "journalText": "和零進行了交談。穿過大門，前往高貝扎的所在處。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和零對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045667,
+     "name": "零",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "role": "area-target",
+     "todoIndex": 3,
+     "evidence": "unknown",
+     "npcTable": {
+      "status": "ambiguous",
+      "note": "no Level row in the Quest sheet; several rows of this ENpcBase in the quest territories",
+      "candidates": [
+       {
+        "table": "blk-npcs-ew patch",
+        "territory": 1164,
+        "instanceId": 10110405,
+        "policy": "quest-gated",
+        "layer": "QST_AktKml105",
+        "position": [
+         -374.1798,
+         -567.3385,
+         -440.6161
+        ]
+       },
+       {
+        "table": "blk-npcs-ew patch",
+        "territory": 1184,
+        "instanceId": 10110405,
+        "policy": "quest-gated",
+        "layer": "QST_AktKml105",
+        "position": [
+         -374.1798,
+         -567.3385,
+         -440.6161
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2013408,
+     "name": "移動到紅月",
+     "role": "area-target",
+     "todoIndex": 3,
+     "levelRows": [
+      {
+       "levelRow": 10110478,
+       "territoryId": 1181,
+       "position": [
+        100.016,
+        -5.11,
+        99.808
+       ],
+       "radius": 103.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1181
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013409,
+     "name": "移動到溪谷深處",
+     "role": "area-target",
+     "todoIndex": 3,
+     "levelRows": [
+      {
+       "levelRow": 10110478,
+       "territoryId": 1181,
+       "position": [
+        100.016,
+        -5.11,
+        99.808
+       ],
+       "radius": 103.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1181
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "levelRow": 10110478,
+     "territoryId": 1181,
+     "position": [
+      100.016,
+      -5.11,
+      99.808
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 25,
+     "scenes": [
+      25
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 26,
+     "scenes": [
+      26
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013409,
+     "actorName": "移動到溪谷深處",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 27,
+     "scenes": [
+      27
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045667,
+     "actorName": "零",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 28,
+     "scenes": [
+      28
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 29,
+     "scenes": [
+      29
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 29,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045668,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 30,
+     "scenes": [
+      30
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045669,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 31,
+     "scenes": [
+      31
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045670,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 32,
+     "scenes": [
+      32
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 25,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 26,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 27,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 28,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 29,
+     "role": "talk"
+    },
+    {
+     "scene": 30,
+     "role": "talk"
+    },
+    {
+     "scene": 31,
+     "role": "talk"
+    },
+    {
+     "scene": 32,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "interact-eobj"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "other:special"
+   ],
+   "journalText": "高貝扎竭力掙扎，企圖阻止冒險者等人前進。但在同伴的合力相助下，冒險者成功來到了澤羅姆斯的面前。為了阻止澤羅姆斯入侵原初世界、救下阿珠達雅的靈魂，討伐澤羅姆斯。\n\n※可以透過任務搜尋器參加。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "討伐澤羅姆斯",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013408,
+     "name": "移動到紅月",
+     "role": "area-target",
+     "todoIndex": 4,
+     "levelRows": [
+      {
+       "levelRow": 10110461,
+       "territoryId": 1168,
+       "position": [
+        99.671,
+        0.0,
+        99.612
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1168
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013409,
+     "name": "移動到溪谷深處",
+     "role": "area-target",
+     "todoIndex": 4,
+     "levelRows": [
+      {
+       "levelRow": 10110461,
+       "territoryId": 1168,
+       "position": [
+        99.671,
+        0.0,
+        99.612
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1168
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013412,
+     "name": "移動到紅月深處",
+     "role": "area-target",
+     "todoIndex": 4,
+     "levelRows": [
+      {
+       "levelRow": 10110461,
+       "territoryId": 1168,
+       "position": [
+        99.671,
+        0.0,
+        99.612
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1168
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 4,
+     "levelRow": 10110461,
+     "territoryId": 1168,
+     "position": [
+      99.671,
+      0.0,
+      99.612
+     ],
+     "radius": 3.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 33,
+     "scenes": [
+      33
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 33,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013409,
+     "actorName": "移動到溪谷深處",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 34,
+     "scenes": [
+      34
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 34,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013412,
+     "actorName": "移動到紅月深處",
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 35,
+     "scenes": [
+      35
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 36,
+     "scenes": [
+      36
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1046205,
+     "actorName": null,
+     "actorDefine": "ACTOR10",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 38,
+     "scenes": [
+      38
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 38,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 33,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 34,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 35,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 36,
+     "role": "talk"
+    },
+    {
+     "scene": 38,
+     "role": "cutscene"
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "interact-eobj"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "zone-arrival"
+   ],
+   "journalText": "討伐了澤羅姆斯。在紅月深處，救出阿珠達雅的靈魂。\n離開紅月深處後，可以從溪谷深處再次前往。",
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "討伐澤羅姆斯",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013412,
+     "name": "移動到紅月深處",
+     "role": "area-target",
+     "todoIndex": 5,
+     "levelRows": [
+      {
+       "levelRow": 10110318,
+       "territoryId": 1162,
+       "position": [
+        40.196,
+        53.142,
+        477.616
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1162
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013504,
+     "name": "返回紅月",
+     "role": "area-target",
+     "todoIndex": 5,
+     "levelRows": [
+      {
+       "levelRow": 10110318,
+       "territoryId": 1162,
+       "position": [
+        40.196,
+        53.142,
+        477.616
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1162
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013408,
+     "name": "移動到紅月",
+     "role": "area-target",
+     "todoIndex": 5,
+     "levelRows": [
+      {
+       "levelRow": 10110318,
+       "territoryId": 1162,
+       "position": [
+        40.196,
+        53.142,
+        477.616
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "not-in-table",
+       "table": "blk-npcs-ew patch",
+       "territory": 1162
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 5,
+     "levelRow": 10110318,
+     "territoryId": 1162,
+     "position": [
+      40.196,
+      53.142,
+      477.616
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2013412,
+     "actorName": "移動到紅月深處",
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 39,
+     "scenes": [
+      39
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 39,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013504,
+     "actorName": "返回紅月",
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 40,
+     "scenes": [
+      40
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 40,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2013408,
+     "actorName": "移動到紅月",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 41,
+     "scenes": [
+      41
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 41,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045666,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 42,
+     "scenes": [
+      42
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 42,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 39,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 40,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 41,
+     "role": "fade-transition"
+    },
+    {
+     "scene": 42,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "澤羅姆斯不斷重生，但在零和高貝扎的共同努力之下，其核心展露在了冒險者一行人的眼前。弗里多拉的真切呼喚成功喚醒了阿珠達雅的靈魂，成功將其救出。和紅月的零談談。",
+   "journalKey": "SEQ_07",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 6,
+     "text": "和零對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 6,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045671,
+     "name": "零",
+     "territoryId": 1162,
+     "levelRow": 10110311,
+     "position": [
+      27.242,
+      56.636,
+      480.337
+     ],
+     "role": "target",
+     "todoIndex": 6,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 1162,
+      "instanceId": 10110311,
+      "policy": "quest-gated",
+      "layer": "QST_AktKml105",
+      "position": [
+       27.2418,
+       56.6358,
+       480.3375
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1045671,
+     "actorName": "零",
+     "actorDefine": "ACTOR11",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 43,
+     "scenes": [
+      43
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 43,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045672,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR12",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 44,
+     "scenes": [
+      44
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 44,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045673,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR13",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 45,
+     "scenes": [
+      45
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 45,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1045674,
+     "actorName": "弗里多拉",
+     "actorDefine": "ACTOR14",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 46,
+     "scenes": [
+      46
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 46,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 43,
+     "role": "reward"
+    },
+    {
+     "scene": 44,
+     "role": "talk"
+    },
+    {
+     "scene": 45,
+     "role": "talk"
+    },
+    {
+     "scene": 46,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1045662,
+   "name": "瓦爾桑",
+   "levelRow": 10110171,
+   "territoryId": 1162,
+   "position": [
+    32.919,
+    56.683,
+    468.164
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110171,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     32.9193,
+     56.6829,
+     468.1643
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045663,
+   "name": "雅・修朵拉",
+   "levelRow": 10110174,
+   "territoryId": 1162,
+   "position": [
+    29.323,
+    56.556,
+    467.734
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110174,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     29.3235,
+     56.5555,
+     467.7338
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045664,
+   "name": "零",
+   "levelRow": 10110176,
+   "territoryId": 1162,
+   "position": [
+    31.974,
+    56.617,
+    471.276
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110176,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     31.9739,
+     56.6174,
+     471.2762
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045665,
+   "name": "艾斯蒂尼安",
+   "levelRow": 10110177,
+   "territoryId": 1162,
+   "position": [
+    27.381,
+    56.531,
+    470.531
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110177,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     27.3812,
+     56.5309,
+     470.5308
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045666,
+   "name": "弗里多拉",
+   "levelRow": 10110180,
+   "territoryId": 1162,
+   "position": [
+    48.725,
+    56.643,
+    475.329
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110180,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     48.7249,
+     56.6434,
+     475.329
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045667,
+   "name": "零",
+   "levelRow": 10110405,
+   "territoryId": 1184,
+   "position": [
+    -374.18,
+    -567.339,
+    -440.616
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1184,
+    "instanceId": 10110405,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     -374.1798,
+     -567.3385,
+     -440.6161
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045668,
+   "name": "雅・修朵拉",
+   "levelRow": 10110406,
+   "territoryId": 1184,
+   "position": [
+    -372.192,
+    -567.281,
+    -422.836
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1184,
+    "instanceId": 10110406,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     -372.1916,
+     -567.2806,
+     -422.8356
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045669,
+   "name": "艾斯蒂尼安",
+   "levelRow": 10110407,
+   "territoryId": 1184,
+   "position": [
+    -377.443,
+    -567.339,
+    -425.483
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1184,
+    "instanceId": 10110407,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     -377.4433,
+     -567.3385,
+     -425.483
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045670,
+   "name": "瓦爾桑",
+   "levelRow": 10110416,
+   "territoryId": 1184,
+   "position": [
+    -370.681,
+    -567.339,
+    -426.43
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1184,
+    "instanceId": 10110416,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     -370.6815,
+     -567.3385,
+     -426.4296
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045671,
+   "name": "零",
+   "levelRow": 10110311,
+   "territoryId": 1162,
+   "position": [
+    27.242,
+    56.636,
+    480.337
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110311,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     27.2418,
+     56.6358,
+     480.3375
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045672,
+   "name": "雅・修朵拉",
+   "levelRow": 10110313,
+   "territoryId": 1162,
+   "position": [
+    30.67,
+    56.481,
+    477.114
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110313,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     30.6696,
+     56.4814,
+     477.1137
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045673,
+   "name": "艾斯蒂尼安",
+   "levelRow": 10110314,
+   "territoryId": 1162,
+   "position": [
+    29.391,
+    56.634,
+    484.959
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110314,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     29.3911,
+     56.6338,
+     484.9588
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045674,
+   "name": "弗里多拉",
+   "levelRow": 10110315,
+   "territoryId": 1162,
+   "position": [
+    45.855,
+    56.66,
+    467.411
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110315,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     45.8548,
+     56.6604,
+     467.4114
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045675,
+   "name": "阿珠達雅",
+   "levelRow": 10110316,
+   "territoryId": 1162,
+   "position": [
+    36.799,
+    56.638,
+    481.737
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 1162,
+    "instanceId": 10110316,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml105",
+    "position": [
+     36.7985,
+     56.6384,
+     481.7372
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 1162,
+    "name": "紅月",
+    "bg": "ex4/05_zon_z5/evt/z5e5/level/z5e5"
+   },
+   {
+    "instruction": "TERRITORYTYPE1",
+    "territoryId": 1184,
+    "name": "月面地下溪谷",
+    "bg": "ex4/05_zon_z5/dun/z5d2/level/z5d2"
+   },
+   {
+    "instruction": "TERRITORYTYPE2",
+    "territoryId": 1181,
+    "name": "紅月深處",
+    "bg": "ex4/05_zon_z5/fld/z5fc/level/z5fc"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 10110191,
+    "territoryId": 1162,
+    "position": [
+     -41.695,
+     106.358,
+     743.935
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 10110408,
+    "territoryId": 1184,
+    "position": [
+     -374.14,
+     -567.339,
+     -431.815
+    ]
+   },
+   {
+    "instruction": "POPRANGE2",
+    "levelRow": 10311210,
+    "territoryId": 1184,
+    "position": [
+     -374.186,
+     -567.13,
+     -391.183
+    ]
+   },
+   {
+    "instruction": "POPRANGE3",
+    "levelRow": 10110481,
+    "territoryId": 1181,
+    "position": [
+     99.951,
+     0.0,
+     110.23
+    ]
+   },
+   {
+    "instruction": "POPRANGE4",
+    "levelRow": 10110317,
+    "territoryId": 1162,
+    "position": [
+     33.814,
+     56.605,
+     484.286
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 3505,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 39872,
+     "name": "燒烤暗色茄子",
+     "count": 2,
+     "hq": true
+    },
+    {
+     "itemId": 39873,
+     "name": "宇宙香辣湯",
+     "count": 2,
+     "hq": true
+    },
+    {
+     "itemId": 39874,
+     "name": "窯烤盜龍腿",
+     "count": 2,
+     "hq": true
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 3,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [
+   {
+    "instanceContentId": 91,
+    "cfcId": 823,
+    "name": "異界深淵月面地下溪谷",
+    "territoryId": 1164,
+    "dutyData": {
+     "path": "data/original-client/duties/e27-ew/cfc-823.json",
+     "source": "work/e27/lanes/c5-ew-duties/c5-ew-duties.patch (inert, registered false)",
+     "inPatch": true
+    }
+   },
+   {
+    "instanceContentId": 20091,
+    "cfcId": 964,
+    "name": "澤羅姆斯殲滅戰",
+    "territoryId": 1168,
+    "dutyData": {
+     "path": "data/original-client/duties/e27-ew/cfc-964.json",
+     "source": "work/e27/lanes/c5-ew-duties/c5-ew-duties.patch (inert, registered false)",
+     "inPatch": true
+    }
+   }
+  ],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_01",
+   "cutsceneId": 3168,
+   "path": "cut/ex4/aktkml/aktkml10510/aktkml10510.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_02",
+   "cutsceneId": 3169,
+   "path": "cut/ex4/aktkml/aktkml10520/aktkml10520.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_03",
+   "cutsceneId": 3170,
+   "path": "cut/ex4/aktkml/aktkml10530/aktkml10530.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_04",
+   "cutsceneId": 3171,
+   "path": "cut/ex4/aktkml/aktkml10540/aktkml10540.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_05",
+   "cutsceneId": 3172,
+   "path": "cut/ex4/aktkml/aktkml10550/aktkml10550.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_06",
+   "cutsceneId": 3173,
+   "path": "cut/ex4/aktkml/aktkml10560/aktkml10560.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/70284.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 26,
+   "join": 16
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "unusedScenes": [
+   {
+    "scene": 24,
+    "role": "cutscene"
+   },
+   {
+    "scene": 37,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 47,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 5010000,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 5010000,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1045675,
+     "define": "ACTOR15",
+     "name": "阿珠達雅",
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 48,
+   "readable": true,
+   "compared": 41,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "BASE_ID_PLAYER"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "BASE_ID_PLAYER"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR12"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR13"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR15"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "instance-duty",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [
+  "eobj-interact",
+  "instance-duty"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   1162,
+   1164,
+   1168,
+   1181,
+   1184
+  ],
+  "notServed": [
+   1162,
+   1164,
+   1168,
+   1181,
+   1184
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 27,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 0 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [2]",
+    "sequence": 0,
+    "actorId": 2013408,
+    "candidateScenes": [
+     2
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 0 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [6]",
+    "sequence": 0,
+    "actorId": 1045666,
+    "candidateScenes": [
+     6
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [7]",
+    "sequence": 1,
+    "actorId": 2013408,
+    "candidateScenes": [
+     7
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [12]",
+    "sequence": 1,
+    "actorId": 1045666,
+    "candidateScenes": [
+     12
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (None): alignment is order-dp only, candidate scene run [13]",
+    "sequence": 2,
+    "actorId": 5020000,
+    "candidateScenes": [
+     13
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [14]",
+    "sequence": 2,
+    "actorId": 2013408,
+    "candidateScenes": [
+     14
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 移動到溪谷深處 (EOBJECT1): alignment is order-dp only, candidate scene run [15]",
+    "sequence": 2,
+    "actorId": 2013409,
+    "candidateScenes": [
+     15
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [16]",
+    "sequence": 2,
+    "actorId": 1045666,
+    "candidateScenes": [
+     16
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [18]",
+    "sequence": 3,
+    "actorId": 2013408,
+    "candidateScenes": [
+     18
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 移動到溪谷深處 (EOBJECT1): alignment is order-dp only, candidate scene run [19]",
+    "sequence": 3,
+    "actorId": 2013409,
+    "candidateScenes": [
+     19
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [20]",
+    "sequence": 3,
+    "actorId": 1045666,
+    "candidateScenes": [
+     20
+    ]
+   },
+   {
+    "kind": "npc-not-placed",
+    "datum": "seq 4 area-target ENpcResident 1045667 零 Level row None territory None: ambiguous",
+    "enpcBaseId": 1045667,
+    "levelRow": null,
+    "territoryId": null
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor None (None): alignment is order-dp only, candidate scene run [25]",
+    "sequence": 4,
+    "actorId": 5020000,
+    "candidateScenes": [
+     25
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [26]",
+    "sequence": 4,
+    "actorId": 2013408,
+    "candidateScenes": [
+     26
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor 移動到溪谷深處 (EOBJECT1): alignment is order-dp only, candidate scene run [27]",
+    "sequence": 4,
+    "actorId": 2013409,
+    "candidateScenes": [
+     27
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor 零 (ACTOR6): alignment is order-dp only, candidate scene run [28]",
+    "sequence": 4,
+    "actorId": 1045667,
+    "candidateScenes": [
+     28
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [29]",
+    "sequence": 4,
+    "actorId": 1045666,
+    "candidateScenes": [
+     29
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [33]",
+    "sequence": 5,
+    "actorId": 2013408,
+    "candidateScenes": [
+     33
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 移動到溪谷深處 (EOBJECT1): alignment is order-dp only, candidate scene run [34]",
+    "sequence": 5,
+    "actorId": 2013409,
+    "candidateScenes": [
+     34
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 移動到紅月深處 (EOBJECT2): alignment is order-dp only, candidate scene run [35]",
+    "sequence": 5,
+    "actorId": 2013412,
+    "candidateScenes": [
+     35
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [36]",
+    "sequence": 5,
+    "actorId": 1045666,
+    "candidateScenes": [
+     36
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor None (ACTOR10): alignment is order-dp only, candidate scene run [38]",
+    "sequence": 5,
+    "actorId": 1046205,
+    "candidateScenes": [
+     38
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 移動到紅月深處 (EOBJECT2): alignment is order-dp only, candidate scene run [39]",
+    "sequence": 6,
+    "actorId": 2013412,
+    "candidateScenes": [
+     39
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 返回紅月 (EOBJECT3): alignment is order-dp only, candidate scene run [40]",
+    "sequence": 6,
+    "actorId": 2013504,
+    "candidateScenes": [
+     40
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 移動到紅月 (EOBJECT0): alignment is order-dp only, candidate scene run [41]",
+    "sequence": 6,
+    "actorId": 2013408,
+    "candidateScenes": [
+     41
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 弗里多拉 (ACTOR4): alignment is order-dp only, candidate scene run [42]",
+    "sequence": 6,
+    "actorId": 1045666,
+    "candidateScenes": [
+     42
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 255 actor 弗里多拉 (ACTOR14): alignment is order-dp only, candidate scene run [46]",
+    "sequence": 255,
+    "actorId": 1045674,
+    "candidateScenes": [
+     46
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 1162 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 1162
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 1164 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 1164
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 1168 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 1168
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 1181 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 1181
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 1184 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 1184
+   }
+  ],
+  "gateCount": 5
+ },
+ "e28": {
+  "lane": "xdef-ew-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-ew-4 (inventory and draft definitions of this id)"
+ }
+}

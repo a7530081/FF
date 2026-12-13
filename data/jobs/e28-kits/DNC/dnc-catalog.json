@@ -1,0 +1,2084 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "local TC Action/Trait/Status sheets via data/jobs/generated/dnc (E28 kit-DNC)",
+ "scope": "TC ClassJob 38 (DNC 舞者). Names, icons, unlock levels, recasts, costs and potencies from the TC sheet export. DNC is unlocked at Lv60 by quest 68785 舞者降臨 (data/jobs/job-quests.json, startingLevel 60); every action with sheet level <= the character level is owned at that point (Lv1-59 rows are sync-only). The dance (標準舞步/技巧舞步, steps, finishes) is a small state machine in src/Reimagined.Combat/DancerKit.cs keyed by the gameplay key \"dancer\".",
+ "jobs": [
+  {
+   "id": "DNC",
+   "name": "舞者",
+   "partyRole": "damage",
+   "sourceClassJobId": 38,
+   "progressionTrackId": "DNC",
+   "promotionLevel": 60,
+   "requiredUnlocks": [
+    "jobquest.68785"
+   ],
+   "requiredRoleAbilityIds": [
+    "dnc.second_wind",
+    "dnc.head_graze",
+    "dnc.foot_graze",
+    "dnc.leg_graze",
+    "dnc.peloton",
+    "dnc.arms_length"
+   ],
+   "allowedSkillIds": [
+    "dnc.cascade",
+    "dnc.fountain",
+    "dnc.windmill",
+    "dnc.bladeshower",
+    "dnc.reverse_cascade",
+    "dnc.fountainfall",
+    "dnc.rising_windmill",
+    "dnc.bloodshower",
+    "dnc.saber_dance",
+    "dnc.dance_of_the_dawn",
+    "dnc.tillana",
+    "dnc.starfall_dance",
+    "dnc.last_dance",
+    "dnc.finishing_move",
+    "dnc.standard_step",
+    "dnc.technical_step",
+    "dnc.emboite",
+    "dnc.entrechat",
+    "dnc.jete",
+    "dnc.pirouette",
+    "dnc.standard_finish_0",
+    "dnc.single_standard_finish",
+    "dnc.double_standard_finish",
+    "dnc.technical_finish_0",
+    "dnc.single_technical_finish",
+    "dnc.double_technical_finish",
+    "dnc.triple_technical_finish",
+    "dnc.quadruple_technical_finish",
+    "dnc.fan_dance",
+    "dnc.fan_dance_ii",
+    "dnc.fan_dance_iii",
+    "dnc.fan_dance_iv",
+    "dnc.flourish",
+    "dnc.devilment",
+    "dnc.closed_position",
+    "dnc.en_avant",
+    "dnc.curing_waltz",
+    "dnc.shield_samba",
+    "dnc.improvisation",
+    "dnc.improvised_finish",
+    "dnc.second_wind",
+    "dnc.head_graze",
+    "dnc.foot_graze",
+    "dnc.leg_graze",
+    "dnc.peloton",
+    "dnc.arms_length"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "dnc.cascade",
+   "name": "瀑瀉",
+   "sourceActionIds": [
+    15989
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 3451,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.single_combo",
+   "tags": [
+    "physical",
+    "ranged",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 200,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "filler": true,
+    "applyStatus": {
+     "id": "silken_symmetry",
+     "name": "對稱投擲",
+     "sourceStatusId": 2693,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 20,
+     "chance": 0.5
+    },
+    "dancer": {
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.fountain",
+   "name": "噴泉",
+   "sourceActionIds": [
+    15990
+   ],
+   "sourceUnlockLevel": 2,
+   "iconId": 3452,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.single_combo",
+   "tags": [
+    "physical",
+    "ranged",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "filler": true,
+    "comboAfter": "dnc.cascade",
+    "comboPotency": 260,
+    "comboApplyStatus": {
+     "id": "silken_flow",
+     "name": "非對稱投擲",
+     "sourceStatusId": 2694,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 40,
+     "chance": 0.5
+    },
+    "dancer": {
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.windmill",
+   "name": "風車",
+   "sourceActionIds": [
+    15993
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3453,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.area_combo",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 120,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "radiusMeters": 5,
+    "areaCenteredOnCaster": true,
+    "applyStatus": {
+     "id": "silken_symmetry",
+     "name": "對稱投擲",
+     "sourceStatusId": 2693,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 35,
+     "chance": 0.5
+    },
+    "dancer": {
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.bladeshower",
+   "name": "落刃雨",
+   "sourceActionIds": [
+    15994
+   ],
+   "sourceUnlockLevel": 25,
+   "iconId": 3461,
+   "minPermanentLevel": 25,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.area_combo",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "radiusMeters": 5,
+    "areaCenteredOnCaster": true,
+    "comboAfter": "dnc.windmill",
+    "comboPotency": 160,
+    "comboApplyStatus": {
+     "id": "silken_flow",
+     "name": "非對稱投擲",
+     "sourceStatusId": 2694,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 45,
+     "chance": 0.5
+    },
+    "dancer": {
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.reverse_cascade",
+   "name": "逆瀑瀉",
+   "sourceActionIds": [
+    15991
+   ],
+   "sourceUnlockLevel": 20,
+   "iconId": 3460,
+   "minPermanentLevel": 20,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.proc",
+   "tags": [
+    "physical",
+    "ranged",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 260,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "dancer": {
+     "requiresAnyStatus": [
+      "flourishing_symmetry",
+      "silken_symmetry"
+     ],
+     "consumesAnyStatus": [
+      "flourishing_symmetry",
+      "silken_symmetry"
+     ],
+     "gaugeChance": [
+      {
+       "gauge": "feathers",
+       "amount": 1,
+       "chance": 0.5,
+       "fromLevel": 30
+      }
+     ],
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5,
+      "amountFromLevel": {
+       "84": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.fountainfall",
+   "name": "墜噴泉",
+   "sourceActionIds": [
+    15992
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3464,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.proc",
+   "tags": [
+    "physical",
+    "ranged",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 320,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "dancer": {
+     "requiresAnyStatus": [
+      "flourishing_flow",
+      "silken_flow"
+     ],
+     "consumesAnyStatus": [
+      "flourishing_flow",
+      "silken_flow"
+     ],
+     "gaugeChance": [
+      {
+       "gauge": "feathers",
+       "amount": 1,
+       "chance": 0.5,
+       "fromLevel": 30
+      }
+     ],
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5,
+      "amountFromLevel": {
+       "84": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.rising_windmill",
+   "name": "升風車",
+   "sourceActionIds": [
+    15995
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 3463,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.proc",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 160,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 5,
+    "areaCenteredOnCaster": true,
+    "dancer": {
+     "requiresAnyStatus": [
+      "flourishing_symmetry",
+      "silken_symmetry"
+     ],
+     "consumesAnyStatus": [
+      "flourishing_symmetry",
+      "silken_symmetry"
+     ],
+     "gaugeChance": [
+      {
+       "gauge": "feathers",
+       "amount": 1,
+       "chance": 0.5,
+       "fromLevel": 30
+      }
+     ],
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5,
+      "amountFromLevel": {
+       "84": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.bloodshower",
+   "name": "落血雨",
+   "sourceActionIds": [
+    15996
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 3465,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.proc",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 200,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 5,
+    "areaCenteredOnCaster": true,
+    "dancer": {
+     "requiresAnyStatus": [
+      "flourishing_flow",
+      "silken_flow"
+     ],
+     "consumesAnyStatus": [
+      "flourishing_flow",
+      "silken_flow"
+     ],
+     "gaugeChance": [
+      {
+       "gauge": "feathers",
+       "amount": 1,
+       "chance": 0.5,
+       "fromLevel": 30
+      }
+     ],
+     "gaugeWithStatus": {
+      "status": "esprit_effect",
+      "gauge": "esprit",
+      "amount": 5,
+      "amountFromLevel": {
+       "84": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.saber_dance",
+   "name": "劍舞",
+   "sourceActionIds": [
+    16005
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 3476,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.esprit",
+   "tags": [
+    "physical",
+    "ranged",
+    "gauge",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 500,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "gaugeCost": {
+     "esprit": 50
+    },
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "dnc.dance_of_the_dawn",
+   "name": "拂曉舞",
+   "sourceActionIds": [
+    36985
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3485,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.esprit",
+   "tags": [
+    "physical",
+    "ranged",
+    "gauge",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1000,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "gaugeCost": {
+     "esprit": 50
+    },
+    "requiresStatus": "dawn_prep",
+    "consumesStatus": "dawn_prep",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "dnc.tillana",
+   "name": "提拉納",
+   "sourceActionIds": [
+    25790
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 3480,
+   "minPermanentLevel": 82,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "gauge",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 600,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "tillana_prep",
+    "consumesStatus": "tillana_prep",
+    "gaugeGain": {
+     "esprit": 50
+    },
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "dnc.starfall_dance",
+   "name": "流星舞",
+   "sourceActionIds": [
+    25792
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3482,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 600,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "starfall_prep",
+    "consumesStatus": "starfall_prep",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.25
+   }
+  },
+  {
+   "id": "dnc.last_dance",
+   "name": "落幕舞",
+   "sourceActionIds": [
+    36983
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 3483,
+   "minPermanentLevel": 92,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 520,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "last_dance_prep",
+    "consumesStatus": "last_dance_prep",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "dnc.finishing_move",
+   "name": "結束動作",
+   "sourceActionIds": [
+    36984
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 3484,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 850,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "finishing_move_prep",
+    "consumesStatus": "finishing_move_prep",
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "dnc.step_group",
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "applyStatus": [
+     {
+      "id": "standard_finish",
+      "name": "標準舞步結束",
+      "sourceStatusId": 2105,
+      "target": "self",
+      "seconds": 60,
+      "damageDealtMultiplier": 1.05
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2025,
+      "target": "self",
+      "seconds": 60,
+      "fromLevel": 76
+     },
+     {
+      "id": "last_dance_prep",
+      "name": "落幕舞預備",
+      "sourceStatusId": 3867,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 92
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.standard_step",
+   "name": "標準舞步",
+   "sourceActionIds": [
+    15997
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3454,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dance",
+   "tags": [
+    "dance",
+    "gauge"
+   ],
+   "gameplay": {
+    "gcdSeconds": 1.5,
+    "castSeconds": 0,
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "dnc.step_group",
+    "applyStatus": {
+     "id": "standard_step",
+     "name": "標準舞步",
+     "sourceStatusId": 1818,
+     "target": "self",
+     "seconds": 15
+    },
+    "dancer": {
+     "gcdUtility": true,
+     "danceStart": {
+      "kind": "standard",
+      "status": "standard_step",
+      "maxSteps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.technical_step",
+   "name": "技巧舞步",
+   "sourceActionIds": [
+    15998
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3473,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dance",
+   "tags": [
+    "dance",
+    "gauge"
+   ],
+   "gameplay": {
+    "gcdSeconds": 1.5,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "cooldownGroup": "dnc.technical_step",
+    "applyStatus": {
+     "id": "technical_step",
+     "name": "技巧舞步",
+     "sourceStatusId": 1819,
+     "target": "self",
+     "seconds": 15
+    },
+    "dancer": {
+     "gcdUtility": true,
+     "danceStart": {
+      "kind": "technical",
+      "status": "technical_step",
+      "maxSteps": 4
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.emboite",
+   "name": "薔薇曲腳步",
+   "sourceActionIds": [
+    15999
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3455,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dance",
+   "tags": [
+    "dance"
+   ],
+   "gameplay": {
+    "gcdSeconds": 1.5,
+    "castSeconds": 0,
+    "dancer": {
+     "gcdUtility": true,
+     "danceStep": 0
+    }
+   }
+  },
+  {
+   "id": "dnc.entrechat",
+   "name": "小鳥交疊跳",
+   "sourceActionIds": [
+    16000
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3456,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dance",
+   "tags": [
+    "dance"
+   ],
+   "gameplay": {
+    "gcdSeconds": 1.5,
+    "castSeconds": 0,
+    "dancer": {
+     "gcdUtility": true,
+     "danceStep": 1
+    }
+   }
+  },
+  {
+   "id": "dnc.jete",
+   "name": "綠葉小踢腿",
+   "sourceActionIds": [
+    16001
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3457,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dance",
+   "tags": [
+    "dance"
+   ],
+   "gameplay": {
+    "gcdSeconds": 1.5,
+    "castSeconds": 0,
+    "dancer": {
+     "gcdUtility": true,
+     "danceStep": 2
+    }
+   }
+  },
+  {
+   "id": "dnc.pirouette",
+   "name": "金冠趾尖轉",
+   "sourceActionIds": [
+    16002
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3458,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dance",
+   "tags": [
+    "dance"
+   ],
+   "gameplay": {
+    "gcdSeconds": 1.5,
+    "castSeconds": 0,
+    "dancer": {
+     "gcdUtility": true,
+     "danceStep": 3
+    }
+   }
+  },
+  {
+   "id": "dnc.standard_finish_0",
+   "name": "標準舞步結束",
+   "sourceActionIds": [
+    16003
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3459,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 360,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "standard",
+      "steps": 0,
+      "status": "standard_step"
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.single_standard_finish",
+   "name": "單色標準舞步結束",
+   "sourceActionIds": [
+    16191
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3459,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 540,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "standard",
+      "steps": 1,
+      "status": "standard_step"
+     }
+    },
+    "applyStatus": [
+     {
+      "id": "standard_finish",
+      "name": "標準舞步結束",
+      "sourceStatusId": 2105,
+      "target": "self",
+      "seconds": 60,
+      "damageDealtMultiplier": 1.02
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2025,
+      "target": "self",
+      "seconds": 60,
+      "fromLevel": 76
+     },
+     {
+      "id": "last_dance_prep",
+      "name": "落幕舞預備",
+      "sourceStatusId": 3867,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 92
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.double_standard_finish",
+   "name": "雙色標準舞步結束",
+   "sourceActionIds": [
+    16192
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3459,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 800,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "standard",
+      "steps": 2,
+      "status": "standard_step"
+     }
+    },
+    "applyStatus": [
+     {
+      "id": "standard_finish",
+      "name": "標準舞步結束",
+      "sourceStatusId": 2105,
+      "target": "self",
+      "seconds": 60,
+      "damageDealtMultiplier": 1.05
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2025,
+      "target": "self",
+      "seconds": 60,
+      "fromLevel": 76
+     },
+     {
+      "id": "last_dance_prep",
+      "name": "落幕舞預備",
+      "sourceStatusId": 3867,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 92
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.technical_finish_0",
+   "name": "技巧舞步結束",
+   "sourceActionIds": [
+    16004
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3474,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 350,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "technical",
+      "steps": 0,
+      "status": "technical_step"
+     }
+    }
+   }
+  },
+  {
+   "id": "dnc.single_technical_finish",
+   "name": "單色技巧舞步結束",
+   "sourceActionIds": [
+    16193
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3474,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 540,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "technical",
+      "steps": 1,
+      "status": "technical_step"
+     }
+    },
+    "applyStatus": [
+     {
+      "id": "technical_finish",
+      "name": "技巧舞步結束",
+      "sourceStatusId": 1822,
+      "target": "self",
+      "seconds": 20,
+      "damageDealtMultiplier": 1.01
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2051,
+      "target": "self",
+      "seconds": 20,
+      "fromLevel": 76
+     },
+     {
+      "id": "tillana_prep",
+      "name": "提拉納預備",
+      "sourceStatusId": 2698,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 82
+     },
+     {
+      "id": "dawn_prep",
+      "name": "拂曉舞預備",
+      "sourceStatusId": 3869,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.double_technical_finish",
+   "name": "雙色技巧舞步結束",
+   "sourceActionIds": [
+    16194
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3474,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 720,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "technical",
+      "steps": 2,
+      "status": "technical_step"
+     }
+    },
+    "applyStatus": [
+     {
+      "id": "technical_finish",
+      "name": "技巧舞步結束",
+      "sourceStatusId": 1822,
+      "target": "self",
+      "seconds": 20,
+      "damageDealtMultiplier": 1.02
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2051,
+      "target": "self",
+      "seconds": 20,
+      "fromLevel": 76
+     },
+     {
+      "id": "tillana_prep",
+      "name": "提拉納預備",
+      "sourceStatusId": 2698,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 82
+     },
+     {
+      "id": "dawn_prep",
+      "name": "拂曉舞預備",
+      "sourceStatusId": 3869,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.triple_technical_finish",
+   "name": "三色技巧舞步結束",
+   "sourceActionIds": [
+    16195
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3474,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 900,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "technical",
+      "steps": 3,
+      "status": "technical_step"
+     }
+    },
+    "applyStatus": [
+     {
+      "id": "technical_finish",
+      "name": "技巧舞步結束",
+      "sourceStatusId": 1822,
+      "target": "self",
+      "seconds": 20,
+      "damageDealtMultiplier": 1.03
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2051,
+      "target": "self",
+      "seconds": 20,
+      "fromLevel": 76
+     },
+     {
+      "id": "tillana_prep",
+      "name": "提拉納預備",
+      "sourceStatusId": 2698,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 82
+     },
+     {
+      "id": "dawn_prep",
+      "name": "拂曉舞預備",
+      "sourceStatusId": 3869,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.quadruple_technical_finish",
+   "name": "四色技巧舞步結束",
+   "sourceActionIds": [
+    16196
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3474,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.finish",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "dance"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1200,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "radiusMeters": 15,
+    "secondaryTargetMultiplier": 0.4,
+    "dancer": {
+     "danceFinish": {
+      "kind": "technical",
+      "steps": 4,
+      "status": "technical_step"
+     }
+    },
+    "applyStatus": [
+     {
+      "id": "technical_finish",
+      "name": "技巧舞步結束",
+      "sourceStatusId": 1822,
+      "target": "self",
+      "seconds": 20,
+      "damageDealtMultiplier": 1.05
+     },
+     {
+      "id": "esprit_effect",
+      "name": "伶俐",
+      "sourceStatusId": 2051,
+      "target": "self",
+      "seconds": 20,
+      "fromLevel": 76
+     },
+     {
+      "id": "tillana_prep",
+      "name": "提拉納預備",
+      "sourceStatusId": 2698,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 82
+     },
+     {
+      "id": "dawn_prep",
+      "name": "拂曉舞預備",
+      "sourceStatusId": 3869,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.fan_dance",
+   "name": "扇舞・序",
+   "sourceActionIds": [
+    16007
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3462,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.fan",
+   "tags": [
+    "physical",
+    "ranged",
+    "gauge"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 150,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "gaugeCost": {
+     "feathers": 1
+    },
+    "applyStatus": {
+     "id": "threefold_fan",
+     "name": "扇舞・急預備",
+     "sourceStatusId": 1820,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 66,
+     "chance": 0.5
+    }
+   }
+  },
+  {
+   "id": "dnc.fan_dance_ii",
+   "name": "扇舞・破",
+   "sourceActionIds": [
+    16008
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3466,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.fan",
+   "tags": [
+    "physical",
+    "ranged",
+    "gauge",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "gaugeCost": {
+     "feathers": 1
+    },
+    "radiusMeters": 5,
+    "areaCenteredOnCaster": true,
+    "applyStatus": {
+     "id": "threefold_fan",
+     "name": "扇舞・急預備",
+     "sourceStatusId": 1820,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 66,
+     "chance": 0.5
+    }
+   }
+  },
+  {
+   "id": "dnc.fan_dance_iii",
+   "name": "扇舞・急",
+   "sourceActionIds": [
+    16009
+   ],
+   "sourceUnlockLevel": 66,
+   "iconId": 3472,
+   "minPermanentLevel": 66,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.fan",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 200,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "threefold_fan",
+    "consumesStatus": "threefold_fan",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "dnc.fan_dance_iv",
+   "name": "扇舞・終",
+   "sourceActionIds": [
+    25791
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 3481,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.fan",
+   "tags": [
+    "physical",
+    "ranged",
+    "area",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 300,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "fourfold_fan",
+    "consumesStatus": "fourfold_fan",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "dnc.flourish",
+   "name": "百花爭艷",
+   "sourceActionIds": [
+    16013
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 3475,
+   "minPermanentLevel": 72,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.burst",
+   "tags": [
+    "burst",
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "requiresCombat": true,
+    "cooldownSeconds": 60.0,
+    "applyStatus": [
+     {
+      "id": "flourishing_symmetry",
+      "name": "對稱投擲・百花爭艷",
+      "sourceStatusId": 3017,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 72
+     },
+     {
+      "id": "flourishing_flow",
+      "name": "非對稱投擲・百花爭艷",
+      "sourceStatusId": 3018,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 72
+     },
+     {
+      "id": "threefold_fan",
+      "name": "扇舞・急預備",
+      "sourceStatusId": 1820,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 72
+     },
+     {
+      "id": "fourfold_fan",
+      "name": "扇舞・終",
+      "sourceStatusId": 2699,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 86
+     },
+     {
+      "id": "finishing_move_prep",
+      "name": "結束動作預備",
+      "sourceStatusId": 3868,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 96
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.devilment",
+   "name": "進攻之探戈",
+   "sourceActionIds": [
+    16011
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 3471,
+   "minPermanentLevel": 62,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.burst",
+   "tags": [
+    "burst",
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": [
+     {
+      "id": "devilment",
+      "name": "進攻之探戈",
+      "sourceStatusId": 1825,
+      "target": "self",
+      "seconds": 20,
+      "critRateBonus": 0.2,
+      "directHitRateBonus": 0.2
+     },
+     {
+      "id": "starfall_prep",
+      "name": "流星舞預備",
+      "sourceStatusId": 2700,
+      "target": "self",
+      "seconds": 20,
+      "fromLevel": 90
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.closed_position",
+   "name": "閉式舞姿",
+   "sourceActionIds": [
+    16006
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3470,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.partner",
+   "tags": [
+    "buff",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "rangeMeters": 30,
+    "cooldownSeconds": 30.0,
+    "applyStatus": [
+     {
+      "id": "closed_position",
+      "name": "閉式舞姿",
+      "sourceStatusId": 1823,
+      "target": "self",
+      "seconds": 86400
+     },
+     {
+      "id": "dance_partner",
+      "name": "舞伴",
+      "sourceStatusId": 1824,
+      "target": "ally",
+      "seconds": 86400
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.en_avant",
+   "name": "前衝步",
+   "sourceActionIds": [
+    16010
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3467,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.dash",
+   "tags": [
+    "movement"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "maxCharges": 1,
+    "chargesByPermanentLevel": {
+     "68": 2,
+     "78": 3
+    },
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "dnc.en_avant",
+    "dancer": {
+     "utility": "dash",
+     "usableWhileDancing": true
+    }
+   }
+  },
+  {
+   "id": "dnc.curing_waltz",
+   "name": "治療之華爾滋",
+   "sourceActionIds": [
+    16015
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 3468,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.support",
+   "tags": [
+    "heal",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "healPotency": 300,
+    "healArea": true,
+    "radiusMeters": 5,
+    "rangeMeters": 0,
+    "cooldownSeconds": 60.0,
+    "dancer": {
+     "usableWhileDancing": true
+    }
+   }
+  },
+  {
+   "id": "dnc.shield_samba",
+   "name": "防守之桑巴",
+   "sourceActionIds": [
+    16012
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 3469,
+   "minPermanentLevel": 56,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.support",
+   "tags": [
+    "defense",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "cooldownByPermanentLevel": {
+     "88": 90
+    },
+    "applyStatus": [
+     {
+      "id": "shield_samba",
+      "name": "防守之桑巴",
+      "sourceStatusId": 1826,
+      "target": "party",
+      "radiusMeters": 30,
+      "seconds": 15,
+      "damageTakenMultiplier": 0.9
+     },
+     {
+      "id": "shield_samba",
+      "name": "防守之桑巴",
+      "sourceStatusId": 1826,
+      "target": "party",
+      "radiusMeters": 30,
+      "seconds": 15,
+      "fromLevel": 98,
+      "damageTakenMultiplier": 0.85
+     }
+    ],
+    "dancer": {
+     "usableWhileDancing": true
+    }
+   }
+  },
+  {
+   "id": "dnc.improvisation",
+   "name": "即興表演",
+   "sourceActionIds": [
+    16014
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3477,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.support",
+   "tags": [
+    "heal",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "radiusMeters": 8,
+    "cooldownSeconds": 120.0,
+    "applyStatus": [
+     {
+      "id": "improvisation",
+      "name": "即興表演",
+      "sourceStatusId": 1827,
+      "target": "self",
+      "seconds": 15
+     },
+     {
+      "id": "rising_rhythm",
+      "name": "舞動的熱情",
+      "sourceStatusId": 2696,
+      "target": "self",
+      "seconds": 15
+     },
+     {
+      "id": "improvisation_regen",
+      "name": "即興表演",
+      "sourceStatusId": 1827,
+      "target": "party",
+      "radiusMeters": 8,
+      "seconds": 15,
+      "hotPotency": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.improvised_finish",
+   "name": "即興表演結束",
+   "sourceActionIds": [
+    25789
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3479,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "DNC"
+   ],
+   "familyId": "dnc.support",
+   "tags": [
+    "defense",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "radiusMeters": 8,
+    "cooldownSeconds": 1.5,
+    "requiresStatus": "improvisation",
+    "consumesStatus": "improvisation",
+    "applyStatus": [
+     {
+      "id": "improvised_finish",
+      "name": "即興表演結束",
+      "sourceStatusId": 2697,
+      "target": "party",
+      "radiusMeters": 8,
+      "seconds": 30,
+      "shieldFraction": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "id": "dnc.second_wind",
+   "name": "內丹",
+   "sourceActionIds": [
+    7541
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 821,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "DNC"
+   ],
+   "tags": [
+    "survival",
+    "heal"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "healPotency": 500,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0
+   }
+  },
+  {
+   "id": "dnc.head_graze",
+   "name": "傷頭",
+   "sourceActionIds": [
+    7551
+   ],
+   "sourceUnlockLevel": 24,
+   "iconId": 848,
+   "minPermanentLevel": 24,
+   "category": "tactical",
+   "jobIds": [
+    "DNC"
+   ],
+   "tags": [
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "interrupt": true,
+    "cooldownSeconds": 30.0,
+    "rangeMeters": 25
+   }
+  },
+  {
+   "id": "dnc.foot_graze",
+   "name": "傷足",
+   "sourceActionIds": [
+    7553
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 842,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "DNC"
+   ],
+   "tags": [
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 30.0,
+    "rangeMeters": 25,
+    "applyStatus": {
+     "id": "bind",
+     "name": "束縛",
+     "sourceStatusId": 0,
+     "target": "target",
+     "seconds": 10
+    }
+   }
+  },
+  {
+   "id": "dnc.leg_graze",
+   "name": "傷腿",
+   "sourceActionIds": [
+    7554
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 843,
+   "minPermanentLevel": 6,
+   "category": "tactical",
+   "jobIds": [
+    "DNC"
+   ],
+   "tags": [
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 30.0,
+    "rangeMeters": 25,
+    "applyStatus": {
+     "id": "heavy",
+     "name": "加重",
+     "sourceStatusId": 0,
+     "target": "target",
+     "seconds": 10,
+     "speedMultiplier": 0.6
+    }
+   }
+  },
+  {
+   "id": "dnc.peloton",
+   "name": "速行",
+   "sourceActionIds": [
+    7557
+   ],
+   "sourceUnlockLevel": 20,
+   "iconId": 844,
+   "minPermanentLevel": 20,
+   "category": "tactical",
+   "jobIds": [
+    "DNC"
+   ],
+   "tags": [
+    "movement"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 5.0,
+    "castSeconds": 0,
+    "applyStatus": {
+     "id": "peloton",
+     "name": "速行",
+     "sourceStatusId": 1199,
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 30,
+     "speedMultiplier": 1.2
+    }
+   }
+  },
+  {
+   "id": "dnc.arms_length",
+   "name": "親疏自行",
+   "sourceActionIds": [
+    7548
+   ],
+   "sourceUnlockLevel": 32,
+   "iconId": 822,
+   "minPermanentLevel": 32,
+   "category": "tactical",
+   "jobIds": [
+    "DNC"
+   ],
+   "tags": [
+    "survival",
+    "knockback"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "surecast",
+    "durationSeconds": 6,
+    "cooldownSeconds": 120.0
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "dnc.foundation",
+   "name": "舞者・基礎",
+   "jobIds": [
+    "DNC"
+   ],
+   "startingAbilityIds": [
+    "dnc.cascade",
+    "dnc.fountain"
+   ],
+   "preferredTags": [
+    "ranged",
+    "dance"
+   ],
+   "preferredFamilyIds": [
+    "dnc.single_combo",
+    "dnc.dance"
+   ],
+   "abilityPriority": [
+    "dnc.fountain",
+    "dnc.cascade"
+   ],
+   "approachDistance": 16,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

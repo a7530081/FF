@@ -1,0 +1,1496 @@
+{
+ "schema": "e28-xdef-dt-2-quest/1",
+ "lane": "xdef-dt-2",
+ "questId": 70448,
+ "name": "一路向北",
+ "nativeId": "KinGmd101_04912",
+ "level": 95,
+ "genre": "黃金遺產",
+ "journalCategory": "黃金遺產主線任務",
+ "groups": [
+  "msq:dawntrail"
+ ],
+ "chain": {
+  "position": 53,
+  "of": 125,
+  "slice": 2,
+  "orderKey": 38920,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70447
+  ],
+  "previousNames": [
+   "前路皆光明"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 95,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1047742,
+  "name": "艾倫維爾",
+  "territoryId": 1185,
+  "levelRow": 10306673,
+  "position": [
+   47.065,
+   48.0,
+   -425.556
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1185,
+   "instanceId": 10306673,
+   "policy": "quest-gated",
+   "layer": "QST_KinGmc115"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1046952,
+  "name": "艾倫維爾",
+  "kind": "ENpcResident",
+  "territoryId": 1190,
+  "levelRow": 10434563,
+  "position": [
+   344.595,
+   -1.517,
+   446.525
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1190,
+   "instanceId": 10434563,
+   "policy": "quest-gated",
+   "layer": "QST_KinGmd101"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "薩卡圖拉爾關門前的艾倫維爾正打算出發。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047742,
+     "name": "艾倫維爾",
+     "territoryId": 1185,
+     "levelRow": 10306673,
+     "position": [
+      47.065,
+      48.0,
+      -425.556
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1185,
+      "instanceId": 10306673,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmc115"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1047742,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "出發前的準備已經萬無一失。和薩卡圖拉爾關門前的勇連隊的守門人談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和勇連隊的守門人對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1047742,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR0",
+     "candidateScenes": [
+      3
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047484,
+     "name": "勇連隊的守門人",
+     "territoryId": 1185,
+     "levelRow": 10465666,
+     "position": [
+      50.997,
+      48.0,
+      -430.821
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1185,
+      "instanceId": 10465666,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1047484,
+     "actorName": "勇連隊的守門人",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1047742,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 3,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "unknown",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "talk",
+    "zone-arrival"
+   ],
+   "journalText": "將通行證出示給了守門人。越過佐戈永結橋前往夏勞尼荒野。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和勇連隊的守門人對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "candidateScenes": [
+      4
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1047484,
+     "actorName": "勇連隊的守門人",
+     "actorDefine": "ACTOR1",
+     "candidateScenes": [
+      5
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047484,
+     "name": "勇連隊的守門人",
+     "territoryId": 1185,
+     "levelRow": 10465666,
+     "position": [
+      50.997,
+      48.0,
+      -430.821
+     ],
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRowCandidates": [
+      10465666
+     ],
+     "areaRows": [
+      10467408
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1185,
+      "instanceId": 10465666,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 10467408,
+     "territoryId": 1190,
+     "position": [
+      282.414,
+      1.831,
+      734.359
+     ],
+     "radius": 305.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1047484,
+     "actorName": "勇連隊的守門人",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047742,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 4,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 5,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "來到了薩卡圖拉爾。和夏勞尼荒野圖萊尤拉關門附近的「艾倫維爾」交談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和圖萊尤拉關門附近的艾倫維爾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1046949,
+     "actorName": "曬黑的犎牛馴養人",
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      9
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046948,
+     "name": "艾倫維爾",
+     "territoryId": 1190,
+     "levelRow": 10434540,
+     "position": [
+      276.203,
+      10.513,
+      663.477
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1190,
+      "instanceId": 10434540,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046948,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046949,
+     "actorName": "曬黑的犎牛馴養人",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 9,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和艾倫維爾進行交談，決定消磨時間等待外借的犎牛準備就緒。再次和胡薩塔伊驛鎮前的艾倫維爾談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "再次和艾倫維爾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1046949,
+     "actorName": "曬黑的犎牛馴養人",
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      12
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1046950,
+     "actorName": null,
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      13
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046951,
+     "name": "艾倫維爾",
+     "territoryId": 1190,
+     "levelRow": 10434556,
+     "position": [
+      259.289,
+      -6.481,
+      474.85
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1190,
+      "instanceId": 10434556,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046951,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046949,
+     "actorName": "曬黑的犎牛馴養人",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046950,
+     "actorName": null,
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 12,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 13,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和艾倫維爾一起在胡薩塔伊驛鎮目睹了一場糾紛，並與艾斯蒂尼安重逢。進一步和胡薩塔伊驛鎮的艾倫維爾談談。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "進一步和艾倫維爾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1046949,
+     "actorName": "曬黑的犎牛馴養人",
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      16
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046952,
+     "name": "艾倫維爾",
+     "territoryId": 1190,
+     "levelRow": 10434563,
+     "position": [
+      344.595,
+      -1.517,
+      446.525
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1190,
+      "instanceId": 10434563,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1046952,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046949,
+     "actorName": "曬黑的犎牛馴養人",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "reward"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 16,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1047742,
+   "name": "艾倫維爾",
+   "levelRow": 10306673,
+   "territoryId": 1185,
+   "position": [
+    47.065,
+    48.0,
+    -425.556
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1185,
+    "instanceId": 10306673,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047484,
+   "name": "勇連隊的守門人",
+   "levelRow": 10465666,
+   "territoryId": 1185,
+   "position": [
+    50.997,
+    48.0,
+    -430.821
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1185,
+    "instanceId": 10465666,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046948,
+   "name": "艾倫維爾",
+   "levelRow": 10434540,
+   "territoryId": 1190,
+   "position": [
+    276.203,
+    10.513,
+    663.477
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190,
+    "instanceId": 10434540,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046949,
+   "name": "曬黑的犎牛馴養人",
+   "levelRow": 10434544,
+   "territoryId": 1190,
+   "position": [
+    272.176,
+    11.013,
+    664.473
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190,
+    "instanceId": 10434544,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046950,
+   "name": null,
+   "levelRow": 10434546,
+   "territoryId": 1190,
+   "position": [
+    272.602,
+    10.628,
+    660.395
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046951,
+   "name": "艾倫維爾",
+   "levelRow": 10434556,
+   "territoryId": 1190,
+   "position": [
+    259.289,
+    -6.481,
+    474.85
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190,
+    "instanceId": 10434556,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046952,
+   "name": "艾倫維爾",
+   "levelRow": 10434563,
+   "territoryId": 1190,
+   "position": [
+    344.595,
+    -1.517,
+    446.525
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190,
+    "instanceId": 10434563,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 1190,
+    "name": "夏勞尼荒野",
+    "bg": "ex5/01_xkt_x6/fld/x6f1/level/x6f1"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 10434585,
+    "territoryId": 1190,
+    "position": [
+     281.128,
+     12.075,
+     680.122
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 10434589,
+    "territoryId": 1190,
+    "position": [
+     346.766,
+     -1.581,
+     449.769
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 1432,
+   "expFactor": 400,
+   "items": [
+    {
+     "itemId": 44085,
+     "name": "紙杯甜瑪芬",
+     "count": 2,
+     "stain": 0
+    }
+   ],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE_01",
+   "cutsceneId": 3327,
+   "path": "cut/ex5/kinact/kinact04010/kinact04010.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUTSCENE_02",
+   "cutsceneId": 3328,
+   "path": "cut/ex5/kinact/kinact04020/kinact04020.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUTSCENE_03",
+   "cutsceneId": 3329,
+   "path": "cut/ex5/kinact/kinact04030/kinact04030.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/70448.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 8,
+   "join": 3
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 6,
+    "role": "fade-transition"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 14,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 17,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 3,
+    "actor": {
+     "id": 1046950,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1046950,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 14,
+   "readable": true,
+   "compared": 11,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    }
+   ],
+   "exactPairing": "14 IsAcceptEvent listeners vs 17 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   1185,
+   1190
+  ],
+  "notServed": [
+   1185,
+   1190
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 2,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 勇連隊的守門人 (ACTOR1): alignment is order-dp only, candidate scene run [2]",
+    "sequence": 1,
+    "actorId": 1047484,
+    "candidateScenes": [
+     2
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 (talk/zone-arrival): no pinned interaction for the step's target actor(s) [1047484]; candidates [{'actorId': 1047484, 'actorName': '勇連隊的守門人', 'scenes': [5], 'confidence': 'order-dp'}]",
+    "sequence": 2,
+    "candidateScenes": [
+     5
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [],
+  "territoriesNotServed": [
+   1185,
+   1190
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1185 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1185
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1190 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1190
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-dt-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

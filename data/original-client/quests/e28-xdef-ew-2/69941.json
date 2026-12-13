@@ -1,0 +1,1449 @@
+{
+ "schema": "e28-xdef-ew-2-quest/1",
+ "lane": "xdef-ew-2",
+ "questId": 69941,
+ "name": "薄情之人",
+ "nativeId": "AktKmc107_04405",
+ "level": 84,
+ "genre": "曉月之終途",
+ "journalCategory": "曉月之終途主線任務",
+ "groups": [
+  "msq:endwalker"
+ ],
+ "chain": {
+  "position": 49,
+  "of": 155,
+  "slice": 2,
+  "orderKey": 37260,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69940
+  ],
+  "previousNames": [
+   "一同散步"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 84,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1038931,
+  "name": "桑克瑞德",
+  "territoryId": 959,
+  "levelRow": 8949949,
+  "position": [
+   615.915,
+   -168.0,
+   -657.724
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 959,
+   "instanceId": 8949949,
+   "policy": "quest-gated",
+   "layer": "QST_AktKmc107",
+   "position": [
+    615.9154,
+    -168,
+    -657.7238
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1038935,
+  "name": "尤里安傑",
+  "territoryId": 959,
+  "levelRow": 8950126,
+  "position": [
+   68.534,
+   75.718,
+   -23.485
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 959,
+   "instanceId": 8950126,
+   "policy": "quest-gated",
+   "layer": "QST_AktKmc108",
+   "position": [
+    68.5339,
+    75.718,
+    -23.4853
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "最偉大的森林的桑克瑞德發現了什麼。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038931,
+     "name": "桑克瑞德",
+     "territoryId": 959,
+     "levelRow": 8949949,
+     "position": [
+      615.915,
+      -168.0,
+      -657.724
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 959,
+      "instanceId": 8949949,
+      "policy": "quest-gated",
+      "layer": "QST_AktKmc107",
+      "position": [
+       615.9154,
+       -168,
+       -657.7238
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038931,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038932,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "桑克瑞德讓冒險者去尋找尤里安傑。在最佳威兔洞乙太之光附近的〔…〕進行張望。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕張望",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2012184,
+       "name": null,
+       "raw": [
+        2012184,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2012184,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 8949956,
+       "territoryId": 959,
+       "position": [
+        73.848,
+        -133.07,
+        -512.237
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2012184
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-ew patch",
+       "territory": 959,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 2012184,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038931,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038932,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "system-message"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    },
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "發現尤里安傑前往了出入口方向。在最佳威兔洞出口的〔…〕進行張望。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕張望",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2012185,
+       "name": null,
+       "raw": [
+        2012185,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2012185,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 1,
+     "levelRows": [
+      {
+       "levelRow": 8953863,
+       "territoryId": 959,
+       "position": [
+        -5.404,
+        -49.029,
+        -269.219
+       ],
+       "radius": 0.992,
+       "levelType": 45,
+       "eobjObject": 2012185
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-ew patch",
+       "territory": 959,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 2012185,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038933,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "other"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "kill",
+    "talk"
+   ],
+   "journalText": "追上了走遠的尤里安傑。在不被尤里安傑發現的情況下追蹤他。\n\n※追蹤狀態被解除時，再次回到〔…〕便可重新進入追蹤狀態。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "跟蹤尤里安傑",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AH",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040546,
+     "name": "尤里安傑",
+     "territoryId": 959,
+     "levelRow": 8956877,
+     "position": [
+      68.613,
+      75.774,
+      -23.708
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 959,
+      "instanceId": 8956877,
+      "policy": "quest-gated",
+      "layer": "QST_AktKmc107",
+      "position": [
+       68.613,
+       75.7744,
+       -23.7081
+      ]
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2012185,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 8957033,
+       "territoryId": 959,
+       "position": [
+        57.746,
+        70.037,
+        -28.125
+       ],
+       "radius": 203.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 9034775,
+       "territoryId": 959,
+       "position": [
+        -5.509,
+        -50.677,
+        -269.246
+       ],
+       "radius": 104.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 8956877,
+       "territoryId": 959,
+       "position": [
+        68.613,
+        75.774,
+        -23.708
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "eobjObject": 1040546
+      },
+      {
+       "levelRow": 8953863,
+       "territoryId": 959,
+       "position": [
+        -5.404,
+        -49.029,
+        -269.219
+       ],
+       "radius": 0.992,
+       "levelType": 45,
+       "eobjObject": 2012185
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-ew patch",
+       "territory": 959,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 8957033,
+     "territoryId": 959,
+     "position": [
+      57.746,
+      70.037,
+      -28.125
+     ],
+     "radius": 203.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 2,
+     "levelRow": 9034775,
+     "territoryId": 959,
+     "position": [
+      -5.509,
+      -50.677,
+      -269.246
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 5000000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "other",
+     "trigger": "other",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012707,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1040546,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012185,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012186,
+     "actorName": null,
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038933,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "other"
+    },
+    {
+     "scene": 11,
+     "role": "other"
+    },
+    {
+     "scene": 12,
+     "role": "cutscene"
+    },
+    {
+     "scene": 14,
+     "role": "other"
+    },
+    {
+     "scene": 15,
+     "role": "cutscene"
+    },
+    {
+     "scene": 16,
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "追上了尤里安傑，瞭解了他的想法。和嘆息海北部的尤里安傑談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和尤里安傑對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038935,
+     "name": "尤里安傑",
+     "territoryId": 959,
+     "levelRow": 8950126,
+     "position": [
+      68.534,
+      75.718,
+      -23.485
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 959,
+      "instanceId": 8950126,
+      "policy": "quest-gated",
+      "layer": "QST_AktKmc108",
+      "position": [
+       68.5339,
+       75.718,
+       -23.4853
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038935,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 19,
+     "scenes": [
+      19
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 19,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1038931,
+   "name": "桑克瑞德",
+   "levelRow": 8949949,
+   "territoryId": 959,
+   "position": [
+    615.915,
+    -168.0,
+    -657.724
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 959,
+    "instanceId": 8949949,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmc107",
+    "position": [
+     615.9154,
+     -168,
+     -657.7238
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038932,
+   "name": "雅・修朵拉",
+   "levelRow": 8949951,
+   "territoryId": 959,
+   "position": [
+    617.076,
+    -168.0,
+    -656.571
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 959,
+    "instanceId": 8949951,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmc107",
+    "position": [
+     617.0764,
+     -168,
+     -656.5711
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038933,
+   "name": "尤里安傑",
+   "levelRow": 8953864,
+   "territoryId": 959,
+   "position": [
+    -5.509,
+    -52.384,
+    -269.246
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 959,
+    "instanceId": 8953864,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmc107",
+    "position": [
+     -5.5085,
+     -52.3842,
+     -269.2455
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1040546,
+   "name": "尤里安傑",
+   "levelRow": 8956877,
+   "territoryId": 959,
+   "position": [
+    68.613,
+    75.774,
+    -23.708
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 959,
+    "instanceId": 8956877,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmc107",
+    "position": [
+     68.613,
+     75.7744,
+     -23.7081
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038935,
+   "name": "尤里安傑",
+   "levelRow": 8950126,
+   "territoryId": 959,
+   "position": [
+    68.534,
+    75.718,
+    -23.485
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 959,
+    "instanceId": 8950126,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmc108",
+    "position": [
+     68.5339,
+     75.718,
+     -23.4853
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 8994317,
+    "territoryId": 959,
+    "position": [
+     65.739,
+     75.649,
+     -23.505
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 1046,
+   "expFactor": 400,
+   "items": [
+    {
+     "itemId": 35691,
+     "name": "弗里金腳部裝備箱（品級533）",
+     "count": 1,
+     "stain": 0
+    }
+   ],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE0",
+   "cutsceneId": 2650,
+   "path": "cut/ex4/aktkmc/aktkmc10710/aktkmc10710.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/69941.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 3,
+   "order-dp": 9
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1,
+    2,
+    3
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 13,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 17,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 18,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 12,
+   "readable": true,
+   "compared": 11,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR2"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "closedCapabilities": [
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   959
+  ],
+  "notServed": [
+   959
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 10,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 指定地點 (EOBJECT0): alignment is order-dp only, candidate scene run [4]",
+    "sequence": 1,
+    "actorId": 2012184,
+    "candidateScenes": [
+     4
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 指定地點 (EOBJECT1): alignment is order-dp only, candidate scene run [7]",
+    "sequence": 2,
+    "actorId": 2012185,
+    "candidateScenes": [
+     7
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 尤里安傑 (ACTOR2): alignment is order-dp only, candidate scene run [8]",
+    "sequence": 2,
+    "actorId": 1038933,
+    "candidateScenes": [
+     8
+    ]
+   },
+   {
+    "kind": "kill-target-open",
+    "datum": "seq 3 todo 2 跟蹤尤里安傑: no BNpcBase listener row in the Quest sheet (enemy group 5000000 or use-action)",
+    "todoIndex": 2
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor None (None): alignment is order-dp only, candidate scene run [9]",
+    "sequence": 3,
+    "actorId": 5000000,
+    "candidateScenes": [
+     9
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor None (EOBJECT2): alignment is order-dp only, candidate scene run [11]",
+    "sequence": 3,
+    "actorId": 2012707,
+    "candidateScenes": [
+     11
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 尤里安傑 (ACTOR3): alignment is order-dp only, candidate scene run [12]",
+    "sequence": 3,
+    "actorId": 1040546,
+    "candidateScenes": [
+     12
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 指定地點 (EOBJECT1): alignment is order-dp only, candidate scene run [14]",
+    "sequence": 3,
+    "actorId": 2012185,
+    "candidateScenes": [
+     14
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor None (EOBJECT3): alignment is order-dp only, candidate scene run [15]",
+    "sequence": 3,
+    "actorId": 2012186,
+    "candidateScenes": [
+     15
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 尤里安傑 (ACTOR2): alignment is order-dp only, candidate scene run [16]",
+    "sequence": 3,
+    "actorId": 1038933,
+    "candidateScenes": [
+     16
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 959 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 959
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-ew-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-ew-2 (inventory and draft definitions of this id)"
+ }
+}

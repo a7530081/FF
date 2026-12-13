@@ -1,0 +1,3272 @@
+{
+ "schema": "e28-xdef-ew-1-quest/1",
+ "lane": "xdef-ew-1",
+ "questId": 69908,
+ "name": "代米爾遺烈鄉",
+ "nativeId": "AktKma116_04372",
+ "level": 80,
+ "genre": "曉月之終途",
+ "journalCategory": "曉月之終途主線任務",
+ "groups": [
+  "msq:endwalker"
+ ],
+ "chain": {
+  "position": 16,
+  "of": 155,
+  "slice": 1,
+  "orderKey": 36860,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69907
+  ],
+  "previousNames": [
+   "神祇居住的宮殿"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 80,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1038616,
+  "name": "摩提夏",
+  "territoryId": 957,
+  "levelRow": 8931652,
+  "position": [
+   -278.861,
+   2.739,
+   532.046
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 957,
+   "instanceId": 8931652,
+   "policy": "quest-gated",
+   "layer": "QST_AktKma115",
+   "position": [
+    -278.8606,
+    2.7394,
+    532.046
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1038635,
+  "name": "尼答娜",
+  "territoryId": 957,
+  "levelRow": 8952244,
+  "position": [
+   -487.141,
+   49.162,
+   153.455
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 957,
+   "instanceId": 8952244,
+   "policy": "quest-gated",
+   "layer": "QST_AktKma116",
+   "position": [
+    -487.1411,
+    49.1617,
+    153.455
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "白濱村的摩提夏好像很高興的樣子。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038616,
+     "name": "摩提夏",
+     "territoryId": 957,
+     "levelRow": 8931652,
+     "position": [
+      -278.861,
+      2.739,
+      532.046
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8931652,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma115",
+      "position": [
+       -278.8606,
+       2.7394,
+       532.046
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038616,
+     "actorName": "摩提夏",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "從摩提夏那裡聽說尼答娜是一名悌陽象族女性。在薩維奈島代米爾遺烈鄉尋找尼答娜。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找尼答娜",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038620,
+     "name": "尼答娜",
+     "territoryId": 957,
+     "levelRow": 8952228,
+     "position": [
+      -477.656,
+      5.081,
+      19.219
+     ],
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "INFERRED: NPC table row (blk-npcs-ew), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8952228,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -477.6556,
+       5.0809,
+       19.2191
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 8952248,
+     "territoryId": 957,
+     "position": [
+      -477.0,
+      3.18,
+      20.0
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1038620,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038616,
+     "actorName": "摩提夏",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1040279,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR12",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1040280,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR13",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1040281,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR14",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "cutscene"
+    },
+    {
+     "scene": 14,
+     "role": "talk"
+    },
+    {
+     "scene": 15,
+     "role": "talk"
+    },
+    {
+     "scene": 16,
+     "role": "talk"
+    },
+    {
+     "scene": 17,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "找到了倒在地上睡過去的尼答娜等人。和代米爾遺烈鄉的尼答娜談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和尼答娜對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038631,
+     "name": "尼答娜",
+     "territoryId": 957,
+     "levelRow": 8951244,
+     "position": [
+      -510.787,
+      11.975,
+      117.718
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8951244,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -510.7873,
+       11.9753,
+       117.7183
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038631,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR15",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 18,
+     "scenes": [
+      18
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038632,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR16",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 19,
+     "scenes": [
+      19
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038633,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR17",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 20,
+     "scenes": [
+      20
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038634,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR18",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 21,
+     "scenes": [
+      21
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "talk"
+    },
+    {
+     "scene": 19,
+     "role": "talk"
+    },
+    {
+     "scene": 20,
+     "role": "talk"
+    },
+    {
+     "scene": 21,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "尼答娜提議測試光之加護。和代米爾遺烈鄉附近山丘上的尼答娜談談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "再次和尼答娜對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038635,
+     "name": "尼答娜",
+     "territoryId": 957,
+     "levelRow": 8952244,
+     "position": [
+      -487.141,
+      49.162,
+      153.455
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8952244,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -487.1411,
+       49.1617,
+       153.455
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 22,
+     "scenes": [
+      22
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038636,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR20",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 23,
+     "scenes": [
+      23
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038632,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR16",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 24,
+     "scenes": [
+      24
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "talk"
+    },
+    {
+     "scene": 23,
+     "role": "system-message"
+    },
+    {
+     "scene": 24,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "follow-area",
+    "talk"
+   ],
+   "journalText": "從尼答娜那裡聽取了實驗的說明。和代米爾遺烈鄉附近山丘上的醉醺醺的迪帕交談，跟隨它的引導接受乙太放射實驗。\n\n※帶路狀態被解除時，再次與醉醺醺的迪帕對話便可進入帶路狀態。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AH",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038636,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 8952245,
+     "position": [
+      -485.699,
+      49.104,
+      152.924
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8952245,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -485.6995,
+       49.1038,
+       152.9244
+      ]
+     }
+    },
+    {
+     "enpcBaseId": 1041219,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 9006830,
+     "position": [
+      -425.414,
+      38.415,
+      160.121
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 9006830,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -425.414,
+       38.415,
+       160.1206
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [
+    {
+     "todoIndex": 3,
+     "text": "和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "areaRows": [],
+     "completedByInteraction": [
+      {
+       "actorId": 1038636,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 26,
+       "confidence": "order-dp"
+      },
+      {
+       "actorId": 1041219,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 27,
+       "confidence": "order-dp"
+      }
+     ],
+     "evidence": "INFERRED: special 5000000 (enemy-group pseudo listener) without BNpcBase target; text asks to go to / follow to a place; the step is completed by the listed talk interaction"
+    }
+   ],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038636,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR20",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 26,
+     "scenes": [
+      26
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 5,
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1041219,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR21",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 27,
+     "scenes": [
+      27
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 5,
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 28,
+     "scenes": [
+      28
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012551,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 30,
+     "scenes": [
+      30
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 26,
+     "role": "talk"
+    },
+    {
+     "scene": 27,
+     "role": "talk"
+    },
+    {
+     "scene": 28,
+     "role": "talk"
+    },
+    {
+     "scene": 30,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "follow-area",
+    "talk"
+   ],
+   "journalText": "接受了第一次乙太放射，沒有出現問題。和附近的醉醺醺的迪帕交談，再次接受乙太放射。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "再次和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AH",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1041219,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 9006830,
+     "position": [
+      -425.414,
+      38.415,
+      160.121
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 9006830,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -425.414,
+       38.415,
+       160.1206
+      ]
+     }
+    },
+    {
+     "enpcBaseId": 1041220,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 9006832,
+     "position": [
+      -419.608,
+      43.95,
+      87.302
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 9006832,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -419.6078,
+       43.9501,
+       87.3025
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [
+    {
+     "todoIndex": 4,
+     "text": "再次和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "areaRows": [],
+     "completedByInteraction": [
+      {
+       "actorId": 1041219,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 31,
+       "confidence": "order-dp"
+      },
+      {
+       "actorId": 1041220,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 32,
+       "confidence": "order-dp"
+      }
+     ],
+     "evidence": "INFERRED: special 5000000 (enemy-group pseudo listener) without BNpcBase target; text asks to go to / follow to a place; the step is completed by the listed talk interaction"
+    }
+   ],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1041219,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR21",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 31,
+     "scenes": [
+      31
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 6,
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1041220,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR22",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 32,
+     "scenes": [
+      32
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 6,
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 33,
+     "scenes": [
+      33
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 33,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012552,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 35,
+     "scenes": [
+      35
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 31,
+     "role": "talk"
+    },
+    {
+     "scene": 32,
+     "role": "talk"
+    },
+    {
+     "scene": 33,
+     "role": "talk"
+    },
+    {
+     "scene": 35,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "follow-area",
+    "talk"
+   ],
+   "journalText": "接受了第二次乙太放射，沒有出現問題。和附近的醉醺醺的迪帕交談，再次接受乙太放射。",
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "進一步和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AH",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1041220,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 9006832,
+     "position": [
+      -419.608,
+      43.95,
+      87.302
+     ],
+     "role": "target",
+     "todoIndex": 5,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 9006832,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -419.6078,
+       43.9501,
+       87.3025
+      ]
+     }
+    },
+    {
+     "enpcBaseId": 1041221,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 9006833,
+     "position": [
+      -444.703,
+      49.551,
+      97.197
+     ],
+     "role": "target",
+     "todoIndex": 5,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 9006833,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -444.7032,
+       49.551,
+       97.1969
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [
+    {
+     "todoIndex": 5,
+     "text": "進一步和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "areaRows": [],
+     "completedByInteraction": [
+      {
+       "actorId": 1041220,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 36,
+       "confidence": "order-dp"
+      },
+      {
+       "actorId": 1041221,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 37,
+       "confidence": "order-dp"
+      }
+     ],
+     "evidence": "INFERRED: special 5000000 (enemy-group pseudo listener) without BNpcBase target; text asks to go to / follow to a place; the step is completed by the listed talk interaction"
+    }
+   ],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1041220,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR22",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 36,
+     "scenes": [
+      36
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 7,
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1041221,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR23",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 37,
+     "scenes": [
+      37
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 7,
+     "playPlan": [
+      {
+       "scene": 37,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 38,
+     "scenes": [
+      38
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 38,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012553,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 40,
+     "scenes": [
+      40
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 40,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 36,
+     "role": "talk"
+    },
+    {
+     "scene": 37,
+     "role": "talk"
+    },
+    {
+     "scene": 38,
+     "role": "talk"
+    },
+    {
+     "scene": 40,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 7,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "follow-area",
+    "talk"
+   ],
+   "journalText": "接受了第三次乙太放射，沒有出現問題。和附近的醉醺醺的迪帕交談，接受最後一次乙太放射。",
+   "journalKey": "SEQ_07",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 6,
+     "text": "再一次和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 6,
+     "var": "UI8AH",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1041221,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 9006833,
+     "position": [
+      -444.703,
+      49.551,
+      97.197
+     ],
+     "role": "target",
+     "todoIndex": 6,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 9006833,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -444.7032,
+       49.551,
+       97.1969
+      ]
+     }
+    },
+    {
+     "enpcBaseId": 1038637,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 8952246,
+     "position": [
+      -484.591,
+      54.185,
+      128.36
+     ],
+     "role": "target",
+     "todoIndex": 6,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8952246,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -484.5909,
+       54.1852,
+       128.3601
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [
+    {
+     "todoIndex": 6,
+     "text": "再一次和醉醺醺的迪帕對話 跟隨它的引導移動",
+     "areaRows": [],
+     "completedByInteraction": [
+      {
+       "actorId": 1041221,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 41,
+       "confidence": "order-dp"
+      },
+      {
+       "actorId": 1038637,
+       "actorName": "醉醺醺的迪帕",
+       "headScene": 42,
+       "confidence": "order-dp"
+      }
+     ],
+     "evidence": "INFERRED: special 5000000 (enemy-group pseudo listener) without BNpcBase target; text asks to go to / follow to a place; the step is completed by the listed talk interaction"
+    }
+   ],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1041221,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR23",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 41,
+     "scenes": [
+      41
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 8,
+     "playPlan": [
+      {
+       "scene": 41,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038637,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR24",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 42,
+     "scenes": [
+      42
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 8,
+     "playPlan": [
+      {
+       "scene": 42,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 43,
+     "scenes": [
+      43
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 43,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2012592,
+     "actorName": null,
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 44,
+     "scenes": [
+      44
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 44,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 41,
+     "role": "talk"
+    },
+    {
+     "scene": 42,
+     "role": "talk"
+    },
+    {
+     "scene": 43,
+     "role": "talk"
+    },
+    {
+     "scene": 44,
+     "role": "empty-handler"
+    }
+   ]
+  },
+  {
+   "seq": 8,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "接受了第四次乙太放射，仍然沒有出現問題。回收附近的醉醺醺的迪帕。",
+   "journalKey": "SEQ_08",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 7,
+     "text": "獲取〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003181,
+       "name": "醉醺醺的迪帕",
+       "raw": [
+        2003181,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 7,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038637,
+     "name": "醉醺醺的迪帕",
+     "territoryId": 957,
+     "levelRow": 8952246,
+     "position": [
+      -484.591,
+      54.185,
+      128.36
+     ],
+     "role": "target",
+     "todoIndex": 7,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8952246,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -484.5909,
+       54.1852,
+       128.3601
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038637,
+     "actorName": "醉醺醺的迪帕",
+     "actorDefine": "ACTOR24",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 45,
+     "scenes": [
+      45
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 45,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 46,
+     "scenes": [
+      46
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 46,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 45,
+     "role": "talk"
+    },
+    {
+     "scene": 46,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "回收了醉醺醺的迪帕。將〔…〕交給代米爾遺烈鄉附近山丘上的尼答娜。",
+   "journalKey": "SEQ_09",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 8,
+     "text": "將〔…〕交給尼答娜",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003181,
+       "name": "醉醺醺的迪帕",
+       "raw": [
+        2003181,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 8,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1038635,
+     "name": "尼答娜",
+     "territoryId": 957,
+     "levelRow": 8952244,
+     "position": [
+      -487.141,
+      49.162,
+      153.455
+     ],
+     "role": "target",
+     "todoIndex": 8,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 957,
+      "instanceId": 8952244,
+      "policy": "quest-gated",
+      "layer": "QST_AktKma116",
+      "position": [
+       -487.1411,
+       49.1617,
+       153.455
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "followAreas": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1038635,
+     "actorName": "尼答娜",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 47,
+     "scenes": [
+      47,
+      48
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 47,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 48,
+       "playAfter": 47,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2003181,
+       "name": "醉醺醺的迪帕"
+      }
+     ],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 47,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 48,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1038616,
+   "name": "摩提夏",
+   "levelRow": 8931652,
+   "territoryId": 957,
+   "position": [
+    -278.861,
+    2.739,
+    532.046
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8931652,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma115",
+    "position": [
+     -278.8606,
+     2.7394,
+     532.046
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038620,
+   "name": "尼答娜",
+   "levelRow": 8952228,
+   "territoryId": 957,
+   "position": [
+    -477.656,
+    5.081,
+    19.219
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952228,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -477.6556,
+     5.0809,
+     19.2191
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038621,
+   "name": null,
+   "levelRow": 8952229,
+   "territoryId": 957,
+   "position": [
+    -468.33,
+    5.336,
+    28.118
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-ew patch",
+    "territory": 957
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038622,
+   "name": null,
+   "levelRow": 8952230,
+   "territoryId": 957,
+   "position": [
+    -473.194,
+    5.595,
+    34.962
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-ew patch",
+    "territory": 957
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038623,
+   "name": null,
+   "levelRow": 8952231,
+   "territoryId": 957,
+   "position": [
+    -480.908,
+    4.407,
+    29.558
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-ew patch",
+    "territory": 957
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1040279,
+   "name": "桑克瑞德",
+   "levelRow": 8956952,
+   "territoryId": 957,
+   "position": [
+    -468.766,
+    5.323,
+    17.812
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8956952,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -468.7658,
+     5.3232,
+     17.8117
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1040280,
+   "name": "尤里安傑",
+   "levelRow": 8956954,
+   "territoryId": 957,
+   "position": [
+    -464.515,
+    5.432,
+    19.114
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8956954,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -464.5146,
+     5.4318,
+     19.1143
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1040281,
+   "name": "艾斯蒂尼安",
+   "levelRow": 8956955,
+   "territoryId": 957,
+   "position": [
+    -464.0,
+    5.406,
+    23.0
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8956955,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -464,
+     5.4062,
+     23
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038631,
+   "name": "尼答娜",
+   "levelRow": 8951244,
+   "territoryId": 957,
+   "position": [
+    -510.787,
+    11.975,
+    117.718
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8951244,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -510.7873,
+     11.9753,
+     117.7183
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038632,
+   "name": "瓦爾桑",
+   "levelRow": 8952240,
+   "territoryId": 957,
+   "position": [
+    -513.0,
+    11.975,
+    117.0
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952240,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -513,
+     11.9753,
+     117
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038633,
+   "name": "桑克瑞德",
+   "levelRow": 8952242,
+   "territoryId": 957,
+   "position": [
+    -510.439,
+    11.975,
+    114.0
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952242,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -510.4385,
+     11.9753,
+     114
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038634,
+   "name": "尤里安傑",
+   "levelRow": 8952243,
+   "territoryId": 957,
+   "position": [
+    -509.042,
+    11.975,
+    114.0
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952243,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -509.042,
+     11.9753,
+     114
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038635,
+   "name": "尼答娜",
+   "levelRow": 8952244,
+   "territoryId": 957,
+   "position": [
+    -487.141,
+    49.162,
+    153.455
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952244,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -487.1411,
+     49.1617,
+     153.455
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038636,
+   "name": "醉醺醺的迪帕",
+   "levelRow": 8952245,
+   "territoryId": 957,
+   "position": [
+    -485.699,
+    49.104,
+    152.924
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952245,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -485.6995,
+     49.1038,
+     152.9244
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1041219,
+   "name": "醉醺醺的迪帕",
+   "levelRow": 9006830,
+   "territoryId": 957,
+   "position": [
+    -425.414,
+    38.415,
+    160.121
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 9006830,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -425.414,
+     38.415,
+     160.1206
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1041220,
+   "name": "醉醺醺的迪帕",
+   "levelRow": 9006832,
+   "territoryId": 957,
+   "position": [
+    -419.608,
+    43.95,
+    87.302
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 9006832,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -419.6078,
+     43.9501,
+     87.3025
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1041221,
+   "name": "醉醺醺的迪帕",
+   "levelRow": 9006833,
+   "territoryId": 957,
+   "position": [
+    -444.703,
+    49.551,
+    97.197
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 9006833,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -444.7032,
+     49.551,
+     97.1969
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038637,
+   "name": "醉醺醺的迪帕",
+   "levelRow": 8952246,
+   "territoryId": 957,
+   "position": [
+    -484.591,
+    54.185,
+    128.36
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 957,
+    "instanceId": 8952246,
+    "policy": "quest-gated",
+    "layer": "QST_AktKma116",
+    "position": [
+     -484.5909,
+     54.1852,
+     128.3601
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2003181,
+    "name": "醉醺醺的迪帕",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   47
+  ],
+  "trade": [
+   {
+    "sequence": 255,
+    "actorDefine": "ACTOR19",
+    "scenes": [
+     47
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003181,
+      "name": "醉醺醺的迪帕"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 8,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003181,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003181,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 1375,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE0",
+   "cutsceneId": 2607,
+   "path": "cut/ex4/aktkma/aktkma11610/aktkma11610.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/69908.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 16,
+   "join": 14
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    1
+   ],
+   "stepsWithOrderDpOnly": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 4,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 5,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 6,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 7,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 8,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 9,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 11,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 12,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 13,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 25,
+    "role": "talk"
+   },
+   {
+    "scene": 29,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 34,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 39,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038621,
+     "define": "ACTOR2",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038622,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038623,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038624,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038625,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038626,
+     "define": "ACTOR7",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038627,
+     "define": "ACTOR8",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038628,
+     "define": "ACTOR9",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038629,
+     "define": "ACTOR10",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1038630,
+     "define": "ACTOR11",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 5000000,
+     "define": null,
+     "name": null,
+     "listenerKind": "other"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 5000000,
+     "define": null,
+     "name": null,
+     "listenerKind": "other"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 5000000,
+     "define": null,
+     "name": null,
+     "listenerKind": "other"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 7,
+    "actor": {
+     "id": 5000000,
+     "define": null,
+     "name": null,
+     "listenerKind": "other"
+    },
+    "stepType": "talk"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 40,
+   "readable": true,
+   "compared": 30,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR12"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR13"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR15"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR16"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR17"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR18"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR19"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR20"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR16"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR20"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR21"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR19"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR21"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR22"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR19"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR22"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR23"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR19"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "ACTOR23"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "ACTOR24"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "ACTOR19"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 8,
+     "actorDefine": "ACTOR24"
+    },
+    {
+     "sequence": 8,
+     "actorDefine": "ACTOR19"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "hand-over"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   957
+  ],
+  "notServed": [
+   957
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 17,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 尼答娜 (ACTOR1): alignment is order-dp only, candidate scene run [2]",
+    "sequence": 1,
+    "actorId": 1038620,
+    "candidateScenes": [
+     2
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 29, 34, 39]",
+    "sequence": 1,
+    "candidateScenes": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     25,
+     29,
+     34,
+     39
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 尼答娜 (ACTOR15): alignment is order-dp only, candidate scene run [18]",
+    "sequence": 2,
+    "actorId": 1038631,
+    "candidateScenes": [
+     18
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 醉醺醺的迪帕 (ACTOR20): alignment is order-dp only, candidate scene run [23]",
+    "sequence": 3,
+    "actorId": 1038636,
+    "candidateScenes": [
+     23
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor 醉醺醺的迪帕 (ACTOR20): alignment is order-dp only, candidate scene run [26]",
+    "sequence": 4,
+    "actorId": 1038636,
+    "candidateScenes": [
+     26
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor 醉醺醺的迪帕 (ACTOR21): alignment is order-dp only, candidate scene run [27]",
+    "sequence": 4,
+    "actorId": 1041219,
+    "candidateScenes": [
+     27
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor None (EOBJECT0): alignment is order-dp only, candidate scene run [30]",
+    "sequence": 4,
+    "actorId": 2012551,
+    "candidateScenes": [
+     30
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 醉醺醺的迪帕 (ACTOR21): alignment is order-dp only, candidate scene run [31]",
+    "sequence": 5,
+    "actorId": 1041219,
+    "candidateScenes": [
+     31
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 醉醺醺的迪帕 (ACTOR22): alignment is order-dp only, candidate scene run [32]",
+    "sequence": 5,
+    "actorId": 1041220,
+    "candidateScenes": [
+     32
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor None (EOBJECT1): alignment is order-dp only, candidate scene run [35]",
+    "sequence": 5,
+    "actorId": 2012552,
+    "candidateScenes": [
+     35
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 醉醺醺的迪帕 (ACTOR22): alignment is order-dp only, candidate scene run [36]",
+    "sequence": 6,
+    "actorId": 1041220,
+    "candidateScenes": [
+     36
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 醉醺醺的迪帕 (ACTOR23): alignment is order-dp only, candidate scene run [37]",
+    "sequence": 6,
+    "actorId": 1041221,
+    "candidateScenes": [
+     37
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor None (EOBJECT2): alignment is order-dp only, candidate scene run [40]",
+    "sequence": 6,
+    "actorId": 2012553,
+    "candidateScenes": [
+     40
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7 actor 醉醺醺的迪帕 (ACTOR23): alignment is order-dp only, candidate scene run [41]",
+    "sequence": 7,
+    "actorId": 1041221,
+    "candidateScenes": [
+     41
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7 actor 醉醺醺的迪帕 (ACTOR24): alignment is order-dp only, candidate scene run [42]",
+    "sequence": 7,
+    "actorId": 1038637,
+    "candidateScenes": [
+     42
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7 actor None (EOBJECT3): alignment is order-dp only, candidate scene run [44]",
+    "sequence": 7,
+    "actorId": 2012592,
+    "candidateScenes": [
+     44
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 8 actor 醉醺醺的迪帕 (ACTOR24): alignment is order-dp only, candidate scene run [45]",
+    "sequence": 8,
+    "actorId": 1038637,
+    "candidateScenes": [
+     45
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 957 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 957
+   },
+   {
+    "kind": "script-kind-unverified",
+    "datum": "client script step kinds that no quest in playable.json uses (MEASURED set difference, as lane x-ew-1): move, sequential, short_talk, tutorial; whether the server must answer them is OPEN",
+    "scriptKinds": [
+     "move",
+     "sequential",
+     "short_talk",
+     "tutorial"
+    ]
+   }
+  ],
+  "gateCount": 2
+ },
+ "e28": {
+  "lane": "xdef-ew-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-1 (inventory, draft definitions and scene maps of this id)"
+ }
+}

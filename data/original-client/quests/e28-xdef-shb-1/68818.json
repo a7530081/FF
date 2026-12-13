@@ -1,0 +1,1054 @@
+{
+ "schema": "e28-xdef-shb-1-quest/1",
+ "lane": "xdef-shb-1",
+ "questId": 68818,
+ "name": "尋找阿爾菲諾",
+ "nativeId": "LucKma201_03282",
+ "level": 70,
+ "genre": "漆黑反叛者",
+ "journalCategory": "漆黑反叛者主線任務",
+ "groups": [
+  "msq:shadowbringers"
+ ],
+ "chain": {
+  "position": 4,
+  "of": 157,
+  "slice": 1,
+  "orderKey": 30040,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68817
+  ],
+  "previousNames": [
+   "奔走在諾弗蘭特的人們"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 70,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1028923,
+  "name": "水晶公",
+  "territoryId": 844,
+  "levelRow": 7919070,
+  "position": [
+   0.0,
+   0.0,
+   -6.0
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-shb patch",
+   "territory": 844,
+   "instanceId": 7919070,
+   "policy": "standing",
+   "layer": "QST_ENPC_001"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1029807,
+  "name": "柴莫田梅",
+  "kind": "ENpcResident",
+  "territoryId": 814,
+  "levelRow": 7928993,
+  "position": [
+   802.219,
+   1.272,
+   253.031
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-shb patch",
+   "territory": 814,
+   "instanceId": 7928993,
+   "policy": "quest-gated",
+   "layer": "QST_LucKma201"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "觀星室的水晶公要告訴冒險者見到阿爾菲諾的方法。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1028923,
+     "name": "水晶公",
+     "territoryId": 844,
+     "levelRow": 7919070,
+     "position": [
+      0.0,
+      0.0,
+      -6.0
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 844,
+      "instanceId": 7919070,
+      "policy": "standing",
+      "layer": "QST_ENPC_001"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1028923,
+     "actorName": "水晶公",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "水晶公告訴了冒險者前往珂露西亞島的方法。將〔…〕交給水晶都聖林牧場的柴莫田梅。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給聖林牧場的柴莫田梅",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1027246,
+     "name": "柴莫田梅",
+     "territoryId": 819,
+     "levelRow": 7789184,
+     "position": [
+      -136.955,
+      0.0,
+      -73.754
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7789184,
+      "policy": "standing",
+      "layer": "PUB_ENPC_005_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027246,
+     "actorName": "柴莫田梅",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2,
+      3
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "order:trade-by-step-type",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002699,
+       "name": "給柴莫田梅的信"
+      }
+     ],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "將信交給了柴莫田梅。和水晶都阿馬羅棧橋的新手阿馬羅馴養人談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和新手阿馬羅馴養人對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029806,
+     "name": "新手阿馬羅馴養人",
+     "territoryId": 819,
+     "levelRow": 7928870,
+     "position": [
+      62.406,
+      36.21,
+      -169.385
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7928870,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma201"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-exact",
+     "isAcceptConflict": null,
+     "actorId": 1029806,
+     "actorName": "新手阿馬羅馴養人",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027246,
+     "actorName": "柴莫田梅",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 3,
+   "type": "unknown",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "talk",
+    "zone-arrival"
+   ],
+   "journalText": "和新手阿馬羅馴養人進行了交談，前往珂露西亞島。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和新手阿馬羅馴養人對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029806,
+     "name": "新手阿馬羅馴養人",
+     "territoryId": 819,
+     "levelRow": 7928870,
+     "position": [
+      62.406,
+      36.21,
+      -169.385
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7928870,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma201"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 8037111,
+     "territoryId": 819,
+     "position": [
+      62.21,
+      36.248,
+      -169.367
+     ],
+     "radius": 1.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-exact",
+     "isAcceptConflict": null,
+     "actorId": 1029806,
+     "actorName": "新手阿馬羅馴養人",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "cutscene"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "抵達了珂露西亞島。和碎貝海岸的柴莫田梅談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和柴莫田梅對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029807,
+     "name": "柴莫田梅",
+     "territoryId": 814,
+     "levelRow": 7928993,
+     "position": [
+      802.219,
+      1.272,
+      253.031
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 814,
+      "instanceId": 7928993,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma201"
+     }
+    },
+    {
+     "enpcBaseId": 1029806,
+     "name": "新手阿馬羅馴養人",
+     "territoryId": 819,
+     "levelRow": 7928870,
+     "position": [
+      62.406,
+      36.21,
+      -169.385
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7928870,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma201"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1029807,
+     "actorName": "柴莫田梅",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-exact",
+     "isAcceptConflict": null,
+     "actorId": 1029806,
+     "actorName": "新手阿馬羅馴養人",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-exact",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "reward"
+    },
+    {
+     "scene": 9,
+     "role": "other"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1028923,
+   "name": "水晶公",
+   "levelRow": 7919070,
+   "territoryId": 844,
+   "position": [
+    0.0,
+    0.0,
+    -6.0
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 844,
+    "instanceId": 7919070,
+    "policy": "standing",
+    "layer": "QST_ENPC_001"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1027246,
+   "name": "柴莫田梅",
+   "levelRow": 7789184,
+   "territoryId": 819,
+   "position": [
+    -136.955,
+    0.0,
+    -73.754
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 819,
+    "instanceId": 7789184,
+    "policy": "standing",
+    "layer": "PUB_ENPC_005_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029806,
+   "name": "新手阿馬羅馴養人",
+   "levelRow": 7928870,
+   "territoryId": 819,
+   "position": [
+    62.406,
+    36.21,
+    -169.385
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 819,
+    "instanceId": 7928870,
+    "policy": "quest-gated",
+    "layer": "QST_LucKma201"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029807,
+   "name": "柴莫田梅",
+   "levelRow": 7928993,
+   "territoryId": 814,
+   "position": [
+    802.219,
+    1.272,
+    253.031
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 814,
+    "instanceId": 7928993,
+    "policy": "quest-gated",
+    "layer": "QST_LucKma201"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 814,
+    "name": "珂露西亞島",
+    "bg": "ex3/01_nvt_n4/fld/n4f2/level/n4f2"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 7929152,
+    "territoryId": 814,
+    "position": [
+     797.914,
+     1.777,
+     245.937
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002699,
+    "name": "給柴莫田梅的信",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   2
+  ],
+  "trade": [
+   {
+    "sequence": 1,
+    "actorDefine": "ACTOR1",
+    "scenes": [
+     2
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002699,
+      "name": "給柴莫田梅的信"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 0,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002699,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002699,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 898,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE0",
+   "cutsceneId": 1962,
+   "path": "cut/ex3/lucact/lucact01100/lucact01100.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/68818.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 2,
+   "order-exact": 3
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 7,
+    "role": "other"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 3,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "unknown"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 6,
+   "readable": true,
+   "compared": 5,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    }
+   ],
+   "exactPairing": "6 IsAcceptEvent listeners vs 9 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   814,
+   819,
+   844
+  ],
+  "notServed": [
+   814,
+   819,
+   844
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": true,
+  "openCount": 0,
+  "open": [],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [],
+  "territoriesNotServed": [
+   814,
+   819,
+   844
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 814 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 814
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 819 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 819
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 844 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 844
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-shb-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

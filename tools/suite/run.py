@@ -174,6 +174,13 @@ def suites(args, rundir):
         name = os.path.basename(path)[6:-3].replace('_', '-')
         out.append(Suite(name, 'fast', [PY, '-I', '-B', '-X', 'utf8', path] + (['--selftest'] if negative else []),
                          protects='Encounter data and original table consistency: ' + name))
+    for name, folder, switches in (
+            ('expansion-definitions', 'xdef-audit', ['--check', '--selftest']),
+            ('expansion-territories', 'xter-audit', ['--check', '--selftest']),
+            ('job-kit-data', 'kit-audit', ['--tree', ROOT])):
+        out.append(Suite(name, 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                         'work/codex/takeover3/' + folder + '/prepare.py', *switches],
+                         timeout=900, protects='Offline candidate consistency: ' + name))
     dotnet('GeometrySynthetic', 'Reimagined.Geometry.Checks', 'fast', 'Wall-plane and flood selection checks',
            ['--synthetic'], env={'FFXIV_GEOMETRY_FULL': '1'})
     out.append(Suite('walk-arr-fake', 'fast', [PY, '-I', '-B', '-X', 'utf8', 'tools/claude/walk_arr/check_walk_arr.py'],

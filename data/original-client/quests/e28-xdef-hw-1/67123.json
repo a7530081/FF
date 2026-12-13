@@ -1,0 +1,1328 @@
+{
+ "schema": "e28-xdef-hw-1-quest/1",
+ "lane": "xdef-hw-1",
+ "questId": 67123,
+ "name": "搜索巡邏部隊！",
+ "nativeId": "HeaVna108_01587",
+ "level": 50,
+ "genre": "蒼天伊修加爾德",
+ "journalCategory": "蒼天伊修加爾德主線任務",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "chain": {
+  "position": 8,
+  "of": 138,
+  "slice": 1,
+  "orderKey": 10080,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67122
+  ],
+  "previousNames": [
+   "無法傳達的心意"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 50,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1011231,
+  "name": "雷德沃爾德",
+  "territoryId": 397,
+  "levelRow": 5787359,
+  "position": [
+   503.105,
+   217.945,
+   790.249
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-hw patch",
+   "territory": 397,
+   "instanceId": 5787359,
+   "policy": "standing",
+   "layer": "QST_ENPC_001_HANDLER"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1012340,
+  "name": "巡邏部隊的騎兵",
+  "kind": "ENpcResident",
+  "territoryId": 397,
+  "levelRow": 5856583,
+  "position": [
+   81.828,
+   117.198,
+   152.303
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-hw patch",
+   "territory": 397,
+   "instanceId": 5856583,
+   "policy": "quest-gated",
+   "layer": "QST_HeaVna108"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "隼巢的雷德沃爾德想要向冒險者報告事情的情況。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1011231,
+     "name": "雷德沃爾德",
+     "territoryId": 397,
+     "levelRow": 5787359,
+     "position": [
+      503.105,
+      217.945,
+      790.249
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 5787359,
+      "policy": "standing",
+      "layer": "QST_ENPC_001_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1011231,
+     "actorName": "雷德沃爾德",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "接受了雷德沃爾德的委託，去搜尋失聯的巡邏部隊。和隼巢的阿圖瓦雷爾對話。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和阿圖瓦雷爾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012334,
+     "name": "阿圖瓦雷爾",
+     "territoryId": 397,
+     "levelRow": 5857241,
+     "position": [
+      510.643,
+      217.952,
+      785.245
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 5857241,
+      "policy": "quest-gated",
+      "layer": "QST_MAIN_PUB"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012334,
+     "actorName": "阿圖瓦雷爾",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1011231,
+     "actorName": "雷德沃爾德",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "冒險者和阿圖瓦雷爾負責的區域是交匯河營地一帶。和庫爾札斯西部高地金砧塔北邊的阿圖瓦雷爾對話，尋找消失的巡邏部隊。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和阿圖瓦雷爾對話 尋找消失的巡邏部隊",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012404,
+     "name": "阿圖瓦雷爾",
+     "territoryId": 397,
+     "levelRow": 5893251,
+     "position": [
+      179.54,
+      161.785,
+      132.763
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 5893251,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna108"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012404,
+     "actorName": "阿圖瓦雷爾",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "在交匯河營地上方的懸崖上和阿圖瓦雷爾進行了交談。和庫爾札斯西部高地黑鐵大橋附近的阿圖瓦雷爾對話，繼續尋找消失的巡邏部隊。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和阿圖瓦雷爾對話 繼續尋找消失的巡邏部隊",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012338,
+     "name": "阿圖瓦雷爾",
+     "territoryId": 397,
+     "levelRow": 5856581,
+     "position": [
+      354.675,
+      159.516,
+      140.693
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 5856581,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna108"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012338,
+     "actorName": "阿圖瓦雷爾",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 4,
+   "type": "kill",
+   "alsoTypes": [],
+   "kinds": [
+    "kill"
+   ],
+   "journalText": "在下山的路上和阿圖瓦雷爾進行了交談。在交匯河營地尋找巡邏部隊的騎兵，討伐出現的敵人。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "尋找巡邏部隊的騎兵 討伐出現的敵人",
+     "qty": 3,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 4379,
+     "actorName": null,
+     "actorDefine": null,
+     "candidateScenes": [
+      6
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2005406,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      11
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": null,
+     "max": null,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [
+    {
+     "bnpcBaseId": 4377,
+     "qty": 3,
+     "todoIndex": 3,
+     "listenerRows": [
+      5
+     ],
+     "names": [],
+     "nameStatus": "unresolved",
+     "nameEvidence": null,
+     "listenerConditionValues": [],
+     "placement": {
+      "levelRows": [
+       {
+        "levelRow": 5856587,
+        "territoryId": 397,
+        "position": [
+         77.846,
+         117.198,
+         138.462
+        ],
+        "radius": 6.0,
+        "levelType": 9,
+        "levelObject": 4377,
+        "listenerRow": 5,
+        "evidence": "client-sheet Quest listener row (ConditionType 3 = Level row, ActorSpawnSeq = this step) + Level sheet (type 9, Object = BNpcBase)"
+       }
+      ],
+      "instances": 1,
+      "territoryCandidates": [],
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {
+      "397": false
+     },
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    },
+    {
+     "bnpcBaseId": 4378,
+     "qty": 3,
+     "todoIndex": 3,
+     "listenerRows": [
+      6
+     ],
+     "names": [],
+     "nameStatus": "unresolved",
+     "nameEvidence": null,
+     "listenerConditionValues": [],
+     "placement": {
+      "levelRows": [
+       {
+        "levelRow": 5856588,
+        "territoryId": 397,
+        "position": [
+         73.908,
+         117.19,
+         159.922
+        ],
+        "radius": 6.0,
+        "levelType": 9,
+        "levelObject": 4378,
+        "listenerRow": 6,
+        "evidence": "client-sheet Quest listener row (ConditionType 3 = Level row, ActorSpawnSeq = this step) + Level sheet (type 9, Object = BNpcBase)"
+       }
+      ],
+      "instances": 1,
+      "territoryCandidates": [],
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {
+      "397": false
+     },
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    },
+    {
+     "bnpcBaseId": 4379,
+     "qty": 3,
+     "todoIndex": 3,
+     "listenerRows": [
+      7
+     ],
+     "names": [],
+     "nameStatus": "unresolved",
+     "nameEvidence": null,
+     "listenerConditionValues": [],
+     "placement": {
+      "levelRows": [
+       {
+        "levelRow": 5856589,
+        "territoryId": 397,
+        "position": [
+         99.138,
+         116.839,
+         153.494
+        ],
+        "radius": 6.0,
+        "levelType": 9,
+        "levelObject": 4379,
+        "listenerRow": 7,
+        "evidence": "client-sheet Quest listener row (ConditionType 3 = Level row, ActorSpawnSeq = this step) + Level sheet (type 9, Object = BNpcBase)"
+       }
+      ],
+      "instances": 1,
+      "territoryCandidates": [],
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {
+      "397": false
+     },
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "levelRow": 5856623,
+     "territoryId": 397,
+     "position": [
+      100.181,
+      107.976,
+      124.364
+     ],
+     "radius": 204.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 4379,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "area",
+     "trigger": "area-enter",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012339,
+     "actorName": "阿圖瓦雷爾",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2005406,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1012340,
+     "actorName": "巡邏部隊的騎兵",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 6,
+     "role": "other",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 11,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "在搜索時遭到了異端者部隊的奇襲，不過成功將之擊退。救助交匯河營地的巡邏部隊的騎兵。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "救助巡邏部隊的騎兵",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012340,
+     "name": "巡邏部隊的騎兵",
+     "territoryId": 397,
+     "levelRow": 5856583,
+     "position": [
+      81.828,
+      117.198,
+      152.303
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 5856583,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna108"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1012340,
+     "actorName": "巡邏部隊的騎兵",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 14,
+     "role": "reward"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1011231,
+   "name": "雷德沃爾德",
+   "levelRow": 5787359,
+   "territoryId": 397,
+   "position": [
+    503.105,
+    217.945,
+    790.249
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5787359,
+    "policy": "standing",
+    "layer": "QST_ENPC_001_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012334,
+   "name": "阿圖瓦雷爾",
+   "levelRow": 5857241,
+   "territoryId": 397,
+   "position": [
+    510.643,
+    217.952,
+    785.245
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5857241,
+    "policy": "quest-gated",
+    "layer": "QST_MAIN_PUB"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012404,
+   "name": "阿圖瓦雷爾",
+   "levelRow": 5893251,
+   "territoryId": 397,
+   "position": [
+    179.54,
+    161.785,
+    132.763
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5893251,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna108"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012338,
+   "name": "阿圖瓦雷爾",
+   "levelRow": 5856581,
+   "territoryId": 397,
+   "position": [
+    354.675,
+    159.516,
+    140.693
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5856581,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna108"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012339,
+   "name": "阿圖瓦雷爾",
+   "levelRow": 5856582,
+   "territoryId": 397,
+   "position": [
+    205.589,
+    106.601,
+    86.459
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5856582,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna108"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012340,
+   "name": "巡邏部隊的騎兵",
+   "levelRow": 5856583,
+   "territoryId": 397,
+   "position": [
+    81.828,
+    117.198,
+    152.303
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 5856583,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna108"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 658,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 10810,
+     "name": "古鳥革精準手套",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 10894,
+     "name": "古鳥革治癒手套",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 10936,
+     "name": "古鳥革詠咒手套",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 5,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/67123.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 6,
+   "order-dp": 2
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 7,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 8,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 9,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 13,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 5000000,
+     "define": null,
+     "name": null,
+     "listenerKind": "other"
+    },
+    "stepType": "kill"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 4377,
+     "define": null,
+     "name": null,
+     "listenerKind": "area"
+    },
+    "stepType": "kill"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 4378,
+     "define": null,
+     "name": null,
+     "listenerKind": "area"
+    },
+    "stepType": "kill"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 5,
+   "readable": true,
+   "compared": 5,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR5"
+    }
+   ],
+   "exactPairing": "5 IsAcceptEvent listeners vs 14 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "event-enemies"
+ ],
+ "closedCapabilities": [
+  "event-enemies"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   397
+  ],
+  "notServed": [],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 3,
+  "open": [
+   {
+    "kind": "kill-name-open",
+    "datum": "seq 4 BNpcBase 4377 (todo 3 '尋找巡邏部隊的騎兵 討伐出現的敵人'): BNpcName row not determinable (unresolved); checked: todo text macros (none for BNpcName), plain text vs BNpcName sheet, Quest listener ConditionValue, data/story/quests/enemy-bindings.json (unresolved, no spawn capture), QuestBattle none; Level rows [5856587]",
+    "bnpcBaseId": 4377,
+    "status": "unresolved",
+    "candidates": []
+   },
+   {
+    "kind": "kill-name-open",
+    "datum": "seq 4 BNpcBase 4378 (todo 3 '尋找巡邏部隊的騎兵 討伐出現的敵人'): BNpcName row not determinable (unresolved); checked: todo text macros (none for BNpcName), plain text vs BNpcName sheet, Quest listener ConditionValue, data/story/quests/enemy-bindings.json (unresolved, no spawn capture), QuestBattle none; Level rows [5856588]",
+    "bnpcBaseId": 4378,
+    "status": "unresolved",
+    "candidates": []
+   },
+   {
+    "kind": "kill-name-open",
+    "datum": "seq 4 BNpcBase 4379 (todo 3 '尋找巡邏部隊的騎兵 討伐出現的敵人'): BNpcName row not determinable (unresolved); checked: todo text macros (none for BNpcName), plain text vs BNpcName sheet, Quest listener ConditionValue, data/story/quests/enemy-bindings.json (unresolved, no spawn capture), QuestBattle none; Level rows [5856589]",
+    "bnpcBaseId": 4379,
+    "status": "unresolved",
+    "candidates": []
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "event-enemies"
+  ],
+  "territoriesNotServed": [],
+  "territoriesWithoutNpcTable": [],
+  "items": []
+ },
+ "e28": {
+  "lane": "xdef-hw-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

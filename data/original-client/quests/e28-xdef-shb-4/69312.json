@@ -1,0 +1,1798 @@
+{
+ "schema": "e28-xdef-shb-4-quest/1",
+ "lane": "xdef-shb-4",
+ "questId": 69312,
+ "name": "黃道航行",
+ "nativeId": "LucKmi106_03776",
+ "level": 80,
+ "genre": "拂曉回歸",
+ "journalCategory": "拂曉回歸主線任務",
+ "groups": [
+  "msq:shadowbringers"
+ ],
+ "chain": {
+  "position": 132,
+  "of": 157,
+  "slice": 4,
+  "orderKey": 34060,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69311
+  ],
+  "previousNames": [
+   "褪色的記憶"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 80,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 2011087,
+  "name": "從未見過的水晶",
+  "kind": "EObj",
+  "territoryId": 818,
+  "levelRow": 8371033,
+  "position": [
+   -382.823,
+   -229.065,
+   755.343
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew/blk-npcs-shb overlay",
+   "territory": 818,
+   "rows": 1,
+   "instanceMatch": true
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1033829,
+  "name": "雅・修朵拉",
+  "kind": "ENpcResident",
+  "territoryId": 814,
+  "levelRow": 8370975,
+  "position": [
+   -497.917,
+   8.987,
+   584.205
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew/blk-npcs-shb overlay",
+   "territory": 814,
+   "instanceId": 8370975,
+   "policy": "quest-gated",
+   "layer": "QST_LucKmi106_002"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "有一塊從未見過的水晶落在了國會議事堂的地板上。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011224,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      2
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 2011087,
+     "name": "從未見過的水晶",
+     "kind": "EObj",
+     "territoryId": 818,
+     "levelRow": 8371033,
+     "position": [
+      -382.823,
+      -229.065,
+      755.343
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 818,
+      "rows": 1,
+      "instanceMatch": true
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 2011087,
+     "actorName": "從未見過的水晶",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011224,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 2,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2011089,
+       "name": null,
+       "raw": [
+        2011089,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011225,
+     "actorName": null,
+     "actorDefine": "EOBJECT3",
+     "candidateScenes": [
+      4
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2011089,
+     "name": "刻著星座的水晶",
+     "role": "target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 8371036,
+       "territoryId": 818,
+       "position": [
+        -372.04,
+        -229.065,
+        712.486
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2011089
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 818,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011089,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011225,
+     "actorName": null,
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 3,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 4,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "尋找〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2011091,
+       "name": null,
+       "raw": [
+        2011091,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011091,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT4",
+     "candidateScenes": [
+      5
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2011226,
+     "actorName": null,
+     "actorDefine": "EOBJECT5",
+     "candidateScenes": [
+      6
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2011091,
+     "name": "刻著星座的水晶",
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRows": [
+      {
+       "levelRow": 8402888,
+       "territoryId": 818,
+       "position": [
+        -268.725,
+        -233.229,
+        659.536
+       ],
+       "radius": 103.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 818,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 8402888,
+     "territoryId": 818,
+     "position": [
+      -268.725,
+      -233.229,
+      659.536
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011091,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT4",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011226,
+     "actorName": null,
+     "actorDefine": "EOBJECT5",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 5,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 6,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "再次尋找〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2011093,
+       "name": null,
+       "raw": [
+        2011093,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011093,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT6",
+     "candidateScenes": [
+      7
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2011227,
+     "actorName": null,
+     "actorDefine": "EOBJECT7",
+     "candidateScenes": [
+      8
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2011093,
+     "name": "刻著星座的水晶",
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 8402891,
+       "territoryId": 818,
+       "position": [
+        -191.414,
+        -248.06,
+        679.815
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 818,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 8402891,
+     "territoryId": 818,
+     "position": [
+      -191.414,
+      -248.06,
+      679.815
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011093,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT6",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011227,
+     "actorName": null,
+     "actorDefine": "EOBJECT7",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 7,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 8,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "進一步尋找〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2011095,
+       "name": null,
+       "raw": [
+        2011095,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011095,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT8",
+     "candidateScenes": [
+      9
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2011228,
+     "actorName": null,
+     "actorDefine": "EOBJECT9",
+     "candidateScenes": [
+      10
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2011095,
+     "name": "刻著星座的水晶",
+     "role": "area-target",
+     "todoIndex": 3,
+     "levelRows": [
+      {
+       "levelRow": 8402894,
+       "territoryId": 818,
+       "position": [
+        -140.401,
+        -248.126,
+        681.31
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 818,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "levelRow": 8402894,
+     "territoryId": 818,
+     "position": [
+      -140.401,
+      -248.126,
+      681.31
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011095,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT8",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011228,
+     "actorName": null,
+     "actorDefine": "EOBJECT9",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 9,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 10,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "尋找更多的〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2011097,
+       "name": null,
+       "raw": [
+        2011097,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011097,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT10",
+     "candidateScenes": [
+      11
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2011229,
+     "actorName": null,
+     "actorDefine": "EOBJECT11",
+     "candidateScenes": [
+      12
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2011097,
+     "name": "刻著星座的水晶",
+     "role": "area-target",
+     "todoIndex": 4,
+     "levelRows": [
+      {
+       "levelRow": 8402899,
+       "territoryId": 818,
+       "position": [
+        -64.147,
+        -266.542,
+        709.529
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 818,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 4,
+     "levelRow": 8402899,
+     "territoryId": 818,
+     "position": [
+      -64.147,
+      -266.542,
+      709.529
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011097,
+     "actorName": "刻著星座的水晶",
+     "actorDefine": "EOBJECT10",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011229,
+     "actorName": null,
+     "actorDefine": "EOBJECT11",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 11,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 12,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "調查〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2011099,
+       "name": null,
+       "raw": [
+        2011099,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2011230,
+     "actorName": null,
+     "actorDefine": "EOBJECT13",
+     "candidateScenes": [
+      14
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2011099,
+     "name": "最後的水晶",
+     "role": "target",
+     "todoIndex": 5,
+     "levelRows": [
+      {
+       "levelRow": 8371056,
+       "territoryId": 818,
+       "position": [
+        -29.2,
+        -263.917,
+        717.29
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2011099
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 818,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011099,
+     "actorName": "最後的水晶",
+     "actorDefine": "EOBJECT12",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2011230,
+     "actorName": null,
+     "actorDefine": "EOBJECT13",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 13,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 14,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_07",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 6,
+     "text": "和雅・修朵拉對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 6,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1033829,
+     "name": "雅・修朵拉",
+     "territoryId": 814,
+     "levelRow": 8370975,
+     "position": [
+      -497.917,
+      8.987,
+      584.205
+     ],
+     "role": "target",
+     "todoIndex": 6,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 814,
+      "instanceId": 8370975,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmi106_002"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1033829,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "reward"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1033829,
+   "name": "雅・修朵拉",
+   "levelRow": 8370975,
+   "territoryId": 814,
+   "position": [
+    -497.917,
+    8.987,
+    584.205
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 814,
+    "instanceId": 8370975,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmi106_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 8401632,
+    "territoryId": 818,
+    "position": [
+     -300.89,
+     -229.19,
+     651.44
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 8401629,
+    "territoryId": 814,
+    "position": [
+     -497.93,
+     8.987,
+     586.94
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 29506,
+     "name": "烏雞布丁",
+     "count": 2,
+     "hq": false
+    },
+    {
+     "itemId": 29501,
+     "name": "香腸泡菜",
+     "count": 2,
+     "hq": false
+    },
+    {
+     "itemId": 29502,
+     "name": "高地風味菜肉卷",
+     "count": 2,
+     "hq": false
+    },
+    {
+     "itemId": 29504,
+     "name": "鯡魚派",
+     "count": 2,
+     "hq": false
+    },
+    {
+     "itemId": 27994,
+     "name": "古代銀幣",
+     "count": 2,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "NCUT_LUCKMI10610",
+   "cutsceneId": 2322,
+   "path": "cut/ex3/luckmi/luckmi10610/luckmi10610.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/69312.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 13
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "stepsWithOrderDpOnly": [
+    1,
+    6
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 14,
+   "readable": true,
+   "compared": 13,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT5"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT6"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT7"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT8"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT9"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT10"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT11"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT12"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT13"
+    }
+   ],
+   "exactPairing": "14 IsAcceptEvent listeners vs 15 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   814,
+   818
+  ],
+  "notServed": [
+   814,
+   818
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 10,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 刻著星座的水晶 (EOBJECT2): alignment is order-dp only, candidate scene run [3]",
+    "sequence": 1,
+    "actorId": 2011089,
+    "candidateScenes": [
+     3
+    ]
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 2 EObj 2011091 刻著星座的水晶: ToDo Level row(s) [{'levelRow': 8402888, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2011091,
+    "levelRows": [
+     {
+      "levelRow": 8402888,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 (interact-eobj): no listener row aligned to a scene run; candidate unused scenes []",
+    "sequence": 2,
+    "candidateScenes": []
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 3 EObj 2011093 刻著星座的水晶: ToDo Level row(s) [{'levelRow': 8402891, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2011093,
+    "levelRows": [
+     {
+      "levelRow": 8402891,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 (interact-eobj): no listener row aligned to a scene run; candidate unused scenes []",
+    "sequence": 3,
+    "candidateScenes": []
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 4 EObj 2011095 刻著星座的水晶: ToDo Level row(s) [{'levelRow': 8402894, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2011095,
+    "levelRows": [
+     {
+      "levelRow": 8402894,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 (interact-eobj): no listener row aligned to a scene run; candidate unused scenes []",
+    "sequence": 4,
+    "candidateScenes": []
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 5 EObj 2011097 刻著星座的水晶: ToDo Level row(s) [{'levelRow': 8402899, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2011097,
+    "levelRows": [
+     {
+      "levelRow": 8402899,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 (interact-eobj): no listener row aligned to a scene run; candidate unused scenes []",
+    "sequence": 5,
+    "candidateScenes": []
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 最後的水晶 (EOBJECT12): alignment is order-dp only, candidate scene run [13]",
+    "sequence": 6,
+    "actorId": 2011099,
+    "candidateScenes": [
+     13
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "territoriesNotServed": [
+   814,
+   818
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 814 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 814
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 818 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 818
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-shb-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-shb-4 inventory row (inert, 0 drafts)"
+ }
+}

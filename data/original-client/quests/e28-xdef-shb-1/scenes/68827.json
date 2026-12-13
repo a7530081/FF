@@ -1,0 +1,1317 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 68827,
+ "nativeId": "LucKma301_03291",
+ "name": "尋找阿莉塞",
+ "level": 70,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1028923,
+    "define": "ACTOR0",
+    "name": "水晶公",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MYSTERYVOICE"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "structure"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1027854,
+    "define": "ACTOR1",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#12 == 1",
+       "args": "[{\"result\": 12}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 3,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "order:trade-by-step-type",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 3,
+     "playAfter": 2,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2002542,
+     "name": "給卡薩德的信"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "join"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1027854,
+    "define": "ACTOR1",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD",
+      "SYSTEM"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "join"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1027854,
+    "define": "ACTOR1",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "unknown",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT_EVENT_LUCKMA301_01",
+       "id": 1969
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "order-dp"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028961,
+    "define": "ACTOR2",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 5,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "join"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028962,
+    "define": "ACTOR9",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 11,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 14,
+   "scenes": [
+    {
+     "scene": 14,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 6,
+   "playPlan": [
+    {
+     "scene": 14,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "join"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 2009842,
+    "define": "EOBJECT0",
+    "name": "指定地點",
+    "listenerKind": "eobj",
+    "listenerRow": 18,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "interact-eobj",
+   "headScene": 21,
+   "scenes": [
+    {
+     "scene": 21,
+     "role": "other",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 21,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "order-dp"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028962,
+    "define": "ACTOR9",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 19,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "interact-eobj",
+   "headScene": 22,
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 6,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 22,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "join"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028964,
+    "define": "ACTOR3",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": 20,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "interact-eobj",
+   "headScene": 23,
+   "scenes": [
+    {
+     "scene": 23,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 23,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "order-dp"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028963,
+    "define": "ACTOR10",
+    "name": "卡薩德",
+    "listenerKind": "npc",
+    "listenerRow": 26,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 30,
+   "scenes": [
+    {
+     "scene": 30,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 5}, {\"expr\": \"ret#5[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "CASSARD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 30,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pipelineConfidence": "structure"
+  }
+ ],
+ "noScene": [
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 5020000,
+    "define": null,
+    "name": null,
+    "listenerKind": "duty"
+   },
+   "stepType": "unknown",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028964,
+    "define": "ACTOR3",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028965,
+    "define": "ACTOR4",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028966,
+    "define": "ACTOR5",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028967,
+    "define": "ACTOR6",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028968,
+    "define": "ACTOR7",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1028969,
+    "define": "ACTOR8",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028964,
+    "define": "ACTOR3",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028965,
+    "define": "ACTOR4",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028966,
+    "define": "ACTOR5",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028967,
+    "define": "ACTOR6",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028968,
+    "define": "ACTOR7",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1028969,
+    "define": "ACTOR8",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028965,
+    "define": "ACTOR4",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "interact-eobj",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028966,
+    "define": "ACTOR5",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "interact-eobj",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028967,
+    "define": "ACTOR6",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "interact-eobj",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028968,
+    "define": "ACTOR7",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "interact-eobj",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1028969,
+    "define": "ACTOR8",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "interact-eobj",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028964,
+    "define": "ACTOR3",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028965,
+    "define": "ACTOR4",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028966,
+    "define": "ACTOR5",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028967,
+    "define": "ACTOR6",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028968,
+    "define": "ACTOR7",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1028969,
+    "define": "ACTOR8",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "report",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  }
+ ],
+ "unusedScenes": [
+  {
+   "scene": 6,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 8,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 9,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 10,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 11,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 12,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 13,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 15,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 16,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 17,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 18,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 19,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 20,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 24,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 25,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 26,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 27,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 28,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 29,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 31,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 32,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 33,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 34,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 35,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 36,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   6
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true,
+  "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+ },
+ "alignCost": 39.65,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [],
+ "eventItemVars": [
+  {
+   "sequence": 0,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2002542,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 1,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2002542,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ],
+ "e28": {
+  "lane": "xdef-shb-1",
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 31,
+   "readable": true,
+   "compared": 7,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 3,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR8"
+    }
+   ],
+   "exactPairing": "31 IsAcceptEvent listeners vs 36 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "note": "pipeline scene map; confidence fields are the pipeline values (work/lane-scenes/PATCH.md); e28IsAcceptPin marks an extra pin of an order-dp interaction; remaining order-dp interactions are candidates only"
+ }
+}

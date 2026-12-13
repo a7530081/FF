@@ -1,0 +1,780 @@
+{
+ "schema": "e28-xdef-sb-1-quest/1",
+ "lane": "xdef-sb-1",
+ "questId": 68490,
+ "name": "孤立無援",
+ "nativeId": "StmBda127_02954",
+ "level": 60,
+ "genre": "紅蓮解放者",
+ "journalCategory": "紅蓮解放者主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 12,
+  "of": 162,
+  "slice": 1,
+  "orderKey": 20120,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67992
+  ],
+  "previousNames": [
+   "歸鄉"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 60,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1020842,
+  "name": "格里賽爾蒂絲",
+  "territoryId": 620,
+  "levelRow": 6794598,
+  "position": [
+   81.559,
+   118.15,
+   -717.891
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 620,
+   "instanceId": 6794598,
+   "policy": "standing",
+   "layer": "QST_ENPC_001_HANDLER",
+   "position": [
+    81.5594,
+    118.1505,
+    -717.8912
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1020842,
+  "name": "格里賽爾蒂絲",
+  "territoryId": 620,
+  "levelRow": 6794598,
+  "position": [
+   81.559,
+   118.15,
+   -717.891
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 620,
+   "instanceId": 6794598,
+   "policy": "standing",
+   "layer": "QST_ENPC_001_HANDLER",
+   "position": [
+    81.5594,
+    118.1505,
+    -717.8912
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "阿拉加納的格里賽爾蒂絲感到腿痛得厲害。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020842,
+     "name": "格里賽爾蒂絲",
+     "territoryId": 620,
+     "levelRow": 6794598,
+     "position": [
+      81.559,
+      118.15,
+      -717.891
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 620,
+      "instanceId": 6794598,
+      "policy": "standing",
+      "layer": "QST_ENPC_001_HANDLER",
+      "position": [
+       81.5594,
+       118.1505,
+       -717.8912
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020842,
+     "actorName": "格里賽爾蒂絲",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "alsoTypes": [],
+   "kinds": [
+    "kill"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "討伐〔…〕 獲取〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "BNpcName",
+       "id": 5700,
+       "name": "洽普利蚱蜢",
+       "raw": [
+        5700,
+        0
+       ]
+      },
+      {
+       "sheet": "EventItem",
+       "id": 2002391,
+       "name": "洽普利蚱蜢的銳角",
+       "raw": [
+        2002391,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "text": "討伐〔…〕 獲取〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "BNpcName",
+       "id": 5703,
+       "name": "基拉巴尼亞犀鳥",
+       "raw": [
+        5703,
+        0
+       ]
+      },
+      {
+       "sheet": "EventItem",
+       "id": 2002392,
+       "name": "犀鳥爪子",
+       "raw": [
+        2002392,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8BL",
+     "max": 1,
+     "label": "client-lua-static"
+    },
+    {
+     "todoIndex": 1,
+     "var": "UI8CH",
+     "max": 1,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [
+    {
+     "bnpcBaseId": 7447,
+     "qty": 1,
+     "todoIndex": 0,
+     "names": [
+      {
+       "bnpcNameId": 5700,
+       "name": "洽普利蚱蜢"
+      }
+     ],
+     "nameStatus": "bound-text-macro",
+     "nameEvidence": "quest TODO text macro BNpcName (client-sheet Quest text row TODO_00) -> BNpcName sheet row; base-to-todo pairing confirmed by observation",
+     "observedNames": [],
+     "placement": {
+      "levelRows": [],
+      "instances": 0,
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {},
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    },
+    {
+     "bnpcBaseId": 7450,
+     "qty": 1,
+     "todoIndex": 1,
+     "names": [
+      {
+       "bnpcNameId": 5703,
+       "name": "基拉巴尼亞犀鳥"
+      }
+     ],
+     "nameStatus": "bound-text-macro",
+     "nameEvidence": "quest TODO text macro BNpcName (client-sheet Quest text row TODO_01) -> BNpcName sheet row; base-to-todo pairing corrected by the BNpcName observed on this BNpcBase (enemy-bindings said todo 0)",
+     "observedNames": [],
+     "placement": {
+      "levelRows": [],
+      "instances": 0,
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {},
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 7018281,
+     "territoryId": 620,
+     "position": [
+      -134.143,
+      79.983,
+      -704.971
+     ],
+     "radius": 306.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 1,
+     "levelRow": 7018282,
+     "territoryId": 620,
+     "position": [
+      -516.936,
+      45.509,
+      -681.356
+     ],
+     "radius": 206.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1020842,
+     "actorName": "格里賽爾蒂絲",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕和〔…〕交給格里賽爾蒂絲",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002391,
+       "name": "洽普利蚱蜢的銳角",
+       "raw": [
+        2002391,
+        0
+       ]
+      },
+      {
+       "sheet": "EventItem",
+       "id": 2002392,
+       "name": "犀鳥爪子",
+       "raw": [
+        2002392,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020842,
+     "name": "格里賽爾蒂絲",
+     "territoryId": 620,
+     "levelRow": 6794598,
+     "position": [
+      81.559,
+      118.15,
+      -717.891
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 620,
+      "instanceId": 6794598,
+      "policy": "standing",
+      "layer": "QST_ENPC_001_HANDLER",
+      "position": [
+       81.5594,
+       118.1505,
+       -717.8912
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020842,
+     "actorName": "格里賽爾蒂絲",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3,
+      4
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002391,
+       "name": "洽普利蚱蜢的銳角"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2002392,
+       "name": "犀鳥爪子"
+      }
+     ],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 4,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1020842,
+   "name": "格里賽爾蒂絲",
+   "levelRow": 6794598,
+   "territoryId": 620,
+   "position": [
+    81.559,
+    118.15,
+    -717.891
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 620,
+    "instanceId": 6794598,
+    "policy": "standing",
+    "layer": "QST_ENPC_001_HANDLER",
+    "position": [
+     81.5594,
+     118.1505,
+     -717.8912
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002391,
+    "name": "洽普利蚱蜢的銳角",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   },
+   {
+    "eventItemId": 2002392,
+    "name": "犀鳥爪子",
+    "instruction": "ITEM1",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   3
+  ],
+  "trade": [
+   {
+    "sequence": 255,
+    "actorDefine": "ACTOR0",
+    "scenes": [
+     3
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002391,
+      "name": "洽普利蚱蜢的銳角"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2002392,
+      "name": "犀鳥爪子"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002391,
+      "var": "UI8BL"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2002392,
+      "var": "UI8CH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002391,
+      "var": "UI8BH"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2002392,
+      "var": "UI8BL"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 583,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/68490.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 1
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 7447,
+     "define": null,
+     "name": null,
+     "listenerKind": "kill"
+    },
+    "stepType": "kill"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 7450,
+     "define": null,
+     "name": null,
+     "listenerKind": "kill"
+    },
+    "stepType": "kill"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 3,
+   "readable": true,
+   "compared": 1,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ENEMY0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ENEMY1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "event-enemies",
+  "hand-over"
+ ],
+ "closedCapabilities": [
+  "event-enemies"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   620
+  ],
+  "notServed": [
+   620
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 2,
+  "open": [
+   {
+    "kind": "kill-placement-open",
+    "datum": "seq 1 BNpcBase 7447 (todo 0): no Level row (type 9) for this BNpcBase in the Quest sheet (enemy-bindings: base-id-only); spawn point of the target unknown",
+    "bnpcBaseId": 7447
+   },
+   {
+    "kind": "kill-placement-open",
+    "datum": "seq 1 BNpcBase 7450 (todo 1): no Level row (type 9) for this BNpcBase in the Quest sheet (enemy-bindings: base-id-only); spawn point of the target unknown",
+    "bnpcBaseId": 7450
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 620 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 620
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-1 (inventory, draft definitions and scene maps of this id)"
+ }
+}

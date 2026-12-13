@@ -1,0 +1,1466 @@
+{
+ "schema": "e28-xdef-shb-3-quest/1",
+ "lane": "xdef-shb-3",
+ "questId": 69210,
+ "name": "住在宮殿的隱者",
+ "nativeId": "LucKmg102_03674",
+ "level": 80,
+ "genre": "拂曉回歸",
+ "journalCategory": "拂曉回歸主線任務",
+ "groups": [
+  "msq:shadowbringers"
+ ],
+ "chain": {
+  "position": 108,
+  "of": 157,
+  "slice": 3,
+  "orderKey": 32020,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69209
+  ],
+  "previousNames": [
+   "生命力的波動"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 80,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1032121,
+  "name": "水晶公",
+  "territoryId": 844,
+  "levelRow": 8147080,
+  "position": [
+   0.068,
+   0.0,
+   -5.512
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew/blk-npcs-shb overlay",
+   "territory": 844,
+   "instanceId": 8147080,
+   "policy": "quest-gated",
+   "layer": "QST_LucKmg101_002"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1032451,
+  "name": "阿爾菲諾",
+  "kind": "ENpcResident",
+  "territoryId": 813,
+  "levelRow": 8227883,
+  "position": [
+   -113.353,
+   -0.667,
+   656.799
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew/blk-npcs-shb overlay",
+   "territory": 813,
+   "instanceId": 8227883,
+   "policy": "quest-gated",
+   "layer": "QST_LucKmg102_002"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "觀星室的水晶公似乎想前往隱者居住的宮殿。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1032121,
+     "name": "水晶公",
+     "territoryId": 844,
+     "levelRow": 8147080,
+     "position": [
+      0.068,
+      0.0,
+      -5.512
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 844,
+      "instanceId": 8147080,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmg101_002"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1032121,
+     "actorName": "水晶公",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029566,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029567,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1032218,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1032219,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "據說宮殿在始源湖對岸。在雷克蘭德陰沉鄉和水晶公談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和陰沉鄉的水晶公對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1031726,
+     "name": "水晶公",
+     "territoryId": 813,
+     "levelRow": 8132062,
+     "position": [
+      -116.784,
+      -0.681,
+      651.031
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 813,
+      "instanceId": 8132062,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmg102_002"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1031726,
+     "actorName": "水晶公",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": {
+      "rule": "IsAcceptEvent true-branch listener i <-> OnScene unit i, equal counts (x-shb-1 rule)",
+      "scenes": [
+       6
+      ],
+      "listeners": 16,
+      "label": "INFERRED; not covered by the lane-scenes validation; no speaker contradiction"
+     },
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031727,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031728,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031729,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1032218,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    },
+    {
+     "scene": 9,
+     "role": "talk"
+    },
+    {
+     "scene": 10,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "alsoTypes": [],
+   "kinds": [
+    "duty-result"
+   ],
+   "journalText": "決定從正面闖入宮殿。做好準備後，進入宇宙宮。\n\n※透過和進入點附近的同伴對話並選擇「編成小隊」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "突破魔法宮殿宇宙宮",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 8132178,
+     "territoryId": 884,
+     "position": [
+      0.103,
+      8.0,
+      -340.329
+     ],
+     "radius": 3.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031726,
+     "actorName": "水晶公",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031727,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031728,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1031729,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    },
+    {
+     "scene": 13,
+     "role": "talk"
+    },
+    {
+     "scene": 14,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 3,
+   "type": "instance-entry",
+   "alsoTypes": [],
+   "kinds": [
+    "zone-arrival"
+   ],
+   "journalText": "擊退了拜克・拉各的使魔。返回雷克蘭德的陰沉鄉。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "突破魔法宮殿宇宙宮",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "candidateScenes": [
+      15
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 8136666,
+     "territoryId": 813,
+     "position": [
+      -121.873,
+      -0.673,
+      650.914
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 15,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "在水晶公等人的「請求」下，拜克・拉各同意聽大家講述原委。和陰沉鄉的阿爾菲諾談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和阿爾菲諾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1032451,
+     "name": "阿爾菲諾",
+     "territoryId": 813,
+     "levelRow": 8227883,
+     "position": [
+      -113.353,
+      -0.667,
+      656.799
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 813,
+      "instanceId": 8227883,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmg102_002"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1032451,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR10",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 16,
+     "role": "reward"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1032121,
+   "name": "水晶公",
+   "levelRow": 8147080,
+   "territoryId": 844,
+   "position": [
+    0.068,
+    0.0,
+    -5.512
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 844,
+    "instanceId": 8147080,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg101_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029566,
+   "name": "阿爾菲諾",
+   "levelRow": 8153168,
+   "territoryId": 844,
+   "position": [
+    -0.98,
+    0.0,
+    -2.795
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 844,
+    "instanceId": 8153168,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_001"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029567,
+   "name": "阿莉塞",
+   "levelRow": 8153169,
+   "territoryId": 844,
+   "position": [
+    0.588,
+    0.0,
+    -3.094
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 844,
+    "instanceId": 8153169,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_001"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1032218,
+   "name": "尤里安傑",
+   "levelRow": 8153170,
+   "territoryId": 844,
+   "position": [
+    -2.505,
+    0.0,
+    -1.369
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 844,
+    "instanceId": 8153170,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_001"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1032219,
+   "name": "雅・修朵拉",
+   "levelRow": 8153171,
+   "territoryId": 844,
+   "position": [
+    -0.087,
+    0.0,
+    -1.126
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 844,
+    "instanceId": 8153171,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_001"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1031726,
+   "name": "水晶公",
+   "levelRow": 8132062,
+   "territoryId": 813,
+   "position": [
+    -116.784,
+    -0.681,
+    651.031
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 813,
+    "instanceId": 8132062,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1031727,
+   "name": "阿爾菲諾",
+   "levelRow": 8132063,
+   "territoryId": 813,
+   "position": [
+    -117.956,
+    -0.671,
+    652.783
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 813,
+    "instanceId": 8132063,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1031728,
+   "name": "阿莉塞",
+   "levelRow": 8132064,
+   "territoryId": 813,
+   "position": [
+    -117.299,
+    -0.687,
+    655.247
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 813,
+    "instanceId": 8132064,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1031729,
+   "name": "雅・修朵拉",
+   "levelRow": 8132065,
+   "territoryId": 813,
+   "position": [
+    -116.083,
+    -0.669,
+    654.597
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 813,
+    "instanceId": 8132065,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1032451,
+   "name": "阿爾菲諾",
+   "levelRow": 8227883,
+   "territoryId": 813,
+   "position": [
+    -113.353,
+    -0.667,
+    656.799
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 813,
+    "instanceId": 8227883,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmg102_002"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 813,
+    "name": "雷克蘭德",
+    "bg": "ex3/01_nvt_n4/fld/n4f1/level/n4f1"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 8136667,
+    "territoryId": 813,
+    "position": [
+     -111.96,
+     -0.682,
+     654.153
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 4800,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [
+   {
+    "instanceContentId": 73,
+    "cfcId": 692,
+    "name": "魔法宮殿宇宙宮",
+    "territoryId": 884
+   }
+  ],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE0",
+   "cutsceneId": 2187,
+   "path": "cut/ex3/luckmg/luckmg00030/luckmg00030.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/69210.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 12,
+   "order-dp": 2
+  },
+  "isAcceptPins": 1,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [],
+  "noScene": [
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 5010000,
+     "define": "ACTOR9",
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 16,
+   "readable": true,
+   "compared": 13,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_PLAYER"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    }
+   ],
+   "exactPairing": "equal counts (16)",
+   "isAcceptPins": 1,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "instance-duty",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [
+  "instance-duty"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   813,
+   844,
+   884
+  ],
+  "notServed": [
+   813,
+   844,
+   884
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": true,
+  "openCount": 0,
+  "open": [],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "instance-duty"
+  ],
+  "territoriesNotServed": [
+   813,
+   844,
+   884
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 813 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 813
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 844 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 844
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 884 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 884
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-shb-3",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-shb-3 inventory row (inert, 0 drafts)"
+ }
+}

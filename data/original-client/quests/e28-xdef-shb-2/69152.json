@@ -1,0 +1,3003 @@
+{
+ "schema": "e28-xdef-shb-2-quest/1",
+ "lane": "xdef-shb-2",
+ "questId": 69152,
+ "name": "暗中試運",
+ "nativeId": "LucKmd111_03616",
+ "level": 77,
+ "genre": "漆黑反叛者",
+ "journalCategory": "漆黑反叛者主線任務",
+ "groups": [
+  "msq:shadowbringers"
+ ],
+ "chain": {
+  "position": 75,
+  "of": 157,
+  "slice": 2,
+  "orderKey": 31110,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69151
+  ],
+  "previousNames": [
+   "背負著家人的背影"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 77,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1029755,
+  "name": "桑克瑞德",
+  "territoryId": 815,
+  "levelRow": 7935016,
+  "position": [
+   -462.535,
+   45.366,
+   -205.31
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-shb patch",
+   "territory": 815,
+   "instanceId": 7935016,
+   "policy": "quest-gated",
+   "layer": "QST_LucKmd110"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1029757,
+  "name": "古斯約恩",
+  "kind": "ENpcResident",
+  "territoryId": 815,
+  "levelRow": 7937274,
+  "position": [
+   -595.717,
+   5.318,
+   38.171
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-shb patch",
+   "territory": 815,
+   "instanceId": 7937274,
+   "policy": "quest-gated",
+   "layer": "QST_LucKmd111"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "絡尾部落的桑克瑞德想要立即出發。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1029650,
+     "actorName": "敏菲利亞",
+     "actorDefine": "ACTOR2",
+     "candidateScenes": [
+      3
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1029651,
+     "actorName": "薩夫",
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      4
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      5
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029755,
+     "name": "桑克瑞德",
+     "territoryId": 815,
+     "levelRow": 7935016,
+     "position": [
+      -462.535,
+      45.366,
+      -205.31
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7935016,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmd110"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "areaLabels": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1029755,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029649,
+     "actorName": "尤里安傑",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029650,
+     "actorName": "敏菲利亞",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029651,
+     "actorName": "薩夫",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 3,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 4,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 5,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "決定和桑克瑞德一起去尋找能做新核心的石頭。和安穆・艾蘭努貝依舊礦山的桑克瑞德談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和桑克瑞德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      7
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029756,
+     "name": "桑克瑞德",
+     "territoryId": 815,
+     "levelRow": 7935025,
+     "position": [
+      -344.96,
+      18.148,
+      40.678
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7935025,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmd111"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "areaLabels": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029756,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 7,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和桑克瑞德進行了交談。在努貝依舊礦山尋找古斯約恩。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "尋找古斯約恩",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1029757,
+     "actorName": "古斯約恩",
+     "actorDefine": "ACTOR6",
+     "candidateScenes": [
+      8
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      9
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      11
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      12
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "candidateScenes": [
+      13
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 7935080,
+     "territoryId": 815,
+     "position": [
+      -581.587,
+      4.27,
+      38.8
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaLabels": [
+    {
+     "todoIndex": 1,
+     "enpcBaseId": 1029757,
+     "name": "古斯約恩",
+     "note": "ENpcResident named by an area ToDo (Level type 51 row): the player enters the area, no talk target"
+    }
+   ],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029757,
+     "actorName": "古斯約恩",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029758,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 8,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 9,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 11,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 12,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 13,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "找到了古斯約恩。和努貝依舊礦山的桑克瑞德談談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和桑克瑞德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      15
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      18
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      19
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "candidateScenes": [
+      20
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029758,
+     "name": "桑克瑞德",
+     "territoryId": 815,
+     "levelRow": 7935071,
+     "position": [
+      -594.794,
+      5.311,
+      41.483
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7935071,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmd111"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "areaLabels": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029758,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029757,
+     "actorName": "古斯約恩",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 18,
+     "scenes": [
+      18
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 19,
+     "scenes": [
+      19
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 20,
+     "scenes": [
+      20
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 14,
+     "role": "talk"
+    },
+    {
+     "scene": 16,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 15,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 18,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 19,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 20,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "investigate",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "桑克瑞德使用了散瞳藥。在夜視狀態下調查〔…〕，尋找〔…〕。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "在夜視狀態下調查〔…〕尋找〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2009913,
+       "name": null,
+       "raw": [
+        2009913,
+        0
+       ]
+      },
+      {
+       "sheet": "EventItem",
+       "id": 2002561,
+       "name": "古舊的孚布特金幣",
+       "raw": [
+        2002561,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2009913,
+     "actorName": "坑道暗處",
+     "actorDefine": "EOBJECT3",
+     "candidateScenes": [
+      21
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      23
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2009914,
+     "actorName": "坑道暗處",
+     "actorDefine": "EOBJECT4",
+     "candidateScenes": [
+      26
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2009915,
+     "actorName": "坑道暗處",
+     "actorDefine": "EOBJECT5",
+     "candidateScenes": [
+      28
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      29
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      30
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "candidateScenes": [
+      31
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029758,
+     "name": "桑克瑞德",
+     "territoryId": 815,
+     "levelRow": 7935071,
+     "position": [
+      -594.794,
+      5.311,
+      41.483
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7935071,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmd111"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "levelRow": 7935092,
+     "territoryId": 815,
+     "position": [
+      -580.626,
+      -11.335,
+      159.566
+     ],
+     "radius": 305.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaLabels": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2009913,
+     "actorName": "坑道暗處",
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 21,
+     "scenes": [
+      21
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029758,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 22,
+     "scenes": [
+      22
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 5,
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 23,
+     "scenes": [
+      23
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029757,
+     "actorName": "古斯約恩",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 24,
+     "scenes": [
+      24
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2009914,
+     "actorName": "坑道暗處",
+     "actorDefine": "EOBJECT4",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 26,
+     "scenes": [
+      26
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2009915,
+     "actorName": "坑道暗處",
+     "actorDefine": "EOBJECT5",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 28,
+     "scenes": [
+      28
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 29,
+     "scenes": [
+      29
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 29,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 30,
+     "scenes": [
+      30
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 31,
+     "scenes": [
+      31
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "talk"
+    },
+    {
+     "scene": 24,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 21,
+     "role": "system-message",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 23,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 26,
+     "role": "system-message",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 28,
+     "role": "system-message",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 29,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 30,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 31,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "investigate",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "找到了金幣。將〔…〕拿給努貝依舊礦山的桑克瑞德查看。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "讓桑克瑞德查看〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002561,
+       "name": "古舊的孚布特金幣",
+       "raw": [
+        2002561,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      34
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      36
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      37
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "candidateScenes": [
+      38
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029758,
+     "name": "桑克瑞德",
+     "territoryId": 815,
+     "levelRow": 7935071,
+     "position": [
+      -594.794,
+      5.311,
+      41.483
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7935071,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmd111"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "areaLabels": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029758,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 32,
+     "scenes": [
+      32,
+      33
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 33,
+       "playAfter": 32,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002561,
+       "name": "古舊的孚布特金幣"
+      }
+     ],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 34,
+     "scenes": [
+      34
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 34,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029757,
+     "actorName": "古斯約恩",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 35,
+     "scenes": [
+      35
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 36,
+     "scenes": [
+      36
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 37,
+     "scenes": [
+      37
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 37,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 38,
+     "scenes": [
+      38
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 38,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 32,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 33,
+     "role": "talk"
+    },
+    {
+     "scene": 35,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 34,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 36,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 37,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 38,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "讓桑克瑞德查看了金幣。將〔…〕交給努貝依舊礦山的古斯約恩。",
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "將〔…〕交給古斯約恩",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002561,
+       "name": "古舊的孚布特金幣",
+       "raw": [
+        2002561,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "candidateScenes": [
+      41
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      43
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      44
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "candidateScenes": [
+      45
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1029757,
+     "name": "古斯約恩",
+     "territoryId": 815,
+     "levelRow": 7937274,
+     "position": [
+      -595.717,
+      5.318,
+      38.171
+     ],
+     "role": "target",
+     "todoIndex": 5,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7937274,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmd111"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "areaLabels": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1029757,
+     "actorName": "古斯約恩",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 39,
+     "scenes": [
+      39,
+      40
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 39,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 40,
+       "playAfter": 39,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002561,
+       "name": "古舊的孚布特金幣"
+      }
+     ],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1029754,
+     "actorName": "瑪格努斯",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 41,
+     "scenes": [
+      41
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 41,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1029758,
+     "actorName": "桑克瑞德",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 42,
+     "scenes": [
+      42
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 42,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010541,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 43,
+     "scenes": [
+      43
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 43,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010542,
+     "actorName": null,
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 44,
+     "scenes": [
+      44
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 44,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010543,
+     "actorName": null,
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 45,
+     "scenes": [
+      45
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 45,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 39,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 40,
+     "role": "reward"
+    },
+    {
+     "scene": 42,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 41,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 43,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 44,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 45,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1029755,
+   "name": "桑克瑞德",
+   "levelRow": 7935016,
+   "territoryId": 815,
+   "position": [
+    -462.535,
+    45.366,
+    -205.31
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7935016,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd110"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029649,
+   "name": "尤里安傑",
+   "levelRow": 7934997,
+   "territoryId": 815,
+   "position": [
+    -549.566,
+    49.965,
+    -189.021
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7934997,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd110"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029650,
+   "name": "敏菲利亞",
+   "levelRow": 7934999,
+   "territoryId": 815,
+   "position": [
+    -546.793,
+    49.965,
+    -188.003
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7934999,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd110"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029651,
+   "name": "薩夫",
+   "levelRow": 7935000,
+   "territoryId": 815,
+   "position": [
+    -549.609,
+    49.965,
+    -184.872
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7935000,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd110"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029754,
+   "name": "瑪格努斯",
+   "levelRow": 7935001,
+   "territoryId": 815,
+   "position": [
+    -543.665,
+    49.965,
+    -172.472
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7935001,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd110"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029756,
+   "name": "桑克瑞德",
+   "levelRow": 7935025,
+   "territoryId": 815,
+   "position": [
+    -344.96,
+    18.148,
+    40.678
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7935025,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd111"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029757,
+   "name": "古斯約恩",
+   "levelRow": 7937274,
+   "territoryId": 815,
+   "position": [
+    -595.717,
+    5.318,
+    38.171
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7937274,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd111"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1029758,
+   "name": "桑克瑞德",
+   "levelRow": 7935071,
+   "territoryId": 815,
+   "position": [
+    -594.794,
+    5.311,
+    41.483
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7935071,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmd111"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002561,
+    "name": "古舊的孚布特金幣",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   32,
+   39
+  ],
+  "trade": [
+   {
+    "sequence": 5,
+    "actorDefine": "ACTOR7",
+    "scenes": [
+     32
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002561,
+      "name": "古舊的孚布特金幣"
+     }
+    ]
+   },
+   {
+    "sequence": 255,
+    "actorDefine": "ACTOR6",
+    "scenes": [
+     39
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002561,
+      "name": "古舊的孚布特金幣"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 4,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002561,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 5,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002561,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002561,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 914,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/69152.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 10,
+   "order-dp": 28
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [
+    2
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 17,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 25,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 27,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 40,
+   "readable": true,
+   "compared": 39,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT5"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "EOBJECT2"
+    }
+   ],
+   "exactPairing": "40 IsAcceptEvent listeners vs 45 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "hand-over"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   815
+  ],
+  "notServed": [
+   815
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 1,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 (talk): no listener row aligned to a scene run; candidate unused scenes [17, 25, 27]",
+    "sequence": 2,
+    "candidateScenes": [
+     17,
+     25,
+     27
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [],
+  "territoriesNotServed": [
+   815
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 815 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 815
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-shb-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-shb-2 inventory entry (no drafts existed)"
+ }
+}

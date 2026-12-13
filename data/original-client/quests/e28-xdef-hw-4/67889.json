@@ -1,0 +1,910 @@
+{
+ "schema": "e28-xdef-hw-4-quest/1",
+ "lane": "xdef-hw-4",
+ "questId": 67889,
+ "name": "四國會談",
+ "nativeId": "HeaVnf103_02353",
+ "level": 60,
+ "genre": "龍詩戰爭尾聲",
+ "journalCategory": "龍詩戰爭尾聲主線任務",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "chain": {
+  "position": 132,
+  "of": 138,
+  "slice": 4,
+  "orderKey": 16030,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67888
+  ],
+  "previousNames": [
+   "伊修加爾德使節團"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 60,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1018015,
+  "name": "艾默里克",
+  "territoryId": 132,
+  "levelRow": 6449974,
+  "position": [
+   8.408,
+   -1.51,
+   13.931
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "repo HEAD",
+   "territory": 132,
+   "instanceId": 6449974,
+   "policy": "quest-gated",
+   "layer": "QST_HeaVnf102"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1018020,
+  "name": "阿莉塞",
+  "territoryId": 156,
+  "levelRow": 6449998,
+  "position": [
+   34.142,
+   20.495,
+   -655.554
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "repo HEAD",
+   "territory": 156,
+   "instanceId": 6449998,
+   "policy": "quest-gated",
+   "layer": "QST_HeaVnf103"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "水車十字廣場的艾默里克想要詢問會談的場地在哪裡。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1018015,
+     "name": "艾默里克",
+     "territoryId": 132,
+     "levelRow": 6449974,
+     "position": [
+      8.408,
+      -1.51,
+      13.931
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 132,
+      "instanceId": 6449974,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVnf102"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1018015,
+     "actorName": "艾默里克",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1018016,
+     "actorName": "露琪亞",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1018219,
+     "actorName": "雙蛇黨儀仗兵",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和艾默里克進行了交談。通常會談的場地都設在芙蓉圓桌。和豐饒神祭壇的寂靜的魔道士談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和豐饒神祭壇的寂靜的魔道士對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000460,
+     "name": "寂靜的魔道士",
+     "territoryId": 133,
+     "levelRow": 3854439,
+     "position": [
+      -159.387,
+      4.03,
+      -4.094
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 133,
+      "instanceId": 3854439,
+      "policy": "standing",
+      "layer": "QST_ENPC_008"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1000460,
+     "actorName": "寂靜的魔道士",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "cutscene"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "艾奧傑亞同盟軍的盟主會談結束了。和阿爾菲諾談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和阿爾菲諾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012395,
+     "name": "阿爾菲諾",
+     "territoryId": 133,
+     "levelRow": 5916152,
+     "position": [
+      -154.091,
+      4.0,
+      -15.444
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 133,
+      "instanceId": 5916152,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna603"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1012395,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和阿爾菲諾進行了交談。和艾默里克等人別過之後，決定回到石之家。和喪靈鐘的阿莉塞談談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和喪靈鐘的阿莉塞對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1018020,
+     "name": "阿莉塞",
+     "territoryId": 156,
+     "levelRow": 6449998,
+     "position": [
+      34.142,
+      20.495,
+      -655.554
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 156,
+      "instanceId": 6449998,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVnf103"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1018020,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1018021,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "reward"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1018015,
+   "name": "艾默里克",
+   "levelRow": 6449974,
+   "territoryId": 132,
+   "position": [
+    8.408,
+    -1.51,
+    13.931
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 132,
+    "instanceId": 6449974,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnf102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1018016,
+   "name": "露琪亞",
+   "levelRow": 6449978,
+   "territoryId": 132,
+   "position": [
+    6.974,
+    -1.461,
+    12.809
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 132,
+    "instanceId": 6449978,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnf102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1018219,
+   "name": "雙蛇黨儀仗兵",
+   "levelRow": 6737606,
+   "territoryId": 132,
+   "position": [
+    4.627,
+    -1.608,
+    14.062
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 132,
+    "instanceId": 6737606,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnf102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1000460,
+   "name": "寂靜的魔道士",
+   "levelRow": 3854439,
+   "territoryId": 133,
+   "position": [
+    -159.387,
+    4.03,
+    -4.094
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 133,
+    "instanceId": 3854439,
+    "policy": "standing",
+    "layer": "QST_ENPC_008"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012395,
+   "name": "阿爾菲諾",
+   "levelRow": 5916152,
+   "territoryId": 133,
+   "position": [
+    -154.091,
+    4.0,
+    -15.444
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 133,
+    "instanceId": 5916152,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna603"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1018020,
+   "name": "阿莉塞",
+   "levelRow": 6449998,
+   "territoryId": 156,
+   "position": [
+    34.142,
+    20.495,
+    -655.554
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 156,
+    "instanceId": 6449998,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnf103"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1018021,
+   "name": "夕霧",
+   "levelRow": 6449999,
+   "territoryId": 156,
+   "position": [
+    35.056,
+    20.495,
+    -656.063
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 156,
+    "instanceId": 6449999,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnf103"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 6530874,
+    "territoryId": 133,
+    "position": [
+     -160.749,
+     4.0,
+     -10.616
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 857,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 16709,
+     "name": "蒼天蛋奶酒",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 16712,
+     "name": "嫩炒蛋",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 16711,
+     "name": "煙燻肉蛋醬拌麵",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 1,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_N_01",
+   "cutsceneId": 1299,
+   "path": "cut/ex1/heavnf/heavnf10310/heavnf10310.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/67889.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 2,
+   "order-dp": 3
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1,
+    2
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "talk"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 5,
+   "readable": true,
+   "compared": 4,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene"
+ ],
+ "capabilityBasis": {
+  "cutscene": [
+   "Quest CUT params 1, PlayCutScene in scenes [5]"
+  ]
+ },
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   132,
+   133,
+   156
+  ],
+  "notServed": [],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 4,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 0 actor 雙蛇黨儀仗兵 (ACTOR2): alignment is order-dp only, candidate scene run [4]",
+    "sequence": 0,
+    "actorId": 1018219,
+    "candidateScenes": [
+     4
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 寂靜的魔道士 (ACTOR3): alignment is order-dp only, candidate scene run [5]",
+    "sequence": 1,
+    "actorId": 1000460,
+    "candidateScenes": [
+     5
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 阿爾菲諾 (ACTOR4): alignment is order-dp only, candidate scene run [6]",
+    "sequence": 2,
+    "actorId": 1012395,
+    "candidateScenes": [
+     6
+    ]
+   },
+   {
+    "kind": "scene-unused",
+    "datum": "scene 3 (talk) of the decoded script is not dispatched to any (sequence, actor)",
+    "scene": 3,
+    "sceneRole": "talk"
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-hw-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "sameQuestInLane": null
+ }
+}

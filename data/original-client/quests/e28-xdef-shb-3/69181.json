@@ -1,0 +1,1224 @@
+{
+ "schema": "e28-xdef-shb-3-quest/1",
+ "lane": "xdef-shb-3",
+ "questId": 69181,
+ "name": "在他的庭院中",
+ "nativeId": "LucKmf102_03645",
+ "level": 79,
+ "genre": "漆黑反叛者",
+ "journalCategory": "漆黑反叛者主線任務",
+ "groups": [
+  "msq:shadowbringers"
+ ],
+ "chain": {
+  "position": 97,
+  "of": 157,
+  "slice": 3,
+  "orderKey": 31420,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69180
+  ],
+  "previousNames": [
+   "舞臺上最悲慘的演員"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 79,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1027232,
+  "name": "卡特莉絲",
+  "territoryId": 819,
+  "levelRow": 7788925,
+  "position": [
+   -9.323,
+   20.197,
+   -136.523
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew/blk-npcs-shb overlay",
+   "territory": 819,
+   "instanceId": 7788925,
+   "policy": "standing",
+   "layer": "PUB_ENPC_006_HANDLER"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1030369,
+  "name": "萊楠",
+  "kind": "ENpcResident",
+  "territoryId": 813,
+  "levelRow": 7936554,
+  "position": [
+   614.499,
+   13.31,
+   305.814
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew/blk-npcs-shb overlay",
+   "territory": 813,
+   "instanceId": 7936554,
+   "policy": "quest-gated",
+   "layer": "QST_LucKmf102"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "中庸工藝館的卡特莉絲正在觀察冒險者的情況。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1027232,
+     "name": "卡特莉絲",
+     "territoryId": 819,
+     "levelRow": 7788925,
+     "position": [
+      -9.323,
+      20.197,
+      -136.523
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 819,
+      "instanceId": 7788925,
+      "policy": "standing",
+      "layer": "PUB_ENPC_006_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1027232,
+     "actorName": "卡特莉絲",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "wait-at-location",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2010136,
+       "name": null,
+       "raw": [
+        2010136,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2010136,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      3
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1027232,
+     "actorName": "卡特莉絲",
+     "actorDefine": "ACTOR0",
+     "candidateScenes": [
+      4
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2010136,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 7950440,
+       "territoryId": 819,
+       "position": [
+        -223.452,
+        38.615,
+        -86.84
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2010136
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-ew/blk-npcs-shb overlay",
+       "territory": 819,
+       "rows": 1,
+       "instanceMatch": true,
+       "instanceId": 7950440
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2010136,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1027232,
+     "actorName": "卡特莉絲",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 3,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 4,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在水晶都收集水晶公的情報",
+     "qty": 3,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1027226,
+     "actorName": "莫倫",
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      10
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 3,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1027246,
+     "name": "柴莫田梅",
+     "territoryId": 819,
+     "levelRow": 7789184,
+     "position": [
+      -136.955,
+      0.0,
+      -73.754
+     ],
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRowCandidates": [
+      7789184
+     ],
+     "areaRows": [
+      7950441,
+      7950445,
+      7950449
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 819,
+      "instanceId": 7789184,
+      "policy": "standing",
+      "layer": "PUB_ENPC_005_HANDLER"
+     }
+    },
+    {
+     "enpcBaseId": 1027854,
+     "name": "卡薩德",
+     "territoryId": 819,
+     "levelRow": 7883459,
+     "position": [
+      40.595,
+      36.198,
+      -160.215
+     ],
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRowCandidates": [
+      7883459
+     ],
+     "areaRows": [
+      7950441,
+      7950445,
+      7950449
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 819,
+      "instanceId": 7883459,
+      "policy": "standing",
+      "layer": "PUB_ENPC_007_HANDLER"
+     }
+    },
+    {
+     "enpcBaseId": 1027226,
+     "name": "莫倫",
+     "territoryId": 819,
+     "levelRow": 7788917,
+     "position": [
+      -61.834,
+      -17.722,
+      -266.225
+     ],
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRowCandidates": [
+      7788917
+     ],
+     "areaRows": [
+      7950441,
+      7950445,
+      7950449
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 819,
+      "instanceId": 7788917,
+      "policy": "standing",
+      "layer": "PUB_ENPC_009_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 7950441,
+     "territoryId": 819,
+     "position": [
+      -147.51,
+      -3.706,
+      -97.659
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 1,
+     "levelRow": 7950445,
+     "territoryId": 819,
+     "position": [
+      57.44,
+      31.864,
+      -153.65
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 1,
+     "levelRow": 7950449,
+     "territoryId": 819,
+     "position": [
+      -63.733,
+      -22.419,
+      -269.651
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027246,
+     "actorName": "柴莫田梅",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027854,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1027226,
+     "actorName": "莫倫",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 10,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和追隨者之門的萊楠對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1027226,
+     "actorName": "莫倫",
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      14
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1030369,
+     "name": "萊楠",
+     "territoryId": 813,
+     "levelRow": 7936554,
+     "position": [
+      614.499,
+      13.31,
+      305.814
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew/blk-npcs-shb overlay",
+      "territory": 813,
+      "instanceId": 7936554,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmf102"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1030369,
+     "actorName": "萊楠",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027246,
+     "actorName": "柴莫田梅",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027854,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1027226,
+     "actorName": "莫倫",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "reward"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    },
+    {
+     "scene": 13,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 14,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1027232,
+   "name": "卡特莉絲",
+   "levelRow": 7788925,
+   "territoryId": 819,
+   "position": [
+    -9.323,
+    20.197,
+    -136.523
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 819,
+    "instanceId": 7788925,
+    "policy": "standing",
+    "layer": "PUB_ENPC_006_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1027246,
+   "name": "柴莫田梅",
+   "levelRow": 7789184,
+   "territoryId": 819,
+   "position": [
+    -136.955,
+    0.0,
+    -73.754
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 819,
+    "instanceId": 7789184,
+    "policy": "standing",
+    "layer": "PUB_ENPC_005_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1027854,
+   "name": "卡薩德",
+   "levelRow": 7883459,
+   "territoryId": 819,
+   "position": [
+    40.595,
+    36.198,
+    -160.215
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 819,
+    "instanceId": 7883459,
+    "policy": "standing",
+    "layer": "PUB_ENPC_007_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1027226,
+   "name": "莫倫",
+   "levelRow": 7788917,
+   "territoryId": 819,
+   "position": [
+    -61.834,
+    -17.722,
+    -266.225
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 819,
+    "instanceId": 7788917,
+    "policy": "standing",
+    "layer": "PUB_ENPC_009_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1030369,
+   "name": "萊楠",
+   "levelRow": 7936554,
+   "territoryId": 813,
+   "position": [
+    614.499,
+    13.31,
+    305.814
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew/blk-npcs-shb overlay",
+    "territory": 813,
+    "instanceId": 7936554,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmf102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 8030879,
+    "territoryId": 819,
+    "position": [
+     -200.15,
+     36.854,
+     -83.437
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 1039,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE0",
+   "cutsceneId": 2055,
+   "path": "cut/ex3/lucact/lucact06010/lucact06010.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/69181.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 4,
+   "join": 4
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [
+    2
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 2,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 5,
+    "role": "talk"
+   },
+   {
+    "scene": 7,
+    "role": "talk"
+   },
+   {
+    "scene": 9,
+    "role": "talk"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 9,
+   "readable": true,
+   "compared": 9,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    }
+   ],
+   "exactPairing": "9 IsAcceptEvent listeners vs 14 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   813,
+   819
+  ],
+  "notServed": [
+   813,
+   819
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 2,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 (interact-eobj): no pinned interaction for the step's target actor(s) [2010136]; candidates [{'actorId': 2010136, 'actorName': '指定地點', 'scenes': [3], 'confidence': 'order-dp'}]",
+    "sequence": 1,
+    "candidateScenes": [
+     3
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 (talk): no listener row aligned to a scene run; candidate unused scenes [2, 5, 7, 9]",
+    "sequence": 2,
+    "candidateScenes": [
+     2,
+     5,
+     7,
+     9
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "territoriesNotServed": [
+   813,
+   819
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "area-step-trigger",
+    "datum": "seq 2: the step completes by entering Level area row(s) [7950441, 7950445, 7950449] (type [51]); no capability token covers it: work/original-client-run/range_flow.py (OF_QUEST_RANGE=1, default off) is an engineering trial whose server effect is OPEN and data/original-client/quests/range-triggers.json has no row for this quest step; event_flow.py has no area handling. Served-ness is NOT verified (x-shb-3 counted such steps as eobj-interact, closed)",
+    "sequence": 2,
+    "areaLevelRows": [
+     7950441,
+     7950445,
+     7950449
+    ],
+    "rangeTriggerRows": []
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 813 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 813
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 819 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 819
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-shb-3",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-shb-3 inventory row (inert, 0 drafts)"
+ }
+}

@@ -1,0 +1,1231 @@
+{
+ "schema": "e28-xdef-sb-4-quest/1",
+ "lane": "xdef-sb-4",
+ "questId": 68559,
+ "name": "一擲千金",
+ "nativeId": "StmBdc102_03023",
+ "level": 70,
+ "genre": "解放戰爭戰後",
+ "journalCategory": "解放戰爭戰後主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 135,
+  "of": 162,
+  "slice": 4,
+  "orderKey": 23020,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68558
+  ],
+  "previousNames": [
+   "千里急報"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 70,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1024727,
+  "name": "阿爾菲諾",
+  "territoryId": 628,
+  "levelRow": 7178501,
+  "position": [
+   -12.373,
+   10.504,
+   -213.757
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 628,
+   "instanceId": 7178501,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdc101"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1019061,
+  "name": "梅",
+  "territoryId": 628,
+  "levelRow": 6792176,
+  "position": [
+   -0.021,
+   0.0,
+   -80.845
+  ],
+  "evidence": "client-sheet",
+  "kind": "ENpcResident",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 628,
+   "instanceId": 6792176,
+   "policy": "standing",
+   "layer": "QST_ENPC_003_HANDLER"
+  }
+ },
+ "journal": {
+  "rows": [
+   {
+    "key": "SEQ_00",
+    "text": "三條花街的阿爾菲諾準備前往當鋪。"
+   }
+  ],
+  "note": "client-sheet Quest text rows SEQ_nn; a step without a row has journalText null (the sheet carries no per-step journal line for it)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "三條花街的阿爾菲諾準備前往當鋪。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024727,
+     "name": "阿爾菲諾",
+     "territoryId": 628,
+     "levelRow": 7178501,
+     "position": [
+      -12.373,
+      10.504,
+      -213.757
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 628,
+      "instanceId": 7178501,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdc101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024727,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024728,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在小金街尋找招福當鋪的掌櫃",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AH",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024731,
+     "name": "假笑的當鋪掌櫃",
+     "territoryId": 628,
+     "levelRow": null,
+     "areaLevelRow": 7178508,
+     "areaPosition": [
+      62.414,
+      1.161,
+      63.25
+     ],
+     "areaRadius": 104.0,
+     "position": null,
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "client-sheet (todo area row, Level type 51); the NPC position inside the area is not given by the sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 628,
+      "match": "INFERRED: base id only (the sheet gives a search area, not a Level row)",
+      "ambiguous": false,
+      "instances": [
+       {
+        "instanceId": 7178509,
+        "policy": "quest-gated",
+        "position": [
+         89.921,
+         3.982,
+         52.262
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "enpcBaseId": 1024732,
+     "name": "裝嫩的當鋪掌櫃",
+     "territoryId": 628,
+     "levelRow": null,
+     "areaLevelRow": 7178508,
+     "areaPosition": [
+      62.414,
+      1.161,
+      63.25
+     ],
+     "areaRadius": 104.0,
+     "position": null,
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "client-sheet (todo area row, Level type 51); the NPC position inside the area is not given by the sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 628,
+      "match": "INFERRED: base id only (the sheet gives a search area, not a Level row)",
+      "ambiguous": false,
+      "instances": [
+       {
+        "instanceId": 7178510,
+        "policy": "quest-gated",
+        "position": [
+         48.661,
+         4.0,
+         70.573
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "enpcBaseId": 1024733,
+     "name": "粗魯的當鋪掌櫃",
+     "territoryId": 628,
+     "levelRow": null,
+     "areaLevelRow": 7178508,
+     "areaPosition": [
+      62.414,
+      1.161,
+      63.25
+     ],
+     "areaRadius": 104.0,
+     "position": null,
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "client-sheet (todo area row, Level type 51); the NPC position inside the area is not given by the sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 628,
+      "match": "INFERRED: base id only (the sheet gives a search area, not a Level row)",
+      "ambiguous": false,
+      "instances": [
+       {
+        "instanceId": 7178511,
+        "policy": "quest-gated",
+        "position": [
+         57.688,
+         4.0,
+         55.409
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 7178508,
+     "territoryId": 628,
+     "position": [
+      62.414,
+      1.161,
+      63.25
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 0,
+     "levelRow": 7178508,
+     "territoryId": 628,
+     "position": [
+      62.414,
+      1.161,
+      63.25
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 0,
+     "levelRow": 7178508,
+     "territoryId": 628,
+     "position": [
+      62.414,
+      1.161,
+      63.25
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1024731,
+     "actorName": "假笑的當鋪掌櫃",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024734,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024735,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024732,
+     "actorName": "裝嫩的當鋪掌櫃",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024733,
+     "actorName": "粗魯的當鋪掌櫃",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    },
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    },
+    {
+     "scene": 9,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和海貓茶屋的梅對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1019061,
+     "name": "梅",
+     "territoryId": 628,
+     "levelRow": 6792176,
+     "position": [
+      -0.021,
+      0.0,
+      -80.845
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 628,
+      "instanceId": 6792176,
+      "policy": "standing",
+      "layer": "QST_ENPC_003_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1019061,
+     "actorName": "梅",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024737,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024738,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR10",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1025093,
+     "actorName": "招福當鋪的掌櫃",
+     "actorDefine": "ACTOR11",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "reward"
+    },
+    {
+     "scene": 11,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    },
+    {
+     "scene": 13,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1024727,
+   "name": "阿爾菲諾",
+   "levelRow": 7178501,
+   "territoryId": 628,
+   "position": [
+    -12.373,
+    10.504,
+    -213.757
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178501,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024728,
+   "name": "夕霧",
+   "levelRow": 7178502,
+   "territoryId": 628,
+   "position": [
+    -11.672,
+    10.504,
+    -214.893
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178502,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024731,
+   "name": "假笑的當鋪掌櫃",
+   "levelRow": 7178509,
+   "territoryId": 628,
+   "position": [
+    89.921,
+    3.983,
+    52.262
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178509,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024734,
+   "name": "阿爾菲諾",
+   "levelRow": 7178514,
+   "territoryId": 628,
+   "position": [
+    38.033,
+    4.0,
+    52.489
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178514,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024735,
+   "name": "夕霧",
+   "levelRow": 7178515,
+   "territoryId": 628,
+   "position": [
+    70.633,
+    4.0,
+    56.785
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178515,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024736,
+   "name": null,
+   "levelRow": 7178516,
+   "territoryId": 628,
+   "position": [
+    70.968,
+    4.0,
+    55.167
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 628
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024732,
+   "name": "裝嫩的當鋪掌櫃",
+   "levelRow": 7178510,
+   "territoryId": 628,
+   "position": [
+    48.661,
+    4.0,
+    70.573
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178510,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024733,
+   "name": "粗魯的當鋪掌櫃",
+   "levelRow": 7178511,
+   "territoryId": 628,
+   "position": [
+    57.688,
+    4.0,
+    55.409
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178511,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1019061,
+   "name": "梅",
+   "levelRow": 6792176,
+   "territoryId": 628,
+   "position": [
+    -0.021,
+    0.0,
+    -80.845
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 6792176,
+    "policy": "standing",
+    "layer": "QST_ENPC_003_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024737,
+   "name": "阿爾菲諾",
+   "levelRow": 7178525,
+   "territoryId": 628,
+   "position": [
+    2.014,
+    0.0,
+    -78.984
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178525,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024738,
+   "name": "夕霧",
+   "levelRow": 7178526,
+   "territoryId": 628,
+   "position": [
+    1.394,
+    0.0,
+    -78.129
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7178526,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1025093,
+   "name": "招福當鋪的掌櫃",
+   "levelRow": 7228877,
+   "territoryId": 628,
+   "position": [
+    89.921,
+    3.983,
+    52.262
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 628,
+    "instanceId": 7228877,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 715,
+   "expFactor": 20,
+   "items": [
+    {
+     "itemId": 9738,
+     "name": "抹茶組合",
+     "count": 1,
+     "stain": 0
+    }
+   ],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/68559.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 5,
+   "order-exact": 4
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    1
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "talk"
+   },
+   {
+    "scene": 7,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1024736,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 12,
+   "readable": true,
+   "compared": 10,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR11"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "capabilityBasis": {
+  "eobj-interact": [
+   "seq 1: todo is a Level type-51 area (reach/search area) (client-sheet)"
+  ]
+ },
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   628
+  ],
+  "notServed": [
+   628
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 3,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [3, 7]",
+    "sequence": 1,
+    "candidateScenes": [
+     3,
+     7
+    ]
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 1 actor None (ACTOR5): listener row with no candidate scene in the script (unused scenes [3])",
+    "sequence": 1,
+    "actorId": 1024736
+   },
+   {
+    "kind": "scene-unused",
+    "datum": "scene 3 (talk) of the decoded script is not dispatched to any (sequence, actor)",
+    "scene": 3,
+    "sceneRole": "talk"
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 628 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 628
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-4 (inventory entry, draft definition if any)"
+ }
+}

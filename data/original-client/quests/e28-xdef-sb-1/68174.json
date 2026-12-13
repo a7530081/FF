@@ -1,0 +1,794 @@
+{
+ "schema": "e28-xdef-sb-1-quest/1",
+ "lane": "xdef-sb-1",
+ "questId": 68174,
+ "name": "信仰之證",
+ "nativeId": "StmBdz004_02638",
+ "level": 60,
+ "genre": "紅蓮解放者",
+ "journalCategory": "紅蓮解放者主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 22,
+  "of": 162,
+  "slice": 1,
+  "orderKey": 20220,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68171,
+   68172,
+   68173
+  ],
+  "previousNames": [
+   "為了將來",
+   "給菜餚調味",
+   "新兵召集令"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 60,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1023298,
+  "name": "魯加族戰士",
+  "territoryId": 635,
+  "levelRow": 6958436,
+  "position": [
+   22.354,
+   -0.338,
+   3.738
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 635,
+   "instanceId": 6958436,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdz004",
+   "position": [
+    22.3544,
+    -0.3383,
+    3.7384
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1023638,
+  "name": "魯加族戰士",
+  "territoryId": 635,
+  "levelRow": 7010188,
+  "position": [
+   152.85,
+   13.097,
+   -94.163
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 635,
+   "instanceId": 7010188,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdz004",
+   "position": [
+    152.8496,
+    13.0973,
+    -94.1635
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "神拳痕的魯加族戰士，正在拼命尋找東西。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023298,
+     "name": "魯加族戰士",
+     "territoryId": 635,
+     "levelRow": 6958436,
+     "position": [
+      22.354,
+      -0.338,
+      3.738
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6958436,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz004",
+      "position": [
+       22.3544,
+       -0.3383,
+       3.7384
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1023298,
+     "actorName": "魯加族戰士",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找〔…〕",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002334,
+       "name": "拉爾戈護身符",
+       "raw": [
+        2002334,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2008813,
+     "name": "拉爾戈護身符",
+     "role": "area-target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 6958440,
+       "territoryId": 635,
+       "position": [
+        132.554,
+        10.499,
+        -172.011
+       ],
+       "radius": 104.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-sb patch",
+       "territory": 635,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 6958440,
+     "territoryId": 635,
+     "position": [
+      132.554,
+      10.499,
+      -172.011
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2008813,
+     "actorName": "拉爾戈護身符",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1023638,
+     "actorName": "魯加族戰士",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "empty-handler"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給魯加族戰士",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2002334,
+       "name": "拉爾戈護身符",
+       "raw": [
+        2002334,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023638,
+     "name": "魯加族戰士",
+     "territoryId": 635,
+     "levelRow": 7010188,
+     "position": [
+      152.85,
+      13.097,
+      -94.163
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 7010188,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz004",
+      "position": [
+       152.8496,
+       13.0973,
+       -94.1635
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1023638,
+     "actorName": "魯加族戰士",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5,
+      6
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 6,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002334,
+       "name": "拉爾戈護身符"
+      }
+     ],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020332,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 6,
+     "role": "reward"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1023298,
+   "name": "魯加族戰士",
+   "levelRow": 6958436,
+   "territoryId": 635,
+   "position": [
+    22.354,
+    -0.338,
+    3.738
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6958436,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz004",
+    "position": [
+     22.3544,
+     -0.3383,
+     3.7384
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1023638,
+   "name": "魯加族戰士",
+   "levelRow": 7010188,
+   "territoryId": 635,
+   "position": [
+    152.85,
+    13.097,
+    -94.163
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 7010188,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz004",
+    "position": [
+     152.8496,
+     13.0973,
+     -94.1635
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020332,
+   "name": "阿爾菲諾",
+   "levelRow": 6829443,
+   "territoryId": 635,
+   "position": [
+    164.933,
+    13.016,
+    -91.501
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6829443,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda104",
+    "position": [
+     164.9333,
+     13.0159,
+     -91.5007
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002334,
+    "name": "拉爾戈護身符",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   5
+  ],
+  "trade": [
+   {
+    "sequence": 255,
+    "actorDefine": "ACTOR1",
+    "scenes": [
+     5
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002334,
+      "name": "拉爾戈護身符"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002334,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002334,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 550,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/68174.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 1,
+   "join": 2
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    1
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 2,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 4,
+   "readable": true,
+   "compared": 4,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   635
+  ],
+  "notServed": [
+   635
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 2,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 拉爾戈護身符 (EOBJECT0): alignment is order-dp only, candidate scene run [3]",
+    "sequence": 1,
+    "actorId": 2008813,
+    "candidateScenes": [
+     3
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [2]",
+    "sequence": 1,
+    "candidateScenes": [
+     2
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 635 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 635
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-1 (inventory, draft definitions and scene maps of this id)"
+ }
+}

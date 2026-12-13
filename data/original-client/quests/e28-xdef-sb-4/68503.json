@@ -1,0 +1,1239 @@
+{
+ "schema": "e28-xdef-sb-4-quest/1",
+ "lane": "xdef-sb-4",
+ "questId": 68503,
+ "name": "女王的牽掛",
+ "nativeId": "StmBdb106_02967",
+ "level": 70,
+ "genre": "解放戰爭戰後",
+ "journalCategory": "解放戰爭戰後主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 128,
+  "of": 162,
+  "slice": 4,
+  "orderKey": 22060,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68502
+  ],
+  "previousNames": [
+   "超越者之影"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 70,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1024120,
+  "name": "阿爾菲諾",
+  "territoryId": 621,
+  "levelRow": 7075127,
+  "position": [
+   757.692,
+   70.0,
+   444.336
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 621,
+   "instanceId": 7075127,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdb105"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1024102,
+  "name": "娜娜莫・烏爾・娜莫",
+  "territoryId": 131,
+  "levelRow": 7074628,
+  "position": [
+   -105.73,
+   6.973,
+   -4.105
+  ],
+  "evidence": "client-sheet",
+  "kind": "ENpcResident",
+  "npcTable": {
+   "status": "ok",
+   "table": "repo HEAD",
+   "territory": 131,
+   "instanceId": 7074628,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdb106"
+  }
+ },
+ "journal": {
+  "rows": [
+   {
+    "key": "SEQ_00",
+    "text": "阿拉米格人居住區的阿爾菲諾想要開始下一步行動。"
+   }
+  ],
+  "note": "client-sheet Quest text rows SEQ_nn; a step without a row has journalText null (the sheet carries no per-step journal line for it)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "阿拉米格人居住區的阿爾菲諾想要開始下一步行動。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024120,
+     "name": "阿爾菲諾",
+     "territoryId": 621,
+     "levelRow": 7075127,
+     "position": [
+      757.692,
+      70.0,
+      444.336
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 621,
+      "instanceId": 7075127,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdb105"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024120,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024119,
+     "actorName": "莉瑟",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1024121,
+     "actorName": "阿雷恩瓦爾德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和烏爾達哈的巴薩羅繆對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001821,
+     "name": "巴薩羅繆",
+     "territoryId": 131,
+     "levelRow": 2621121,
+     "position": [
+      -24.123,
+      38.001,
+      85.313
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 131,
+      "instanceId": 2621121,
+      "policy": "standing",
+      "layer": "QST_ENPC_015"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1001821,
+     "actorName": "巴薩羅繆",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "cutscene"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和流沙屋附近的娜娜莫・烏爾・娜莫對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024122,
+     "name": "娜娜莫・烏爾・娜莫",
+     "territoryId": 130,
+     "levelRow": 7075135,
+     "position": [
+      57.969,
+      3.983,
+      -121.538
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 130,
+      "instanceId": 7075135,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdb106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024122,
+     "actorName": "娜娜莫・烏爾・娜莫",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1001821,
+     "actorName": "巴薩羅繆",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和棄石貧民窟附近的娜娜莫・烏爾・娜莫對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024123,
+     "name": "娜娜莫・烏爾・娜莫",
+     "territoryId": 141,
+     "levelRow": 7074710,
+     "position": [
+      -132.924,
+      4.593,
+      238.757
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 141,
+      "instanceId": 7074710,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdb106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024123,
+     "actorName": "娜娜莫・烏爾・娜莫",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和邪嗣附近的娜娜莫・烏爾・娜莫對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024124,
+     "name": "娜娜莫・烏爾・娜莫",
+     "territoryId": 141,
+     "levelRow": 7074711,
+     "position": [
+      254.359,
+      -6.272,
+      -152.337
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 141,
+      "instanceId": 7074711,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdb106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024124,
+     "actorName": "娜娜莫・烏爾・娜莫",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 5,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "和鬥技場的娜娜莫・烏爾・娜莫對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024102,
+     "name": "娜娜莫・烏爾・娜莫",
+     "territoryId": 131,
+     "levelRow": 7074628,
+     "position": [
+      -105.73,
+      6.973,
+      -4.105
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 131,
+      "instanceId": 7074628,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdb106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024102,
+     "actorName": "娜娜莫・烏爾・娜莫",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "再次和娜娜莫・烏爾・娜莫對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1024102,
+     "name": "娜娜莫・烏爾・娜莫",
+     "territoryId": 131,
+     "levelRow": 7074628,
+     "position": [
+      -105.73,
+      6.973,
+      -4.105
+     ],
+     "role": "target",
+     "todoIndex": 5,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 131,
+      "instanceId": 7074628,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdb106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1024102,
+     "actorName": "娜娜莫・烏爾・娜莫",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 12,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1024120,
+   "name": "阿爾菲諾",
+   "levelRow": 7075127,
+   "territoryId": 621,
+   "position": [
+    757.692,
+    70.0,
+    444.336
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 621,
+    "instanceId": 7075127,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024119,
+   "name": "莉瑟",
+   "levelRow": 7074684,
+   "territoryId": 621,
+   "position": [
+    758.663,
+    70.0,
+    446.311
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 621,
+    "instanceId": 7074684,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024121,
+   "name": "阿雷恩瓦爾德",
+   "levelRow": 7074686,
+   "territoryId": 621,
+   "position": [
+    759.115,
+    70.0,
+    444.324
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 621,
+    "instanceId": 7074686,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1001821,
+   "name": "巴薩羅繆",
+   "levelRow": 2621121,
+   "territoryId": 131,
+   "position": [
+    -24.123,
+    38.001,
+    85.313
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 131,
+    "instanceId": 2621121,
+    "policy": "standing",
+    "layer": "QST_ENPC_015"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024122,
+   "name": "娜娜莫・烏爾・娜莫",
+   "levelRow": 7074708,
+   "territoryId": 131,
+   "position": [
+    57.847,
+    4.0,
+    -121.419
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 131,
+    "instanceId": 7074708,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024123,
+   "name": "娜娜莫・烏爾・娜莫",
+   "levelRow": 7074710,
+   "territoryId": 141,
+   "position": [
+    -132.924,
+    4.593,
+    238.757
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 141,
+    "instanceId": 7074710,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024124,
+   "name": "娜娜莫・烏爾・娜莫",
+   "levelRow": 7074711,
+   "territoryId": 141,
+   "position": [
+    254.359,
+    -6.272,
+    -152.337
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 141,
+    "instanceId": 7074711,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1024102,
+   "name": "娜娜莫・烏爾・娜莫",
+   "levelRow": 7074628,
+   "territoryId": 131,
+   "position": [
+    -105.73,
+    6.973,
+    -4.105
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 131,
+    "instanceId": 7074628,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdb106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 1875,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 19827,
+     "name": "燉河鯛",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 19807,
+     "name": "多瑪茶",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 19813,
+     "name": "柿子布丁",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 2,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_00",
+   "cutsceneId": 1624,
+   "path": "cut/ex2/stmbdb/stmbdb10610/stmbdb10610.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_01",
+   "cutsceneId": 1625,
+   "path": "cut/ex2/stmbdb/stmbdb10620/stmbdb10620.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/68503.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 5,
+   "order-dp": 3
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "talk"
+   },
+   {
+    "scene": 11,
+    "role": "cutscene"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 5,
+   "readable": true,
+   "compared": 4,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR3"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene"
+ ],
+ "capabilityBasis": {
+  "cutscene": [
+   "Quest CUT params 2, PlayCutScene in scenes [5, 11]"
+  ]
+ },
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   130,
+   131,
+   141,
+   621
+  ],
+  "notServed": [
+   621
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 5,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 0 actor 阿雷恩瓦爾德 (ACTOR2): alignment is order-dp only, candidate scene run [4]",
+    "sequence": 0,
+    "actorId": 1024121,
+    "candidateScenes": [
+     4
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 巴薩羅繆 (ACTOR3): alignment is order-dp only, candidate scene run [5]",
+    "sequence": 1,
+    "actorId": 1001821,
+    "candidateScenes": [
+     5
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 巴薩羅繆 (ACTOR3): alignment is order-dp only, candidate scene run [7]",
+    "sequence": 2,
+    "actorId": 1001821,
+    "candidateScenes": [
+     7
+    ]
+   },
+   {
+    "kind": "scene-unused",
+    "datum": "scene 3 (talk) of the decoded script is not dispatched to any (sequence, actor)",
+    "scene": 3,
+    "sceneRole": "talk"
+   },
+   {
+    "kind": "scene-unused",
+    "datum": "scene 11 (cutscene) of the decoded script is not dispatched to any (sequence, actor)",
+    "scene": 11,
+    "sceneRole": "cutscene"
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 621 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 621
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-4 (inventory entry, draft definition if any)"
+ }
+}

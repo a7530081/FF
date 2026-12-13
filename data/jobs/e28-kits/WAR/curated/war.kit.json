@@ -1,0 +1,374 @@
+{
+ "schemaVersion": 1,
+ "job": "WAR",
+ "autoRotation": {
+  "model": "tank-v1",
+  "design": "docs/auto-rotation-design.md 3.6.9, 3.9.2 (plan step 8); engine: src/Reimagined.Combat/RoleRotation.cs",
+  "note": "Combo chains come from comboAfter, spenders from gaugeCost, buffs from comboApplyStatus. Holmgang (healthFloor), Thrill of Battle (maxHealthMultiplier), Onslaught (gapCloser), Bulwark (blockFraction) and mitigationTier \"short\" (Raw Intuition) are data-driven, see src/Reimagined.Combat/ActorStatusEffects.cs. Absent from this catalog: Reprisal (no MRD/WAR catalog ability).",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR ally tank buster window 4 s)"
+   },
+   "invulnerableBelowFraction": {
+    "value": 0.2,
+    "source": "read WRA PLD_Mitigation_NonBoss_HallowedGround_Health 20 @e34e8b8489; plus BMR PendingHPRaw <= 0"
+   },
+   "longMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "read BMR xan/AI/Tank.cs PendingHPRatio < 0.6 UseOneMit @30dea8fa25"
+   },
+   "shortMitigationBelowFraction": {
+    "value": 0.8,
+    "source": "read BMR Tank.cs PendingHPRatio < 0.8 short mit @30dea8fa25"
+   },
+   "tankbusterWindowSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR uses the buster time as the mitigation deadline)"
+   },
+   "comboBuffRefreshSeconds": {
+    "value": 10,
+    "source": "read WRA WAR_SurgingRefreshRange 10 @e34e8b8489"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data (docs/auto-rotation-design.md 3.6.3; RSR and WRA use no gate)"
+   },
+   "ogcdHoldForBuffSeconds": {
+    "value": 15,
+    "source": "read BMR xan PLD / WRA PLD: Spirits Within, Circle of Scorn when Fight or Flight cooldown > 15"
+   },
+   "thrillBelowFraction": {
+    "value": 0.6,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (Thrill of Battle below 0.60 HP); reading the predicted value as well is implementation_choice"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 2,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (MRD Lv10-25 n >= 2); RSR Overpower AoeCount 2"
+   },
+   {
+    "fromLevel": 26,
+    "targets": 3,
+    "source": "project-data 3.9.2 (Storm's Path Lv26); BMR VeynWAR aoeTargets >= 3"
+   },
+   {
+    "fromLevel": 40,
+    "targets": 2,
+    "source": "project-data 3.9.2 (Lv40-49 Mythril Tempest n >= 2)"
+   },
+   {
+    "fromLevel": 50,
+    "targets": 3,
+    "source": "project-data 3.9.2; BMR VeynWAR 3"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "mrd.tempered_edge",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "mrd.holding_ground",
+   "pool": true,
+   "reason": "Project-original draft ability with no TC action row; balance value local to V3.1."
+  },
+  {
+   "abilityId": "war.chaotic_cyclone",
+   "pool": false,
+   "reason": "TC Action 16463 is a conditional follow-up (transformed form); owned by the original kit, never a draft card."
+  },
+  {
+   "abilityId": "war.inner_chaos",
+   "pool": false,
+   "reason": "TC Action 16465 is a conditional follow-up (transformed form); owned by the original kit, never a draft card."
+  },
+  {
+   "abilityId": "war.primal_wrath",
+   "pool": false,
+   "reason": "TC Action 36924 is a conditional follow-up (transformed form); owned by the original kit, never a draft card."
+  },
+  {
+   "abilityId": "war.primal_ruination",
+   "pool": false,
+   "reason": "TC Action 36925 is a conditional follow-up (transformed form); owned by the original kit, never a draft card."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "mrd.heavy_swing",
+   "actionId": 31,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mrd.maim",
+   "actionId": 37,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mrd.overpower",
+   "actionId": 41,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.storm_path",
+   "actionId": 42,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mrd.storm_eye",
+   "actionId": 45,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mrd.tomahawk",
+   "actionId": 46,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.inner_beast",
+   "actionId": 49,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.steel_cyclone",
+   "actionId": 51,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.mythril_tempest",
+   "actionId": 16462,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "war.fell_cleave",
+   "actionId": 3549,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.decimate",
+   "actionId": 3550,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.chaotic_cyclone",
+   "actionId": 16463,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.inner_chaos",
+   "actionId": 16465,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.orogeny",
+   "actionId": 25752,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.primal_rend",
+   "actionId": 25753,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.primal_wrath",
+   "actionId": 36924,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.primal_ruination",
+   "actionId": 36925,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "war.upheaval",
+   "actionId": 7387,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "beastGauge",
+   "name": "獸魂",
+   "maximum": 100,
+   "unlockLevel": 35,
+   "kind": "gauge",
+   "source": "TC Action 49 原初之魂 tooltip '發動條件：獸魂50點' (Lv35); Action 45 暴風碎 '獲得10點獸魂'; Action 52 戰嚎 '獲得50點獸魂'."
+  }
+ ],
+ "traits": [],
+ "animationLockSeconds": 0.6,
+ "e28Rules": {
+  "schema": "e28-war-rules/1",
+  "source": "work/e27/lanes/kit-WAR/build_kit_war.py; each rule cites the TC Action / Trait text it implements",
+  "costWaivers": [
+   {
+    "status": "原初的解放",
+    "abilities": [
+     "war.fell_cleave",
+     "war.decimate"
+    ],
+    "consumeStack": true,
+    "source": "Status 1177 and Action 7389 text 不需要消耗獸魂就可以發動裂石飛環與地毀人亡; 3 stacks (Action 7389)"
+   }
+  ],
+  "damageMultipliers": [
+   {
+    "status": "原初的解放",
+    "abilities": [
+     "war.fell_cleave",
+     "war.decimate"
+    ],
+    "multiplier": 1.5,
+    "open": "forced crit + direct hit; the real factor depends on stats (OPEN); mirrors the existing mrd.berserk placeholder"
+   }
+  ],
+  "onUse": [
+   {
+    "abilities": [
+     "war.infuriate"
+    ],
+    "fromLevel": 72,
+    "grantStatus": {
+     "id": "nascent_chaos",
+     "name": "原初的混沌",
+     "sourceStatusId": 1897,
+     "seconds": 30
+    },
+    "source": "Action 52 [72-79]; Trait 267"
+   },
+   {
+    "abilities": [
+     "war.fell_cleave",
+     "war.decimate"
+    ],
+    "fromLevel": 66,
+    "reduceCooldown": {
+     "ability": "war.infuriate",
+     "seconds": 5
+    },
+    "source": "Trait 157 (Lv66)"
+   },
+   {
+    "abilities": [
+     "war.inner_chaos",
+     "war.chaotic_cyclone"
+    ],
+    "fromLevel": 72,
+    "reduceCooldown": {
+     "ability": "war.infuriate",
+     "seconds": 5
+    },
+    "source": "Action 16463 / 16465 text"
+   },
+   {
+    "abilities": [
+     "war.inner_release"
+    ],
+    "fromLevel": 90,
+    "grantStatus": {
+     "id": "primal_rend_ready",
+     "name": "蠻荒崩裂預備",
+     "sourceStatusId": 2624,
+     "seconds": 30
+    },
+    "source": "Action 7389 [90-95]"
+   },
+   {
+    "abilities": [
+     "war.primal_rend"
+    ],
+    "fromLevel": 100,
+    "grantStatus": {
+     "id": "primal_ruination_ready",
+     "name": "盡毀預備",
+     "sourceStatusId": 3834,
+     "seconds": 20
+    },
+    "source": "Action 25753 [100]; Trait 569"
+   },
+   {
+    "abilities": [
+     "war.fell_cleave",
+     "war.decimate"
+    ],
+    "fromLevel": 96,
+    "whileStatus": "原初的解放",
+    "addStack": {
+     "status": {
+      "id": "wrathful",
+      "name": "原初的搏動",
+      "sourceStatusId": 3833,
+      "seconds": 30
+     },
+     "max": 3,
+     "onMax": {
+      "remove": "原初的搏動",
+      "grantStatus": {
+       "id": "primal_wrath_ready",
+       "name": "原初的怒震預備",
+       "sourceStatusId": 3901,
+       "seconds": 30
+      }
+     }
+    },
+    "source": "Trait 568 / Action 7389 [96-100]; strict sheet text (only 裂石飛環 / 地毀人亡)"
+   }
+  ],
+  "sharedCooldowns": [
+   [
+    "war.upheaval",
+    "war.orogeny"
+   ],
+   [
+    "war.raw_intuition",
+    "war.nascent_flash",
+    "war.bloodwhetting"
+   ]
+  ]
+ }
+}

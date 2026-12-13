@@ -1,0 +1,953 @@
+{
+ "schema": "e28-xdef-sb-4-quest/1",
+ "lane": "xdef-sb-4",
+ "questId": 68720,
+ "name": "戰時的探望",
+ "nativeId": "StmBdg101_03184",
+ "level": 70,
+ "genre": "解放戰爭戰後",
+ "journalCategory": "解放戰爭戰後主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 161,
+  "of": 162,
+  "slice": 4,
+  "orderKey": 26060,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68719
+  ],
+  "previousNames": [
+   "開戰之時"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 70,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1026846,
+  "name": "赫利・博爾達",
+  "territoryId": 351,
+  "levelRow": 7722004,
+  "position": [
+   -1.577,
+   -0.015,
+   -9.628
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "repo HEAD",
+   "territory": 351,
+   "instanceId": 7722004,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdf105"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1026797,
+  "name": "希德",
+  "territoryId": 621,
+  "levelRow": 7733731,
+  "position": [
+   -528.231,
+   8.691,
+   -13.517
+  ],
+  "evidence": "client-sheet",
+  "kind": "ENpcResident",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 621,
+   "instanceId": 7733731,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdg101"
+  }
+ },
+ "journal": {
+  "rows": [
+   {
+    "key": "SEQ_00",
+    "text": "石之家的赫利・博爾達祈禱賢人們能夠快點恢復。"
+   },
+   {
+    "key": "SEQ_01",
+    "text": "前情回顧：\n即使得到了可露兒和瑪托雅的幫助，也還是沒辦法查明賢人們昏睡的原因。一邊，終末焦土的防禦力場青龍壁成功展開時，暗影獵人抱著陷入昏睡的阿爾菲諾出現了，原來他的真實身份是原第十四軍團的軍團長蓋烏斯。蓋烏斯提供了在帝國暗處活動的無影的情報後便離去了。為了進行停戰談判，各國首領和瓦厲斯皇帝舉行了會談。在會談中判明帝國是由無影建立的，而靈災是瓦厲斯故意引發的，於是交涉決裂。艾奧傑亞同盟軍和帝國軍之間的戰火在國境地帶基姆利特暗區點燃。在冒險者和東方聯盟的活躍下，擊退了帝國軍發起的第一輪攻擊，但就在此時，神秘的聲音再次響起，阿莉塞也隨之倒下。\n　　　　　　　　　　　　*　*　*\n在和赫利・博爾達交談時，馬克西馬前來探望阿爾菲諾。聽說有個人想見冒險者一面。和摩杜納銀淚湖北岸的馬克西馬談談。"
+   },
+   {
+    "key": "SEQ_02",
+    "text": "在和馬克西馬交談後得知，想要見冒險者的人是希德。同盟軍派來了傳令兵來請冒險者前往同盟軍大本營，希德用企業號送了冒險者一程。和基拉巴尼亞湖區天營門的希德談談。"
+   },
+   {
+    "key": "SEQ_03",
+    "text": "和希德進行了交談，受到了他的鼓勵。繃緊神經，前往同盟軍大本營。"
+   }
+  ],
+  "note": "client-sheet Quest text rows SEQ_nn; a step without a row has journalText null (the sheet carries no per-step journal line for it)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "石之家的赫利・博爾達祈禱賢人們能夠快點恢復。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1026846,
+     "name": "赫利・博爾達",
+     "territoryId": 351,
+     "levelRow": 7722004,
+     "position": [
+      -1.577,
+      -0.015,
+      -9.628
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 351,
+      "instanceId": 7722004,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdf105"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1026846,
+     "actorName": "赫利・博爾達",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "前情回顧：\n即使得到了可露兒和瑪托雅的幫助，也還是沒辦法查明賢人們昏睡的原因。一邊，終末焦土的防禦力場青龍壁成功展開時，暗影獵人抱著陷入昏睡的阿爾菲諾出現了，原來他的真實身份是原第十四軍團的軍團長蓋烏斯。蓋烏斯提供了在帝國暗處活動的無影的情報後便離去了。為了進行停戰談判，各國首領和瓦厲斯皇帝舉行了會談。在會談中判明帝國是由無影建立的，而靈災是瓦厲斯故意引發的，於是交涉決裂。艾奧傑亞同盟軍和帝國軍之間的戰火在國境地帶基姆利特暗區點燃。在冒險者和東方聯盟的活躍下，擊退了帝國軍發起的第一輪攻擊，但就在此時，神秘的聲音再次響起，阿莉塞也隨之倒下。\n　　　　　　　　　　　　*　*　*\n在和赫利・博爾達交談時，馬克西馬前來探望阿爾菲諾。聽說有個人想見冒險者一面。和摩杜納銀淚湖北岸的馬克西馬談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和銀淚湖北岸的馬克西馬對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1026794,
+     "name": "馬克西馬",
+     "territoryId": 156,
+     "levelRow": 7733711,
+     "position": [
+      124.201,
+      -15.238,
+      -424.28
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 156,
+      "instanceId": 7733711,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdg101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1026794,
+     "actorName": "馬克西馬",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 2009667,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026796,
+     "actorName": null,
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026846,
+     "actorName": "赫利・博爾達",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    },
+    {
+     "scene": 9,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "在和馬克西馬交談後得知，想要見冒險者的人是希德。同盟軍派來了傳令兵來請冒險者前往同盟軍大本營，希德用企業號送了冒險者一程。和基拉巴尼亞湖區天營門的希德談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和希德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1026797,
+     "name": "希德",
+     "territoryId": 621,
+     "levelRow": 7733731,
+     "position": [
+      -528.231,
+      8.691,
+      -13.517
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 621,
+      "instanceId": 7733731,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdg101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1026797,
+     "actorName": "希德",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026804,
+     "actorName": "阿拉米格解放軍軍官",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "reward"
+    },
+    {
+     "scene": 11,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1026846,
+   "name": "赫利・博爾達",
+   "levelRow": 7722004,
+   "territoryId": 351,
+   "position": [
+    -1.577,
+    -0.015,
+    -9.628
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 351,
+    "instanceId": 7722004,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdf105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026794,
+   "name": "馬克西馬",
+   "levelRow": 7733711,
+   "territoryId": 156,
+   "position": [
+    124.201,
+    -15.238,
+    -424.28
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 156,
+    "instanceId": 7733711,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdg101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026795,
+   "name": null,
+   "levelRow": 7733713,
+   "territoryId": 156,
+   "position": [
+    137.458,
+    -14.487,
+    -413.28
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "repo HEAD",
+    "territory": 156
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026796,
+   "name": null,
+   "levelRow": 7733712,
+   "territoryId": 156,
+   "position": [
+    128.174,
+    -15.199,
+    -422.907
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "repo HEAD",
+    "territory": 156
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026797,
+   "name": "希德",
+   "levelRow": 7733731,
+   "territoryId": 621,
+   "position": [
+    -528.231,
+    8.691,
+    -13.517
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 621,
+    "instanceId": 7733731,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdg101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026798,
+   "name": "馬克西馬",
+   "levelRow": 7733732,
+   "territoryId": 621,
+   "position": [
+    -529.435,
+    8.697,
+    -12.053
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 621,
+    "instanceId": 7733732,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdg101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026799,
+   "name": null,
+   "levelRow": 7733733,
+   "territoryId": 621,
+   "position": [
+    -526.281,
+    8.695,
+    -11.794
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 621
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026804,
+   "name": "阿拉米格解放軍軍官",
+   "levelRow": 7722044,
+   "territoryId": 621,
+   "position": [
+    -524.556,
+    8.698,
+    -15.461
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 621,
+    "instanceId": 7722044,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdf104"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 7733734,
+    "territoryId": 621,
+    "position": [
+     -537.283,
+     8.716,
+     -16.324
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 3679,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/68720.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 5
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "unusedScenes": [
+   {
+    "scene": 4,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 5,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 6,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1026795,
+     "define": "ACTOR2",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1026798,
+     "define": "ACTOR5",
+     "name": "馬克西馬",
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1026799,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 9,
+   "readable": true,
+   "compared": 6,
+   "orderConsistent": false,
+   "violations": [
+    {
+     "scene": 9,
+     "sequence": 1,
+     "actorDefine": "ACTOR0",
+     "confidence": "order-dp"
+    }
+   ],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR7"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [],
+ "capabilityBasis": {},
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   156,
+   351,
+   621
+  ],
+  "notServed": [
+   621
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 9,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 馬克西馬 (ACTOR1): alignment is order-dp only, candidate scene run [2]",
+    "sequence": 1,
+    "actorId": 1026794,
+    "candidateScenes": [
+     2
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor None (EOBJECT0): alignment is order-dp only, candidate scene run [3]",
+    "sequence": 1,
+    "actorId": 2009667,
+    "candidateScenes": [
+     3
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor None (ACTOR3): alignment is order-dp only, candidate scene run [7]",
+    "sequence": 1,
+    "actorId": 1026796,
+    "candidateScenes": [
+     7
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 赫利・博爾達 (ACTOR0): alignment is order-dp only, candidate scene run [9]",
+    "sequence": 1,
+    "actorId": 1026846,
+    "candidateScenes": [
+     9
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 255 actor 阿拉米格解放軍軍官 (ACTOR7): alignment is order-dp only, candidate scene run [11]",
+    "sequence": 255,
+    "actorId": 1026804,
+    "candidateScenes": [
+     11
+    ]
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 1 actor None (ACTOR2): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 1,
+    "actorId": 1026795
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 255 actor 馬克西馬 (ACTOR5): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 255,
+    "actorId": 1026798
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 255 actor None (ACTOR6): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 255,
+    "actorId": 1026799
+   },
+   {
+    "kind": "hook-order-violation",
+    "datum": "seq 1 ACTOR0 head scene 9 (order-dp): its position contradicts the IsAcceptEvent hook order",
+    "sequence": 1,
+    "actorDefine": "ACTOR0",
+    "scene": 9
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 621 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 621
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-4 (inventory entry, draft definition if any)"
+ }
+}

@@ -1,0 +1,838 @@
+{
+ "schema": "e28-xdef-ew-3-quest/1",
+ "lane": "xdef-ew-3",
+ "questId": 69974,
+ "name": "獲得生與死的答案",
+ "nativeId": "AktKme120_04438",
+ "level": 87,
+ "genre": "曉月之終途",
+ "journalCategory": "曉月之終途主線任務",
+ "groups": [
+  "msq:endwalker"
+ ],
+ "chain": {
+  "position": 82,
+  "of": 155,
+  "slice": 3,
+  "orderKey": 37600,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69973
+  ],
+  "previousNames": [
+   "帶來幸福的鳥"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 87,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1040159,
+  "name": "維涅斯",
+  "territoryId": 961,
+  "levelRow": 8962249,
+  "position": [
+   473.21,
+   -17.133,
+   49.691
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 961,
+   "instanceId": 8962249,
+   "policy": "quest-gated",
+   "layer": "QST_AktKme119",
+   "position": [
+    473.2103,
+    -17.1332,
+    49.6911
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1040161,
+  "name": "可露兒",
+  "territoryId": 987,
+  "levelRow": 8962256,
+  "position": [
+   -0.344,
+   0.0,
+   -3.321
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 987,
+   "instanceId": 8962256,
+   "policy": "quest-gated",
+   "layer": "QST_AktKme120",
+   "position": [
+    -0.344,
+    0.0,
+    -3.3214
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "汐沫庭前的維涅斯正靜靜地凝視著冒險者。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040159,
+     "name": "維涅斯",
+     "territoryId": 961,
+     "levelRow": 8962249,
+     "position": [
+      473.21,
+      -17.133,
+      49.691
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 961,
+      "instanceId": 8962249,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme119",
+      "position": [
+       473.2103,
+       -17.1332,
+       49.6911
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1040159,
+     "actorName": "維涅斯",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和維涅斯對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040160,
+     "name": "維涅斯",
+     "territoryId": 961,
+     "levelRow": 8962251,
+     "position": [
+      265.156,
+      46.922,
+      790.707
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 961,
+      "instanceId": 8962251,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme120",
+      "position": [
+       265.156,
+       46.9215,
+       790.7072
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1040160,
+     "actorName": "維涅斯",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "unknown",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "talk",
+    "zone-arrival"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和維涅斯對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040160,
+     "name": "維涅斯",
+     "territoryId": 961,
+     "levelRow": 8962251,
+     "position": [
+      265.156,
+      46.922,
+      790.707
+     ],
+     "role": "area-target",
+     "todoIndex": 1,
+     "evidence": "INFERRED: NPC table row (blk-npcs-ew), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 961,
+      "instanceId": 8962251,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme120",
+      "position": [
+       265.156,
+       46.9215,
+       790.7072
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 8962255,
+     "territoryId": 844,
+     "position": [
+      -0.197,
+      -3.011,
+      -0.96
+     ],
+     "radius": 101.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1040160,
+     "actorName": "維涅斯",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "cutscene"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向巴爾德西昂分館的可露兒報告",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040161,
+     "name": "可露兒",
+     "territoryId": 987,
+     "levelRow": 8962256,
+     "position": [
+      -0.344,
+      0.0,
+      -3.321
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 987,
+      "instanceId": 8962256,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme120",
+      "position": [
+       -0.344,
+       0.0,
+       -3.3214
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1040161,
+     "actorName": "可露兒",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1038855,
+     "actorName": "塔塔露",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "reward"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1040159,
+   "name": "維涅斯",
+   "levelRow": 8962249,
+   "territoryId": 961,
+   "position": [
+    473.21,
+    -17.133,
+    49.691
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 961,
+    "instanceId": 8962249,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme119",
+    "position": [
+     473.2103,
+     -17.1332,
+     49.6911
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1040160,
+   "name": "維涅斯",
+   "levelRow": 8962251,
+   "territoryId": 961,
+   "position": [
+    265.156,
+    46.922,
+    790.707
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 961,
+    "instanceId": 8962251,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme120",
+    "position": [
+     265.156,
+     46.9215,
+     790.7072
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1040161,
+   "name": "可露兒",
+   "levelRow": 8962256,
+   "territoryId": 987,
+   "position": [
+    -0.344,
+    0.0,
+    -3.321
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 987,
+    "instanceId": 8962256,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme120",
+    "position": [
+     -0.344,
+     0.0,
+     -3.3214
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1038855,
+   "name": "塔塔露",
+   "levelRow": 8962257,
+   "territoryId": 987,
+   "position": [
+    0.478,
+    0.0,
+    -3.07
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 987,
+    "instanceId": 8962257,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme120",
+    "position": [
+     0.4784,
+     0.0,
+     -3.07
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 844,
+    "name": "觀星室",
+    "bg": "ex3/01_nvt_n4/evt/n4e1/level/n4e1"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 8962254,
+    "territoryId": 844,
+    "position": [
+     0.578,
+     0.0,
+     2.098
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 1152,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_00",
+   "cutsceneId": 2684,
+   "path": "cut/ex4/aktkme/aktkme12010/aktkme12010.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_01",
+   "cutsceneId": 2685,
+   "path": "cut/ex4/aktkme/aktkme12020/aktkme12020.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_02",
+   "cutsceneId": 2686,
+   "path": "cut/ex4/aktkme/aktkme12030/aktkme12030.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/69974.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-exact": 2,
+   "join": 1
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 4,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 5,
+    "role": "fade-transition"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "unknown"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 4,
+   "readable": true,
+   "compared": 3,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   844,
+   961,
+   987
+  ],
+  "notServed": [
+   844,
+   961,
+   987
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 1,
+  "open": [
+   {
+    "kind": "step-completion-open",
+    "datum": "seq 2: step type unknown (special listener with no quest battle or instance); what completes it is not measured. Todo kinds ['talk', 'zone-arrival']; zone-arrival is INFERRED from special 5020000; area rows 1",
+    "sequence": 2
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 844 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 844
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 961 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 961
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 987 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 987
+   }
+  ],
+  "gateCount": 3
+ },
+ "e28": {
+  "lane": "xdef-ew-3",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-ew-3 (inventory and draft definitions of this id)"
+ }
+}

@@ -1,0 +1,2676 @@
+{
+ "schema": "e28-xdef-sb-2-quest/1",
+ "lane": "xdef-sb-2",
+ "questId": 68031,
+ "name": "無盡的暴行",
+ "nativeId": "StmBda319_02495",
+ "level": 64,
+ "genre": "紅蓮解放者",
+ "journalCategory": "紅蓮解放者主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 60,
+  "of": 162,
+  "slice": 2,
+  "orderKey": 20760,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68030
+  ],
+  "previousNames": [
+   "無聲的慟哭"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 64,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1020020,
+  "name": "夕霧",
+  "territoryId": 614,
+  "levelRow": 6782245,
+  "position": [
+   397.774,
+   72.836,
+   -97.036
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 614,
+   "instanceId": 6782245,
+   "policy": "quest-gated",
+   "layer": "QST_StmBda318"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1020283,
+  "name": "夕霧",
+  "territoryId": 614,
+  "levelRow": 6941289,
+  "position": [
+   406.294,
+   14.642,
+   626.132
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 614,
+   "instanceId": 6941289,
+   "policy": "quest-gated",
+   "layer": "QST_StmBda319"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "茨菰村的夕霧接受了民眾的現狀。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020020,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6782245,
+     "position": [
+      397.774,
+      72.836,
+      -97.036
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6782245,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda318"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020020,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020021,
+     "actorName": "莉瑟",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "wait-at-location",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "來到延夏的冒險者一行人和夕霧以及多瑪的起義軍會合了。但是，茨菰村的民眾都不希望再發生戰亂。在茨菰村的〔…〕等待。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2007838,
+       "name": null,
+       "raw": [
+        2007838,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2007838,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 6790724,
+       "territoryId": 614,
+       "position": [
+        418.443,
+        68.029,
+        -135.432
+       ],
+       "radius": 0.992,
+       "levelType": 45,
+       "eobjObject": 2007838
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-sb patch",
+       "territory": 614,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 2007838,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020022,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020023,
+     "actorName": "莉瑟",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "cutscene"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    },
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "在等待的時候，帝國軍來到村落徵召村民。和茨菰村的夕霧談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和夕霧對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020022,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6782257,
+     "position": [
+      418.068,
+      68.029,
+      -133.898
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6782257,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda319"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020022,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和夕霧一起追蹤被徵召的村民。和茨菰村南邊的夕霧談談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "再次和夕霧對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020024,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6782259,
+     "position": [
+      534.248,
+      84.803,
+      111.133
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6782259,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda319"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020024,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 4,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020210,
+     "actorName": null,
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020211,
+     "actorName": null,
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "talk"
+    },
+    {
+     "scene": 11,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和夕霧進行了交談，並獲得了〔…〕。和附近的夕霧談談，使用吹箭讓警戒中的帝國兵睡著。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和夕霧對話 用吹箭讓帝國兵睡著",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020282,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6941236,
+     "position": [
+      498.844,
+      78.051,
+      147.235
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6941236,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda319"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020282,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 5,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020211,
+     "actorName": null,
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 13,
+     "role": "talk"
+    },
+    {
+     "scene": 17,
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "讓警戒中的帝國兵睡著了。在無二江流域的〔…〕張望，使用吹箭讓警戒中的帝國兵睡著。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "在〔…〕張望 用吹箭讓帝國兵睡著",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2007835,
+       "name": null,
+       "raw": [
+        2007835,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2007835,
+     "name": "指定地點",
+     "role": "area-target",
+     "todoIndex": 4,
+     "levelRows": [
+      {
+       "levelRow": 6941556,
+       "territoryId": 614,
+       "position": [
+        545.635,
+        53.092,
+        225.05
+       ],
+       "radius": 103.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-sb patch",
+       "territory": 614,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 4,
+     "levelRow": 6941556,
+     "territoryId": 614,
+     "position": [
+      545.635,
+      53.092,
+      225.05
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2007835,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 18,
+     "scenes": [
+      18
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "system-message"
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "讓警戒中的帝國兵睡著了。前往延夏的帝國河畔堡，和附近的夕霧談談。",
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "和夕霧對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020025,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6782260,
+     "position": [
+      303.609,
+      16.678,
+      584.71
+     ],
+     "role": "target",
+     "todoIndex": 5,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6782260,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda319"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020025,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR12",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 25,
+     "scenes": [
+      25
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 7,
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020210,
+     "actorName": null,
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 28,
+     "scenes": [
+      28
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020211,
+     "actorName": null,
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 29,
+     "scenes": [
+      29
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 29,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020213,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR11",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 35,
+     "scenes": [
+      35
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 25,
+     "role": "talk"
+    },
+    {
+     "scene": 28,
+     "role": "talk"
+    },
+    {
+     "scene": 29,
+     "role": "talk"
+    },
+    {
+     "scene": 35,
+     "role": "other"
+    }
+   ]
+  },
+  {
+   "seq": 7,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "夕霧拜託冒險者讓基地入口處的帝國兵睡著。在延夏的帝國河畔堡附近的〔…〕張望，使用吹箭讓警戒中的帝國兵睡著。",
+   "journalKey": "SEQ_07",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 6,
+     "text": "在〔…〕張望 用吹箭讓帝國兵睡著",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2007915,
+       "name": null,
+       "raw": [
+        2007915,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 6,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2007915,
+     "name": "指定地點",
+     "role": "area-target",
+     "todoIndex": 6,
+     "levelRows": [
+      {
+       "levelRow": 6941557,
+       "territoryId": 614,
+       "position": [
+        319.769,
+        28.946,
+        601.438
+       ],
+       "radius": 103.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-sb patch",
+       "territory": 614,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 6,
+     "levelRow": 6941557,
+     "territoryId": 614,
+     "position": [
+      319.769,
+      28.946,
+      601.438
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2007915,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 36,
+     "scenes": [
+      36
+     ],
+     "sceneRoles": [
+      "system-message"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020026,
+     "actorName": "警戒中的帝國兵",
+     "actorDefine": "ACTOR13",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 37,
+     "scenes": [
+      37
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 37,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020027,
+     "actorName": "警戒中的帝國兵",
+     "actorDefine": "ACTOR14",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 38,
+     "scenes": [
+      38
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 38,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1020025,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR12",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 39,
+     "scenes": [
+      39
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 39,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 36,
+     "role": "system-message"
+    },
+    {
+     "scene": 37,
+     "role": "talk"
+    },
+    {
+     "scene": 38,
+     "role": "talk"
+    },
+    {
+     "scene": 39,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 8,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "讓警戒中的帝國兵睡著了。和帝國河畔堡附近的夕霧談談。",
+   "journalKey": "SEQ_08",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 7,
+     "text": "和夕霧對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 7,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020025,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6782260,
+     "position": [
+      303.609,
+      16.678,
+      584.71
+     ],
+     "role": "target",
+     "todoIndex": 7,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6782260,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda319"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020025,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR12",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 40,
+     "scenes": [
+      40
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 40,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 40,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和夕霧一起暗中觀察基地內部的情況。再次和帝國河畔堡附近的夕霧談談。",
+   "journalKey": "SEQ_09",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 8,
+     "text": "再次和夕霧對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 8,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020283,
+     "name": "夕霧",
+     "territoryId": 614,
+     "levelRow": 6941289,
+     "position": [
+      406.294,
+      14.642,
+      626.132
+     ],
+     "role": "target",
+     "todoIndex": 8,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 6941289,
+      "policy": "quest-gated",
+      "layer": "QST_StmBda319"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1020283,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR17",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 43,
+     "scenes": [
+      43
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 43,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 43,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1020020,
+   "name": "夕霧",
+   "levelRow": 6782245,
+   "territoryId": 614,
+   "position": [
+    397.774,
+    72.836,
+    -97.036
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782245,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda318"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020021,
+   "name": "莉瑟",
+   "levelRow": 6782246,
+   "territoryId": 614,
+   "position": [
+    396.262,
+    72.849,
+    -97.256
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782246,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda318"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020022,
+   "name": "夕霧",
+   "levelRow": 6782257,
+   "territoryId": 614,
+   "position": [
+    418.068,
+    68.029,
+    -133.898
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782257,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020023,
+   "name": "莉瑟",
+   "levelRow": 6782258,
+   "territoryId": 614,
+   "position": [
+    418.474,
+    68.029,
+    -132.411
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782258,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020024,
+   "name": "夕霧",
+   "levelRow": 6782259,
+   "territoryId": 614,
+   "position": [
+    534.248,
+    84.803,
+    111.133
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782259,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020210,
+   "name": null,
+   "levelRow": 6793754,
+   "territoryId": 614,
+   "position": [
+    457.603,
+    42.801,
+    223.56
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 614
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020211,
+   "name": null,
+   "levelRow": 6793755,
+   "territoryId": 614,
+   "position": [
+    451.031,
+    18.349,
+    307.088
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 614
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020282,
+   "name": "夕霧",
+   "levelRow": 6941236,
+   "territoryId": 614,
+   "position": [
+    498.844,
+    78.051,
+    147.235
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6941236,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1019892,
+   "name": "莉瑟",
+   "levelRow": 7028129,
+   "territoryId": 614,
+   "position": [
+    473.716,
+    15.873,
+    326.863
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7028129,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1019980,
+   "name": "莉瑟",
+   "levelRow": 7028130,
+   "territoryId": 614,
+   "position": [
+    423.359,
+    1.615,
+    353.021
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7028130,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020212,
+   "name": "莉瑟",
+   "levelRow": 7028131,
+   "territoryId": 614,
+   "position": [
+    434.704,
+    24.25,
+    312.861
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7028131,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020213,
+   "name": "阿莉塞",
+   "levelRow": 7028132,
+   "territoryId": 614,
+   "position": [
+    445.063,
+    18.833,
+    299.508
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7028132,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020025,
+   "name": "夕霧",
+   "levelRow": 6782260,
+   "territoryId": 614,
+   "position": [
+    303.609,
+    16.678,
+    584.71
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782260,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020026,
+   "name": "警戒中的帝國兵",
+   "levelRow": 6782262,
+   "territoryId": 614,
+   "position": [
+    404.623,
+    14.633,
+    626.032
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782262,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020027,
+   "name": "警戒中的帝國兵",
+   "levelRow": 6782263,
+   "territoryId": 614,
+   "position": [
+    407.859,
+    14.642,
+    636.12
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6782263,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1019966,
+   "name": null,
+   "levelRow": 6955512,
+   "territoryId": 614,
+   "position": [
+    410.816,
+    14.642,
+    617.371
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 614
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1019967,
+   "name": null,
+   "levelRow": 6955513,
+   "territoryId": 614,
+   "position": [
+    411.704,
+    14.642,
+    615.682
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 614
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1020283,
+   "name": "夕霧",
+   "levelRow": 6941289,
+   "territoryId": 614,
+   "position": [
+    406.294,
+    14.642,
+    626.132
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 6941289,
+    "policy": "quest-gated",
+    "layer": "QST_StmBda319"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002068,
+    "name": "吹箭筒",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [
+   {
+    "sequence": 3,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 4,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 5,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 6,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 7,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 8,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002068,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 1189,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 18381,
+     "name": "猛虎革精準護手",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 18393,
+     "name": "猛虎革治癒護臂",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 18399,
+     "name": "猛虎革詠咒護臂",
+     "count": 1,
+     "hq": true
+    },
+    {
+     "itemId": 5678,
+     "name": "雄略魔晶石伍型",
+     "count": 3,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "NCUT_01",
+   "cutsceneId": 1426,
+   "path": "cut/ex2/stmact/stmact03180/stmact03180.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/68031.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 9,
+   "order-dp": 11
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    5,
+    7
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 9,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 14,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 15,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 16,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 19,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 20,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 21,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 22,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 23,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 24,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 26,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 27,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 30,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 31,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 32,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 33,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 34,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 41,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 42,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 44,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 45,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1020210,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1020210,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1020211,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1019892,
+     "define": "ACTOR8",
+     "name": "莉瑟",
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1019980,
+     "define": "ACTOR9",
+     "name": "莉瑟",
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1020212,
+     "define": "ACTOR10",
+     "name": "莉瑟",
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1020213,
+     "define": "ACTOR11",
+     "name": "阿莉塞",
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1020026,
+     "define": "ACTOR13",
+     "name": "警戒中的帝國兵",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1020027,
+     "define": "ACTOR14",
+     "name": "警戒中的帝國兵",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1019892,
+     "define": "ACTOR8",
+     "name": "莉瑟",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1019980,
+     "define": "ACTOR9",
+     "name": "莉瑟",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1020212,
+     "define": "ACTOR10",
+     "name": "莉瑟",
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 8,
+    "actor": {
+     "id": 1019966,
+     "define": "ACTOR15",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 8,
+    "actor": {
+     "id": 1019967,
+     "define": "ACTOR16",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1019966,
+     "define": "ACTOR15",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1019967,
+     "define": "ACTOR16",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 37,
+   "readable": true,
+   "compared": 20,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR12"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR13"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "ACTOR13"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 7,
+     "actorDefine": "ACTOR12"
+    },
+    {
+     "sequence": 8,
+     "actorDefine": "ACTOR12"
+    },
+    {
+     "sequence": 8,
+     "actorDefine": "ACTOR15"
+    },
+    {
+     "sequence": 8,
+     "actorDefine": "ACTOR16"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR17"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR15"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR16"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   614
+  ],
+  "notServed": [
+   614
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 13,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 指定地點 (EOBJECT0): alignment is order-dp only, candidate scene run [4]",
+    "sequence": 1,
+    "actorId": 2007838,
+    "candidateScenes": [
+     4
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor None (ACTOR5): alignment is order-dp only, candidate scene run [11]",
+    "sequence": 3,
+    "actorId": 1020210,
+    "candidateScenes": [
+     11
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor None (ACTOR6): alignment is order-dp only, candidate scene run [12]",
+    "sequence": 3,
+    "actorId": 1020211,
+    "candidateScenes": [
+     12
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 4 actor None (ACTOR6): alignment is order-dp only, candidate scene run [17]",
+    "sequence": 4,
+    "actorId": 1020211,
+    "candidateScenes": [
+     17
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5 actor 指定地點 (EOBJECT1): alignment is order-dp only, candidate scene run [18]",
+    "sequence": 5,
+    "actorId": 2007835,
+    "candidateScenes": [
+     18
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 5: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [3, 9, 10, 14, 15, 16, 19, 20, 21, 22, 23, 24, 26, 27, 30, 31, 32, 33, 34, 41, 42, 44, 45]",
+    "sequence": 5,
+    "candidateScenes": [
+     3,
+     9,
+     10,
+     14,
+     15,
+     16,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     26,
+     27,
+     30,
+     31,
+     32,
+     33,
+     34,
+     41,
+     42,
+     44,
+     45
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor None (ACTOR5): alignment is order-dp only, candidate scene run [28]",
+    "sequence": 6,
+    "actorId": 1020210,
+    "candidateScenes": [
+     28
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor None (ACTOR6): alignment is order-dp only, candidate scene run [29]",
+    "sequence": 6,
+    "actorId": 1020211,
+    "candidateScenes": [
+     29
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 阿莉塞 (ACTOR11): alignment is order-dp only, candidate scene run [35]",
+    "sequence": 6,
+    "actorId": 1020213,
+    "candidateScenes": [
+     35
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7 actor 指定地點 (EOBJECT2): alignment is order-dp only, candidate scene run [36]",
+    "sequence": 7,
+    "actorId": 2007915,
+    "candidateScenes": [
+     36
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7 actor 警戒中的帝國兵 (ACTOR13): alignment is order-dp only, candidate scene run [37]",
+    "sequence": 7,
+    "actorId": 1020026,
+    "candidateScenes": [
+     37
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7 actor 警戒中的帝國兵 (ACTOR14): alignment is order-dp only, candidate scene run [38]",
+    "sequence": 7,
+    "actorId": 1020027,
+    "candidateScenes": [
+     38
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 7: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [3, 9, 10, 14, 15, 16, 19, 20, 21, 22, 23, 24, 26, 27, 30, 31, 32, 33, 34, 41, 42, 44, 45]",
+    "sequence": 7,
+    "candidateScenes": [
+     3,
+     9,
+     10,
+     14,
+     15,
+     16,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     26,
+     27,
+     30,
+     31,
+     32,
+     33,
+     34,
+     41,
+     42,
+     44,
+     45
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 614 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 614
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-1 (inventory, draft definitions and scene maps of this id)"
+ }
+}

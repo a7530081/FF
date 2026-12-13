@@ -1,0 +1,1902 @@
+{
+ "schema": "e28-xdef-shb-1-quest/1",
+ "lane": "xdef-shb-1",
+ "questId": 68827,
+ "name": "尋找阿莉塞",
+ "nativeId": "LucKma301_03291",
+ "level": 70,
+ "genre": "漆黑反叛者",
+ "journalCategory": "漆黑反叛者主線任務",
+ "groups": [
+  "msq:shadowbringers"
+ ],
+ "chain": {
+  "position": 13,
+  "of": 157,
+  "slice": 1,
+  "orderKey": 30130,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68817
+  ],
+  "previousNames": [
+   "奔走在諾弗蘭特的人們"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 70,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1028923,
+  "name": "水晶公",
+  "territoryId": 844,
+  "levelRow": 7919070,
+  "position": [
+   0.0,
+   0.0,
+   -6.0
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-shb patch",
+   "territory": 844,
+   "instanceId": 7919070,
+   "policy": "standing",
+   "layer": "QST_ENPC_001"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1028963,
+  "name": "卡薩德",
+  "kind": "ENpcResident",
+  "territoryId": 815,
+  "levelRow": 7925650,
+  "position": [
+   327.057,
+   1.469,
+   -296.467
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-shb patch",
+   "territory": 815,
+   "instanceId": 7925650,
+   "policy": "quest-gated",
+   "layer": "QST_LucKma301"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "觀星室的水晶公要告訴冒險者見到阿莉塞的方法。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1028923,
+     "name": "水晶公",
+     "territoryId": 844,
+     "levelRow": 7919070,
+     "position": [
+      0.0,
+      0.0,
+      -6.0
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 844,
+      "instanceId": 7919070,
+      "policy": "standing",
+      "layer": "QST_ENPC_001"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1028923,
+     "actorName": "水晶公",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "水晶公告訴了冒險者前往安穆・艾蘭的方法。將〔…〕交給阿馬羅棧橋的卡薩德。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信封交給阿馬羅棧橋的卡薩德",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1027854,
+     "name": "卡薩德",
+     "territoryId": 819,
+     "levelRow": 7883459,
+     "position": [
+      40.595,
+      36.198,
+      -160.215
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7883459,
+      "policy": "standing",
+      "layer": "PUB_ENPC_007_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027854,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2,
+      3
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "order:trade-by-step-type",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2002542,
+       "name": "給卡薩德的信"
+      }
+     ],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "將信交給了卡薩德。做好出發的準備，再次和阿馬羅棧橋的卡薩德談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "再次和卡薩德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1027854,
+     "name": "卡薩德",
+     "territoryId": 819,
+     "levelRow": 7883459,
+     "position": [
+      40.595,
+      36.198,
+      -160.215
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7883459,
+      "policy": "standing",
+      "layer": "PUB_ENPC_007_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1027854,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 3,
+   "type": "unknown",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "talk",
+    "zone-arrival"
+   ],
+   "journalText": "和阿馬羅棧橋的卡薩德進行了交談，啟程前往了安穆・艾蘭。今後，只要和阿馬羅棧橋的專業阿馬羅馴養人對話就能前往安穆・艾蘭。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "再次和卡薩德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1027854,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR1",
+     "candidateScenes": [
+      5
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1027854,
+     "name": "卡薩德",
+     "territoryId": 819,
+     "levelRow": 7883459,
+     "position": [
+      40.595,
+      36.198,
+      -160.215
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 819,
+      "instanceId": 7883459,
+      "policy": "standing",
+      "layer": "PUB_ENPC_007_HANDLER"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 8052042,
+     "territoryId": 819,
+     "position": [
+      40.546,
+      36.198,
+      -160.241
+     ],
+     "radius": 1.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1027854,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 5,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "抵達了安穆・艾蘭。和紅店野營地的卡薩德談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和卡薩德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1028961,
+     "name": "卡薩德",
+     "territoryId": 815,
+     "levelRow": 7925644,
+     "position": [
+      662.528,
+      -48.543,
+      -652.838
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7925644,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma301"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1028961,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 5,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "決定和卡薩德一起出發。和吊橋附近的卡薩德談談。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "再次和卡薩德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1028962,
+     "name": "卡薩德",
+     "territoryId": 815,
+     "levelRow": 7925647,
+     "position": [
+      477.721,
+      -50.547,
+      -509.863
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7925647,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma301"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1028962,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 6,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 14,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 6,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "和卡薩德進行了交談。在附近的〔…〕張望。",
+   "journalKey": "SEQ_06",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 5,
+     "text": "在〔…〕張望",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2009842,
+       "name": null,
+       "raw": [
+        2009842,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1028964,
+     "actorName": null,
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      23
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 5,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2009842,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 5,
+     "levelRows": [
+      {
+       "levelRow": 7925842,
+       "territoryId": 815,
+       "position": [
+        484.28,
+        -51.948,
+        -512.499
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2009842
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-shb patch",
+       "territory": 815,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2009842,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 21,
+     "scenes": [
+      21
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1028962,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 22,
+     "scenes": [
+      22
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1028964,
+     "actorName": null,
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 23,
+     "scenes": [
+      23
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 21,
+     "role": "other",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 23,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "眺望了沙爾北城。和安穆・艾蘭的鼴靈市集附近的卡薩德談談。",
+   "journalKey": "SEQ_07",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 6,
+     "text": "和卡薩德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 6,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1028963,
+     "name": "卡薩德",
+     "territoryId": 815,
+     "levelRow": 7925650,
+     "position": [
+      327.057,
+      1.469,
+      -296.467
+     ],
+     "role": "target",
+     "todoIndex": 6,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-shb patch",
+      "territory": 815,
+      "instanceId": 7925650,
+      "policy": "quest-gated",
+      "layer": "QST_LucKma301"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1028963,
+     "actorName": "卡薩德",
+     "actorDefine": "ACTOR10",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 30,
+     "scenes": [
+      30
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 30,
+     "role": "reward"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1028923,
+   "name": "水晶公",
+   "levelRow": 7919070,
+   "territoryId": 844,
+   "position": [
+    0.0,
+    0.0,
+    -6.0
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 844,
+    "instanceId": 7919070,
+    "policy": "standing",
+    "layer": "QST_ENPC_001"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1027854,
+   "name": "卡薩德",
+   "levelRow": 7883459,
+   "territoryId": 819,
+   "position": [
+    40.595,
+    36.198,
+    -160.215
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 819,
+    "instanceId": 7883459,
+    "policy": "standing",
+    "layer": "PUB_ENPC_007_HANDLER"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1028961,
+   "name": "卡薩德",
+   "levelRow": 7925644,
+   "territoryId": 815,
+   "position": [
+    662.528,
+    -48.543,
+    -652.838
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7925644,
+    "policy": "quest-gated",
+    "layer": "QST_LucKma301"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1028964,
+   "name": null,
+   "levelRow": 7925653,
+   "territoryId": 815,
+   "position": [
+    662.806,
+    -47.716,
+    -656.763
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-shb patch",
+    "territory": 815
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1028965,
+   "name": null,
+   "levelRow": 7925654,
+   "territoryId": 815,
+   "position": [
+    665.034,
+    -47.552,
+    -656.916
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-shb patch",
+    "territory": 815
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1028966,
+   "name": null,
+   "levelRow": 7925656,
+   "territoryId": 815,
+   "position": [
+    690.073,
+    -45.768,
+    -651.875
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-shb patch",
+    "territory": 815
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1028962,
+   "name": "卡薩德",
+   "levelRow": 7925647,
+   "territoryId": 815,
+   "position": [
+    477.721,
+    -50.547,
+    -509.863
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7925647,
+    "policy": "quest-gated",
+    "layer": "QST_LucKma301"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1028963,
+   "name": "卡薩德",
+   "levelRow": 7925650,
+   "territoryId": 815,
+   "position": [
+    327.057,
+    1.469,
+    -296.467
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-shb patch",
+    "territory": 815,
+    "instanceId": 7925650,
+    "policy": "quest-gated",
+    "layer": "QST_LucKma301"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 815,
+    "name": "安穆・艾蘭",
+    "bg": "ex3/01_nvt_n4/fld/n4f3/level/n4f3"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 7926822,
+    "territoryId": 815,
+    "position": [
+     669.1,
+     -48.566,
+     -651.292
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2002542,
+    "name": "給卡薩德的信",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   2
+  ],
+  "trade": [
+   {
+    "sequence": 1,
+    "actorDefine": "ACTOR1",
+    "scenes": [
+     2
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002542,
+      "name": "給卡薩德的信"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 0,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002542,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2002542,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 1116,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "NCUT_EVENT_LUCKMA301_01",
+   "cutsceneId": 1969,
+   "path": "cut/ex3/lucact/lucact01170/lucact01170.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/68827.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 5,
+   "order-dp": 3
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    6
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 6,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 8,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 9,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 11,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 12,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 13,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 15,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 16,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 17,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 18,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 19,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 20,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 24,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 25,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 26,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 27,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 28,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 29,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 31,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 32,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 33,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 34,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 35,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 36,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 3,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "unknown"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1028964,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1028965,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1028966,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1028967,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1028968,
+     "define": "ACTOR7",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 1028969,
+     "define": "ACTOR8",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1028964,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1028965,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1028966,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1028967,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1028968,
+     "define": "ACTOR7",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 5,
+    "actor": {
+     "id": 1028969,
+     "define": "ACTOR8",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1028965,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1028966,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1028967,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1028968,
+     "define": "ACTOR7",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 6,
+    "actor": {
+     "id": 1028969,
+     "define": "ACTOR8",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "interact-eobj"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1028964,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1028965,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1028966,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1028967,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1028968,
+     "define": "ACTOR7",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1028969,
+     "define": "ACTOR8",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 31,
+   "readable": true,
+   "compared": 7,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 3,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 5,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 6,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR8"
+    }
+   ],
+   "exactPairing": "31 IsAcceptEvent listeners vs 36 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   815,
+   819,
+   844
+  ],
+  "notServed": [
+   815,
+   819,
+   844
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 2,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 (talk/zone-arrival): no pinned interaction for the step's target actor(s) [1027854]; candidates [{'actorId': 1027854, 'actorName': '卡薩德', 'scenes': [5], 'confidence': 'order-dp'}]",
+    "sequence": 3,
+    "candidateScenes": [
+     5
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 6 actor 指定地點 (EOBJECT0): alignment is order-dp only, candidate scene run [21]",
+    "sequence": 6,
+    "actorId": 2009842,
+    "candidateScenes": [
+     21
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "territoriesNotServed": [
+   815,
+   819,
+   844
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 815 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 815
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 819 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 819
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 844 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 844
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-shb-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

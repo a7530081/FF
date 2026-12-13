@@ -1,0 +1,330 @@
+{
+ "schemaVersion": 1,
+ "job": "SGE",
+ "autoRotation": {
+  "model": "healer-v1",
+  "design": "docs/auto-rotation-design.md 3.6.4, 3.6.5, 3.9.3 (plan step 9); engine: src/Reimagined.Combat/RoleRotation.cs",
+  "note": "E28 kit-SGE: the healer-v1 model with the WHM thresholds (implementation choices read from the WHM kit; SGE-specific threshold sources are OPEN). Damage comes from data/jobs/spec-rotations/sge.json; heals and Addersgall spenders from RoleRotation.PlanHealerSupport.",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR tank buster window 4 s)"
+   },
+   "areaHealRadiusMeters": {
+    "value": 15,
+    "source": "read BMR xan/AI/Healer.cs AutoWHM ShouldHealInAreaNow(..., 15, 0.75f) @30dea8fa25"
+   },
+   "areaHealAverage": {
+    "value": 0.75,
+    "source": "read BMR AutoWHM 0.75f @30dea8fa25"
+   },
+   "areaHealSpread": {
+    "value": 0.25,
+    "source": "read BMR PartyHealth.cs AOEBreakpointHPVariance 0.25f @30dea8fa25"
+   },
+   "emergencyHealFraction": {
+    "value": 0.25,
+    "source": "implementation_choice between WRA WHM_STHeals_BenedictionHP 20 @e34e8b8489 and RSR BenedictionHeal 0.3 @ab85a41d0d"
+   },
+   "ogcdHealFraction": {
+    "value": 0.5,
+    "source": "read BMR AutoWHM Tetragrammaton ratio < 0.5 @30dea8fa25"
+   },
+   "raiseDelaySeconds": {
+    "value": 3,
+    "source": "read RSR RaiseDelay2 new(3f, 3f) @ab85a41d0d"
+   },
+   "hardcastRaiseSwiftcastAwaySeconds": {
+    "value": 8,
+    "source": "read BMR RaiseStrategy Slowcast swiftcastCD > 8 @30dea8fa25"
+   },
+   "cleanseMinRemainingSeconds": {
+    "value": 1.14,
+    "source": "read BMR HealerAI EsunableStatusRemaining > GCD + 1.14f @30dea8fa25"
+   },
+   "cleanseAboveFraction": {
+    "value": 0.4,
+    "source": "read WRA WHM_STHeals_Esuna 40 @e34e8b8489"
+   },
+   "regenBelowFraction": {
+    "value": 0.8,
+    "source": "read WRA WHM_STHeals_RegenHPUpper 80 @e34e8b8489"
+   },
+   "regenAboveFraction": {
+    "value": 0.3,
+    "source": "read RSR RegenHeal 0.3f / WRA RegenHPLower 30"
+   },
+   "lucidManaFraction": {
+    "value": 0.7,
+    "source": "read BMR xan/Healers/WHM.cs MP <= MaxMP * 0.7f @30dea8fa25 (WRA 6500, RSR 6000)"
+   },
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "read WRA WHM simple DottableEnemy refresh 3 @e34e8b8489"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d (general helper; BMR skips dying targets)"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "read BMR xan WHM SelectDotTarget(..., 2) @30dea8fa25"
+   },
+   "partyMitigationWindowSeconds": {
+    "value": 5,
+    "source": "project-data docs/auto-rotation-design.md 3.9.3 Tier W (area tools when a raidwide is telegraphed within 5 s; WRA read)"
+   },
+   "partyMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "implementation_choice (party mitigation when the predicted party average is at or below 0.60 without a raidwide)"
+   },
+   "assizeAverageFraction": {
+    "value": 0.85,
+    "source": "project-data docs/auto-rotation-design.md 3.9.3 Tier W 3 (Assize when the party average is at most 0.85)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "inherited WHM Holy 3 targets (implementation_choice for Dyskrasia)"
+   }
+  ]
+ },
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "sge.dosis",
+   "actionId": 24283,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.dosis_ii",
+   "actionId": 24306,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.dosis_iii",
+   "actionId": 24312,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.phlegma",
+   "actionId": 24289,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.phlegma_ii",
+   "actionId": 24307,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.phlegma_iii",
+   "actionId": 24313,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.dyskrasia",
+   "actionId": 24297,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.dyskrasia_ii",
+   "actionId": 24315,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.toxikon",
+   "actionId": 24304,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.toxikon_ii",
+   "actionId": 24316,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.pneuma",
+   "actionId": 24318,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.psyche",
+   "actionId": 37033,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "sge.diagnosis",
+   "actionId": 24284,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.prognosis",
+   "actionId": 24286,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.druochole",
+   "actionId": 24296,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.ixochole",
+   "actionId": 24299,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.taurochole",
+   "actionId": 24303,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.holos",
+   "actionId": 24310,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_dosis",
+   "actionId": 24293,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_dosis_ii",
+   "actionId": 24308,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_dosis_iii",
+   "actionId": 24314,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_dyskrasia",
+   "actionId": 37032,
+   "keys": {
+    "dotPotency": "dotPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_diagnosis",
+   "actionId": 24291,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_prognosis",
+   "actionId": 24292,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "sge.eukrasian_prognosis_ii",
+   "actionId": 37034,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "addersgall",
+   "name": "蛇膽",
+   "maximum": 3,
+   "unlockLevel": 45,
+   "kind": "gauge",
+   "generationSeconds": 20,
+   "generationInCombatOnly": false,
+   "source": "TC Trait 370 蛇膽 Lv45「每隔20秒獲得一階蛇膽 最大階數：3階 陷入無法戰鬥狀態不影響獲得蛇膽」; out-of-combat generation is INFERRED (the trait text does not say)."
+  },
+  {
+   "id": "addersting",
+   "name": "蛇刺",
+   "maximum": 3,
+   "unlockLevel": 66,
+   "kind": "gauge",
+   "source": "TC Trait 373 蛇刺 Lv66「最大階數：3階 發動條件：均衡診斷或對自身附加的均衡預後因吸收到足夠的傷害而消失時」. Tier A has no source for it (Tier B hook)."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 368,
+   "name": "技能效果提高",
+   "level": 20,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.1
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.1
+    }
+   ],
+   "note": "TC Trait 368 text: x1.1 damage and healing."
+  },
+  {
+   "traitId": 369,
+   "name": "技能效果提高II",
+   "level": 40,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.3
+    },
+    {
+     "tag": "*",
+     "key": "healMultiplier",
+     "value": 1.3
+    }
+   ],
+   "note": "TC Trait 369 text: x1.3 damage and healing."
+  }
+ ]
+}

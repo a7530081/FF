@@ -1,0 +1,485 @@
+{
+ "schemaVersion": 1,
+ "job": "DNC",
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "damage comes from spec-rotations/dnc.json (level-bracketed, web-informed order); the outline loop is only the fallback",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs + SpecRotation.cs + DancerKit.cs (dance state machine)",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "project-data (strategies/arc.json dot.windbite remaining<=3s)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "project-data (strategies/arc.json role.second-wind)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 15,
+    "targets": 2,
+    "source": "web-informed S2 (data/jobs/rotations/dnc.json): the Windmill chain from 2 targets; spec aoeMinTargets 2"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "dnc.dance_of_the_dawn",
+   "pool": false,
+   "reason": "Conditional follow-up (sheet conditionalOnly, replaces 劍舞 while 拂曉舞預備 and 50 伶俐): owned with the job at Lv100, used instead of 劍舞 by the spec."
+  },
+  {
+   "abilityId": "dnc.tillana",
+   "pool": false,
+   "reason": "Conditional follow-up (sheet conditionalOnly, replaces 技巧舞步結束 while 提拉納預備): owned with the job from Lv82."
+  },
+  {
+   "abilityId": "dnc.finishing_move",
+   "pool": false,
+   "reason": "Conditional follow-up (sheet conditionalOnly, replaces 標準舞步 while 結束動作預備): owned with the job from Lv96; shares the 30 s cooldown group with 標準舞步."
+  },
+  {
+   "abilityId": "dnc.emboite",
+   "pool": false,
+   "reason": "Conditional dance step (sheet conditionalOnly, GCD group 58 recast 1.5 s): owned with 標準舞步; the order Emboite, Entrechat, Jete, Pirouette is fixed here (the game draws it at random; an automatic dancer always presses the right step)."
+  },
+  {
+   "abilityId": "dnc.entrechat",
+   "pool": false,
+   "reason": "Conditional dance step (sheet conditionalOnly, GCD group 58 recast 1.5 s): owned with 標準舞步; the order Emboite, Entrechat, Jete, Pirouette is fixed here (the game draws it at random; an automatic dancer always presses the right step)."
+  },
+  {
+   "abilityId": "dnc.jete",
+   "pool": false,
+   "reason": "Conditional dance step (sheet conditionalOnly, GCD group 58 recast 1.5 s): owned with 標準舞步; the order Emboite, Entrechat, Jete, Pirouette is fixed here (the game draws it at random; an automatic dancer always presses the right step)."
+  },
+  {
+   "abilityId": "dnc.pirouette",
+   "pool": false,
+   "reason": "Conditional dance step (sheet conditionalOnly, GCD group 58 recast 1.5 s): owned with 標準舞步; the order Emboite, Entrechat, Jete, Pirouette is fixed here (the game draws it at random; an automatic dancer always presses the right step)."
+  },
+  {
+   "abilityId": "dnc.standard_finish_0",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 標準舞步結束, 0 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.single_standard_finish",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 標準舞步結束, 1 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.double_standard_finish",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 標準舞步結束, 2 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.technical_finish_0",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 技巧舞步結束, 0 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.single_technical_finish",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 技巧舞步結束, 1 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.double_technical_finish",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 技巧舞步結束, 2 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.triple_technical_finish",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 技巧舞步結束, 3 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.quadruple_technical_finish",
+   "pool": false,
+   "reason": "Conditional dance finish (sheet conditionalOnly, 技巧舞步結束, 4 correct steps): owned with its dance; the dance state selects the row."
+  },
+  {
+   "abilityId": "dnc.improvised_finish",
+   "pool": false,
+   "reason": "Conditional follow-up (sheet conditionalOnly, replaces 即興表演 while it runs): owned with 即興表演 from Lv80; shield 5% of max HP is the 0-stack value (stack bonus OPEN)."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "dnc.cascade",
+   "actionId": 15989,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.fountain",
+   "actionId": 15990,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "dnc.windmill",
+   "actionId": 15993,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.bladeshower",
+   "actionId": 15994,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "dnc.reverse_cascade",
+   "actionId": 15991,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.fountainfall",
+   "actionId": 15992,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.rising_windmill",
+   "actionId": 15995,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.bloodshower",
+   "actionId": 15996,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.saber_dance",
+   "actionId": 16005,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.dance_of_the_dawn",
+   "actionId": 36985,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.tillana",
+   "actionId": 25790,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.starfall_dance",
+   "actionId": 25792,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.last_dance",
+   "actionId": 36983,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.finishing_move",
+   "actionId": 36984,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.standard_finish_0",
+   "actionId": 16003,
+   "keys": {
+    "potency": "conditionalPotency.成功0次"
+   }
+  },
+  {
+   "abilityId": "dnc.single_standard_finish",
+   "actionId": 16191,
+   "keys": {
+    "potency": "conditionalPotency.成功1次"
+   }
+  },
+  {
+   "abilityId": "dnc.double_standard_finish",
+   "actionId": 16192,
+   "keys": {
+    "potency": "conditionalPotency.成功2次"
+   }
+  },
+  {
+   "abilityId": "dnc.technical_finish_0",
+   "actionId": 16004,
+   "keys": {
+    "potency": "conditionalPotency.成功0次"
+   }
+  },
+  {
+   "abilityId": "dnc.single_technical_finish",
+   "actionId": 16193,
+   "keys": {
+    "potency": "conditionalPotency.成功1次"
+   }
+  },
+  {
+   "abilityId": "dnc.double_technical_finish",
+   "actionId": 16194,
+   "keys": {
+    "potency": "conditionalPotency.成功2次"
+   }
+  },
+  {
+   "abilityId": "dnc.triple_technical_finish",
+   "actionId": 16195,
+   "keys": {
+    "potency": "conditionalPotency.成功3次"
+   }
+  },
+  {
+   "abilityId": "dnc.quadruple_technical_finish",
+   "actionId": 16196,
+   "keys": {
+    "potency": "conditionalPotency.成功4次"
+   }
+  },
+  {
+   "abilityId": "dnc.fan_dance",
+   "actionId": 16007,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.fan_dance_ii",
+   "actionId": 16008,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.fan_dance_iii",
+   "actionId": 16009,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.fan_dance_iv",
+   "actionId": 25791,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "dnc.curing_waltz",
+   "actionId": 16015,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "dnc.second_wind",
+   "actionId": 7541,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "feathers",
+   "name": "幻扇",
+   "maximum": 4,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Trait 252 幻扇 (Lv30, up to 4); Fan Dance cost type 53 value 1"
+  },
+  {
+   "id": "esprit",
+   "name": "伶俐",
+   "maximum": 100,
+   "unlockLevel": 76,
+   "kind": "gauge",
+   "source": "TC Trait 255 伶俐 (Lv76); 劍舞/拂曉舞 cost type 54 value 50; 提拉納 +50"
+  },
+  {
+   "id": "dance_steps",
+   "name": "舞步",
+   "maximum": 4,
+   "unlockLevel": 15,
+   "kind": "gauge",
+   "source": "Engine-internal counter of correct steps in the running dance (0-2 standard, 0-4 technical); the game shows it on the dance gauge. Name is not a TC resource name."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 252,
+   "name": "幻扇",
+   "level": 30,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gauge 幻扇 (max 4): gaugeChance feathers on dnc.reverse_cascade/fountainfall/rising_windmill/bloodshower (fromLevel 30)"
+  },
+  {
+   "traitId": 251,
+   "name": "技能傷害提高",
+   "level": 50,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "damage x1.1 from Lv50: no engine key (player stat pipeline), OPEN"
+  },
+  {
+   "traitId": 253,
+   "name": "技能傷害提高II",
+   "level": 60,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "damage x1.2 from Lv60: no engine key (player stat pipeline), OPEN"
+  },
+  {
+   "traitId": 254,
+   "name": "前衝步效果提高",
+   "level": 68,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.en_avant chargesByPermanentLevel 68 -> 2"
+  },
+  {
+   "traitId": 255,
+   "name": "伶俐",
+   "level": 76,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gauge 伶俐 (max 100) and esprit_effect status from the finishes (fromLevel 76); gaugeWithStatus 5 per hit on the GCD combo/proc actions"
+  },
+  {
+   "traitId": 256,
+   "name": "前衝步效果提高II",
+   "level": 78,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.en_avant chargesByPermanentLevel 78 -> 3"
+  },
+  {
+   "traitId": 453,
+   "name": "技巧舞步結束效果提高",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "technical finishes apply tillana_prep (fromLevel 82)"
+  },
+  {
+   "traitId": 454,
+   "name": "伶俐效果提高",
+   "level": 84,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gaugeWithStatus amountFromLevel 84 -> 10 on reverse_cascade/fountainfall/rising_windmill/bloodshower"
+  },
+  {
+   "traitId": 455,
+   "name": "百花爭艷效果提高",
+   "level": 86,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.flourish applies fourfold_fan fromLevel 86"
+  },
+  {
+   "traitId": 456,
+   "name": "防守之桑巴效果提高",
+   "level": 88,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.shield_samba cooldownByPermanentLevel 88 -> 90"
+  },
+  {
+   "traitId": 457,
+   "name": "進攻之探戈效果提高",
+   "level": 90,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.devilment applies starfall_prep fromLevel 90"
+  },
+  {
+   "traitId": 609,
+   "name": "標準舞步結束效果提高",
+   "level": 92,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "standard finishes apply last_dance_prep fromLevel 92"
+  },
+  {
+   "traitId": 642,
+   "name": "內丹效果提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.second_wind healPotency table 500 -> 800 (Lv94), binding"
+  },
+  {
+   "traitId": 662,
+   "name": "技能威力提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "potency tables (bindings) from Lv94"
+  },
+  {
+   "traitId": 610,
+   "name": "百花爭艷效果提高II",
+   "level": 96,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.flourish applies finishing_move_prep fromLevel 96"
+  },
+  {
+   "traitId": 611,
+   "name": "防守之桑巴效果提高II",
+   "level": 98,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "dnc.shield_samba second status definition fromLevel 98 (0.85)"
+  },
+  {
+   "traitId": 612,
+   "name": "技巧舞步結束效果提高II",
+   "level": 100,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "technical finishes apply dawn_prep fromLevel 100"
+  }
+ ],
+ "animationLockSeconds": 0.6
+}

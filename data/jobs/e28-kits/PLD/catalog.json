@@ -1,0 +1,958 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "note": "E28 kit-PLD abilities for PLD Lv52-100 as engine catalog entries. New ids only. The \"e28\" object on an ability is extension data read by src/Reimagined.Combat/PaladinKit.cs (hooks) and ignored by the loader.",
+ "jobs": [],
+ "abilities": [
+  {
+   "id": "pld.royal_authority",
+   "name": "王權劍",
+   "sourceActionIds": [
+    3539
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 2507,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.royal_authority",
+   "requiresAll": [
+    "gla.riot_blade"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "filler": true,
+    "potency": 100,
+    "comboAfter": "gla.riot_blade",
+    "comboPotency": 360,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "comboApplyStatus": [
+     {
+      "id": "divine_might",
+      "name": "神聖魔法效果提高",
+      "sourceStatusId": 2673,
+      "target": "self",
+      "seconds": 0
+     },
+     {
+      "id": "sword_oath_ready",
+      "name": "贖罪劍預備",
+      "sourceStatusId": 1902,
+      "target": "self",
+      "seconds": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.atonement",
+   "name": "贖罪劍",
+   "sourceActionIds": [
+    16460
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 2519,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.atonement",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 360,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "sword_oath_ready",
+    "consumesStatus": "sword_oath_ready",
+    "applyStatus": {
+     "id": "supplication_ready",
+     "name": "祈告劍預備",
+     "sourceStatusId": 3827,
+     "target": "self",
+     "seconds": 30
+    }
+   },
+   "e28": {
+    "restoreMana": [
+     {
+      "fromLevel": 76,
+      "fractionOfMax": 0.04,
+      "provenance": "web (sheet text: 追加效果：恢復自身MP; amount not in the sheet)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.supplication",
+   "name": "祈告劍",
+   "sourceActionIds": [
+    36918
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 2522,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.supplication",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 380,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "supplication_ready",
+    "consumesStatus": "supplication_ready",
+    "applyStatus": {
+     "id": "sepulchre_ready",
+     "name": "葬送劍預備",
+     "sourceStatusId": 3828,
+     "target": "self",
+     "seconds": 30
+    }
+   },
+   "e28": {
+    "restoreMana": [
+     {
+      "fromLevel": 76,
+      "fractionOfMax": 0.04,
+      "provenance": "web (amount)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.sepulchre",
+   "name": "葬送劍",
+   "sourceActionIds": [
+    36919
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 2523,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.sepulchre",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 400,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "sepulchre_ready",
+    "consumesStatus": "sepulchre_ready"
+   },
+   "e28": {
+    "restoreMana": [
+     {
+      "fromLevel": 76,
+      "fractionOfMax": 0.04,
+      "provenance": "web (amount)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.goring_blade",
+   "name": "瀝血劍",
+   "sourceActionIds": [
+    3538
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 2506,
+   "minPermanentLevel": 54,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.goring_blade",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 700,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "goring_blade_ready",
+    "consumesStatus": "goring_blade_ready"
+   }
+  },
+  {
+   "id": "pld.holy_spirit",
+   "name": "聖靈",
+   "sourceActionIds": [
+    7384
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 2514,
+   "minPermanentLevel": 64,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.holy_spirit",
+   "tags": [
+    "magic",
+    "ranged",
+    "spell"
+   ],
+   "gameplay": {
+    "potency": 300,
+    "castSeconds": 1.5,
+    "rangeMeters": 25,
+    "manaCost": 2000
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207 神聖魔法精通 (value -50)"
+    },
+    "instantWithStatus": [
+     "divine_might",
+     "requiescat"
+    ],
+    "statusPotency": [
+     {
+      "status": "divine_might",
+      "potencyByLevel": {
+       "64": 400,
+       "84": 450,
+       "94": 500
+      }
+     },
+     {
+      "status": "requiescat",
+      "potencyByLevel": {
+       "68": 600,
+       "84": 650,
+       "94": 700
+      }
+     }
+    ],
+    "healSelf": [
+     {
+      "fromLevel": 84,
+      "potency": 400,
+      "source": "trait 414 / sheet text 恢復力：400"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.holy_circle",
+   "name": "聖環",
+   "sourceActionIds": [
+    16458
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2517,
+   "minPermanentLevel": 72,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.holy_circle",
+   "tags": [
+    "magic",
+    "area",
+    "spell"
+   ],
+   "gameplay": {
+    "potency": 100,
+    "castSeconds": 1.5,
+    "rangeMeters": 0,
+    "manaCost": 2000,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207 神聖魔法精通 (value -50)"
+    },
+    "instantWithStatus": [
+     "divine_might",
+     "requiescat"
+    ],
+    "statusPotency": [
+     {
+      "status": "divine_might",
+      "potencyByLevel": {
+       "72": 250
+      }
+     },
+     {
+      "status": "requiescat",
+      "potencyByLevel": {
+       "72": 350
+      }
+     }
+    ],
+    "healSelf": [
+     {
+      "fromLevel": 84,
+      "potency": 400,
+      "source": "trait 414 / sheet text"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.requiescat",
+   "name": "安魂祈禱",
+   "sourceActionIds": [
+    7383
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 2513,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.requiescat",
+   "tags": [
+    "magic",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 320,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "cooldownSeconds": 60.0,
+    "applyStatus": [
+     {
+      "id": "requiescat",
+      "name": "安魂祈禱",
+      "sourceStatusId": 1368,
+      "target": "self",
+      "seconds": 30,
+      "stacks": 4
+     },
+     {
+      "id": "confiteor_ready",
+      "name": "悔罪預備",
+      "sourceStatusId": 3019,
+      "target": "self",
+      "seconds": 0
+     }
+    ]
+   },
+   "e28": {
+    "supersededAtLevel": 96,
+    "supersededBy": "pld.imperator",
+    "supersedeSource": "trait 565 安魂祈禱精通"
+   }
+  },
+  {
+   "id": "pld.imperator",
+   "name": "絕對統治",
+   "sourceActionIds": [
+    36921
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 2955,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.requiescat",
+   "tags": [
+    "magic",
+    "burst",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 580,
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "cooldownSeconds": 60.0,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "applyStatus": [
+     {
+      "id": "requiescat",
+      "name": "安魂祈禱",
+      "sourceStatusId": 1368,
+      "target": "self",
+      "seconds": 30,
+      "stacks": 4
+     },
+     {
+      "id": "confiteor_ready",
+      "name": "悔罪預備",
+      "sourceStatusId": 3019,
+      "target": "self",
+      "seconds": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.confiteor",
+   "name": "悔罪",
+   "sourceActionIds": [
+    16459
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2518,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.confiteor",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "potency": 420,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "manaCost": 2000,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "requiresStatus": "confiteor_ready",
+    "consumesStatus": "confiteor_ready",
+    "applyStatus": {
+     "id": "blade_faith_ready",
+     "name": "信念之劍預備",
+     "target": "self",
+     "seconds": 30,
+     "engineInternal": true
+    }
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207"
+    },
+    "statusPotency": [
+     {
+      "status": "requiescat",
+      "potencyByLevel": {
+       "80": 920,
+       "94": 1000
+      }
+     }
+    ],
+    "consumeStacks": [
+     "requiescat"
+    ],
+    "healSelf": [
+     {
+      "fromLevel": 84,
+      "potency": 400,
+      "source": "trait 414 / sheet text"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.blade_of_faith",
+   "name": "信念之劍",
+   "sourceActionIds": [
+    25748
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2952,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.blade_of_faith",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "potency": 220,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "manaCost": 2000,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "requiresStatus": "blade_faith_ready",
+    "consumesStatus": "blade_faith_ready",
+    "applyStatus": {
+     "id": "blade_truth_ready",
+     "name": "真理之劍預備",
+     "target": "self",
+     "seconds": 30,
+     "engineInternal": true
+    }
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207"
+    },
+    "statusPotency": [
+     {
+      "status": "requiescat",
+      "potencyByLevel": {
+       "90": 720,
+       "94": 760
+      }
+     }
+    ],
+    "consumeStacks": [
+     "requiescat"
+    ],
+    "healSelf": [
+     {
+      "fromLevel": 84,
+      "potency": 400,
+      "source": "trait 414 / sheet text"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.blade_of_truth",
+   "name": "真理之劍",
+   "sourceActionIds": [
+    25749
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2953,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.blade_of_truth",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "potency": 320,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "manaCost": 2000,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "requiresStatus": "blade_truth_ready",
+    "consumesStatus": "blade_truth_ready",
+    "applyStatus": {
+     "id": "blade_valor_ready",
+     "name": "英勇之劍預備",
+     "target": "self",
+     "seconds": 30,
+     "engineInternal": true
+    }
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207"
+    },
+    "statusPotency": [
+     {
+      "status": "requiescat",
+      "potencyByLevel": {
+       "90": 820,
+       "94": 880
+      }
+     }
+    ],
+    "consumeStacks": [
+     "requiescat"
+    ],
+    "healSelf": [
+     {
+      "fromLevel": 84,
+      "potency": 400,
+      "source": "trait 414 / sheet text"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.blade_of_valor",
+   "name": "英勇之劍",
+   "sourceActionIds": [
+    25750
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2954,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.blade_of_valor",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "potency": 420,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "manaCost": 2000,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "requiresStatus": "blade_valor_ready",
+    "consumesStatus": "blade_valor_ready",
+    "applyStatus": {
+     "id": "blade_of_honor_ready",
+     "name": "榮耀之劍預備",
+     "sourceStatusId": 3831,
+     "target": "self",
+     "seconds": 0
+    }
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207"
+    },
+    "statusPotency": [
+     {
+      "status": "requiescat",
+      "potencyByLevel": {
+       "90": 920,
+       "94": 1000
+      }
+     }
+    ],
+    "consumeStacks": [
+     "requiescat"
+    ],
+    "healSelf": [
+     {
+      "fromLevel": 84,
+      "potency": 400,
+      "source": "trait 414 / sheet text"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.blade_of_honor",
+   "name": "榮耀之劍",
+   "sourceActionIds": [
+    36922
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2956,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.blade_of_honor",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 1000,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "blade_of_honor_ready",
+    "consumesStatus": "blade_of_honor_ready"
+   }
+  },
+  {
+   "id": "pld.expiacion",
+   "name": "償贖劍",
+   "sourceActionIds": [
+    25747
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2951,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.spirits_within",
+   "tags": [
+    "physical",
+    "melee",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 450,
+    "castSeconds": 0,
+    "rangeMeters": 3,
+    "cooldownSeconds": 30.0,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   },
+   "e28": {
+    "restoreMana": [
+     {
+      "fromLevel": 86,
+      "fractionOfMax": 0.05,
+      "provenance": "web (amount)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pld.intervene",
+   "name": "調停",
+   "sourceActionIds": [
+    16461
+   ],
+   "sourceUnlockLevel": 66,
+   "iconId": 2520,
+   "minPermanentLevel": 66,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.intervene",
+   "tags": [
+    "physical",
+    "melee",
+    "gap-closer"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "potency": 150,
+    "castSeconds": 0,
+    "rangeMeters": 20,
+    "maxCharges": 2,
+    "cooldownSeconds": 30.0,
+    "gapCloser": true,
+    "gapCloserStopMeters": 2
+   }
+  },
+  {
+   "id": "pld.holy_sheltron",
+   "name": "聖盾陣",
+   "sourceActionIds": [
+    25746
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2950,
+   "minPermanentLevel": 82,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 5.0,
+    "gaugeCost": {
+     "oath": 50
+    },
+    "applyStatus": [
+     {
+      "id": "holy_sheltron",
+      "name": "聖盾陣",
+      "sourceStatusId": 2674,
+      "target": "self",
+      "seconds": 8,
+      "damageTakenMultiplier": 0.85
+     },
+     {
+      "id": "knights_resolve",
+      "name": "騎士的堅守",
+      "sourceStatusId": 2675,
+      "target": "self",
+      "seconds": 4,
+      "damageTakenMultiplier": 0.85
+     },
+     {
+      "id": "knights_benediction",
+      "name": "騎士的加護",
+      "sourceStatusId": 2676,
+      "target": "self",
+      "seconds": 12,
+      "hotPotency": 250
+     }
+    ]
+   },
+   "e28": {
+    "supersededAtLevel": 82,
+    "supersededBy": "pld.holy_sheltron"
+   }
+  },
+  {
+   "id": "pld.guardian",
+   "name": "極致防禦",
+   "sourceActionIds": [
+    36920
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2524,
+   "minPermanentLevel": 92,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 120.0,
+    "applyStatus": {
+     "id": "guardian",
+     "name": "極致防禦",
+     "sourceStatusId": 3829,
+     "target": "self",
+     "seconds": 15,
+     "damageTakenMultiplier": 0.6,
+     "shieldPotency": 1000
+    }
+   }
+  },
+  {
+   "id": "pld.divine_veil",
+   "name": "聖光幕簾",
+   "sourceActionIds": [
+    3540
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 2508,
+   "minPermanentLevel": 56,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 90.0,
+    "applyStatus": {
+     "id": "divine_veil",
+     "name": "聖光幕簾",
+     "sourceStatusId": 1362,
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 30,
+     "shieldFraction": 0.1
+    }
+   }
+  },
+  {
+   "id": "pld.intervention",
+   "name": "干預",
+   "sourceActionIds": [
+    7382
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 2512,
+   "minPermanentLevel": 62,
+   "category": "tactical",
+   "jobIds": [
+    "PLD"
+   ],
+   "tags": [
+    "tank",
+    "defense",
+    "ally"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 10.0,
+    "gaugeCost": {
+     "oath": 50
+    },
+    "requiresAllyTarget": true,
+    "rangeMeters": 30,
+    "applyStatus": {
+     "id": "intervention",
+     "name": "干預",
+     "sourceStatusId": 1174,
+     "target": "ally",
+     "seconds": 6,
+     "damageTakenMultiplier": 0.9
+    }
+   }
+  },
+  {
+   "id": "pld.clemency",
+   "name": "深仁厚澤",
+   "sourceActionIds": [
+    3541
+   ],
+   "sourceUnlockLevel": 58,
+   "iconId": 2509,
+   "minPermanentLevel": 58,
+   "category": "active",
+   "jobIds": [
+    "PLD"
+   ],
+   "familyId": "paladin.clemency",
+   "tags": [
+    "magic",
+    "heal",
+    "spell"
+   ],
+   "gameplay": {
+    "healPotency": 1000,
+    "castSeconds": 1.5,
+    "rangeMeters": 30,
+    "manaCost": 4000
+   },
+   "e28": {
+    "manaMultiplierFromLevel": {
+     "64": 0.5,
+     "source": "trait 207"
+    }
+   }
+  }
+ ],
+ "builds": []
+}

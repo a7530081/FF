@@ -1,0 +1,1214 @@
+{
+ "schema": "e28-xdef-dt-2-quest/1",
+ "lane": "xdef-dt-2",
+ "questId": 70438,
+ "name": "為守護笑容而戰",
+ "nativeId": "KinGmc106_04902",
+ "level": 94,
+ "genre": "黃金遺產",
+ "journalCategory": "黃金遺產主線任務",
+ "groups": [
+  "msq:dawntrail"
+ ],
+ "chain": {
+  "position": 43,
+  "of": 125,
+  "slice": 2,
+  "orderKey": 38820,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70437
+  ],
+  "previousNames": [
+   "慈父之慮"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 94,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1047569,
+  "name": "洪姆・魯可",
+  "territoryId": 1189,
+  "levelRow": 10310646,
+  "position": [
+   -589.554,
+   1.185,
+   -403.782
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1189,
+   "instanceId": 10310646,
+   "policy": "quest-gated",
+   "layer": "QST_KinGmc105"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1047572,
+  "name": "烏克・拉瑪特",
+  "kind": "ENpcResident",
+  "territoryId": 1189,
+  "levelRow": 10310667,
+  "position": [
+   -529.731,
+   28.756,
+   -426.476
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1189,
+   "instanceId": 10310667,
+   "policy": "quest-gated",
+   "layer": "QST_KinGmc106"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "釣神基富天坑的洪姆・魯可靜靜地站著。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047569,
+     "name": "洪姆・魯可",
+     "territoryId": 1189,
+     "levelRow": 10310646,
+     "position": [
+      -589.554,
+      1.185,
+      -403.782
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1189,
+      "instanceId": 10310646,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmc105"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1047569,
+     "actorName": "洪姆・魯可",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和洪姆・魯可進行了交談。和亞克特爾樹海記星園庭的烏克・拉瑪特談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和烏克・拉瑪特對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1047569,
+     "actorName": "洪姆・魯可",
+     "actorDefine": "ACTOR0",
+     "candidateScenes": [
+      6
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2013650,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      8
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047570,
+     "name": "烏克・拉瑪特",
+     "territoryId": 1189,
+     "levelRow": 10310654,
+     "position": [
+      -526.934,
+      28.761,
+      -425.963
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1189,
+      "instanceId": 10310654,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmc106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1047570,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047571,
+     "actorName": "可露兒",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1047569,
+     "actorName": "洪姆・魯可",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013650,
+     "actorName": null,
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 3,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 6,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 8,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "kinds": [
+    "zone-arrival"
+   ],
+   "journalText": "巴庫加加將烏克・拉瑪特叫到白燼古戰場，以洪姆・魯可為人質發出挑戰。烏克・拉瑪特接受挑戰，她不借助冒險者之力，便獨自擊敗了巴庫加加一夥人。冒險者在一旁見證了這場對戰。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和烏克・拉瑪特對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "candidateScenes": [
+      10
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 10310663,
+     "territoryId": 1189,
+     "position": [
+      -530.838,
+      21.972,
+      -428.191
+     ],
+     "radius": 103.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 5020000,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 10,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "被烏克・拉瑪特擊敗的巴庫加加慌亂地朝瑪穆克的方向逃去。烏克・拉瑪特追問洪姆・魯可自己的身世，洪姆・魯可閃爍其詞，稱讚古魯加加的女兒和父親一樣勇武。烏克・拉瑪特理解了洪姆・魯可的用意，表示自己是聯王之女、王位繼承人。和記星園庭的烏克・拉瑪特談談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "再次和烏克・拉瑪特對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047572,
+     "name": "烏克・拉瑪特",
+     "territoryId": 1189,
+     "levelRow": 10310667,
+     "position": [
+      -529.731,
+      28.756,
+      -426.476
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1189,
+      "instanceId": 10310667,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmc106"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1047572,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047573,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047574,
+     "actorName": "可露兒",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047575,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047576,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "reward"
+    },
+    {
+     "scene": 11,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    },
+    {
+     "scene": 13,
+     "role": "talk"
+    },
+    {
+     "scene": 14,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1047569,
+   "name": "洪姆・魯可",
+   "levelRow": 10310646,
+   "territoryId": 1189,
+   "position": [
+    -589.554,
+    1.185,
+    -403.782
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310646,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047570,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10310654,
+   "territoryId": 1189,
+   "position": [
+    -526.934,
+    28.761,
+    -425.963
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310654,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047571,
+   "name": "可露兒",
+   "levelRow": 10310655,
+   "territoryId": 1189,
+   "position": [
+    -525.704,
+    28.761,
+    -426.779
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310655,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047572,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10310667,
+   "territoryId": 1189,
+   "position": [
+    -529.731,
+    28.756,
+    -426.476
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310667,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047573,
+   "name": "艾倫維爾",
+   "levelRow": 10310668,
+   "territoryId": 1189,
+   "position": [
+    -531.727,
+    28.761,
+    -426.312
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310668,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047574,
+   "name": "可露兒",
+   "levelRow": 10310670,
+   "territoryId": 1189,
+   "position": [
+    -531.453,
+    28.761,
+    -427.868
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310670,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047575,
+   "name": "阿爾菲諾",
+   "levelRow": 10310671,
+   "territoryId": 1189,
+   "position": [
+    -531.056,
+    28.761,
+    -429.059
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310671,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047576,
+   "name": "阿莉塞",
+   "levelRow": 10310672,
+   "territoryId": 1189,
+   "position": [
+    -529.988,
+    28.761,
+    -429.669
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1189,
+    "instanceId": 10310672,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmc106"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 1211,
+    "name": "亞克特爾樹海",
+    "bg": "ex5/02_ykt_y6/fld/y6f3/level/y6f3"
+   },
+   {
+    "instruction": "TERRITORYTYPE1",
+    "territoryId": 1189,
+    "name": "亞克特爾樹海",
+    "bg": "ex5/02_ykt_y6/fld/y6f3/level/y6f3"
+   }
+  ],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 2576,
+   "expFactor": 400,
+   "items": [
+    {
+     "itemId": 43499,
+     "name": "深紅木手臂裝備箱（品級663）",
+     "count": 1,
+     "stain": 0
+    }
+   ],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [
+   {
+    "questBattleId": 5070,
+    "territoryIds": [
+     1211
+    ],
+    "territorySource": "client-sheet ContentFinderCondition (Column54 == InstanceContent id, Column53 = TerritoryType) + TerritoryType Column11 back-reference",
+    "contentFinder": {
+     "cfcId": 983,
+     "name": "為守護笑容而戰",
+     "territoryId": 1211,
+     "level": 94
+    },
+    "linkedQuest": null,
+    "entryScenes": [
+     2
+    ],
+    "entryEvidence": "client-lua-static (YesNoQuestBattle scene) + client-sheet (ContentFinderCondition / InstanceContent / TerritoryType; the id has no QuestBattle sheet row)",
+    "layoutRows": 0,
+    "layoutParams": [],
+    "dataFile": "data/original-client/quest-battles/5070.json",
+    "dataFilePresent": false
+   }
+  ],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "NCUT_EVENT_KINGMC106_01",
+   "cutsceneId": 3312,
+   "path": "cut/ex5/kinact/kinact03050/kinact03050.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "NCUT_EVENT_KINGMC106_02",
+   "cutsceneId": 3313,
+   "path": "cut/ex5/kinact/kinact03060/kinact03060.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "NCUT_EVENT_KINGMC106_03",
+   "cutsceneId": 3314,
+   "path": "cut/ex5/kinact/kinact03070/kinact03070.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "NCUT_EVENT_KINGMC106_04",
+   "cutsceneId": 3513,
+   "path": "cut/ex5/kinact/kinact03055/kinact03055.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/70438.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 4,
+   "join": 5
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 2,
+    "role": "quest-battle-prompt"
+   },
+   {
+    "scene": 4,
+    "role": "cutscene"
+   },
+   {
+    "scene": 7,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 10,
+   "readable": true,
+   "compared": 9,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR7"
+    }
+   ],
+   "exactPairing": "10 IsAcceptEvent listeners vs 14 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "quest-battle"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   1189,
+   1211
+  ],
+  "notServed": [
+   1189,
+   1211
+  ],
+  "withoutNpcTable": [
+   1211
+  ]
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 1,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 烏克・拉瑪特 (ACTOR1): alignment is order-dp only, candidate scene run [3]",
+    "sequence": 1,
+    "actorId": 1047570,
+    "candidateScenes": [
+     3
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [],
+  "territoriesNotServed": [
+   1189,
+   1211
+  ],
+  "territoriesWithoutNpcTable": [
+   1211
+  ],
+  "items": [
+   {
+    "kind": "quest-battle-data",
+    "datum": "QuestBattle 5070: not a row of the QuestBattle sheet (rows 0-200); it is InstanceContent 5070 = CFC 983 '為守護笑容而戰', territory [1211]; no data/original-client/quest-battles/5070.json; enemy names, waves, actions not authored (blk-qb-enemies covers QB 2-101 only)",
+    "questBattleId": 5070
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1189 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1189
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1211 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1211
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-dt-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

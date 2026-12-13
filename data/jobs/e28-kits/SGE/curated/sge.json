@@ -1,0 +1,548 @@
+{
+ "schemaVersion": 1,
+ "job": "SGE",
+ "generatedFrom": {
+  "file": "data/jobs/generated/sge/actions.json"
+ },
+ "curationStatus": "reviewed",
+ "notes": "E28 kit-SGE tier A. Every generated action has a disposition; abilities keep their TC unlock level. Pool = Active/Evolution abilities only (draft is cancelled).",
+ "dispositions": [
+  {
+   "actionId": 206,
+   "name": "治癒微風",
+   "disposition": "not-applicable",
+   "reason": "Limit break; belongs to the shared party limit-break system, not the job kit.",
+   "evidence": "TC Action.ClassJobLevel 0; limit-break tier 1"
+  },
+  {
+   "actionId": 207,
+   "name": "大地氣息",
+   "disposition": "not-applicable",
+   "reason": "Limit break; belongs to the shared party limit-break system, not the job kit.",
+   "evidence": "TC Action.ClassJobLevel 0; limit-break tier 2"
+  },
+  {
+   "actionId": 24859,
+   "name": "術道恆久",
+   "disposition": "not-applicable",
+   "reason": "Limit break; belongs to the shared party limit-break system, not the job kit.",
+   "evidence": "TC Action.ClassJobLevel 0; limit-break tier 3"
+  },
+  {
+   "actionId": 24283,
+   "name": "注藥",
+   "disposition": "replace",
+   "reason": "Implemented as sge.dosis; replaced by action 24306 through the original trait upgrade (an Evolution that replaces it).",
+   "evidence": "TC Action.ClassJobLevel 1",
+   "replacedBy": 24306
+  },
+  {
+   "actionId": 24284,
+   "name": "診斷",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.diagnosis; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 2"
+  },
+  {
+   "actionId": 24285,
+   "name": "心關",
+   "disposition": "not-applicable",
+   "reason": "Kardia (心關) needs a designated-ally heal link on attack spells; the engine's attackHealPotency heals the caster and a radius. Tier B hook.",
+   "evidence": "TC Action.ClassJobLevel 4; job action"
+  },
+  {
+   "actionId": 16560,
+   "name": "沉靜",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.repose; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 8"
+  },
+  {
+   "actionId": 7568,
+   "name": "復原",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.esuna; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 10"
+  },
+  {
+   "actionId": 24286,
+   "name": "預後",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.prognosis; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 10"
+  },
+  {
+   "actionId": 24287,
+   "name": "復甦",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.egeiro; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 12"
+  },
+  {
+   "actionId": 7562,
+   "name": "醒夢",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.lucid_dreaming; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 14"
+  },
+  {
+   "actionId": 7561,
+   "name": "即刻詠唱",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.swiftcast; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 18"
+  },
+  {
+   "actionId": 24288,
+   "name": "自生",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.physis; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 20"
+  },
+  {
+   "actionId": 24289,
+   "name": "發炎",
+   "disposition": "replace",
+   "reason": "Implemented as sge.phlegma; replaced by action 24307 through the original trait upgrade (an Evolution that replaces it).",
+   "evidence": "TC Action.ClassJobLevel 26",
+   "replacedBy": 24307
+  },
+  {
+   "actionId": 24290,
+   "name": "均衡",
+   "disposition": "not-applicable",
+   "reason": "Eukrasia (均衡) is a status-only action that takes the GCD; the engine treats status-only actions as off-GCD utilities. Tier B folds it into the Eukrasian spell.",
+   "evidence": "TC Action.ClassJobLevel 30; job action"
+  },
+  {
+   "actionId": 24291,
+   "name": "均衡診斷",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Diagnosis needs 均衡 first and a shield whose break can be observed (Addersting); Tier B.",
+   "evidence": "TC Action.ClassJobLevel 30; conditional follow-up"
+  },
+  {
+   "actionId": 24292,
+   "name": "均衡預後",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Prognosis needs 均衡 first and an observable shield break (Addersting); Tier B.",
+   "evidence": "TC Action.ClassJobLevel 30; conditional follow-up"
+  },
+  {
+   "actionId": 24293,
+   "name": "均衡注藥",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Dosis is a DoT-only GCD (no direct hit): the engine's planner treats it as an off-GCD utility. Tier B folds 均衡 + the DoT.",
+   "evidence": "TC Action.ClassJobLevel 30; conditional follow-up"
+  },
+  {
+   "actionId": 24294,
+   "name": "拯救",
+   "disposition": "not-applicable",
+   "reason": "Soteria (拯救) multiplies the Kardia heal; no Kardia in Tier A.",
+   "evidence": "TC Action.ClassJobLevel 35; job action"
+  },
+  {
+   "actionId": 24295,
+   "name": "神翼",
+   "disposition": "not-applicable",
+   "reason": "Icarus (神翼) dashes to a named ally or enemy; the engine's gapCloser targets enemies only.",
+   "evidence": "TC Action.ClassJobLevel 40; job action"
+  },
+  {
+   "actionId": 7559,
+   "name": "沉穩詠唱",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.surecast; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 44"
+  },
+  {
+   "actionId": 24296,
+   "name": "靈橡清汁",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.druochole; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 45"
+  },
+  {
+   "actionId": 24297,
+   "name": "失衡",
+   "disposition": "replace",
+   "reason": "Implemented as sge.dyskrasia; replaced by action 24315 through the original trait upgrade (an Evolution that replaces it).",
+   "evidence": "TC Action.ClassJobLevel 46",
+   "replacedBy": 24315
+  },
+  {
+   "actionId": 7571,
+   "name": "營救",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.rescue; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 48"
+  },
+  {
+   "actionId": 24298,
+   "name": "堅角清汁",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.kerachole; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 50"
+  },
+  {
+   "actionId": 24299,
+   "name": "寄生清汁",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.ixochole; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 52"
+  },
+  {
+   "actionId": 24300,
+   "name": "活化",
+   "disposition": "not-applicable",
+   "reason": "Zoe (活化) multiplies the next heal; the engine has no next-heal multiplier status.",
+   "evidence": "TC Action.ClassJobLevel 56; job action"
+  },
+  {
+   "actionId": 24301,
+   "name": "消化",
+   "disposition": "not-applicable",
+   "reason": "Pepsis (消化) consumes an Eukrasian shield into a heal; needs Tier B shields.",
+   "evidence": "TC Action.ClassJobLevel 58; job action"
+  },
+  {
+   "actionId": 24302,
+   "name": "自生II",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.physis_ii; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 60"
+  },
+  {
+   "actionId": 24303,
+   "name": "白牛清汁",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.taurochole; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 62"
+  },
+  {
+   "actionId": 24304,
+   "name": "箭毒",
+   "disposition": "replace",
+   "reason": "Implemented as sge.toxikon; replaced by action 24316 through the original trait upgrade (an Evolution that replaces it).",
+   "evidence": "TC Action.ClassJobLevel 66",
+   "replacedBy": 24316
+  },
+  {
+   "actionId": 24305,
+   "name": "輸血",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.haima; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 70"
+  },
+  {
+   "actionId": 24306,
+   "name": "注藥II",
+   "disposition": "replace",
+   "reason": "Implemented as sge.dosis_ii; replaced by action 24312 through the original trait upgrade (an Evolution that replaces it).",
+   "evidence": "TC Action.ClassJobLevel 72",
+   "replacedBy": 24312
+  },
+  {
+   "actionId": 24307,
+   "name": "發炎II",
+   "disposition": "replace",
+   "reason": "Implemented as sge.phlegma_ii; replaced by action 24313 through the original trait upgrade (an Evolution that replaces it).",
+   "evidence": "TC Action.ClassJobLevel 72",
+   "replacedBy": 24313
+  },
+  {
+   "actionId": 24308,
+   "name": "均衡注藥II",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Dosis II: see 24293.",
+   "evidence": "TC Action.ClassJobLevel 72; conditional follow-up"
+  },
+  {
+   "actionId": 24309,
+   "name": "根素",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.rhizomata; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 74"
+  },
+  {
+   "actionId": 24310,
+   "name": "整體論",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.holos; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 76"
+  },
+  {
+   "actionId": 24311,
+   "name": "泛輸血",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.panhaima; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 80"
+  },
+  {
+   "actionId": 24312,
+   "name": "注藥III",
+   "disposition": "keep",
+   "reason": "Implemented as sge.dosis_iii at its sheet unlock level; the original kit grants it by level.",
+   "evidence": "TC Action.ClassJobLevel 82"
+  },
+  {
+   "actionId": 24313,
+   "name": "發炎III",
+   "disposition": "keep",
+   "reason": "Implemented as sge.phlegma_iii at its sheet unlock level; the original kit grants it by level.",
+   "evidence": "TC Action.ClassJobLevel 82"
+  },
+  {
+   "actionId": 24314,
+   "name": "均衡注藥III",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Dosis III: see 24293.",
+   "evidence": "TC Action.ClassJobLevel 82; conditional follow-up"
+  },
+  {
+   "actionId": 24315,
+   "name": "失衡II",
+   "disposition": "keep",
+   "reason": "Implemented as sge.dyskrasia_ii at its sheet unlock level; the original kit grants it by level.",
+   "evidence": "TC Action.ClassJobLevel 82"
+  },
+  {
+   "actionId": 24316,
+   "name": "箭毒II",
+   "disposition": "keep",
+   "reason": "Implemented as sge.toxikon_ii at its sheet unlock level; the original kit grants it by level.",
+   "evidence": "TC Action.ClassJobLevel 82"
+  },
+  {
+   "actionId": 37032,
+   "name": "均衡失衡",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Dyskrasia is a DoT-only AoE after 均衡: see 24293.",
+   "evidence": "TC Action.ClassJobLevel 82; conditional follow-up"
+  },
+  {
+   "actionId": 24317,
+   "name": "混合",
+   "disposition": "not-applicable",
+   "reason": "Krasis (混合) raises healing received by 20%; the engine has no healing-received multiplier.",
+   "evidence": "TC Action.ClassJobLevel 86; job action"
+  },
+  {
+   "actionId": 24318,
+   "name": "魂靈風息",
+   "disposition": "keep",
+   "reason": "Implemented as sge.pneuma at its sheet unlock level; the original kit grants it by level.",
+   "evidence": "TC Action.ClassJobLevel 90"
+  },
+  {
+   "actionId": 37033,
+   "name": "心神風息",
+   "disposition": "keep",
+   "reason": "Implemented as sge.psyche at its sheet unlock level; the original kit grants it by level.",
+   "evidence": "TC Action.ClassJobLevel 92"
+  },
+  {
+   "actionId": 37034,
+   "name": "均衡預後II",
+   "disposition": "not-applicable",
+   "reason": "Eukrasian Prognosis II: see 24292.",
+   "evidence": "TC Action.ClassJobLevel 96; conditional follow-up"
+  },
+  {
+   "actionId": 37035,
+   "name": "智慧之愛",
+   "disposition": "tactical",
+   "reason": "Implemented as sge.philosophia; a granted tactical/role tool used by the kit and the AI, not a draft card.",
+   "evidence": "TC Action.ClassJobLevel 100"
+  }
+ ],
+ "draftPool": {
+  "entries": [
+   {
+    "actionId": 24283,
+    "reason": "注藥 24283 is implemented by sge.dosis (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 1,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24289,
+    "reason": "發炎 24289 is implemented by sge.phlegma (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 26,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24297,
+    "reason": "失衡 24297 is implemented by sge.dyskrasia (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 46,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24304,
+    "reason": "箭毒 24304 is implemented by sge.toxikon (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 66,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24306,
+    "reason": "注藥II 24306 is implemented by sge.dosis_ii (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 72,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24307,
+    "reason": "發炎II 24307 is implemented by sge.phlegma_ii (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 72,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24312,
+    "reason": "注藥III 24312 is implemented by sge.dosis_iii (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 82,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24313,
+    "reason": "發炎III 24313 is implemented by sge.phlegma_iii (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 82,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24315,
+    "reason": "失衡II 24315 is implemented by sge.dyskrasia_ii (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 82,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24316,
+    "reason": "箭毒II 24316 is implemented by sge.toxikon_ii (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 82,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 24318,
+    "reason": "魂靈風息 24318 is implemented by sge.pneuma (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 90,
+    "recommendedBuilds": []
+   },
+   {
+    "actionId": 37033,
+    "reason": "心神風息 37033 is implemented by sge.psyche (Roguelike pool inactive since 2026-12-08; kept so the loader's allowed-skill check holds).",
+    "minPermanentLevel": 92,
+    "recommendedBuilds": []
+   }
+  ]
+ },
+ "adaptedValues": [],
+ "externalValues": [],
+ "strategyBrackets": [
+  {
+   "fromLevel": 1,
+   "toLevel": 9,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 10,
+   "toLevel": 25,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 26,
+   "toLevel": 29,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 30,
+   "toLevel": 44,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 45,
+   "toLevel": 45,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 46,
+   "toLevel": 49,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 65,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 66,
+   "toLevel": 69,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 70,
+   "toLevel": 71,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 72,
+   "toLevel": 73,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 74,
+   "toLevel": 79,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 80,
+   "toLevel": 81,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 82,
+   "toLevel": 89,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 90,
+   "toLevel": 91,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 92,
+   "toLevel": 93,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 94,
+   "toLevel": 95,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 96,
+   "toLevel": 99,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  },
+  {
+   "fromLevel": 100,
+   "toLevel": 100,
+   "status": "recorded",
+   "strategyRef": "data/jobs/spec-rotations/sge.json"
+  }
+ ]
+}

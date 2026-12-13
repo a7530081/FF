@@ -1,0 +1,1550 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "local TC Action/Trait/Status sheets via data/jobs/generated/gnb (E28 kit-GNB)",
+ "scope": "TC ClassJob 37 (GNB 絕槍戰士). Names, icons, unlock levels, recasts, costs and potencies from the TC sheet export. GNB is unlocked at Lv60 by quest 68797 成為絕槍戰士 (data/jobs/job-quests.json, startingLevel 60); every action with sheet level <= the character level is owned at that point. Engine-internal combo-state statuses (id gnb_chain_*, sourceStatusId 0) model the Gnashing Fang and Reign of Beasts chains without a second combo track.",
+ "jobs": [
+  {
+   "id": "GNB",
+   "name": "絕槍戰士",
+   "partyRole": "tank",
+   "sourceClassJobId": 37,
+   "progressionTrackId": "GNB",
+   "promotionLevel": 60,
+   "requiredUnlocks": [
+    "jobquest.68797"
+   ],
+   "requiredRoleAbilityIds": [
+    "gnb.royal_guard",
+    "gnb.camouflage",
+    "gnb.superbolide",
+    "gnb.heart_of_light",
+    "gnb.rampart",
+    "gnb.low_blow",
+    "gnb.provoke",
+    "gnb.interject",
+    "gnb.reprisal",
+    "gnb.arms_length",
+    "gnb.shirk"
+   ],
+   "allowedSkillIds": [
+    "gnb.keen_edge",
+    "gnb.brutal_shell",
+    "gnb.solid_barrel",
+    "gnb.demon_slice",
+    "gnb.demon_slaughter",
+    "gnb.lightning_shot",
+    "gnb.burst_strike",
+    "gnb.sonic_break",
+    "gnb.fated_circle",
+    "gnb.gnashing_fang",
+    "gnb.savage_claw",
+    "gnb.wicked_talon",
+    "gnb.double_down",
+    "gnb.reign_of_beasts",
+    "gnb.noble_blood",
+    "gnb.lion_heart",
+    "gnb.danger_zone",
+    "gnb.blasting_zone",
+    "gnb.bow_shock",
+    "gnb.jugular_rip",
+    "gnb.abdomen_tear",
+    "gnb.eye_gouge",
+    "gnb.hypervelocity",
+    "gnb.fated_brand",
+    "gnb.no_mercy",
+    "gnb.bloodfest",
+    "gnb.trajectory",
+    "gnb.royal_guard",
+    "gnb.camouflage",
+    "gnb.superbolide",
+    "gnb.heart_of_light",
+    "gnb.aurora",
+    "gnb.nebula",
+    "gnb.great_nebula",
+    "gnb.heart_of_stone",
+    "gnb.heart_of_corundum",
+    "gnb.rampart",
+    "gnb.low_blow",
+    "gnb.provoke",
+    "gnb.interject",
+    "gnb.reprisal",
+    "gnb.arms_length",
+    "gnb.shirk"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "gnb.keen_edge",
+   "name": "利刃斬",
+   "sourceActionIds": [
+    16137
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 3401,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.combo",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 150,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "filler": true
+   }
+  },
+  {
+   "id": "gnb.brutal_shell",
+   "name": "殘暴彈",
+   "sourceActionIds": [
+    16139
+   ],
+   "sourceUnlockLevel": 4,
+   "iconId": 3403,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.combo",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "filler": true,
+    "comboAfter": "gnb.keen_edge",
+    "comboPotency": 240,
+    "comboHeal": 200,
+    "comboApplyStatus": {
+     "id": "brutal_shell",
+     "name": "殘暴彈",
+     "sourceStatusId": 1898,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 52,
+     "shieldPotency": 200
+    }
+   }
+  },
+  {
+   "id": "gnb.solid_barrel",
+   "name": "迅連斬",
+   "sourceActionIds": [
+    16145
+   ],
+   "sourceUnlockLevel": 26,
+   "iconId": 3409,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.combo",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "filler": true,
+    "comboAfter": "gnb.brutal_shell",
+    "comboPotency": 320,
+    "comboGaugeGain": {
+     "cartridge": 1
+    },
+    "comboGaugeGainFromLevel": 30
+   }
+  },
+  {
+   "id": "gnb.demon_slice",
+   "name": "惡魔切",
+   "sourceActionIds": [
+    16141
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 3405,
+   "minPermanentLevel": 10,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.area",
+   "tags": [
+    "physical",
+    "melee",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "gnb.demon_slaughter",
+   "name": "惡魔殺",
+   "sourceActionIds": [
+    16149
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3413,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.area",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "comboAfter": "gnb.demon_slice",
+    "comboPotency": 160,
+    "comboGaugeGain": {
+     "cartridge": 1
+    },
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "gnb.lightning_shot",
+   "name": "雷電彈",
+   "sourceActionIds": [
+    16143
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3407,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.pull",
+   "tags": [
+    "physical",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 150,
+    "rangeMeters": 20,
+    "castSeconds": 0,
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "gnb.burst_strike",
+   "name": "爆發擊",
+   "sourceActionIds": [
+    16162
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3426,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "gauge"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 380,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "gaugeCost": {
+     "cartridge": 1
+    },
+    "applyStatus": {
+     "id": "ready_to_blast",
+     "name": "超高速預備",
+     "sourceStatusId": 3041,
+     "fromLevel": 86,
+     "seconds": 10,
+     "target": "self",
+     "consumedBy": "weaponskill",
+     "survivesSameAction": true
+    }
+   }
+  },
+  {
+   "id": "gnb.sonic_break",
+   "name": "音速破",
+   "sourceActionIds": [
+    16153
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 3417,
+   "minPermanentLevel": 54,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 300,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "ready_to_break",
+    "consumesStatus": "ready_to_break",
+    "dotPotency": 60,
+    "applyStatus": {
+     "id": "sonic_break",
+     "name": "音速破",
+     "sourceStatusId": 1837,
+     "target": "target",
+     "seconds": 30,
+     "dotPotency": 60
+    }
+   }
+  },
+  {
+   "id": "gnb.fated_circle",
+   "name": "命運之環",
+   "sourceActionIds": [
+    16163
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 3427,
+   "minPermanentLevel": 72,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "gauge"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 300,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "gaugeCost": {
+     "cartridge": 1
+    },
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "applyStatus": {
+     "id": "ready_to_fated_brand",
+     "name": "命運之印預備",
+     "sourceStatusId": 3839,
+     "fromLevel": 96,
+     "seconds": 10,
+     "target": "self",
+     "consumedBy": "weaponskill",
+     "survivesSameAction": true
+    }
+   }
+  },
+  {
+   "id": "gnb.gnashing_fang",
+   "name": "烈牙",
+   "sourceActionIds": [
+    16146
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3410,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "gauge",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 380,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "gaugeCost": {
+     "cartridge": 1
+    },
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "gnb.gnashing_fang",
+    "applyStatus": [
+     {
+      "id": "gnb_chain_gnashing_fang",
+      "name": "gnb_chain_gnashing_fang",
+      "target": "self",
+      "seconds": 30,
+      "internal": true
+     },
+     {
+      "id": "ready_to_rip",
+      "name": "撕喉預備",
+      "sourceStatusId": 1842,
+      "fromLevel": 70,
+      "seconds": 10,
+      "target": "self",
+      "consumedBy": "weaponskill",
+      "survivesSameAction": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "gnb.savage_claw",
+   "name": "猛獸爪",
+   "sourceActionIds": [
+    16147
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3411,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 460,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "gnb_chain_gnashing_fang",
+    "consumesStatus": "gnb_chain_gnashing_fang",
+    "applyStatus": [
+     {
+      "id": "gnb_chain_savage_claw",
+      "name": "gnb_chain_savage_claw",
+      "target": "self",
+      "seconds": 30,
+      "internal": true
+     },
+     {
+      "id": "ready_to_tear",
+      "name": "裂膛預備",
+      "sourceStatusId": 1843,
+      "fromLevel": 70,
+      "seconds": 10,
+      "target": "self",
+      "consumedBy": "weaponskill",
+      "survivesSameAction": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "gnb.wicked_talon",
+   "name": "凶禽爪",
+   "sourceActionIds": [
+    16150
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3414,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 540,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "gnb_chain_savage_claw",
+    "consumesStatus": "gnb_chain_savage_claw",
+    "applyStatus": {
+     "id": "ready_to_gouge",
+     "name": "穿目預備",
+     "sourceStatusId": 1844,
+     "fromLevel": 70,
+     "seconds": 10,
+     "target": "self",
+     "consumedBy": "weaponskill",
+     "survivesSameAction": true
+    }
+   }
+  },
+  {
+   "id": "gnb.double_down",
+   "name": "倍攻",
+   "sourceActionIds": [
+    25760
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3432,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.cartridge",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "gauge",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1200,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "gaugeCost": {
+     "cartridge": 1
+    },
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "gnb.double_down",
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.85
+   }
+  },
+  {
+   "id": "gnb.reign_of_beasts",
+   "name": "崛起之心",
+   "sourceActionIds": [
+    36937
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3437,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.reign",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1000,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "ready_to_reign",
+    "consumesStatus": "ready_to_reign",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "applyStatus": {
+     "id": "gnb_chain_reign_of_beasts",
+     "name": "gnb_chain_reign_of_beasts",
+     "target": "self",
+     "seconds": 30,
+     "internal": true
+    }
+   }
+  },
+  {
+   "id": "gnb.noble_blood",
+   "name": "支配之心",
+   "sourceActionIds": [
+    36938
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3438,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.reign",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1100,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "gnb_chain_reign_of_beasts",
+    "consumesStatus": "gnb_chain_reign_of_beasts",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "applyStatus": {
+     "id": "gnb_chain_noble_blood",
+     "name": "gnb_chain_noble_blood",
+     "target": "self",
+     "seconds": 30,
+     "internal": true
+    }
+   }
+  },
+  {
+   "id": "gnb.lion_heart",
+   "name": "終結之心",
+   "sourceActionIds": [
+    36939
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3439,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.reign",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1200,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "preservesCombo": true,
+    "requiresStatus": "gnb_chain_noble_blood",
+    "consumesStatus": "gnb_chain_noble_blood",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "gnb.danger_zone",
+   "name": "危險帶",
+   "sourceActionIds": [
+    16144
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 3408,
+   "minPermanentLevel": 18,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.zone",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 250,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "gnb.zone"
+   }
+  },
+  {
+   "id": "gnb.blasting_zone",
+   "name": "爆破領域",
+   "sourceActionIds": [
+    16165
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3429,
+   "minPermanentLevel": 80,
+   "category": "evolution",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.zone",
+   "tags": [
+    "physical",
+    "melee"
+   ],
+   "replaces": [
+    "gnb.danger_zone"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 720,
+    "rangeMeters": 3,
+    "castSeconds": 0,
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "gnb.zone"
+   }
+  },
+  {
+   "id": "gnb.bow_shock",
+   "name": "弓形衝波",
+   "sourceActionIds": [
+    16159
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 3423,
+   "minPermanentLevel": 62,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.bow",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 150,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "cooldownSeconds": 60.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "dotPotency": 60,
+    "applyStatus": {
+     "id": "bow_shock",
+     "name": "弓形衝波",
+     "sourceStatusId": 1838,
+     "target": "target",
+     "seconds": 15,
+     "dotPotency": 60
+    }
+   }
+  },
+  {
+   "id": "gnb.jugular_rip",
+   "name": "撕喉",
+   "sourceActionIds": [
+    16156
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3420,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.continuation",
+   "tags": [
+    "physical",
+    "melee",
+    "continuation"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 200,
+    "rangeMeters": 5,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "ready_to_rip",
+    "consumesStatus": "ready_to_rip"
+   }
+  },
+  {
+   "id": "gnb.abdomen_tear",
+   "name": "裂膛",
+   "sourceActionIds": [
+    16157
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3421,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.continuation",
+   "tags": [
+    "physical",
+    "melee",
+    "continuation"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 240,
+    "rangeMeters": 5,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "ready_to_tear",
+    "consumesStatus": "ready_to_tear"
+   }
+  },
+  {
+   "id": "gnb.eye_gouge",
+   "name": "穿目",
+   "sourceActionIds": [
+    16158
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3422,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.continuation",
+   "tags": [
+    "physical",
+    "melee",
+    "continuation"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 280,
+    "rangeMeters": 5,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "ready_to_gouge",
+    "consumesStatus": "ready_to_gouge"
+   }
+  },
+  {
+   "id": "gnb.hypervelocity",
+   "name": "超高速",
+   "sourceActionIds": [
+    25759
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 3431,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.continuation",
+   "tags": [
+    "physical",
+    "melee",
+    "continuation"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 160,
+    "rangeMeters": 5,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "requiresStatus": "ready_to_blast",
+    "consumesStatus": "ready_to_blast"
+   }
+  },
+  {
+   "id": "gnb.fated_brand",
+   "name": "命運之印",
+   "sourceActionIds": [
+    36936
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 3436,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.continuation",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "continuation"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 120,
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "cooldownSeconds": 1.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "requiresStatus": "ready_to_fated_brand",
+    "consumesStatus": "ready_to_fated_brand"
+   }
+  },
+  {
+   "id": "gnb.no_mercy",
+   "name": "無情",
+   "sourceActionIds": [
+    16138
+   ],
+   "sourceUnlockLevel": 2,
+   "iconId": 3402,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.burst",
+   "tags": [
+    "burst",
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 60.0,
+    "applyStatus": [
+     {
+      "id": "no_mercy",
+      "name": "無情",
+      "sourceStatusId": 3042,
+      "target": "self",
+      "seconds": 20,
+      "damageDealtMultiplier": 1.2
+     },
+     {
+      "id": "ready_to_break",
+      "name": "音速破預備",
+      "sourceStatusId": 3886,
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 54
+     }
+    ]
+   }
+  },
+  {
+   "id": "gnb.bloodfest",
+   "name": "血壤",
+   "sourceActionIds": [
+    16164
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 3428,
+   "minPermanentLevel": 76,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.burst",
+   "tags": [
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "cooldownSeconds": 120.0,
+    "gaugeGain": {
+     "cartridge": 3
+    },
+    "applyStatus": {
+     "id": "ready_to_reign",
+     "name": "心有靈獅",
+     "sourceStatusId": 3840,
+     "target": "self",
+     "seconds": 30,
+     "fromLevel": 100
+    }
+   }
+  },
+  {
+   "id": "gnb.trajectory",
+   "name": "彈道",
+   "sourceActionIds": [
+    36934
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 3434,
+   "minPermanentLevel": 56,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "familyId": "gnb.dash",
+   "tags": [
+    "movement"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "gapCloser": true,
+    "rangeMeters": 20,
+    "maxCharges": 2,
+    "chargesByPermanentLevel": {
+     "56": 2
+    },
+    "cooldownSeconds": 30.0,
+    "cooldownGroup": "gnb.trajectory",
+    "gapCloserStopMeters": 2
+   }
+  },
+  {
+   "id": "gnb.royal_guard",
+   "name": "王家之盾",
+   "sourceActionIds": [
+    16142
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 3406,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "enmity"
+   ],
+   "gameplay": {
+    "stanceEnmityMultiplier": 10,
+    "cooldownSeconds": 2.0
+   }
+  },
+  {
+   "id": "gnb.camouflage",
+   "name": "偽裝",
+   "sourceActionIds": [
+    16140
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 3404,
+   "minPermanentLevel": 6,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 90.0,
+    "applyStatus": {
+     "id": "camouflage",
+     "name": "偽裝",
+     "sourceStatusId": 1832,
+     "target": "self",
+     "seconds": 20,
+     "damageTakenMultiplier": 0.9
+    }
+   }
+  },
+  {
+   "id": "gnb.superbolide",
+   "name": "超火流星",
+   "sourceActionIds": [
+    16152
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3416,
+   "minPermanentLevel": 50,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense",
+    "survival"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 360.0,
+    "applyStatus": {
+     "id": "superbolide",
+     "name": "超火流星",
+     "sourceStatusId": 1836,
+     "target": "self",
+     "seconds": 10,
+     "damageTakenMultiplier": 0,
+     "healthCapFraction": 0.5
+    }
+   }
+  },
+  {
+   "id": "gnb.heart_of_light",
+   "name": "光之心",
+   "sourceActionIds": [
+    16160
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 3424,
+   "minPermanentLevel": 64,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 90.0,
+    "applyStatus": {
+     "id": "heart_of_light",
+     "name": "光之心",
+     "sourceStatusId": 1839,
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 15,
+     "damageTakenMultiplier": 0.95,
+     "damageTakenMultiplierMagic": 0.9
+    }
+   }
+  },
+  {
+   "id": "gnb.aurora",
+   "name": "極光",
+   "sourceActionIds": [
+    16151
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 3415,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "heal"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "rangeMeters": 30,
+    "maxCharges": 1,
+    "chargesByPermanentLevel": {
+     "84": 2
+    },
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "gnb.aurora",
+    "applyStatus": {
+     "id": "aurora",
+     "name": "極光",
+     "sourceStatusId": 1835,
+     "target": "ally",
+     "seconds": 18,
+     "hotPotency": 300
+    }
+   }
+  },
+  {
+   "id": "gnb.nebula",
+   "name": "星雲",
+   "sourceActionIds": [
+    16148
+   ],
+   "sourceUnlockLevel": 38,
+   "iconId": 3412,
+   "minPermanentLevel": 38,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": {
+     "id": "nebula",
+     "name": "星雲",
+     "sourceStatusId": 1834,
+     "target": "self",
+     "seconds": 15,
+     "damageTakenMultiplier": 0.7
+    }
+   }
+  },
+  {
+   "id": "gnb.great_nebula",
+   "name": "大星雲",
+   "sourceActionIds": [
+    36935
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 3435,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "replaces": [
+    "gnb.nebula"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": {
+     "id": "great_nebula",
+     "name": "大星雲",
+     "sourceStatusId": 3838,
+     "target": "self",
+     "seconds": 15,
+     "damageTakenMultiplier": 0.6,
+     "maxHealthMultiplier": 1.2,
+     "healFractionOfMax": 0.2
+    }
+   }
+  },
+  {
+   "id": "gnb.heart_of_stone",
+   "name": "石之心",
+   "sourceActionIds": [
+    16161
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 3425,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "rangeMeters": 30,
+    "cooldownSeconds": 25.0,
+    "mitigationTier": "short",
+    "applyStatus": {
+     "id": "heart_of_stone",
+     "name": "石之心",
+     "sourceStatusId": 1840,
+     "target": "self",
+     "seconds": 7,
+     "damageTakenMultiplier": 0.85
+    }
+   }
+  },
+  {
+   "id": "gnb.heart_of_corundum",
+   "name": "剛玉之心",
+   "sourceActionIds": [
+    25758
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 3430,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "replaces": [
+    "gnb.heart_of_stone"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0,
+    "rangeMeters": 30,
+    "cooldownSeconds": 25.0,
+    "mitigationTier": "short",
+    "applyStatus": [
+     {
+      "id": "heart_of_corundum",
+      "name": "剛玉之心",
+      "sourceStatusId": 2683,
+      "target": "self",
+      "seconds": 8,
+      "damageTakenMultiplier": 0.85
+     },
+     {
+      "id": "clarity_of_corundum",
+      "name": "剛玉之清",
+      "sourceStatusId": 2684,
+      "target": "self",
+      "seconds": 4,
+      "damageTakenMultiplier": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "id": "gnb.rampart",
+   "name": "鐵壁",
+   "sourceActionIds": [
+    7531
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 801,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "damageReduction": 0.2,
+    "durationSeconds": 20,
+    "cooldownSeconds": 90.0
+   }
+  },
+  {
+   "id": "gnb.low_blow",
+   "name": "下踢",
+   "sourceActionIds": [
+    7540
+   ],
+   "sourceUnlockLevel": 12,
+   "iconId": 802,
+   "minPermanentLevel": 12,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "stunSeconds": 5,
+    "cooldownSeconds": 25.0,
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "gnb.provoke",
+   "name": "挑釁",
+   "sourceActionIds": [
+    7533
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 803,
+   "minPermanentLevel": 15,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "enmity"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "provoke": true,
+    "cooldownSeconds": 30.0,
+    "rangeMeters": 25
+   }
+  },
+  {
+   "id": "gnb.interject",
+   "name": "插言",
+   "sourceActionIds": [
+    7538
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 808,
+   "minPermanentLevel": 18,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "interrupt": true,
+    "cooldownSeconds": 30.0,
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "gnb.reprisal",
+   "name": "雪仇",
+   "sourceActionIds": [
+    7535
+   ],
+   "sourceUnlockLevel": 22,
+   "iconId": 806,
+   "minPermanentLevel": 22,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "reprisal",
+    "durationSeconds": 10,
+    "durationByPermanentLevel": {
+     "98": 15
+    },
+    "castSeconds": 0,
+    "cooldownSeconds": 60.0
+   }
+  },
+  {
+   "id": "gnb.arms_length",
+   "name": "親疏自行",
+   "sourceActionIds": [
+    7548
+   ],
+   "sourceUnlockLevel": 32,
+   "iconId": 822,
+   "minPermanentLevel": 32,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "defense"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "roleEffect": "surecast",
+    "durationSeconds": 6,
+    "cooldownSeconds": 120.0
+   }
+  },
+  {
+   "id": "gnb.shirk",
+   "name": "退避",
+   "sourceActionIds": [
+    7537
+   ],
+   "sourceUnlockLevel": 48,
+   "iconId": 810,
+   "minPermanentLevel": 48,
+   "category": "tactical",
+   "jobIds": [
+    "GNB"
+   ],
+   "tags": [
+    "tank",
+    "enmity"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "shirk": true,
+    "cooldownSeconds": 120.0,
+    "rangeMeters": 25
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "gnb.foundation",
+   "name": "絕槍戰士・基礎",
+   "jobIds": [
+    "GNB"
+   ],
+   "startingAbilityIds": [
+    "gnb.keen_edge",
+    "gnb.brutal_shell"
+   ],
+   "preferredTags": [
+    "melee",
+    "defense"
+   ],
+   "preferredFamilyIds": [
+    "gnb.combo",
+    "gnb.cartridge"
+   ],
+   "abilityPriority": [
+    "gnb.solid_barrel",
+    "gnb.brutal_shell",
+    "gnb.keen_edge"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

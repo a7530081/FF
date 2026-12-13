@@ -1,0 +1,2271 @@
+{
+ "schema": "e28-xdef-dt-2-quest/1",
+ "lane": "xdef-dt-2",
+ "questId": 70462,
+ "name": "黃金晨輝",
+ "nativeId": "KinGmd115_04926",
+ "level": 97,
+ "genre": "黃金遺產",
+ "journalCategory": "黃金遺產主線任務",
+ "groups": [
+  "msq:dawntrail"
+ ],
+ "chain": {
+  "position": 67,
+  "of": 125,
+  "slice": 2,
+  "orderKey": 39060,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70461
+  ],
+  "previousNames": [
+   "因為我喜歡圖萊尤拉"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 97,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1047358,
+  "name": "瓦里卡",
+  "territoryId": 1190,
+  "levelRow": 10443958,
+  "position": [
+   -139.015,
+   15.681,
+   -379.841
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1190,
+   "instanceId": 10443958,
+   "policy": "quest-gated",
+   "layer": "QST_KinGmd114"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1047371,
+  "name": "烏克・拉瑪特",
+  "kind": "ENpcResident",
+  "territoryId": 1191,
+  "levelRow": 10411610,
+  "position": [
+   650.551,
+   146.057,
+   695.484
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1191,
+   "instanceId": 10411610,
+   "policy": "quest-gated",
+   "layer": "QST_KinGmd115"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "夏勞尼站的瓦里卡充滿了幹勁。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047358,
+     "name": "瓦里卡",
+     "territoryId": 1190,
+     "levelRow": 10443958,
+     "position": [
+      -139.015,
+      15.681,
+      -379.841
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1190,
+      "instanceId": 10443958,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd114"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1047358,
+     "actorName": "瓦里卡",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "wait-at-location",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "和瓦里卡進行了交談。在夏勞尼站附近的〔…〕等待炸彈列車完成改造。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2013816,
+       "name": null,
+       "raw": [
+        2013816,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013816,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 10444718,
+       "territoryId": 1190,
+       "position": [
+        -144.501,
+        15.682,
+        -385.147
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2013816
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "blk-npcs-dt patch",
+       "territory": 1190,
+       "searched": [
+        1190,
+        1191,
+        1198,
+        1219
+       ],
+       "rows": 1,
+       "rowTerritory": 1190,
+       "instanceId": 10444718,
+       "position": [
+        -144.5006,
+        15.6815,
+        -385.1475
+       ],
+       "layer": "QST_KinGmd115"
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013816,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": {
+      "rule": "IsAcceptEvent true-branch listener i <-> OnScene unit i, equal counts (x-dt-1 rule)",
+      "scenes": [
+       8
+      ],
+      "listeners": 38,
+      "label": "INFERRED; not covered by the lane-scenes validation; no speaker contradiction"
+     },
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "other"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "wait-at-location"
+   ],
+   "kinds": [
+    "interact-eobj",
+    "zone-arrival"
+   ],
+   "journalText": "等待了炸彈列車完成。做好一切準備。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕等待",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2013816,
+       "name": null,
+       "raw": [
+        2013816,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2013816,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      9
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1047364,
+     "actorName": null,
+     "actorDefine": "ACTOR6",
+     "candidateScenes": [
+      16
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013816,
+     "name": "指定地點",
+     "role": "area-target",
+     "todoIndex": 1,
+     "levelRows": [
+      {
+       "levelRow": 10514784,
+       "territoryId": 1219,
+       "position": [
+        -0.077,
+        -7.342,
+        639.0
+       ],
+       "radius": 203.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok-by-base",
+       "table": "blk-npcs-dt patch",
+       "territory": 1219,
+       "searched": [
+        1219,
+        1190,
+        1191,
+        1198
+       ],
+       "rows": 1,
+       "rowTerritory": 1190,
+       "instanceId": 10444718,
+       "position": [
+        -144.5006,
+        15.6815,
+        -385.1475
+       ],
+       "layer": "QST_KinGmd115"
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 10514784,
+     "territoryId": 1219,
+     "position": [
+      -0.077,
+      -7.342,
+      639.0
+     ],
+     "radius": 203.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": {
+      "isAcceptScenes": [
+       16
+      ],
+      "pipelineHead": 9,
+      "reason": "pairing disagrees with the pipeline"
+     },
+     "actorId": 2013816,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": {
+      "isAcceptScenes": [
+       22
+      ],
+      "pipelineHead": 16,
+      "reason": "pairing disagrees with the pipeline"
+     },
+     "actorId": 1047364,
+     "actorName": null,
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [],
+   "candidateScenes": [
+    {
+     "scene": 9,
+     "role": "fade-transition",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 16,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "other:special",
+    "talk"
+   ],
+   "journalText": "炸彈列車成功在敵方基地開出一個大洞。為了進入穹頂內部，突破前哨基地先鋒營。\n\n※透過和進入點附近的同伴對話並選擇「編成小隊」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "突破前哨基地先鋒營",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 5010000,
+     "actorName": null,
+     "actorDefine": "ACTOR7",
+     "candidateScenes": [
+      17
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1051420,
+     "name": "鐵路公司的監視員",
+     "territoryId": 1190,
+     "levelRow": 10771771,
+     "position": [
+      -652.313,
+      14.016,
+      -690.35
+     ],
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRowCandidates": [
+      10771771
+     ],
+     "areaRows": [
+      10497693
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1190,
+      "instanceId": 10771771,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 10497693,
+     "territoryId": 1198,
+     "position": [
+      90.0,
+      6.915,
+      -430.0
+     ],
+     "radius": 204.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 5010000,
+     "actorName": null,
+     "actorDefine": "ACTOR7",
+     "listenerKind": "duty",
+     "trigger": "duty-entry",
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047368,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 24,
+     "scenes": [
+      24
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047369,
+     "actorName": "可露兒",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 25,
+     "scenes": [
+      25
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047370,
+     "actorName": "古・拉哈・提亞",
+     "actorDefine": "ACTOR10",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 26,
+     "scenes": [
+      26
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047367,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR11",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 27,
+     "scenes": [
+      27
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1051194,
+     "actorName": "尼托維凱",
+     "actorDefine": "ACTOR12",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 28,
+     "scenes": [
+      28
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": {
+      "rule": "IsAcceptEvent true-branch listener i <-> OnScene unit i, equal counts (x-dt-1 rule)",
+      "scenes": [
+       28
+      ],
+      "listeners": 38,
+      "label": "INFERRED; not covered by the lane-scenes validation; no speaker contradiction"
+     },
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1051446,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR13",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 29,
+     "scenes": [
+      29
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 29,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1051420,
+     "actorName": "鐵路公司的監視員",
+     "actorDefine": "ACTOR14",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 30,
+     "scenes": [
+      30
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": true,
+     "isAcceptPin": {
+      "rule": "IsAcceptEvent true-branch listener i <-> OnScene unit i, equal counts (x-dt-1 rule)",
+      "scenes": [
+       30
+      ],
+      "listeners": 38,
+      "label": "INFERRED; not covered by the lane-scenes validation; no speaker contradiction"
+     },
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 24,
+     "role": "talk"
+    },
+    {
+     "scene": 25,
+     "role": "talk"
+    },
+    {
+     "scene": 26,
+     "role": "talk"
+    },
+    {
+     "scene": 27,
+     "role": "talk"
+    },
+    {
+     "scene": 28,
+     "role": "talk"
+    },
+    {
+     "scene": 29,
+     "role": "talk"
+    },
+    {
+     "scene": 30,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 17,
+     "role": "fade-transition",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "instance-entry",
+   "alsoTypes": [
+    "talk"
+   ],
+   "kinds": [
+    "talk",
+    "zone-arrival"
+   ],
+   "journalText": "成功突破了敵方基地。檢視周邊情況。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "突破前哨基地先鋒營",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1047367,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR11",
+     "candidateScenes": [
+      31
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047367,
+     "name": "烏克・拉瑪特",
+     "territoryId": 1219,
+     "levelRow": 10497594,
+     "position": [
+      -3.873,
+      -0.5,
+      636.747
+     ],
+     "role": "area-target",
+     "todoIndex": 3,
+     "levelRowCandidates": [
+      10497594
+     ],
+     "areaRows": [
+      10411607
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1219,
+      "instanceId": 10497594,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd115_EvMap"
+     }
+    },
+    {
+     "enpcBaseId": 1051420,
+     "name": "鐵路公司的監視員",
+     "territoryId": 1190,
+     "levelRow": 10771771,
+     "position": [
+      -652.313,
+      14.016,
+      -690.35
+     ],
+     "role": "area-target",
+     "todoIndex": 3,
+     "levelRowCandidates": [
+      10771771
+     ],
+     "areaRows": [
+      10411607
+     ],
+     "evidence": "client-sheet Level row (Object = actor, from the quest script actors); the ToDo row itself is a type-51 area",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1190,
+      "instanceId": 10771771,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd101"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "levelRow": 10411607,
+     "territoryId": 1191,
+     "position": [
+      651.04,
+      136.091,
+      703.579
+     ],
+     "radius": 201.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": {
+      "isAcceptScenes": [
+       32
+      ],
+      "pipelineHead": 31,
+      "reason": "pairing disagrees with the pipeline"
+     },
+     "actorId": 1047367,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR11",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 31,
+     "scenes": [
+      31
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1051420,
+     "actorName": "鐵路公司的監視員",
+     "actorDefine": "ACTOR14",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 33,
+     "scenes": [
+      33
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": true,
+     "isAcceptPin": {
+      "rule": "IsAcceptEvent true-branch listener i <-> OnScene unit i, equal counts (x-dt-1 rule)",
+      "scenes": [
+       33
+      ],
+      "listeners": 38,
+      "label": "INFERRED; not covered by the lane-scenes validation; no speaker contradiction"
+     },
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 33,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 33,
+     "role": "fade-transition"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 31,
+     "role": "cutscene",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "進入了穹頂內部。和遺產之地先鋒營附近的烏克・拉瑪特談談。",
+   "journalKey": "SEQ_05",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 4,
+     "text": "和先鋒營附近的烏克・拉瑪特對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 4,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1047371,
+     "name": "烏克・拉瑪特",
+     "territoryId": 1191,
+     "levelRow": 10411610,
+     "position": [
+      650.551,
+      146.057,
+      695.484
+     ],
+     "role": "target",
+     "todoIndex": 4,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1191,
+      "instanceId": 10411610,
+      "policy": "quest-gated",
+      "layer": "QST_KinGmd115"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1047371,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR15",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 34,
+     "scenes": [
+      34
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 34,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047372,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR16",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 35,
+     "scenes": [
+      35
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047373,
+     "actorName": "可露兒",
+     "actorDefine": "ACTOR17",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 36,
+     "scenes": [
+      36
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047374,
+     "actorName": "古・拉哈・提亞",
+     "actorDefine": "ACTOR18",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 37,
+     "scenes": [
+      37
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 37,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1047375,
+     "actorName": "艾倫維爾",
+     "actorDefine": "ACTOR19",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 38,
+     "scenes": [
+      38
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 38,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 34,
+     "role": "reward"
+    },
+    {
+     "scene": 35,
+     "role": "talk"
+    },
+    {
+     "scene": 36,
+     "role": "talk"
+    },
+    {
+     "scene": 37,
+     "role": "talk"
+    },
+    {
+     "scene": 38,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1047358,
+   "name": "瓦里卡",
+   "levelRow": 10443958,
+   "territoryId": 1190,
+   "position": [
+    -139.015,
+    15.681,
+    -379.841
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190,
+    "instanceId": 10443958,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd114"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047367,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10497594,
+   "territoryId": 1219,
+   "position": [
+    -3.873,
+    -0.5,
+    636.747
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1219,
+    "instanceId": 10497594,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd115_EvMap"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1051420,
+   "name": "鐵路公司的監視員",
+   "levelRow": 10771771,
+   "territoryId": 1190,
+   "position": [
+    -652.313,
+    14.016,
+    -690.35
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1190,
+    "instanceId": 10771771,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047371,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10411610,
+   "territoryId": 1191,
+   "position": [
+    650.551,
+    146.057,
+    695.484
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1191,
+    "instanceId": 10411610,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047372,
+   "name": "阿莉塞",
+   "levelRow": 10411616,
+   "territoryId": 1191,
+   "position": [
+    646.893,
+    145.973,
+    696.774
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1191,
+    "instanceId": 10411616,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047373,
+   "name": "可露兒",
+   "levelRow": 10411617,
+   "territoryId": 1191,
+   "position": [
+    653.255,
+    146.209,
+    695.325
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1191,
+    "instanceId": 10411617,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047374,
+   "name": "古・拉哈・提亞",
+   "levelRow": 10411618,
+   "territoryId": 1191,
+   "position": [
+    652.435,
+    146.141,
+    696.747
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1191,
+    "instanceId": 10411618,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1047375,
+   "name": "艾倫維爾",
+   "levelRow": 10411620,
+   "territoryId": 1191,
+   "position": [
+    648.097,
+    145.998,
+    694.032
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1191,
+    "instanceId": 10411620,
+    "policy": "quest-gated",
+    "layer": "QST_KinGmd115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 1219,
+    "name": "先鋒營",
+    "bg": "ex5/01_xkt_x6/dun/x6d1/level/x6d1"
+   },
+   {
+    "instruction": "TERRITORYTYPE1",
+    "territoryId": 1191,
+    "name": "遺產之地",
+    "bg": "ex5/01_xkt_x6/fld/x6f2/level/x6f2"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 10497641,
+    "territoryId": 1219,
+    "position": [
+     0.064,
+     -0.366,
+     641.518
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 10411599,
+    "territoryId": 1191,
+    "position": [
+     651.04,
+     146.091,
+     703.579
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 3000,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [
+   {
+    "instanceContentId": 97,
+    "cfcId": 831,
+    "name": "前哨基地先鋒營",
+    "territoryId": 1198
+   }
+  ],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE_01",
+   "cutsceneId": 3345,
+   "path": "cut/ex5/kinact/kinact04190/kinact04190.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUTSCENE_02",
+   "cutsceneId": 3346,
+   "path": "cut/ex5/kinact/kinact04200/kinact04200.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUTSCENE_03",
+   "cutsceneId": 3347,
+   "path": "cut/ex5/kinact/kinact04210/kinact04210.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/70462.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 8,
+   "join": 9
+  },
+  "isAcceptPins": 4,
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 2,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 3,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 4,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 5,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 6,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 7,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 11,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 12,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 13,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 14,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 15,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 18,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 19,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 20,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 21,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 22,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 23,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 32,
+    "role": "fade-transition"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1047359,
+     "define": "ACTOR1",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1047360,
+     "define": "ACTOR2",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1047361,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1047362,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1047363,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1047364,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1047359,
+     "define": "ACTOR1",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "wait-at-location"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1047360,
+     "define": "ACTOR2",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "wait-at-location"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1047361,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "wait-at-location"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1047362,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "wait-at-location"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1047363,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "wait-at-location"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1047364,
+     "define": "ACTOR6",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "wait-at-location"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1047359,
+     "define": "ACTOR1",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1047360,
+     "define": "ACTOR2",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1047361,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1047362,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1047363,
+     "define": "ACTOR5",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 4,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 38,
+   "readable": true,
+   "compared": 17,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "BASE_ID_PLAYER"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR12"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR13"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR15"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR16"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR17"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR18"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR19"
+    }
+   ],
+   "exactPairing": "equal counts (38)",
+   "isAcceptPins": 4,
+   "conflicts": [
+    {
+     "sequence": 2,
+     "actorDefine": "EOBJECT0",
+     "isAcceptScenes": [
+      16
+     ],
+     "pipelineHead": 9,
+     "reason": "pairing disagrees with the pipeline"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR6",
+     "isAcceptScenes": [
+      22
+     ],
+     "pipelineHead": 16,
+     "reason": "pairing disagrees with the pipeline"
+    },
+    {
+     "sequence": 4,
+     "actorDefine": "ACTOR11",
+     "isAcceptScenes": [
+      32
+     ],
+     "pipelineHead": 31,
+     "reason": "pairing disagrees with the pipeline"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "instance-duty",
+  "scene-zone-move"
+ ],
+ "closedCapabilities": [
+  "eobj-interact",
+  "instance-duty"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   1190,
+   1191,
+   1198,
+   1219
+  ],
+  "notServed": [
+   1190,
+   1191,
+   1198,
+   1219
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 1,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 (interact-eobj/zone-arrival): no pinned interaction for the step's target actor(s) [2013816]; candidates [{'actorId': 2013816, 'actorName': '指定地點', 'scenes': [9], 'confidence': 'order-dp'}]",
+    "sequence": 2,
+    "candidateScenes": [
+     9
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "eobj-interact",
+   "instance-duty"
+  ],
+  "territoriesNotServed": [
+   1190,
+   1191,
+   1198,
+   1219
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1190 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1190
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1191 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1191
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1198 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1198
+   },
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1219 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1219
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-dt-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "schemaVersion": 1,
+ "job": "MCH",
+ "projectAbilities": [
+  {
+   "abilityId": "mch.excavator",
+   "pool": false,
+   "reason": "TC Action 36981 is conditional-only (it appears while a status is active); owned by the original kit, never offered."
+  },
+  {
+   "abilityId": "mch.detonator",
+   "pool": false,
+   "reason": "TC Action 16766 is conditional-only (it appears while a status is active); owned by the original kit, never offered."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "mch.split_shot",
+   "actionId": 2866,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.slug_shot",
+   "actionId": 2868,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mch.clean_shot",
+   "actionId": 2873,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mch.heated_split_shot",
+   "actionId": 7411,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.heated_slug_shot",
+   "actionId": 7412,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mch.heated_clean_shot",
+   "actionId": 7413,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "mch.hot_shot",
+   "actionId": 2872,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.air_anchor",
+   "actionId": 16500,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.drill",
+   "actionId": 16498,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.bioblaster",
+   "actionId": 16499,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.chain_saw",
+   "actionId": 25788,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.excavator",
+   "actionId": 36981,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.full_metal_field",
+   "actionId": 36982,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.spread_shot",
+   "actionId": 2870,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.scattergun",
+   "actionId": 25786,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.heat_blast",
+   "actionId": 7410,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.blazing_shot",
+   "actionId": 36978,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.auto_crossbow",
+   "actionId": 16497,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.gauss_round",
+   "actionId": 2874,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.double_check",
+   "actionId": 36979,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.ricochet",
+   "actionId": 2890,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.checkmate",
+   "actionId": 36980,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "mch.wildfire",
+   "actionId": 2878,
+   "keys": {
+    "wildfirePotencyPerHit": "conditionalPotency.每命中1次戰技的"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "heat",
+   "name": "槍管熱度",
+   "maximum": 100,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 17209 超荷 發動條件：槍管熱度50點 (cost type 61 value 50); 2866 分裂彈 [30-100] 獲得5點槍管熱度; 2868/2873/7411-7413 combo +5; 2870 +5; 25786 +10. Maximum 100 is NOT in the local text (web-informed: job guide gauge 0-100; OPEN)."
+  },
+  {
+   "id": "battery",
+   "name": "電能",
+   "maximum": 100,
+   "unlockLevel": 40,
+   "kind": "gauge",
+   "source": "TC Action 2872 熱彈 [40-100] 獲得20點電能; 2873/7413 combo +10; 16500 +20; 25788/36981 +20; 2864/16501 cost type 62 value 50 (發動條件：電能50點以上). Maximum 100 web-informed (OPEN in the sheets)."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 117,
+   "name": "技能傷害提高",
+   "level": 20,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.1
+    }
+   ],
+   "note": "TC Trait 117: skill damage 1.1x (auto-attacks excluded; the engine applies it to every ability: auto-attack separation OPEN)."
+  },
+  {
+   "traitId": 119,
+   "name": "技能傷害提高II",
+   "level": 40,
+   "effects": [
+    {
+     "tag": "*",
+     "key": "damageMultiplier",
+     "value": 1.2
+    }
+   ],
+   "note": "TC Trait 119: skill damage 1.2x (TraitMultiplier takes the highest level reached, it does not stack with 117)."
+  },
+  {
+   "traitId": 452,
+   "name": "策動效果提高",
+   "level": 88,
+   "effects": [
+    {
+     "abilityId": "mch.tactician",
+     "key": "cooldownSeconds",
+     "value": 90
+    }
+   ],
+   "note": "TC Trait 452: 策動 recast 90 s."
+  }
+ ],
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "kit-MCH lane: the live rotation is data/jobs/spec-rotations/mch.json (E22 spec rotation, SpecRotations rule); outline-v1 is only the fallback loop.",
+  "design": "work/e27/lanes/kit-MCH/STATUS.md",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "implementation_choice (as the ARC outline block)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "implementation_choice (as the MNK outline block)"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "implementation_choice"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "implementation_choice"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "web-informed (The Balance MCH basic guide: AoE filler Scattergun on 3+)"
+   }
+  ]
+ }
+}

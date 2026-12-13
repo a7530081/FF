@@ -1,0 +1,1025 @@
+{
+ "schema": "e28-xdef-sb-1-quest/1",
+ "lane": "xdef-sb-1",
+ "questId": 68173,
+ "name": "新兵召集令",
+ "nativeId": "StmBdz003_02637",
+ "level": 60,
+ "genre": "紅蓮解放者",
+ "journalCategory": "紅蓮解放者主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 21,
+  "of": 162,
+  "slice": 1,
+  "orderKey": 20210,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67997
+  ],
+  "previousNames": [
+   "眾志成城"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 60,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1021167,
+  "name": "阿難陀族鬥士",
+  "territoryId": 635,
+  "levelRow": 6840288,
+  "position": [
+   -43.961,
+   0.0,
+   -15.03
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 635,
+   "instanceId": 6840288,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdz003",
+   "position": [
+    -43.9612,
+    0.0,
+    -15.0302
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1021167,
+  "name": "阿難陀族鬥士",
+  "territoryId": 635,
+  "levelRow": 6840288,
+  "position": [
+   -43.961,
+   0.0,
+   -15.03
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 635,
+   "instanceId": 6840288,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdz003",
+   "position": [
+    -43.9612,
+    0.0,
+    -15.0302
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "神拳痕的阿難陀族鬥士正在找人。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1021167,
+     "name": "阿難陀族鬥士",
+     "territoryId": 635,
+     "levelRow": 6840288,
+     "position": [
+      -43.961,
+      0.0,
+      -15.03
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840288,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       -43.9612,
+       0.0,
+       -15.0302
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1021167,
+     "actorName": "阿難陀族鬥士",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找新兵",
+     "qty": 5,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 5,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1021168,
+     "name": "祈禱的新兵",
+     "territoryId": 635,
+     "levelRow": 6840320,
+     "position": [
+      -160.366,
+      -4.534,
+      -149.924
+     ],
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "INFERRED: NPC table row (blk-npcs-sb), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840320,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       -160.3659,
+       -4.5342,
+       -149.9239
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    },
+    {
+     "enpcBaseId": 1021169,
+     "name": "士氣高漲的新兵",
+     "territoryId": 635,
+     "levelRow": 6840321,
+     "position": [
+      19.486,
+      -0.919,
+      98.588
+     ],
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "INFERRED: NPC table row (blk-npcs-sb), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840321,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       19.4858,
+       -0.9195,
+       98.5885
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    },
+    {
+     "enpcBaseId": 1021170,
+     "name": "理性的新兵",
+     "territoryId": 635,
+     "levelRow": 6840322,
+     "position": [
+      76.219,
+      -0.0,
+      -12.467
+     ],
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "INFERRED: NPC table row (blk-npcs-sb), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840322,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       76.2188,
+       -0.0,
+       -12.4667
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    },
+    {
+     "enpcBaseId": 1021171,
+     "name": "深思熟慮的新兵",
+     "territoryId": 635,
+     "levelRow": 6840323,
+     "position": [
+      79.807,
+      -0.194,
+      56.837
+     ],
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "INFERRED: NPC table row (blk-npcs-sb), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840323,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       79.8072,
+       -0.1942,
+       56.8372
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    },
+    {
+     "enpcBaseId": 1021172,
+     "name": "膽小的新兵",
+     "territoryId": 635,
+     "levelRow": 6840324,
+     "position": [
+      179.888,
+      13.569,
+      -144.152
+     ],
+     "role": "area-target",
+     "todoIndex": 0,
+     "evidence": "INFERRED: NPC table row (blk-npcs-sb), single candidate",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840324,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       179.8885,
+       13.5694,
+       -144.152
+      ],
+      "note": "INFERRED: no Level row in the Quest sheet for this target; the only row of this ENpcBase in the quest territories' NPC tables"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "levelRow": 6840902,
+     "territoryId": 635,
+     "position": [
+      -133.751,
+      -6.98,
+      -142.951
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 0,
+     "levelRow": 6840903,
+     "territoryId": 635,
+     "position": [
+      -12.045,
+      -4.381,
+      89.283
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 0,
+     "levelRow": 6840904,
+     "territoryId": 635,
+     "position": [
+      77.486,
+      -3.53,
+      -47.266
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 0,
+     "levelRow": 6840905,
+     "territoryId": 635,
+     "position": [
+      82.036,
+      -2.894,
+      52.854
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 0,
+     "levelRow": 6840906,
+     "territoryId": 635,
+     "position": [
+      156.59,
+      9.44,
+      -117.413
+     ],
+     "radius": 104.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1021168,
+     "actorName": "祈禱的新兵",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021169,
+     "actorName": "士氣高漲的新兵",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021170,
+     "actorName": "理性的新兵",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021171,
+     "actorName": "深思熟慮的新兵",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021172,
+     "actorName": "膽小的新兵",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1021167,
+     "actorName": "阿難陀族鬥士",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-exact",
+     "basis": [],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    },
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向阿難陀族鬥士報告",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1021167,
+     "name": "阿難陀族鬥士",
+     "territoryId": 635,
+     "levelRow": 6840288,
+     "position": [
+      -43.961,
+      0.0,
+      -15.03
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 635,
+      "instanceId": 6840288,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdz003",
+      "position": [
+       -43.9612,
+       0.0,
+       -15.0302
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1021167,
+     "actorName": "阿難陀族鬥士",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "reward"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1021167,
+   "name": "阿難陀族鬥士",
+   "levelRow": 6840288,
+   "territoryId": 635,
+   "position": [
+    -43.961,
+    0.0,
+    -15.03
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6840288,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz003",
+    "position": [
+     -43.9612,
+     0.0,
+     -15.0302
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1021168,
+   "name": "祈禱的新兵",
+   "levelRow": 6840320,
+   "territoryId": 635,
+   "position": [
+    -160.366,
+    -4.534,
+    -149.924
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6840320,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz003",
+    "position": [
+     -160.3659,
+     -4.5342,
+     -149.9239
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1021169,
+   "name": "士氣高漲的新兵",
+   "levelRow": 6840321,
+   "territoryId": 635,
+   "position": [
+    19.486,
+    -0.919,
+    98.589
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6840321,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz003",
+    "position": [
+     19.4858,
+     -0.9195,
+     98.5885
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1021170,
+   "name": "理性的新兵",
+   "levelRow": 6840322,
+   "territoryId": 635,
+   "position": [
+    76.219,
+    0.0,
+    -12.467
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6840322,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz003",
+    "position": [
+     76.2188,
+     -0.0,
+     -12.4667
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1021171,
+   "name": "深思熟慮的新兵",
+   "levelRow": 6840323,
+   "territoryId": 635,
+   "position": [
+    79.807,
+    -0.195,
+    56.837
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6840323,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz003",
+    "position": [
+     79.8072,
+     -0.1942,
+     56.8372
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1021172,
+   "name": "膽小的新兵",
+   "levelRow": 6840324,
+   "territoryId": 635,
+   "position": [
+    179.889,
+    13.569,
+    -144.152
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 635,
+    "instanceId": 6840324,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdz003",
+    "position": [
+     179.8885,
+     13.5694,
+     -144.152
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 550,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/68173.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-exact": 6
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    1
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 6,
+   "readable": true,
+   "compared": 6,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   635
+  ],
+  "notServed": [
+   635
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 1,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1: no interaction aligned to a scene (listener rows vs scene runs); unused scenes []",
+    "sequence": 1,
+    "candidateScenes": []
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 635 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 635
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-sb-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-1 (inventory, draft definitions and scene maps of this id)"
+ }
+}

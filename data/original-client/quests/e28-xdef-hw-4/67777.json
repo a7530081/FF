@@ -1,0 +1,800 @@
+{
+ "schema": "e28-xdef-hw-4-quest/1",
+ "lane": "xdef-hw-4",
+ "questId": 67777,
+ "name": "命運的齒輪",
+ "nativeId": "HeaVnc111_02241",
+ "level": 60,
+ "genre": "龍詩戰爭終章",
+ "journalCategory": "龍詩戰爭終章主線任務",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "chain": {
+  "position": 113,
+  "of": 138,
+  "slice": 4,
+  "orderKey": 13110,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67776
+  ],
+  "previousNames": [
+   "向著光明的未來"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 60,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1016590,
+  "name": "阿爾菲諾",
+  "territoryId": 397,
+  "levelRow": 6185329,
+  "position": [
+   501.976,
+   217.945,
+   762.722
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-hw patch",
+   "territory": 397,
+   "instanceId": 6185329,
+   "policy": "quest-gated",
+   "layer": "QST_HeaVnc110"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1013227,
+  "name": "阿爾菲諾",
+  "territoryId": 419,
+  "levelRow": 5865011,
+  "position": [
+   14.887,
+   16.01,
+   -4.174
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-hw patch",
+   "territory": 419,
+   "instanceId": 5865011,
+   "policy": "quest-gated",
+   "layer": "QST_HeaVna404"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "隼巢的阿爾菲諾在思考什麼事情。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1016590,
+     "name": "阿爾菲諾",
+     "territoryId": 397,
+     "levelRow": 6185329,
+     "position": [
+      501.976,
+      217.945,
+      762.722
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 397,
+      "instanceId": 6185329,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVnc110"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1016590,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "wait-at-location",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": "阿爾菲諾有話要告訴冒險者。前往庫爾札斯中央高地巨龍首營地的接待室，在〔…〕等待阿爾菲諾。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在巨龍首營地接待室的〔…〕等待",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EObj",
+       "id": 2006864,
+       "name": null,
+       "raw": [
+        2006864,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2006864,
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 0,
+     "levelRows": [
+      {
+       "levelRow": 6188047,
+       "territoryId": 395,
+       "position": [
+        -2.781,
+        0.015,
+        0.108
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "eobjObject": 2006864
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "ok",
+       "table": "repo HEAD",
+       "territory": 395,
+       "rows": 1,
+       "instanceMatch": true
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 2006864,
+     "actorName": "指定地點",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "cutscene"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和阿爾菲諾進行了交談。作為朋友，他想要救出艾斯蒂尼安。再次和接待室的阿爾菲諾對話。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和阿爾菲諾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1016591,
+     "name": "阿爾菲諾",
+     "territoryId": 395,
+     "levelRow": 6185332,
+     "position": [
+      -2.029,
+      0.015,
+      4.584
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "repo HEAD",
+      "territory": 395,
+      "instanceId": 6185332,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVnc111"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1016591,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和阿爾菲諾進行了交談，決定先回到皇都。和伊修加爾德福爾唐伯爵府前的阿爾菲諾對話。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和伊修加爾德的阿爾菲諾對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013227,
+     "name": "阿爾菲諾",
+     "territoryId": 419,
+     "levelRow": 5865011,
+     "position": [
+      14.887,
+      16.01,
+      -4.174
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-hw patch",
+      "territory": 419,
+      "instanceId": 5865011,
+      "policy": "quest-gated",
+      "layer": "QST_HeaVna404"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1013227,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1012580,
+     "actorName": "塔塔露",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "reward"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1016590,
+   "name": "阿爾菲諾",
+   "levelRow": 6185329,
+   "territoryId": 397,
+   "position": [
+    501.976,
+    217.945,
+    762.722
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 397,
+    "instanceId": 6185329,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnc110"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1016591,
+   "name": "阿爾菲諾",
+   "levelRow": 6185332,
+   "territoryId": 395,
+   "position": [
+    -2.029,
+    0.015,
+    4.584
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "repo HEAD",
+    "territory": 395,
+    "instanceId": 6185332,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVnc111"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1013227,
+   "name": "阿爾菲諾",
+   "levelRow": 5865011,
+   "territoryId": 419,
+   "position": [
+    14.887,
+    16.01,
+    -4.174
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 419,
+    "instanceId": 5865011,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna404"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1012580,
+   "name": "塔塔露",
+   "levelRow": 5852706,
+   "territoryId": 419,
+   "position": [
+    16.007,
+    16.007,
+    -3.189
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-hw patch",
+    "territory": 419,
+    "instanceId": 5852706,
+    "policy": "quest-gated",
+    "layer": "QST_HeaVna302"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 1200,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 20601,
+     "name": "獄炎禦敵裝備箱（品級240）",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 20602,
+     "name": "天風制敵裝備箱（品級240）",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 20603,
+     "name": "獄炎強襲裝備箱（品級240）",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 20605,
+     "name": "洪潮游擊裝備箱（品級240）",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 5826,
+     "name": "亞拉戈金幣",
+     "count": 3,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": {
+    "id": 121,
+    "name": "準備戰鬥"
+   },
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [
+    {
+     "kind": "emote",
+     "name": "準備戰鬥",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_N_01",
+   "cutsceneId": 1154,
+   "path": "cut/ex1/heavnc/heavnc11110/heavnc11110.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_N_02",
+   "cutsceneId": 1155,
+   "path": "cut/ex1/heavnc/heavnc11120/heavnc11120.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_N_03",
+   "cutsceneId": 1156,
+   "path": "cut/ex1/heavnc/heavnc11130/heavnc11130.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_N_04",
+   "cutsceneId": 1198,
+   "path": "cut/ex1/heavnc/heavnc11140/heavnc11140.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/67777.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "order-dp": 1,
+   "join": 2
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 2,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 6,
+    "role": "cutscene"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 2,
+   "readable": true,
+   "compared": 2,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "scene-zone-move"
+ ],
+ "capabilityBasis": {
+  "cutscene": [
+   "Quest CUT params 4, PlayCutScene in scenes [3, 6]"
+  ],
+  "eobj-interact": [
+   "seq 1: todo targets an EObj / Level area (client-sheet)"
+  ],
+  "scene-zone-move": [
+   "seq 255 scene 5 fades out without a fade-in (client-lua-static; mapper rule needsFadeOrZoneMove)"
+  ]
+ },
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   395,
+   397,
+   419
+  ],
+  "notServed": [],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 2,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 1 actor 指定地點 (EOBJECT0): alignment is order-dp only, candidate scene run [3]",
+    "sequence": 1,
+    "actorId": 2006864,
+    "candidateScenes": [
+     3
+    ]
+   },
+   {
+    "kind": "scene-unused",
+    "datum": "scene 6 (cutscene) of the decoded script is not dispatched to any (sequence, actor)",
+    "scene": 6,
+    "sceneRole": "cutscene"
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-hw-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "sameQuestInLane": null
+ }
+}

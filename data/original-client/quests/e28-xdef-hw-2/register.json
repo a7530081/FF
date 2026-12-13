@@ -1,0 +1,2124 @@
+{
+ "schema": "e28-xdef-hw-2-register/1",
+ "lane": "xdef-hw-2",
+ "status": "ENGINEERING DATA; nothing was played in the original client; inert until merged",
+ "slice": {
+  "expansion": "ExVersion 1 蒼天伊修加爾德",
+  "total": 138,
+  "parts": 4,
+  "slice": 2,
+  "sizes": [
+   35,
+   35,
+   34,
+   34
+  ],
+  "range0": [
+   35,
+   70
+  ],
+  "firstStation": 36,
+  "lastStation": 70,
+  "rule": "order = ScenarioTree.Column6, then Column0, then quest id; sizes = divmod(138,4) with the first N%4 slices one larger (35,35,34,34); slice 2 = ordered[35:70]",
+  "previousInOrder": {
+   "station": 35,
+   "id": 67150,
+   "name": "骨頜族蠻神"
+  },
+  "nextInOrder": {
+   "station": 71,
+   "id": 67182,
+   "name": "白鯨的傳說"
+  }
+ },
+ "knownSliceProblems": {
+  "67150": "station 35, last quest of slice 1 (x-hw-1); not in this slice",
+  "67181": "station 70, defined here (present)",
+  "68498": "not Heavensward (Quest sheet row 68498 冒險邀請: Expansion 2, not 1); outside this lane"
+ },
+ "dependencies": {
+  "npcTables": "data/original-client/npcs/<t>.json: repo files plus the blk-npcs-hw patch (0001-e27-blk-npcs-hw.patch, sha256 b45b64bb...e4739) for 398 400 401 419 428 433 462",
+  "duties": "c5-hw-duties register (optional): CFC 37 34 39 registered-inert, 86 held"
+ },
+ "capabilityTokens": {
+  "cutscene": 22,
+  "eobj-interact": 16,
+  "event-enemies": 6,
+  "hand-over": 5,
+  "instance-duty": 4,
+  "quest-battle": 2,
+  "scene-zone-move": 4
+ },
+ "missingByKind": {
+  "bnpc-name": 27,
+  "duty-data": 1,
+  "enemy-slots": 1,
+  "npc-row": 3,
+  "quest-battle-data": 2,
+  "scene-dispatch": 30,
+  "scene-trigger": 20
+ },
+ "quests": [
+  {
+   "questId": 67151,
+   "name": "危險的賭注",
+   "station": 36,
+   "level": 53,
+   "previous": [
+    67150
+   ],
+   "previousJoin": "all",
+   "definition": "67151.json",
+   "sceneMap": "scenes/67151.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "kill"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "kill"
+    },
+    {
+     "seq": 255,
+     "type": "interact-eobj"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 34,
+    "scenesAfterOffer": 36,
+    "pairs": 34,
+    "pinnedExact": 30,
+    "orderDp": 5,
+    "unusedScenes": [
+     36,
+     37
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 36
+   },
+   "territories": [
+    398
+   ],
+   "missingByKind": {
+    "bnpc-name": 10,
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67150
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67152,
+   "name": "武神降臨",
+   "station": 37,
+   "level": 53,
+   "previous": [
+    67151
+   ],
+   "previousJoin": "all",
+   "definition": "67152.json",
+   "sceneMap": "scenes/67152.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "enter-area"
+    },
+    {
+     "seq": 2,
+     "type": "kill"
+    },
+    {
+     "seq": 3,
+     "type": "instance-entry"
+    },
+    {
+     "seq": 4,
+     "type": "content-result"
+    },
+    {
+     "seq": 5,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact",
+    "event-enemies",
+    "instance-duty",
+    "scene-zone-move"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 23,
+    "scenesAfterOffer": 27,
+    "pairs": 23,
+    "pinnedExact": 5,
+    "orderDp": 23,
+    "unusedScenes": [],
+    "unassignedBranches": 1,
+    "alignCost": 25
+   },
+   "territories": [
+    398,
+    432,
+    462
+   ],
+   "missingByKind": {
+    "duty-data": 1,
+    "enemy-slots": 1,
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67151
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67153,
+   "name": "翻越靈峰",
+   "station": 38,
+   "level": 53,
+   "previous": [
+    67152
+   ],
+   "previousJoin": "all",
+   "definition": "67153.json",
+   "sceneMap": "scenes/67153.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 3,
+     "type": "instance-entry"
+    },
+    {
+     "seq": 4,
+     "type": "content-result"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact",
+    "instance-duty"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 14,
+    "scenesAfterOffer": 17,
+    "pairs": 13,
+    "pinnedExact": 7,
+    "orderDp": 10,
+    "unusedScenes": [
+     15
+    ],
+    "unassignedBranches": 1,
+    "alignCost": 35
+   },
+   "territories": [
+    398,
+    400,
+    1064
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67152
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67154,
+   "name": "雲間身影",
+   "station": 39,
+   "level": 53,
+   "previous": [
+    67153
+   ],
+   "previousJoin": "all",
+   "definition": "67154.json",
+   "sceneMap": "scenes/67154.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 11,
+    "scenesAfterOffer": 15,
+    "pairs": 11,
+    "pinnedExact": 8,
+    "orderDp": 5,
+    "unusedScenes": [
+     10,
+     11,
+     12
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 18
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67153
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67155,
+   "name": "雲海莫古利族",
+   "station": 40,
+   "level": 54,
+   "previous": [
+    67154
+   ],
+   "previousJoin": "all",
+   "definition": "67155.json",
+   "sceneMap": "scenes/67155.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "talk"
+    },
+    {
+     "seq": 4,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 14,
+    "scenesAfterOffer": 16,
+    "pairs": 14,
+    "pinnedExact": 12,
+    "orderDp": 3,
+    "unusedScenes": [
+     5,
+     12
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 11
+   },
+   "territories": [
+    133,
+    400
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67154
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67156,
+   "name": "莫古唐的試煉",
+   "station": 41,
+   "level": 54,
+   "previous": [
+    67155
+   ],
+   "previousJoin": "all",
+   "definition": "67156.json",
+   "sceneMap": "scenes/67156.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 255,
+     "type": "deliver-item"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "hand-over"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 4,
+    "scenesAfterOffer": 7,
+    "pairs": 4,
+    "pinnedExact": 3,
+    "orderDp": 3,
+    "unusedScenes": [
+     5,
+     6,
+     7
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 12
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67155
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67157,
+   "name": "莫古慕古的試煉",
+   "station": 42,
+   "level": 54,
+   "previous": [
+    67155
+   ],
+   "previousJoin": "all",
+   "definition": "67157.json",
+   "sceneMap": "scenes/67157.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "kill"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 8,
+    "scenesAfterOffer": 9,
+    "pairs": 8,
+    "pinnedExact": 3,
+    "orderDp": 7,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 11
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "bnpc-name": 3,
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67155
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67158,
+   "name": "莫古嘭的試煉",
+   "station": 43,
+   "level": 54,
+   "previous": [
+    67155
+   ],
+   "previousJoin": "all",
+   "definition": "67158.json",
+   "sceneMap": "scenes/67158.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 255,
+     "type": "deliver-item"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "hand-over"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 12,
+    "scenesAfterOffer": 15,
+    "pairs": 12,
+    "pinnedExact": 5,
+    "orderDp": 9,
+    "unusedScenes": [
+     6,
+     7,
+     13
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 18
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67155
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67159,
+   "name": "莫古靈的答覆",
+   "station": 44,
+   "level": 54,
+   "previous": [
+    67156,
+    67157,
+    67158
+   ],
+   "previousJoin": "all",
+   "definition": "67159.json",
+   "sceneMap": "scenes/67159.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 17,
+    "scenesAfterOffer": 18,
+    "pairs": 17,
+    "pinnedExact": 10,
+    "orderDp": 8,
+    "unusedScenes": [
+     10
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 13
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67156,
+    67157,
+    67158
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67160,
+   "name": "嘉恩・艾・神納的疑慮",
+   "station": 45,
+   "level": 54,
+   "previous": [
+    67159
+   ],
+   "previousJoin": "all",
+   "definition": "67160.json",
+   "sceneMap": "scenes/67160.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 27,
+    "scenesAfterOffer": 27,
+    "pairs": 27,
+    "pinnedExact": 27,
+    "orderDp": 1,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 13
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67159
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67161,
+   "name": "架在雲海的橋樑",
+   "station": 46,
+   "level": 54,
+   "previous": [
+    67160
+   ],
+   "previousJoin": "all",
+   "definition": "67161.json",
+   "sceneMap": "scenes/67161.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "kill"
+    },
+    {
+     "seq": 2,
+     "type": "kill"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 19,
+    "scenesAfterOffer": 19,
+    "pairs": 19,
+    "pinnedExact": 19,
+    "orderDp": 1,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 16
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "bnpc-name": 5,
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67160
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67162,
+   "name": "各自的思緒",
+   "station": 47,
+   "level": 54,
+   "previous": [
+    67161
+   ],
+   "previousJoin": "all",
+   "definition": "67162.json",
+   "sceneMap": "scenes/67162.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "kill"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 21,
+    "scenesAfterOffer": 23,
+    "pairs": 20,
+    "pinnedExact": 20,
+    "orderDp": 1,
+    "unusedScenes": [
+     18,
+     19,
+     24
+    ],
+    "unassignedBranches": 1,
+    "alignCost": 42
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "bnpc-name": 2,
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67161
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67163,
+   "name": "殘酷的真相",
+   "station": 48,
+   "level": 54,
+   "previous": [
+    67162
+   ],
+   "previousJoin": "all",
+   "definition": "67163.json",
+   "sceneMap": "scenes/67163.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact"
+   ],
+   "sceneDispatch": "order-exact",
+   "sceneStats": {
+    "branches": 12,
+    "scenesAfterOffer": 12,
+    "pairs": 12,
+    "pinnedExact": 13,
+    "orderDp": 0,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 4
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {},
+   "needsTestGrant": [
+    67162
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67164,
+   "name": "龍的巢穴",
+   "station": 49,
+   "level": 54,
+   "previous": [
+    67163
+   ],
+   "previousJoin": "all",
+   "definition": "67164.json",
+   "sceneMap": "scenes/67164.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "kill"
+    },
+    {
+     "seq": 2,
+     "type": "kill"
+    },
+    {
+     "seq": 3,
+     "type": "kill"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 21,
+    "scenesAfterOffer": 22,
+    "pairs": 21,
+    "pinnedExact": 4,
+    "orderDp": 18,
+    "unusedScenes": [
+     15
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 23
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "bnpc-name": 7,
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67163
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67165,
+   "name": "老朋友與新翅膀",
+   "station": 50,
+   "level": 54,
+   "previous": [
+    67164
+   ],
+   "previousJoin": "all",
+   "definition": "67165.json",
+   "sceneMap": "scenes/67165.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "enter-area"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 15,
+    "scenesAfterOffer": 17,
+    "pairs": 15,
+    "pinnedExact": 15,
+    "orderDp": 1,
+    "unusedScenes": [
+     13,
+     14
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 9
+   },
+   "territories": [
+    400,
+    418,
+    419,
+    433
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67164
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67166,
+   "name": "來自沙都的消息",
+   "station": 51,
+   "level": 54,
+   "previous": [
+    67165
+   ],
+   "previousJoin": "all",
+   "definition": "67166.json",
+   "sceneMap": "scenes/67166.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "content-result"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "talk"
+    },
+    {
+     "seq": 4,
+     "type": "enter-area"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 29,
+    "scenesAfterOffer": 33,
+    "pairs": 29,
+    "pinnedExact": 27,
+    "orderDp": 4,
+    "unusedScenes": [
+     12,
+     13,
+     14
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 23
+   },
+   "territories": [
+    140,
+    212,
+    418
+   ],
+   "missingByKind": {
+    "npc-row": 3,
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67165
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67167,
+   "name": "甦醒",
+   "station": 52,
+   "level": 54,
+   "previous": [
+    67166
+   ],
+   "previousJoin": "all",
+   "definition": "67167.json",
+   "sceneMap": "scenes/67167.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 4,
+    "scenesAfterOffer": 6,
+    "pairs": 4,
+    "pinnedExact": 5,
+    "orderDp": 1,
+    "unusedScenes": [
+     4
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 7
+   },
+   "territories": [
+    131,
+    140
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67166
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67168,
+   "name": "真正的朋友",
+   "station": 53,
+   "level": 54,
+   "previous": [
+    67167
+   ],
+   "previousJoin": "all",
+   "definition": "67168.json",
+   "sceneMap": "scenes/67168.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "content-result"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 4,
+    "scenesAfterOffer": 5,
+    "pairs": 4,
+    "pinnedExact": 5,
+    "orderDp": 1,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 2
+   },
+   "territories": [
+    131,
+    351
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67167
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67169,
+   "name": "血戰前夕",
+   "station": 54,
+   "level": 55,
+   "previous": [
+    67168
+   ],
+   "previousJoin": "all",
+   "definition": "67169.json",
+   "sceneMap": "scenes/67169.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 18,
+    "scenesAfterOffer": 19,
+    "pairs": 18,
+    "pinnedExact": 18,
+    "orderDp": 1,
+    "unusedScenes": [
+     13
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 8
+   },
+   "territories": [
+    351,
+    418,
+    433
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67168
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67170,
+   "name": "狩獵邪龍",
+   "station": 55,
+   "level": 55,
+   "previous": [
+    67169
+   ],
+   "previousJoin": "all",
+   "definition": "67170.json",
+   "sceneMap": "scenes/67170.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "instance-entry"
+    },
+    {
+     "seq": 3,
+     "type": "content-result"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "instance-duty",
+    "scene-zone-move"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 10,
+    "scenesAfterOffer": 13,
+    "pairs": 10,
+    "pinnedExact": 11,
+    "orderDp": 3,
+    "unusedScenes": [],
+    "unassignedBranches": 1,
+    "alignCost": 9
+   },
+   "territories": [
+    400,
+    418,
+    1065
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67169
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67171,
+   "name": "龍詩之始",
+   "station": 56,
+   "level": 55,
+   "previous": [
+    67170
+   ],
+   "previousJoin": "all",
+   "definition": "67171.json",
+   "sceneMap": "scenes/67171.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-exact",
+   "sceneStats": {
+    "branches": 2,
+    "scenesAfterOffer": 4,
+    "pairs": 2,
+    "pinnedExact": 3,
+    "orderDp": 0,
+    "unusedScenes": [
+     2,
+     3
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 6
+   },
+   "territories": [
+    400
+   ],
+   "missingByKind": {
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67170
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67172,
+   "name": "皇都騷動",
+   "station": 57,
+   "level": 56,
+   "previous": [
+    67171
+   ],
+   "previousJoin": "all",
+   "definition": "67172.json",
+   "sceneMap": "scenes/67172.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "scene-zone-move"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 3,
+    "scenesAfterOffer": 4,
+    "pairs": 3,
+    "pinnedExact": 3,
+    "orderDp": 1,
+    "unusedScenes": [
+     3
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 4
+   },
+   "territories": [
+    400,
+    418
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67171
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67173,
+   "name": "艾默里克的決心",
+   "station": 58,
+   "level": 56,
+   "previous": [
+    67172
+   ],
+   "previousJoin": "all",
+   "definition": "67173.json",
+   "sceneMap": "scenes/67173.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "content-result"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 6,
+    "scenesAfterOffer": 7,
+    "pairs": 6,
+    "pinnedExact": 7,
+    "orderDp": 1,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 2
+   },
+   "territories": [
+    418,
+    433
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67172
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67174,
+   "name": "接觸反抗組織",
+   "station": 59,
+   "level": 56,
+   "previous": [
+    67173
+   ],
+   "previousJoin": "all",
+   "definition": "67174.json",
+   "sceneMap": "scenes/67174.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 18,
+    "scenesAfterOffer": 21,
+    "pairs": 18,
+    "pinnedExact": 15,
+    "orderDp": 4,
+    "unusedScenes": [
+     13,
+     14,
+     15
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 17
+   },
+   "territories": [
+    418,
+    419,
+    433
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67173
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67529,
+   "name": "珍貴的香草",
+   "station": 60,
+   "level": 56,
+   "previous": [
+    67174
+   ],
+   "previousJoin": "all",
+   "definition": "67529.json",
+   "sceneMap": "scenes/67529.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "deliver-item"
+    }
+   ],
+   "capabilities": [
+    "hand-over"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 3,
+    "scenesAfterOffer": 4,
+    "pairs": 3,
+    "pinnedExact": 4,
+    "orderDp": 2,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 4
+   },
+   "territories": [
+    418,
+    419
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67174
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67530,
+   "name": "悲傷往事",
+   "station": 61,
+   "level": 56,
+   "previous": [
+    67529
+   ],
+   "previousJoin": "all",
+   "definition": "67530.json",
+   "sceneMap": "scenes/67530.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "deliver-item"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "hand-over"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 3,
+    "scenesAfterOffer": 3,
+    "pairs": 3,
+    "pinnedExact": 4,
+    "orderDp": 1,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 1
+   },
+   "territories": [
+    418,
+    419
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67529
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67531,
+   "name": "令人懷念的香氣",
+   "station": 62,
+   "level": 56,
+   "previous": [
+    67530
+   ],
+   "previousJoin": "all",
+   "definition": "67531.json",
+   "sceneMap": "scenes/67531.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "deliver-item"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "hand-over"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 3,
+    "scenesAfterOffer": 3,
+    "pairs": 3,
+    "pinnedExact": 4,
+    "orderDp": 1,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 1
+   },
+   "territories": [
+    418
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67530
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67532,
+   "name": "長耳的去向",
+   "station": 63,
+   "level": 56,
+   "previous": [
+    67531
+   ],
+   "previousJoin": "all",
+   "definition": "67532.json",
+   "sceneMap": "scenes/67532.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "enter-area"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "eobj-interact"
+   ],
+   "sceneDispatch": "order-exact",
+   "sceneStats": {
+    "branches": 0,
+    "scenesAfterOffer": 2,
+    "pairs": 0,
+    "pinnedExact": 2,
+    "orderDp": 0,
+    "unusedScenes": [
+     2
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 6
+   },
+   "territories": [
+    418
+   ],
+   "missingByKind": {
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67531
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67175,
+   "name": "邁向變革的步伐",
+   "station": 64,
+   "level": 57,
+   "previous": [
+    67532
+   ],
+   "previousJoin": "all",
+   "definition": "67175.json",
+   "sceneMap": "scenes/67175.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 2,
+     "type": "interact-eobj"
+    },
+    {
+     "seq": 3,
+     "type": "talk"
+    },
+    {
+     "seq": 4,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact",
+    "quest-battle",
+    "scene-zone-move"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 22,
+    "scenesAfterOffer": 25,
+    "pairs": 22,
+    "pinnedExact": 22,
+    "orderDp": 1,
+    "unusedScenes": [
+     3,
+     7,
+     8
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 19
+   },
+   "territories": [
+    418,
+    458
+   ],
+   "missingByKind": {
+    "quest-battle-data": 1,
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67532
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67176,
+   "name": "為了盟友",
+   "station": 65,
+   "level": 57,
+   "previous": [
+    67175
+   ],
+   "previousJoin": "all",
+   "definition": "67176.json",
+   "sceneMap": "scenes/67176.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "instance-entry"
+    },
+    {
+     "seq": 4,
+     "type": "content-result"
+    },
+    {
+     "seq": 5,
+     "type": "talk"
+    },
+    {
+     "seq": 6,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "instance-duty"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 24,
+    "scenesAfterOffer": 27,
+    "pairs": 24,
+    "pinnedExact": 21,
+    "orderDp": 7,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 16
+   },
+   "territories": [
+    418,
+    419,
+    1066
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1
+   },
+   "needsTestGrant": [
+    67175
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67177,
+   "name": "真正的變革",
+   "station": 66,
+   "level": 57,
+   "previous": [
+    67176
+   ],
+   "previousJoin": "all",
+   "definition": "67177.json",
+   "sceneMap": "scenes/67177.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 6,
+    "scenesAfterOffer": 8,
+    "pairs": 6,
+    "pinnedExact": 6,
+    "orderDp": 1,
+    "unusedScenes": [
+     3,
+     6
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 7
+   },
+   "territories": [
+    418,
+    419,
+    428
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67176
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67178,
+   "name": "追尋新蠻神",
+   "station": 67,
+   "level": 57,
+   "previous": [
+    67177
+   ],
+   "previousJoin": "all",
+   "definition": "67178.json",
+   "sceneMap": "scenes/67178.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-exact",
+   "sceneStats": {
+    "branches": 4,
+    "scenesAfterOffer": 4,
+    "pairs": 4,
+    "pinnedExact": 5,
+    "orderDp": 0,
+    "unusedScenes": [],
+    "unassignedBranches": 0,
+    "alignCost": 0
+   },
+   "territories": [
+    418
+   ],
+   "missingByKind": {},
+   "needsTestGrant": [
+    67177
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67179,
+   "name": "前往高空層",
+   "station": 68,
+   "level": 57,
+   "previous": [
+    67178
+   ],
+   "previousJoin": "all",
+   "definition": "67179.json",
+   "sceneMap": "scenes/67179.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 3,
+     "type": "enter-area"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene",
+    "eobj-interact"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 18,
+    "scenesAfterOffer": 22,
+    "pairs": 18,
+    "pinnedExact": 9,
+    "orderDp": 11,
+    "unusedScenes": [
+     12,
+     14,
+     21
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 22
+   },
+   "territories": [
+    401,
+    418,
+    419
+   ],
+   "missingByKind": {
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67178
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67180,
+   "name": "教皇的行蹤",
+   "station": 69,
+   "level": 57,
+   "previous": [
+    67179
+   ],
+   "previousJoin": "all",
+   "definition": "67180.json",
+   "sceneMap": "scenes/67180.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "quest-battle"
+    },
+    {
+     "seq": 2,
+     "type": "quest-battle"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "quest-battle"
+   ],
+   "sceneDispatch": "order-dp",
+   "sceneStats": {
+    "branches": 13,
+    "scenesAfterOffer": 18,
+    "pairs": 13,
+    "pinnedExact": 9,
+    "orderDp": 5,
+    "unusedScenes": [
+     4,
+     11,
+     12,
+     13,
+     14
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 20
+   },
+   "territories": [
+    401,
+    461
+   ],
+   "missingByKind": {
+    "quest-battle-data": 1,
+    "scene-dispatch": 1,
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67179
+   ],
+   "inPlayableJson": false
+  },
+  {
+   "questId": 67181,
+   "name": "豁達的尊杜族",
+   "station": 70,
+   "level": 57,
+   "previous": [
+    67180
+   ],
+   "previousJoin": "all",
+   "definition": "67181.json",
+   "sceneMap": "scenes/67181.json",
+   "steps": [
+    {
+     "seq": 0,
+     "type": "accept"
+    },
+    {
+     "seq": 1,
+     "type": "talk"
+    },
+    {
+     "seq": 2,
+     "type": "talk"
+    },
+    {
+     "seq": 255,
+     "type": "report"
+    }
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "sceneDispatch": "order-exact",
+   "sceneStats": {
+    "branches": 10,
+    "scenesAfterOffer": 11,
+    "pairs": 10,
+    "pinnedExact": 11,
+    "orderDp": 0,
+    "unusedScenes": [
+     9
+    ],
+    "unassignedBranches": 0,
+    "alignCost": 4
+   },
+   "territories": [
+    401
+   ],
+   "missingByKind": {
+    "scene-trigger": 1
+   },
+   "needsTestGrant": [
+    67180
+   ],
+   "inPlayableJson": false
+  }
+ ],
+ "registered": false,
+ "enabled": false,
+ "live": false
+}

@@ -1,0 +1,1831 @@
+{
+ "schema": "e28-xdef-sb-4-quest/1",
+ "lane": "xdef-sb-4",
+ "questId": 68680,
+ "name": "終末焦土",
+ "nativeId": "StmBde102_03144",
+ "level": 70,
+ "genre": "解放戰爭戰後",
+ "journalCategory": "解放戰爭戰後主線任務",
+ "groups": [
+  "msq:stormblood"
+ ],
+ "chain": {
+  "position": 150,
+  "of": 162,
+  "slice": 4,
+  "orderKey": 25020,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   68679
+  ],
+  "previousNames": [
+   "阿爾菲諾的行蹤"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 70,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1025597,
+  "name": "飛燕",
+  "territoryId": 744,
+  "levelRow": 7350474,
+  "position": [
+   0.211,
+   0.021,
+   -2.984
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 744,
+   "instanceId": 7350474,
+   "policy": "quest-gated",
+   "layer": "QST_StmBdd105"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1026268,
+  "name": "飛燕",
+  "territoryId": 759,
+  "levelRow": 7592887,
+  "position": [
+   117.794,
+   -4.179,
+   87.298
+  ],
+  "evidence": "client-sheet",
+  "kind": "ENpcResident",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-sb patch",
+   "territory": 759,
+   "instanceId": 7592887,
+   "policy": "quest-gated",
+   "layer": "QST_StmBde102"
+  }
+ },
+ "journal": {
+  "rows": [
+   {
+    "key": "SEQ_00",
+    "text": "歸燕館的飛燕正在思考阿爾菲諾發來的聯絡內容。"
+   },
+   {
+    "key": "SEQ_01",
+    "text": "據說終末焦土是一片乙太枯竭了的不毛之地。為了搜尋阿爾菲諾，和七彩溪谷的飛燕談談。"
+   },
+   {
+    "key": "SEQ_02",
+    "text": "決定騎乘胡鷹和大隼前往終末焦土。突破死亡大地終末焦土，尋找阿爾菲諾的蹤跡。\n\n※調查進入點選擇「和NPC同伴進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。"
+   },
+   {
+    "key": "SEQ_03",
+    "text": "突破了終末焦土也無法找到阿爾菲諾的蹤影。回到多瑪飛地。"
+   },
+   {
+    "key": "SEQ_04",
+    "text": "阿爾菲諾似乎受到了帝國皇帝親衛軍的襲擊。和多瑪飛地的飛燕談談。"
+   },
+   {
+    "key": "SEQ_05",
+    "text": "和飛燕進行了交談。飛燕為大家都平安回來了而感到安心。"
+   }
+  ],
+  "note": "client-sheet Quest text rows SEQ_nn; a step without a row has journalText null (the sheet carries no per-step journal line for it)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "歸燕館的飛燕正在思考阿爾菲諾發來的聯絡內容。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1025597,
+     "name": "飛燕",
+     "territoryId": 744,
+     "levelRow": 7350474,
+     "position": [
+      0.211,
+      0.021,
+      -2.984
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 744,
+      "instanceId": 7350474,
+      "policy": "quest-gated",
+      "layer": "QST_StmBdd105"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1025597,
+     "actorName": "飛燕",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1025545,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026259,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026260,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1025354,
+     "actorName": "歸燕館門衛",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    },
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "據說終末焦土是一片乙太枯竭了的不毛之地。為了搜尋阿爾菲諾，和七彩溪谷的飛燕談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和烈士庵附近的飛燕對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1026261,
+     "name": "飛燕",
+     "territoryId": 614,
+     "levelRow": 7592853,
+     "position": [
+      337.819,
+      54.859,
+      -531.272
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 614,
+      "instanceId": 7592853,
+      "policy": "quest-gated",
+      "layer": "QST_StmBde102"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1026261,
+     "actorName": "飛燕",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026262,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026263,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026264,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    },
+    {
+     "scene": 7,
+     "role": "talk"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    },
+    {
+     "scene": 9,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "alsoTypes": [],
+   "kinds": [
+    "other:special"
+   ],
+   "journalText": "決定騎乘胡鷹和大隼前往終末焦土。突破死亡大地終末焦土，尋找阿爾菲諾的蹤跡。\n\n※調查進入點選擇「和NPC同伴進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "突破死亡大地終末焦土",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 7604054,
+     "territoryId": 1173,
+     "position": [
+      -299.84,
+      10.128,
+      -399.814
+     ],
+     "radius": 2.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1026261,
+     "actorName": "飛燕",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026262,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 14,
+     "scenes": [
+      14
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026263,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026264,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026267,
+     "actorName": null,
+     "actorDefine": "ACTOR11",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 20,
+     "scenes": [
+      20
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 13,
+     "role": "talk"
+    },
+    {
+     "scene": 14,
+     "role": "talk"
+    },
+    {
+     "scene": 15,
+     "role": "talk"
+    },
+    {
+     "scene": 16,
+     "role": "talk"
+    },
+    {
+     "scene": 20,
+     "role": "cutscene"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "instance-entry",
+   "alsoTypes": [],
+   "kinds": [
+    "zone-arrival"
+   ],
+   "journalText": "突破了終末焦土也無法找到阿爾菲諾的蹤影。回到多瑪飛地。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "突破死亡大地終末焦土",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 7592969,
+     "territoryId": 759,
+     "position": [
+      119.364,
+      -4.179,
+      79.89
+     ],
+     "radius": 2.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [],
+   "scenes": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "阿爾菲諾似乎受到了帝國皇帝親衛軍的襲擊。和多瑪飛地的飛燕談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和多瑪飛地的飛燕對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1026268,
+     "name": "飛燕",
+     "territoryId": 759,
+     "levelRow": 7592887,
+     "position": [
+      117.794,
+      -4.179,
+      87.298
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-sb patch",
+      "territory": 759,
+      "instanceId": 7592887,
+      "policy": "quest-gated",
+      "layer": "QST_StmBde102"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1026268,
+     "actorName": "飛燕",
+     "actorDefine": "ACTOR13",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 21,
+     "scenes": [
+      21
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026269,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR14",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 22,
+     "scenes": [
+      22
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026270,
+     "actorName": "阿莉塞",
+     "actorDefine": "ACTOR15",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 23,
+     "scenes": [
+      23
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1026271,
+     "actorName": "雅・修朵拉",
+     "actorDefine": "ACTOR16",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 24,
+     "scenes": [
+      24
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 21,
+     "role": "reward"
+    },
+    {
+     "scene": 22,
+     "role": "talk"
+    },
+    {
+     "scene": 23,
+     "role": "talk"
+    },
+    {
+     "scene": 24,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1025597,
+   "name": "飛燕",
+   "levelRow": 7350474,
+   "territoryId": 744,
+   "position": [
+    0.211,
+    0.021,
+    -2.984
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 744,
+    "instanceId": 7350474,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdd105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1025545,
+   "name": "夕霧",
+   "levelRow": 7343652,
+   "territoryId": 744,
+   "position": [
+    1.79,
+    0.021,
+    -2.031
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 744,
+    "instanceId": 7343652,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdd105"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026259,
+   "name": "阿莉塞",
+   "levelRow": 7592104,
+   "territoryId": 744,
+   "position": [
+    -1.229,
+    0.021,
+    -1.818
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 744,
+    "instanceId": 7592104,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026260,
+   "name": "雅・修朵拉",
+   "levelRow": 7592105,
+   "territoryId": 744,
+   "position": [
+    -0.762,
+    0.021,
+    -0.656
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 744,
+    "instanceId": 7592105,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde101"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1025354,
+   "name": "歸燕館門衛",
+   "levelRow": 7295572,
+   "territoryId": 759,
+   "position": [
+    -10.304,
+    0.2,
+    12.91
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 759,
+    "instanceId": 7295572,
+    "policy": "quest-gated",
+    "layer": "QST_StmBdc108"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026261,
+   "name": "飛燕",
+   "levelRow": 7592853,
+   "territoryId": 614,
+   "position": [
+    337.819,
+    54.859,
+    -531.272
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7592853,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026262,
+   "name": "夕霧",
+   "levelRow": 7592862,
+   "territoryId": 614,
+   "position": [
+    332.512,
+    53.21,
+    -523.833
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7592862,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026263,
+   "name": "阿莉塞",
+   "levelRow": 7592864,
+   "territoryId": 614,
+   "position": [
+    334.89,
+    53.477,
+    -520.562
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7592864,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026264,
+   "name": "雅・修朵拉",
+   "levelRow": 7592863,
+   "territoryId": 614,
+   "position": [
+    335.531,
+    54.189,
+    -527.031
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 614,
+    "instanceId": 7592863,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026268,
+   "name": "飛燕",
+   "levelRow": 7592887,
+   "territoryId": 759,
+   "position": [
+    117.794,
+    -4.179,
+    87.298
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 759,
+    "instanceId": 7592887,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026269,
+   "name": "夕霧",
+   "levelRow": 7592889,
+   "territoryId": 759,
+   "position": [
+    116.941,
+    -4.179,
+    85.132
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 759,
+    "instanceId": 7592889,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026270,
+   "name": "阿莉塞",
+   "levelRow": 7592895,
+   "territoryId": 759,
+   "position": [
+    120.808,
+    -4.179,
+    83.45
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 759,
+    "instanceId": 7592895,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026271,
+   "name": "雅・修朵拉",
+   "levelRow": 7592906,
+   "territoryId": 759,
+   "position": [
+    120.04,
+    -4.196,
+    85.387
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-sb patch",
+    "territory": 759,
+    "instanceId": 7592906,
+    "policy": "quest-gated",
+    "layer": "QST_StmBde102"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1026272,
+   "name": null,
+   "levelRow": 7592908,
+   "territoryId": 759,
+   "position": [
+    116.215,
+    -4.179,
+    88.983
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-sb patch",
+    "territory": 759
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [
+   {
+    "instruction": "TERRITORYTYPE0",
+    "territoryId": 744,
+    "name": "歸燕館",
+    "bg": "ex2/02_est_e3/evt/e3e7/level/e3e7"
+   },
+   {
+    "instruction": "TERRITORYTYPE1",
+    "territoryId": 759,
+    "name": "多瑪飛地",
+    "bg": "ex2/02_est_e3/evt/e3ec/level/e3ec"
+   }
+  ],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 7226900,
+    "territoryId": 744,
+    "position": [
+     -0.156,
+     0.0,
+     16.242
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 7592935,
+    "territoryId": 759,
+    "position": [
+     119.364,
+     -4.179,
+     79.89
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 4265,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [
+   {
+    "instanceContentId": 63,
+    "cfcId": 585,
+    "name": "死亡大地終末焦土",
+    "territoryId": 1173,
+    "contentType": "迷宮挑戰",
+    "levelRequired": 70,
+    "dutyData": {
+     "status": "held-in-c5-sb-duties-status",
+     "lane": "c5-sb-duties",
+     "file": "work/e27/lanes/c5-sb-duties/STATUS.md",
+     "note": "no duty file written by that lane; its table row: | 585 | 死亡大地終末焦土 | 4 | 70/70 | 340/0 | 68680 終末焦土 | 68680 seq 2 | 7672 霧龍 confirmed. Bodies 9265 (MC 2313, BossMod) and 9268 (MC 2314) are both rank 2 | 先留 |"
+    }
+   }
+  ],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUTSCENE0",
+   "cutsceneId": 1808,
+   "path": "cut/ex2/stmbde/stmbde10120/stmbde10120.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/68680.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 14,
+   "order-dp": 2
+  },
+  "readiness": {
+   "stepsWithoutMapping": [
+    2,
+    3
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 11,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 12,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 17,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 18,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 19,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 25,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1026265,
+     "define": "ACTOR9",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1026266,
+     "define": "ACTOR10",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1026267,
+     "define": "ACTOR11",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 5010000,
+     "define": "ACTOR12",
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1026265,
+     "define": "ACTOR9",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 2,
+    "actor": {
+     "id": 1026266,
+     "define": "ACTOR10",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 3,
+    "actor": {
+     "id": 5020000,
+     "define": null,
+     "name": null,
+     "listenerKind": "duty"
+    },
+    "stepType": "instance-entry"
+   },
+   {
+    "sequence": 255,
+    "actor": {
+     "id": 1026272,
+     "define": "ACTOR17",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "report"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 26,
+   "readable": true,
+   "compared": 17,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "BASE_ID_PLAYER"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR10"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR11"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "BASE_ID_TERRITORY_TYPE"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR13"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR14"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR15"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR16"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR17"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "instance-duty",
+  "scene-zone-move"
+ ],
+ "capabilityBasis": {
+  "cutscene": [
+   "Quest CUT params 1, PlayCutScene in scenes [20]"
+  ],
+  "eobj-interact": [
+   "seq 2: todo is a Level type-51 area (reach/search area) (client-sheet)",
+   "seq 3: todo is a Level type-51 area (reach/search area) (client-sheet)"
+  ],
+  "instance-duty": [
+   "INSTANCEDUNGEON params (client-sheet)"
+  ],
+  "scene-zone-move": [
+   "quest has TERRITORYTYPE params [{'instruction': 'TERRITORYTYPE0', 'territoryId': 744, 'name': '歸燕館', 'bg': 'ex2/02_est_e3/evt/e3e7/level/e3e7'}, {'instruction': 'TERRITORYTYPE1', 'territoryId': 759, 'name': '多瑪飛地', 'bg': 'ex2/02_est_e3/evt/e3ec/level/e3ec'}] (client-sheet)"
+  ]
+ },
+ "closedCapabilities": [
+  "eobj-interact",
+  "instance-duty"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   614,
+   744,
+   759,
+   1173
+  ],
+  "notServed": [
+   614,
+   744,
+   759,
+   1173
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 12,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 0 actor 歸燕館門衛 (ACTOR4): alignment is order-dp only, candidate scene run [5]",
+    "sequence": 0,
+    "actorId": 1025354,
+    "candidateScenes": [
+     5
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (ACTOR11): alignment is order-dp only, candidate scene run [20]",
+    "sequence": 2,
+    "actorId": 1026267,
+    "candidateScenes": [
+     20
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [10, 11, 12, 17, 18, 19, 25]",
+    "sequence": 2,
+    "candidateScenes": [
+     10,
+     11,
+     12,
+     17,
+     18,
+     19,
+     25
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3: no interaction aligned to a scene (listener rows vs scene runs); unused scenes [10, 11, 12, 17, 18, 19, 25]",
+    "sequence": 3,
+    "candidateScenes": [
+     10,
+     11,
+     12,
+     17,
+     18,
+     19,
+     25
+    ]
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 1 actor None (ACTOR9): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 1,
+    "actorId": 1026265
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 1 actor None (ACTOR10): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 1,
+    "actorId": 1026266
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 1 actor None (ACTOR11): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 1,
+    "actorId": 1026267
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 2 actor None (ACTOR12): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 2,
+    "actorId": 5010000
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 2 actor None (ACTOR9): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 2,
+    "actorId": 1026265
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 2 actor None (ACTOR10): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 2,
+    "actorId": 1026266
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 3 actor None (None): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 3,
+    "actorId": 5020000
+   },
+   {
+    "kind": "scene-none",
+    "datum": "seq 255 actor None (ACTOR17): listener row with no candidate scene in the script (unused scenes [])",
+    "sequence": 255,
+    "actorId": 1026272
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 614 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 614
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 744 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 744
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 759 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 759
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 1173 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 1173
+   }
+  ],
+  "gateCount": 4
+ },
+ "e28": {
+  "lane": "xdef-sb-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-sb-4 (inventory entry, draft definition if any)"
+ }
+}

@@ -1,0 +1,2337 @@
+{
+ "schemaVersion": 1,
+ "job": "SGE",
+ "names": {
+  "tc": "賢者",
+  "en": "Sage"
+ },
+ "classJobId": 40,
+ "role": "healer",
+ "tier": "A",
+ "startingLevel": {
+  "value": 70,
+  "provenance": "MEASURED data/jobs/generated/sge/actions.json job.startingLevel (ClassJob row 40 col 42)"
+ },
+ "unlockQuest": {
+  "questId": 69603,
+  "name": "賢者的誓詞",
+  "provenance": "MEASURED data/jobs/job-quests.json; generated job.unlockQuestId"
+ },
+ "levelCap": 100,
+ "note": "Levels 1-69 exist only through level sync (the action sheet teaches from Lv1); the route test grants them directly.",
+ "gauges": [
+  {
+   "id": "addersgall",
+   "name": "蛇膽",
+   "max": 3,
+   "level": 45,
+   "generation": "1 per 20 s",
+   "spendBy": [
+    24296,
+    24298,
+    24299,
+    24303
+   ],
+   "refillBy": 24309,
+   "provenance": "MEASURED trait 370 text; spenders: cost type 68 INFERRED; Rhizomata 24309 text 「為自身附加1階蛇膽」"
+  },
+  {
+   "id": "addersting",
+   "name": "蛇刺",
+   "max": 3,
+   "level": 66,
+   "generation": "when an Eukrasian Diagnosis / self Eukrasian Prognosis shield is consumed",
+   "spendBy": [
+    24304,
+    24316
+   ],
+   "provenance": "MEASURED trait 373 text; Toxikon cost type 69 INFERRED"
+  },
+  {
+   "id": "eukrasia",
+   "name": "均衡",
+   "kind": "self status (status 2606/2867/3107/3956 per the earlier lane research)",
+   "level": 30,
+   "rule": "the next Dosis/Diagnosis/Prognosis/Dyskrasia becomes its Eukrasian form and the status ends",
+   "provenance": "MEASURED 24290 tooltip"
+  },
+  {
+   "id": "kardia",
+   "name": "心關 / 關心",
+   "kind": "self status 心關 + ally status 關心 (Kardia target)",
+   "level": 4,
+   "rule": "attack spells heal the Kardia target (130 potency, 170 from Lv85); Soteria x1.7 for 4 uses",
+   "provenance": "MEASURED 24285/24294 tooltips"
+  }
+ ],
+ "actions": [
+  {
+   "actionId": 206,
+   "name": "治癒微風",
+   "unlockLevel": 0,
+   "unlockQuest": null,
+   "type": "limit-break",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 2.0,
+   "recastSeconds": 0.0,
+   "maxCharges": 1,
+   "cooldownGroup": 0,
+   "cost": {
+    "resource": "type11",
+    "amount": 0,
+    "provenance": "unresolved"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 50,
+   "iconId": 103,
+   "valuesByLevel": [
+    {
+     "fromLevel": 1,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 206 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 207,
+   "name": "大地氣息",
+   "unlockLevel": 0,
+   "unlockQuest": null,
+   "type": "limit-break",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 2.0,
+   "recastSeconds": 0.0,
+   "maxCharges": 1,
+   "cooldownGroup": 0,
+   "cost": {
+    "resource": "type11",
+    "amount": 0,
+    "provenance": "unresolved"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 50,
+   "iconId": 103,
+   "valuesByLevel": [
+    {
+     "fromLevel": 1,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 207 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24859,
+   "name": "術道恆久",
+   "unlockLevel": 0,
+   "unlockQuest": null,
+   "type": "limit-break",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 2.0,
+   "recastSeconds": 0.0,
+   "maxCharges": 1,
+   "cooldownGroup": 0,
+   "cost": {
+    "resource": "type11",
+    "amount": 0,
+    "provenance": "unresolved"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 50,
+   "iconId": 103,
+   "valuesByLevel": [],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24859 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24283,
+   "name": "注藥",
+   "unlockLevel": 1,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 300,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3651,
+   "valuesByLevel": [
+    {
+     "fromLevel": 1,
+     "toLevel": 53,
+     "values": {
+      "potency": 180,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 54,
+     "toLevel": 63,
+     "values": {
+      "potency": 250,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 64,
+     "toLevel": 84,
+     "values": {
+      "potency": 300,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 300,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.dosis",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24283 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24284,
+   "name": "診斷",
+   "unlockLevel": 2,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3652,
+   "valuesByLevel": [
+    {
+     "fromLevel": 2,
+     "toLevel": 84,
+     "values": {
+      "healPotency": 400
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 450
+     }
+    }
+   ],
+   "engineAbility": "sge.diagnosis",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24284 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24285,
+   "name": "心關",
+   "unlockLevel": 4,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 5.0,
+   "maxCharges": 1,
+   "cooldownGroup": 2,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3653,
+   "valuesByLevel": [
+    {
+     "fromLevel": 4,
+     "toLevel": 84,
+     "values": {
+      "duration.關心": "permanent",
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "duration.關心": "permanent",
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24285 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 16560,
+   "name": "沉靜",
+   "unlockLevel": 8,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": true,
+   "conditionalFollowUp": false,
+   "castSeconds": 2.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 600,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 891,
+   "valuesByLevel": [
+    {
+     "fromLevel": 8,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": 30
+     }
+    }
+   ],
+   "engineAbility": "sge.repose",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 16560 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 7568,
+   "name": "復原",
+   "unlockLevel": 10,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": true,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 884,
+   "valuesByLevel": [
+    {
+     "fromLevel": 10,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "sge.esuna",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 7568 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24286,
+   "name": "預後",
+   "unlockLevel": 10,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 700,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "iconId": 3654,
+   "valuesByLevel": [
+    {
+     "fromLevel": 10,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 300
+     }
+    }
+   ],
+   "engineAbility": "sge.prognosis",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24286 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24287,
+   "name": "復甦",
+   "unlockLevel": 12,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 8.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 2400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3655,
+   "valuesByLevel": [
+    {
+     "fromLevel": 12,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "sge.egeiro",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24287 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 7562,
+   "name": "醒夢",
+   "unlockLevel": 14,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": true,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 45,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 865,
+   "valuesByLevel": [
+    {
+     "fromLevel": 14,
+     "toLevel": 100,
+     "values": {
+      "duration.醒夢": 21
+     }
+    }
+   ],
+   "engineAbility": "sge.lucid_dreaming",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 7562 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 7561,
+   "name": "即刻詠唱",
+   "unlockLevel": 18,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": true,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 44,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 866,
+   "valuesByLevel": [
+    {
+     "fromLevel": 18,
+     "toLevel": 100,
+     "values": {
+      "duration.即刻詠唱": 10
+     }
+    }
+   ],
+   "engineAbility": "sge.swiftcast",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 7561 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24288,
+   "name": "自生",
+   "unlockLevel": 20,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 11,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "iconId": 3656,
+   "valuesByLevel": [
+    {
+     "fromLevel": 20,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 100,
+      "duration.自生": 15
+     }
+    }
+   ],
+   "engineAbility": "sge.physis",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24288 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24289,
+   "name": "發炎",
+   "unlockLevel": 26,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 14,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 6,
+   "effectRangeMeters": 5,
+   "iconId": 3657,
+   "valuesByLevel": [
+    {
+     "fromLevel": 26,
+     "toLevel": 53,
+     "values": {
+      "potency": 230,
+      "healPotency": 130,
+      "charges": 2
+     }
+    },
+    {
+     "fromLevel": 54,
+     "toLevel": 63,
+     "values": {
+      "potency": 330,
+      "healPotency": 130,
+      "charges": 2
+     }
+    },
+    {
+     "fromLevel": 64,
+     "toLevel": 84,
+     "values": {
+      "potency": 400,
+      "healPotency": 130,
+      "charges": 2
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 400,
+      "healPotency": 170,
+      "charges": 2
+     }
+    }
+   ],
+   "engineAbility": "sge.phlegma",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24289 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24290,
+   "name": "均衡",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 3658,
+   "valuesByLevel": [
+    {
+     "fromLevel": 30,
+     "toLevel": 71,
+     "values": {
+      "duration.均衡": "permanent"
+     }
+    },
+    {
+     "fromLevel": 72,
+     "toLevel": 81,
+     "values": {
+      "duration.均衡": "permanent"
+     }
+    },
+    {
+     "fromLevel": 82,
+     "toLevel": 95,
+     "values": {
+      "duration.均衡": "permanent"
+     }
+    },
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {
+      "duration.均衡": "permanent"
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24290 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24291,
+   "name": "均衡診斷",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 800,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3659,
+   "valuesByLevel": [
+    {
+     "fromLevel": 30,
+     "toLevel": 84,
+     "values": {
+      "healPotency": 300,
+      "duration.均衡診斷": 30,
+      "duration.齊衡診斷": 30
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 300,
+      "duration.均衡診斷": 30,
+      "duration.齊衡診斷": 30
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24291 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24292,
+   "name": "均衡預後",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 800,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "iconId": 3660,
+   "valuesByLevel": [
+    {
+     "fromLevel": 30,
+     "toLevel": 84,
+     "values": {
+      "healPotency": 100,
+      "duration.能夠抵禦一定傷害的防護罩": 30
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 100,
+      "duration.能夠抵禦一定傷害的防護罩": 30
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24292 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24293,
+   "name": "均衡注藥",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 400,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3661,
+   "valuesByLevel": [
+    {
+     "fromLevel": 30,
+     "toLevel": 53,
+     "values": {
+      "dotPotency": 30,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 54,
+     "toLevel": 63,
+     "values": {
+      "dotPotency": 35,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 64,
+     "toLevel": 84,
+     "values": {
+      "dotPotency": 40,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "dotPotency": 40,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24293 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24294,
+   "name": "拯救",
+   "unlockLevel": 35,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "maxCharges": 1,
+   "cooldownGroup": 15,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 3662,
+   "valuesByLevel": [
+    {
+     "fromLevel": 35,
+     "toLevel": 100,
+     "values": {
+      "duration.拯救": 15
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24294 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24295,
+   "name": "神翼",
+   "unlockLevel": 40,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 45.0,
+   "maxCharges": 1,
+   "cooldownGroup": 7,
+   "cost": null,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3663,
+   "valuesByLevel": [
+    {
+     "fromLevel": 40,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24295 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 7559,
+   "name": "沉穩詠唱",
+   "unlockLevel": 44,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": true,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 49,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 869,
+   "valuesByLevel": [
+    {
+     "fromLevel": 44,
+     "toLevel": 100,
+     "values": {
+      "duration.沉穩詠唱": 6
+     }
+    }
+   ],
+   "engineAbility": "sge.surecast",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 7559 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24296,
+   "name": "靈橡清汁",
+   "unlockLevel": 45,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 1,
+   "cooldownGroup": 1,
+   "cost": {
+    "resource": "addersgall",
+    "amount": 1,
+    "provenance": "INFERRED from Trait 370 text and the Druochole tooltip 「發動條件：蛇膽」 (type 68 has no named row)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3664,
+   "valuesByLevel": [
+    {
+     "fromLevel": 45,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 600
+     }
+    }
+   ],
+   "engineAbility": "sge.druochole",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24296 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24297,
+   "name": "失衡",
+   "unlockLevel": 46,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 5,
+   "iconId": 3665,
+   "valuesByLevel": [
+    {
+     "fromLevel": 46,
+     "toLevel": 84,
+     "values": {
+      "potency": 160,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 160,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.dyskrasia",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24297 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 7571,
+   "name": "營救",
+   "unlockLevel": 48,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": true,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 50,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 890,
+   "valuesByLevel": [
+    {
+     "fromLevel": 48,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "sge.rescue",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 7571 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24298,
+   "name": "堅角清汁",
+   "unlockLevel": 50,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 1,
+   "cooldownGroup": 4,
+   "cost": {
+    "resource": "addersgall",
+    "amount": 1,
+    "provenance": "INFERRED from Trait 370 text and the Druochole tooltip 「發動條件：蛇膽」 (type 68 has no named row)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "iconId": 3666,
+   "valuesByLevel": [
+    {
+     "fromLevel": 50,
+     "toLevel": 77,
+     "values": {
+      "duration.堅角清汁": 15
+     }
+    },
+    {
+     "fromLevel": 78,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": 15,
+      "healPotency": 100,
+      "duration.持續恢復目標的HP": 15
+     }
+    }
+   ],
+   "engineAbility": "sge.kerachole",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24298 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24299,
+   "name": "寄生清汁",
+   "unlockLevel": 52,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 1,
+   "cooldownGroup": 5,
+   "cost": {
+    "resource": "addersgall",
+    "amount": 1,
+    "provenance": "INFERRED from Trait 370 text and the Druochole tooltip 「發動條件：蛇膽」 (type 68 has no named row)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "iconId": 3667,
+   "valuesByLevel": [
+    {
+     "fromLevel": 52,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 400
+     }
+    }
+   ],
+   "engineAbility": "sge.ixochole",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24299 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24300,
+   "name": "活化",
+   "unlockLevel": 56,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 20,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 3668,
+   "valuesByLevel": [
+    {
+     "fromLevel": 56,
+     "toLevel": 100,
+     "values": {
+      "duration.活化": 30
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24300 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24301,
+   "name": "消化",
+   "unlockLevel": 58,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 1,
+   "cooldownGroup": 3,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "iconId": 3669,
+   "valuesByLevel": [
+    {
+     "fromLevel": 58,
+     "toLevel": 100,
+     "values": {
+      "conditionalHealPotency.均衡診斷狀態中": 450,
+      "conditionalHealPotency.均衡預後狀態中": 350
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24301 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24302,
+   "name": "自生II",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 12,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "iconId": 3670,
+   "valuesByLevel": [
+    {
+     "fromLevel": 60,
+     "toLevel": 97,
+     "values": {
+      "healPotency": 130,
+      "duration.unattached": 15,
+      "duration.令目標所受的HP恢復效果提高10%": 10
+     }
+    },
+    {
+     "fromLevel": 98,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 130,
+      "duration.unattached": 15,
+      "duration.令目標所受的HP恢復效果提高10%": 15
+     }
+    }
+   ],
+   "engineAbility": "sge.physis_ii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24302 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24303,
+   "name": "白牛清汁",
+   "unlockLevel": 62,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 45.0,
+   "maxCharges": 1,
+   "cooldownGroup": 8,
+   "cost": {
+    "resource": "addersgall",
+    "amount": 1,
+    "provenance": "INFERRED from Trait 370 text and the Druochole tooltip 「發動條件：蛇膽」 (type 68 has no named row)"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3671,
+   "valuesByLevel": [
+    {
+     "fromLevel": 62,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 700,
+      "duration.目標所受傷害減輕10%": 15
+     }
+    }
+   ],
+   "engineAbility": "sge.taurochole",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24303 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24304,
+   "name": "箭毒",
+   "unlockLevel": 66,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "addersting",
+    "amount": 1,
+    "provenance": "INFERRED from Trait 373 text and Toxikon tooltip 「發動條件：蛇刺」 (type 69 has no named row)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "iconId": 3672,
+   "valuesByLevel": [
+    {
+     "fromLevel": 66,
+     "toLevel": 71,
+     "values": {
+      "potency": 240,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 72,
+     "toLevel": 84,
+     "values": {
+      "potency": 300,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 300,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.toxikon",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24304 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24305,
+   "name": "輸血",
+   "unlockLevel": 70,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 21,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3673,
+   "valuesByLevel": [
+    {
+     "fromLevel": 70,
+     "toLevel": 100,
+     "values": {
+      "duration.輸血": 15,
+      "healPotency": 150
+     }
+    }
+   ],
+   "engineAbility": "sge.haima",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24305 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24306,
+   "name": "注藥II",
+   "unlockLevel": 72,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3674,
+   "valuesByLevel": [
+    {
+     "fromLevel": 72,
+     "toLevel": 84,
+     "values": {
+      "potency": 320,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 320,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.dosis_ii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24306 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24307,
+   "name": "發炎II",
+   "unlockLevel": 72,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 14,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 6,
+   "effectRangeMeters": 5,
+   "iconId": 3675,
+   "valuesByLevel": [
+    {
+     "fromLevel": 72,
+     "toLevel": 84,
+     "values": {
+      "potency": 490,
+      "healPotency": 130,
+      "charges": 2
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 490,
+      "healPotency": 170,
+      "charges": 2
+     }
+    }
+   ],
+   "engineAbility": "sge.phlegma_ii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24307 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24308,
+   "name": "均衡注藥II",
+   "unlockLevel": 72,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 400,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3676,
+   "valuesByLevel": [
+    {
+     "fromLevel": 72,
+     "toLevel": 84,
+     "values": {
+      "dotPotency": 60,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "dotPotency": 60,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24308 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24309,
+   "name": "根素",
+   "unlockLevel": 74,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "maxCharges": 1,
+   "cooldownGroup": 16,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "iconId": 3677,
+   "valuesByLevel": [
+    {
+     "fromLevel": 74,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "sge.rhizomata",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24309 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24310,
+   "name": "整體論",
+   "unlockLevel": 76,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 19,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "iconId": 3678,
+   "valuesByLevel": [
+    {
+     "fromLevel": 76,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 300,
+      "duration.能夠抵禦一定傷害的防護罩": 30
+     }
+    }
+   ],
+   "engineAbility": "sge.holos",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24310 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24311,
+   "name": "泛輸血",
+   "unlockLevel": 80,
+   "unlockQuest": 69608,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 22,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "iconId": 3679,
+   "valuesByLevel": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "duration.泛輸血": 15,
+      "healPotency": 100
+     }
+    }
+   ],
+   "engineAbility": "sge.panhaima",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24311 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24312,
+   "name": "注藥III",
+   "unlockLevel": 82,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3680,
+   "valuesByLevel": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 330,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 93,
+     "values": {
+      "potency": 330,
+      "healPotency": 170
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": 380,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.dosis_iii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24312 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24313,
+   "name": "發炎III",
+   "unlockLevel": 82,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 14,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 6,
+   "effectRangeMeters": 5,
+   "iconId": 3681,
+   "valuesByLevel": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 600,
+      "healPotency": 130,
+      "charges": 2
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 600,
+      "healPotency": 170,
+      "charges": 2
+     }
+    }
+   ],
+   "engineAbility": "sge.phlegma_iii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24313 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24314,
+   "name": "均衡注藥III",
+   "unlockLevel": 82,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 400,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "iconId": 3682,
+   "valuesByLevel": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "dotPotency": 80,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "dotPotency": 80,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24314 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24315,
+   "name": "失衡II",
+   "unlockLevel": 82,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP",
+    "amount": 400,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 5,
+   "iconId": 3683,
+   "valuesByLevel": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 170,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 170,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.dyskrasia_ii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24315 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24316,
+   "name": "箭毒II",
+   "unlockLevel": 82,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "addersting",
+    "amount": 1,
+    "provenance": "INFERRED from Trait 373 text and Toxikon tooltip 「發動條件：蛇刺」 (type 69 has no named row)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "iconId": 3684,
+   "valuesByLevel": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 330,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 93,
+     "values": {
+      "potency": 330,
+      "healPotency": 170
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": 380,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": "sge.toxikon_ii",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24316 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 37032,
+   "name": "均衡失衡",
+   "unlockLevel": 82,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 400,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 5,
+   "iconId": 3687,
+   "valuesByLevel": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 40,
+      "duration.unattached": 30,
+      "healPotency": 130
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 40,
+      "duration.unattached": 30,
+      "healPotency": 170
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 37032 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24317,
+   "name": "混合",
+   "unlockLevel": 86,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 13,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "iconId": 3685,
+   "valuesByLevel": [
+    {
+     "fromLevel": 86,
+     "toLevel": 100,
+     "values": {
+      "duration.混合": 10
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24317 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 24318,
+   "name": "魂靈風息",
+   "unlockLevel": 90,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 1.5,
+   "recastSeconds": 120.0,
+   "maxCharges": 1,
+   "cooldownGroup": 23,
+   "cost": {
+    "resource": "MP",
+    "amount": 700,
+    "provenance": "MEASURED type 3 value x100 (generator rule, confidence high)"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 25,
+   "iconId": 3686,
+   "valuesByLevel": [
+    {
+     "fromLevel": 90,
+     "toLevel": 93,
+     "values": {
+      "potency": 330,
+      "healPotency": 600
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": 380,
+      "healPotency": 600
+     }
+    }
+   ],
+   "engineAbility": "sge.pneuma",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 24318 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 37033,
+   "name": "心神風息",
+   "unlockLevel": 92,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 10,
+   "cost": null,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "iconId": 3688,
+   "valuesByLevel": [
+    {
+     "fromLevel": 92,
+     "toLevel": 100,
+     "values": {
+      "potency": 600
+     }
+    }
+   ],
+   "engineAbility": "sge.psyche",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 37033 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 37034,
+   "name": "均衡預後II",
+   "unlockLevel": 96,
+   "unlockQuest": null,
+   "type": "gcd",
+   "roleAction": false,
+   "conditionalFollowUp": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 1,
+   "cooldownGroup": 58,
+   "cost": {
+    "resource": "MP?",
+    "amount": 800,
+    "provenance": "INFERRED: cost type 70 (Eukrasian rows) has no local meaning; same unit as type 3 assumed (OPEN)"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "iconId": 3689,
+   "valuesByLevel": [
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {
+      "healPotency": 100,
+      "duration.能夠抵禦一定傷害的防護罩": 30
+     }
+    }
+   ],
+   "engineAbility": null,
+   "engineTier": null,
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 37034 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  },
+  {
+   "actionId": 37035,
+   "name": "智慧之愛",
+   "unlockLevel": 100,
+   "unlockQuest": null,
+   "type": "ogcd",
+   "roleAction": false,
+   "conditionalFollowUp": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 180.0,
+   "maxCharges": 1,
+   "cooldownGroup": 25,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "iconId": 3690,
+   "valuesByLevel": [
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": 20,
+      "healPotency": 150
+     }
+    }
+   ],
+   "engineAbility": "sge.philosophia",
+   "engineTier": "A",
+   "provenance": "MEASURED data/jobs/generated/sge/actions.json id 37035 (installed TC Action sheet export, client 2026.11.05.0000.0000)"
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 368,
+   "name": "技能效果提高",
+   "level": 20,
+   "quest": null,
+   "text": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "engine": "kit.traits damageMultiplier/healMultiplier",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 368"
+  },
+  {
+   "traitId": 369,
+   "name": "技能效果提高II",
+   "level": 40,
+   "quest": null,
+   "text": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "engine": "kit.traits damageMultiplier/healMultiplier",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 369"
+  },
+  {
+   "traitId": 370,
+   "name": "蛇膽",
+   "level": 45,
+   "quest": null,
+   "text": "對自身附加蛇膽狀態\n最大階數：3階\n每隔20秒獲得一階蛇膽\n陷入無法戰鬥狀態不影響獲得蛇膽",
+   "engine": "gauge resource addersgall",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 370"
+  },
+  {
+   "traitId": 371,
+   "name": "賢學誓詞",
+   "level": 54,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n注藥的威力：250\n發炎的威力：330\n均衡注藥的威力：35",
+   "engine": "level binding (generated bracket values)",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 371"
+  },
+  {
+   "traitId": 510,
+   "name": "自生精通",
+   "level": 60,
+   "quest": null,
+   "text": "自生變為自生II",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 510"
+  },
+  {
+   "traitId": 372,
+   "name": "賢學誓詞II",
+   "level": 64,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n注藥的威力：300\n發炎的威力：400\n均衡注藥的威力：40",
+   "engine": "level binding (generated bracket values)",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 372"
+  },
+  {
+   "traitId": 373,
+   "name": "蛇刺",
+   "level": 66,
+   "quest": null,
+   "text": "對自身附加蛇刺狀態\n最大階數：3階\n發動條件：均衡診斷或對自身附加的均衡預後因吸收到足夠的傷害而消失時",
+   "engine": "gauge resource addersting",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 373"
+  },
+  {
+   "traitId": 374,
+   "name": "攻擊魔法精通",
+   "level": 72,
+   "quest": null,
+   "text": "注藥變為注藥II\n發炎變為發炎II\n均衡注藥變為均衡注藥II\n同時，箭毒的威力提高到300",
+   "engine": "level binding (generated bracket values)",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 374"
+  },
+  {
+   "traitId": 375,
+   "name": "堅角清汁效果提高",
+   "level": 78,
+   "quest": null,
+   "text": "堅角清汁追加HP持續恢復效果",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 375"
+  },
+  {
+   "traitId": 376,
+   "name": "攻擊魔法精通II",
+   "level": 82,
+   "quest": null,
+   "text": "注藥II變為注藥III\n發炎II變為發炎III\n均衡注藥II變為均衡注藥III\n失衡變為失衡II\n箭毒變為箭毒II",
+   "engine": "level binding (generated bracket values)",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 376"
+  },
+  {
+   "traitId": 377,
+   "name": "治療技能效果提高",
+   "level": 85,
+   "quest": null,
+   "text": "部分技能與防護罩的效果提高\n\n診斷的恢復力：450\n心關的恢復力：170\n均衡診斷的效果量：抵消相當於治療量180%的傷害\n均衡預後的效果量：抵消相當於治療量320%的傷害",
+   "engine": "level binding (generated bracket values)",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 377"
+  },
+  {
+   "traitId": 378,
+   "name": "活化效果提高",
+   "level": 88,
+   "quest": null,
+   "text": "活化的冷卻時間縮短到90秒",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 378"
+  },
+  {
+   "traitId": 636,
+   "name": "拯救效果提高",
+   "level": 94,
+   "quest": null,
+   "text": "拯救的冷卻時間縮短到60秒",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 636"
+  },
+  {
+   "traitId": 644,
+   "name": "即刻詠唱效果提高",
+   "level": 94,
+   "quest": null,
+   "text": "即刻詠唱的冷卻時間縮短到40秒",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 644"
+  },
+  {
+   "traitId": 669,
+   "name": "技能威力提高",
+   "level": 94,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n注藥III的威力：380\n箭毒II的威力：380\n魂靈風息的威力：380",
+   "engine": "level binding (generated bracket values)",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 669"
+  },
+  {
+   "traitId": 637,
+   "name": "均衡預後精通",
+   "level": 96,
+   "quest": null,
+   "text": "均衡預後變為均衡預後II",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 637"
+  },
+  {
+   "traitId": 638,
+   "name": "自生II效果提高",
+   "level": 98,
+   "quest": null,
+   "text": "「令目標所受的HP恢復效果提高10%」的持續時間延長到15秒",
+   "engine": "Evolution replaces / cooldown from sheet bracket",
+   "provenance": "MEASURED data/jobs/generated/sge/traits.json id 638"
+  }
+ ],
+ "statuses": [
+  {
+   "id": 3,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 160,
+   "name": "沉穩詠唱",
+   "description": "下次魔法詠唱不會被攻擊打斷",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 167,
+   "name": "即刻詠唱",
+   "description": "下次詠唱魔法不需要詠唱時間",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 926,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 1204,
+   "name": "醒夢",
+   "description": "MP持續恢復",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 1348,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 1363,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 1510,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 1596,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 1947,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2604,
+   "name": "心關",
+   "description": "攻擊魔法命中時令指定的隊員恢復HP",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2605,
+   "name": "關心",
+   "description": "附加此效果的賢者發動攻擊魔法命中時，自身HP恢復",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2606,
+   "name": "均衡",
+   "description": "令自身的部分技能發生變化",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2607,
+   "name": "均衡診斷",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2609,
+   "name": "均衡預後",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2610,
+   "name": "拯救",
+   "description": "令帶有關心狀態的目標恢復HP的治療量提高",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2611,
+   "name": "活化",
+   "description": "下次發動治療魔法時，治療量提高",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2612,
+   "name": "輸血",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2613,
+   "name": "泛輸血",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2614,
+   "name": "均衡注藥",
+   "description": "HP逐漸減少",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2615,
+   "name": "均衡注藥II",
+   "description": "HP逐漸減少",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2616,
+   "name": "均衡注藥III",
+   "description": "HP逐漸減少",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2617,
+   "name": "自生",
+   "description": "HP會隨時間逐漸恢復",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2618,
+   "name": "堅角清汁",
+   "description": "減輕所受到的傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2619,
+   "name": "白牛清汁",
+   "description": "減輕所受到的傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2620,
+   "name": "自生II",
+   "description": "HP會隨時間逐漸恢復",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2622,
+   "name": "混合",
+   "description": "自身所受的治療效果提高",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2623,
+   "name": "魂靈風息",
+   "description": "減輕所受到的傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2864,
+   "name": "均衡注藥III",
+   "description": "戰技與魔法的詠唱及冷卻時間延長",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2865,
+   "name": "均衡診斷",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2866,
+   "name": "均衡預後",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2867,
+   "name": "均衡",
+   "description": "令自身的部分技能發生變化",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2868,
+   "name": "魂靈風息",
+   "description": "減輕所受到的傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2869,
+   "name": "輸血",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2871,
+   "name": "心關",
+   "description": "發動特定攻擊魔法時，對指定隊員發動追加效果",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2872,
+   "name": "關心",
+   "description": "為自身附加此效果的賢者發動特定攻擊魔法時，會對自身發動追加效果",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 2983,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3003,
+   "name": "整體論",
+   "description": "減輕所受到的傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3107,
+   "name": "均衡",
+   "description": "令自身的部分技能發生變化",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3108,
+   "name": "均衡注藥III",
+   "description": "HP逐漸減少",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3109,
+   "name": "均衡診斷",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3110,
+   "name": "輸血",
+   "description": "抵消一定傷害",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3113,
+   "name": "箭毒",
+   "description": "受到攻擊的傷害增加",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3115,
+   "name": "蛇刺",
+   "description": "可以發動箭毒II",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3466,
+   "name": "睡眠",
+   "description": "陷入沉睡，無法做出任何行動",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3897,
+   "name": "均衡失衡",
+   "description": "HP逐漸減少",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  },
+  {
+   "id": 3898,
+   "name": "智慧之愛",
+   "description": "發動治療魔法的治療量提高",
+   "provenance": "MEASURED data/jobs/generated/sge/statuses.json"
+  }
+ ]
+}

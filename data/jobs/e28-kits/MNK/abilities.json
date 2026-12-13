@@ -1,0 +1,1056 @@
+{
+ "schemaVersion": 1,
+ "job": "MNK",
+ "note": "E27 lane kit-MNK: MNK 武僧 actions Lv35-100 not in the hand catalog. Loaded only by src/Reimagined.Runs/E28Kits.cs when OF_E28_KITS names MNK. Values from data/jobs/generated/mnk (TC 7.3 sheets).",
+ "allowedSkillIdsAdd": [
+  "pgl.steel_peak",
+  "pgl.steeled_meditation",
+  "mnk.thunderclap",
+  "mnk.howling_fist",
+  "mnk.inspirited_meditation",
+  "mnk.mantra",
+  "mnk.perfect_balance",
+  "mnk.form_shift",
+  "mnk.forbidden_chakra",
+  "mnk.forbidden_meditation",
+  "mnk.elixir_field",
+  "mnk.celestial_revolution",
+  "mnk.flint_strike",
+  "mnk.tornado_kick",
+  "mnk.riddle_of_earth",
+  "mnk.earths_reply",
+  "mnk.riddle_of_fire",
+  "mnk.brotherhood",
+  "mnk.riddle_of_wind",
+  "mnk.enlightenment",
+  "mnk.enlightened_meditation",
+  "mnk.six_sided_star",
+  "mnk.shadow_of_the_destroyer",
+  "mnk.rising_phoenix",
+  "mnk.phantom_rush",
+  "mnk.leaping_opo",
+  "mnk.rising_raptor",
+  "mnk.pouncing_coeurl",
+  "mnk.elixir_burst",
+  "mnk.winds_reply",
+  "mnk.fires_reply"
+ ],
+ "abilities": [
+  {
+   "id": "mnk.thunderclap",
+   "name": "輕身步法",
+   "sourceActionIds": [
+    25762
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 2975,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.thunderclap",
+   "tags": [
+    "movement"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "gapCloser": true,
+    "rangeMeters": 20,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 30.0,
+    "maxCharges": 2,
+    "chargesByPermanentLevel": {
+     "84": 3
+    }
+   }
+  },
+  {
+   "id": "mnk.howling_fist",
+   "name": "空鳴拳",
+   "sourceActionIds": [
+    25763
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 207,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.howling_fist",
+   "tags": [
+    "physical",
+    "chakra"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 100,
+    "rangeMeters": 10,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "gaugeCost": {
+     "chakra": 5
+    },
+    "requiresCombat": true
+   }
+  },
+  {
+   "id": "mnk.inspirited_meditation",
+   "name": "空鳴鬥氣",
+   "sourceActionIds": [
+    36941
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 219,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.inspirited_meditation",
+   "tags": [
+    "chakra"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "outOfCombatGaugeGain": {
+     "chakra": 5
+    }
+   }
+  },
+  {
+   "id": "mnk.mantra",
+   "name": "真言",
+   "sourceActionIds": [
+    65
+   ],
+   "sourceUnlockLevel": 42,
+   "iconId": 216,
+   "minPermanentLevel": 42,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.mantra",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 90.0,
+    "applyStatus": {
+     "sourceStatusId": 102,
+     "id": "mantra",
+     "name": "真言",
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 15
+    }
+   }
+  },
+  {
+   "id": "mnk.perfect_balance",
+   "name": "震腳",
+   "sourceActionIds": [
+    69
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 217,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.perfect_balance",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 40.0,
+    "maxCharges": 2,
+    "requiresCombat": true,
+    "applyStatus": {
+     "sourceStatusId": 110,
+     "id": "perfect_balance",
+     "name": "震腳",
+     "target": "self",
+     "seconds": 20,
+     "stacks": 3,
+     "consumedBy": "weaponskill"
+    }
+   }
+  },
+  {
+   "id": "mnk.form_shift",
+   "name": "演武",
+   "sourceActionIds": [
+    4262
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 2536,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.form_shift",
+   "tags": [
+    "form",
+    "utility"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 2.5,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.forbidden_chakra",
+   "name": "陰陽鬥氣斬",
+   "sourceActionIds": [
+    3547
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 2535,
+   "minPermanentLevel": 54,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.forbidden_chakra",
+   "replaces": [
+    "pgl.steel_peak"
+   ],
+   "tags": [
+    "physical",
+    "chakra"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 310,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "gaugeCost": {
+     "chakra": 5
+    },
+    "requiresCombat": true
+   }
+  },
+  {
+   "id": "mnk.forbidden_meditation",
+   "name": "陰陽鬥氣",
+   "sourceActionIds": [
+    36942
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 218,
+   "minPermanentLevel": 54,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.forbidden_meditation",
+   "replaces": [
+    "pgl.steeled_meditation"
+   ],
+   "tags": [
+    "chakra"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "outOfCombatGaugeGain": {
+     "chakra": 5
+    }
+   }
+  },
+  {
+   "id": "mnk.elixir_field",
+   "name": "蒼氣砲",
+   "sourceActionIds": [
+    3545
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 2533,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.elixir_field",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 800,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "mnk.celestial_revolution",
+   "name": "翻天腳",
+   "sourceActionIds": [
+    25765
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 2977,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.celestial_revolution",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 600,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 3
+   }
+  },
+  {
+   "id": "mnk.flint_strike",
+   "name": "爆裂腳",
+   "sourceActionIds": [
+    25882
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 2548,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.flint_strike",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 800,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "mnk.tornado_kick",
+   "name": "鬥魂旋風腳",
+   "sourceActionIds": [
+    3543
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 2531,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.tornado_kick",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1200,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.65
+   }
+  },
+  {
+   "id": "mnk.riddle_of_earth",
+   "name": "金剛極意",
+   "sourceActionIds": [
+    7394
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 2537,
+   "minPermanentLevel": 64,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.riddle_of_earth",
+   "tags": [
+    "survival"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 120.0,
+    "damageReduction": 0.2,
+    "durationSeconds": 10,
+    "mitigationTier": 1,
+    "applyStatus": [
+     {
+      "sourceStatusId": 1179,
+      "id": "riddle_of_earth",
+      "name": "金剛極意",
+      "target": "self",
+      "seconds": 10
+     },
+     {
+      "sourceStatusId": 3841,
+      "id": "earths_rumination",
+      "name": "金剛周天預備",
+      "target": "self",
+      "seconds": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "mnk.earths_reply",
+   "name": "金剛周天",
+   "sourceActionIds": [
+    36944
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 2549,
+   "minPermanentLevel": 64,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.earths_reply",
+   "tags": [
+    "heal"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "healPotency": 300,
+    "healArea": true,
+    "radiusMeters": 5,
+    "rangeMeters": 0,
+    "requiresStatus": "金剛周天預備",
+    "consumesStatus": "金剛周天預備"
+   }
+  },
+  {
+   "id": "mnk.riddle_of_fire",
+   "name": "紅蓮極意",
+   "sourceActionIds": [
+    7395
+   ],
+   "sourceUnlockLevel": 68,
+   "iconId": 2541,
+   "minPermanentLevel": 68,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.riddle_of_fire",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "applyStatus": {
+     "sourceStatusId": 1413,
+     "id": "riddle_of_fire",
+     "name": "紅蓮極意",
+     "target": "self",
+     "seconds": 20,
+     "damageDealtMultiplier": 1.15
+    }
+   }
+  },
+  {
+   "id": "mnk.brotherhood",
+   "name": "義結金蘭",
+   "sourceActionIds": [
+    7396
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 2542,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.brotherhood",
+   "tags": [
+    "buff",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": [
+     {
+      "sourceStatusId": 1185,
+      "id": "brotherhood",
+      "name": "義結金蘭：攻擊",
+      "target": "party",
+      "radiusMeters": 30,
+      "seconds": 20,
+      "damageDealtMultiplier": 1.05
+     },
+     {
+      "sourceStatusId": 1182,
+      "id": "meditative_brotherhood",
+      "name": "義結金蘭：鬥氣",
+      "target": "party",
+      "radiusMeters": 30,
+      "seconds": 20
+     }
+    ]
+   }
+  },
+  {
+   "id": "mnk.riddle_of_wind",
+   "name": "疾風極意",
+   "sourceActionIds": [
+    25766
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2978,
+   "minPermanentLevel": 72,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.riddle_of_wind",
+   "tags": [
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 90.0,
+    "applyStatus": {
+     "sourceStatusId": 2687,
+     "id": "riddle_of_wind",
+     "name": "疾風極意",
+     "target": "self",
+     "seconds": 15
+    }
+   }
+  },
+  {
+   "id": "mnk.enlightenment",
+   "name": "萬象鬥氣圈",
+   "sourceActionIds": [
+    16474
+   ],
+   "sourceUnlockLevel": 74,
+   "iconId": 2545,
+   "minPermanentLevel": 74,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.enlightenment",
+   "replaces": [
+    "mnk.howling_fist"
+   ],
+   "tags": [
+    "physical",
+    "chakra"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 160,
+    "rangeMeters": 10,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "gaugeCost": {
+     "chakra": 5
+    },
+    "requiresCombat": true
+   }
+  },
+  {
+   "id": "mnk.enlightened_meditation",
+   "name": "萬象鬥氣",
+   "sourceActionIds": [
+    36943
+   ],
+   "sourceUnlockLevel": 74,
+   "iconId": 219,
+   "minPermanentLevel": 74,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.enlightened_meditation",
+   "replaces": [
+    "mnk.inspirited_meditation"
+   ],
+   "tags": [
+    "chakra"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "outOfCombatGaugeGain": {
+     "chakra": 5
+    }
+   }
+  },
+  {
+   "id": "mnk.six_sided_star",
+   "name": "六合星導腳",
+   "sourceActionIds": [
+    16476
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2547,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.six_sided_star",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "chakra"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 710,
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "gcdSeconds": 5.0
+   }
+  },
+  {
+   "id": "mnk.shadow_of_the_destroyer",
+   "name": "破壞神腳",
+   "sourceActionIds": [
+    25767
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2979,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.shadow_of_the_destroyer",
+   "replaces": [
+    "pgl.arm_of_destroyer"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 120,
+    "rangeMeters": 0,
+    "castSeconds": 0.0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "applyStatus": {
+     "sourceStatusId": 108,
+     "id": "monk_form",
+     "name": "盜龍身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.rising_phoenix",
+   "name": "鳳凰舞",
+   "sourceActionIds": [
+    25768
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2980,
+   "minPermanentLevel": 86,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.rising_phoenix",
+   "replaces": [
+    "mnk.flint_strike"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz",
+    "area"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "weaponskill": true,
+    "potency": 900,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "mnk.phantom_rush",
+   "name": "夢幻鬥舞",
+   "sourceActionIds": [
+    25769
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2981,
+   "minPermanentLevel": 90,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.phantom_rush",
+   "replaces": [
+    "mnk.tornado_kick"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1400,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.65
+   }
+  },
+  {
+   "id": "mnk.leaping_opo",
+   "name": "猿舞連擊",
+   "sourceActionIds": [
+    36945
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2982,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.leaping_opo",
+   "replaces": [
+    "pgl.bootshine"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 260,
+    "gaugePotencyBonus": {
+     "opoFury": 200
+    },
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "applyStatus": {
+     "sourceStatusId": 108,
+     "id": "monk_form",
+     "name": "盜龍身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.rising_raptor",
+   "name": "龍顎正拳",
+   "sourceActionIds": [
+    36946
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2983,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.rising_raptor",
+   "replaces": [
+    "pgl.true_strike"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 340,
+    "gaugePotencyBonus": {
+     "raptorFury": 200
+    },
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "requiresStatus": "盜龍身形",
+    "applyStatus": {
+     "sourceStatusId": 109,
+     "id": "monk_form",
+     "name": "猛虎身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.pouncing_coeurl",
+   "name": "虎襲崩拳",
+   "sourceActionIds": [
+    36947
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2984,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.pouncing_coeurl",
+   "replaces": [
+    "pgl.snap_punch"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 310,
+    "gaugePotencyBonus": {
+     "coeurlFury": 150
+    },
+    "rangeMeters": 3,
+    "castSeconds": 0.0,
+    "filler": true,
+    "requiresStatus": "猛虎身形",
+    "positional": "flank",
+    "positionalPotency": 370,
+    "applyStatus": {
+     "sourceStatusId": 107,
+     "id": "monk_form",
+     "name": "魔猿身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "mnk.elixir_burst",
+   "name": "真空波",
+   "sourceActionIds": [
+    36948
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2985,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.elixir_burst",
+   "replaces": [
+    "mnk.elixir_field"
+   ],
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "blitz",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 900,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    },
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "mnk.winds_reply",
+   "name": "絕空拳",
+   "sourceActionIds": [
+    36949
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 2986,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.winds_reply",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "reply"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1040,
+    "rangeMeters": 10,
+    "castSeconds": 0.0,
+    "requiresStatus": "絕空拳預備",
+    "consumesStatus": "絕空拳預備"
+   }
+  },
+  {
+   "id": "mnk.fires_reply",
+   "name": "乾坤鬥氣彈",
+   "sourceActionIds": [
+    36950
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2987,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "MNK"
+   ],
+   "familyId": "monk.fires_reply",
+   "tags": [
+    "physical",
+    "melee",
+    "form",
+    "reply"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1400,
+    "rangeMeters": 20,
+    "castSeconds": 0.0,
+    "requiresStatus": "乾坤鬥氣彈預備",
+    "consumesStatus": "乾坤鬥氣彈預備",
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.65,
+    "applyStatus": {
+     "sourceStatusId": 2513,
+     "id": "formless_fist",
+     "name": "無相身形",
+     "target": "self",
+     "seconds": 30
+    }
+   }
+  }
+ ]
+}

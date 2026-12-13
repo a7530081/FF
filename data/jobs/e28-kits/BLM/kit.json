@@ -1,0 +1,6217 @@
+{
+ "schemaVersion": 1,
+ "job": "BLM",
+ "name": "黑魔道士",
+ "baseClass": "THM 咒術士",
+ "promotionLevel": 30,
+ "promotionQuest": 66609,
+ "rule": "e28-kit-BLM-v1",
+ "sources": {
+  "actions": [
+   "data/jobs/generated/thm/actions.json",
+   "data/jobs/generated/blm/actions.json"
+  ],
+  "traits": [
+   "data/jobs/generated/thm/traits.json",
+   "data/jobs/generated/blm/traits.json"
+  ],
+  "gaugeLayout": "data/original-client/gauge-wire.json (THM/BLM classjobs 7/25)",
+  "engine": "data/jobs/blackmage-v31.json, data/jobs/curated/blm.kit.json, src/Reimagined.Combat/{ElementalRotation,Casting,JobResources}.cs"
+ },
+ "actions": [
+  {
+   "action": 142,
+   "name": "暴雪",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 1,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 1,
+     "toLevel": 100,
+     "values": {
+      "potency": 180
+     },
+     "text": "對目標發動冰屬性魔法攻擊 威力：180\n追加效果：靈極冰 持續時間：永久\n在處於星極火狀態時只會解除該狀態"
+    }
+   ],
+   "engine": [
+    "thm.blizzard"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.blizzard"
+  },
+  {
+   "action": 141,
+   "name": "火焰",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 2,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 2,
+     "toLevel": 41,
+     "values": {
+      "potency": 180
+     },
+     "text": "對目標發動火屬性魔法攻擊 威力：180\n追加效果：星極火 在處於靈極冰狀態時只會解除該狀態\n持續時間：永久"
+    },
+    {
+     "fromLevel": 42,
+     "toLevel": 100,
+     "values": {
+      "potency": 180
+     },
+     "text": "對目標發動火屬性魔法攻擊 威力：180\n追加效果：星極火 在處於靈極冰狀態時只會解除該狀態\n持續時間：永久\n追加效果（發動機率40%）：火苗 持續時間：永久\n火苗效果：下次發動大火焰不消耗MP，同時也沒有詠唱時間"
+    }
+   ],
+   "engine": [
+    "thm.fire"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.fire"
+  },
+  {
+   "action": 149,
+   "name": "星靈移位",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 4,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 5.0,
+   "maxCharges": 0,
+   "cooldownGroup": 2,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 4,
+     "toLevel": 100,
+     "values": {},
+     "text": "自身處於星極火或靈極冰的狀態時迅速切換到另一狀態的初級階段"
+    }
+   ],
+   "engine": [
+    "thm.transpose"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.transpose"
+  },
+  {
+   "action": 144,
+   "name": "雷電",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 6,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "meaning": "status (雲砧 3870 Thunderhead)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 6,
+     "toLevel": 100,
+     "values": {
+      "potency": 100,
+      "dotPotency": 45
+     },
+     "text": "對目標發動雷屬性魔法攻擊 威力：100\n追加效果：雷屬性持續傷害\n威力：45 持續時間：24秒\n自身對目標附加的雷系魔法持續傷害效果同時只能存在一種\n發動條件：雲砧狀態中\n未處於星極火或靈極冰狀態時附加其中任意一種狀態，以及星極火與靈極冰狀態相互轉換時可獲得雲砧\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "thm.thunder"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.thunder"
+  },
+  {
+   "action": 7560,
+   "name": "昏亂",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 8,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "maxCharges": 0,
+   "cooldownGroup": 47,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": true,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 8,
+     "toLevel": 97,
+     "values": {},
+     "text": "一定時間內，令目標物理攻擊造成的傷害降低5%，魔法攻擊造成的傷害降低10%\n持續時間：10秒"
+    },
+    {
+     "fromLevel": 98,
+     "toLevel": 100,
+     "values": {},
+     "text": "一定時間內，令目標物理攻擊造成的傷害降低5%，魔法攻擊造成的傷害降低10%\n持續時間：15秒"
+    }
+   ],
+   "engine": [
+    "caster.addle"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 25880,
+   "name": "催眠",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 10,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 2.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 30,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": true,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 10,
+     "toLevel": 100,
+     "values": {},
+     "text": "令目標及其周圍的敵人陷入睡眠狀態 持續時間：30秒\n發動之後會停止自動攻擊"
+    }
+   ],
+   "engine": [
+    "caster.sleep"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 25793,
+   "name": "中暴雪",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 12,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 12,
+     "toLevel": 34,
+     "values": {
+      "potency": 80
+     },
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：80\n追加效果：靈極冰\n在處於星極火狀態時會同時解除該狀態\n持續時間：永久"
+    },
+    {
+     "fromLevel": 35,
+     "toLevel": 100,
+     "values": {
+      "potency": 80
+     },
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：80\n追加效果：靈極冰最大階數\n在處於星極火狀態時會同時解除該狀態\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "thm.blizzard_ii"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.blizzard_ii"
+  },
+  {
+   "action": 7562,
+   "name": "醒夢",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 14,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cooldownGroup": 45,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": true,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 14,
+     "toLevel": 100,
+     "values": {},
+     "text": "持續恢復自身MP\n效果量：55 持續時間：21秒"
+    }
+   ],
+   "engine": [
+    "caster.lucid_dreaming"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 156,
+   "name": "崩潰",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 15,
+   "quest": 65886,
+   "questName": "狂猛之危",
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 15,
+     "toLevel": 100,
+     "values": {
+      "potency": 100
+     },
+     "text": "對目標發動無屬性魔法攻擊 威力：100\n追加效果（發動機率20%）：傷害變為2倍"
+    }
+   ],
+   "engine": [
+    "thm.scathe"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.scathe"
+  },
+  {
+   "action": 147,
+   "name": "中火焰",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 18,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 3,
+    "value": 15,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 18,
+     "toLevel": 34,
+     "values": {
+      "potency": 80
+     },
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：80\n追加效果：星極火\n在處於靈極冰狀態時會同時解除該狀態\n持續時間：永久"
+    },
+    {
+     "fromLevel": 35,
+     "toLevel": 100,
+     "values": {
+      "potency": 80
+     },
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：80\n追加效果：星極火最大階數\n在處於靈極冰狀態時會同時解除該狀態\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "thm.fire_ii"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.fire_ii"
+  },
+  {
+   "action": 7561,
+   "name": "即刻詠唱",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 18,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cooldownGroup": 44,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": true,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 18,
+     "toLevel": 100,
+     "values": {},
+     "text": "一定時間內，下次詠唱的魔法沒有任何詠唱時間\n持續時間：10秒"
+    }
+   ],
+   "engine": [
+    "caster.swiftcast"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 7447,
+   "name": "中雷電",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 26,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "meaning": "status (雲砧 3870 Thunderhead)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 26,
+     "toLevel": 100,
+     "values": {
+      "potency": 60,
+      "dotPotency": 30
+     },
+     "text": "對目標及其周圍敵人發動雷屬性範圍魔法攻擊 威力：60\n追加效果：雷屬性持續傷害\n威力：30 持續時間：18秒\n自身對目標附加的雷系魔法持續傷害效果同時只能存在一種\n發動條件：雲砧狀態中\n未處於星極火或靈極冰狀態時附加其中任意一種狀態，以及星極火與靈極冰狀態相互轉換時可獲得雲砧\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "thm.thunder_ii"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.thunder_ii"
+  },
+  {
+   "action": 157,
+   "name": "魔法護盾",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 30,
+   "quest": 65889,
+   "questName": "膽小之人的勇氣",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 22,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 30,
+     "toLevel": 100,
+     "values": {},
+     "text": "為自身張開一個防護罩，在一定時間內能抵消相當於最大HP30%的傷害量\n抵消的傷害量超過上限時防護罩自動消失\n持續時間：20秒"
+    }
+   ],
+   "engine": [
+    "thm.manaward"
+   ],
+   "status": "implemented",
+   "statusNote": "thm.manaward"
+  },
+  {
+   "action": 158,
+   "name": "魔泉",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 30,
+   "quest": 66609,
+   "questName": "罪人的低語，命運的神諭",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 24,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 30,
+     "toLevel": 57,
+     "values": {},
+     "text": "恢復自身全部MP\n追加效果：星極火最大階數 持續時間：永久\n追加效果：雲砧 持續時間：永久\n發動條件：星極火狀態中"
+    },
+    {
+     "fromLevel": 58,
+     "toLevel": 89,
+     "values": {},
+     "text": "恢復自身全部MP\n追加效果：星極火最大階數 持續時間：永久\n追加效果：雲砧 持續時間：永久\n追加效果：3階靈極心\n靈極心效果：抵消星極火狀態中發動火系魔法增加的MP消耗\n另外，發動火光時會消耗全部的靈極心將MP消耗降為2/3\n發動條件：星極火狀態中"
+    },
+    {
+     "fromLevel": 90,
+     "toLevel": 100,
+     "values": {},
+     "text": "恢復自身全部MP\n追加效果：星極火最大階數 持續時間：永久\n追加效果：雲砧 持續時間：永久\n追加效果：3階靈極心\n靈極心效果：抵消星極火狀態中發動火系魔法增加的MP消耗\n另外，發動火光時會消耗全部的靈極心將MP消耗降為2/3\n追加效果：悖論水晶\n發動條件：星極火狀態中"
+    }
+   ],
+   "engine": [
+    "blm.manafont"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.manafont"
+  },
+  {
+   "action": 152,
+   "name": "大火焰",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 35,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 3.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 20,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 35,
+     "toLevel": 100,
+     "values": {
+      "potency": 290
+     },
+     "text": "對目標發動火屬性魔法攻擊 威力：290\n追加效果：星極火最大階數 持續時間：永久\n在處於靈極冰狀態時會同時解除該狀態"
+    }
+   ],
+   "engine": [
+    "blm.fire_shift"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.fire_shift"
+  },
+  {
+   "action": 154,
+   "name": "大暴雪",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 35,
+   "quest": 66610,
+   "questName": "預言的時刻，獻祭的鮮血",
+   "gcd": true,
+   "castSeconds": 3.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 35,
+     "toLevel": 100,
+     "values": {
+      "potency": 290
+     },
+     "text": "對目標發動冰屬性魔法攻擊 威力：290\n追加效果：靈極冰最大階數 持續時間：永久\n在處於星極火狀態時會同時解除該狀態"
+    }
+   ],
+   "engine": [
+    "blm.ice_shift"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.ice_shift"
+  },
+  {
+   "action": 16506,
+   "name": "靈極魂",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 35,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 35,
+     "toLevel": 57,
+     "values": {},
+     "text": "為自身附加靈極冰狀態\n追加效果：自身MP不滿時，會根據靈極冰階數恢復相應的MP\n1/2/3階時的恢復量：2500/5000/10000\n自身處於非戰鬥狀態時，為自身附加最大階數的靈極冰，如果自身MP不滿，則恢復10000點MP\n發動條件：靈極冰狀態中"
+    },
+    {
+     "fromLevel": 58,
+     "toLevel": 100,
+     "values": {},
+     "text": "為自身附加靈極冰狀態及1階靈極心\n靈極心效果：抵消星極火狀態中發動火系魔法增加的MP消耗\n另外，發動火光時會消耗全部的靈極心將MP消耗降為2/3\n追加效果：自身MP不滿時，會根據靈極冰階數恢復相應的MP\n1/2/3階時的恢復量：2500/5000/10000\n自身處於非戰鬥狀態時，為自身附加最大階數的靈極冰和靈極心，如果自身MP不滿，則恢復10000點MP\n發動條件：靈極冰狀態中"
+    }
+   ],
+   "engine": [
+    "blm.umbral_soul"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.umbral_soul"
+  },
+  {
+   "action": 159,
+   "name": "冰寒",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 40,
+   "quest": 66611,
+   "questName": "他鄉的知己，異族的友人",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 3,
+    "value": 10,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 40,
+     "toLevel": 57,
+     "values": {
+      "potency": 120
+     },
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：120\n發動條件：靈極冰狀態中"
+    },
+    {
+     "fromLevel": 58,
+     "toLevel": 100,
+     "values": {
+      "potency": 120
+     },
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：120\n追加效果：3階靈極心\n靈極心效果：抵消星極火狀態中發動火系魔法增加的MP消耗\n另外，發動火光時會消耗全部的靈極心將MP消耗降為2/3\n發動條件：靈極冰狀態中"
+    }
+   ],
+   "engine": [
+    "blm.freeze"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.freeze"
+  },
+  {
+   "action": 7559,
+   "name": "沉穩詠唱",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 44,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 49,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": true,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 44,
+     "toLevel": 100,
+     "values": {},
+     "text": "一定時間內，詠唱的魔法不會被任何妨礙打斷\n同時，令除特定攻擊之外其他所有擊退與吸引效果失效\n持續時間：6秒"
+    }
+   ],
+   "engine": [
+    "caster.surecast"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 153,
+   "name": "大雷電",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 45,
+   "quest": 66612,
+   "questName": "勸誘的迷霧，陰沉的門扉",
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "meaning": "status (雲砧 3870 Thunderhead)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 45,
+     "toLevel": 100,
+     "values": {
+      "potency": 120,
+      "dotPotency": 50
+     },
+     "text": "對目標發動雷屬性魔法攻擊 威力：120\n追加效果：雷屬性持續傷害\n威力：50 持續時間：27秒\n自身對目標附加的雷系魔法持續傷害效果同時只能存在一種\n發動條件：雲砧狀態中\n未處於星極火或靈極冰狀態時附加其中任意一種狀態，以及星極火與靈極冰狀態相互轉換時可獲得雲砧\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "blm.thunder_iii"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.thunder_iii"
+  },
+  {
+   "action": 155,
+   "name": "乙太步",
+   "jobs": [
+    "THM",
+    "BLM"
+   ],
+   "level": 50,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 10.0,
+   "maxCharges": 0,
+   "cooldownGroup": 3,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 50,
+     "toLevel": 100,
+     "values": {},
+     "text": "指定一名隊員為目標，自身快速移動到目標身邊\n束縛狀態下無法發動"
+    }
+   ],
+   "engine": [
+    "thm.aetherial_manipulation"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 162,
+   "name": "火光",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 50,
+   "quest": 66614,
+   "questName": "黑魔的引導，法師的真實",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 4,
+    "value": 8,
+    "meaning": "all MP (minimum value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 50,
+     "toLevel": 99,
+     "values": {
+      "potency": 240
+     },
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：240\n攻擊複數敵人時，對目標之外的敵人威力降低30%\n追加效果：星極火最大階數 持續時間：永久\n發動條件：星極火狀態中"
+    },
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "potency": 240
+     },
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：240\n攻擊複數敵人時，對目標之外的敵人威力降低30%\n追加效果：星極火最大階數 持續時間：永久\n追加效果：3階星極魂\n星極火狀態結束時會解除該狀態\n發動條件：星極火狀態中"
+    }
+   ],
+   "engine": [
+    "blm.flare"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.flare"
+  },
+  {
+   "action": 3573,
+   "name": "黑魔紋",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 52,
+   "quest": 67215,
+   "questName": "意外的行程，懲惡的法師",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 2,
+   "cooldownGroup": 20,
+   "rangeMeters": 0,
+   "effectRangeMeters": 3,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 52,
+     "toLevel": 100,
+     "values": {
+      "charges": 2
+     },
+     "text": "在自身腳下生成黑魔紋\n黑魔紋效果：自身的自動攻擊間隔、魔法的詠唱及冷卻時間縮短15%\n持續時間：20秒\n累積次數：2\n發動條件：非黑魔紋狀態中"
+    }
+   ],
+   "engine": [
+    "blm.ley_lines"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.ley_lines"
+  },
+  {
+   "action": 3576,
+   "name": "超暴雪",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 58,
+   "quest": 67218,
+   "questName": "魯莽的制裁，正義的光輝",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 58,
+     "toLevel": 100,
+     "values": {
+      "potency": 300
+     },
+     "text": "對目標發動冰屬性魔法攻擊 威力：300\n追加效果：3階靈極心\n靈極心效果：抵消星極火狀態中發動火系魔法增加的MP消耗\n另外，發動火光時會消耗全部的靈極心將MP消耗降為2/3\n發動條件：靈極冰狀態中"
+    }
+   ],
+   "engine": [
+    "blm.blizzard_iv"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.blizzard_iv"
+  },
+  {
+   "action": 3577,
+   "name": "超火焰",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 60,
+   "quest": 67219,
+   "questName": "破壞的烈焰，治癒的清流",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 60,
+     "toLevel": 99,
+     "values": {
+      "potency": 300
+     },
+     "text": "對目標發動火屬性魔法攻擊 威力：300\n發動條件：星極火狀態中"
+    },
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "potency": 300
+     },
+     "text": "對目標發動火屬性魔法攻擊 威力：300\n追加效果：1階星極魂\n星極火狀態結束時會解除該狀態\n發動條件：星極火狀態中"
+    }
+   ],
+   "engine": [
+    "blm.fire_iv"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.fire_iv"
+  },
+  {
+   "action": 7419,
+   "name": "魔紋步",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 62,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 3.0,
+   "maxCharges": 0,
+   "cooldownGroup": 1,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 62,
+     "toLevel": 100,
+     "values": {},
+     "text": "快速移動到自身留下的黑魔紋中心\n束縛狀態下無法發動"
+    }
+   ],
+   "engine": [
+    "blm.between_lines"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 7420,
+   "name": "超雷電",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 64,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "meaning": "status (雲砧 3870 Thunderhead)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 64,
+     "toLevel": 100,
+     "values": {
+      "potency": 80,
+      "dotPotency": 35
+     },
+     "text": "對目標及其周圍敵人發動雷屬性範圍魔法攻擊 威力：80\n追加效果：雷屬性持續傷害\n威力：35 持續時間：21秒\n自身對目標附加的雷系魔法持續傷害效果同時只能存在一種\n發動條件：雲砧狀態中\n未處於星極火或靈極冰狀態時附加其中任意一種狀態，以及星極火與靈極冰狀態相互轉換時可獲得雲砧\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "blm.thunder_iv"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.thunder_iv"
+  },
+  {
+   "action": 7421,
+   "name": "三連詠唱",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 66,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 2,
+   "cooldownGroup": 19,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 66,
+     "toLevel": 100,
+     "values": {
+      "charges": 2
+     },
+     "text": "效果時間內，前3次詠唱的魔法沒有任何詠唱時間\n持續時間：15秒\n累積次數：2"
+    }
+   ],
+   "engine": [
+    "blm.triplecast"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.triplecast"
+  },
+  {
+   "action": 7422,
+   "name": "穢濁",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 70,
+   "quest": 68128,
+   "questName": "通向未來的記憶",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 23,
+    "value": 1,
+    "meaning": "通曉 Polyglot stacks"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 70,
+     "toLevel": 100,
+     "values": {
+      "potency": 600
+     },
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：600\n攻擊複數敵人時，對目標之外的敵人威力降低25%\n發動條件：通曉"
+    }
+   ],
+   "engine": [
+    "blm.foul"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.foul"
+  },
+  {
+   "action": 16505,
+   "name": "絕望",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 72,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 4,
+    "value": 8,
+    "meaning": "all MP (minimum value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 100,
+     "values": {
+      "potency": 350
+     },
+     "text": "對目標發動火屬性魔法攻擊 威力：350\n追加效果：星極火最大階數 持續時間：永久\n發動條件：星極火狀態中"
+    }
+   ],
+   "engine": [
+    "blm.despair"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.despair"
+  },
+  {
+   "action": 16507,
+   "name": "異言",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 80,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 23,
+    "value": 1,
+    "meaning": "通曉 Polyglot stacks"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "potency": 890
+     },
+     "text": "對目標發動無屬性魔法攻擊 威力：890\n發動條件：通曉"
+    }
+   ],
+   "engine": [
+    "blm.xenoglossy"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.xenoglossy"
+  },
+  {
+   "action": 25794,
+   "name": "高階中火焰",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 82,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 3,
+    "value": 15,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 82,
+     "toLevel": 100,
+     "values": {
+      "potency": 100
+     },
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：100\n追加效果：星極火最大階數\n在處於靈極冰狀態時會同時解除該狀態 持續時間：永久"
+    }
+   ],
+   "engine": [
+    "blm.high_fire_ii"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.high_fire_ii"
+  },
+  {
+   "action": 25795,
+   "name": "高階中暴雪",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 82,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 3,
+    "value": 8,
+    "meaning": "MP (value x100)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 82,
+     "toLevel": 100,
+     "values": {
+      "potency": 100
+     },
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：100\n追加效果：靈極冰最大階數\n在處於星極火狀態時會同時解除該狀態 持續時間：永久"
+    }
+   ],
+   "engine": [
+    "blm.high_blizzard_ii"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.high_blizzard_ii"
+  },
+  {
+   "action": 25796,
+   "name": "詳述",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 86,
+   "quest": 0,
+   "questName": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 21,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 86,
+     "toLevel": 100,
+     "values": {},
+     "text": "為自身附加通曉狀態\n發動條件：星極火或靈極冰狀態中"
+    }
+   ],
+   "engine": [
+    "blm.amplifier"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.amplifier"
+  },
+  {
+   "action": 25797,
+   "name": "悖論",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 90,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 76,
+    "value": 16,
+    "meaning": "悖論 marker (value x100 MP in Astral Fire, 0 in Umbral Ice per tooltip)"
+   },
+   "role": false,
+   "conditionalOnly": true,
+   "brackets": [
+    {
+     "fromLevel": 90,
+     "toLevel": 100,
+     "values": {
+      "potency": 540
+     },
+     "text": "對目標發動無屬性魔法攻擊 威力：540\n星極火狀態中追加效果：火苗\n持續時間：永久\n火苗效果：下次發動大火焰不消耗MP，同時也沒有詠唱時間\n靈極冰狀態中追加效果：本次發動悖論不消耗MP\n發動條件：悖論水晶\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰和暴雪變為悖論"
+    }
+   ],
+   "engine": [
+    "blm.paradox"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.paradox"
+  },
+  {
+   "action": 36986,
+   "name": "高階雷電",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 92,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "meaning": "status (雲砧 3870 Thunderhead)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 92,
+     "toLevel": 100,
+     "values": {
+      "potency": 150,
+      "dotPotency": 60
+     },
+     "text": "對目標發動雷屬性魔法攻擊 威力：150\n追加效果：雷屬性持續傷害\n威力：60 持續時間：30秒\n自身對目標附加的雷系魔法持續傷害效果同時只能存在一種\n發動條件：雲砧狀態中\n未處於星極火或靈極冰狀態時附加其中任意一種狀態，以及星極火與靈極冰狀態相互轉換時可獲得雲砧\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "blm.high_thunder"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.high_thunder"
+  },
+  {
+   "action": 36987,
+   "name": "高階中雷電",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 92,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "meaning": "status (雲砧 3870 Thunderhead)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 92,
+     "toLevel": 100,
+     "values": {
+      "potency": 100,
+      "dotPotency": 40
+     },
+     "text": "對目標及其周圍敵人發動雷屬性範圍魔法攻擊 威力：100\n追加效果：雷屬性持續傷害\n威力：40 持續時間：24秒\n自身對目標附加的雷系魔法持續傷害效果同時只能存在一種\n發動條件：雲砧狀態中\n未處於星極火或靈極冰狀態時附加其中任意一種狀態，以及星極火與靈極冰狀態相互轉換時可獲得雲砧\n持續時間：永久"
+    }
+   ],
+   "engine": [
+    "blm.high_thunder_ii"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.high_thunder_ii"
+  },
+  {
+   "action": 36988,
+   "name": "魔紋重置",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 96,
+   "quest": 67215,
+   "questName": "意外的行程，懲惡的法師",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 0,
+   "cooldownGroup": 9,
+   "rangeMeters": 0,
+   "effectRangeMeters": 3,
+   "cost": null,
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {},
+     "text": "在自身腳下重新設置黑魔紋\n新黑魔紋將繼承舊黑魔紋的持續時間\n發動條件：黑魔紋狀態中"
+    }
+   ],
+   "engine": [
+    "blm.retrace"
+   ],
+   "status": "implemented-manual",
+   "statusNote": "catalog gameplay manualIntervention: the automatic planner does not use it (player command only)"
+  },
+  {
+   "action": 36989,
+   "name": "耀星",
+   "jobs": [
+    "BLM"
+   ],
+   "level": 100,
+   "quest": 0,
+   "questName": null,
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "cost": {
+    "type": 98,
+    "value": 0,
+    "meaning": "星極魂 Astral Soul (tooltip: maximum stacks)"
+   },
+   "role": false,
+   "conditionalOnly": false,
+   "brackets": [
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "potency": 500
+     },
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：500\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：星極魂最大階數"
+    }
+   ],
+   "engine": [
+    "blm.flare_star"
+   ],
+   "status": "implemented",
+   "statusNote": "blm.flare_star"
+  }
+ ],
+ "traits": [
+  {
+   "trait": 296,
+   "name": "極性精通",
+   "level": 1,
+   "classJob": 7,
+   "quest": 0,
+   "text": "發動部分魔法後，對自身附加星極火或靈極冰狀態\n最大階數：1階 持續時間：永久\n\n星極火效果：火屬性魔法威力提高40%\n火屬性魔法消耗的MP提高2倍\nMP不會自然恢復\n冰屬性魔法消耗的MP變為0\n冰屬性魔法威力降低10%\n\n靈極冰效果：冰屬性魔法消耗的MP變為0\n冰屬性魔法命中時恢復2500點MP\n火屬性魔法消耗的MP變為0\n火屬性魔法威力降低10%",
+   "engine": [
+    "thm.elemental_aspects"
+   ]
+  },
+  {
+   "trait": 29,
+   "name": "技能效果提高",
+   "level": 20,
+   "classJob": 7,
+   "quest": 0,
+   "text": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍",
+   "engine": [
+    "thm.damage_mastery"
+   ]
+  },
+  {
+   "trait": 458,
+   "name": "極性精通II",
+   "level": 20,
+   "classJob": 7,
+   "quest": 0,
+   "text": "星極火與靈極冰可以累積到2階\n累積到2階後會發動以下效果\n\n星極火效果：火屬性魔法威力提高60%\n冰屬性魔法威力降低20%\n\n靈極冰效果：冰屬性魔法命中時恢復5000點MP\n火屬性魔法威力降低20%",
+   "engine": [
+    "thm.elemental_aspects"
+   ]
+  },
+  {
+   "trait": 459,
+   "name": "極性精通III",
+   "level": 35,
+   "classJob": 7,
+   "quest": 0,
+   "text": "發動中火焰命中時，對自身附加最大階數的星極火狀態，發動中暴雪命中時，對自身附加最大階數的靈極冰狀態\n\n星極火與靈極冰可以累積到3階\n累積到3階後會發動以下效果\n\n星極火效果：火屬性魔法威力提高80%\n冰屬性魔法威力降低30%\n冰屬性魔法詠唱時間減半\n\n靈極冰效果：冰屬性魔法命中時恢復10000點MP\n火屬性魔法威力降低30%\n火屬性魔法詠唱時間減半",
+   "engine": [
+    "thm.elemental_aspects"
+   ]
+  },
+  {
+   "trait": 31,
+   "name": "技能效果提高II",
+   "level": 40,
+   "classJob": 7,
+   "quest": 0,
+   "text": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍",
+   "engine": [
+    "thm.damage_mastery"
+   ]
+  },
+  {
+   "trait": 32,
+   "name": "火苗",
+   "level": 42,
+   "classJob": 7,
+   "quest": 0,
+   "text": "下次詠唱大火焰時不需要詠唱時間也不會消耗MP\n持續時間：永久\n發動條件：火焰（發動機率40%）",
+   "engine": [
+    "thm.firestarter"
+   ]
+  },
+  {
+   "trait": 171,
+   "name": "雷電精通",
+   "level": 45,
+   "classJob": 25,
+   "quest": 66612,
+   "text": "雷電變為大雷電",
+   "engine": [
+    "blm.thunder_iii"
+   ]
+  },
+  {
+   "trait": 460,
+   "name": "天語",
+   "level": 56,
+   "classJob": 25,
+   "quest": 67217,
+   "text": "自身發動魔法攻擊造成的傷害提高5%\n發動條件：星極火或靈極冰狀態中",
+   "engine": [
+    "blm.enochian"
+   ]
+  },
+  {
+   "trait": 295,
+   "name": "靈極心",
+   "level": 58,
+   "classJob": 25,
+   "quest": 0,
+   "text": "對自身附加靈極心狀態\n發動條件：魔泉、靈極魂、冰寒發動時",
+   "engine": [
+    "blm.umbral_hearts"
+   ]
+  },
+  {
+   "trait": 172,
+   "name": "雷電精通II",
+   "level": 64,
+   "classJob": 25,
+   "quest": 0,
+   "text": "中雷電變為超雷電",
+   "engine": [
+    "blm.thunder_iv"
+   ]
+  },
+  {
+   "trait": 174,
+   "name": "天語效果提高",
+   "level": 70,
+   "classJob": 25,
+   "quest": 68128,
+   "text": "對自身附加通曉狀態\n發動條件：令天語狀態持續30秒\n另外，天語的效果量提高到10%",
+   "engine": [
+    "blm.enochian",
+    "blm.polyglot"
+   ]
+  },
+  {
+   "trait": 322,
+   "name": "天語效果提高II",
+   "level": 78,
+   "classJob": 25,
+   "quest": 0,
+   "text": "天語的效果量提高到15%",
+   "engine": [
+    "blm.enochian"
+   ]
+  },
+  {
+   "trait": 297,
+   "name": "通曉效果提高",
+   "level": 80,
+   "classJob": 25,
+   "quest": 0,
+   "text": "通曉可以累積到2階",
+   "engine": [
+    "blm.polyglot"
+   ]
+  },
+  {
+   "trait": 461,
+   "name": "穢濁效果提高",
+   "level": 80,
+   "classJob": 25,
+   "quest": 0,
+   "text": "發動穢濁不需要詠唱時間",
+   "engine": [
+    "blm.foul"
+   ]
+  },
+  {
+   "trait": 462,
+   "name": "極性精通IV",
+   "level": 82,
+   "classJob": 25,
+   "quest": 0,
+   "text": "中火焰變為高階中火焰，中暴雪變為高階中暴雪",
+   "engine": [
+    "blm.high_blizzard_ii",
+    "blm.high_fire_ii"
+   ]
+  },
+  {
+   "trait": 463,
+   "name": "魔泉效果提高",
+   "level": 84,
+   "classJob": 25,
+   "quest": 0,
+   "text": "魔泉的冷卻時間縮短到100秒",
+   "engine": [
+    "blm.manafont"
+   ]
+  },
+  {
+   "trait": 509,
+   "name": "天語效果提高III",
+   "level": 86,
+   "classJob": 25,
+   "quest": 0,
+   "text": "天語的效果量提高到22%",
+   "engine": [
+    "blm.enochian"
+   ]
+  },
+  {
+   "trait": 465,
+   "name": "極性精通V",
+   "level": 90,
+   "classJob": 25,
+   "quest": 0,
+   "text": "點亮悖論水晶\n該狀態附加後暴雪與火焰變為悖論\n解除星極火與靈極冰狀態後，悖論水晶也會變暗\n發動條件：自身星極火或靈極冰與靈極心最大階數時，將自身的狀態轉變為相反的屬性",
+   "engine": [
+    "blm.paradox"
+   ]
+  },
+  {
+   "trait": 613,
+   "name": "雷電精通III",
+   "level": 92,
+   "classJob": 25,
+   "quest": 0,
+   "text": "大雷電變為高階雷電，超雷電變為高階中雷電",
+   "engine": [
+    "blm.high_thunder",
+    "blm.high_thunder_ii"
+   ]
+  },
+  {
+   "trait": 644,
+   "name": "即刻詠唱效果提高",
+   "level": 94,
+   "classJob": 0,
+   "quest": 0,
+   "text": "即刻詠唱的冷卻時間縮短到40秒",
+   "engine": []
+  },
+  {
+   "trait": 614,
+   "name": "黑魔紋效果提高",
+   "level": 96,
+   "classJob": 25,
+   "quest": 0,
+   "text": "可以發動魔紋重置\n發動條件：黑魔紋狀態中",
+   "engine": [
+    "blm.retrace"
+   ]
+  },
+  {
+   "trait": 659,
+   "name": "天語效果提高IV",
+   "level": 96,
+   "classJob": 25,
+   "quest": 0,
+   "text": "天語的效果量提高到27%",
+   "engine": [
+    "blm.enochian"
+   ]
+  },
+  {
+   "trait": 615,
+   "name": "通曉效果提高II",
+   "level": 98,
+   "classJob": 25,
+   "quest": 0,
+   "text": "通曉的累積次數增加到3次",
+   "engine": [
+    "blm.polyglot"
+   ]
+  },
+  {
+   "trait": 643,
+   "name": "昏亂效果提高",
+   "level": 98,
+   "classJob": 0,
+   "quest": 0,
+   "text": "昏亂的持續時間延長到15秒",
+   "engine": []
+  },
+  {
+   "trait": 616,
+   "name": "星極火效果提高",
+   "level": 100,
+   "classJob": 25,
+   "quest": 0,
+   "text": "對自身附加星極魂狀態\n最大階數：6階\n發動條件：超火焰或火光命中時\n同時，發動絕望不需要詠唱時間",
+   "engine": [
+    "blm.astral_soul",
+    "blm.despair"
+   ]
+  }
+ ],
+ "gaugeRules": {
+  "mana": {
+   "maximum": 10000,
+   "source": "Trait 296/458/459 text: Umbral Ice 3 restores 10000 MP / Umbral Soul out of combat 10000; catalog thm.elemental_aspects manaMax 10000"
+  },
+  "elements": {
+   "maximumByLevel": {
+    "1": 1,
+    "20": 2,
+    "35": 3
+   },
+   "exclusive": true,
+   "source": "Trait 296 極性精通 Lv1 最大階數1, 458 極性精通II Lv20 2階, 459 極性精通III Lv35 3階; gauge-wire.json THM/BLM client gate 0xe7f170[6]"
+  },
+  "umbralHearts": {
+   "maximumByLevel": {
+    "58": 3
+   },
+   "source": "Trait 295 靈極心 Lv58; Action 3576 超暴雪 / 159 冰寒 [58-100] / 158 魔泉 [58-100] text 3階靈極心"
+  },
+  "enochian": {
+   "maximumByLevel": {
+    "56": 1
+   },
+   "quest": 67217,
+   "source": "Trait 460 天語 Lv56 Quest 67217"
+  },
+  "polyglot": {
+   "maximumByLevel": {
+    "70": 1,
+    "80": 2,
+    "98": 3
+   },
+   "quest": 68128,
+   "source": "Trait 174 天語效果提高 Lv70 Quest 68128 (通曉 after 30 s of 天語), 297 通曉效果提高 Lv80 2, 615 通曉效果提高II Lv98 3; gauge-wire.json gates 0xe7f170[3]/[13]"
+  },
+  "paradox": {
+   "maximumByLevel": {
+    "90": 1
+   },
+   "source": "Trait 465 極性精通V Lv90; gauge-wire.json gate 0xe7f170[4]"
+  },
+  "astralSoul": {
+   "maximumByLevel": {
+    "100": 6
+   },
+   "onlyInAstralFire": true,
+   "source": "Trait 616 星極火效果提高 Lv100 最大階數6階; Action 3577/162 [100] text 星極火狀態結束時會解除該狀態"
+  },
+  "firestarter": {
+   "maximumByLevel": {
+    "42": 1
+   },
+   "source": "Trait 32 火苗 Lv42 (Fire 141 [42-100] 40%)"
+  }
+ },
+ "ownedByLevel": {
+  "1": {
+   "job": "THM",
+   "allQuests": [
+    142
+   ],
+   "noGateQuest": [
+    142
+   ]
+  },
+  "2": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142
+   ],
+   "noGateQuest": [
+    141,
+    142
+   ]
+  },
+  "3": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142
+   ],
+   "noGateQuest": [
+    141,
+    142
+   ]
+  },
+  "4": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    149
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    149
+   ]
+  },
+  "5": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    149
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    149
+   ]
+  },
+  "6": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149
+   ]
+  },
+  "7": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149
+   ]
+  },
+  "8": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560
+   ]
+  },
+  "9": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560
+   ]
+  },
+  "10": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25880
+   ]
+  },
+  "11": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25880
+   ]
+  },
+  "12": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25793,
+    25880
+   ]
+  },
+  "13": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    25793,
+    25880
+   ]
+  },
+  "14": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "15": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    156,
+    7560,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "16": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    156,
+    7560,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "17": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    149,
+    156,
+    7560,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    149,
+    7560,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "18": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "19": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "20": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "21": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "22": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "23": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "24": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "25": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "26": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "27": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "28": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "29": {
+   "job": "THM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "30": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "31": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "32": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "33": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "34": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    7447,
+    7560,
+    7561,
+    7562,
+    25793,
+    25880
+   ]
+  },
+  "35": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "36": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "37": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "38": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "39": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "40": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "41": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "42": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "43": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "44": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "45": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "46": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "47": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "48": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "49": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    156,
+    157,
+    158,
+    159,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "50": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "51": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "52": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "53": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "54": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "55": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "56": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "57": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "58": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "59": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "60": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "61": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "62": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "63": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "64": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "65": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "66": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "67": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "68": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "69": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "70": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "71": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "72": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "73": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "74": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "75": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "76": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "77": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "78": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "79": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    25793,
+    25880
+   ]
+  },
+  "80": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25880
+   ]
+  },
+  "81": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25880
+   ]
+  },
+  "82": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ]
+  },
+  "83": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ]
+  },
+  "84": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ]
+  },
+  "85": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25880
+   ]
+  },
+  "86": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ]
+  },
+  "87": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ]
+  },
+  "88": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ]
+  },
+  "89": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ]
+  },
+  "90": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "91": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "92": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "93": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "94": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "95": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "96": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987,
+    36988
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "97": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987,
+    36988
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "98": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987,
+    36988
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "99": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987,
+    36988
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987
+   ],
+   "conditional": [
+    25797
+   ]
+  },
+  "100": {
+   "job": "BLM",
+   "allQuests": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    162,
+    3573,
+    3576,
+    3577,
+    7419,
+    7420,
+    7421,
+    7422,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987,
+    36988,
+    36989
+   ],
+   "noGateQuest": [
+    141,
+    142,
+    144,
+    147,
+    149,
+    152,
+    155,
+    7419,
+    7420,
+    7421,
+    7447,
+    7559,
+    7560,
+    7561,
+    7562,
+    16505,
+    16506,
+    16507,
+    25793,
+    25794,
+    25795,
+    25796,
+    25880,
+    36986,
+    36987,
+    36989
+   ],
+   "conditional": [
+    25797
+   ]
+  }
+ },
+ "gaps": [
+  {
+   "item": "Trait 174 天語效果提高 also raises 天語 to 10% at Lv70",
+   "rule": "blm.enochian sourceBonusByPermanentLevel has no per-quest step; with 67217 done and 68128 not done the engine applies 10% at Lv70 (one passive carries two gates)",
+   "status": "OPEN"
+  },
+  {
+   "item": "Action 3573 黑魔紋 / 7419 魔紋步 / 36988 魔紋重置",
+   "rule": "ground circle the caster must stand in; the engine models Ley Lines as a 15% cast/recast buff while within radiusMeters 3 of its position; Between the Lines and Retrace are manualIntervention (player command only)",
+   "status": "partial"
+  },
+  {
+   "item": "Action 155 乙太步 (ally dash), 157 魔法護盾 (self barrier), role actions 7560 昏亂 / 25880 催眠 / 7559 沉穩詠唱",
+   "rule": "manualIntervention in the catalog: never chosen by the automatic planner; for AI companions no party-mitigation logic exists (Addle)",
+   "status": "gap-for-ai"
+  },
+  {
+   "item": "Trait 616 Despair instant at Lv100",
+   "rule": "catalog blm.despair instantAtPermanentLevel 100 (implemented)",
+   "status": "implemented"
+  },
+  {
+   "item": "Action 25797 悖論 cost type 76",
+   "rule": "engine ManaCost: 1600 MP in Astral Fire, 0 in Umbral Ice (tooltip 靈極冰狀態中 本次發動悖論不消耗MP); the 1600 is the sheet value 16 x100",
+   "status": "implemented"
+  },
+  {
+   "item": "Fire in Umbral Ice / Blizzard in Astral Fire only clear the element",
+   "rule": "Action 141/142 tooltip; engine oppositeElementOnlyClears (E24 gauge audit 3)",
+   "status": "implemented"
+  }
+ ]
+}

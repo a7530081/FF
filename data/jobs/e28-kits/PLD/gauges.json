@@ -1,0 +1,136 @@
+{
+ "schema": "e28-kit-gauges/1",
+ "job": "PLD",
+ "gauges": [
+  {
+   "id": "oath",
+   "name": "忠義",
+   "maximum": 100,
+   "unlockLevel": 35,
+   "unlockQuest": 66592,
+   "gainPerAutoAttack": 5,
+   "spenders": {
+    "盾陣 3542 / 聖盾陣 25746": 50,
+    "干預 7382": 50,
+    "保護 27": 50
+   },
+   "source": "trait 209 忠義精通 (發動時獲得5點忠義量值 / 自動攻擊命中時); costs = Action primaryCost type 41",
+   "provenance": "sheet",
+   "engine": "existing resource oath in data/jobs/curated/pld.kit.json"
+  },
+  {
+   "id": "mana",
+   "name": "MP",
+   "maximum": 10000,
+   "provenance": "engine default (CombatWorld ActorState.MaxMana); the sheet has no MP column in the local export",
+   "regeneration": "ManaPerThreeSeconds 200 (the project value of the other starting classes); INFERRED for PLD",
+   "restoredBy": {
+    "暴亂劍 (combo)": [
+     "Lv58 trait 246",
+     "web 1000"
+    ],
+    "日珥斬 (combo)": [
+     "Lv72 trait 261",
+     "web 500"
+    ],
+    "深奧之靈/償贖劍": [
+     "Lv58 trait 246 / Lv86",
+     "web 500"
+    ],
+    "贖罪劍/祈告劍/葬送劍": [
+     "Lv76 sheet text 恢復自身MP",
+     "web 400"
+    ],
+    "costs": "sheet type 3 value x 100 (聖靈/聖環/悔罪/信念/真理/英勇 2000, 深仁厚澤 4000), halved by trait 207 from Lv64"
+   }
+  }
+ ],
+ "statuses": [
+  {
+   "id": "divine_might",
+   "sheetName": "神聖魔法效果提高",
+   "sourceStatusId": 2673,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "requiescat",
+   "sheetName": "安魂祈禱",
+   "sourceStatusId": 1368,
+   "seconds": 30,
+   "stacks": 4,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "confiteor_ready",
+   "sheetName": "悔罪預備",
+   "sourceStatusId": 3019,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "sword_oath_ready",
+   "sheetName": "贖罪劍預備",
+   "sourceStatusId": 1902,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "supplication_ready",
+   "sheetName": "祈告劍預備",
+   "sourceStatusId": 3827,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "sepulchre_ready",
+   "sheetName": "葬送劍預備",
+   "sourceStatusId": 3828,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "goring_blade_ready",
+   "sheetName": "瀝血劍預備",
+   "sourceStatusId": 3847,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "blade_of_honor_ready",
+   "sheetName": "榮耀之劍預備",
+   "sourceStatusId": 3831,
+   "seconds": 30,
+   "stacks": 1,
+   "provenance": "sheet (status row + action text)"
+  },
+  {
+   "id": "blade_faith_ready",
+   "sheetName": "信念之劍預備",
+   "seconds": 30,
+   "provenance": "engine (internal Confiteor chain state; sheet gives a combo predecessor instead)"
+  },
+  {
+   "id": "blade_truth_ready",
+   "sheetName": "真理之劍預備",
+   "seconds": 30,
+   "provenance": "engine (internal Confiteor chain state; sheet gives a combo predecessor instead)"
+  },
+  {
+   "id": "blade_valor_ready",
+   "sheetName": "英勇之劍預備",
+   "seconds": 30,
+   "provenance": "engine (internal Confiteor chain state; sheet gives a combo predecessor instead)"
+  }
+ ],
+ "stackRules": {
+  "requiescat": "4 stacks, 30 s; 聖靈/聖環 under it, 悔罪 and the blades each spend one (web-informed; sheet: 聖靈威力 600 when 安魂祈禱 and 神聖魔法效果提高 coexist the latter applies first)",
+  "divine_might": "30 s, one use by 聖靈 or 聖環 (sheet 2673)"
+ }
+}

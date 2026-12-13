@@ -1,0 +1,448 @@
+{
+ "schemaVersion": 1,
+ "job": "GNB",
+ "autoRotation": {
+  "model": "tank-v1",
+  "design": "docs/auto-rotation-design.md 3.6.9, 3.9.2; engine: src/Reimagined.Combat/RoleRotation.cs (tank duties) + SpecRotation.cs (damage)",
+  "note": "Same tank-v1 ladder as WAR/PLD: invulnerable (superbolide) <20% HP, provoke on a loose enemy, long mitigation (nebula, camouflage, rampart) by predicted HP, short mitigation (heart_of_stone/corundum), reprisal, stance (royal_guard), gauge generator (bloodfest at 0 cartridges). Damage comes from spec-rotations/gnb.json.",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR ally tank buster window 4 s)"
+   },
+   "invulnerableBelowFraction": {
+    "value": 0.2,
+    "source": "read WRA PLD_Mitigation_NonBoss_HallowedGround_Health 20 @e34e8b8489; plus BMR PendingHPRaw <= 0"
+   },
+   "longMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "read BMR xan/AI/Tank.cs PendingHPRatio < 0.6 UseOneMit @30dea8fa25"
+   },
+   "shortMitigationBelowFraction": {
+    "value": 0.8,
+    "source": "read BMR Tank.cs PendingHPRatio < 0.8 short mit @30dea8fa25"
+   },
+   "tankbusterWindowSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR uses the buster time as the mitigation deadline)"
+   },
+   "comboBuffRefreshSeconds": {
+    "value": 10,
+    "source": "read WRA WAR_SurgingRefreshRange 10 @e34e8b8489"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data (docs/auto-rotation-design.md 3.6.3; RSR and WRA use no gate)"
+   },
+   "ogcdHoldForBuffSeconds": {
+    "value": 15,
+    "source": "read BMR xan PLD / WRA PLD: Spirits Within, Circle of Scorn when Fight or Flight cooldown > 15"
+   },
+   "thrillBelowFraction": {
+    "value": 0.6,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (Thrill of Battle below 0.60 HP); reading the predicted value as well is implementation_choice"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 10,
+    "targets": 3,
+    "source": "web-informed S2 (data/jobs/rotations/gnb.json): Demon Slice combo from 3 targets; spec aoeMinTargets 3"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "gnb.savage_claw",
+   "pool": false,
+   "reason": "Conditional follow-up of 烈牙 (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.wicked_talon",
+   "pool": false,
+   "reason": "Conditional follow-up of 猛獸爪 (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.noble_blood",
+   "pool": false,
+   "reason": "Conditional follow-up of 崛起之心 (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.lion_heart",
+   "pool": false,
+   "reason": "Conditional follow-up of 支配之心 (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.blasting_zone",
+   "pool": false,
+   "reason": "Evolution of 危險帶 by trait 259 危險帶精通 (Lv80)."
+  },
+  {
+   "abilityId": "gnb.jugular_rip",
+   "pool": false,
+   "reason": "Conditional follow-up (續劍 変化, sheet conditionalOnly, quest-gated): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.abdomen_tear",
+   "pool": false,
+   "reason": "Conditional follow-up (續劍 変化, sheet conditionalOnly, quest-gated): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.eye_gouge",
+   "pool": false,
+   "reason": "Conditional follow-up (續劍 変化, sheet conditionalOnly, quest-gated): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.hypervelocity",
+   "pool": false,
+   "reason": "Conditional follow-up (續劍 変化, sheet conditionalOnly, quest-gated): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.fated_brand",
+   "pool": false,
+   "reason": "Conditional follow-up (續劍 変化, sheet conditionalOnly, quest-gated): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "gnb.aurora",
+   "pool": false,
+   "reason": "Original-kit tank oGCD (HoT, charges 2 from Lv84 trait 425); not a draft card."
+  },
+  {
+   "abilityId": "gnb.nebula",
+   "pool": false,
+   "reason": "Original-kit tank defensive (replaced by 大星雲 at Lv92); not a draft card."
+  },
+  {
+   "abilityId": "gnb.great_nebula",
+   "pool": false,
+   "reason": "Evolution of 星雲 by trait 574 星雲精通 (Lv92)."
+  },
+  {
+   "abilityId": "gnb.heart_of_stone",
+   "pool": false,
+   "reason": "Original-kit tank defensive (replaced by 剛玉之心 at Lv82); not a draft card."
+  },
+  {
+   "abilityId": "gnb.heart_of_corundum",
+   "pool": false,
+   "reason": "Evolution of 石之心 by trait 424 石之心精通 (Lv82)."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "gnb.keen_edge",
+   "actionId": 16137,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.brutal_shell",
+   "actionId": 16139,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "gnb.solid_barrel",
+   "actionId": 16145,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "gnb.demon_slice",
+   "actionId": 16141,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.demon_slaughter",
+   "actionId": 16149,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "gnb.lightning_shot",
+   "actionId": 16143,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.burst_strike",
+   "actionId": 16162,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.sonic_break",
+   "actionId": 16153,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.fated_circle",
+   "actionId": 16163,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.gnashing_fang",
+   "actionId": 16146,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.savage_claw",
+   "actionId": 16147,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.wicked_talon",
+   "actionId": 16150,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.double_down",
+   "actionId": 25760,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.reign_of_beasts",
+   "actionId": 36937,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.noble_blood",
+   "actionId": 36938,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.lion_heart",
+   "actionId": 36939,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.danger_zone",
+   "actionId": 16144,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.blasting_zone",
+   "actionId": 16165,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.bow_shock",
+   "actionId": 16159,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.jugular_rip",
+   "actionId": 16156,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.abdomen_tear",
+   "actionId": 16157,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.eye_gouge",
+   "actionId": 16158,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.hypervelocity",
+   "actionId": 25759,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "gnb.fated_brand",
+   "actionId": 36936,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "cartridge",
+   "name": "晶壤",
+   "maximum": 2,
+   "maximumByLevel": {
+    "88": 3
+   },
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Trait 257 晶壤裝填 (Lv30, up to 2) and Trait 427 晶壤裝填效果提高 (Lv88, up to 3); Status 3043 晶壤"
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 320,
+   "name": "防護精通",
+   "level": 1,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "防護精通 (tank mastery: -20% damage taken, tank HP/damage modifiers): no engine key; covered by the player stat pipeline, OPEN"
+  },
+  {
+   "traitId": 257,
+   "name": "晶壤裝填",
+   "level": 30,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gauge 晶壤 (max 2): gnb.solid_barrel / gnb.demon_slaughter comboGaugeGain from Lv30/Lv40"
+  },
+  {
+   "traitId": 258,
+   "name": "殘暴彈效果提高",
+   "level": 52,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.brutal_shell comboApplyStatus brutal_shell fromLevel 52"
+  },
+  {
+   "traitId": 666,
+   "name": "無情效果提高",
+   "level": 54,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.no_mercy applyStatus ready_to_break fromLevel 54"
+  },
+  {
+   "traitId": 259,
+   "name": "危險帶精通",
+   "level": 80,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.blasting_zone evolution of gnb.danger_zone (Lv80)"
+  },
+  {
+   "traitId": 424,
+   "name": "石之心精通",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.heart_of_corundum evolution of gnb.heart_of_stone (Lv82)"
+  },
+  {
+   "traitId": 425,
+   "name": "極光效果提高",
+   "level": 84,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.aurora chargesByPermanentLevel 84 -> 2"
+  },
+  {
+   "traitId": 507,
+   "name": "技能威力提高",
+   "level": 84,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "potency tables (binding level values) from Lv84"
+  },
+  {
+   "traitId": 426,
+   "name": "續劍效果提高",
+   "level": 86,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.burst_strike applyStatus ready_to_blast fromLevel 86 (Hypervelocity)"
+  },
+  {
+   "traitId": 427,
+   "name": "晶壤裝填效果提高",
+   "level": 88,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gauge cartridge maximumByLevel 88 -> 3"
+  },
+  {
+   "traitId": 574,
+   "name": "星雲精通",
+   "level": 92,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.great_nebula evolution of gnb.nebula (Lv92)"
+  },
+  {
+   "traitId": 639,
+   "name": "鐵壁效果提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "鐵壁 +15% healing received from Lv94: no engine key, OPEN"
+  },
+  {
+   "traitId": 667,
+   "name": "技能威力提高II",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "potency tables (binding level values) from Lv94"
+  },
+  {
+   "traitId": 575,
+   "name": "續劍效果提高II",
+   "level": 96,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.fated_circle applyStatus ready_to_fated_brand fromLevel 96"
+  },
+  {
+   "traitId": 640,
+   "name": "雪仇效果提高",
+   "level": 98,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.reprisal durationByPermanentLevel 98 -> 15"
+  },
+  {
+   "traitId": 576,
+   "name": "血壤效果提高",
+   "level": 100,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gnb.bloodfest applyStatus ready_to_reign fromLevel 100"
+  }
+ ],
+ "animationLockSeconds": 0.6
+}

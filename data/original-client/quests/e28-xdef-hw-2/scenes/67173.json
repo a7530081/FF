@@ -1,0 +1,601 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 67173,
+ "nativeId": "HeaVna401_01637",
+ "name": "艾默里克的決心",
+ "level": 56,
+ "method": "work/e27/lanes/xdef-hw-2 build_xdef_hw_2.py (IsAcceptEvent hook chain, DP alignment, speaker validation)",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "decoded TC script speaker keys (data/story/scenes); no reference tier used"
+ },
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1012750,
+    "define": "ACTOR0",
+    "name": "奧爾什方",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#0",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#0)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "HAURCHEFANT",
+      "ESTINIEN"
+     ],
+     "talkLines": 6,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure: QuestOffer / QuestAccepted calls in the decoded script"
+   ],
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1012748,
+    "define": "ACTOR1",
+    "name": "艾斯蒂尼安",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ESTINIEN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 2 vs non-offer scene order): speaker name 艾斯蒂尼安"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": null,
+    "define": null,
+    "name": null,
+    "listenerKind": "territory",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "territory-event",
+   "stepType": "talk",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      851,
+      852
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 3 vs non-offer scene order): special event branch, cutscene or fade scene"
+   ],
+   "alignCost": 1,
+   "completesStep": null,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012753,
+    "define": "ACTOR2",
+    "name": "露琪亞",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 5}, {\"expr\": \"ret#5[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LUCIA"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 4 vs non-offer scene order): reward-scene"
+   ],
+   "alignCost": 0,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012754,
+    "define": "ACTOR3",
+    "name": "奧爾什方",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "HAURCHEFANT"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 5 vs non-offer scene order): speaker name 奧爾什方"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012755,
+    "define": "ACTOR4",
+    "name": "艾德蒙・德・福爾唐伯爵",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "EDMONT"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 6 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 5 and 7) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012751,
+    "define": "ACTOR5",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 7 vs non-offer scene order): speaker name 阿爾菲諾"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012752,
+    "define": "ACTOR6",
+    "name": "艾斯蒂尼安",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 8,
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ESTINIEN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 8 vs non-offer scene order): speaker name 艾斯蒂尼安"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 8,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "unassignedBranches": [],
+ "unusedSceneSummary": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   1
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": 2,
+ "learnedSpeakerKeys": {
+  "艾斯蒂尼安": [
+   "ESTINIEN"
+  ],
+  "露琪亞": [
+   "LUCIA"
+  ],
+  "奧爾什方": [
+   "HAURCHEFANT"
+  ],
+  "阿爾菲諾": [
+   "ALPHINAUD"
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": []
+}

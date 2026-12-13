@@ -1,0 +1,2260 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "reference": "https://www.ffxiv.com.tw/web/intro/guide/battle/viper/",
+ "scope": "TC ClassJob 41 (VPR 毒蛇劍士), lane kit-VPR (E28). Everything numeric from data/jobs/generated/vpr (the local TC Action/Trait/Status export). Tier B: adds vprRequiresCombo / vprBoostStatus / vprBoostBonus / vprAlsoConsumes / vprCostWaiver (needs src/Reimagined.Combat/ViperRules.cs + HOOKS.md)",
+ "jobs": [
+  {
+   "id": "VPR",
+   "name": "毒蛇劍士",
+   "partyRole": "damage",
+   "progressionTrackId": "VPR",
+   "sourceClassJobId": 41,
+   "promotionLevel": 80,
+   "requiredUnlocks": [
+    "jobquest.70384"
+   ],
+   "requiredRoleAbilityIds": [
+    "vpr.second_wind",
+    "vpr.leg_sweep"
+   ],
+   "allowedSkillIds": [
+    "vpr.steel_fangs",
+    "vpr.reaving_fangs",
+    "vpr.hunters_sting",
+    "vpr.swiftskins_sting",
+    "vpr.flanksting",
+    "vpr.flanksbane",
+    "vpr.hindsting",
+    "vpr.hindsbane",
+    "vpr.writhing_snap",
+    "vpr.steel_maw",
+    "vpr.reaving_maw",
+    "vpr.hunters_bite",
+    "vpr.swiftskins_bite",
+    "vpr.jagged_maw",
+    "vpr.bloodied_maw",
+    "vpr.vicewinder",
+    "vpr.hunters_coil",
+    "vpr.swiftskins_coil",
+    "vpr.vicepit",
+    "vpr.hunters_den",
+    "vpr.swiftskins_den",
+    "vpr.twinfang_bite",
+    "vpr.twinblood_bite",
+    "vpr.twinfang_thresh",
+    "vpr.twinblood_thresh",
+    "vpr.uncoiled_twinfang",
+    "vpr.uncoiled_twinblood",
+    "vpr.uncoiled_fury",
+    "vpr.death_rattle",
+    "vpr.last_lash",
+    "vpr.serpents_ire",
+    "vpr.reawaken",
+    "vpr.first_generation",
+    "vpr.second_generation",
+    "vpr.third_generation",
+    "vpr.fourth_generation",
+    "vpr.ouroboros",
+    "vpr.first_legacy",
+    "vpr.second_legacy",
+    "vpr.third_legacy",
+    "vpr.fourth_legacy",
+    "vpr.slither",
+    "vpr.second_wind",
+    "vpr.leg_sweep"
+   ]
+  }
+ ],
+ "abilities": [
+  {
+   "id": "vpr.steel_fangs",
+   "name": "壹之牙【咬創】",
+   "sourceActionIds": [
+    34606
+   ],
+   "sourceUnlockLevel": 1,
+   "iconId": 3701,
+   "minPermanentLevel": 1,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.steel_fangs",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 180,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "consumesStatus": "vpr_honed_steel",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3772,
+      "id": "vpr_honed_reavers",
+      "name": "蛇銳牙【穿裂】",
+      "target": "self",
+      "seconds": 60
+     },
+     {
+      "id": "vpr_c1",
+      "name": "VPR內部：單體連擊第一步已命中",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "vprBoostStatus": "vpr_honed_steel",
+    "vprBoostBonus": 100
+   }
+  },
+  {
+   "id": "vpr.reaving_fangs",
+   "name": "壹之牙【穿裂】",
+   "sourceActionIds": [
+    34607
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 3702,
+   "minPermanentLevel": 10,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.reaving_fangs",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 180,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "consumesStatus": "vpr_honed_reavers",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3672,
+      "id": "vpr_honed_steel",
+      "name": "蛇銳牙【咬創】",
+      "target": "self",
+      "seconds": 60
+     },
+     {
+      "id": "vpr_c1",
+      "name": "VPR內部：單體連擊第一步已命中",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "vprBoostStatus": "vpr_honed_reavers",
+    "vprBoostBonus": 100
+   }
+  },
+  {
+   "id": "vpr.hunters_sting",
+   "name": "貳之牙【猛襲】",
+   "sourceActionIds": [
+    34608
+   ],
+   "sourceUnlockLevel": 5,
+   "iconId": 3703,
+   "minPermanentLevel": 5,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.hunters_sting",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 280,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "comboAfter": [
+     "vpr.steel_fangs",
+     "vpr.reaving_fangs"
+    ],
+    "applyStatus": [
+     {
+      "sourceStatusId": 3668,
+      "id": "vpr_hunters_instinct",
+      "name": "猛襲",
+      "target": "self",
+      "seconds": 40
+     }
+    ],
+    "vprRequiresCombo": true
+   }
+  },
+  {
+   "id": "vpr.swiftskins_sting",
+   "name": "貳之牙【疾速】",
+   "sourceActionIds": [
+    34609
+   ],
+   "sourceUnlockLevel": 20,
+   "iconId": 3704,
+   "minPermanentLevel": 20,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.swiftskins_sting",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 280,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "comboAfter": [
+     "vpr.steel_fangs",
+     "vpr.reaving_fangs"
+    ],
+    "applyStatus": [
+     {
+      "sourceStatusId": 3669,
+      "id": "vpr_swiftscaled",
+      "name": "疾速",
+      "target": "self",
+      "seconds": 40,
+      "gcdMultiplier": 0.85
+     }
+    ],
+    "vprRequiresCombo": true
+   }
+  },
+  {
+   "id": "vpr.flanksting",
+   "name": "參之牙【側擊】",
+   "sourceActionIds": [
+    34610
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3705,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.flanksting",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "comboAfter": [
+     "vpr.hunters_sting"
+    ],
+    "positional": "flank",
+    "positionalPotency": 380,
+    "consumesStatus": "vpr_venom_flanksting",
+    "gaugeGain": {
+     "vpr_offering": 10
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3647,
+      "id": "vpr_venom_hindsting",
+      "name": "銳牙【背擊】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_dr_ready",
+      "name": "VPR內部：蛇尾擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 55,
+      "chance": 1
+     }
+    ],
+    "vprRequiresCombo": true,
+    "vprBoostStatus": "vpr_venom_flanksting",
+    "vprBoostBonus": 100
+   }
+  },
+  {
+   "id": "vpr.flanksbane",
+   "name": "參之牙【側裂】",
+   "sourceActionIds": [
+    34611
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3706,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.flanksbane",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "comboAfter": [
+     "vpr.hunters_sting"
+    ],
+    "positional": "flank",
+    "positionalPotency": 380,
+    "consumesStatus": "vpr_venom_flanksbane",
+    "gaugeGain": {
+     "vpr_offering": 10
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3648,
+      "id": "vpr_venom_hindsbane",
+      "name": "銳牙【背裂】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_dr_ready",
+      "name": "VPR內部：蛇尾擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 55,
+      "chance": 1
+     }
+    ],
+    "vprRequiresCombo": true,
+    "vprBoostStatus": "vpr_venom_flanksbane",
+    "vprBoostBonus": 100
+   }
+  },
+  {
+   "id": "vpr.hindsting",
+   "name": "參之牙【背擊】",
+   "sourceActionIds": [
+    34612
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3707,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.hindsting",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "comboAfter": [
+     "vpr.swiftskins_sting"
+    ],
+    "positional": "rear",
+    "positionalPotency": 380,
+    "consumesStatus": "vpr_venom_hindsting",
+    "gaugeGain": {
+     "vpr_offering": 10
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3646,
+      "id": "vpr_venom_flanksbane",
+      "name": "銳牙【側裂】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_dr_ready",
+      "name": "VPR內部：蛇尾擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 55,
+      "chance": 1
+     }
+    ],
+    "vprRequiresCombo": true,
+    "vprBoostStatus": "vpr_venom_hindsting",
+    "vprBoostBonus": 100
+   }
+  },
+  {
+   "id": "vpr.hindsbane",
+   "name": "參之牙【背裂】",
+   "sourceActionIds": [
+    34613
+   ],
+   "sourceUnlockLevel": 30,
+   "iconId": 3708,
+   "minPermanentLevel": 30,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.hindsbane",
+   "tags": [
+    "physical",
+    "melee",
+    "combo"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "filler": true,
+    "comboAfter": [
+     "vpr.swiftskins_sting"
+    ],
+    "positional": "rear",
+    "positionalPotency": 380,
+    "consumesStatus": "vpr_venom_hindsbane",
+    "gaugeGain": {
+     "vpr_offering": 10
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3645,
+      "id": "vpr_venom_flanksting",
+      "name": "銳牙【側擊】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_dr_ready",
+      "name": "VPR內部：蛇尾擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 55,
+      "chance": 1
+     }
+    ],
+    "vprRequiresCombo": true,
+    "vprBoostStatus": "vpr_venom_hindsbane",
+    "vprBoostBonus": 100
+   }
+  },
+  {
+   "id": "vpr.writhing_snap",
+   "name": "飛蛇之牙",
+   "sourceActionIds": [
+    34632
+   ],
+   "sourceUnlockLevel": 15,
+   "iconId": 3727,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.writhing_snap",
+   "tags": [
+    "physical",
+    "melee",
+    "ranged"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 200,
+    "castSeconds": 0.0,
+    "rangeMeters": 20,
+    "filler": true,
+    "preservesCombo": true
+   }
+  },
+  {
+   "id": "vpr.steel_maw",
+   "name": "壹之大牙【咬創】",
+   "sourceActionIds": [
+    34614
+   ],
+   "sourceUnlockLevel": 25,
+   "iconId": 3709,
+   "minPermanentLevel": 25,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.steel_maw",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "filler": true,
+    "consumesStatus": "vpr_honed_steel",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3772,
+      "id": "vpr_honed_reavers",
+      "name": "蛇銳牙【穿裂】",
+      "target": "self",
+      "seconds": 60
+     },
+     {
+      "id": "vpr_c1aoe",
+      "name": "VPR內部：範圍連擊第一步已命中",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "vprBoostStatus": "vpr_honed_steel",
+    "vprBoostBonus": 20
+   }
+  },
+  {
+   "id": "vpr.reaving_maw",
+   "name": "壹之大牙【穿裂】",
+   "sourceActionIds": [
+    34615
+   ],
+   "sourceUnlockLevel": 35,
+   "iconId": 3710,
+   "minPermanentLevel": 35,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.reaving_maw",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 100,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "filler": true,
+    "consumesStatus": "vpr_honed_reavers",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3672,
+      "id": "vpr_honed_steel",
+      "name": "蛇銳牙【咬創】",
+      "target": "self",
+      "seconds": 60
+     },
+     {
+      "id": "vpr_c1aoe",
+      "name": "VPR內部：範圍連擊第一步已命中",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "vprBoostStatus": "vpr_honed_reavers",
+    "vprBoostBonus": 20
+   }
+  },
+  {
+   "id": "vpr.hunters_bite",
+   "name": "貳之大牙【猛襲】",
+   "sourceActionIds": [
+    34616
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3711,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.hunters_bite",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "area",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 130,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "filler": true,
+    "comboAfter": [
+     "vpr.steel_maw",
+     "vpr.reaving_maw"
+    ],
+    "applyStatus": [
+     {
+      "sourceStatusId": 3668,
+      "id": "vpr_hunters_instinct",
+      "name": "猛襲",
+      "target": "self",
+      "seconds": 40
+     }
+    ],
+    "vprRequiresCombo": true
+   }
+  },
+  {
+   "id": "vpr.swiftskins_bite",
+   "name": "貳之大牙【疾速】",
+   "sourceActionIds": [
+    34617
+   ],
+   "sourceUnlockLevel": 45,
+   "iconId": 3712,
+   "minPermanentLevel": 45,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.swiftskins_bite",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "area",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 130,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "filler": true,
+    "comboAfter": [
+     "vpr.steel_maw",
+     "vpr.reaving_maw"
+    ],
+    "applyStatus": [
+     {
+      "sourceStatusId": 3669,
+      "id": "vpr_swiftscaled",
+      "name": "疾速",
+      "target": "self",
+      "seconds": 40,
+      "gcdMultiplier": 0.85
+     }
+    ],
+    "vprRequiresCombo": true
+   }
+  },
+  {
+   "id": "vpr.jagged_maw",
+   "name": "參之大牙【亂擊】",
+   "sourceActionIds": [
+    34618
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3713,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.jagged_maw",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 140,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "filler": true,
+    "comboAfter": [
+     "vpr.hunters_bite",
+     "vpr.swiftskins_bite"
+    ],
+    "consumesStatus": "vpr_venom_jagged",
+    "gaugeGain": {
+     "vpr_offering": 10
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3650,
+      "id": "vpr_venom_bloodied",
+      "name": "大銳牙【亂裂】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_ll_ready",
+      "name": "VPR內部：蛇尾閃可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 60,
+      "chance": 1
+     }
+    ],
+    "vprRequiresCombo": true,
+    "vprBoostStatus": "vpr_venom_jagged",
+    "vprBoostBonus": 20
+   }
+  },
+  {
+   "id": "vpr.bloodied_maw",
+   "name": "參之大牙【亂裂】",
+   "sourceActionIds": [
+    34619
+   ],
+   "sourceUnlockLevel": 50,
+   "iconId": 3714,
+   "minPermanentLevel": 50,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.bloodied_maw",
+   "tags": [
+    "physical",
+    "melee",
+    "combo",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 140,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "filler": true,
+    "comboAfter": [
+     "vpr.hunters_bite",
+     "vpr.swiftskins_bite"
+    ],
+    "consumesStatus": "vpr_venom_bloodied",
+    "gaugeGain": {
+     "vpr_offering": 10
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3649,
+      "id": "vpr_venom_jagged",
+      "name": "大銳牙【亂擊】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_ll_ready",
+      "name": "VPR內部：蛇尾閃可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 60,
+      "chance": 1
+     }
+    ],
+    "vprRequiresCombo": true,
+    "vprBoostStatus": "vpr_venom_bloodied",
+    "vprBoostBonus": 20
+   }
+  },
+  {
+   "id": "vpr.vicewinder",
+   "name": "壹之蛇【強碎】",
+   "sourceActionIds": [
+    34620
+   ],
+   "sourceUnlockLevel": 65,
+   "iconId": 3715,
+   "minPermanentLevel": 65,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.vicewinder",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 500,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "preservesCombo": true,
+    "maxCharges": 2,
+    "cooldownSeconds": 40,
+    "cooldownGroup": "vpr.vice",
+    "gaugeGain": {
+     "vpr_coil": 1
+    },
+    "procStatus": [
+     {
+      "id": "vpr_hc_ready",
+      "name": "VPR內部：貳之蛇【猛襲】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 65,
+      "chance": 1
+     },
+     {
+      "id": "vpr_sc_ready",
+      "name": "VPR內部：貳之蛇【疾速】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 65,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.hunters_coil",
+   "name": "貳之蛇【猛襲】",
+   "sourceActionIds": [
+    34621
+   ],
+   "sourceUnlockLevel": 65,
+   "iconId": 3716,
+   "minPermanentLevel": 65,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.hunters_coil",
+   "tags": [
+    "physical",
+    "melee",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 570,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "preservesCombo": true,
+    "positional": "flank",
+    "positionalPotency": 620,
+    "gcdSeconds": 3.0,
+    "requiresStatus": "vpr_hc_ready",
+    "consumesStatus": "vpr_hc_ready",
+    "gaugeGain": {
+     "vpr_offering": 5
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3668,
+      "id": "vpr_hunters_instinct",
+      "name": "猛襲",
+      "target": "self",
+      "seconds": 40
+     }
+    ],
+    "procStatus": [
+     {
+      "sourceStatusId": 3657,
+      "id": "vpr_twin_fang",
+      "name": "雙銳牙【連擊】",
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 75,
+      "chance": 1
+     },
+     {
+      "id": "vpr_twf_ready",
+      "name": "VPR內部：雙牙連擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 75,
+      "chance": 1
+     },
+     {
+      "id": "vpr_twb_ready",
+      "name": "VPR內部：雙牙亂擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 75,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.swiftskins_coil",
+   "name": "貳之蛇【疾速】",
+   "sourceActionIds": [
+    34622
+   ],
+   "sourceUnlockLevel": 65,
+   "iconId": 3717,
+   "minPermanentLevel": 65,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.swiftskins_coil",
+   "tags": [
+    "physical",
+    "melee",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 570,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "preservesCombo": true,
+    "positional": "rear",
+    "positionalPotency": 620,
+    "gcdSeconds": 3.0,
+    "requiresStatus": "vpr_sc_ready",
+    "consumesStatus": "vpr_sc_ready",
+    "gaugeGain": {
+     "vpr_offering": 5
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3669,
+      "id": "vpr_swiftscaled",
+      "name": "疾速",
+      "target": "self",
+      "seconds": 40,
+      "gcdMultiplier": 0.85
+     }
+    ],
+    "procStatus": [
+     {
+      "sourceStatusId": 3658,
+      "id": "vpr_twin_blood",
+      "name": "雙銳牙【亂擊】",
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 75,
+      "chance": 1
+     },
+     {
+      "id": "vpr_twf_ready",
+      "name": "VPR內部：雙牙連擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 75,
+      "chance": 1
+     },
+     {
+      "id": "vpr_twb_ready",
+      "name": "VPR內部：雙牙亂擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 75,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.vicepit",
+   "name": "壹之大蛇【強碎】",
+   "sourceActionIds": [
+    34623
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3718,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.vicepit",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 220,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "preservesCombo": true,
+    "maxCharges": 2,
+    "cooldownSeconds": 40,
+    "cooldownGroup": "vpr.vice",
+    "gaugeGain": {
+     "vpr_coil": 1
+    },
+    "procStatus": [
+     {
+      "id": "vpr_hd_ready",
+      "name": "VPR內部：貳之大蛇【猛襲】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 70,
+      "chance": 1
+     },
+     {
+      "id": "vpr_sd_ready",
+      "name": "VPR內部：貳之大蛇【疾速】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 70,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.hunters_den",
+   "name": "貳之大蛇【猛襲】",
+   "sourceActionIds": [
+    34624
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3719,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.hunters_den",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 280,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "preservesCombo": true,
+    "gcdSeconds": 3.0,
+    "requiresStatus": "vpr_hd_ready",
+    "consumesStatus": "vpr_hd_ready",
+    "gaugeGain": {
+     "vpr_offering": 5
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3668,
+      "id": "vpr_hunters_instinct",
+      "name": "猛襲",
+      "target": "self",
+      "seconds": 40
+     }
+    ],
+    "procStatus": [
+     {
+      "sourceStatusId": 3659,
+      "id": "vpr_twin_fang_thresh",
+      "name": "雙銳牙【連閃】",
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 80,
+      "chance": 1
+     },
+     {
+      "id": "vpr_thf_ready",
+      "name": "VPR內部：雙牙連閃可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 80,
+      "chance": 1
+     },
+     {
+      "id": "vpr_thb_ready",
+      "name": "VPR內部：雙牙亂閃可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 80,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.swiftskins_den",
+   "name": "貳之大蛇【疾速】",
+   "sourceActionIds": [
+    34625
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 3720,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.swiftskins_den",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "buff"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 280,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "preservesCombo": true,
+    "gcdSeconds": 3.0,
+    "requiresStatus": "vpr_sd_ready",
+    "consumesStatus": "vpr_sd_ready",
+    "gaugeGain": {
+     "vpr_offering": 5
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3669,
+      "id": "vpr_swiftscaled",
+      "name": "疾速",
+      "target": "self",
+      "seconds": 40,
+      "gcdMultiplier": 0.85
+     }
+    ],
+    "procStatus": [
+     {
+      "sourceStatusId": 3660,
+      "id": "vpr_twin_blood_thresh",
+      "name": "雙銳牙【亂閃】",
+      "target": "self",
+      "seconds": 30,
+      "fromLevel": 80,
+      "chance": 1
+     },
+     {
+      "id": "vpr_thf_ready",
+      "name": "VPR內部：雙牙連閃可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 80,
+      "chance": 1
+     },
+     {
+      "id": "vpr_thb_ready",
+      "name": "VPR內部：雙牙亂閃可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 80,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.twinfang_bite",
+   "name": "雙牙連擊",
+   "sourceActionIds": [
+    34636
+   ],
+   "sourceUnlockLevel": 75,
+   "iconId": 3731,
+   "minPermanentLevel": 75,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.twinfang_bite",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 120,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.twin1",
+    "requiresStatus": "vpr_twf_ready",
+    "consumesStatus": "vpr_twf_ready",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3658,
+      "id": "vpr_twin_blood",
+      "name": "雙銳牙【亂擊】",
+      "target": "self",
+      "seconds": 30
+     }
+    ],
+    "vprBoostStatus": "vpr_twin_fang",
+    "vprBoostBonus": 50
+   }
+  },
+  {
+   "id": "vpr.twinblood_bite",
+   "name": "雙牙亂擊",
+   "sourceActionIds": [
+    34637
+   ],
+   "sourceUnlockLevel": 75,
+   "iconId": 3732,
+   "minPermanentLevel": 75,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.twinblood_bite",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 120,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.twin2",
+    "requiresStatus": "vpr_twb_ready",
+    "consumesStatus": "vpr_twb_ready",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3657,
+      "id": "vpr_twin_fang",
+      "name": "雙銳牙【連擊】",
+      "target": "self",
+      "seconds": 30
+     }
+    ],
+    "vprBoostStatus": "vpr_twin_blood",
+    "vprBoostBonus": 50
+   }
+  },
+  {
+   "id": "vpr.twinfang_thresh",
+   "name": "雙牙連閃",
+   "sourceActionIds": [
+    34638
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3733,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.twinfang_thresh",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 50,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.twin1",
+    "requiresStatus": "vpr_thf_ready",
+    "consumesStatus": "vpr_thf_ready",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3660,
+      "id": "vpr_twin_blood_thresh",
+      "name": "雙銳牙【亂閃】",
+      "target": "self",
+      "seconds": 30
+     }
+    ],
+    "vprBoostStatus": "vpr_twin_fang_thresh",
+    "vprBoostBonus": 30
+   }
+  },
+  {
+   "id": "vpr.twinblood_thresh",
+   "name": "雙牙亂閃",
+   "sourceActionIds": [
+    34639
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 3734,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.twinblood_thresh",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 50,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.twin2",
+    "requiresStatus": "vpr_thb_ready",
+    "consumesStatus": "vpr_thb_ready",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3659,
+      "id": "vpr_twin_fang_thresh",
+      "name": "雙銳牙【連閃】",
+      "target": "self",
+      "seconds": 30
+     }
+    ],
+    "vprBoostStatus": "vpr_twin_blood_thresh",
+    "vprBoostBonus": 30
+   }
+  },
+  {
+   "id": "vpr.uncoiled_twinfang",
+   "name": "飛蛇連尾擊",
+   "sourceActionIds": [
+    34644
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 3739,
+   "minPermanentLevel": 92,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.uncoiled_twinfang",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 120,
+    "castSeconds": 0.0,
+    "rangeMeters": 20,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.twin1",
+    "requiresStatus": "vpr_utf_ready",
+    "consumesStatus": "vpr_utf_ready",
+    "applyStatus": [
+     {
+      "sourceStatusId": 3666,
+      "id": "vpr_uncoiled_blood",
+      "name": "飛銳尾【亂尾】",
+      "target": "self",
+      "seconds": 60
+     }
+    ],
+    "vprBoostStatus": "vpr_uncoiled_fang",
+    "vprBoostBonus": 50
+   }
+  },
+  {
+   "id": "vpr.uncoiled_twinblood",
+   "name": "飛蛇亂尾擊",
+   "sourceActionIds": [
+    34645
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 3740,
+   "minPermanentLevel": 92,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.uncoiled_twinblood",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 120,
+    "castSeconds": 0.0,
+    "rangeMeters": 20,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.twin2",
+    "requiresStatus": "vpr_utb_ready",
+    "consumesStatus": "vpr_utb_ready",
+    "vprBoostStatus": "vpr_uncoiled_blood",
+    "vprBoostBonus": 50
+   }
+  },
+  {
+   "id": "vpr.uncoiled_fury",
+   "name": "飛蛇之尾",
+   "sourceActionIds": [
+    34633
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 3728,
+   "minPermanentLevel": 82,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.uncoiled_fury",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 680,
+    "castSeconds": 0.0,
+    "rangeMeters": 20,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.4,
+    "preservesCombo": true,
+    "gcdSeconds": 3.5,
+    "gaugeCost": {
+     "vpr_coil": 1
+    },
+    "procStatus": [
+     {
+      "sourceStatusId": 3665,
+      "id": "vpr_uncoiled_fang",
+      "name": "飛銳尾【連尾】",
+      "target": "self",
+      "seconds": 60,
+      "fromLevel": 92,
+      "chance": 1
+     },
+     {
+      "id": "vpr_utf_ready",
+      "name": "VPR內部：飛蛇連尾擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 92,
+      "chance": 1
+     },
+     {
+      "id": "vpr_utb_ready",
+      "name": "VPR內部：飛蛇亂尾擊可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 92,
+      "chance": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.death_rattle",
+   "name": "蛇尾擊",
+   "sourceActionIds": [
+    34634
+   ],
+   "sourceUnlockLevel": 55,
+   "iconId": 3729,
+   "minPermanentLevel": 55,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.death_rattle",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 280,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.tail",
+    "requiresStatus": "vpr_dr_ready",
+    "consumesStatus": "vpr_dr_ready"
+   }
+  },
+  {
+   "id": "vpr.last_lash",
+   "name": "蛇尾閃",
+   "sourceActionIds": [
+    34635
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 3730,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.last_lash",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 100,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.tail",
+    "requiresStatus": "vpr_ll_ready",
+    "consumesStatus": "vpr_ll_ready"
+   }
+  },
+  {
+   "id": "vpr.serpents_ire",
+   "name": "蛇靈氣",
+   "sourceActionIds": [
+    34647
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 3742,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.serpents_ire",
+   "tags": [
+    "physical",
+    "melee",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "cooldownSeconds": 120,
+    "cooldownGroup": "vpr.ire",
+    "requiresCombat": true,
+    "gaugeGain": {
+     "vpr_coil": 1
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3671,
+      "id": "vpr_ready_reawaken",
+      "name": "祖靈降臨預備",
+      "target": "self",
+      "seconds": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "vpr.reawaken",
+   "name": "祖靈降臨",
+   "sourceActionIds": [
+    34626
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3721,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.reawaken",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 750,
+    "castSeconds": 0.0,
+    "rangeMeters": 0,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "preservesCombo": true,
+    "gcdSeconds": 2.2,
+    "gaugeGain": {
+     "vpr_tribute": 5
+    },
+    "applyStatus": [
+     {
+      "sourceStatusId": 3670,
+      "id": "vpr_reawakened",
+      "name": "祖靈降臨",
+      "target": "self",
+      "seconds": 30
+     },
+     {
+      "id": "vpr_gen1_ready",
+      "name": "VPR內部：祖靈之牙【壹】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "vprCostWaiver": {
+     "gauge": "vpr_offering",
+     "amount": 50,
+     "status": "vpr_ready_reawaken"
+    }
+   }
+  },
+  {
+   "id": "vpr.first_generation",
+   "name": "祖靈之牙【壹】",
+   "sourceActionIds": [
+    34627
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3722,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.first_generation",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 480,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "preservesCombo": true,
+    "gcdSeconds": 2.0,
+    "requiresStatus": "vpr_gen1_ready",
+    "consumesStatus": "vpr_gen1_ready",
+    "gaugeCost": {
+     "vpr_tribute": 1
+    },
+    "applyStatus": [
+     {
+      "id": "vpr_gen2_ready",
+      "name": "VPR內部：祖靈之牙【貳】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_leg1_ready",
+      "name": "VPR內部：祖靈之蛇【壹】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 100,
+      "chance": 1
+     }
+    ],
+    "vprBoostStatus": "vpr_gen1_ready",
+    "vprBoostBonus": 200
+   }
+  },
+  {
+   "id": "vpr.second_generation",
+   "name": "祖靈之牙【貳】",
+   "sourceActionIds": [
+    34628
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3723,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.second_generation",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 480,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "preservesCombo": true,
+    "gcdSeconds": 2.0,
+    "requiresStatus": "vpr_gen2_ready",
+    "consumesStatus": "vpr_gen2_ready",
+    "gaugeCost": {
+     "vpr_tribute": 1
+    },
+    "applyStatus": [
+     {
+      "id": "vpr_gen3_ready",
+      "name": "VPR內部：祖靈之牙【參】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_leg2_ready",
+      "name": "VPR內部：祖靈之蛇【貳】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 100,
+      "chance": 1
+     }
+    ],
+    "vprBoostStatus": "vpr_gen2_ready",
+    "vprBoostBonus": 200
+   }
+  },
+  {
+   "id": "vpr.third_generation",
+   "name": "祖靈之牙【參】",
+   "sourceActionIds": [
+    34629
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3724,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.third_generation",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 480,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "preservesCombo": true,
+    "gcdSeconds": 2.0,
+    "requiresStatus": "vpr_gen3_ready",
+    "consumesStatus": "vpr_gen3_ready",
+    "gaugeCost": {
+     "vpr_tribute": 1
+    },
+    "applyStatus": [
+     {
+      "id": "vpr_gen4_ready",
+      "name": "VPR內部：祖靈之牙【肆】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true
+     }
+    ],
+    "procStatus": [
+     {
+      "id": "vpr_leg3_ready",
+      "name": "VPR內部：祖靈之蛇【參】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 100,
+      "chance": 1
+     }
+    ],
+    "vprBoostStatus": "vpr_gen3_ready",
+    "vprBoostBonus": 200
+   }
+  },
+  {
+   "id": "vpr.fourth_generation",
+   "name": "祖靈之牙【肆】",
+   "sourceActionIds": [
+    34630
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 3725,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.fourth_generation",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 480,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "preservesCombo": true,
+    "gcdSeconds": 2.0,
+    "requiresStatus": "vpr_gen4_ready",
+    "consumesStatus": "vpr_gen4_ready",
+    "gaugeCost": {
+     "vpr_tribute": 1
+    },
+    "procStatus": [
+     {
+      "id": "vpr_ouro_ready",
+      "name": "VPR內部：祖靈大蛇牙可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 96,
+      "chance": 1
+     },
+     {
+      "id": "vpr_leg4_ready",
+      "name": "VPR內部：祖靈之蛇【肆】可發動",
+      "target": "self",
+      "seconds": 30,
+      "projectStatus": true,
+      "fromLevel": 100,
+      "chance": 1
+     }
+    ],
+    "vprBoostStatus": "vpr_gen4_ready",
+    "vprBoostBonus": 200
+   }
+  },
+  {
+   "id": "vpr.ouroboros",
+   "name": "祖靈大蛇牙",
+   "sourceActionIds": [
+    34631
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 3726,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.ouroboros",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "weaponskill": true,
+    "potency": 1150,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "preservesCombo": true,
+    "gcdSeconds": 3.0,
+    "requiresStatus": "vpr_ouro_ready",
+    "consumesStatus": "vpr_ouro_ready",
+    "gaugeCost": {
+     "vpr_tribute": 1
+    },
+    "vprAlsoConsumes": [
+     "vpr_reawakened"
+    ]
+   }
+  },
+  {
+   "id": "vpr.first_legacy",
+   "name": "祖靈之蛇【壹】",
+   "sourceActionIds": [
+    34640
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3735,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.first_legacy",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.tail",
+    "requiresStatus": "vpr_leg1_ready",
+    "consumesStatus": "vpr_leg1_ready"
+   }
+  },
+  {
+   "id": "vpr.second_legacy",
+   "name": "祖靈之蛇【貳】",
+   "sourceActionIds": [
+    34641
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3736,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.second_legacy",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.tail",
+    "requiresStatus": "vpr_leg2_ready",
+    "consumesStatus": "vpr_leg2_ready"
+   }
+  },
+  {
+   "id": "vpr.third_legacy",
+   "name": "祖靈之蛇【參】",
+   "sourceActionIds": [
+    34642
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3737,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.third_legacy",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.tail",
+    "requiresStatus": "vpr_leg3_ready",
+    "consumesStatus": "vpr_leg3_ready"
+   }
+  },
+  {
+   "id": "vpr.fourth_legacy",
+   "name": "祖靈之蛇【肆】",
+   "sourceActionIds": [
+    34643
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 3738,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.fourth_legacy",
+   "tags": [
+    "physical",
+    "melee",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 5,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.35,
+    "cooldownSeconds": 1.0,
+    "cooldownGroup": "vpr.tail",
+    "requiresStatus": "vpr_leg4_ready",
+    "consumesStatus": "vpr_leg4_ready"
+   }
+  },
+  {
+   "id": "vpr.slither",
+   "name": "蛇行",
+   "sourceActionIds": [
+    34646
+   ],
+   "sourceUnlockLevel": 40,
+   "iconId": 3741,
+   "minPermanentLevel": 40,
+   "category": "active",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.slither",
+   "tags": [
+    "physical",
+    "melee",
+    "gap-closer"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "gapCloser": true,
+    "gapCloserStopMeters": 2,
+    "rangeMeters": 20,
+    "maxCharges": 2,
+    "chargesByPermanentLevel": {
+     "40": 2,
+     "84": 3
+    },
+    "cooldownSeconds": 30,
+    "cooldownGroup": "vpr.slither"
+   }
+  },
+  {
+   "id": "vpr.second_wind",
+   "name": "內丹",
+   "sourceActionIds": [
+    7541
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 821,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.second_wind",
+   "tags": [
+    "survival",
+    "heal"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "healPotency": 500,
+    "cooldownSeconds": 120.0,
+    "castSeconds": 0.0
+   }
+  },
+  {
+   "id": "vpr.leg_sweep",
+   "name": "掃腿",
+   "sourceActionIds": [
+    7863
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 824,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "VPR"
+   ],
+   "familyId": "viper.leg_sweep",
+   "tags": [
+    "control"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "stunSeconds": 3,
+    "cooldownSeconds": 40.0,
+    "rangeMeters": 3,
+    "castSeconds": 0.0
+   }
+  }
+ ],
+ "builds": [
+  {
+   "id": "vpr.foundation",
+   "name": "毒蛇劍士・基礎",
+   "jobIds": [
+    "VPR"
+   ],
+   "startingAbilityIds": [
+    "vpr.steel_fangs"
+   ],
+   "preferredTags": [
+    "melee",
+    "combo"
+   ],
+   "preferredFamilyIds": [
+    "viper.steel_fangs",
+    "viper.hunters_sting"
+   ],
+   "abilityPriority": [
+    "vpr.ouroboros",
+    "vpr.fourth_generation",
+    "vpr.reawaken",
+    "vpr.hunters_coil",
+    "vpr.vicewinder",
+    "vpr.flanksting",
+    "vpr.hunters_sting",
+    "vpr.steel_fangs"
+   ],
+   "approachDistance": 2.4,
+   "burstPolicy": "contextual"
+  }
+ ]
+}

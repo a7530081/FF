@@ -1,0 +1,1281 @@
+{
+ "schema": "e28-xdef-ew-2-quest/1",
+ "lane": "xdef-ew-2",
+ "questId": 69957,
+ "name": "捕獲彩蝶",
+ "nativeId": "AktKme103_04421",
+ "level": 86,
+ "genre": "曉月之終途",
+ "journalCategory": "曉月之終途主線任務",
+ "groups": [
+  "msq:endwalker"
+ ],
+ "chain": {
+  "position": 65,
+  "of": 155,
+  "slice": 2,
+  "orderKey": 37430,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   69956
+  ],
+  "previousNames": [
+   "跟隨厄爾庇斯花的指引"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 86,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1039996,
+  "name": "希斯拉德",
+  "territoryId": 961,
+  "levelRow": 8960216,
+  "position": [
+   262.537,
+   44.321,
+   771.436
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 961,
+   "instanceId": 8960216,
+   "policy": "quest-gated",
+   "layer": "QST_AktKme102",
+   "position": [
+    262.5374,
+    44.3215,
+    771.4363
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1039998,
+  "name": "希斯拉德",
+  "territoryId": 961,
+  "levelRow": 8960221,
+  "position": [
+   206.063,
+   20.562,
+   629.153
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 961,
+   "instanceId": 8960221,
+   "policy": "quest-gated",
+   "layer": "QST_AktKme103",
+   "position": [
+    206.063,
+    20.5621,
+    629.1533
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "前關門的希斯拉德有件很在意的事。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1039996,
+     "name": "希斯拉德",
+     "territoryId": 961,
+     "levelRow": 8960216,
+     "position": [
+      262.537,
+      44.321,
+      771.436
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 961,
+      "instanceId": 8960216,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme102",
+      "position": [
+       262.5374,
+       44.3215,
+       771.4363
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1039996,
+     "actorName": "希斯拉德",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1039997,
+     "actorName": "愛梅特賽爾克",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和希斯拉德對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1039998,
+     "name": "希斯拉德",
+     "territoryId": 961,
+     "levelRow": 8960221,
+     "position": [
+      206.063,
+      20.562,
+      629.153
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 961,
+      "instanceId": 8960221,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme103",
+      "position": [
+       206.063,
+       20.5621,
+       629.1533
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1039998,
+     "actorName": "希斯拉德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1039999,
+     "actorName": "愛梅特賽爾克",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 4,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "alsoTypes": [],
+   "kinds": [
+    "kill"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "削弱2種彩蝶的體力 使用〔…〕將其捕獲",
+     "qty": 2,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003232,
+       "name": "乙太繩",
+       "raw": [
+        2003232,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AH",
+     "max": 2,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "kills": [
+    {
+     "bnpcBaseId": 13448,
+     "qty": 2,
+     "todoIndex": 1,
+     "names": [
+      {
+       "bnpcNameId": 10613,
+       "name": "藍蝶"
+      }
+     ],
+     "nameStatus": "bound-reference-observation",
+     "nameEvidence": "community runtime observations (world-evidence-pack mappy_actor_observations / HP observations, 72 rows, territories [961]): BNpcBase 13448 carries exactly one BNpcName in the quest territory; name text from the TC BNpcName sheet; reference-derived, not seen in the TC client",
+     "observedNames": [
+      {
+       "bnpcNameId": 10613,
+       "name": "藍蝶",
+       "observations": 72,
+       "territories": [
+        961
+       ],
+       "datasets": [
+        "mappy_actor_observations",
+        "stats_monster_hp_observations_community"
+       ],
+       "inQuestTerritory": true
+      }
+     ],
+     "placement": {
+      "levelRows": [],
+      "instances": 0,
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {},
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    },
+    {
+     "bnpcBaseId": 13447,
+     "qty": 2,
+     "todoIndex": 1,
+     "names": [
+      {
+       "bnpcNameId": 10612,
+       "name": "紅蝶"
+      }
+     ],
+     "nameStatus": "bound-reference-observation",
+     "nameEvidence": "community runtime observations (world-evidence-pack mappy_actor_observations / HP observations, 78 rows, territories [961]): BNpcBase 13447 carries exactly one BNpcName in the quest territory; name text from the TC BNpcName sheet; reference-derived, not seen in the TC client",
+     "observedNames": [
+      {
+       "bnpcNameId": 10612,
+       "name": "紅蝶",
+       "observations": 78,
+       "territories": [
+        961
+       ],
+       "datasets": [
+        "mappy_actor_observations",
+        "stats_monster_hp_observations_community"
+       ],
+       "inQuestTerritory": true
+      }
+     ],
+     "placement": {
+      "levelRows": [],
+      "instances": 0,
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {},
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    },
+    {
+     "bnpcBaseId": 13449,
+     "qty": 2,
+     "todoIndex": 1,
+     "names": [
+      {
+       "bnpcNameId": 10614,
+       "name": "紫蝶"
+      }
+     ],
+     "nameStatus": "bound-reference-observation",
+     "nameEvidence": "community runtime observations (world-evidence-pack mappy_actor_observations / HP observations, 86 rows, territories [961]): BNpcBase 13449 carries exactly one BNpcName in the quest territory; name text from the TC BNpcName sheet; reference-derived, not seen in the TC client",
+     "observedNames": [
+      {
+       "bnpcNameId": 10614,
+       "name": "紫蝶",
+       "observations": 86,
+       "territories": [
+        961
+       ],
+       "datasets": [
+        "mappy_actor_observations",
+        "stats_monster_hp_observations_community"
+       ],
+       "inQuestTerritory": true
+      }
+     ],
+     "placement": {
+      "levelRows": [],
+      "instances": 0,
+      "evidence": "client-sheet Level rows (type 9)"
+     },
+     "spawnFile": {},
+     "bindingReference": {
+      "file": "data/story/quests/enemy-bindings.json",
+      "status": [
+       "unresolved"
+      ]
+     }
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "levelRow": 8960233,
+     "territoryId": 961,
+     "position": [
+      214.676,
+      8.338,
+      619.894
+     ],
+     "radius": 205.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 1,
+     "levelRow": 8960233,
+     "territoryId": 961,
+     "position": [
+      214.676,
+      8.338,
+      619.894
+     ],
+     "radius": 205.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 1,
+     "levelRow": 8960233,
+     "territoryId": 961,
+     "position": [
+      214.676,
+      8.338,
+      619.894
+     ],
+     "radius": 205.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 13448,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "kill",
+     "trigger": "kill",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 13447,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "kill",
+     "trigger": "kill",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 13449,
+     "actorName": null,
+     "actorDefine": null,
+     "listenerKind": "kill",
+     "trigger": "kill",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "other"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1039998,
+     "actorName": "希斯拉德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1039999,
+     "actorName": "愛梅特賽爾克",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "other"
+    },
+    {
+     "scene": 7,
+     "role": "other"
+    },
+    {
+     "scene": 9,
+     "role": "other"
+    },
+    {
+     "scene": 11,
+     "role": "talk"
+    },
+    {
+     "scene": 12,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給希斯拉德",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003233,
+       "name": "捕獲到的彩蝶",
+       "raw": [
+        2003233,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1039998,
+     "name": "希斯拉德",
+     "territoryId": 961,
+     "levelRow": 8960221,
+     "position": [
+      206.063,
+      20.562,
+      629.153
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 961,
+      "instanceId": 8960221,
+      "policy": "quest-gated",
+      "layer": "QST_AktKme103",
+      "position": [
+       206.063,
+       20.5621,
+       629.1533
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1039998,
+     "actorName": "希斯拉德",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1039999,
+     "actorName": "愛梅特賽爾克",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "reward"
+    },
+    {
+     "scene": 16,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1039996,
+   "name": "希斯拉德",
+   "levelRow": 8960216,
+   "territoryId": 961,
+   "position": [
+    262.537,
+    44.321,
+    771.436
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 961,
+    "instanceId": 8960216,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme102",
+    "position": [
+     262.5374,
+     44.3215,
+     771.4363
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1039997,
+   "name": "愛梅特賽爾克",
+   "levelRow": 8960218,
+   "territoryId": 961,
+   "position": [
+    260.393,
+    44.297,
+    772.949
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 961,
+    "instanceId": 8960218,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme102",
+    "position": [
+     260.393,
+     44.2969,
+     772.9492
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1039998,
+   "name": "希斯拉德",
+   "levelRow": 8960221,
+   "territoryId": 961,
+   "position": [
+    206.063,
+    20.562,
+    629.153
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 961,
+    "instanceId": 8960221,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme103",
+    "position": [
+     206.063,
+     20.5621,
+     629.1533
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1039999,
+   "name": "愛梅特賽爾克",
+   "levelRow": 8960222,
+   "territoryId": 961,
+   "position": [
+    207.338,
+    20.569,
+    629.999
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 961,
+    "instanceId": 8960222,
+    "policy": "quest-gated",
+    "layer": "QST_AktKme103",
+    "position": [
+     207.3384,
+     20.5692,
+     629.9994
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2003232,
+    "name": "乙太繩",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   },
+   {
+    "eventItemId": 2003233,
+    "name": "捕獲到的彩蝶",
+    "instruction": "ITEM1",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   13
+  ],
+  "trade": [],
+  "eventItemVars": [
+   {
+    "sequence": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003232,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 2,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003232,
+      "var": "UI8CH"
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2003233,
+      "var": "UI8CL"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM1",
+      "eventItemId": 2003233,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 809,
+   "expFactor": 400,
+   "items": [
+    {
+     "itemId": 35852,
+     "name": "智辯長袍",
+     "count": 1,
+     "stain": 0
+    },
+    {
+     "itemId": 36160,
+     "name": "智辯圍裙褲",
+     "count": 1,
+     "stain": 0
+    },
+    {
+     "itemId": 36161,
+     "name": "智辯繫帶鞋",
+     "count": 1,
+     "stain": 0
+    }
+   ],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/69957.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 6,
+   "order-dp": 3
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false
+  },
+  "unusedScenes": [
+   {
+    "scene": 6,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 8,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 13,
+    "role": "item-hand-over"
+   },
+   {
+    "scene": 14,
+    "role": "talk"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 11,
+   "readable": true,
+   "compared": 7,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ENEMY0"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ENEMY1"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ENEMY2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR3"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "event-enemies",
+  "hand-over"
+ ],
+ "closedCapabilities": [
+  "event-enemies"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   961
+  ],
+  "notServed": [
+   961
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 6,
+  "open": [
+   {
+    "kind": "kill-placement-open",
+    "datum": "seq 2 BNpcBase 13448 (todo 1): no Level row (type 9) for this BNpcBase in the Quest sheet (enemy-bindings: base-id-only); spawn point of the target unknown",
+    "bnpcBaseId": 13448
+   },
+   {
+    "kind": "kill-placement-open",
+    "datum": "seq 2 BNpcBase 13447 (todo 1): no Level row (type 9) for this BNpcBase in the Quest sheet (enemy-bindings: base-id-only); spawn point of the target unknown",
+    "bnpcBaseId": 13447
+   },
+   {
+    "kind": "kill-placement-open",
+    "datum": "seq 2 BNpcBase 13449 (todo 1): no Level row (type 9) for this BNpcBase in the Quest sheet (enemy-bindings: base-id-only); spawn point of the target unknown",
+    "bnpcBaseId": 13449
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (None): alignment is order-dp only, candidate scene run [5]",
+    "sequence": 2,
+    "actorId": 13448,
+    "candidateScenes": [
+     5
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (None): alignment is order-dp only, candidate scene run [7]",
+    "sequence": 2,
+    "actorId": 13447,
+    "candidateScenes": [
+     7
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor None (None): alignment is order-dp only, candidate scene run [9]",
+    "sequence": 2,
+    "actorId": 13449,
+    "candidateScenes": [
+     9
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 961 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 961
+   }
+  ],
+  "gateCount": 1
+ },
+ "e28": {
+  "lane": "xdef-ew-2",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-ew-2 (inventory and draft definitions of this id)"
+ }
+}

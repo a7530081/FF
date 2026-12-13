@@ -1,0 +1,1122 @@
+{
+ "schema": "e28-xdef-ew-4-quest/1",
+ "lane": "xdef-ew-4",
+ "questId": 70280,
+ "name": "驅除黑暗之光",
+ "nativeId": "AktKml101_04744",
+ "level": 90,
+ "genre": "嶄新的冒險",
+ "journalCategory": "嶄新的冒險主線任務",
+ "groups": [
+  "msq:endwalker"
+ ],
+ "chain": {
+  "position": 146,
+  "of": 155,
+  "slice": 4,
+  "orderKey": 38300,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70279
+  ],
+  "previousNames": [
+   "負罪的王座"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 90,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1039645,
+  "name": "瓦爾桑",
+  "territoryId": 963,
+  "levelRow": 9160828,
+  "position": [
+   -338.321,
+   55.0,
+   -68.393
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 963,
+   "instanceId": 9160828,
+   "policy": "quest-gated",
+   "layer": "QST_AktKmh110",
+   "position": [
+    -338.3212,
+    55,
+    -68.3934
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1045628,
+  "name": "零",
+  "territoryId": 819,
+  "levelRow": 9929002,
+  "position": [
+   24.277,
+   0.0,
+   1.109
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-ew patch",
+   "territory": 819,
+   "instanceId": 9929002,
+   "policy": "quest-gated",
+   "layer": "QST_AktKml101",
+   "position": [
+    24.2771,
+    0,
+    1.1087
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "雲使宮前的瓦爾桑有話要對冒險者說。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1039645,
+     "name": "瓦爾桑",
+     "territoryId": 963,
+     "levelRow": 9160828,
+     "position": [
+      -338.321,
+      55.0,
+      -68.393
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 963,
+      "instanceId": 9160828,
+      "policy": "quest-gated",
+      "layer": "QST_AktKmh110",
+      "position": [
+       -338.3212,
+       55,
+       -68.3934
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1039645,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1,
+      2
+     ],
+     "sceneRoles": [
+      "offer",
+      "talk",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      },
+      {
+       "scene": 2,
+       "playAfter": 1,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "talk"
+    },
+    {
+     "scene": 2,
+     "role": "accepted"
+    }
+   ]
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "前情回顧：\n為了救回阿珠達雅，冒險者一行人計劃前往虛無界的月亮。重新啟動的巴別塔將巨量的乙太從地面輸送至月球，成功在原初世界的月亮上開啟了巨大的虛無界之門。冒險者等人與弗里多拉一同穿越虛無界之門，來到了虛無界的月球上，順利見到了被囚困在此的阿珠達雅。然而，幕後黑手高貝扎現身，事態急轉直下，朝著眾人都沒有想到的方向發展而去。交戰過後，高貝扎雖然敗於冒險者，卻成功達到了自己的目的，將阿珠達雅作為祭品獻給了大妖異「澤羅姆斯」。雖然澤羅姆斯仍在淺眠中，但冒險者等人對它身上強大的暗之力束手無策，只好暫時撤回原初世界。眾人下定決心一定要將阿珠達雅救回，在找到應對方法之前暫時養精蓄銳。\n　　　　　　　　　　　　*　*　*\n與瓦爾桑等人進行了交談，瞭解了現狀。從雅・修朵拉那裡拿到了希德等人開發的「乙太傳導器」。零為了能夠一同前往第一世界，決定將自己的靈魂放入吸魂晶中。和雲使宮前的瓦爾桑談談。",
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和瓦爾桑對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1039607,
+     "name": "瓦爾桑",
+     "territoryId": 963,
+     "levelRow": 9160428,
+     "position": [
+      -342.551,
+      55.0,
+      -68.607
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 963,
+      "instanceId": 9160428,
+      "policy": "quest-gated",
+      "layer": "QST_AktKmh106",
+      "position": [
+       -342.5513,
+       55,
+       -68.6066
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1039607,
+     "actorName": "瓦爾桑",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1039608,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "talk"
+    },
+    {
+     "scene": 5,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "拿到了裝有零的靈魂的吸魂晶。和水晶都博物陳列館的拜克・拉各談談。",
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和博物陳列館的拜克・拉各對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1033908,
+     "name": "拜克・拉各",
+     "territoryId": 819,
+     "levelRow": 8443146,
+     "position": [
+      -63.599,
+      -17.722,
+      -264.729
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 819,
+      "instanceId": 8443146,
+      "policy": "quest-gated",
+      "layer": "QST_LucKmi112_001",
+      "position": [
+       -63.5992,
+       -17.722,
+       -264.7294
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1033908,
+     "actorName": "拜克・拉各",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "將吸魂晶交給了拜克・拉各，委託他將零的靈魂實體化。和水晶都作物園藝館的琳談談。",
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和琳對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045690,
+     "name": "琳",
+     "territoryId": 819,
+     "levelRow": 9929001,
+     "position": [
+      -168.898,
+      -45.721,
+      -167.815
+     ],
+     "role": "target",
+     "todoIndex": 2,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 819,
+      "instanceId": 9929001,
+      "policy": "quest-gated",
+      "layer": "QST_AktKml101",
+      "position": [
+       -168.8978,
+       -45.7209,
+       -167.8148
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1045690,
+     "actorName": "琳",
+     "actorDefine": "ACTOR4",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "cutscene"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": true,
+     "nextSequenceOnComplete": 255,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1033908,
+     "actorName": "拜克・拉各",
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "cutscene"
+    },
+    {
+     "scene": 8,
+     "role": "talk"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": "和琳進行了交談，與實體化的零會合。和水晶都露天席大廣場的零談談。",
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和零對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045628,
+     "name": "零",
+     "territoryId": 819,
+     "levelRow": 9929002,
+     "position": [
+      24.277,
+      0.0,
+      1.109
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-ew patch",
+      "territory": 819,
+      "instanceId": 9929002,
+      "policy": "quest-gated",
+      "layer": "QST_AktKml101",
+      "position": [
+       24.2771,
+       0,
+       1.1087
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "areaRows": [],
+   "interactions": [
+    {
+     "actorId": 1045628,
+     "actorName": "零",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "actorId": 1033887,
+     "actorName": "琳",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "reward"
+    },
+    {
+     "scene": 10,
+     "role": "talk"
+    }
+   ]
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1039645,
+   "name": "瓦爾桑",
+   "levelRow": 9160828,
+   "territoryId": 963,
+   "position": [
+    -338.321,
+    55.0,
+    -68.393
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 963,
+    "instanceId": 9160828,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmh110",
+    "position": [
+     -338.3212,
+     55,
+     -68.3934
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1039607,
+   "name": "瓦爾桑",
+   "levelRow": 9160428,
+   "territoryId": 963,
+   "position": [
+    -342.551,
+    55.0,
+    -68.607
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 963,
+    "instanceId": 9160428,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmh106",
+    "position": [
+     -342.5513,
+     55,
+     -68.6066
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1039608,
+   "name": "艾斯蒂尼安",
+   "levelRow": 9160429,
+   "territoryId": 963,
+   "position": [
+    -345.333,
+    55.0,
+    -69.083
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 963,
+    "instanceId": 9160429,
+    "policy": "quest-gated",
+    "layer": "QST_AktKmh106",
+    "position": [
+     -345.3326,
+     55,
+     -69.0831
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1033908,
+   "name": "拜克・拉各",
+   "levelRow": 8443146,
+   "territoryId": 819,
+   "position": [
+    -63.599,
+    -17.722,
+    -264.729
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 819,
+    "instanceId": 8443146,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmi112_001",
+    "position": [
+     -63.5992,
+     -17.722,
+     -264.7294
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045690,
+   "name": "琳",
+   "levelRow": 9929001,
+   "territoryId": 819,
+   "position": [
+    -168.898,
+    -45.721,
+    -167.815
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 819,
+    "instanceId": 9929001,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml101",
+    "position": [
+     -168.8978,
+     -45.7209,
+     -167.8148
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1045628,
+   "name": "零",
+   "levelRow": 9929002,
+   "territoryId": 819,
+   "position": [
+    24.277,
+    0.0,
+    1.109
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 819,
+    "instanceId": 9929002,
+    "policy": "quest-gated",
+    "layer": "QST_AktKml101",
+    "position": [
+     24.2771,
+     0,
+     1.1087
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1033887,
+   "name": "琳",
+   "levelRow": 8370840,
+   "territoryId": 819,
+   "position": [
+    24.289,
+    0.0,
+    -0.747
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-ew patch",
+    "territory": 819,
+    "instanceId": 8370840,
+    "policy": "quest-gated",
+    "layer": "QST_LucKmi112_001",
+    "position": [
+     24.2893,
+     -0.0,
+     -0.7471
+    ]
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 9162888,
+    "territoryId": 963,
+    "position": [
+     -346.54,
+     55.0,
+     -65.761
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 9929003,
+    "territoryId": 819,
+    "position": [
+     21.633,
+     0.0,
+     0.016
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [],
+  "tradeScenes": [],
+  "trade": [],
+  "eventItemVars": [],
+  "rewards": {
+   "gil": 2314,
+   "expFactor": 20,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 39869,
+     "name": "蜜浸火龍果",
+     "count": 2,
+     "hq": true
+    },
+    {
+     "itemId": 39870,
+     "name": "火龍果果昔",
+     "count": 2,
+     "hq": true
+    },
+    {
+     "itemId": 39877,
+     "name": "淺醃球形甘藍",
+     "count": 2,
+     "hq": true
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 3,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_01",
+   "cutsceneId": 3158,
+   "path": "cut/ex4/aktkml/aktkml10110/aktkml10110.cutb",
+   "evidence": "client-sheet Cutscene row"
+  },
+  {
+   "instruction": "CUT_SCENE_02",
+   "cutsceneId": 3159,
+   "path": "cut/ex4/aktkml/aktkml10120/aktkml10120.cutb",
+   "evidence": "client-sheet Cutscene row"
+  }
+ ],
+ "sceneDispatch": {
+  "map": "scenes/70280.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 2,
+   "order-dp": 4
+  },
+  "readiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    2,
+    3
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "unusedScenes": [
+   {
+    "scene": 4,
+    "role": "talk"
+   }
+  ],
+  "noScene": [],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 6,
+   "readable": true,
+   "compared": 6,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    }
+   ]
+  },
+  "rule": "pinned = structure | join | order-exact | reference; order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "cutscene"
+ ],
+ "closedCapabilities": [],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   819,
+   963
+  ],
+  "notServed": [
+   819,
+   963
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 4,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 拜克・拉各 (ACTOR3): alignment is order-dp only, candidate scene run [6]",
+    "sequence": 2,
+    "actorId": 1033908,
+    "candidateScenes": [
+     6
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 琳 (ACTOR4): alignment is order-dp only, candidate scene run [7]",
+    "sequence": 3,
+    "actorId": 1045690,
+    "candidateScenes": [
+     7
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 actor 拜克・拉各 (ACTOR3): alignment is order-dp only, candidate scene run [8]",
+    "sequence": 3,
+    "actorId": 1033908,
+    "candidateScenes": [
+     8
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 255 actor 琳 (ACTOR6): alignment is order-dp only, candidate scene run [10]",
+    "sequence": 255,
+    "actorId": 1033887,
+    "candidateScenes": [
+     10
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 819 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 819
+   },
+   {
+    "kind": "zone-not-served",
+    "datum": "territory 963 not in data/territories/served-index.json (zone terrain/collision not converted; runtime gate, not a definition datum)",
+    "territoryId": 963
+   }
+  ],
+  "gateCount": 2
+ },
+ "e28": {
+  "lane": "xdef-ew-4",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": "work/e27/lanes/x-ew-4 (inventory and draft definitions of this id)"
+ }
+}

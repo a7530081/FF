@@ -1,0 +1,733 @@
+{
+ "schemaVersion": 1,
+ "job": "BRD",
+ "ruleVersion": "e28-kit-brd-v1",
+ "note": "New catalog abilities (Lv56-100), gameplay patches on existing abilities and per-level tables. Merged in memory by Reimagined.Runs.BardKitE28.Merge; nothing here edits an existing file.",
+ "abilities": [
+  {
+   "id": "brd.iron_jaws",
+   "name": "伶牙俐齒",
+   "sourceActionIds": [
+    3560
+   ],
+   "sourceUnlockLevel": 56,
+   "iconId": 2608,
+   "minPermanentLevel": 56,
+   "category": "active",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 100,
+    "refreshesDots": [
+     "arc.venomous_bite",
+     "arc.windbite",
+     "brd.caustic_bite",
+     "brd.stormbite"
+    ],
+    "hawksEyeChance": 0.35,
+    "hawksEyeSeconds": 30,
+    "hawksEyeFromLevel": 76
+   }
+  },
+  {
+   "id": "brd.caustic_bite",
+   "name": "烈毒咬箭",
+   "sourceActionIds": [
+    7406
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 2613,
+   "minPermanentLevel": 64,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 150,
+    "hawksEyeChance": 0.35,
+    "hawksEyeSeconds": 30,
+    "hawksEyeFromLevel": 76,
+    "applyStatus": {
+     "id": "caustic_bite",
+     "name": "中毒",
+     "target": "target",
+     "seconds": 45,
+     "dotPotency": 20
+    }
+   },
+   "replaces": [
+    "arc.venomous_bite"
+   ]
+  },
+  {
+   "id": "brd.stormbite",
+   "name": "狂風蝕箭",
+   "sourceActionIds": [
+    7407
+   ],
+   "sourceUnlockLevel": 64,
+   "iconId": 2614,
+   "minPermanentLevel": 64,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 100,
+    "hawksEyeChance": 0.35,
+    "hawksEyeSeconds": 30,
+    "hawksEyeFromLevel": 76,
+    "applyStatus": {
+     "id": "stormbite",
+     "name": "風屬性持續傷害",
+     "target": "target",
+     "seconds": 45,
+     "dotPotency": 25
+    }
+   },
+   "replaces": [
+    "arc.windbite"
+   ]
+  },
+  {
+   "id": "brd.refulgent_arrow",
+   "name": "輝煌箭",
+   "sourceActionIds": [
+    7409
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 2616,
+   "minPermanentLevel": 70,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "requiresHawksEye": true,
+    "potency": 260,
+    "hitsWithStatus": {
+     "status": "barrage",
+     "hits": 3
+    }
+   },
+   "replaces": [
+    "arc.straight_shot"
+   ]
+  },
+  {
+   "id": "brd.shadowbite",
+   "name": "影噬箭",
+   "sourceActionIds": [
+    16494
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2617,
+   "minPermanentLevel": 72,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "area",
+    "proc"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "requiresHawksEye": true,
+    "potency": 200,
+    "radiusMeters": 5,
+    "potencyWithStatus": {
+     "status": "barrage",
+     "potency": 300
+    }
+   },
+   "replaces": [
+    "arc.wide_volley"
+   ]
+  },
+  {
+   "id": "brd.burst_shot",
+   "name": "爆裂射擊",
+   "sourceActionIds": [
+    16495
+   ],
+   "sourceUnlockLevel": 76,
+   "iconId": 2618,
+   "minPermanentLevel": 76,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "filler": true,
+    "useWhileMoving": true,
+    "potency": 200,
+    "hawksEyeChance": 0.35,
+    "hawksEyeSeconds": 30
+   },
+   "replaces": [
+    "arc.heavy_shot"
+   ]
+  },
+  {
+   "id": "brd.apex_arrow",
+   "name": "絕峰箭",
+   "sourceActionIds": [
+    16496
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2619,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "gauge"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 100,
+    "gaugeCost": {
+     "soulVoice": 20
+    },
+    "gaugePotency": {
+     "gauge": "soulVoice",
+     "points": [
+      [
+       20,
+       1.0
+      ],
+      [
+       100,
+       5.0
+      ]
+     ],
+     "interpolate": true,
+     "consume": "all"
+    },
+    "grantsStatusAtGauge": {
+     "minGauge": 80,
+     "fromLevel": 86,
+     "id": "blast_arrow_ready",
+     "name": "爆破箭預備",
+     "seconds": 10,
+     "sourceStatusId": 2692
+    }
+   }
+  },
+  {
+   "id": "brd.blast_arrow",
+   "name": "爆破箭",
+   "sourceActionIds": [
+    25784
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2621,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "gauge"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 600,
+    "requiresStatus": "blast_arrow_ready",
+    "consumesStatus": "blast_arrow_ready"
+   }
+  },
+  {
+   "id": "brd.ladonsbite",
+   "name": "百首龍牙箭",
+   "sourceActionIds": [
+    25783
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2620,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 0,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 140,
+    "areaCenteredOnCaster": true,
+    "radiusMeters": 12,
+    "hawksEyeChance": 0.35,
+    "hawksEyeSeconds": 30
+   },
+   "replaces": [
+    "arc.quick_nock"
+   ]
+  },
+  {
+   "id": "brd.radiant_finale",
+   "name": "光明神的最終樂章",
+   "sourceActionIds": [
+    25785
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2622,
+   "minPermanentLevel": 90,
+   "category": "active",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "burst",
+    "support"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 110.0,
+    "requiresStatusCount": {
+     "ids": [
+      "sages_coda",
+      "armys_coda",
+      "wanderers_coda"
+     ],
+     "min": 1
+    },
+    "applyStatus": {
+     "id": "radiant_finale",
+     "name": "光明神的最終樂章",
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 20,
+     "sourceStatusId": 2964,
+     "damageDealtMultiplier": 1.02
+    },
+    "codaBuff": {
+     "ids": [
+      "sages_coda",
+      "armys_coda",
+      "wanderers_coda"
+     ],
+     "multipliers": {
+      "1": 1.02,
+      "2": 1.04,
+      "3": 1.06
+     },
+     "statusId": "radiant_finale",
+     "encore": {
+      "fromLevel": 100,
+      "id": "radiant_encore_ready",
+      "name": "光明神的返場餘音預備",
+      "seconds": 30,
+      "sourceStatusId": 3863
+     }
+    }
+   }
+  },
+  {
+   "id": "brd.heartbreak_shot",
+   "name": "碎心箭",
+   "sourceActionIds": [
+    36975
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2623,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "potency": 180,
+    "arrowChargeGroup": 10,
+    "chargeSeconds": 15.0,
+    "baseCharges": 3
+   },
+   "replaces": [
+    "arc.bloodletter"
+   ]
+  },
+  {
+   "id": "brd.resonant_arrow",
+   "name": "共鳴箭",
+   "sourceActionIds": [
+    36976
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 2624,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 640,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.5,
+    "requiresStatus": "resonant_arrow_ready",
+    "consumesStatus": "resonant_arrow_ready"
+   }
+  },
+  {
+   "id": "brd.radiant_encore",
+   "name": "光明神的返場餘音",
+   "sourceActionIds": [
+    36977
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2100,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "ranged",
+    "physical",
+    "area"
+   ],
+   "gameplay": {
+    "element": "physical",
+    "rangeMeters": 25,
+    "castSeconds": 0,
+    "weaponskill": true,
+    "potency": 600,
+    "radiusMeters": 5,
+    "secondaryTargetMultiplier": 0.5,
+    "requiresStatus": "radiant_encore_ready",
+    "consumesStatus": "radiant_encore_ready",
+    "statusStackPotency": {
+     "status": "radiant_encore_ready",
+     "values": {
+      "1": 600,
+      "2": 700,
+      "3": 1000
+     }
+    }
+   }
+  },
+  {
+   "id": "brd.troubadour",
+   "name": "行吟",
+   "sourceActionIds": [
+    7405
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 2612,
+   "minPermanentLevel": 62,
+   "category": "tactical",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "support",
+    "mitigation"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 120.0,
+    "cooldownByPermanentLevel": {
+     "62": 120,
+     "88": 90
+    },
+    "durationSeconds": 15,
+    "applyStatus": {
+     "id": "troubadour",
+     "name": "行吟",
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 15,
+     "sourceStatusId": 1934,
+     "damageTakenMultiplier": 0.9
+    },
+    "applyStatusFrom98": {
+     "id": "troubadour",
+     "name": "行吟",
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 15,
+     "sourceStatusId": 1934,
+     "damageTakenMultiplier": 0.85
+    }
+   }
+  },
+  {
+   "id": "brd.natures_minne",
+   "name": "大地神的抒情戀歌",
+   "sourceActionIds": [
+    7408
+   ],
+   "sourceUnlockLevel": 66,
+   "iconId": 2615,
+   "minPermanentLevel": 66,
+   "category": "tactical",
+   "jobIds": [
+    "BRD"
+   ],
+   "tags": [
+    "support",
+    "heal"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 120.0,
+    "durationSeconds": 15,
+    "applyStatus": {
+     "id": "natures_minne",
+     "name": "大地神的抒情戀歌",
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 15,
+     "healReceivedMultiplier": 1.15
+    }
+   }
+  }
+ ],
+ "roleGrants": [
+  "brd.iron_jaws",
+  "brd.caustic_bite",
+  "brd.stormbite",
+  "brd.refulgent_arrow",
+  "brd.shadowbite",
+  "brd.burst_shot",
+  "brd.apex_arrow",
+  "brd.blast_arrow",
+  "brd.ladonsbite",
+  "brd.radiant_finale",
+  "brd.heartbreak_shot",
+  "brd.resonant_arrow",
+  "brd.radiant_encore",
+  "brd.troubadour",
+  "brd.natures_minne",
+  "arc.raging_strikes"
+ ],
+ "patches": [
+  {
+   "id": "arc.barrage",
+   "gameplay": {
+    "applyStatus": {
+     "id": "barrage",
+     "name": "紛亂箭",
+     "sourceStatusId": 1407,
+     "target": "self",
+     "seconds": 10,
+     "stacks": 1,
+     "consumedBy": "weaponskill",
+     "appliesTo": "weaponskill"
+    },
+    "applyStatusFrom96": {
+     "id": "resonant_arrow_ready",
+     "name": "共鳴箭預備",
+     "target": "self",
+     "seconds": 30,
+     "sourceStatusId": 3862
+    }
+   }
+  },
+  {
+   "id": "arc.straight_shot",
+   "gameplay": {
+    "hitsWithStatus": {
+     "status": "barrage",
+     "hits": 3
+    }
+   }
+  },
+  {
+   "id": "arc.wide_volley",
+   "gameplay": {
+    "potencyWithStatus": {
+     "status": "barrage",
+     "potency": 220
+    }
+   }
+  },
+  {
+   "id": "brd.pitch_perfect",
+   "gameplay": {
+    "potency": 100,
+    "gaugeCost": {
+     "repertoire": 1
+    },
+    "secondaryTargetMultiplier": 0.5,
+    "gaugePotency": {
+     "gauge": "repertoire",
+     "points": [
+      [
+       1,
+       1.0
+      ],
+      [
+       2,
+       2.2
+      ],
+      [
+       3,
+       3.6
+      ]
+     ],
+     "interpolate": false,
+     "consume": "all"
+    }
+   }
+  },
+  {
+   "id": "brd.mages_ballad",
+   "gameplay": {
+    "repertoireProcGaugeGain": {
+     "soulVoice": 5
+    },
+    "applyStatusFrom90": {
+     "id": "sages_coda",
+     "name": "賢者的尾聲",
+     "target": "self",
+     "seconds": 120
+    }
+   }
+  },
+  {
+   "id": "brd.armys_paeon",
+   "gameplay": {
+    "repertoireProcGaugeGain": {
+     "soulVoice": 5
+    },
+    "applyStatusFrom90": {
+     "id": "armys_coda",
+     "name": "軍神的尾聲",
+     "target": "self",
+     "seconds": 120
+    }
+   }
+  },
+  {
+   "id": "brd.wanderers_minuet",
+   "gameplay": {
+    "repertoireProcGaugeGain": {
+     "soulVoice": 5
+    },
+    "applyStatusFrom90": {
+     "id": "wanderers_coda",
+     "name": "放浪神的尾聲",
+     "target": "self",
+     "seconds": 120
+    }
+   }
+  },
+  {
+   "id": "brd.empyreal_arrow",
+   "gameplay": {
+    "triggersRepertoire": {
+     "fromLevel": 68
+    }
+   }
+  }
+ ],
+ "levelTables": {
+  "brd.refulgent_arrow": {
+   "potency": {
+    "70": 260,
+    "94": 280
+   }
+  },
+  "brd.burst_shot": {
+   "potency": {
+    "76": 200,
+    "94": 220
+   }
+  },
+  "brd.apex_arrow": {
+   "potency": {
+    "80": 100,
+    "94": 120
+   }
+  }
+ },
+ "codaSeconds": {
+  "value": 120,
+  "status": "OPEN",
+  "note": "no TC text/Status duration for 尾聲標識; 120 s = one song cycle"
+ }
+}

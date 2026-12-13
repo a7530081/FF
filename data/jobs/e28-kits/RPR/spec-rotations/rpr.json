@@ -1,0 +1,1957 @@
+{
+ "schemaVersion": 1,
+ "job": "RPR",
+ "rule": "e22-spec-rotation-v1",
+ "note": "E28 kit-RPR; written by tools/e28-kit-rpr/build_rpr_kit.py (not by spec_rotations.py).",
+ "brackets": [
+  {
+   "fromLevel": 1,
+   "toLevel": 49,
+   "source": "E28 kit-RPR Lv1-49 (level sync only)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 59,
+   "source": "E28 kit-RPR Lv50-59 (level sync only; 靈魂, 隱匿揮割)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "rpr.grim_swathe",
+     "when": [
+      "gauge:soul>=50",
+      "enemies.near.target(5)>=3",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24392,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.blood_stalk",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24389,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 60,
+   "toLevel": 69,
+   "source": "E28 kit-RPR Lv60-69 (level sync only; 靈魂切片)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_slice",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24380,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "rpr.grim_swathe",
+     "when": [
+      "gauge:soul>=50",
+      "enemies.near.target(5)>=3",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24392,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.blood_stalk",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24389,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_scythe",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24381,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 70,
+   "toLevel": 79,
+   "source": "E28 kit-RPR Lv70-79 starting bracket (妖異之鐮, 神秘環, 暴食)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:絞決效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_slice",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24380,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "rpr.arcane_circle",
+     "when": [
+      "cooldown.ready:rpr.arcane_circle",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24405,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gluttony",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24393,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gibbet",
+     "when": [
+      "status.self:絞決效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24390,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gallows",
+     "when": [
+      "status.self:縊殺效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24391,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.grim_swathe",
+     "when": [
+      "gauge:soul>=50",
+      "enemies.near.target(5)>=3",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24392,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.blood_stalk",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24389,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.guillotine",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24384,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_scythe",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24381,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 80,
+   "toLevel": 89,
+   "source": "E28 kit-RPR Lv80-89 (夜遊魂衣, 虛無魂, 大豐收)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.cross_reaping",
+     "when": [
+      "status.self:交錯收割效果提高 present",
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24396,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.void_reaping",
+     "when": [
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24395,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:絞決效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harvest_moon",
+     "when": [
+      "status.self:播魂種 present",
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24388,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.plentiful_harvest",
+     "when": [
+      "gauge:deathSacrifice>=1",
+      "status.self:死亡祭祀 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24385,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_slice",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24380,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "rpr.arcane_circle",
+     "when": [
+      "cooldown.ready:rpr.arcane_circle",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24405,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.lemures_scythe",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:voidShroud>=2",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24400,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.lemures_slice",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:voidShroud>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24399,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.enshroud_ready",
+     "when": [
+      "status.self:夜遊魂衣預備 present",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24394,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.enshroud",
+     "when": [
+      "gauge:shroud>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24394,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.gluttony",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24393,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gibbet",
+     "when": [
+      "status.self:絞決效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24390,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gallows",
+     "when": [
+      "status.self:縊殺效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24391,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.grim_swathe",
+     "when": [
+      "gauge:soul>=50",
+      "enemies.near.target(5)>=3",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24392,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.blood_stalk",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24389,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.grim_reaping",
+     "when": [
+      "gauge:lemure>=1",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24397,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.cross_reaping",
+     "when": [
+      "status.self:交錯收割效果提高 present",
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24396,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.void_reaping",
+     "when": [
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24395,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.guillotine",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24384,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harvest_moon",
+     "when": [
+      "status.self:播魂種 present",
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24388,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.plentiful_harvest",
+     "when": [
+      "gauge:deathSacrifice>=1",
+      "status.self:死亡祭祀 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24385,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_scythe",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24381,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 90,
+   "toLevel": 99,
+   "source": "E28 kit-RPR Lv90-99 (團契, 祭牲, 處刑人)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.communio",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:lemure<=1",
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24398,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.cross_reaping",
+     "when": [
+      "status.self:交錯收割效果提高 present",
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24396,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.void_reaping",
+     "when": [
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24395,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.executioners_gallows",
+     "when": [
+      "status.self:處刑人 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36971,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.executioners_gibbet",
+     "when": [
+      "status.self:處刑人 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36970,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:絞決效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harvest_moon",
+     "when": [
+      "status.self:播魂種 present",
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24388,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.plentiful_harvest",
+     "when": [
+      "gauge:deathSacrifice>=1",
+      "status.self:死亡祭祀 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24385,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_slice",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24380,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "rpr.arcane_circle",
+     "when": [
+      "cooldown.ready:rpr.arcane_circle",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24405,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.sacrificium",
+     "when": [
+      "status.self:夜遊魂 present",
+      "status.self:祭牲預備 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36969,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.lemures_scythe",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:voidShroud>=2",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24400,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.lemures_slice",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:voidShroud>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24399,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.enshroud_ready",
+     "when": [
+      "status.self:夜遊魂衣預備 present",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24394,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.enshroud",
+     "when": [
+      "gauge:shroud>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24394,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.gluttony",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24393,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gibbet",
+     "when": [
+      "status.self:絞決效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24390,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gallows",
+     "when": [
+      "status.self:縊殺效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24391,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.grim_swathe",
+     "when": [
+      "gauge:soul>=50",
+      "enemies.near.target(5)>=3",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24392,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.blood_stalk",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24389,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.communio",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:lemure<=1",
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24398,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.grim_reaping",
+     "when": [
+      "gauge:lemure>=2",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24397,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.cross_reaping",
+     "when": [
+      "status.self:交錯收割效果提高 present",
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24396,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.void_reaping",
+     "when": [
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24395,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.executioners_guillotine",
+     "when": [
+      "status.self:處刑人 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36972,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.executioners_gallows",
+     "when": [
+      "status.self:處刑人 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36971,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.executioners_gibbet",
+     "when": [
+      "status.self:處刑人 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36970,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.guillotine",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24384,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harvest_moon",
+     "when": [
+      "status.self:播魂種 present",
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24388,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.plentiful_harvest",
+     "when": [
+      "gauge:deathSacrifice>=1",
+      "status.self:死亡祭祀 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24385,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_scythe",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24381,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 100,
+   "toLevel": 100,
+   "source": "E28 kit-RPR Lv100 (完人)",
+   "fidelity": "static spec from the local sheets (values) and web-informed order",
+   "fidelityGaps": [
+    "positionals are not sought by the AI",
+    "Soul Reaver / Executioner stack loss on any other GCD is not enforced by the engine",
+    "Enshroud blocks Blood Stalk-line actions only through these conditions"
+   ],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "rpr.perfectio",
+     "when": [
+      "status.self:完人預備 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36973,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.communio",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:lemure<=1",
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24398,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.cross_reaping",
+     "when": [
+      "status.self:交錯收割效果提高 present",
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24396,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.void_reaping",
+     "when": [
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24395,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.executioners_gallows",
+     "when": [
+      "status.self:處刑人 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36971,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.executioners_gibbet",
+     "when": [
+      "status.self:處刑人 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36970,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:絞決效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harvest_moon",
+     "when": [
+      "status.self:播魂種 present",
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24388,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.plentiful_harvest",
+     "when": [
+      "gauge:deathSacrifice>=1",
+      "status.self:死亡祭祀 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24385,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.shadow_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24378,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_slice",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24380,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.infernal_slice",
+     "when": [
+      "combo.last:rpr.waxing_slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24375,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.waxing_slice",
+     "when": [
+      "combo.last:rpr.slice"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24374,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.slice",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24373,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "rpr.arcane_circle",
+     "when": [
+      "cooldown.ready:rpr.arcane_circle",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24405,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.sacrificium",
+     "when": [
+      "status.self:夜遊魂 present",
+      "status.self:祭牲預備 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36969,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.lemures_scythe",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:voidShroud>=2",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24400,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.lemures_slice",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:voidShroud>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24399,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.enshroud_ready",
+     "when": [
+      "status.self:夜遊魂衣預備 present",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24394,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.enshroud",
+     "when": [
+      "gauge:shroud>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24394,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.gluttony",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:夜遊魂 absent",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24393,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gibbet",
+     "when": [
+      "status.self:絞決效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24390,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.unveiled_gallows",
+     "when": [
+      "status.self:縊殺效果提高 present",
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24391,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.grim_swathe",
+     "when": [
+      "gauge:soul>=50",
+      "enemies.near.target(5)>=3",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24392,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.blood_stalk",
+     "when": [
+      "gauge:soul>=50",
+      "status.self:妖異之鐮 absent",
+      "status.self:處刑人 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24389,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "rpr.perfectio",
+     "when": [
+      "status.self:完人預備 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36973,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.communio",
+     "when": [
+      "status.self:夜遊魂 present",
+      "gauge:lemure<=1",
+      "gauge:lemure>=1"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24398,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.grim_reaping",
+     "when": [
+      "gauge:lemure>=2",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24397,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.cross_reaping",
+     "when": [
+      "status.self:交錯收割效果提高 present",
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24396,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.void_reaping",
+     "when": [
+      "gauge:lemure>=2"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24395,
+     "questLock": 69614
+    },
+    {
+     "do": "rpr.executioners_guillotine",
+     "when": [
+      "status.self:處刑人 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36972,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.executioners_gallows",
+     "when": [
+      "status.self:處刑人 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36971,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.executioners_gibbet",
+     "when": [
+      "status.self:處刑人 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 36970,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.guillotine",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24384,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gallows",
+     "when": [
+      "status.self:妖異之鐮 present",
+      "status.self:縊殺效果提高 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24383,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.gibbet",
+     "when": [
+      "status.self:妖異之鐮 present"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24382,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harvest_moon",
+     "when": [
+      "status.self:播魂種 present",
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24388,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.plentiful_harvest",
+     "when": [
+      "gauge:deathSacrifice>=1",
+      "status.self:死亡祭祀 absent",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24385,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.whorl_of_death",
+     "when": [
+      "status.target:死亡烙印 remaining<=30s",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24379,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.soul_scythe",
+     "when": [
+      "gauge:soul<=50",
+      "status.self:夜遊魂 absent"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24381,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.nightmare_scythe",
+     "when": [
+      "combo.last:rpr.spinning_scythe"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24377,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.spinning_scythe",
+     "when": [],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24376,
+     "questLock": 0
+    },
+    {
+     "do": "rpr.harpe",
+     "when": [
+      "not combat.in_melee_range"
+     ],
+     "basis": "web-informed (The Balance Reaper guides); values from the local sheets",
+     "action": 24386,
+     "questLock": 0
+    }
+   ]
+  }
+ ]
+}

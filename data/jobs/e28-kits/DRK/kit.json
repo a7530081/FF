@@ -1,0 +1,214 @@
+{
+ "schemaVersion": 1,
+ "job": "DRK",
+ "autoRotation": {
+  "model": "tank-v1",
+  "design": "docs/auto-rotation-design.md 3.6.9; engine src/Reimagined.Combat/RoleRotation.cs + SpecRotation.cs",
+  "note": "Spec rotation (spec-rotation.json) owns damage and burst; tank duties (mitigation, provoke, interrupt, stance, gap close) come from the tank-v1 planner.",
+  "thresholds": {
+   "forecastSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR ally tank buster window 4 s)"
+   },
+   "invulnerableBelowFraction": {
+    "value": 0.2,
+    "source": "read WRA PLD_Mitigation_NonBoss_HallowedGround_Health 20 @e34e8b8489; plus BMR PendingHPRaw <= 0"
+   },
+   "longMitigationBelowFraction": {
+    "value": 0.6,
+    "source": "read BMR xan/AI/Tank.cs PendingHPRatio < 0.6 UseOneMit @30dea8fa25"
+   },
+   "shortMitigationBelowFraction": {
+    "value": 0.8,
+    "source": "read BMR Tank.cs PendingHPRatio < 0.8 short mit @30dea8fa25"
+   },
+   "tankbusterWindowSeconds": {
+    "value": 4,
+    "source": "implementation_choice (BMR uses the buster time as the mitigation deadline)"
+   },
+   "comboBuffRefreshSeconds": {
+    "value": 10,
+    "source": "read WRA WAR_SurgingRefreshRange 10 @e34e8b8489"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data (docs/auto-rotation-design.md 3.6.3; RSR and WRA use no gate)"
+   },
+   "ogcdHoldForBuffSeconds": {
+    "value": 15,
+    "source": "read BMR xan PLD / WRA PLD: Spirits Within, Circle of Scorn when Fight or Flight cooldown > 15"
+   },
+   "thrillBelowFraction": {
+    "value": 0.6,
+    "source": "project-data docs/auto-rotation-design.md 3.9.2 (Thrill of Battle below 0.60 HP); reading the predicted value as well is implementation_choice"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 2,
+    "source": "data/jobs/rotations/drk.json DRK.b1"
+   },
+   {
+    "fromLevel": 30,
+    "targets": 3,
+    "source": "DRK.b2 (Unleash only)"
+   },
+   {
+    "fromLevel": 40,
+    "targets": 2,
+    "source": "DRK.b4 (Stalwart Soul)"
+   },
+   {
+    "fromLevel": 94,
+    "targets": 3,
+    "source": "DRK.b11 trait 663"
+   }
+  ]
+ },
+ "projectAbilities": [],
+ "levelBindings": [
+  {
+   "abilityId": "drk.hard_slash",
+   "actionId": 3617,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.syphon_strike",
+   "actionId": 3623,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "drk.souleater",
+   "actionId": 3632,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "drk.unleash",
+   "actionId": 3621,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.stalwart_soul",
+   "actionId": 16468,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "drk.unmend",
+   "actionId": 3624,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.bloodspiller",
+   "actionId": 7392,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.quietus",
+   "actionId": 7391,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.disesteem",
+   "actionId": 36932,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.flood_of_darkness",
+   "actionId": 16466,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.edge_of_darkness",
+   "actionId": 16467,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.flood_of_shadow",
+   "actionId": 16469,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.edge_of_shadow",
+   "actionId": 16470,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.salted_earth",
+   "actionId": 3639,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.abyssal_drain",
+   "actionId": 3641,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.carve_and_spit",
+   "actionId": 3643,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.shadowbringer",
+   "actionId": 25757,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "drk.living_shadow",
+   "actionId": 16472,
+   "keys": {
+    "potency": "conditionalPotency.英雄的掠影的",
+    "dotPotency": "conditionalPotency.英雄的掠影的"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "bloodGauge",
+   "name": "暗血",
+   "maximum": 100,
+   "unlockLevel": 62,
+   "kind": "gauge",
+   "source": "TC trait 158 暗血 (Lv62), Action 7392 血濺「發動條件：暗血50點」, Action 3632 噬魂斬「獲得20點暗血」, 暗血量譜 in the official guide hud. Maximum 100 is recall (data/jobs/rotations/drk.json openQuestions)."
+  }
+ ],
+ "traits": [],
+ "animationLockSeconds": 0.6
+}

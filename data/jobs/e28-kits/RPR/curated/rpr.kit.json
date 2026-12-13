@@ -1,0 +1,390 @@
+{
+ "schemaVersion": 1,
+ "job": "RPR",
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "outline: generic combo/loop built from the TC kit with an E22 spec rotation (data/jobs/spec-rotations/rpr.json) in front; rotation ORDER is web-informed (The Balance), every value is the local sheet's.",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs PlanDamageLoop and SpecRotation.cs",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "implementation_choice (as the MNK outline block)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "implementation_choice (as the MNK outline block)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 1,
+    "targets": 3,
+    "source": "implementation_choice (3 targets, as the MNK outline block)"
+   }
+  ]
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "rpr.regress",
+   "pool": false,
+   "reason": "Follow-up form of Action 24403 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.unveiled_gibbet",
+   "pool": false,
+   "reason": "Follow-up form of Action 24390 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.unveiled_gallows",
+   "pool": false,
+   "reason": "Follow-up form of Action 24391 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.void_reaping",
+   "pool": false,
+   "reason": "Follow-up form of Action 24395 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.cross_reaping",
+   "pool": false,
+   "reason": "Follow-up form of Action 24396 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.grim_reaping",
+   "pool": false,
+   "reason": "Follow-up form of Action 24397 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.lemures_slice",
+   "pool": false,
+   "reason": "Follow-up form of Action 24399 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.lemures_scythe",
+   "pool": false,
+   "reason": "Follow-up form of Action 24400 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.sacrificium",
+   "pool": false,
+   "reason": "Follow-up form of Action 36969 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.harvest_moon",
+   "pool": false,
+   "reason": "Follow-up form of Action 24388 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.executioners_gibbet",
+   "pool": false,
+   "reason": "Follow-up form of Action 36970 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.executioners_gallows",
+   "pool": false,
+   "reason": "Follow-up form of Action 36971 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.executioners_guillotine",
+   "pool": false,
+   "reason": "Follow-up form of Action 36972 (TC conditionalOnly): reached by a status, not drafted."
+  },
+  {
+   "abilityId": "rpr.perfectio",
+   "pool": false,
+   "reason": "Follow-up form of Action 36973 (TC conditionalOnly): reached by a status, not drafted."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "rpr.slice",
+   "actionId": 24373,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.waxing_slice",
+   "actionId": 24374,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rpr.infernal_slice",
+   "actionId": 24375,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rpr.spinning_scythe",
+   "actionId": 24376,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.nightmare_scythe",
+   "actionId": 24377,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rpr.shadow_of_death",
+   "actionId": 24378,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.whorl_of_death",
+   "actionId": 24379,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.harpe",
+   "actionId": 24386,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.blood_stalk",
+   "actionId": 24389,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.grim_swathe",
+   "actionId": 24392,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.soul_slice",
+   "actionId": 24380,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.soul_scythe",
+   "actionId": 24381,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.gibbet",
+   "actionId": 24382,
+   "keys": {
+    "potency": "potency",
+    "positionalPotency": "positionalPotency.flank"
+   }
+  },
+  {
+   "abilityId": "rpr.gallows",
+   "actionId": 24383,
+   "keys": {
+    "potency": "potency",
+    "positionalPotency": "positionalPotency.rear"
+   }
+  },
+  {
+   "abilityId": "rpr.guillotine",
+   "actionId": 24384,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.unveiled_gibbet",
+   "actionId": 24390,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.unveiled_gallows",
+   "actionId": 24391,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.gluttony",
+   "actionId": 24393,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.void_reaping",
+   "actionId": 24395,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.cross_reaping",
+   "actionId": 24396,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.grim_reaping",
+   "actionId": 24397,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.lemures_slice",
+   "actionId": 24399,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.lemures_scythe",
+   "actionId": 24400,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.communio",
+   "actionId": 24398,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.sacrificium",
+   "actionId": 36969,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.harvest_moon",
+   "actionId": 24388,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.plentiful_harvest",
+   "actionId": 24385,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.executioners_gibbet",
+   "actionId": 36970,
+   "keys": {
+    "potency": "potency",
+    "positionalPotency": "positionalPotency.flank"
+   }
+  },
+  {
+   "abilityId": "rpr.executioners_gallows",
+   "actionId": 36971,
+   "keys": {
+    "potency": "potency",
+    "positionalPotency": "positionalPotency.rear"
+   }
+  },
+  {
+   "abilityId": "rpr.executioners_guillotine",
+   "actionId": 36972,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.perfectio",
+   "actionId": 36973,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rpr.second_wind",
+   "actionId": 7541,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "soul",
+   "name": "靈魂",
+   "maximum": 100,
+   "unlockLevel": 50,
+   "kind": "gauge",
+   "source": "TC Trait 379 靈魂 (Lv50): 'possible to gain 靈魂'; Action 24389 隱匿揮割「發動條件：靈魂50點」, Action 24380 靈魂切片「獲得50點靈魂」. The cap 100 is not in the local sheets (resources.json needsGuide: cap): web-informed, The Balance basic guide."
+  },
+  {
+   "id": "shroud",
+   "name": "魂衣",
+   "maximum": 100,
+   "unlockLevel": 80,
+   "requiresAbility": "rpr.enshroud",
+   "kind": "gauge",
+   "source": "TC Trait 384 魂衣 (Lv80, quest 69614): 'possible to gain 魂衣'; Action 24394 夜遊魂衣「發動條件：魂衣50點」 (primaryCost type 65 value 50). Cap 100 web-informed."
+  },
+  {
+   "id": "lemure",
+   "name": "夜遊魂鐮刀",
+   "maximum": 5,
+   "unlockLevel": 80,
+   "requiresAbility": "rpr.enshroud",
+   "kind": "stack",
+   "source": "TC Status 2863 夜遊魂 MaxStacks 5; Action 24395 cost type 66 value 1; Action 24398 團契「發動條件：夜遊魂鐮刀1階以上」 (cost type 82 value 1). No Status row named 夜遊魂鐮刀 exists, so it is held as a gauge bound to Status 夜遊魂."
+  },
+  {
+   "id": "voidShroud",
+   "name": "虛無魂",
+   "maximum": 5,
+   "unlockLevel": 86,
+   "requiresAbility": "rpr.enshroud",
+   "kind": "stack",
+   "source": "TC Trait 386 虛無魂 (Lv86): gained on 虛無收割/交錯收割/陰冷收割; Action 24399/24400 cost type 67 value 2「發動條件：虛無魂2階」. Maximum 5 INFERRED (the sheets give no cap; four Reapings per Enshroud cannot exceed 4)."
+  },
+  {
+   "id": "deathSacrifice",
+   "name": "死亡祭品",
+   "maximum": 8,
+   "unlockLevel": 88,
+   "kind": "stack",
+   "source": "TC Action 24405 [88-100]「最大階數：8階 持續時間：30秒」; Trait 387; Status 2592/3204 死亡祭品. The 30 s expiry is not modelled (the stacks are spent by 大豐收)."
+  }
+ ],
+ "traits": [],
+ "animationLockSeconds": 0.6
+}

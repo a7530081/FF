@@ -1,0 +1,396 @@
+{
+ "schema": "e28-xdef-quest/1",
+ "questId": 67204,
+ "name": "振翅高飛",
+ "nativeId": "HeaVna706_01668",
+ "position": 93,
+ "of": 138,
+ "level": 59,
+ "journal": {
+  "genreId": 3,
+  "genre": "蒼天伊修加爾德",
+  "category": "蒼天伊修加爾德主線任務"
+ },
+ "orderKey": 11470,
+ "requirements": {
+  "previous": [
+   67203
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 142,
+   "name": "戰鬥精英和魔法導師（除設限特職）"
+  },
+  "grandCompany": null,
+  "acceptChecks": [],
+  "startClassVariant": null
+ },
+ "issuer": {
+  "enpcBaseId": 1012834,
+  "name": "導航系統",
+  "territoryId": 402,
+  "levelRow": 5868094,
+  "npcTable": "data/original-client/npcs/402.json",
+  "npcTableFrom": "blk-npcs-hw",
+  "exactInstance": true,
+  "instanceId": 5868094,
+  "position": [
+   -197.8638,
+   -102.8001,
+   456.5347
+  ],
+  "spawnPolicy": "quest-gated",
+  "spawnQuestIds": [
+   67203,
+   67204
+  ],
+  "layer": "QST_HeaVna705"
+ },
+ "receiver": {
+  "enpcBaseId": 2005465,
+  "name": "指定地點",
+  "territoryId": 402,
+  "levelRow": 5854603,
+  "npcTable": "data/original-client/npcs/402.json",
+  "npcTableFrom": "blk-npcs-hw",
+  "exactInstance": false,
+  "otherInstancesInTable": [],
+  "note": "Level row 5854603 has no (enpcBaseId, instanceId) row in the table"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "todos": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012834,
+     "name": "導航系統",
+     "territoryId": 402,
+     "levelRow": 5868094,
+     "npcTable": "data/original-client/npcs/402.json",
+     "npcTableFrom": "blk-npcs-hw",
+     "exactInstance": true,
+     "instanceId": 5868094,
+     "position": [
+      -197.8638,
+      -102.8001,
+      456.5347
+     ],
+     "spawnPolicy": "quest-gated",
+     "spawnQuestIds": [
+      67203,
+      67204
+     ],
+     "layer": "QST_HeaVna705"
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "standingBy": [],
+   "special": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "accept",
+     "basis": "structure: QuestOffer/QuestAccepted calls (scene-map accept)",
+     "confidence": "structure"
+    },
+    {
+     "scene": 1,
+     "role": "accept",
+     "basis": "structure: QuestOffer/QuestAccepted calls (scene-map accept)",
+     "confidence": "structure"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "interact-eobj",
+   "todos": [
+    {
+     "index": 0,
+     "text": "前往〔…〕",
+     "qty": 1,
+     "countableNum": 255
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2005465,
+     "territoryId": 402,
+     "levelRow": 5854603,
+     "npcTable": "data/original-client/npcs/402.json",
+     "exactInstance": true,
+     "position": [
+      -696.1187,
+      -37.0548,
+      432.4271
+     ],
+     "layer": "QST_HeaVna706",
+     "questUses": [],
+     "name": "指定地點",
+     "role": "target",
+     "todoIndex": 0,
+     "levelType": 45,
+     "radius": 1.0,
+     "levelPosition": [
+      -696.119,
+      -37.055,
+      432.427
+     ]
+    }
+   ],
+   "areaRows": [],
+   "kills": [],
+   "standingBy": [],
+   "special": [],
+   "scenes": [],
+   "interactions": []
+  }
+ ],
+ "turnIn": {
+  "rewardScene": 2,
+  "scenes": [
+   {
+    "scene": 2,
+    "role": "turn-in",
+    "basis": "structure: QuestReward call (scene-map turnIn)",
+    "confidence": "structure"
+   },
+   {
+    "scene": 3,
+    "role": "turn-in-followup",
+    "basis": "structure: the QuestCompleted call is in scene 3, not in the QuestReward scene 2; plays after it",
+    "confidence": "structure"
+   }
+  ]
+ },
+ "questBattleEntryScenes": [],
+ "scenes": {
+  "0": {
+   "scene": 0,
+   "speakers": [],
+   "kinds": [
+    "quest_offer"
+   ],
+   "cutsceneIds": [],
+   "textLines": 0,
+   "textKeyNumbers": null,
+   "prompts": [],
+   "tradeCalls": [],
+   "hasCameraEvent": false,
+   "content": true,
+   "textKeys": []
+  },
+  "1": {
+   "scene": 1,
+   "speakers": [
+    {
+     "key": "GUIDANCESYSTEM",
+     "name": "導航系統",
+     "candidates": [
+      "導航系統"
+     ],
+     "basis": "global-consistent (2 quests)"
+    },
+    {
+     "key": "MIDGARDSORMR",
+     "name": null,
+     "candidates": [
+      "導航系統"
+     ],
+     "basis": null
+    }
+   ],
+   "kinds": [
+    "quest_accepted"
+   ],
+   "cutsceneIds": [],
+   "textLines": 7,
+   "textKeyNumbers": [
+    0,
+    6
+   ],
+   "prompts": [],
+   "tradeCalls": [],
+   "hasCameraEvent": true,
+   "content": true,
+   "textKeys": [
+    "TEXT_HEAVNA706_01668_GUIDANCESYSTEM_000_000",
+    "TEXT_HEAVNA706_01668_GUIDANCESYSTEM_000_001",
+    "TEXT_HEAVNA706_01668_GUIDANCESYSTEM_000_002",
+    "TEXT_HEAVNA706_01668_MIDGARDSORMR_000_003",
+    "TEXT_HEAVNA706_01668_MIDGARDSORMR_000_004",
+    "TEXT_HEAVNA706_01668_MIDGARDSORMR_000_005",
+    "TEXT_HEAVNA706_01668_MIDGARDSORMR_000_006"
+   ]
+  },
+  "2": {
+   "scene": 2,
+   "speakers": [],
+   "kinds": [
+    "quest_reward",
+    "system_talk"
+   ],
+   "cutsceneIds": [],
+   "textLines": 0,
+   "textKeyNumbers": null,
+   "prompts": [
+    {
+     "kind": "system_talk",
+     "text": "能夠看到一條巨龍被束縛著……",
+     "options": null
+    }
+   ],
+   "tradeCalls": [],
+   "hasCameraEvent": false,
+   "content": true,
+   "textKeys": []
+  },
+  "3": {
+   "scene": 3,
+   "speakers": [],
+   "kinds": [
+    "cutscene",
+    "quest_completed",
+    "system_talk"
+   ],
+   "cutsceneIds": [
+    897,
+    898,
+    899
+   ],
+   "textLines": 0,
+   "textKeyNumbers": null,
+   "prompts": [
+    {
+     "kind": "system_talk",
+     "text": "可以從「坐騎一覽」中呼喚幻龍米德加爾特了！",
+     "options": null
+    }
+   ],
+   "tradeCalls": [],
+   "hasCameraEvent": false,
+   "content": true,
+   "textKeys": []
+  }
+ },
+ "unassignedScenes": [],
+ "sceneDispatch": {
+  "status": "determined",
+  "mapComplete": true,
+  "mapBasis": "structure",
+  "textOrderViolations": [],
+  "textOrderViolationsBetweenFirmScenes": 0,
+  "warpScenes": [],
+  "inferredScenes": [],
+  "unassignedContentScenes": [],
+  "openSteps": [],
+  "note": "which scene the server plays when is not carried by the script; rules used: structure (QuestOffer/Accepted/Reward/Completed calls, define receivers), speaker-join, scene-map inferred-order, elimination, adjacency; every scene carries its basis"
+ },
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_N_01",
+   "cutsceneId": 897,
+   "path": "cut/ex1/heavna/heavna70710/heavna70710.cutb"
+  },
+  {
+   "instruction": "CUT_SCENE_N_02",
+   "cutsceneId": 898,
+   "path": "cut/ex1/heavna/heavna70720/heavna70720.cutb"
+  },
+  {
+   "instruction": "CUT_SCENE_N_03",
+   "cutsceneId": 899,
+   "path": "cut/ex1/heavna/heavna70730/heavna70730.cutb"
+  },
+  {
+   "instruction": "CUT_SCENE_N_01",
+   "cutsceneId": 897,
+   "path": "cut/ex1/heavna/heavna70710/heavna70710.cutb"
+  },
+  {
+   "instruction": "CUT_SCENE_N_02",
+   "cutsceneId": 898,
+   "path": "cut/ex1/heavna/heavna70720/heavna70720.cutb"
+  },
+  {
+   "instruction": "CUT_SCENE_N_03",
+   "cutsceneId": 899,
+   "path": "cut/ex1/heavna/heavna70730/heavna70730.cutb"
+  }
+ ],
+ "items": {
+  "eventItemsUsed": [],
+  "reward": {
+   "gil": 705,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "otherReward": {
+    "id": 2,
+    "name": "風脈泉"
+   },
+   "emote": null,
+   "action": null,
+   "unlocks": [
+    {
+     "kind": "otherReward",
+     "name": "風脈泉",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "systemReward": [],
+   "instanceContentUnlock": null
+  }
+ },
+ "instanceContent": [],
+ "questBattles": [],
+ "unlockParams": [],
+ "eventObjectsDeclared": [
+  {
+   "id": 2005465,
+   "name": "指定地點"
+  }
+ ],
+ "popRanges": [
+  {
+   "instruction": "POPRANGE0",
+   "levelRow": 5860307,
+   "territoryId": 402,
+   "position": [
+    -691.727,
+    225.718,
+    320.466
+   ]
+  }
+ ],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "territories": [
+  402
+ ],
+ "open": [],
+ "openMinor": [],
+ "definitionComplete": true,
+ "sources": {
+  "quest": "data/story/quests/quests/67204.json",
+  "scenes": "data/story/scenes/67204.json",
+  "sceneMap": "data/story/msq/scene-map.json",
+  "enemyBindings": "data/story/msq/enemy-bindings.json",
+  "npcTables": "data/original-client/npcs/<territory>.json (main tree or the blk-npcs-hw patch)",
+  "observations": "work/world-evidence-pack AkuTrack battle_npc_observations (REF)"
+ },
+ "evidence": {
+  "measured": "Quest/ScenarioTree/BNpcName/Emote sheets, decoded script, Level rows",
+  "client": "nothing was run in the client"
+ }
+}

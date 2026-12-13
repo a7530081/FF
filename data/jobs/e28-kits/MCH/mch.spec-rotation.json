@@ -1,0 +1,4899 @@
+{
+ "schemaVersion": 1,
+ "job": "MCH",
+ "rule": "e22-spec-rotation-v1",
+ "note": "kit-MCH lane. Built by work/e27/lanes/kit-MCH/build_mch_kit.py from the TC sheet exports; do not edit by hand. Order is web-informed (The Balance MCH basic guide, fetched 2026-12-12); every number is from the local sheets.",
+ "brackets": [
+  {
+   "fromLevel": 30,
+   "toLevel": 34,
+   "source": "kit-MCH lane (sheet-owned actions at Lv30; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 35,
+   "toLevel": 39,
+   "source": "kit-MCH lane (sheet-owned actions at Lv35; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 40,
+   "toLevel": 44,
+   "source": "kit-MCH lane (sheet-owned actions at Lv40; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 45,
+   "toLevel": 49,
+   "source": "kit-MCH lane (sheet-owned actions at Lv45; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 51,
+   "source": "kit-MCH lane (sheet-owned actions at Lv50; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 52,
+   "toLevel": 53,
+   "source": "kit-MCH lane (sheet-owned actions at Lv52; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 2866,
+     "questLock": 0
+    }
+   ]
+  },
+  {
+   "fromLevel": 54,
+   "toLevel": 57,
+   "source": "kit-MCH lane (sheet-owned actions at Lv54; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 58,
+   "toLevel": 59,
+   "source": "kit-MCH lane (sheet-owned actions at Lv58; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2868,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 60,
+   "toLevel": 63,
+   "source": "kit-MCH lane (sheet-owned actions at Lv60; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 2873,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 64,
+   "toLevel": 65,
+   "source": "kit-MCH lane (sheet-owned actions at Lv64; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 66,
+   "toLevel": 67,
+   "source": "kit-MCH lane (sheet-owned actions at Lv66; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.heat_blast",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 7410,
+     "questLock": 67234
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 68,
+   "toLevel": 71,
+   "source": "kit-MCH lane (sheet-owned actions at Lv68; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 72,
+   "toLevel": 73,
+   "source": "kit-MCH lane (sheet-owned actions at Lv72; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=2"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 74,
+   "toLevel": 75,
+   "source": "kit-MCH lane (sheet-owned actions at Lv74; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.hot_shot>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.hot_shot"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hot_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2872,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 76,
+   "toLevel": 79,
+   "source": "kit-MCH lane (sheet-owned actions at Lv76; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.rook_autoturret",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 2864,
+     "questLock": 67235
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 80,
+   "toLevel": 81,
+   "source": "kit-MCH lane (sheet-owned actions at Lv80; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.automaton_queen",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 16501,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.spread_shot",
+     "when": [],
+     "basis": "web-informed",
+     "action": 2870,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 82,
+   "toLevel": 89,
+   "source": "kit-MCH lane (sheet-owned actions at Lv82; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.automaton_queen",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 16501,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.scattergun",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25786,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 90,
+   "toLevel": 91,
+   "source": "kit-MCH lane (sheet-owned actions at Lv90; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.automaton_queen",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 16501,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.chain_saw"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.gauss_round>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.gauss_round",
+     "when": [
+      "charges:mch.gauss_round>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2874,
+     "questLock": 0
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.ricochet>=1"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    },
+    {
+     "do": "mch.ricochet",
+     "when": [
+      "charges:mch.ricochet>=3"
+     ],
+     "basis": "web-informed",
+     "action": 2890,
+     "questLock": 67240
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.scattergun",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25786,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 92,
+   "toLevel": 95,
+   "source": "kit-MCH lane (sheet-owned actions at Lv92; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.automaton_queen",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 16501,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.chain_saw"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.double_check",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.double_check>=1"
+     ],
+     "basis": "web-informed",
+     "action": 36979,
+     "questLock": 0
+    },
+    {
+     "do": "mch.double_check",
+     "when": [
+      "charges:mch.double_check>=3"
+     ],
+     "basis": "web-informed",
+     "action": 36979,
+     "questLock": 0
+    },
+    {
+     "do": "mch.checkmate",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.checkmate>=1"
+     ],
+     "basis": "web-informed",
+     "action": 36980,
+     "questLock": 0
+    },
+    {
+     "do": "mch.checkmate",
+     "when": [
+      "charges:mch.checkmate>=3"
+     ],
+     "basis": "web-informed",
+     "action": 36980,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.scattergun",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25786,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 96,
+   "toLevel": 99,
+   "source": "kit-MCH lane (sheet-owned actions at Lv96; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.excavator",
+     "when": [
+      "status.self:掘地飛輪預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 36981,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [
+      "status.self:掘地飛輪預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.automaton_queen",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 16501,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "status.self:掘地飛輪預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.chain_saw"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.double_check",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.double_check>=1"
+     ],
+     "basis": "web-informed",
+     "action": 36979,
+     "questLock": 0
+    },
+    {
+     "do": "mch.double_check",
+     "when": [
+      "charges:mch.double_check>=3"
+     ],
+     "basis": "web-informed",
+     "action": 36979,
+     "questLock": 0
+    },
+    {
+     "do": "mch.checkmate",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.checkmate>=1"
+     ],
+     "basis": "web-informed",
+     "action": 36980,
+     "questLock": 0
+    },
+    {
+     "do": "mch.checkmate",
+     "when": [
+      "charges:mch.checkmate>=3"
+     ],
+     "basis": "web-informed",
+     "action": 36980,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.excavator",
+     "when": [
+      "status.self:掘地飛輪預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 36981,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [
+      "status.self:掘地飛輪預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.scattergun",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25786,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  },
+  {
+   "fromLevel": 100,
+   "toLevel": 100,
+   "source": "kit-MCH lane (sheet-owned actions at Lv100; order web-informed: The Balance MCH basic guide)",
+   "fidelity": "engineering model; no crit/direct hit, no pet melee, cone/line shapes approximated by circles",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.full_metal_field",
+     "when": [
+      "status.self:全金屬爆發預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 36982,
+     "questLock": 0
+    },
+    {
+     "do": "mch.excavator",
+     "when": [
+      "status.self:掘地飛輪預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 36981,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [
+      "status.self:掘地飛輪預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "mch.detonator",
+     "when": [
+      "status.self:野火 remaining<=1.5"
+     ],
+     "basis": "web-informed",
+     "action": 16766,
+     "questLock": 0
+    },
+    {
+     "do": "mch.wildfire",
+     "when": [
+      "status.self:過熱 present",
+      "status.self:野火 absent"
+     ],
+     "basis": "web-informed",
+     "action": 2878,
+     "questLock": 0
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "status.self:超荷預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.hypercharge",
+     "when": [
+      "status.self:過熱 absent",
+      "cooldown.remaining:mch.air_anchor>=8",
+      "cooldown.remaining:mch.drill>=8",
+      "cooldown.remaining:mch.chain_saw>=8",
+      "gauge:heat>=50"
+     ],
+     "basis": "web-informed",
+     "action": 17209,
+     "questLock": 67233
+    },
+    {
+     "do": "mch.barrel_stabilizer",
+     "when": [
+      "in_combat",
+      "status.self:超荷預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 7414,
+     "questLock": 0
+    },
+    {
+     "do": "mch.automaton_queen",
+     "when": [
+      "gauge:battery>=80",
+      "in_combat"
+     ],
+     "basis": "web-informed",
+     "action": 16501,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "status.self:掘地飛輪預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.chain_saw"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.air_anchor"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.reassemble",
+     "when": [
+      "status.self:整備 absent",
+      "cooldown.ready:mch.drill"
+     ],
+     "basis": "web-informed",
+     "action": 2876,
+     "questLock": 0
+    },
+    {
+     "do": "mch.double_check",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.double_check>=1"
+     ],
+     "basis": "web-informed",
+     "action": 36979,
+     "questLock": 0
+    },
+    {
+     "do": "mch.double_check",
+     "when": [
+      "charges:mch.double_check>=3"
+     ],
+     "basis": "web-informed",
+     "action": 36979,
+     "questLock": 0
+    },
+    {
+     "do": "mch.checkmate",
+     "when": [
+      "status.self:過熱 present",
+      "charges:mch.checkmate>=1"
+     ],
+     "basis": "web-informed",
+     "action": 36980,
+     "questLock": 0
+    },
+    {
+     "do": "mch.checkmate",
+     "when": [
+      "charges:mch.checkmate>=3"
+     ],
+     "basis": "web-informed",
+     "action": 36980,
+     "questLock": 0
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "mch.auto_crossbow",
+     "when": [
+      "status.self:過熱 present",
+      "enemies.near.target(12)>=6"
+     ],
+     "basis": "web-informed",
+     "action": 16497,
+     "questLock": 67242
+    },
+    {
+     "do": "mch.blazing_shot",
+     "when": [
+      "status.self:過熱 present"
+     ],
+     "basis": "web-informed",
+     "action": 36978,
+     "questLock": 0
+    },
+    {
+     "do": "mch.full_metal_field",
+     "when": [
+      "status.self:全金屬爆發預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 36982,
+     "questLock": 0
+    },
+    {
+     "do": "mch.excavator",
+     "when": [
+      "status.self:掘地飛輪預備 present"
+     ],
+     "basis": "web-informed",
+     "action": 36981,
+     "questLock": 0
+    },
+    {
+     "do": "mch.chain_saw",
+     "when": [
+      "status.self:掘地飛輪預備 absent"
+     ],
+     "basis": "web-informed",
+     "action": 25788,
+     "questLock": 0
+    },
+    {
+     "do": "mch.bioblaster",
+     "when": [
+      "enemies.near.self(12)>=3"
+     ],
+     "basis": "web-informed",
+     "action": 16499,
+     "questLock": 0
+    },
+    {
+     "do": "mch.air_anchor",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16500,
+     "questLock": 0
+    },
+    {
+     "do": "mch.drill",
+     "when": [],
+     "basis": "web-informed",
+     "action": 16498,
+     "questLock": 67246
+    },
+    {
+     "do": "mch.scattergun",
+     "when": [],
+     "basis": "web-informed",
+     "action": 25786,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_clean_shot",
+     "when": [
+      "combo.last:mch.heated_slug_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7413,
+     "questLock": 0
+    },
+    {
+     "do": "mch.heated_slug_shot",
+     "when": [
+      "combo.last:mch.heated_split_shot"
+     ],
+     "basis": "sheet-combo",
+     "action": 7412,
+     "questLock": 67248
+    },
+    {
+     "do": "mch.heated_split_shot",
+     "when": [],
+     "basis": "sheet-combo",
+     "action": 7411,
+     "questLock": 67243
+    }
+   ]
+  }
+ ]
+}

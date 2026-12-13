@@ -1,0 +1,1835 @@
+{
+ "schemaVersion": 1,
+ "job": {
+  "id": 28,
+  "abbr": "SCH",
+  "name": "學者",
+  "unlockQuest": {
+   "id": 66633,
+   "name": "被遺忘的學問"
+  },
+  "promotionLevel": 30,
+  "baseClass": "ACN"
+ },
+ "sources": [
+  "data/jobs/generated/sch/actions.json (TC Action/ActionTransient export)",
+  "data/jobs/generated/sch/traits.json (TC Trait)",
+  "TC exd Action sheet re-read by tools/e28/kit_sch/check_sch_kit.py"
+ ],
+ "actions": [
+  {
+   "actionId": 17869,
+   "name": "毀滅",
+   "level": 1,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 3,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 300,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 1,
+     "to": 100,
+     "values": {
+      "potency": 150
+     }
+    }
+   ],
+   "engineAbility": "sch.ruin",
+   "notModelled": null
+  },
+  {
+   "actionId": 17864,
+   "name": "毒化",
+   "level": 2,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 3,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 300,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 2,
+     "to": 100,
+     "values": {
+      "dotPotency": 20,
+      "duration.無屬性持續傷害": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.bio",
+   "notModelled": null
+  },
+  {
+   "actionId": 190,
+   "name": "醫術",
+   "level": 4,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 4,
+     "to": 84,
+     "values": {
+      "healPotency": 400
+     }
+    },
+    {
+     "from": 85,
+     "to": 100,
+     "values": {
+      "healPotency": 450
+     }
+    }
+   ],
+   "engineAbility": "sch.physick",
+   "notModelled": null
+  },
+  {
+   "actionId": 17215,
+   "name": "朝日召喚",
+   "level": 4,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 2,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 200,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 4,
+     "to": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "pet: no fairy actor; the fairy is treated as present except while 轉化 is active (e28Rules)"
+  },
+  {
+   "actionId": 16560,
+   "name": "沉靜",
+   "level": 8,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 6,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 600,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": true,
+   "levelBrackets": [
+    {
+     "from": 8,
+     "to": 100,
+     "values": {
+      "duration.unattached": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.repose",
+   "notModelled": null
+  },
+  {
+   "actionId": 7568,
+   "name": "復原",
+   "level": 10,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": true,
+   "levelBrackets": [
+    {
+     "from": 10,
+     "to": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "sch.esuna",
+   "notModelled": null
+  },
+  {
+   "actionId": 173,
+   "name": "復生",
+   "level": 12,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 8.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 24,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 2400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 12,
+     "to": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "acn.resurrection",
+   "notModelled": null
+  },
+  {
+   "actionId": 7562,
+   "name": "醒夢",
+   "level": 14,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": true,
+   "levelBrackets": [
+    {
+     "from": 14,
+     "to": 100,
+     "values": {
+      "duration.醒夢": 21
+     }
+    }
+   ],
+   "engineAbility": "sch.lucid_dreaming",
+   "notModelled": null
+  },
+  {
+   "actionId": 7561,
+   "name": "即刻詠唱",
+   "level": 18,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": true,
+   "levelBrackets": [
+    {
+     "from": 18,
+     "to": 100,
+     "values": {
+      "duration.即刻詠唱": 10
+     }
+    }
+   ],
+   "engineAbility": "sch.swiftcast",
+   "notModelled": null
+  },
+  {
+   "actionId": 16537,
+   "name": "仙光的低語",
+   "level": 20,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 20,
+     "to": 79,
+     "values": {
+      "healPotency": 80,
+      "duration.仙光的低語": 21
+     }
+    },
+    {
+     "from": 80,
+     "to": 100,
+     "values": {
+      "healPotency": 80,
+      "duration.仙光的低語": 21
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "pet action (fairy party HoT): no pet actor"
+  },
+  {
+   "actionId": 17865,
+   "name": "中度毒化",
+   "level": 26,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 3,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 300,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 26,
+     "to": 100,
+     "values": {
+      "dotPotency": 40,
+      "duration.無屬性持續傷害": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.bio_ii",
+   "notModelled": null
+  },
+  {
+   "actionId": 185,
+   "name": "鼓舞激勵之策",
+   "level": 30,
+   "unlockQuest": {
+    "id": 66633,
+    "name": "被遺忘的學問",
+    "status": "ok"
+   },
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 9,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 900,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 30,
+     "to": 84,
+     "values": {
+      "healPotency": 300,
+      "duration.鼓舞": 30,
+      "duration.激勵": 30
+     }
+    },
+    {
+     "from": 85,
+     "to": 100,
+     "values": {
+      "healPotency": 300,
+      "duration.鼓舞": 30,
+      "duration.激勵": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.adloquium",
+   "notModelled": null
+  },
+  {
+   "actionId": 186,
+   "name": "士氣高揚之策",
+   "level": 35,
+   "unlockQuest": {
+    "id": 66634,
+    "name": "找回失去的記憶",
+    "status": "ok"
+   },
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 9,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 900,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 35,
+     "to": 84,
+     "values": {
+      "healPotency": 200,
+      "duration.附加能夠抵禦一定傷害的防護罩": 30
+     }
+    },
+    {
+     "from": 85,
+     "to": 100,
+     "values": {
+      "healPotency": 200,
+      "duration.附加能夠抵禦一定傷害的防護罩": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.succor",
+   "notModelled": null
+  },
+  {
+   "actionId": 17870,
+   "name": "中毀滅",
+   "level": 38,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 38,
+     "to": 53,
+     "values": {
+      "potency": 140
+     }
+    },
+    {
+     "from": 54,
+     "to": 63,
+     "values": {
+      "potency": 160
+     }
+    },
+    {
+     "from": 64,
+     "to": 71,
+     "values": {
+      "potency": 180
+     }
+    },
+    {
+     "from": 72,
+     "to": 81,
+     "values": {
+      "potency": 200
+     }
+    },
+    {
+     "from": 82,
+     "to": 100,
+     "values": {
+      "potency": 220
+     }
+    }
+   ],
+   "engineAbility": "sch.ruin_ii",
+   "notModelled": null
+  },
+  {
+   "actionId": 16538,
+   "name": "異想的幻光",
+   "level": 40,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 40,
+     "to": 79,
+     "values": {
+      "duration.異想的幻光": 20
+     }
+    },
+    {
+     "from": 80,
+     "to": 100,
+     "values": {
+      "duration.異想的幻光": 20
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "pet action; heal-dealt and magic-only damage-taken statuses have no engine key"
+  },
+  {
+   "actionId": 7559,
+   "name": "沉穩詠唱",
+   "level": 44,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": true,
+   "levelBrackets": [
+    {
+     "from": 44,
+     "to": 100,
+     "values": {
+      "duration.沉穩詠唱": 6
+     }
+    }
+   ],
+   "engineAbility": "sch.surecast",
+   "notModelled": null
+  },
+  {
+   "actionId": 166,
+   "name": "乙太超流",
+   "level": 45,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 45,
+     "to": 100,
+     "values": {
+      "duration.最大階數的乙太超流": "permanent",
+      "maxStacks.最大階數的乙太超流": 3
+     }
+    }
+   ],
+   "engineAbility": "sch.aetherflow",
+   "notModelled": null
+  },
+  {
+   "actionId": 167,
+   "name": "吸取能量",
+   "level": 45,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cost": {
+    "type": 30,
+    "value": 1,
+    "provenance": "sheet"
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 45,
+     "to": 69,
+     "values": {
+      "potency": 100
+     }
+    },
+    {
+     "from": 70,
+     "to": 100,
+     "values": {
+      "potency": 100
+     }
+    }
+   ],
+   "engineAbility": "sch.energy_drain",
+   "notModelled": null
+  },
+  {
+   "actionId": 189,
+   "name": "生命活性法",
+   "level": 45,
+   "unlockQuest": {
+    "id": 66637,
+    "name": "軍事學治療法",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cost": {
+    "type": 30,
+    "value": 1,
+    "provenance": "sheet"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 45,
+     "to": 69,
+     "values": {
+      "healPotency": 600
+     }
+    },
+    {
+     "from": 70,
+     "to": 100,
+     "values": {
+      "healPotency": 600
+     }
+    }
+   ],
+   "engineAbility": "sch.lustrate",
+   "notModelled": null
+  },
+  {
+   "actionId": 16539,
+   "name": "破陣法",
+   "level": 46,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 5,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 46,
+     "to": 53,
+     "values": {
+      "potency": 150
+     }
+    },
+    {
+     "from": 54,
+     "to": 100,
+     "values": {
+      "potency": 165
+     }
+    }
+   ],
+   "engineAbility": "sch.art_of_war",
+   "notModelled": null
+  },
+  {
+   "actionId": 7571,
+   "name": "營救",
+   "level": 48,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": true,
+   "levelBrackets": [
+    {
+     "from": 48,
+     "to": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": "sch.rescue",
+   "notModelled": null
+  },
+  {
+   "actionId": 188,
+   "name": "野戰治療陣",
+   "level": 50,
+   "unlockQuest": {
+    "id": 66638,
+    "name": "新時代的學者",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 0,
+   "cost": {
+    "type": 30,
+    "value": 1,
+    "provenance": "sheet"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 15,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 50,
+     "to": 69,
+     "values": {
+      "duration.野戰治療陣": 15
+     }
+    },
+    {
+     "from": 70,
+     "to": 77,
+     "values": {
+      "duration.野戰治療陣": 15
+     }
+    },
+    {
+     "from": 78,
+     "to": 100,
+     "values": {
+      "healPotency": 100,
+      "duration.野戰治療陣": 15
+     }
+    }
+   ],
+   "engineAbility": "sch.sacred_soil",
+   "notModelled": null
+  },
+  {
+   "actionId": 3583,
+   "name": "不屈不撓之策",
+   "level": 52,
+   "unlockQuest": {
+    "id": 67208,
+    "name": "封印的關鍵",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 0,
+   "cost": {
+    "type": 30,
+    "value": 1,
+    "provenance": "sheet"
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 52,
+     "to": 69,
+     "values": {
+      "healPotency": 400
+     }
+    },
+    {
+     "from": 70,
+     "to": 100,
+     "values": {
+      "healPotency": 400
+     }
+    }
+   ],
+   "engineAbility": "sch.indomitability",
+   "notModelled": null
+  },
+  {
+   "actionId": 3584,
+   "name": "氣炎法",
+   "level": 54,
+   "unlockQuest": {
+    "id": 67209,
+    "name": "魔法城邦瑪哈的陰謀",
+    "status": "ok"
+   },
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 54,
+     "to": 100,
+     "values": {
+      "potency": 220
+     }
+    }
+   ],
+   "engineAbility": "sch.broil",
+   "notModelled": null
+  },
+  {
+   "actionId": 3585,
+   "name": "展開戰術",
+   "level": 56,
+   "unlockQuest": {
+    "id": 67210,
+    "name": "海兵之魂！",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 30,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 56,
+     "to": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "copies the 鼓舞 shield to the party: no status-copy rule"
+  },
+  {
+   "actionId": 3586,
+   "name": "應急戰術",
+   "level": 58,
+   "unlockQuest": {
+    "id": 67211,
+    "name": "消失的大妖異",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 15.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 58,
+     "to": 100,
+     "values": {
+      "duration.應急戰術": 15
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "converts a shield into a heal: no rule"
+  },
+  {
+   "actionId": 3587,
+   "name": "轉化",
+   "level": 60,
+   "unlockQuest": {
+    "id": 67212,
+    "name": "新時代的海兵團",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 180.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 60,
+     "to": 100,
+     "values": {
+      "duration.最大階數的乙太超流": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.dissipation",
+   "notModelled": null
+  },
+  {
+   "actionId": 7434,
+   "name": "深謀遠慮之策",
+   "level": 62,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 45.0,
+   "maxCharges": 0,
+   "cost": {
+    "type": 30,
+    "value": 1,
+    "provenance": "sheet"
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 62,
+     "to": 69,
+     "values": {
+      "healPotency": 800,
+      "duration.「HP低於50%時或持續時間結束後自動恢復」": 45
+     }
+    },
+    {
+     "from": 70,
+     "to": 100,
+     "values": {
+      "healPotency": 800,
+      "duration.「HP低於50%時或持續時間結束後自動恢復」": 45
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "delayed heal at <50 % HP or expiry: no trigger rule"
+  },
+  {
+   "actionId": 7435,
+   "name": "魔炎法",
+   "level": 64,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 64,
+     "to": 100,
+     "values": {
+      "potency": 240
+     }
+    }
+   ],
+   "engineAbility": "sch.broil_ii",
+   "notModelled": null
+  },
+  {
+   "actionId": 7436,
+   "name": "連環計",
+   "level": 66,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 66,
+     "to": 91,
+     "values": {
+      "duration.連環計": 20
+     }
+    },
+    {
+     "from": 92,
+     "to": 100,
+     "values": {
+      "duration.unattached": 20,
+      "duration.埋伏之毒預備": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.chain_stratagem",
+   "notModelled": null
+  },
+  {
+   "actionId": 7437,
+   "name": "乙太契約",
+   "level": 70,
+   "unlockQuest": {
+    "id": 68463,
+    "name": "穿越時空的夙願",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 3.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 70,
+     "to": 79,
+     "values": {
+      "healPotency": 300
+     }
+    },
+    {
+     "from": 80,
+     "to": 100,
+     "values": {
+      "healPotency": 300
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "spends 異想乙太 through the fairy: no pet actor"
+  },
+  {
+   "actionId": 7869,
+   "name": "融光解除",
+   "level": 70,
+   "unlockQuest": {
+    "id": 68463,
+    "name": "穿越時空的夙願",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 70,
+     "to": 100,
+     "values": {}
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "toggles 乙太契約"
+  },
+  {
+   "actionId": 16540,
+   "name": "蠱毒法",
+   "level": 72,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 72,
+     "to": 93,
+     "values": {
+      "dotPotency": 70,
+      "duration.無屬性持續傷害": 30
+     }
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "values": {
+      "dotPotency": 80,
+      "duration.無屬性持續傷害": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.biolysis",
+   "notModelled": null
+  },
+  {
+   "actionId": 16541,
+   "name": "死炎法",
+   "level": 72,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 72,
+     "to": 100,
+     "values": {
+      "potency": 255
+     }
+    }
+   ],
+   "engineAbility": "sch.broil_iii",
+   "notModelled": null
+  },
+  {
+   "actionId": 16542,
+   "name": "秘策",
+   "level": 74,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 74,
+     "to": 95,
+     "values": {
+      "duration.秘策": 15
+     }
+    },
+    {
+     "from": 96,
+     "to": 100,
+     "values": {
+      "duration.秘策": 15
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "next heal free and certain critical: no critical-hit model"
+  },
+  {
+   "actionId": 16543,
+   "name": "異想的祥光",
+   "level": 76,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 76,
+     "to": 100,
+     "values": {
+      "healPotency": 320
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "pet action (fairy area heal): no pet actor"
+  },
+  {
+   "actionId": 16545,
+   "name": "熾天召喚",
+   "level": 80,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 80,
+     "to": 100,
+     "values": {
+      "duration.熾天召喚": 22
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "pet (熾天使 22 s): no pet actor"
+  },
+  {
+   "actionId": 16546,
+   "name": "慰藉",
+   "level": 80,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 2,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 80,
+     "to": 100,
+     "values": {
+      "healPotency": 250,
+      "duration.能夠抵禦一定傷害的防護罩": 30,
+      "charges": 2
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "pet action (charges, needs 熾天使)"
+  },
+  {
+   "actionId": 25865,
+   "name": "極炎法",
+   "level": 82,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 82,
+     "to": 93,
+     "values": {
+      "potency": 295
+     }
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "values": {
+      "potency": 320
+     }
+    }
+   ],
+   "engineAbility": "sch.broil_iv",
+   "notModelled": null
+  },
+  {
+   "actionId": 25866,
+   "name": "裂陣法",
+   "level": 82,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 4,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 400,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 5,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 82,
+     "to": 100,
+     "values": {
+      "potency": 180
+     }
+    }
+   ],
+   "engineAbility": "sch.art_of_war_ii",
+   "notModelled": null
+  },
+  {
+   "actionId": 25867,
+   "name": "生命回生法",
+   "level": 86,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 86,
+     "to": 100,
+     "values": {
+      "duration.生命回生法": 10
+     }
+    }
+   ],
+   "engineAbility": "sch.protraction",
+   "notModelled": null
+  },
+  {
+   "actionId": 25868,
+   "name": "疾風怒濤之計",
+   "level": 90,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 90,
+     "to": 100,
+     "values": {
+      "duration.疾風之計": 10,
+      "duration.怒濤之計": 20
+     }
+    }
+   ],
+   "engineAbility": "sch.expedient",
+   "notModelled": null
+  },
+  {
+   "actionId": 37012,
+   "name": "埋伏之毒",
+   "level": 92,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cost": {
+    "type": 10,
+    "value": 3882,
+    "provenance": "sheet",
+    "interpretation": {
+     "requiresStatus": {
+      "id": 3882,
+      "name": "埋伏之毒預備"
+     },
+     "rule": "value is a Status id whose name appears in the action text",
+     "confidence": "medium",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 92,
+     "to": 100,
+     "values": {
+      "potency": 140,
+      "duration.埋伏之毒": 15
+     }
+    }
+   ],
+   "engineAbility": "sch.baneful_impaction",
+   "notModelled": null
+  },
+  {
+   "actionId": 37013,
+   "name": "意氣軒昂之策",
+   "level": 96,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 9,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 900,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 96,
+     "to": 100,
+     "values": {
+      "healPotency": 200,
+      "duration.附加能夠抵禦一定傷害的防護罩": 30
+     }
+    }
+   ],
+   "engineAbility": "sch.concitation",
+   "notModelled": null
+  },
+  {
+   "actionId": 37014,
+   "name": "熾天附體",
+   "level": 100,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 180.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 100,
+     "to": 100,
+     "values": {
+      "healPotency": 100,
+      "duration.unattached": 20
+     }
+    }
+   ],
+   "engineAbility": "sch.seraphism",
+   "notModelled": null
+  },
+  {
+   "actionId": 37015,
+   "name": "顯靈之章",
+   "level": 100,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 9,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 900,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 100,
+     "to": 100,
+     "values": {
+      "healPotency": 360,
+      "duration.鼓舞": 30,
+      "duration.激勵": 30
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "replacement under 熾天附體 (not hotbar-settable)"
+  },
+  {
+   "actionId": 37016,
+   "name": "降臨之章",
+   "level": 100,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "value": 9,
+    "provenance": "sheet",
+    "interpretation": {
+     "resource": "MP",
+     "amount": 900,
+     "rule": "type 3 = MP, value x100 (Action[141] Fire 8 -> 800 MP)",
+     "confidence": "high",
+     "provenance": "inferred"
+    }
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 20,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 100,
+     "to": 100,
+     "values": {
+      "healPotency": 240,
+      "duration.附加能夠抵禦一定傷害的防護罩": 30
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "replacement under 熾天附體 (not hotbar-settable)"
+  },
+  {
+   "actionId": 37037,
+   "name": "應急戰術",
+   "level": 100,
+   "unlockQuest": {
+    "id": 67211,
+    "name": "消失的大妖異",
+    "status": "ok"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cost": null,
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "roleAction": false,
+   "levelBrackets": [
+    {
+     "from": 100,
+     "to": 100,
+     "values": {
+      "duration.應急戰術": 15
+     }
+    }
+   ],
+   "engineAbility": null,
+   "notModelled": "replacement of 應急戰術 under 熾天附體"
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 66,
+   "name": "技能效果提高",
+   "level": 20,
+   "quest": null,
+   "description": "自身與召喚獸除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍"
+  },
+  {
+   "traitId": 324,
+   "name": "毒化精通",
+   "level": 26,
+   "quest": null,
+   "description": "毒化變為中度毒化"
+  },
+  {
+   "traitId": 69,
+   "name": "技能效果提高II",
+   "level": 40,
+   "quest": null,
+   "description": "自身與召喚獸除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍"
+  },
+  {
+   "traitId": 214,
+   "name": "炎法精通",
+   "level": 54,
+   "quest": {
+    "id": 67209,
+    "name": "魔法城邦瑪哈的陰謀",
+    "status": "ok"
+   },
+   "description": "毀滅變為氣炎法\n同時，中毀滅的威力提高到160，破陣法的威力提高到165"
+  },
+  {
+   "traitId": 184,
+   "name": "炎法精通II",
+   "level": 64,
+   "quest": null,
+   "description": "氣炎法變為魔炎法\n並將中毀滅的威力提高到180"
+  },
+  {
+   "traitId": 311,
+   "name": "毒化精通II",
+   "level": 72,
+   "quest": null,
+   "description": "中度毒化變為蠱毒法"
+  },
+  {
+   "traitId": 312,
+   "name": "炎法精通III",
+   "level": 72,
+   "quest": null,
+   "description": "魔炎法變為死炎法\n並將中毀滅的威力提高到200"
+  },
+  {
+   "traitId": 313,
+   "name": "野戰治療陣效果提高",
+   "level": 78,
+   "quest": null,
+   "description": "為野戰治療陣附加區域內的自身和隊員HP持續恢復的效果"
+  },
+  {
+   "traitId": 491,
+   "name": "炎法精通IV",
+   "level": 82,
+   "quest": null,
+   "description": "死炎法變為極炎法\n中毀滅的威力提高至220"
+  },
+  {
+   "traitId": 492,
+   "name": "破陣法精通",
+   "level": 82,
+   "quest": null,
+   "description": "破陣法變為裂陣法"
+  },
+  {
+   "traitId": 493,
+   "name": "治療技能效果提高",
+   "level": 85,
+   "quest": null,
+   "description": "部分技能與防護罩的效果提高\n\n醫術的恢復力：450\n仙光的擁抱的恢復力：180\n鼓舞激勵之策的效果量：抵消相當於治療量180%的傷害\n士氣高揚之策的效果量：抵消相當於治療量160%的傷害\n熾天的幕簾的恢復力：180"
+  },
+  {
+   "traitId": 494,
+   "name": "展開戰術效果提高",
+   "level": 88,
+   "quest": null,
+   "description": "展開戰術的冷卻時間縮短到90秒"
+  },
+  {
+   "traitId": 627,
+   "name": "連環計效果提高",
+   "level": 92,
+   "quest": null,
+   "description": "對自身附加埋伏之毒預備狀態\n持續時間：30秒\n發動條件：連環計發動時"
+  },
+  {
+   "traitId": 644,
+   "name": "即刻詠唱效果提高",
+   "level": 94,
+   "quest": null,
+   "description": "即刻詠唱的冷卻時間縮短到40秒"
+  },
+  {
+   "traitId": 656,
+   "name": "技能威力提高",
+   "level": 94,
+   "quest": null,
+   "description": "部分技能的威力提高\n\n蠱毒法持續傷害的威力：80\n極炎法的威力：320"
+  },
+  {
+   "traitId": 628,
+   "name": "士氣高揚之策精通",
+   "level": 96,
+   "quest": null,
+   "description": "士氣高揚之策變為意氣軒昂之策"
+  },
+  {
+   "traitId": 629,
+   "name": "秘策效果提高",
+   "level": 98,
+   "quest": null,
+   "description": "秘策的冷卻時間縮短到60秒"
+  }
+ ],
+ "gauges": [
+  {
+   "id": "aetherflow",
+   "name": "乙太超流",
+   "maximum": 3,
+   "fromLevel": 45,
+   "source": "Action 166 text「最大階數：3階」"
+  },
+  {
+   "id": "fairyGauge",
+   "name": "異想乙太",
+   "maximum": 100,
+   "fromLevel": 70,
+   "source": "gain text in the Lv70+ brackets; maximum INFERRED (client byte range)"
+  }
+ ]
+}

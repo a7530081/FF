@@ -1,0 +1,1127 @@
+{
+ "schema": "e28-xdef-hw-2-quest/1",
+ "questId": 67180,
+ "name": "教皇的行蹤",
+ "nativeId": "HeaVna503_01644",
+ "level": 57,
+ "genre": "蒼天伊修加爾德",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "expansion": {
+  "id": 1,
+  "name": "蒼天伊修加爾德"
+ },
+ "journalCategory": "蒼天伊修加爾德主線任務",
+ "placeName": {
+  "id": 2100,
+  "name": "阿巴拉提亞雲海"
+ },
+ "station": 69,
+ "orderKey": 11230,
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67179
+  ],
+  "previousNames": [
+   "前往高空層"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "level2": null,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1013085,
+  "name": "阿爾菲諾",
+  "territoryId": 401,
+  "levelRow": 5858428,
+  "position": [
+   -805.525,
+   -57.853,
+   157.658
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/401.json",
+   "present": true,
+   "source": "extra",
+   "instanceId": 5858428,
+   "policy": "quest-gated",
+   "questIds": [
+    67179,
+    67180
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna502",
+   "layerSets": [
+    3
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1013089,
+  "name": "羅努瓦努",
+  "territoryId": 401,
+  "levelRow": 5858838,
+  "position": [
+   -751.644,
+   -35.966,
+   18.753
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/401.json",
+   "present": true,
+   "source": "extra",
+   "instanceId": 5858838,
+   "policy": "quest-gated",
+   "questIds": [
+    67180,
+    67181
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna503",
+   "layerSets": [
+    10
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [
+    "accept"
+   ],
+   "todos": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013085,
+     "name": "阿爾菲諾",
+     "territoryId": 401,
+     "levelRow": 5858428,
+     "position": [
+      -805.525,
+      -57.853,
+      157.658
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5858428,
+      "policy": "quest-gated",
+      "questIds": [
+       67179,
+       67180
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna502",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1013086,
+     "name": "希德"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "basis": [
+      "structure: QuestOffer / QuestAccepted calls in the decoded script"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013085,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR0",
+     "actorKind": "offer"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 2 vs non-offer scene order): speaker name 希德"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013086,
+     "actorName": "希德",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": "藍天窗的阿爾菲諾想要開始尋找教皇。"
+  },
+  {
+   "seq": 1,
+   "type": "quest-battle",
+   "kinds": [
+    "quest-battle"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在阿爾菲諾附近的標記處做「張望」的情感動作",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5859635,
+       "territoryId": 401,
+       "position": [
+        -709.528,
+        -63.544,
+        118.759
+       ],
+       "radius": 102.0,
+       "levelType": 51,
+       "object": 0,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "levelId": 5859635,
+     "territoryId": 401,
+     "position": [
+      -709.528,
+      -63.544,
+      118.759
+     ],
+     "radius": 102.0,
+     "levelType": 51,
+     "object": 0,
+     "evidence": "client-sheet (Level)"
+    }
+   ],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1013086,
+     "name": "希德"
+    },
+    {
+     "id": 1014122,
+     "name": "阿爾菲諾"
+    },
+    {
+     "id": 2005497,
+     "name": "☓指定地点"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 4 vs non-offer scene order): actor branch, scene without content"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 5010000,
+     "actorName": null,
+     "actorDefine": "ACTOR2",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 5 vs non-offer scene order): speaker name 希德"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013086,
+     "actorName": "希德",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 6 vs non-offer scene order): speaker name 阿爾菲諾"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1014122,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR3",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "eobj-interact",
+     "headScene": 7,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 7 vs non-offer scene order): eobj/range branch"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 2005497,
+     "actorName": "☓指定地点",
+     "actorDefine": "EOBJECT0",
+     "actorKind": "eobj"
+    }
+   ],
+   "journalText": "阿爾菲諾提議一邊尋找教皇與天陽號，一邊往北走。在藍天窗的阿爾菲諾附近的標記處做情感動作「張望」。"
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "kinds": [
+    "quest-battle"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在第2個標記處做「張望」的情感動作",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5859638,
+       "territoryId": 401,
+       "position": [
+        -765.067,
+        -49.813,
+        90.369
+       ],
+       "radius": 203.0,
+       "levelType": 51,
+       "object": 0,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "levelId": 5859638,
+     "territoryId": 401,
+     "position": [
+      -765.067,
+      -49.813,
+      90.369
+     ],
+     "radius": 203.0,
+     "levelType": 51,
+     "object": 0,
+     "evidence": "client-sheet (Level)"
+    }
+   ],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 2005500,
+     "name": "☓指定地点"
+    },
+    {
+     "id": 2005501,
+     "name": "☓指定地点"
+    },
+    {
+     "id": 1013086,
+     "name": "希德"
+    },
+    {
+     "id": 1014122,
+     "name": "阿爾菲諾"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 9 vs non-offer scene order): actor branch, scene without content"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 5010000,
+     "actorName": null,
+     "actorDefine": "ACTOR2",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "eobj-interact",
+     "headScene": 9,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 10 vs non-offer scene order): eobj/range branch"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 2005500,
+     "actorName": "☓指定地点",
+     "actorDefine": "EOBJECT1",
+     "actorKind": "eobj"
+    },
+    {
+     "trigger": "eobj-interact",
+     "headScene": 10,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 11 vs non-offer scene order): eobj/range branch"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "questBattleId": 107
+     },
+     "actorId": 2005501,
+     "actorName": "☓指定地点",
+     "actorDefine": "EOBJECT2",
+     "actorKind": "eobj"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 12 vs non-offer scene order): speaker name 希德"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013086,
+     "actorName": "希德",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 16,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 13 vs non-offer scene order): speaker name 阿爾菲諾"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1014122,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR3",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": "張望了四周，沒有發現教皇等人的行蹤。在藍天窗的第2個標記處做情感動作「張望」。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "report"
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和羅努瓦努對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5858838,
+       "territoryId": 401,
+       "position": [
+        -751.644,
+        -35.966,
+        18.753
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1013089,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013089,
+     "name": "羅努瓦努",
+     "territoryId": 401,
+     "levelRow": 5858838,
+     "position": [
+      -751.644,
+      -35.966,
+      18.753
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5858838,
+      "policy": "quest-gated",
+      "questIds": [
+       67180,
+       67181
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna503",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1013093,
+     "name": "阿爾菲諾"
+    },
+    {
+     "id": 1013086,
+     "name": "希德"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 17,
+     "confidence": "structure",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 14 vs non-offer scene order): reward-scene"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013089,
+     "actorName": "羅努瓦努",
+     "actorDefine": "ACTOR4",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 18,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 15 vs non-offer scene order): speaker name 阿爾菲諾"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013093,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR5",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 16 vs non-offer scene order): speaker name 希德"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1013086,
+     "actorName": "希德",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": null
+  }
+ ],
+ "sequences": [
+  0,
+  1,
+  2,
+  255
+ ],
+ "todoCount": 3,
+ "eventItems": [],
+ "eventItemVars": [],
+ "actors": [
+  {
+   "enpcBaseId": 1013085,
+   "name": "阿爾菲諾",
+   "defines": [
+    "ACTOR0"
+   ],
+   "placements": [
+    {
+     "levelRow": 5858428,
+     "territoryId": 401,
+     "position": [
+      -805.525,
+      -57.853,
+      157.658
+     ],
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5858428,
+      "policy": "quest-gated",
+      "questIds": [
+       67179,
+       67180
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna502",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1013086,
+   "name": "希德",
+   "defines": [
+    "ACTOR1"
+   ],
+   "placements": [
+    {
+     "levelRow": 5858444,
+     "territoryId": 401,
+     "position": [
+      -809.354,
+      -57.757,
+      159.289
+     ],
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5858444,
+      "policy": "quest-gated",
+      "questIds": [
+       67179,
+       67180,
+       67181
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna502",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1013089,
+   "name": "羅努瓦努",
+   "defines": [
+    "ACTOR4"
+   ],
+   "placements": [
+    {
+     "levelRow": 5858838,
+     "territoryId": 401,
+     "position": [
+      -751.644,
+      -35.966,
+      18.753
+     ],
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5858838,
+      "policy": "quest-gated",
+      "questIds": [
+       67180,
+       67181
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna503",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1013093,
+   "name": "阿爾菲諾",
+   "defines": [
+    "ACTOR5"
+   ],
+   "placements": [
+    {
+     "levelRow": 5858869,
+     "territoryId": 401,
+     "position": [
+      -749.084,
+      -35.957,
+      22.079
+     ],
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5858869,
+      "policy": "quest-gated",
+      "questIds": [
+       67180,
+       67181
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna503",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1014122,
+   "name": "阿爾菲諾",
+   "defines": [
+    "ACTOR3"
+   ],
+   "placements": [
+    {
+     "levelRow": 5900004,
+     "territoryId": 401,
+     "position": [
+      -701.33,
+      -62.37,
+      117.355
+     ],
+     "table": {
+      "file": "npcs/401.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5900004,
+      "policy": "quest-gated",
+      "questIds": [
+       67180
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna503",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "eobjs": [
+  {
+   "eobjId": 2005497,
+   "name": "☓指定地点",
+   "rows": [
+    {
+     "territoryId": 401,
+     "instanceId": 5858719,
+     "position": [
+      -703.8613,
+      -62.0078,
+      113.5042
+     ],
+     "layer": "QST_HeaVna503",
+     "layerClass": "base",
+     "questUses": [],
+     "listsThisQuest": false,
+     "file": "npcs/401.json"
+    }
+   ],
+   "sceneInstances": [],
+   "missingDatum": null,
+   "defines": [
+    "EOBJECT0"
+   ]
+  },
+  {
+   "eobjId": 2005500,
+   "name": "☓指定地点",
+   "rows": [
+    {
+     "territoryId": 401,
+     "instanceId": 5912435,
+     "position": [
+      -761.8067,
+      -39.1094,
+      77.6227
+     ],
+     "layer": "QST_HeaVna503",
+     "layerClass": "base",
+     "questUses": [],
+     "listsThisQuest": false,
+     "file": "npcs/401.json"
+    }
+   ],
+   "sceneInstances": [],
+   "missingDatum": null,
+   "defines": [
+    "EOBJECT1"
+   ]
+  },
+  {
+   "eobjId": 2005501,
+   "name": "☓指定地点",
+   "rows": [
+    {
+     "territoryId": 401,
+     "instanceId": 5912436,
+     "position": [
+      -761.8067,
+      -39.1094,
+      77.6227
+     ],
+     "layer": "QST_HeaVna503",
+     "layerClass": "base",
+     "questUses": [],
+     "listsThisQuest": false,
+     "file": "npcs/401.json"
+    }
+   ],
+   "sceneInstances": [],
+   "missingDatum": null,
+   "defines": [
+    "EOBJECT2"
+   ]
+  }
+ ],
+ "popRanges": [],
+ "territories": [
+  {
+   "territoryType": 401,
+   "bg": "a2f1",
+   "placeName": "阿巴拉提亞雲海",
+   "npcTable": "present (extra)"
+  },
+  {
+   "territoryType": 461,
+   "bg": "e0111",
+   "placeName": "阿巴拉提亞雲海",
+   "npcTable": "absent"
+  }
+ ],
+ "instances": [],
+ "questBattles": [
+  {
+   "questBattleId": 107,
+   "define": "QUESTBATTLE0",
+   "territoryIds": [
+    461
+   ],
+   "territoryNames": [
+    "阿巴拉提亞雲海"
+   ],
+   "linkedQuest": 67180,
+   "dataFile": null,
+   "evidence": "client-sheet (Quest.QuestParams QUESTBATTLE0)"
+  }
+ ],
+ "cutscenes": [],
+ "rewards": {
+  "gil": 595,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "currency": null,
+  "emote": null,
+  "action": null,
+  "generalActions": [],
+  "systemRewards": [],
+  "otherReward": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "unlocks": [],
+  "sheetSpecialColumns": {},
+  "evidence": "client-sheet (Quest)"
+ },
+ "unlockParams": [],
+ "capabilities": [
+  "quest-battle"
+ ],
+ "capabilityNotes": "e25d tokens; area/EObj steps use eobj-interact (e25d EOBJ_TYPES), kills of quest-layer enemies use event-enemies; no token was invented",
+ "sceneDispatch": "order-dp",
+ "sceneMapFile": "scenes/67180.json",
+ "sceneSchema": 2,
+ "clientEvidenceComplete": false,
+ "order": -1,
+ "inPlayableJson": false,
+ "needsTestGrant": [
+  67179
+ ],
+ "prerequisitesInList": false,
+ "missing": [
+  {
+   "kind": "quest-battle-data",
+   "questBattleId": 107,
+   "datum": "no data/original-client/quest-battles/107.json (territory [461]); enemies: see blk-qb-enemies lane"
+  },
+  {
+   "kind": "scene-dispatch",
+   "datum": "EventStart scene id per (sequence, actor): the hook-chain alignment does not pin 5 interaction(s); one live log of the scene ids each interaction plays settles all of them",
+   "pairs": [
+    {
+     "seq": 1,
+     "kind": "npc",
+     "define": "ACTOR2",
+     "scenes": [
+      3
+     ]
+    },
+    {
+     "seq": 1,
+     "kind": "eobj",
+     "define": "EOBJECT0",
+     "scenes": [
+      7
+     ]
+    },
+    {
+     "seq": 2,
+     "kind": "npc",
+     "define": "ACTOR2",
+     "scenes": [
+      8
+     ]
+    },
+    {
+     "seq": 2,
+     "kind": "eobj",
+     "define": "EOBJECT1",
+     "scenes": [
+      9
+     ]
+    },
+    {
+     "seq": 2,
+     "kind": "eobj",
+     "define": "EOBJECT2",
+     "scenes": [
+      10
+     ]
+    }
+   ],
+   "unassignedBranches": []
+  },
+  {
+   "kind": "scene-trigger",
+   "datum": "scene(s) [4] are reached by no IsAcceptEvent branch: their trigger (director, range, duty result, quest battle or continuation of a neighbouring scene) is not in the client script",
+   "scenes": [
+    {
+     "scene": 4,
+     "kinds": [
+      "system_talk"
+     ],
+     "speakers": [],
+     "cutscenes": [],
+     "popMessage": false,
+     "empty": false
+    }
+   ]
+  }
+ ],
+ "e28": {
+  "lane": "xdef-hw-2",
+  "station": 69,
+  "status": "DEFINITION (engineering data); never played; not an offer list"
+ }
+}

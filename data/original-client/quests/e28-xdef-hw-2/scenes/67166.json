@@ -1,0 +1,2093 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 67166,
+ "nativeId": "HeaVna329_01630",
+ "name": "來自沙都的消息",
+ "level": 54,
+ "method": "work/e27/lanes/xdef-hw-2 build_xdef_hw_2.py (IsAcceptEvent hook chain, DP alignment, speaker validation)",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "decoded TC script speaker keys (data/story/scenes); no reference tier used"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1012721,
+    "define": "ACTOR0",
+    "name": "塔塔露",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "TATARU",
+      "ALPHINAUD"
+     ],
+     "talkLines": 6,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure: QuestOffer / QuestAccepted calls in the decoded script"
+   ],
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1012716,
+    "define": "ACTOR1",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 2 vs non-offer scene order): speaker name 阿爾菲諾"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": null,
+    "define": null,
+    "name": null,
+    "listenerKind": "territory",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "territory-event",
+   "stepType": "talk",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      831
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 3 vs non-offer scene order): special event branch, cutscene or fade scene"
+   ],
+   "alignCost": 1,
+   "completesStep": null,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1013154,
+    "define": "ACTOR2",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 5 vs non-offer scene order): speaker name 夕霧"
+   ],
+   "alignCost": 0,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1012722,
+    "define": "ACTOR3",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 6 vs non-offer scene order): speaker name 阿爾菲諾"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1007478,
+    "define": "ACTOR4",
+    "name": "尤里安傑",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "URIANGER"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 7 vs non-offer scene order): speaker name 尤里安傑"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1012845,
+    "define": "ACTOR5",
+    "name": "緋桐",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "HIGIRI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 8 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 7 and 9) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1003995,
+    "define": "ACTOR6",
+    "name": "帕帕夏恩",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 8,
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PAPASHAN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 9 vs non-offer scene order): speaker name 帕帕夏恩"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 8,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002014,
+    "define": "ACTOR7",
+    "name": "琪琪普",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 9,
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KIKIPU"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 10 vs non-offer scene order): talk, speaker unknown"
+   ],
+   "alignCost": 1,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 9,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002030,
+    "define": "ACTOR8",
+    "name": "丹尼爾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 10,
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KIKIPU"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 11 vs non-offer scene order): talk, speaker unknown"
+   ],
+   "alignCost": 1,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 10,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002047,
+    "define": "ACTOR9",
+    "name": "斯珀提得・梅德烏",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 11,
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "DANYELL"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 12 vs non-offer scene order): talk, speaker unknown"
+   ],
+   "alignCost": 1,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 11,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1012723,
+    "define": "ACTOR10",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 15,
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 13 vs non-offer scene order): speaker name 阿爾菲諾"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 15,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1012724,
+    "define": "ACTOR11",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 16,
+   "scenes": [
+    {
+     "scene": 16,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 14 vs non-offer scene order): speaker name 夕霧"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 16,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1012725,
+    "define": "ACTOR12",
+    "name": "勞班",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 17,
+   "scenes": [
+    {
+     "scene": 17,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "RAUBAHN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 15 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 14 and 17) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 17,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1012726,
+    "define": "ACTOR13",
+    "name": "皮平",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 18,
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PIPPIN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 16 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 14 and 17) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 18,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1012727,
+    "define": "ACTOR14",
+    "name": "帕帕夏恩",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 19,
+   "scenes": [
+    {
+     "scene": 19,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PAPASHAN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 17 vs non-offer scene order): speaker name 帕帕夏恩"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 19,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1013153,
+    "define": "ACTOR15",
+    "name": "杜菈菈",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 20,
+   "scenes": [
+    {
+     "scene": 20,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "DEWLALA"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 18 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 17 and 20) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 20,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1013158,
+    "define": "ACTOR16",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 21,
+   "scenes": [
+    {
+     "scene": 21,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 19 vs non-offer scene order): actor branch, scene without content; bracketed by validated anchors (branches 17 and 20) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 21,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1003995,
+    "define": "ACTOR6",
+    "name": "帕帕夏恩",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 22,
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PAPASHAN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 20 vs non-offer scene order): speaker name 帕帕夏恩"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 22,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1013392,
+    "define": "ACTOR17",
+    "name": "梅里艾爾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "enter-area",
+   "headScene": 23,
+   "scenes": [
+    {
+     "scene": 23,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      832
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 22 vs non-offer scene order): actor branch, non-talk scene; bracketed by validated anchors (branches 20 and 23) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 23,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1012723,
+    "define": "ACTOR10",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 24,
+   "scenes": [
+    {
+     "scene": 24,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 23 vs non-offer scene order): speaker name 阿爾菲諾"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 24,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1012724,
+    "define": "ACTOR11",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 25,
+   "scenes": [
+    {
+     "scene": 25,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 24 vs non-offer scene order): speaker name 夕霧"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 25,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1012725,
+    "define": "ACTOR12",
+    "name": "勞班",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 26,
+   "scenes": [
+    {
+     "scene": 26,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "RAUBAHN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 25 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 24 and 27) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 26,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1012726,
+    "define": "ACTOR13",
+    "name": "皮平",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 27,
+   "scenes": [
+    {
+     "scene": 27,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PIPPIN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 26 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 24 and 27) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 27,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1012727,
+    "define": "ACTOR14",
+    "name": "帕帕夏恩",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 28,
+   "scenes": [
+    {
+     "scene": 28,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PAPASHAN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 27 vs non-offer scene order): speaker name 帕帕夏恩"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 28,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1013153,
+    "define": "ACTOR15",
+    "name": "杜菈菈",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 29,
+   "scenes": [
+    {
+     "scene": 29,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "DEWLALA"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 28 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 27 and 30) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 29,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1013158,
+    "define": "ACTOR16",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 30,
+   "scenes": [
+    {
+     "scene": 30,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 29 vs non-offer scene order): actor branch, scene without content; bracketed by validated anchors (branches 27 and 30) with equal branch and scene counts"
+   ],
+   "alignCost": 1,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 30,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1003995,
+    "define": "ACTOR6",
+    "name": "帕帕夏恩",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 31,
+   "scenes": [
+    {
+     "scene": 31,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PAPASHAN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 30 vs non-offer scene order): speaker name 帕帕夏恩"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 31,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012729,
+    "define": "ACTOR18",
+    "name": "阿爾菲諾",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 32,
+   "scenes": [
+    {
+     "scene": 32,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 4}, {\"expr\": \"ret#4[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 31 vs non-offer scene order): reward-scene"
+   ],
+   "alignCost": 0,
+   "completesStep": true,
+   "playPlan": [
+    {
+     "scene": 32,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1012730,
+    "define": "ACTOR19",
+    "name": "夕霧",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 33,
+   "scenes": [
+    {
+     "scene": 33,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "YUGIRI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 32 vs non-offer scene order): speaker name 夕霧"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 33,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1003995,
+    "define": "ACTOR6",
+    "name": "帕帕夏恩",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 34,
+   "scenes": [
+    {
+     "scene": 34,
+     "role": "scene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "PAPASHAN"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "popMessage": false,
+     "contentOpenMessage": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "hook-chain DP (IsAcceptEvent true branch 33 vs non-offer scene order): speaker name 帕帕夏恩"
+   ],
+   "alignCost": 0,
+   "completesStep": false,
+   "playPlan": [
+    {
+     "scene": 34,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  12,
+  13,
+  14
+ ],
+ "unassignedBranches": [],
+ "unusedSceneSummary": [
+  {
+   "scene": 12,
+   "kinds": [
+    "animation",
+    "talk"
+   ],
+   "speakers": [
+    "DANYELL"
+   ],
+   "cutscenes": [],
+   "popMessage": false,
+   "empty": false
+  },
+  {
+   "scene": 13,
+   "kinds": [
+    "animation",
+    "talk"
+   ],
+   "speakers": [
+    "SPOTTEDMEADOW"
+   ],
+   "cutscenes": [],
+   "popMessage": false,
+   "empty": false
+  },
+  {
+   "scene": 14,
+   "kinds": [
+    "animation",
+    "talk"
+   ],
+   "speakers": [
+    "SPOTTEDMEADOW"
+   ],
+   "cutscenes": [],
+   "popMessage": false,
+   "empty": false
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   1,
+   3
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": 23,
+ "learnedSpeakerKeys": {
+  "阿爾菲諾": [
+   "ALPHINAUD"
+  ],
+  "夕霧": [
+   "YUGIRI"
+  ],
+  "尤里安傑": [
+   "URIANGER"
+  ],
+  "帕帕夏恩": [
+   "PAPASHAN"
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": []
+}

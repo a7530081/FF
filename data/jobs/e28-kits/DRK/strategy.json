@@ -1,0 +1,926 @@
+{
+ "schemaVersion": 1,
+ "job": "DRK",
+ "note": "E28 lane kit-DRK. The tank-v1 planner (kit autoRotation) plans the GCD and duties; these steps keep the loader's strategy contract.",
+ "brackets": [
+  {
+   "fromLevel": 30,
+   "toLevel": 34,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b2",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 35,
+   "toLevel": 39,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b3",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 40,
+   "toLevel": 49,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b4",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 55,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b5",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 56,
+   "toLevel": 61,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b6",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 62,
+   "toLevel": 67,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b7",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 68,
+   "toLevel": 73,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b8",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 74,
+   "toLevel": 79,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b9",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 80,
+   "toLevel": 89,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b10",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 90,
+   "toLevel": 95,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b11",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 96,
+   "toLevel": 99,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b12",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "drk.shadowed_vigil",
+      "drk.shadow_wall",
+      "drk.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "drk.shadowed_vigil",
+      "drk.shadow_wall",
+      "drk.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  },
+  {
+   "fromLevel": 100,
+   "toLevel": 100,
+   "status": "recorded",
+   "source": "data/jobs/rotations/drk.json#DRK.b13",
+   "steps": [
+    {
+     "selector": "heal-forecast"
+    },
+    {
+     "selector": "cleanse"
+    },
+    {
+     "selector": "acquire-target"
+    },
+    {
+     "selector": "mitigation-on-telegraph"
+    },
+    {
+     "selector": "barrier-when-low"
+    },
+    {
+     "selector": "combo-heal"
+    },
+    {
+     "id": "tank.provoke-loose",
+     "when": [
+      "in_combat",
+      "enemy.on_other_than_self",
+      "target.not_targeting_self"
+     ],
+     "do": [
+      "drk.provoke"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.interrupt",
+     "when": [
+      "enemy.casting.interruptible"
+     ],
+     "do": [
+      "drk.interject",
+      "drk.low_blow"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-buster",
+     "when": [
+      "incoming.tankbuster"
+     ],
+     "do": [
+      "drk.shadowed_vigil",
+      "drk.shadow_wall",
+      "drk.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.mitigate-low",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 50"
+     ],
+     "do": [
+      "drk.shadowed_vigil",
+      "drk.shadow_wall",
+      "drk.rampart"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.invulnerable",
+     "when": [
+      "in_combat",
+      "self.hp.pct < 20"
+     ],
+     "do": [
+      "drk.living_dead"
+     ],
+     "weave": true
+    },
+    {
+     "id": "tank.knockback",
+     "when": [
+      "incoming.knockback"
+     ],
+     "do": [
+      "drk.arms_length"
+     ],
+     "weave": true
+    },
+    {
+     "selector": "area-sweep"
+    },
+    {
+     "selector": "priority"
+    }
+   ]
+  }
+ ]
+}

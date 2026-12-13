@@ -1,0 +1,488 @@
+{
+ "schema": "e28-kit-overlay/1",
+ "job": "PLD",
+ "allowedSkillIds": [
+  "pld.royal_authority",
+  "pld.atonement",
+  "pld.supplication",
+  "pld.sepulchre",
+  "pld.goring_blade",
+  "pld.holy_spirit",
+  "pld.holy_circle",
+  "pld.requiescat",
+  "pld.imperator",
+  "pld.confiteor",
+  "pld.blade_of_faith",
+  "pld.blade_of_truth",
+  "pld.blade_of_valor",
+  "pld.blade_of_honor",
+  "pld.expiacion",
+  "pld.intervene",
+  "pld.clemency"
+ ],
+ "requiredRoleAbilityIds": [
+  "pld.holy_sheltron",
+  "pld.guardian",
+  "pld.divine_veil",
+  "pld.intervention"
+ ],
+ "jobPatch": {
+  "manaPerThreeSeconds": 200
+ },
+ "manifestFile": "e28-kits/PLD/catalog.json",
+ "abilityPatches": {
+  "gla.rage_of_halone": {
+   "e28": {
+    "supersededAtLevel": 60,
+    "supersededBy": "pld.royal_authority",
+    "supersedeSource": "trait 260 戰女神之怒精通"
+   }
+  },
+  "pld.spirits_within": {
+   "e28": {
+    "supersededAtLevel": 86,
+    "supersededBy": "pld.expiacion",
+    "supersedeSource": "trait 415 深奧之靈精通",
+    "restoreMana": [
+     {
+      "fromLevel": 58,
+      "fractionOfMax": 0.05,
+      "provenance": "web (trait 246 騎士精神: 暴亂劍與深奧之靈可恢復MP; amount)"
+     }
+    ]
+   }
+  },
+  "pld.sheltron": {
+   "e28": {
+    "supersededAtLevel": 82,
+    "supersededBy": "pld.holy_sheltron",
+    "supersedeSource": "trait 412 盾陣精通"
+   }
+  },
+  "gla.sentinel": {
+   "e28": {
+    "supersededAtLevel": 92,
+    "supersededBy": "pld.guardian",
+    "supersedeSource": "trait 564 預警精通"
+   }
+  },
+  "gla.riot_blade": {
+   "e28": {
+    "restoreMana": [
+     {
+      "fromLevel": 58,
+      "fractionOfMax": 0.1,
+      "comboOnly": true,
+      "provenance": "web (trait 246 騎士精神 says 恢復MP; amount)"
+     }
+    ]
+   }
+  },
+  "pld.prominence": {
+   "e28": {
+    "restoreMana": [
+     {
+      "fromLevel": 72,
+      "fractionOfMax": 0.05,
+      "comboOnly": true,
+      "provenance": "web (trait 261 sheet text 連擊成功：恢復自身MP; amount)"
+     }
+    ]
+   },
+   "gameplay.comboApplyStatus": [
+    {
+     "id": "divine_might",
+     "name": "神聖魔法效果提高",
+     "sourceStatusId": 2673,
+     "target": "self",
+     "seconds": 0
+    }
+   ]
+  },
+  "gla.fight_or_flight": {
+   "gameplay.applyStatus.append": {
+    "id": "goring_blade_ready",
+    "name": "瀝血劍預備",
+    "sourceStatusId": 3847,
+    "target": "self",
+    "seconds": 0
+   }
+  },
+  "gla.circle_of_scorn": {
+   "gameplay.applyStatus": {
+    "id": "circle_of_scorn_dot",
+    "name": "持續傷害",
+    "sourceStatusId": 2935,
+    "target": "target",
+    "seconds": 15,
+    "dotPotency": 30
+   }
+  }
+ },
+ "projectAbilitiesNotPool": [
+  "pld.royal_authority",
+  "pld.atonement",
+  "pld.supplication",
+  "pld.sepulchre",
+  "pld.goring_blade",
+  "pld.holy_spirit",
+  "pld.holy_circle",
+  "pld.requiescat",
+  "pld.imperator",
+  "pld.confiteor",
+  "pld.blade_of_faith",
+  "pld.blade_of_truth",
+  "pld.blade_of_valor",
+  "pld.blade_of_honor",
+  "pld.expiacion",
+  "pld.intervene",
+  "pld.clemency"
+ ],
+ "dispositionChanges": {
+  "3538": "keep",
+  "7384": "keep",
+  "3539": "keep",
+  "16460": "keep",
+  "16458": "keep",
+  "7383": "keep",
+  "16459": "keep",
+  "25747": "keep",
+  "16461": "keep",
+  "36921": "keep",
+  "3541": "keep",
+  "36918": "not-applicable",
+  "36919": "not-applicable",
+  "25748": "not-applicable",
+  "25749": "not-applicable",
+  "25750": "not-applicable",
+  "36922": "not-applicable"
+ },
+ "levelBindings": [
+  {
+   "abilityId": "pld.royal_authority",
+   "actionId": 3539,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "pld.atonement",
+   "actionId": 16460,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.supplication",
+   "actionId": 36918,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.sepulchre",
+   "actionId": 36919,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.goring_blade",
+   "actionId": 3538,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.holy_spirit",
+   "actionId": 7384,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.holy_circle",
+   "actionId": 16458,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.requiescat",
+   "actionId": 7383,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.imperator",
+   "actionId": 36921,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.confiteor",
+   "actionId": 16459,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.blade_of_faith",
+   "actionId": 25748,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.blade_of_truth",
+   "actionId": 25749,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.blade_of_valor",
+   "actionId": 25750,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.blade_of_honor",
+   "actionId": 36922,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.expiacion",
+   "actionId": 25747,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.intervene",
+   "actionId": 16461,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "pld.clemency",
+   "actionId": 3541,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 207,
+   "name": "神聖魔法精通",
+   "level": 64,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.royal_authority",
+     "key": "statusSeconds:divine_might",
+     "value": 30
+    }
+   ],
+   "note": "sheet 207: MP -50% for spells (e28.manaMultiplierFromLevel) and 王權劍 combo grants 神聖魔法效果提高 30 s"
+  },
+  {
+   "traitId": 261,
+   "name": "日珥斬效果提高",
+   "level": 72,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.prominence",
+     "key": "statusSeconds:divine_might",
+     "value": 30
+    }
+   ],
+   "note": "sheet 261: 日珥斬 combo grants 神聖魔法效果提高 30 s and restores MP"
+  },
+  {
+   "traitId": 264,
+   "name": "忠義之劍",
+   "level": 76,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.royal_authority",
+     "key": "statusSeconds:sword_oath_ready",
+     "value": 30
+    }
+   ],
+   "note": "sheet 264: 王權劍 combo grants 贖罪劍預備 30 s"
+  },
+  {
+   "traitId": 665,
+   "name": "戰逃反應效果提高",
+   "level": 54,
+   "requiredQuestId": 67570,
+   "effects": [
+    {
+     "abilityId": "gla.fight_or_flight",
+     "key": "statusSeconds:goring_blade_ready",
+     "value": 30
+    }
+   ],
+   "note": "sheet 665: 戰逃反應 grants 瀝血劍預備 30 s"
+  },
+  {
+   "traitId": 263,
+   "name": "安魂祈禱效果提高",
+   "level": 80,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.requiescat",
+     "key": "statusSeconds:confiteor_ready",
+     "value": 30
+    }
+   ],
+   "note": "sheet 263: 安魂祈禱 grants 悔罪預備 30 s (絕對統治 carries it in its own status list)"
+  },
+  {
+   "traitId": 566,
+   "name": "英勇之劍效果提高",
+   "level": 100,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.blade_of_valor",
+     "key": "statusSeconds:blade_of_honor_ready",
+     "value": 30
+    }
+   ],
+   "note": "sheet 566: 英勇之劍 grants 榮耀之劍預備 30 s"
+  },
+  {
+   "traitId": 262,
+   "name": "盾陣效果提高",
+   "level": 74,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.sheltron",
+     "key": "statusSeconds:sheltron",
+     "value": 6
+    }
+   ],
+   "note": "sheet 262: 盾陣 lasts 6 s"
+  },
+  {
+   "traitId": 413,
+   "name": "干預效果提高",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [
+    {
+     "abilityId": "pld.intervention",
+     "key": "statusSeconds:intervention",
+     "value": 8
+    }
+   ],
+   "note": "sheet 413: 干預 lasts 8 s (and adds 騎士的堅守 / 騎士的加護 on the target: not modelled)"
+  },
+  {
+   "traitId": 246,
+   "name": "騎士精神",
+   "level": 58,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 246: 暴亂劍 and 深奧之靈 restore MP (e28.restoreMana)"
+  },
+  {
+   "traitId": 414,
+   "name": "神聖魔法精通II",
+   "level": 84,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 414: 聖靈, 聖環 and 悔罪 restore 400 HP potency to self (e28.healSelf)"
+  },
+  {
+   "traitId": 504,
+   "name": "技能威力提高",
+   "level": 84,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 504: potencies listed in the action brackets (levelBindings carry them)"
+  },
+  {
+   "traitId": 650,
+   "name": "技能威力提高II",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 650: potencies listed in the action brackets"
+  },
+  {
+   "traitId": 260,
+   "name": "戰女神之怒精通",
+   "level": 60,
+   "requiredQuestId": 67573,
+   "effects": [],
+   "note": "sheet 260: 戰女神之怒 becomes 王權劍 (e28.supersededAtLevel)"
+  },
+  {
+   "traitId": 412,
+   "name": "盾陣精通",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 412: 盾陣 becomes 聖盾陣"
+  },
+  {
+   "traitId": 415,
+   "name": "深奧之靈精通",
+   "level": 86,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 415: 深奧之靈 becomes 償贖劍"
+  },
+  {
+   "traitId": 564,
+   "name": "預警精通",
+   "level": 92,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 564: 預警 becomes 極致防禦"
+  },
+  {
+   "traitId": 565,
+   "name": "安魂祈禱精通",
+   "level": 96,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 565: 安魂祈禱 becomes 絕對統治"
+  },
+  {
+   "traitId": 416,
+   "name": "聖光幕簾效果提高",
+   "level": 88,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "sheet 416: 聖光幕簾 also heals 400 (not modelled)"
+  }
+ ],
+ "notImplemented": [
+  {
+   "actionId": 27,
+   "name": "保護",
+   "reason": "redirect of damage to the tank: no engine mechanic"
+  },
+  {
+   "actionId": 7385,
+   "name": "武裝戍衛",
+   "reason": "rear cone, 100% block, party mitigation, cancelled by action or movement: no cone or stance-cancel mechanic"
+  }
+ ]
+}

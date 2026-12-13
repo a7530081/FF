@@ -1,0 +1,610 @@
+{
+ "schemaVersion": 1,
+ "job": "RDM",
+ "autoRotation": {
+  "model": "outline-v1",
+  "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",
+  "design": "docs/auto-rotation-design.md 3.9.4 (outline); engine: src/Reimagined.Combat/RoleRotation.cs PlanDamageLoop",
+  "thresholds": {
+   "dotRefreshSeconds": {
+    "value": 3,
+    "source": "implementation_choice (3 s window, as the ARC outline block)"
+   },
+   "dotTtkMinSeconds": {
+    "value": 10,
+    "source": "read RSR DyingTimeToKill 10 @ab85a41d0d"
+   },
+   "maxDotTargets": {
+    "value": 2,
+    "source": "implementation_choice (BMR healer DoT cap 2)"
+   },
+   "burstTtkMinSeconds": {
+    "value": 15,
+    "source": "project-data 3.6.3"
+   },
+   "selfHealBelowFraction": {
+    "value": 0.5,
+    "source": "implementation_choice (as the ARC outline block)"
+   }
+  },
+  "areaBreakpoints": [
+   {
+    "fromLevel": 15,
+    "targets": 3,
+    "source": "web-informed (data/jobs/rotations/rdm.json S4/S5): 3+ targets for the AoE spells; spec aoeMinTargets 3"
+   }
+  ],
+  "note": "RDM uses the same outline-v1 block as the other damage kits; the damage and weave decisions come from spec-rotations/rdm.json (SpecRotation.cs), the generic loop is only the fallback. Thresholds copied verbatim from curated/drg.kit.json."
+ },
+ "projectAbilities": [
+  {
+   "abilityId": "rdm.enchanted_riposte",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.enchanted_zwerchhau",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.enchanted_redoublement",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.enchanted_moulinet",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.enchanted_moulinet_ii",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.enchanted_moulinet_iii",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.enchanted_reprise",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.jolt_ii",
+   "pool": false,
+   "reason": "Evolution of 搖盪 by trait 195 搖盪效果提高 (Lv62)."
+  },
+  {
+   "abilityId": "rdm.jolt_iii",
+   "pool": false,
+   "reason": "Evolution of 震盪 by trait 484 赤魔法精通III (Lv84)."
+  },
+  {
+   "abilityId": "rdm.verthunder_iii",
+   "pool": false,
+   "reason": "Evolution of 赤雷電 by trait 483 赤魔法精通II (Lv82)."
+  },
+  {
+   "abilityId": "rdm.veraero_iii",
+   "pool": false,
+   "reason": "Evolution of 赤勁風 by trait 483 赤魔法精通II (Lv82)."
+  },
+  {
+   "abilityId": "rdm.impact",
+   "pool": false,
+   "reason": "Evolution of 散碎 by trait 303 散碎精通 (Lv66)."
+  },
+  {
+   "abilityId": "rdm.verflare",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.verholy",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.scorch",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.resolution",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone."
+  },
+  {
+   "abilityId": "rdm.grand_impact",
+   "pool": false,
+   "reason": "Conditional action (Action row 37006, absent from the generated export; see sheet-supplement.json): owned with its parent 促進."
+  },
+  {
+   "abilityId": "rdm.vercure",
+   "pool": false,
+   "reason": "Original-kit heal spell (赤療傷); never in the AI damage rotation."
+  },
+  {
+   "abilityId": "rdm.verraise",
+   "pool": false,
+   "reason": "Original-kit raise (赤復活); AI raise logic for non-healers is not part of this kit."
+  },
+  {
+   "abilityId": "rdm.displacement",
+   "pool": false,
+   "reason": "Shares charges with 交劍; the 15 m backstep is not modelled (engine gap), the AI uses 交劍 instead."
+  },
+  {
+   "abilityId": "rdm.vice_of_thorns",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone. Replaces 鼓勵 on the bar while 荊棘環繞預備 is up."
+  },
+  {
+   "abilityId": "rdm.prefulgence",
+   "pool": false,
+   "reason": "Conditional action (sheet conditionalOnly): owned with its parent, never offered alone. Replaces 魔元化 on the bar while 光芒四射預備 is up."
+  },
+  {
+   "abilityId": "rdm.magick_barrier",
+   "pool": false,
+   "reason": "Party magic mitigation; the engine has no magic/physical split, so only metadata keys carry it (OPEN)."
+  }
+ ],
+ "levelBindings": [
+  {
+   "abilityId": "rdm.riposte",
+   "actionId": 7504,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_riposte",
+   "actionId": 7527,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.zwerchhau",
+   "actionId": 7512,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_zwerchhau",
+   "actionId": 7528,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rdm.redoublement",
+   "actionId": 7516,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_redoublement",
+   "actionId": 7529,
+   "keys": {
+    "potency": "potency",
+    "comboPotency": "comboPotency"
+   }
+  },
+  {
+   "abilityId": "rdm.moulinet",
+   "actionId": 7513,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_moulinet",
+   "actionId": 7530,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_moulinet_ii",
+   "actionId": 37002,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_moulinet_iii",
+   "actionId": 37003,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.reprise",
+   "actionId": 16529,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.enchanted_reprise",
+   "actionId": 16528,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.jolt",
+   "actionId": 7503,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.jolt_ii",
+   "actionId": 7524,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.jolt_iii",
+   "actionId": 37004,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verthunder",
+   "actionId": 7505,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.veraero",
+   "actionId": 7507,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verthunder_iii",
+   "actionId": 25855,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.veraero_iii",
+   "actionId": 25856,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verthunder_ii",
+   "actionId": 16524,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.veraero_ii",
+   "actionId": 16525,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verfire",
+   "actionId": 7510,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verstone",
+   "actionId": 7511,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.scatter",
+   "actionId": 7509,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.impact",
+   "actionId": 16526,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verflare",
+   "actionId": 7525,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.verholy",
+   "actionId": 7526,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.scorch",
+   "actionId": 16530,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.resolution",
+   "actionId": 25858,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.vercure",
+   "actionId": 7514,
+   "keys": {
+    "healPotency": "healPotency"
+   }
+  },
+  {
+   "abilityId": "rdm.corps_a_corps",
+   "actionId": 7506,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.engagement",
+   "actionId": 16527,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.displacement",
+   "actionId": 7515,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.fleche",
+   "actionId": 7517,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.contre_sixte",
+   "actionId": 7519,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.vice_of_thorns",
+   "actionId": 37005,
+   "keys": {
+    "potency": "potency"
+   }
+  },
+  {
+   "abilityId": "rdm.prefulgence",
+   "actionId": 37007,
+   "keys": {
+    "potency": "potency"
+   }
+  }
+ ],
+ "resources": [
+  {
+   "id": "whiteMana",
+   "name": "白魔元",
+   "maximum": 100,
+   "unlockLevel": 1,
+   "kind": "gauge",
+   "source": "TC Status/Action text 白魔元 (resources.json: gains Veraero 6, Veraero II 7, Verstone 5, Verholy 11); cap 100 web-informed, INFERRED"
+  },
+  {
+   "id": "blackMana",
+   "name": "黑魔元",
+   "maximum": 100,
+   "unlockLevel": 1,
+   "kind": "gauge",
+   "source": "TC Action text 黑魔元; cap 100 web-informed, INFERRED"
+  },
+  {
+   "id": "manaStacks",
+   "name": "魔元集",
+   "maximum": 3,
+   "unlockLevel": 68,
+   "kind": "stacks",
+   "source": "TC Trait 482 魔法劍效果提高 (Lv68, 最大階數：3階)"
+  },
+  {
+   "id": "whiteLower",
+   "name": "白魔元較低",
+   "maximum": 1,
+   "unlockLevel": 1,
+   "kind": "derived",
+   "source": "Derived by RedMageKit.cs: 1 when 白魔元 < 黑魔元. Lets the spec rotation compare the two gauges (no gauge-vs-gauge atom exists)."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 216,
+   "name": "連續魔法",
+   "level": 1,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "RedMageKit.cs: a hard-cast spell with rdmGrantsDualcast sets the 連續魔法 status (15 s) and one instant-cast charge; consumed by the next cast-time spell"
+  },
+  {
+   "traitId": 200,
+   "name": "技能效果提高",
+   "level": 20,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "damage x1.1 (技能效果提高): player stat pipeline, no ability key; OPEN"
+  },
+  {
+   "traitId": 201,
+   "name": "技能效果提高II",
+   "level": 40,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "damage x1.3 (技能效果提高II): player stat pipeline, no ability key; OPEN"
+  },
+  {
+   "traitId": 195,
+   "name": "搖盪效果提高",
+   "level": 62,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.jolt_ii evolution of rdm.jolt (Lv62); Verthunder/Veraero potency 360, Verfire/Verstone 300 from the level tables"
+  },
+  {
+   "traitId": 303,
+   "name": "散碎精通",
+   "level": 66,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.impact evolution of rdm.scatter (Lv66)"
+  },
+  {
+   "traitId": 482,
+   "name": "魔法劍效果提高",
+   "level": 68,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "gauge manaStacks (max 3) from Lv68: every enchanted melee hit adds one (rdmEnchanted.stackFromLevel); rdm.verflare / rdm.verholy cost 3 and replace Verthunder/Veraero (rdmReplacedByFinisher)"
+  },
+  {
+   "traitId": 304,
+   "name": "移轉效果提高",
+   "level": 72,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "Displacement/Engagement potency 180 from Lv72 (level tables)"
+  },
+  {
+   "traitId": 306,
+   "name": "赤魔法精通",
+   "level": 74,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.contre_sixte cooldownByPermanentLevel 74 -> 35 s; Verthunder II/Veraero II potency 120 (level tables)"
+  },
+  {
+   "traitId": 305,
+   "name": "魔元化效果提高",
+   "level": 78,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.manafication cooldown 110 s from Lv78; status manafication (+5% damage, stacks 5) from Lv78"
+  },
+  {
+   "traitId": 483,
+   "name": "赤魔法精通II",
+   "level": 82,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.verthunder_iii / rdm.veraero_iii evolutions (Lv82)"
+  },
+  {
+   "traitId": 484,
+   "name": "赤魔法精通III",
+   "level": 84,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.jolt_iii evolution (Lv84) and potency raises (level tables)"
+  },
+  {
+   "traitId": 485,
+   "name": "促進效果提高",
+   "level": 88,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.acceleration chargesByPermanentLevel 88 -> 2"
+  },
+  {
+   "traitId": 486,
+   "name": "魔元化效果提高II",
+   "level": 90,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "manafication stacksByLevel 90 -> 6"
+  },
+  {
+   "traitId": 620,
+   "name": "鼓勵效果提高",
+   "level": 92,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.embolden applyStatus vice_of_thorns_ready fromLevel 92"
+  },
+  {
+   "traitId": 644,
+   "name": "即刻詠唱效果提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.swiftcast cooldownByPermanentLevel 94 -> 40 s"
+  },
+  {
+   "traitId": 652,
+   "name": "技能威力提高",
+   "level": 94,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "potency raises from Lv94 (level tables)"
+  },
+  {
+   "traitId": 621,
+   "name": "促進效果提高II",
+   "level": 96,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.acceleration applyStatus grand_impact_ready fromLevel 96"
+  },
+  {
+   "traitId": 643,
+   "name": "昏亂效果提高",
+   "level": 98,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "rdm.addle durationByPermanentLevel 98 -> 15 s"
+  },
+  {
+   "traitId": 622,
+   "name": "魔元化效果提高III",
+   "level": 100,
+   "requiredQuestId": 0,
+   "effects": [],
+   "note": "manafication onExhaust prefulgence_ready (Lv100): RedMageKit.cs applies it when the last stack is consumed"
+  }
+ ],
+ "animationLockSeconds": 0.6
+}

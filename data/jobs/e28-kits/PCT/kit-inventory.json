@@ -1,0 +1,6024 @@
+{
+ "schemaVersion": 1,
+ "job": "PCT",
+ "classJobId": 42,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "startingLevel": 80,
+ "startingLevelBasis": "ClassJob row 42 startingLevel=80 (data/jobs/generated/index.json); unlock quest 70390",
+ "unlockQuestId": 70390,
+ "soulCrystalItemId": 41455,
+ "questGatedActions": [],
+ "rawSheetCostColumns": {
+  "note": "Action rows read with tools/job_audit/local_excel.py (Action.exh + schema tools/job_audit/schemas/Action.yml). Meanings INFERRED.",
+  "34650": {
+   "PrimaryCostType": 96,
+   "PrimaryCostValue": 3
+  },
+  "34653": {
+   "PrimaryCostType": 96,
+   "PrimaryCostValue": 4
+  },
+  "34662": {
+   "PrimaryCostType": 92,
+   "PrimaryCostValue": 3,
+   "SecondaryCostType": 46,
+   "SecondaryCostValue": 3691
+  },
+  "34663": {
+   "PrimaryCostType": 92,
+   "PrimaryCostValue": 4,
+   "SecondaryCostType": 32,
+   "SecondaryCostValue": 3691
+  },
+  "34670": {
+   "PrimaryCostType": 94,
+   "PrimaryCostValue": 1,
+   "AdditionalCooldownGroup": 71
+  },
+  "34674": {
+   "PrimaryCostType": 94,
+   "PrimaryCostValue": 16,
+   "SecondaryCostType": 42,
+   "AdditionalCooldownGroup": 72
+  },
+  "34675": {
+   "PrimaryCostType": 94,
+   "PrimaryCostValue": 32,
+   "SecondaryCostType": 42
+  },
+  "34676": {
+   "PrimaryCostType": 95,
+   "PrimaryCostValue": 0
+  },
+  "34678": {
+   "SecondaryCostType": 139
+  },
+  "34681": {
+   "SecondaryCostType": 32,
+   "SecondaryCostValue": 3681
+  },
+  "34683": {
+   "PrimaryCostType": 91,
+   "PrimaryCostValue": 50,
+   "SecondaryCostType": 46,
+   "SecondaryCostValue": 3674
+  }
+ },
+ "gauges": [
+  {
+   "id": "palette",
+   "name": "調色值",
+   "maximum": 100,
+   "unlockLevel": 60,
+   "kind": "gauge",
+   "source": "TC Trait 537 調色值 (Lv60): 可獲得調色值量值 on 水花之藍/中水花之藍; Action 34652 [60-100] 獲得25點調色值; 34683 減色混合 cost type 91 value 50 (調色值50點). Maximum 100 is NOT in the local text (OPEN; web-informed: The Balance basic guide)."
+  },
+  {
+   "id": "paint",
+   "name": "白色顏料",
+   "maximum": 5,
+   "unlockLevel": 80,
+   "kind": "gauge",
+   "source": "TC Trait 538 (Lv80) 對自身附加白色顏料狀態 on 水花之藍/雷電之品紅/中水花之藍/中雷電之品紅; Action 34652 [80-100] 最大階數：5階; 34688 彩虹點滴 白色顏料. One paint per 神聖之白/隕星之黑 is INFERRED (cost 92 value is MP)."
+  },
+  {
+   "id": "creatureCanvas",
+   "name": "動物畫布",
+   "maximum": 4,
+   "maximumByLevel": {
+    "30": 2,
+    "96": 4
+   },
+   "unlockLevel": 30,
+   "kind": "canvas",
+   "source": "Action 34689 動物彩繪 text (絨球彩繪、翅膀彩繪 [30-95]; +獸爪彩繪、尖牙彩繪 [96-100]); muse cost type 94 bit 1/2/4/8 (MEASURED raw values); ordinal 1..4 is the model."
+  },
+  {
+   "id": "creatureNext",
+   "name": "動物彩繪",
+   "maximum": 3,
+   "maximumByLevel": {
+    "30": 1,
+    "96": 3
+   },
+   "unlockLevel": 30,
+   "kind": "canvas-cycle",
+   "source": "Action 34689 text 發動後會按照以下順序變為絨球彩繪、翅膀彩繪(、獸爪彩繪、尖牙彩繪): which creature the button paints next (model of ActionIndirection; INFERRED)."
+  },
+  {
+   "id": "portrait",
+   "name": "標識",
+   "maximum": 2,
+   "maximumByLevel": {
+    "30": 1,
+    "96": 2
+   },
+   "unlockLevel": 30,
+   "kind": "portrait",
+   "source": "Action 34671 集齊絨球和翅膀標識後，獲得莫古利標識; 34673 [96] 獲得馬蒂恩標識; 34676/34677 cost type 95 value 0/1; 1 = 莫古利標識 (Status 4103 name), 2 = 馬蒂恩標識 (4104)."
+  },
+  {
+   "id": "weaponCanvas",
+   "name": "武器畫布",
+   "maximum": 1,
+   "unlockLevel": 50,
+   "kind": "canvas",
+   "source": "Action 34668 重錘彩繪 武器畫布上沒有彩繪; 34674 cost type 94 value 16."
+  },
+  {
+   "id": "landscapeCanvas",
+   "name": "風景畫布",
+   "maximum": 1,
+   "unlockLevel": 70,
+   "kind": "canvas",
+   "source": "Action 34669 星空彩繪 風景畫布上沒有彩繪; 34675 cost type 94 value 32."
+  }
+ ],
+ "actions": [
+  {
+   "id": 203,
+   "name": "蒼天破碎",
+   "unlockLevel": 0,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 2.0,
+   "recastSeconds": 0.0,
+   "maxCharges": 0,
+   "cooldownGroup": 0,
+   "cost": {
+    "type": 11,
+    "value": 0
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 8,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": 1,
+   "levelText": [
+    {
+     "from": 1,
+     "to": 100,
+     "text": "對指定地點發動範圍無屬性魔法攻擊 威力：1650"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": null,
+   "placeholder": false
+  },
+  {
+   "id": 204,
+   "name": "小型隕石",
+   "unlockLevel": 0,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 3.0,
+   "recastSeconds": 0.0,
+   "maxCharges": 0,
+   "cooldownGroup": 0,
+   "cost": {
+    "type": 11,
+    "value": 0
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 10,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": 2,
+   "levelText": [
+    {
+     "from": 1,
+     "to": 100,
+     "text": "對指定地點發動範圍無屬性魔法攻擊 威力：3600"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": null,
+   "placeholder": false
+  },
+  {
+   "id": 34867,
+   "name": "賦彩幻想",
+   "unlockLevel": 0,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 4.5,
+   "recastSeconds": 0.0,
+   "maxCharges": 0,
+   "cooldownGroup": 0,
+   "cost": {
+    "type": 11,
+    "value": 0
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 15,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": 3,
+   "levelText": [],
+   "replacements": [],
+   "catalogAbility": null,
+   "placeholder": false
+  },
+  {
+   "id": 34650,
+   "name": "火焰之紅",
+   "unlockLevel": 1,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 1,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 1,
+     "to": 53,
+     "text": "對目標發動火屬性魔法攻擊 威力：250\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中"
+    },
+    {
+     "from": 54,
+     "to": 73,
+     "text": "對目標發動火屬性魔法攻擊 威力：310\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標發動火屬性魔法攻擊 威力：380\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標發動火屬性魔法攻擊 威力：380\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標發動火屬性魔法攻擊 威力：420\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標發動火屬性魔法攻擊 威力：490\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34650,
+     "replacement": 34651,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34650,
+     "replacement": 34652,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.fire_in_red",
+   "placeholder": false
+  },
+  {
+   "id": 34651,
+   "name": "勁風之綠",
+   "unlockLevel": 5,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 3,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 5,
+     "to": 53,
+     "text": "對目標發動風屬性魔法攻擊 威力：280\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰之紅變為勁風之綠"
+    },
+    {
+     "from": 54,
+     "to": 73,
+     "text": "對目標發動風屬性魔法攻擊 威力：350\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰之紅變為勁風之綠"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標發動風屬性魔法攻擊 威力：420\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰之紅變為勁風之綠"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標發動風屬性魔法攻擊 威力：420\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰之紅變為勁風之綠"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標發動風屬性魔法攻擊 威力：460\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰之紅變為勁風之綠"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標發動風屬性魔法攻擊 威力：530\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，火焰之紅變為勁風之綠"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34650,
+     "replacement": 34651,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34650,
+     "replacement": 34652,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.aero_in_green",
+   "placeholder": false
+  },
+  {
+   "id": 7560,
+   "name": "昏亂",
+   "unlockLevel": 8,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "maxCharges": 0,
+   "cooldownGroup": 47,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": true,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 8,
+     "to": 97,
+     "text": "一定時間內，令目標物理攻擊造成的傷害降低5%，魔法攻擊造成的傷害降低10%\n持續時間：10秒"
+    },
+    {
+     "from": 98,
+     "to": 100,
+     "text": "一定時間內，令目標物理攻擊造成的傷害降低5%，魔法攻擊造成的傷害降低10%\n持續時間：15秒"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.addle",
+   "placeholder": false
+  },
+  {
+   "id": 25880,
+   "name": "催眠",
+   "unlockLevel": 10,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 3,
+    "value": 8
+   },
+   "rangeMeters": 30,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": true,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 10,
+     "to": 100,
+     "text": "令目標及其周圍的敵人陷入睡眠狀態 持續時間：30秒\n發動之後會停止自動攻擊"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.sleep",
+   "placeholder": false
+  },
+  {
+   "id": 34685,
+   "name": "坦培拉塗層",
+   "unlockLevel": 10,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 22,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 10,
+     "to": 100,
+     "text": "為自身附加能夠抵禦一定傷害的防護罩\n該防護罩能夠抵消相當於最大HP20%的傷害量\n持續時間：10秒\n防護罩因吸收到足夠的傷害而消失時，坦培拉塗層的冷卻時間縮短60秒"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34685,
+     "replacement": 34686,
+     "viaTrait": null,
+     "kind": "status"
+    }
+   ],
+   "catalogAbility": "pct.tempera_coat",
+   "placeholder": false
+  },
+  {
+   "id": 7562,
+   "name": "醒夢",
+   "unlockLevel": 14,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cooldownGroup": 45,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": true,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 14,
+     "to": 100,
+     "text": "持續恢復自身MP\n效果量：55 持續時間：21秒"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.lucid_dreaming",
+   "placeholder": false
+  },
+  {
+   "id": 34652,
+   "name": "水花之藍",
+   "unlockLevel": 15,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 6,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 15,
+     "to": 53,
+     "text": "對目標發動水屬性魔法攻擊 威力：320\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 54,
+     "to": 59,
+     "text": "對目標發動水屬性魔法攻擊 威力：390\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標發動水屬性魔法攻擊 威力：390\n追加效果：獲得25點調色值\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 74,
+     "to": 79,
+     "text": "對目標發動水屬性魔法攻擊 威力：460\n追加效果：獲得25點調色值\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 80,
+     "to": 81,
+     "text": "對目標發動水屬性魔法攻擊 威力：460\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標發動水屬性魔法攻擊 威力：460\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標發動水屬性魔法攻擊 威力：500\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標發動水屬性魔法攻擊 威力：570\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，勁風之綠變為水花之藍"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34650,
+     "replacement": 34651,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34650,
+     "replacement": 34652,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.water_in_blue",
+   "placeholder": false
+  },
+  {
+   "id": 7561,
+   "name": "即刻詠唱",
+   "unlockLevel": 18,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cooldownGroup": 44,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": true,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "一定時間內，下次詠唱的魔法沒有任何詠唱時間\n持續時間：10秒"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.swiftcast",
+   "placeholder": false
+  },
+  {
+   "id": 34684,
+   "name": "速塗",
+   "unlockLevel": 20,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 20.0,
+   "maxCharges": 0,
+   "cooldownGroup": 6,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 20,
+     "to": 83,
+     "text": "迅速移動到自身前方15米處\n束縛狀態下無法發動"
+    },
+    {
+     "from": 84,
+     "to": 100,
+     "text": "迅速移動到自身前方15米處\n追加效果：提高自身的移動速度\n持續時間：5秒\n束縛狀態下無法發動"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.smudge",
+   "placeholder": false
+  },
+  {
+   "id": 34656,
+   "name": "中火焰之紅",
+   "unlockLevel": 25,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 1,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 25,
+     "to": 73,
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：120\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：150\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中"
+    },
+    {
+     "from": 82,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：150\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動火屬性範圍魔法攻擊 威力：180\n追加效果：乙太色調\n持續時間：30秒\n發動條件：非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34656,
+     "replacement": 34657,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34656,
+     "replacement": 34658,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.fire_ii_in_red",
+   "placeholder": false
+  },
+  {
+   "id": 34664,
+   "name": "絨球彩繪",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 100,
+     "text": "繪畫絨球\n非戰鬥狀態下發動該技能不需要詠唱時間\n發動條件：動物畫布上沒有彩繪\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物彩繪變為絨球彩繪"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.pom_motif",
+   "placeholder": false
+  },
+  {
+   "id": 34665,
+   "name": "翅膀彩繪",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 100,
+     "text": "繪畫翅膀\n非戰鬥狀態下發動該技能不需要詠唱時間\n發動條件：動物畫布上沒有彩繪\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物彩繪變為翅膀彩繪"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.wing_motif",
+   "placeholder": false
+  },
+  {
+   "id": 34670,
+   "name": "絨球構想",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 19,
+   "cost": {
+    "type": 94,
+    "value": 1
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 53,
+     "text": "將絨球彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：400\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：絨球標識\n累積次數：2\n發動條件：動物畫布上畫有絨球彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為絨球構想"
+    },
+    {
+     "from": 54,
+     "to": 83,
+     "text": "將絨球彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：700\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：絨球標識\n累積次數：2\n發動條件：動物畫布上畫有絨球彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為絨球構想"
+    },
+    {
+     "from": 84,
+     "to": 95,
+     "text": "將絨球彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：絨球標識\n累積次數：2\n發動條件：動物畫布上畫有絨球彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為絨球構想"
+    },
+    {
+     "from": 96,
+     "to": 100,
+     "text": "將絨球彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：絨球標識\n累積次數：3\n發動條件：動物畫布上畫有絨球彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為絨球構想"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.pom_muse",
+   "placeholder": false
+  },
+  {
+   "id": 34671,
+   "name": "翅膀構想",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 19,
+   "cost": {
+    "type": 94,
+    "value": 2
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 53,
+     "text": "將翅膀彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：400\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：翅膀標識\n集齊絨球和翅膀標識後，獲得莫古利標識\n累積次數：2\n發動條件：動物畫布上畫有翅膀彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為翅膀構想"
+    },
+    {
+     "from": 54,
+     "to": 83,
+     "text": "將翅膀彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：700\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：翅膀標識\n集齊絨球和翅膀標識後，獲得莫古利標識\n累積次數：2\n發動條件：動物畫布上畫有翅膀彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為翅膀構想"
+    },
+    {
+     "from": 84,
+     "to": 95,
+     "text": "將翅膀彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：翅膀標識\n集齊絨球和翅膀標識後，獲得莫古利標識\n累積次數：2\n發動條件：動物畫布上畫有翅膀彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為翅膀構想"
+    },
+    {
+     "from": 96,
+     "to": 100,
+     "text": "將翅膀彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：翅膀標識\n集齊絨球和翅膀標識後，獲得莫古利標識\n累積次數：3\n發動條件：動物畫布上畫有翅膀彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為翅膀構想"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.winged_muse",
+   "placeholder": false
+  },
+  {
+   "id": 34676,
+   "name": "莫古利激流",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 0,
+   "cooldownGroup": 7,
+   "cost": {
+    "type": 95,
+    "value": 0
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 25,
+   "castType": 4,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 53,
+     "text": "將莫古利變為實體，向目標所在方向發出直線無屬性範圍魔法攻擊 威力：500\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n發動條件：莫古利標識"
+    },
+    {
+     "from": 54,
+     "to": 83,
+     "text": "將莫古利變為實體，向目標所在方向發出直線無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n發動條件：莫古利標識"
+    },
+    {
+     "from": 84,
+     "to": 100,
+     "text": "將莫古利變為實體，向目標所在方向發出直線無屬性範圍魔法攻擊 威力：1000\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n發動條件：莫古利標識"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34676,
+     "replacement": 34677,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.mog_of_the_ages",
+   "placeholder": false
+  },
+  {
+   "id": 34689,
+   "name": "動物彩繪",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 95,
+     "text": "繪畫動物\n該技能設置到快速鍵時會變為不同的技能\n發動後會按照以下順序變為絨球彩繪、翅膀彩繪2種不同的技能\n非戰鬥狀態下發動該技能不需要詠唱時間\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 96,
+     "to": 100,
+     "text": "繪畫動物\n該技能設置到快速鍵時會變為不同的技能\n發動後會按照以下順序變為絨球彩繪、翅膀彩繪、獸爪彩繪、尖牙彩繪4種不同的技能\n非戰鬥狀態下發動該技能不需要詠唱時間\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": null,
+   "placeholder": true
+  },
+  {
+   "id": 35347,
+   "name": "動物構想",
+   "unlockLevel": 30,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 19,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 30,
+     "to": 95,
+     "text": "將動物彩繪變為實體\n在動物畫布上進行繪畫後，該技能變為絨球構想或翅膀構想\n累積次數：2\n發動條件：動物畫布上有彩繪"
+    },
+    {
+     "from": 96,
+     "to": 100,
+     "text": "將動物彩繪變為實體\n在動物畫布上進行繪畫後，該技能變為絨球構想、翅膀構想、獸爪構想、尖牙構想中的一種\n累積次數：3\n發動條件：動物畫布上有彩繪"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": null,
+   "placeholder": true
+  },
+  {
+   "id": 34657,
+   "name": "中勁風之綠",
+   "unlockLevel": 35,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 3,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 35,
+     "to": 73,
+     "text": "對目標及其周圍的敵人發動風屬性範圍魔法攻擊 威力：140\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中火焰之紅變為中勁風之綠"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動風屬性範圍魔法攻擊 威力：170\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中火焰之紅變為中勁風之綠"
+    },
+    {
+     "from": 82,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動風屬性範圍魔法攻擊 威力：170\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中火焰之紅變為中勁風之綠"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動風屬性範圍魔法攻擊 威力：200\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中火焰之紅變為中勁風之綠"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34656,
+     "replacement": 34657,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34656,
+     "replacement": 34658,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.aero_ii_in_green",
+   "placeholder": false
+  },
+  {
+   "id": 7559,
+   "name": "沉穩詠唱",
+   "unlockLevel": 44,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 49,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": true,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 44,
+     "to": 100,
+     "text": "一定時間內，詠唱的魔法不會被任何妨礙打斷\n同時，令除特定攻擊之外其他所有擊退與吸引效果失效\n持續時間：6秒"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.surecast",
+   "placeholder": false
+  },
+  {
+   "id": 34658,
+   "name": "中水花之藍",
+   "unlockLevel": 45,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 6,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 45,
+     "to": 59,
+     "text": "對目標及其周圍的敵人發動水屬性範圍魔法攻擊 威力：170\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中勁風之綠變為中水花之藍"
+    },
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標及其周圍的敵人發動水屬性範圍魔法攻擊 威力：170\n追加效果：獲得25點調色值\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中勁風之綠變為中水花之藍"
+    },
+    {
+     "from": 74,
+     "to": 79,
+     "text": "對目標及其周圍的敵人發動水屬性範圍魔法攻擊 威力：190\n追加效果：獲得25點調色值\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中勁風之綠變為中水花之藍"
+    },
+    {
+     "from": 80,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動水屬性範圍魔法攻擊 威力：190\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中勁風之綠變為中水花之藍"
+    },
+    {
+     "from": 82,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動水屬性範圍魔法攻擊 威力：190\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中勁風之綠變為中水花之藍"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動水屬性範圍魔法攻擊 威力：220\n追加效果：獲得25點調色值\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II狀態中，且非減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中勁風之綠變為中水花之藍"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34656,
+     "replacement": 34657,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34656,
+     "replacement": 34658,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.water_ii_in_blue",
+   "placeholder": false
+  },
+  {
+   "id": 34668,
+   "name": "重錘彩繪",
+   "unlockLevel": 50,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 50,
+     "to": 100,
+     "text": "繪畫重錘\n非戰鬥狀態下發動該技能不需要詠唱時間\n發動條件：非重錘連擊狀態中且武器畫布上沒有彩繪\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，武器彩繪變為重錘彩繪"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34690,
+     "replacement": 34668,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.hammer_motif",
+   "placeholder": false
+  },
+  {
+   "id": 34674,
+   "name": "重錘構想",
+   "unlockLevel": 50,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 20,
+   "cost": {
+    "type": 94,
+    "value": 16
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 50,
+     "to": 85,
+     "text": "將重錘彩繪變為實體，為自身附加3階重錘連擊狀態\n持續時間：30秒\n發動條件：自身處於戰鬥狀態且武器畫布上畫有重錘彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，武器構想變為重錘構想"
+    },
+    {
+     "from": 86,
+     "to": 100,
+     "text": "將重錘彩繪變為實體，為自身附加3階重錘連擊狀態\n持續時間：30秒\n累積次數：2\n發動條件：自身處於戰鬥狀態且武器畫布上畫有重錘彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，武器構想變為重錘構想"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 35348,
+     "replacement": 34674,
+     "viaTrait": null,
+     "kind": "small-index (job state / combo stage; semantics unresolved)"
+    }
+   ],
+   "catalogAbility": "pct.striking_muse",
+   "placeholder": false
+  },
+  {
+   "id": 34678,
+   "name": "重錘敲章",
+   "unlockLevel": 50,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 50,
+     "to": 53,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：300\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n發動條件：重錘連擊狀態中"
+    },
+    {
+     "from": 54,
+     "to": 73,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：420\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n發動條件：重錘連擊狀態中"
+    },
+    {
+     "from": 74,
+     "to": 83,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：500\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n發動條件：重錘連擊狀態中"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：540\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n發動條件：重錘連擊狀態中"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：560\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n發動條件：重錘連擊狀態中"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34678,
+     "replacement": 34679,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    },
+    {
+     "base": 34678,
+     "replacement": 34680,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.hammer_stamp",
+   "placeholder": false
+  },
+  {
+   "id": 34690,
+   "name": "武器彩繪",
+   "unlockLevel": 50,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 50,
+     "to": 100,
+     "text": "繪畫武器\n該技能設置到快速鍵時會變為重錘彩繪\n非戰鬥狀態下發動該技能不需要詠唱時間\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34690,
+     "replacement": 34668,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": null,
+   "placeholder": true
+  },
+  {
+   "id": 35348,
+   "name": "武器構想",
+   "unlockLevel": 50,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 1,
+   "cooldownGroup": 20,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 50,
+     "to": 85,
+     "text": "將武器彩繪變為實體\n在武器畫布上進行繪畫後，該技能變為重錘構想\n發動條件：自身處於戰鬥狀態且武器畫布上有彩繪"
+    },
+    {
+     "from": 86,
+     "to": 100,
+     "text": "將武器彩繪變為實體\n在武器畫布上進行繪畫後，該技能變為重錘構想\n累積次數：2\n發動條件：自身處於戰鬥狀態且武器畫布上有彩繪"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 35348,
+     "replacement": 34674,
+     "viaTrait": null,
+     "kind": "small-index (job state / combo stage; semantics unresolved)"
+    }
+   ],
+   "catalogAbility": null,
+   "placeholder": true
+  },
+  {
+   "id": 34653,
+   "name": "暴雪之藍青",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.3,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 2,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標發動冰屬性魔法攻擊 威力：560\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標發動冰屬性魔法攻擊 威力：680\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標發動冰屬性魔法攻擊 威力：680\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標發動冰屬性魔法攻擊 威力：750\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標發動冰屬性魔法攻擊 威力：860\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34653,
+     "replacement": 34654,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34653,
+     "replacement": 34655,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.blizzard_in_cyan",
+   "placeholder": false
+  },
+  {
+   "id": 34654,
+   "name": "巨岩之純黃",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.3,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 4,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標發動土屬性魔法攻擊 威力：600\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，暴雪之藍青變為巨岩之純黃"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標發動土屬性魔法攻擊 威力：720\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，暴雪之藍青變為巨岩之純黃"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標發動土屬性魔法攻擊 威力：720\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，暴雪之藍青變為巨岩之純黃"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標發動土屬性魔法攻擊 威力：790\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，暴雪之藍青變為巨岩之純黃"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標發動土屬性魔法攻擊 威力：900\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，暴雪之藍青變為巨岩之純黃"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34653,
+     "replacement": 34654,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34653,
+     "replacement": 34655,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.stone_in_yellow",
+   "placeholder": false
+  },
+  {
+   "id": 34655,
+   "name": "雷電之品紅",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.3,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 5,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標發動雷屬性魔法攻擊 威力：640\n發動條件：乙太色調II且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，巨岩之純黃變為雷電之品紅"
+    },
+    {
+     "from": 74,
+     "to": 79,
+     "text": "對目標發動雷屬性魔法攻擊 威力：760\n發動條件：乙太色調II且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，巨岩之純黃變為雷電之品紅"
+    },
+    {
+     "from": 80,
+     "to": 81,
+     "text": "對目標發動雷屬性魔法攻擊 威力：760\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，巨岩之純黃變為雷電之品紅"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標發動雷屬性魔法攻擊 威力：760\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，巨岩之純黃變為雷電之品紅"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標發動雷屬性魔法攻擊 威力：830\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，巨岩之純黃變為雷電之品紅"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標發動雷屬性魔法攻擊 威力：940\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，巨岩之純黃變為雷電之品紅"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34653,
+     "replacement": 34654,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34653,
+     "replacement": 34655,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.thunder_in_magenta",
+   "placeholder": false
+  },
+  {
+   "id": 34659,
+   "name": "中暴雪之藍青",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.3,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 2,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：270\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：330\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 82,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：330\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動冰屬性範圍魔法攻擊 威力：360\n追加效果：乙太色調\n持續時間：30秒\n發動條件：減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34659,
+     "replacement": 34660,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34659,
+     "replacement": 34661,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.blizzard_ii_in_cyan",
+   "placeholder": false
+  },
+  {
+   "id": 34660,
+   "name": "中巨岩之純黃",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.3,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 4,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標及其周圍的敵人發動土屬性範圍魔法攻擊 威力：290\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中暴雪之藍青變為中巨岩之純黃"
+    },
+    {
+     "from": 74,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動土屬性範圍魔法攻擊 威力：350\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中暴雪之藍青變為中巨岩之純黃"
+    },
+    {
+     "from": 82,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動土屬性範圍魔法攻擊 威力：350\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中暴雪之藍青變為中巨岩之純黃"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動土屬性範圍魔法攻擊 威力：380\n追加效果：乙太色調II\n持續時間：30秒\n發動條件：乙太色調且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中暴雪之藍青變為中巨岩之純黃"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34659,
+     "replacement": 34660,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34659,
+     "replacement": 34661,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.stone_ii_in_yellow",
+   "placeholder": false
+  },
+  {
+   "id": 34661,
+   "name": "中雷電之品紅",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 2.3,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 96,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 5,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 73,
+     "text": "對目標及其周圍的敵人發動雷屬性範圍魔法攻擊 威力：310\n發動條件：乙太色調II且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中巨岩之純黃變為中雷電之品紅"
+    },
+    {
+     "from": 74,
+     "to": 79,
+     "text": "對目標及其周圍的敵人發動雷屬性範圍魔法攻擊 威力：370\n發動條件：乙太色調II且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中巨岩之純黃變為中雷電之品紅"
+    },
+    {
+     "from": 80,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動雷屬性範圍魔法攻擊 威力：370\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中巨岩之純黃變為中雷電之品紅"
+    },
+    {
+     "from": 82,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動雷屬性範圍魔法攻擊 威力：370\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中巨岩之純黃變為中雷電之品紅"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動雷屬性範圍魔法攻擊 威力：400\n追加效果：白色顏料\n最大階數：5階\n發動條件：乙太色調II且減色混合狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，中巨岩之純黃變為中雷電之品紅"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34659,
+     "replacement": 34660,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    },
+    {
+     "base": 34659,
+     "replacement": 34661,
+     "viaTrait": null,
+     "kind": "none (condition stated only in description text)"
+    }
+   ],
+   "catalogAbility": "pct.thunder_ii_in_magenta",
+   "placeholder": false
+  },
+  {
+   "id": 34683,
+   "name": "減色混合",
+   "unlockLevel": 60,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cooldownGroup": 1,
+   "cost": {
+    "type": 91,
+    "value": 50
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 60,
+     "to": 89,
+     "text": "為自身附加3階減色混合狀態\n發動條件：調色值50點且非減色混合狀態中"
+    },
+    {
+     "from": 90,
+     "to": 100,
+     "text": "為自身附加3階減色混合狀態\n追加效果：色調反轉\n色調反轉效果：1階白色顏料變為黑色顏料\n發動條件：調色值50點且非減色混合狀態中"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.subtractive_palette",
+   "placeholder": false
+  },
+  {
+   "id": 34669,
+   "name": "星空彩繪",
+   "unlockLevel": 70,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 70,
+     "to": 100,
+     "text": "繪畫星空\n非戰鬥狀態下發動該技能不需要詠唱時間\n發動條件：非星空構想狀態中且風景畫布上沒有彩繪\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，風景彩繪變為星空彩繪"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34691,
+     "replacement": 34669,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.starry_sky_motif",
+   "placeholder": false
+  },
+  {
+   "id": 34675,
+   "name": "星空構想",
+   "unlockLevel": 70,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 21,
+   "cost": {
+    "type": 94,
+    "value": 32
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "castType": 2,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 70,
+     "to": 81,
+     "text": "將星空彩繪變為實體展開藝術空間，自身與周圍隊員發動攻擊造成的傷害提高5%\n持續時間：20秒\n追加效果：減色混合預備 持續時間：30秒\n發動條件：自身處於戰鬥狀態且風景畫布上畫有星空彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，風景構想變為星空構想"
+    },
+    {
+     "from": 82,
+     "to": 91,
+     "text": "將星空彩繪變為實體展開藝術空間，自身與周圍隊員發動攻擊造成的傷害提高5%\n持續時間：20秒\n追加效果：減色混合預備 持續時間：30秒\n追加效果：5階繪靈幻景 持續時間：30秒\n繪靈幻景效果：處於藝術空間內，可令自身的調色魔法與天星棱光的詠唱及冷卻時間縮短25%\n發動此效果時會消耗1階繪靈幻景\n發動條件：自身處於戰鬥狀態且風景畫布上畫有星空彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，風景構想變為星空構想"
+    },
+    {
+     "from": 92,
+     "to": 99,
+     "text": "將星空彩繪變為實體展開藝術空間，自身與周圍隊員發動攻擊造成的傷害提高5%\n持續時間：20秒\n追加效果：減色混合預備 持續時間：30秒\n追加效果：5階繪靈幻景 持續時間：30秒\n繪靈幻景效果：處於藝術空間內，可令自身的調色魔法與天星棱光的詠唱及冷卻時間縮短25%\n發動此效果時會消耗1階繪靈幻景\n追加效果：消耗全部繪靈幻景後，為自身附加彩虹點滴效果提高狀態\n持續時間：30秒\n彩虹點滴效果提高效果：發動彩虹點滴不需要詠唱時間，同時冷卻時間縮短\n發動條件：自身處於戰鬥狀態且風景畫布上畫有星空彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，風景構想變為星空構想"
+    },
+    {
+     "from": 100,
+     "to": 100,
+     "text": "將星空彩繪變為實體展開藝術空間，自身與周圍隊員發動攻擊造成的傷害提高5%\n持續時間：20秒\n追加效果：減色混合預備 持續時間：30秒\n追加效果：5階繪靈幻景 持續時間：30秒\n繪靈幻景效果：處於藝術空間內，可令自身的調色魔法與天星棱光的詠唱及冷卻時間縮短25%\n發動此效果時會消耗1階繪靈幻景\n追加效果：消耗全部繪靈幻景後，為自身附加彩虹點滴效果提高狀態\n持續時間：30秒\n彩虹點滴效果提高效果：發動彩虹點滴不需要詠唱時間，同時冷卻時間縮短\n追加效果：天星棱光預備\n持續時間：20秒\n發動條件：自身處於戰鬥狀態且風景畫布上畫有星空彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，風景構想變為星空構想"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 35349,
+     "replacement": 34675,
+     "viaTrait": null,
+     "kind": "small-index (job state / combo stage; semantics unresolved)"
+    }
+   ],
+   "catalogAbility": "pct.starry_muse",
+   "placeholder": false
+  },
+  {
+   "id": 34691,
+   "name": "風景彩繪",
+   "unlockLevel": 70,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 70,
+     "to": 100,
+     "text": "繪畫風景\n該技能設置到快速鍵時會變為星空彩繪\n非戰鬥狀態下發動該技能不需要詠唱時間\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34691,
+     "replacement": 34669,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": null,
+   "placeholder": true
+  },
+  {
+   "id": 35349,
+   "name": "風景構想",
+   "unlockLevel": 70,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 21,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 70,
+     "to": 100,
+     "text": "將風景彩繪變為實體\n在風景畫布上進行繪畫後，該技能變為星空構想\n發動條件：自身處於戰鬥狀態且風景畫布上有彩繪"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 35349,
+     "replacement": 34675,
+     "viaTrait": null,
+     "kind": "small-index (job state / combo stage; semantics unresolved)"
+    }
+   ],
+   "catalogAbility": null,
+   "placeholder": true
+  },
+  {
+   "id": 34662,
+   "name": "神聖之白",
+   "unlockLevel": 80,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 92,
+    "value": 3
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 80,
+     "to": 81,
+     "text": "對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：460\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：白色顏料且非色調反轉狀態中"
+    },
+    {
+     "from": 82,
+     "to": 83,
+     "text": "對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：460\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：白色顏料且非色調反轉狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    },
+    {
+     "from": 84,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：500\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：白色顏料且非色調反轉狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：570\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：白色顏料且非色調反轉狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.holy_in_white",
+   "placeholder": false
+  },
+  {
+   "id": 34679,
+   "name": "重錘掠刷",
+   "unlockLevel": 86,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 86,
+     "to": 93,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：560\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n連擊條件：重錘敲章\n發動條件：重錘連擊狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，重錘敲章變為重錘掠刷"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：580\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n連擊條件：重錘敲章\n發動條件：重錘連擊狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，重錘敲章變為重錘掠刷"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34678,
+     "replacement": 34679,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    },
+    {
+     "base": 34678,
+     "replacement": 34680,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.hammer_brush",
+   "placeholder": false
+  },
+  {
+   "id": 34680,
+   "name": "重錘拋光",
+   "unlockLevel": 86,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 86,
+     "to": 93,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：580\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n連擊條件：重錘掠刷\n發動條件：重錘連擊狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，重錘掠刷變為重錘拋光"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：600\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n該技能必定暴擊並且直擊\n受暴擊或直擊發動率提高效果影響時，攻擊造成的傷害提高\n連擊條件：重錘掠刷\n發動條件：重錘連擊狀態中\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，重錘掠刷變為重錘拋光"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34678,
+     "replacement": 34679,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    },
+    {
+     "base": 34678,
+     "replacement": 34680,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.polishing_hammer",
+   "placeholder": false
+  },
+  {
+   "id": 34686,
+   "name": "油性坦培拉塗層",
+   "unlockLevel": 88,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "maxCharges": 0,
+   "cooldownGroup": 2,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 30,
+   "castType": 2,
+   "aspect": 0,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 88,
+     "to": 100,
+     "text": "解除自身附加的坦培拉塗層，為自身及周圍隊員附加能夠抵消一定傷害量的防護罩\n該防護罩能夠抵消相當於目標最大HP10%的傷害量\n持續時間：10秒\n發動條件：坦培拉塗層狀態中\n附加自身的防護罩因吸收到足夠的傷害而消失時，坦培拉塗層的冷卻時間縮短30秒"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34685,
+     "replacement": 34686,
+     "viaTrait": null,
+     "kind": "status"
+    }
+   ],
+   "catalogAbility": "pct.tempera_grassa",
+   "placeholder": false
+  },
+  {
+   "id": 34663,
+   "name": "隕星之黑",
+   "unlockLevel": 90,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 3.3,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": 92,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 90,
+     "to": 93,
+     "text": "對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：830\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：黑色顏料且色調反轉狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    },
+    {
+     "from": 94,
+     "to": 100,
+     "text": "對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：940\n攻擊複數敵人時，對目標之外的敵人威力降低65%\n發動條件：黑色顏料且色調反轉狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.comet_in_black",
+   "placeholder": false
+  },
+  {
+   "id": 34688,
+   "name": "彩虹點滴",
+   "unlockLevel": 92,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 4.0,
+   "recastSeconds": 6.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 25,
+   "castType": 4,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 92,
+     "to": 100,
+     "text": "向目標所在方向發出直線無屬性範圍魔法攻擊 威力：1000\n攻擊複數敵人時，對第一個之外的敵人威力降低85%\n追加效果：白色顏料\n最大階數：5階\n發動時，若自身處於彩虹點滴效果提高狀態，則不需要詠唱時間，同時冷卻時間縮短\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.rainbow_drip",
+   "placeholder": false
+  },
+  {
+   "id": 34666,
+   "name": "獸爪彩繪",
+   "unlockLevel": 96,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 96,
+     "to": 100,
+     "text": "繪畫獸爪\n非戰鬥狀態下發動該技能不需要詠唱時間\n發動條件：動物畫布上沒有彩繪\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物彩繪變為獸爪彩繪"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.claw_motif",
+   "placeholder": false
+  },
+  {
+   "id": 34667,
+   "name": "尖牙彩繪",
+   "unlockLevel": 96,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 3.0,
+   "recastSeconds": 4.0,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 0,
+   "effectRangeMeters": 0,
+   "castType": 1,
+   "aspect": 0,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 96,
+     "to": 100,
+     "text": "繪畫尖牙\n非戰鬥狀態下發動該技能不需要詠唱時間\n發動條件：動物畫布上沒有彩繪\n該魔法有單獨計算的冷卻時間，發動後其他戰技與魔法會進入與該魔法相同的冷卻時間\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物彩繪變為尖牙彩繪"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.maw_motif",
+   "placeholder": false
+  },
+  {
+   "id": 34672,
+   "name": "獸爪構想",
+   "unlockLevel": 96,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 19,
+   "cost": {
+    "type": 94,
+    "value": 4
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 96,
+     "to": 100,
+     "text": "將獸爪彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：獸爪標識\n累積次數：3\n發動條件：動物畫布上畫有獸爪彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為獸爪構想"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.clawed_muse",
+   "placeholder": false
+  },
+  {
+   "id": 34673,
+   "name": "尖牙構想",
+   "unlockLevel": 96,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 19,
+   "cost": {
+    "type": 94,
+    "value": 8
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 96,
+     "to": 100,
+     "text": "將尖牙彩繪變為實體，對目標及其周圍的敵人發動無屬性範圍魔法攻擊 威力：800\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：尖牙標識\n集齊絨球、翅膀、獸爪、尖牙標識後，所有標識全部消失，同時獲得馬蒂恩標識\n累積次數：3\n發動條件：動物畫布上畫有尖牙彩繪\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，動物構想變為尖牙構想"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.fanged_muse",
+   "placeholder": false
+  },
+  {
+   "id": 34677,
+   "name": "馬蒂恩懲罰",
+   "unlockLevel": 96,
+   "unlockQuest": null,
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "maxCharges": 0,
+   "cooldownGroup": 7,
+   "cost": {
+    "type": 95,
+    "value": 1
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 25,
+   "castType": 4,
+   "aspect": 7,
+   "conditionalOnly": true,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 96,
+     "to": 100,
+     "text": "將馬蒂恩變為實體，向目標所在方向發出直線無屬性範圍魔法攻擊 威力：1100\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n發動條件：馬蒂恩標識\n\n※該技能無法設置到快速鍵\n 滿足發動條件後，莫古利激流變為馬蒂恩懲罰"
+    }
+   ],
+   "replacements": [
+    {
+     "base": 34676,
+     "replacement": 34677,
+     "viaTrait": null,
+     "kind": "status-or-none (param 0 = condition stated only in text)"
+    }
+   ],
+   "catalogAbility": "pct.retribution_of_the_madeen",
+   "placeholder": false
+  },
+  {
+   "id": 34681,
+   "name": "天星棱光",
+   "unlockLevel": 100,
+   "unlockQuest": null,
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "cost": {
+    "type": null,
+    "value": null
+   },
+   "rangeMeters": 25,
+   "effectRangeMeters": 5,
+   "castType": 2,
+   "aspect": 7,
+   "conditionalOnly": false,
+   "roleAction": false,
+   "limitBreakTier": null,
+   "levelText": [
+    {
+     "from": 100,
+     "to": 100,
+     "text": "對目標及其周圍敵人發動無屬性範圍魔法攻擊 威力：1100\n攻擊複數敵人時，對目標之外的敵人威力降低70%\n追加效果：恢復目標周圍30米以內隊員的HP 恢復力：400\n發動條件：天星棱光預備狀態中\n發動時，若自身已經附加繪靈幻景狀態，且處在星空構想的藝術空間內，則會消耗1階繪靈幻景"
+    }
+   ],
+   "replacements": [],
+   "catalogAbility": "pct.star_prism",
+   "placeholder": false
+  }
+ ],
+ "traits": [
+  {
+   "id": 537,
+   "name": "調色值",
+   "level": 60,
+   "quest": null,
+   "text": "可獲得調色值量值\n發動條件：水花之藍或中水花之藍命中時"
+  },
+  {
+   "id": 538,
+   "name": "顏料魔法效果提高",
+   "level": 80,
+   "quest": null,
+   "text": "對自身附加白色顏料狀態\n發動條件：水花之藍、雷電之品紅、中水花之藍、中雷電之品紅命中時"
+  },
+  {
+   "id": 539,
+   "name": "速塗效果提高",
+   "level": 84,
+   "quest": null,
+   "text": "提升自身的移動速度\n持續時間：5秒\n發動條件：速塗發動時"
+  },
+  {
+   "id": 540,
+   "name": "彩繪效果提高II",
+   "level": 86,
+   "quest": null,
+   "text": "發動重錘敲章後，重錘敲章變為重錘掠刷，發動重錘掠刷後，重錘掠刷變為重錘拋光\n同時，重錘構想變為累積技能\n累積次數：2"
+  },
+  {
+   "id": 541,
+   "name": "坦培拉效果提高",
+   "level": 88,
+   "quest": null,
+   "text": "可以發動油性坦培拉塗層\n發動條件：坦培拉塗層狀態中"
+  },
+  {
+   "id": 542,
+   "name": "調色板效果提高",
+   "level": 90,
+   "quest": null,
+   "text": "對自身附加色調反轉狀態\n色調反轉效果：1階白色顏料變為黑色顏料\n發動條件：減色混合發動時"
+  },
+  {
+   "id": 543,
+   "name": "彩繪效果提高III",
+   "level": 92,
+   "quest": null,
+   "text": "對自身附加彩虹點滴效果提高狀態\n持續時間：30秒\n發動條件：透過調色魔法消耗全部繪靈幻景狀態"
+  },
+  {
+   "id": 544,
+   "name": "彩繪效果提高V",
+   "level": 100,
+   "quest": null,
+   "text": "對自身附加天星棱光預備狀態\n持續時間：20秒\n發動條件：星空構想發動時"
+  },
+  {
+   "id": 545,
+   "name": "彩繪效果提高IV",
+   "level": 96,
+   "quest": null,
+   "text": "動物構想的累積次數增加到3次\n同時，動物構想增加了獸爪和尖牙"
+  },
+  {
+   "id": 546,
+   "name": "彩繪效果提高",
+   "level": 82,
+   "quest": null,
+   "text": "對自身附加5階繪靈幻景狀態\n持續時間：30秒\n發動條件：星空構想發動時"
+  },
+  {
+   "id": 643,
+   "name": "昏亂效果提高",
+   "level": 98,
+   "quest": null,
+   "text": "昏亂的持續時間延長到15秒"
+  },
+  {
+   "id": 644,
+   "name": "即刻詠唱效果提高",
+   "level": 94,
+   "quest": null,
+   "text": "即刻詠唱的冷卻時間縮短到40秒"
+  },
+  {
+   "id": 670,
+   "name": "技能效果提高",
+   "level": 20,
+   "quest": null,
+   "text": "除自動攻擊外的技能造成的傷害提高至基本值的1.1倍，恢復技能的恢復量也提高至基本值的1.1倍"
+  },
+  {
+   "id": 671,
+   "name": "技能效果提高II",
+   "level": 40,
+   "quest": null,
+   "text": "除自動攻擊外的技能造成的傷害提高至基本值的1.3倍，恢復技能的恢復量也提高至基本值的1.3倍"
+  },
+  {
+   "id": 672,
+   "name": "技能威力提高",
+   "level": 54,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n火焰之紅的威力：310\n勁風之綠的威力：350\n水花之藍的威力：390\n絨球構想的威力：700\n翅膀構想的威力：700\n莫古利激流的威力：800\n重錘敲章的威力：420"
+  },
+  {
+   "id": 676,
+   "name": "技能威力提高II",
+   "level": 74,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n火焰之紅的威力：380\n勁風之綠的威力：420\n水花之藍的威力：460\n中火焰之紅的威力：150\n中勁風之綠的威力：170\n中水花之藍的威力：190\n重錘敲章的威力：500\n暴雪之藍青的威力：680\n巨岩之純黃的威力：720\n雷電之品紅的威力：760\n中暴雪之藍青的威力：330\n中巨岩之純黃的威力：350\n中雷電之品紅的威力：370"
+  },
+  {
+   "id": 677,
+   "name": "技能威力提高III",
+   "level": 84,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n火焰之紅的威力：420\n勁風之綠的威力：460\n水花之藍的威力：500\n絨球構想的威力：800\n翅膀構想的威力：800\n莫古利激流的威力：1000\n重錘敲章的威力：540\n暴雪之藍青的威力：750\n巨岩之純黃的威力：790\n雷電之品紅的威力：830\n神聖之白的威力：500"
+  },
+  {
+   "id": 678,
+   "name": "技能威力提高IV",
+   "level": 94,
+   "quest": null,
+   "text": "部分技能的威力提高\n\n火焰之紅的威力：490\n勁風之綠的威力：530\n水花之藍的威力：570\n中火焰之紅的威力：180\n中勁風之綠的威力：200\n中水花之藍的威力：220\n重錘敲章的威力：560\n暴雪之藍青的威力：860\n巨岩之純黃的威力：900\n雷電之品紅的威力：940\n中暴雪之藍青的威力：360\n中巨岩之純黃的威力：380\n中雷電之品紅的威力：400\n神聖之白的威力：570\n重錘掠刷的威力：580\n重錘拋光的威力：600\n隕星之黑的威力：940"
+  }
+ ],
+ "statuses": [
+  {
+   "id": 167,
+   "name": "即刻詠唱",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "下次詠唱魔法不需要詠唱時間"
+  },
+  {
+   "id": 1204,
+   "name": "醒夢",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "MP持續恢復"
+  },
+  {
+   "id": 1988,
+   "name": "昏亂",
+   "maxStacks": 0,
+   "category": "detrimental",
+   "text": "攻擊所造成的傷害降低"
+  },
+  {
+   "id": 3674,
+   "name": "減色混合",
+   "maxStacks": 3,
+   "category": "beneficial",
+   "text": "調色魔法的性質發生變化"
+  },
+  {
+   "id": 3675,
+   "name": "乙太色調",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "可以發動綠色或純黃色魔法"
+  },
+  {
+   "id": 3676,
+   "name": "乙太色調II",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "可以發動藍色或品紅色魔法"
+  },
+  {
+   "id": 3679,
+   "name": "彩虹點滴效果提高",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "下次發動彩虹點滴不需要詠唱時間，且冷卻時間縮短"
+  },
+  {
+   "id": 3680,
+   "name": "重錘連擊",
+   "maxStacks": 3,
+   "category": "beneficial",
+   "text": "可以發動重錘連擊"
+  },
+  {
+   "id": 3681,
+   "name": "天星棱光預備",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "可以發動天星棱光"
+  },
+  {
+   "id": 3683,
+   "name": "天星棱光",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "HP會隨時間逐漸恢復"
+  },
+  {
+   "id": 3684,
+   "name": "速塗",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "移動速度提高"
+  },
+  {
+   "id": 3685,
+   "name": "星空構想",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "攻擊所造成的傷害提高"
+  },
+  {
+   "id": 3686,
+   "name": "坦培拉塗層",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "抵消一定傷害"
+  },
+  {
+   "id": 3687,
+   "name": "油性坦培拉塗層",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "抵消一定傷害"
+  },
+  {
+   "id": 3688,
+   "name": "繪靈幻景",
+   "maxStacks": 5,
+   "category": "beneficial",
+   "text": "將星空實體化展開藝術空間"
+  },
+  {
+   "id": 3690,
+   "name": "減色混合預備",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "可以發動減色混合"
+  },
+  {
+   "id": 3691,
+   "name": "色調反轉",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "1階白色顏料變為黑色顏料"
+  },
+  {
+   "id": 4103,
+   "name": "莫古利標識",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "可以發動莫古利激流"
+  },
+  {
+   "id": 4104,
+   "name": "馬蒂恩標識",
+   "maxStacks": 0,
+   "category": "beneficial",
+   "text": "可以發動馬蒂恩懲罰"
+  }
+ ],
+ "ownedByLevel": {
+  "1": {
+   "actions": [
+    34650
+   ],
+   "traits": []
+  },
+  "2": {
+   "actions": [
+    34650
+   ],
+   "traits": []
+  },
+  "3": {
+   "actions": [
+    34650
+   ],
+   "traits": []
+  },
+  "4": {
+   "actions": [
+    34650
+   ],
+   "traits": []
+  },
+  "5": {
+   "actions": [
+    34650,
+    34651
+   ],
+   "traits": []
+  },
+  "6": {
+   "actions": [
+    34650,
+    34651
+   ],
+   "traits": []
+  },
+  "7": {
+   "actions": [
+    34650,
+    34651
+   ],
+   "traits": []
+  },
+  "8": {
+   "actions": [
+    34650,
+    34651,
+    7560
+   ],
+   "traits": []
+  },
+  "9": {
+   "actions": [
+    34650,
+    34651,
+    7560
+   ],
+   "traits": []
+  },
+  "10": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685
+   ],
+   "traits": []
+  },
+  "11": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685
+   ],
+   "traits": []
+  },
+  "12": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685
+   ],
+   "traits": []
+  },
+  "13": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685
+   ],
+   "traits": []
+  },
+  "14": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562
+   ],
+   "traits": []
+  },
+  "15": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652
+   ],
+   "traits": []
+  },
+  "16": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652
+   ],
+   "traits": []
+  },
+  "17": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652
+   ],
+   "traits": []
+  },
+  "18": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561
+   ],
+   "traits": []
+  },
+  "19": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561
+   ],
+   "traits": []
+  },
+  "20": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "21": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "22": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "23": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "24": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "25": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "26": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "27": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "28": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "29": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "30": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "31": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "32": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "33": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "34": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "35": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "36": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "37": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "38": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "39": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670
+   ]
+  },
+  "40": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "41": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "42": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "43": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "44": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "45": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "46": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "47": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "48": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "49": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "50": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "51": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "52": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "53": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671
+   ]
+  },
+  "54": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671,
+    672
+   ]
+  },
+  "55": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671,
+    672
+   ]
+  },
+  "56": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671,
+    672
+   ]
+  },
+  "57": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671,
+    672
+   ]
+  },
+  "58": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671,
+    672
+   ]
+  },
+  "59": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348
+   ],
+   "traits": [
+    670,
+    671,
+    672
+   ]
+  },
+  "60": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "61": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "62": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "63": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "64": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "65": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "66": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "67": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "68": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "69": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "70": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "71": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "72": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "73": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672
+   ]
+  },
+  "74": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "75": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "76": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "77": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "78": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "79": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349
+   ],
+   "traits": [
+    537,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "80": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662
+   ],
+   "traits": [
+    537,
+    538,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "81": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662
+   ],
+   "traits": [
+    537,
+    538,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "82": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662
+   ],
+   "traits": [
+    537,
+    538,
+    546,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "83": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662
+   ],
+   "traits": [
+    537,
+    538,
+    546,
+    670,
+    671,
+    672,
+    676
+   ]
+  },
+  "84": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "85": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "86": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "87": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "88": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "89": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "90": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "91": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "92": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "93": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    546,
+    670,
+    671,
+    672,
+    676,
+    677
+   ]
+  },
+  "94": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    546,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  },
+  "95": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    546,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  },
+  "96": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688,
+    34666,
+    34667,
+    34672,
+    34673,
+    34677
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    545,
+    546,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  },
+  "97": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688,
+    34666,
+    34667,
+    34672,
+    34673,
+    34677
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    545,
+    546,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  },
+  "98": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688,
+    34666,
+    34667,
+    34672,
+    34673,
+    34677
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    545,
+    546,
+    643,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  },
+  "99": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688,
+    34666,
+    34667,
+    34672,
+    34673,
+    34677
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    545,
+    546,
+    643,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  },
+  "100": {
+   "actions": [
+    34650,
+    34651,
+    7560,
+    25880,
+    34685,
+    7562,
+    34652,
+    7561,
+    34684,
+    34656,
+    34664,
+    34665,
+    34670,
+    34671,
+    34676,
+    34689,
+    35347,
+    34657,
+    7559,
+    34658,
+    34668,
+    34674,
+    34678,
+    34690,
+    35348,
+    34653,
+    34654,
+    34655,
+    34659,
+    34660,
+    34661,
+    34683,
+    34669,
+    34675,
+    34691,
+    35349,
+    34662,
+    34679,
+    34680,
+    34686,
+    34663,
+    34688,
+    34666,
+    34667,
+    34672,
+    34673,
+    34677,
+    34681
+   ],
+   "traits": [
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    544,
+    545,
+    546,
+    643,
+    644,
+    670,
+    671,
+    672,
+    676,
+    677,
+    678
+   ]
+  }
+ },
+ "provenance": "data/jobs/generated/pct/{actions,traits,statuses}.json (TC sheets). No PCT row has an Action.UnlockLink: every action is learnt by level."
+}

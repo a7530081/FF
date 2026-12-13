@@ -1,0 +1,867 @@
+{
+ "schema": "e28-xdef-hw-2-quest/1",
+ "questId": 67173,
+ "name": "艾默里克的決心",
+ "nativeId": "HeaVna401_01637",
+ "level": 56,
+ "genre": "蒼天伊修加爾德",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "expansion": {
+  "id": 1,
+  "name": "蒼天伊修加爾德"
+ },
+ "journalCategory": "蒼天伊修加爾德主線任務",
+ "placeName": {
+  "id": 62,
+  "name": "伊修加爾德"
+ },
+ "station": 58,
+ "orderKey": 11110,
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67172
+  ],
+  "previousNames": [
+   "皇都騷動"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "level2": null,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1012750,
+  "name": "奧爾什方",
+  "territoryId": 418,
+  "levelRow": 5861457,
+  "position": [
+   -163.877,
+   27.979,
+   -116.398
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/418.json",
+   "present": true,
+   "source": "repo",
+   "instanceId": 5861457,
+   "policy": "quest-gated",
+   "questIds": [
+    67172,
+    67173
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna335",
+   "layerSets": [
+    3
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1012753,
+  "name": "露琪亞",
+  "territoryId": 433,
+  "levelRow": 5864600,
+  "position": [
+   2.599,
+   0.0,
+   7.655
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/433.json",
+   "present": true,
+   "source": "extra",
+   "instanceId": 5864600,
+   "policy": "quest-gated",
+   "questIds": [
+    67173,
+    67174
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna401",
+   "layerSets": [
+    6,
+    16777217
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [
+    "accept"
+   ],
+   "todos": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012750,
+     "name": "奧爾什方",
+     "territoryId": 418,
+     "levelRow": 5861457,
+     "position": [
+      -163.877,
+      27.979,
+      -116.398
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/418.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5861457,
+      "policy": "quest-gated",
+      "questIds": [
+       67172,
+       67173
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna335",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1012748,
+     "name": "艾斯蒂尼安"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "basis": [
+      "structure: QuestOffer / QuestAccepted calls in the decoded script"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012750,
+     "actorName": "奧爾什方",
+     "actorDefine": "ACTOR0",
+     "actorKind": "offer"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 2 vs non-offer scene order): speaker name 艾斯蒂尼安"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012748,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": "伊修加爾德的奧爾什方想要了解事情的詳情。"
+  },
+  {
+   "seq": 1,
+   "type": "content-result",
+   "kinds": [
+    "content-result"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "進入福爾唐伯爵府",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5912488,
+       "territoryId": 433,
+       "position": [
+        -0.107,
+        -4.666,
+        -3.084
+       ],
+       "radius": 2.0,
+       "levelType": 51,
+       "object": 0,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "levelId": 5912488,
+     "territoryId": 433,
+     "position": [
+      -0.107,
+      -4.666,
+      -3.084
+     ],
+     "radius": 2.0,
+     "levelType": 51,
+     "object": 0,
+     "evidence": "client-sheet (Level)"
+    }
+   ],
+   "kills": [],
+   "presentActors": [],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "territory-event",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 3 vs non-offer scene order): special event branch, cutscene or fade scene"
+     ],
+     "completesStep": null,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": null,
+     "actorName": null,
+     "actorDefine": null,
+     "actorKind": "territory"
+    }
+   ],
+   "journalText": "決定向福爾唐伯爵和艾默里克報告至今的冒險經過。進入伊修加爾德的福爾唐伯爵府，和艾德蒙・德・福爾唐伯爵談談。",
+   "contentKind": "zone-arrival-or-event-end"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "report"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和露琪亞對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5864600,
+       "territoryId": 433,
+       "position": [
+        2.599,
+        0.0,
+        7.655
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1012753,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012753,
+     "name": "露琪亞",
+     "territoryId": 433,
+     "levelRow": 5864600,
+     "position": [
+      2.599,
+      0.0,
+      7.655
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/433.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5864600,
+      "policy": "quest-gated",
+      "questIds": [
+       67173,
+       67174
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna401",
+      "layerSets": [
+       6,
+       16777217
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1012754,
+     "name": "奧爾什方"
+    },
+    {
+     "id": 1012755,
+     "name": "艾德蒙・德・福爾唐伯爵"
+    },
+    {
+     "id": 1012751,
+     "name": "阿爾菲諾"
+    },
+    {
+     "id": 1012752,
+     "name": "艾斯蒂尼安"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "structure",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 4 vs non-offer scene order): reward-scene"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012753,
+     "actorName": "露琪亞",
+     "actorDefine": "ACTOR2",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 5 vs non-offer scene order): speaker name 奧爾什方"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012754,
+     "actorName": "奧爾什方",
+     "actorDefine": "ACTOR3",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 6 vs non-offer scene order): talk, speaker unknown; bracketed by validated anchors (branches 5 and 7) with equal branch and scene counts"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012755,
+     "actorName": "艾德蒙・德・福爾唐伯爵",
+     "actorDefine": "ACTOR4",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 7 vs non-offer scene order): speaker name 阿爾菲諾"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012751,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR5",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 8 vs non-offer scene order): speaker name 艾斯蒂尼安"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012752,
+     "actorName": "艾斯蒂尼安",
+     "actorDefine": "ACTOR6",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": null
+  }
+ ],
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "todoCount": 2,
+ "eventItems": [],
+ "eventItemVars": [],
+ "actors": [
+  {
+   "enpcBaseId": 1012748,
+   "name": "艾斯蒂尼安",
+   "defines": [
+    "ACTOR1"
+   ],
+   "placements": [
+    {
+     "levelRow": 5861455,
+     "territoryId": 418,
+     "position": [
+      -164.961,
+      27.979,
+      -114.292
+     ],
+     "table": {
+      "file": "npcs/418.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5861455,
+      "policy": "quest-gated",
+      "questIds": [
+       67172,
+       67173
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna335",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012750,
+   "name": "奧爾什方",
+   "defines": [
+    "ACTOR0"
+   ],
+   "placements": [
+    {
+     "levelRow": 5861457,
+     "territoryId": 418,
+     "position": [
+      -163.877,
+      27.979,
+      -116.398
+     ],
+     "table": {
+      "file": "npcs/418.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5861457,
+      "policy": "quest-gated",
+      "questIds": [
+       67172,
+       67173
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna335",
+      "layerSets": [
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012751,
+   "name": "阿爾菲諾",
+   "defines": [
+    "ACTOR5"
+   ],
+   "placements": [
+    {
+     "levelRow": 5864598,
+     "territoryId": 433,
+     "position": [
+      -2.011,
+      0.0,
+      6.368
+     ],
+     "table": {
+      "file": "npcs/433.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5864598,
+      "policy": "quest-gated",
+      "questIds": [
+       67173,
+       67174
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna401",
+      "layerSets": [
+       6,
+       16777217
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012752,
+   "name": "艾斯蒂尼安",
+   "defines": [
+    "ACTOR6"
+   ],
+   "placements": [
+    {
+     "levelRow": 5864612,
+     "territoryId": 433,
+     "position": [
+      -3.454,
+      0.0,
+      6.067
+     ],
+     "table": {
+      "file": "npcs/433.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5864612,
+      "policy": "quest-gated",
+      "questIds": [
+       67173,
+       67174
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna401",
+      "layerSets": [
+       6,
+       16777217
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012753,
+   "name": "露琪亞",
+   "defines": [
+    "ACTOR2"
+   ],
+   "placements": [
+    {
+     "levelRow": 5864600,
+     "territoryId": 433,
+     "position": [
+      2.599,
+      0.0,
+      7.655
+     ],
+     "table": {
+      "file": "npcs/433.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5864600,
+      "policy": "quest-gated",
+      "questIds": [
+       67173,
+       67174
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna401",
+      "layerSets": [
+       6,
+       16777217
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012754,
+   "name": "奧爾什方",
+   "defines": [
+    "ACTOR3"
+   ],
+   "placements": [
+    {
+     "levelRow": 5864601,
+     "territoryId": 433,
+     "position": [
+      0.61,
+      0.0,
+      6.352
+     ],
+     "table": {
+      "file": "npcs/433.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5864601,
+      "policy": "quest-gated",
+      "questIds": [
+       67173,
+       67174
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna401",
+      "layerSets": [
+       6,
+       16777217
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012755,
+   "name": "艾德蒙・德・福爾唐伯爵",
+   "defines": [
+    "ACTOR4"
+   ],
+   "placements": [
+    {
+     "levelRow": 5864602,
+     "territoryId": 433,
+     "position": [
+      -0.036,
+      0.022,
+      3.893
+     ],
+     "table": {
+      "file": "npcs/433.json",
+      "present": true,
+      "source": "extra",
+      "instanceId": 5864602,
+      "policy": "quest-gated",
+      "questIds": [
+       67173,
+       67174
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna401",
+      "layerSets": [
+       6,
+       16777217
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "eobjs": [],
+ "popRanges": [],
+ "territories": [
+  {
+   "territoryType": 418,
+   "bg": "r2t1",
+   "placeName": "伊修加爾德下層",
+   "npcTable": "present (repo)"
+  },
+  {
+   "territoryType": 433,
+   "bg": "r2e4",
+   "placeName": "福爾唐伯爵府",
+   "npcTable": "present (extra)"
+  }
+ ],
+ "instances": [],
+ "questBattles": [],
+ "cutscenes": [
+  {
+   "define": "CUT_SCENE_N_01",
+   "cutsceneId": 851,
+   "path": "cut/ex1/heavna/heavna40210/heavna40210.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_02",
+   "cutsceneId": 852,
+   "path": "cut/ex1/heavna/heavna40220/heavna40220.cutb"
+  }
+ ],
+ "rewards": {
+  "gil": 712,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 10701,
+    "name": "巨龍革禦敵馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 10743,
+    "name": "巨龍革制敵馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 10785,
+    "name": "巨龍革強襲馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 10869,
+    "name": "巨龍革游擊馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 5
+   }
+  ],
+  "currency": null,
+  "emote": null,
+  "action": null,
+  "generalActions": [],
+  "systemRewards": [],
+  "otherReward": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "unlocks": [],
+  "sheetSpecialColumns": {},
+  "evidence": "client-sheet (Quest)"
+ },
+ "unlockParams": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "capabilityNotes": "e25d tokens; area/EObj steps use eobj-interact (e25d EOBJ_TYPES), kills of quest-layer enemies use event-enemies; no token was invented",
+ "sceneDispatch": "order-dp",
+ "sceneMapFile": "scenes/67173.json",
+ "sceneSchema": 2,
+ "clientEvidenceComplete": false,
+ "order": -1,
+ "inPlayableJson": false,
+ "needsTestGrant": [
+  67172
+ ],
+ "prerequisitesInList": false,
+ "missing": [
+  {
+   "kind": "scene-dispatch",
+   "datum": "EventStart scene id per (sequence, actor): the hook-chain alignment does not pin 1 interaction(s); one live log of the scene ids each interaction plays settles all of them",
+   "pairs": [
+    {
+     "seq": 1,
+     "kind": "territory",
+     "define": null,
+     "scenes": [
+      3
+     ]
+    }
+   ],
+   "unassignedBranches": []
+  }
+ ],
+ "e28": {
+  "lane": "xdef-hw-2",
+  "station": 58,
+  "status": "DEFINITION (engineering data); never played; not an offer list"
+ }
+}

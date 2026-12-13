@@ -1,0 +1,2537 @@
+{
+ "schema": "e28-xdef-dt-1-quest/1",
+ "lane": "xdef-dt-1",
+ "questId": 70410,
+ "name": "瑪布露的夢想",
+ "nativeId": "KinGma115_04874",
+ "level": 90,
+ "genre": "黃金遺產",
+ "journalCategory": "黃金遺產主線任務",
+ "groups": [
+  "msq:dawntrail"
+ ],
+ "chain": {
+  "position": 15,
+  "of": 125,
+  "slice": 1,
+  "orderKey": 38540,
+  "label": "client-sheet ScenarioTree order key (data/story/msq/chain.json)"
+ },
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70409
+  ],
+  "previousNames": [
+   "金之試煉"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "classJobLevel": 90,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1046993,
+  "name": "烏克・拉瑪特",
+  "territoryId": 1187,
+  "levelRow": 10269037,
+  "position": [
+   400.076,
+   -116.838,
+   -220.935
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1187,
+   "instanceId": 10269037,
+   "policy": "quest-gated",
+   "layer": "QST_KinGma114"
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1046585,
+  "name": "米普露",
+  "kind": "ENpcResident",
+  "territoryId": 1187,
+  "levelRow": 10269210,
+  "position": [
+   -420.948,
+   -45.625,
+   -461.497
+  ],
+  "evidence": "client-sheet",
+  "npcTable": {
+   "status": "ok",
+   "table": "blk-npcs-dt patch",
+   "territory": 1187,
+   "instanceId": 10269210,
+   "policy": "quest-gated",
+   "layer": "QST_KinGma115"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "kinds": [],
+   "journalText": "伊庫烏洛商旅店的烏克・拉瑪特想要去找下一個交易對象。",
+   "journalKey": "SEQ_00",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [],
+   "unpinnedAmbient": [],
+   "counters": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046993,
+     "name": "烏克・拉瑪特",
+     "territoryId": 1187,
+     "levelRow": 10269037,
+     "position": [
+      400.076,
+      -116.838,
+      -220.935
+     ],
+     "role": "issuer",
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1187,
+      "instanceId": 10269037,
+      "policy": "quest-gated",
+      "layer": "QST_KinGma114"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1046993,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "offer",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "scenes": [
+      0,
+      1
+     ],
+     "sceneRoles": [
+      "offer",
+      "accepted"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:offer",
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 1,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046994,
+     "actorName": "瑪布露",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer"
+    },
+    {
+     "scene": 1,
+     "role": "accepted"
+    },
+    {
+     "scene": 2,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_01",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和瑪布露對話",
+     "qty": 1,
+     "textMacros": []
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 1046993,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR0",
+     "candidateScenes": [
+      7
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1046582,
+     "actorName": null,
+     "actorDefine": "ACTOR2",
+     "candidateScenes": [
+      8
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 1046583,
+     "actorName": null,
+     "actorDefine": "ACTOR3",
+     "candidateScenes": [
+      9
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 0,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046994,
+     "name": "瑪布露",
+     "territoryId": 1187,
+     "levelRow": 10269038,
+     "position": [
+      398.916,
+      -116.815,
+      -219.867
+     ],
+     "role": "target",
+     "todoIndex": 0,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1187,
+      "instanceId": 10269038,
+      "policy": "quest-gated",
+      "layer": "QST_KinGma114"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046994,
+     "actorName": "瑪布露",
+     "actorDefine": "ACTOR1",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 2,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046993,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR0",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "sceneRoles": [
+      "fade-transition"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "penalty:system-only-scene-for-npc"
+     ],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046582,
+     "actorName": null,
+     "actorDefine": "ACTOR2",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 8,
+     "scenes": [
+      8
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046583,
+     "actorName": null,
+     "actorDefine": "ACTOR3",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 9,
+     "scenes": [
+      9
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 7,
+     "role": "fade-transition",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 8,
+     "role": "talk",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 9,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_02",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給烏克・拉瑪特",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003480,
+       "name": "手斧",
+       "raw": [
+        2003480,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 1,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046589,
+     "name": "烏克・拉瑪特",
+     "territoryId": 1187,
+     "levelRow": 10278558,
+     "position": [
+      -417.137,
+      -45.854,
+      -461.845
+     ],
+     "role": "target",
+     "todoIndex": 1,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1187,
+      "instanceId": 10278558,
+      "policy": "quest-gated",
+      "layer": "QST_KinGma115"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 1046589,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR5",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 13,
+     "scenes": [
+      13,
+      14
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "talk"
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "order:trade-by-step-type"
+     ],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": 3,
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 14,
+       "playAfter": 13,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2003480,
+       "name": "手斧"
+      }
+     ],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046585,
+     "actorName": "米普露",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046588,
+     "actorName": "瑪布露",
+     "actorDefine": "ACTOR7",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 16,
+     "scenes": [
+      16
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "talk"
+    },
+    {
+     "scene": 16,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 13,
+     "role": "item-hand-over",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 14,
+     "role": "talk",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "alsoTypes": [],
+   "kinds": [
+    "interact-eobj"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_03",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 2,
+     "text": "獲取〔…〕",
+     "qty": 5,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003481,
+       "name": "碧綠的瑪黛茶葉",
+       "raw": [
+        2003481,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [
+    {
+     "actorId": 2013587,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT0",
+     "candidateScenes": [
+      22
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2013588,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT1",
+     "candidateScenes": [
+      23
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2013589,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT2",
+     "candidateScenes": [
+      24
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2013590,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT3",
+     "candidateScenes": [
+      25
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    },
+    {
+     "actorId": 2013591,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT4",
+     "candidateScenes": [
+      26
+     ],
+     "confidence": "order-dp",
+     "reason": "listener does not complete the step (present-only / flavour actor): scene choice only matters for staging"
+    }
+   ],
+   "counters": [
+    {
+     "todoIndex": 2,
+     "var": "UI8AH",
+     "max": 5,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013587,
+     "name": "碧綠的瑪黛茶葉",
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-dt patch",
+       "territory": 1187,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013588,
+     "name": "碧綠的瑪黛茶葉",
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-dt patch",
+       "territory": 1187,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013589,
+     "name": "碧綠的瑪黛茶葉",
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-dt patch",
+       "territory": 1187,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013590,
+     "name": "碧綠的瑪黛茶葉",
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-dt patch",
+       "territory": 1187,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2013591,
+     "name": "碧綠的瑪黛茶葉",
+     "role": "area-target",
+     "todoIndex": 2,
+     "levelRows": [
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269299,
+       "territoryId": 1187,
+       "position": [
+        -391.24,
+        -43.987,
+        -580.028
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      },
+      {
+       "levelRow": 10269337,
+       "territoryId": 1187,
+       "position": [
+        -348.601,
+        -45.458,
+        -557.011
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "eobjObject": 0
+      }
+     ],
+     "npcTable": [
+      {
+       "status": "base-present-other-instance",
+       "table": "blk-npcs-dt patch",
+       "territory": 1187,
+       "rows": 1,
+       "instanceMatch": false
+      }
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "levelRow": 10269299,
+     "territoryId": 1187,
+     "position": [
+      -391.24,
+      -43.987,
+      -580.028
+     ],
+     "radius": 202.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 2,
+     "levelRow": 10269299,
+     "territoryId": 1187,
+     "position": [
+      -391.24,
+      -43.987,
+      -580.028
+     ],
+     "radius": 202.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 2,
+     "levelRow": 10269299,
+     "territoryId": 1187,
+     "position": [
+      -391.24,
+      -43.987,
+      -580.028
+     ],
+     "radius": 202.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 2,
+     "levelRow": 10269337,
+     "territoryId": 1187,
+     "position": [
+      -348.601,
+      -45.458,
+      -557.011
+     ],
+     "radius": 202.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    },
+    {
+     "todoIndex": 2,
+     "levelRow": 10269337,
+     "territoryId": 1187,
+     "position": [
+      -348.601,
+      -45.458,
+      -557.011
+     ],
+     "radius": 202.0,
+     "levelType": 51,
+     "evidence": "client-sheet"
+    }
+   ],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013587,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT0",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 22,
+     "scenes": [
+      22
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013588,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT1",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 23,
+     "scenes": [
+      23
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013589,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT2",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 24,
+     "scenes": [
+      24
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013590,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT3",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 25,
+     "scenes": [
+      25
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "order-dp",
+     "isAcceptConflict": null,
+     "actorId": 2013591,
+     "actorName": "碧綠的瑪黛茶葉",
+     "actorDefine": "EOBJECT4",
+     "listenerKind": "eobj",
+     "trigger": "interact-eobj",
+     "headScene": 26,
+     "scenes": [
+      26
+     ],
+     "sceneRoles": [
+      "empty-handler"
+     ],
+     "confidence": "order-dp",
+     "basis": [],
+     "pinned": false,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046586,
+     "actorName": "瑪布露",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 27,
+     "scenes": [
+      27
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046587,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 28,
+     "scenes": [
+      28
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 28,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 27,
+     "role": "talk"
+    },
+    {
+     "scene": 28,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": [
+    {
+     "scene": 22,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 23,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 24,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 25,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    },
+    {
+     "scene": 26,
+     "role": "empty-handler",
+     "confidence": "order-dp"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "kinds": [
+    "talk"
+   ],
+   "journalText": null,
+   "journalKey": "SEQ_04",
+   "journalMapping": "INFERRED: nn-th distinct sequence ascending, 255 last (same rule as work/quest-data/build_quest_steps.py)",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給米普露",
+     "qty": 1,
+     "textMacros": [
+      {
+       "sheet": "EventItem",
+       "id": 2003481,
+       "name": "碧綠的瑪黛茶葉",
+       "raw": [
+        2003481,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "unpinnedAmbient": [],
+   "counters": [
+    {
+     "todoIndex": 3,
+     "var": "UI8AL",
+     "max": 0,
+     "label": "client-lua-static"
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1046585,
+     "name": "米普露",
+     "territoryId": 1187,
+     "levelRow": 10269210,
+     "position": [
+      -420.948,
+      -45.625,
+      -461.497
+     ],
+     "role": "target",
+     "todoIndex": 3,
+     "evidence": "client-sheet",
+     "npcTable": {
+      "status": "ok",
+      "table": "blk-npcs-dt patch",
+      "territory": 1187,
+      "instanceId": 10269210,
+      "policy": "quest-gated",
+      "layer": "QST_KinGma115"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "attunes": [],
+   "areaRows": [],
+   "emotes": [],
+   "interactions": [
+    {
+     "pipelineConfidence": "structure",
+     "isAcceptConflict": null,
+     "actorId": 1046585,
+     "actorName": "米普露",
+     "actorDefine": "ACTOR6",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 29,
+     "scenes": [
+      29,
+      30
+     ],
+     "sceneRoles": [
+      "item-hand-over",
+      "reward"
+     ],
+     "confidence": "structure",
+     "basis": [
+      "structure:reward"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": true,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 29,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 30,
+       "playAfter": 29,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM1",
+       "eventItemId": 2003481,
+       "name": "碧綠的瑪黛茶葉"
+      }
+     ],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046586,
+     "actorName": "瑪布露",
+     "actorDefine": "ACTOR8",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 31,
+     "scenes": [
+      31
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    },
+    {
+     "pipelineConfidence": "join",
+     "isAcceptConflict": null,
+     "actorId": 1046587,
+     "actorName": "烏克・拉瑪特",
+     "actorDefine": "ACTOR9",
+     "listenerKind": "npc",
+     "trigger": "talk",
+     "headScene": 32,
+     "scenes": [
+      32
+     ],
+     "sceneRoles": [
+      "talk"
+     ],
+     "confidence": "join",
+     "basis": [
+      "join:speaker-name"
+     ],
+     "pinned": true,
+     "isAcceptPin": null,
+     "completesStep": false,
+     "nextSequenceOnComplete": null,
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 29,
+     "role": "item-hand-over"
+    },
+    {
+     "scene": 30,
+     "role": "reward"
+    },
+    {
+     "scene": 31,
+     "role": "talk"
+    },
+    {
+     "scene": 32,
+     "role": "talk"
+    }
+   ],
+   "candidateScenes": []
+  }
+ ],
+ "sceneActors": [
+  {
+   "enpcBaseId": 1046993,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10269037,
+   "territoryId": 1187,
+   "position": [
+    400.076,
+    -116.838,
+    -220.935
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10269037,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma114"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046994,
+   "name": "瑪布露",
+   "levelRow": 10269038,
+   "territoryId": 1187,
+   "position": [
+    398.916,
+    -116.815,
+    -219.867
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10269038,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma114"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046582,
+   "name": null,
+   "levelRow": 10266524,
+   "territoryId": 1187,
+   "position": [
+    396.136,
+    -116.815,
+    -220.725
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046583,
+   "name": null,
+   "levelRow": 10266525,
+   "territoryId": 1187,
+   "position": [
+    397.903,
+    -116.815,
+    -221.321
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046584,
+   "name": null,
+   "levelRow": 10266526,
+   "territoryId": 1187,
+   "position": [
+    397.281,
+    -116.815,
+    -223.048
+   ],
+   "npcTable": {
+    "status": "not-in-table",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046589,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10278558,
+   "territoryId": 1187,
+   "position": [
+    -417.137,
+    -45.854,
+    -461.845
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10278558,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046585,
+   "name": "米普露",
+   "levelRow": 10269210,
+   "territoryId": 1187,
+   "position": [
+    -420.948,
+    -45.625,
+    -461.497
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10269210,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046588,
+   "name": "瑪布露",
+   "levelRow": 10278557,
+   "territoryId": 1187,
+   "position": [
+    -416.892,
+    -45.846,
+    -463.188
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10278557,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046586,
+   "name": "瑪布露",
+   "levelRow": 10269222,
+   "territoryId": 1187,
+   "position": [
+    -380.39,
+    -43.222,
+    -536.546
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10269222,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  },
+  {
+   "enpcBaseId": 1046587,
+   "name": "烏克・拉瑪特",
+   "levelRow": 10269230,
+   "territoryId": 1187,
+   "position": [
+    -392.022,
+    -42.069,
+    -556.817
+   ],
+   "npcTable": {
+    "status": "ok",
+    "table": "blk-npcs-dt patch",
+    "territory": 1187,
+    "instanceId": 10269230,
+    "policy": "quest-gated",
+    "layer": "QST_KinGma115"
+   },
+   "evidence": "client-sheet Level row (Object = actor)"
+  }
+ ],
+ "zone": {
+  "territoryParams": [],
+  "popRanges": [
+   {
+    "instruction": "POPRANGE0",
+    "levelRow": 10278575,
+    "territoryId": 1187,
+    "position": [
+     -410.645,
+     -46.393,
+     -463.777
+    ]
+   },
+   {
+    "instruction": "POPRANGE1",
+    "levelRow": 10621979,
+    "territoryId": 1187,
+    "position": [
+     -405.401,
+     -46.289,
+     -466.163
+    ]
+   }
+  ],
+  "aetherytes": [],
+  "evidence": "client-sheet (Quest params -> TerritoryType / Level)"
+ },
+ "items": {
+  "eventItems": [
+   {
+    "eventItemId": 2003480,
+    "name": "手斧",
+    "instruction": "ITEM0",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   },
+   {
+    "eventItemId": 2003481,
+    "name": "碧綠的瑪黛茶葉",
+    "instruction": "ITEM1",
+    "evidence": "client-sheet (Quest params + EventItem sheet)"
+   }
+  ],
+  "tradeScenes": [
+   13,
+   29
+  ],
+  "trade": [
+   {
+    "sequence": 2,
+    "actorDefine": "ACTOR5",
+    "scenes": [
+     13
+    ],
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003480,
+      "name": "手斧"
+     }
+    ]
+   },
+   {
+    "sequence": 255,
+    "actorDefine": "ACTOR6",
+    "scenes": [
+     29
+    ],
+    "items": [
+     {
+      "define": "ITEM1",
+      "eventItemId": 2003481,
+      "name": "碧綠的瑪黛茶葉"
+     }
+    ]
+   }
+  ],
+  "eventItemVars": [
+   {
+    "sequence": 0,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003480,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003480,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 2,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2003480,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 3,
+    "items": [
+     {
+      "define": "ITEM1",
+      "eventItemId": 2003481,
+      "var": "UI8DH"
+     }
+    ],
+    "label": "client-lua-static"
+   },
+   {
+    "sequence": 255,
+    "items": [
+     {
+      "define": "ITEM1",
+      "eventItemId": 2003481,
+      "var": "UI8BH"
+     }
+    ],
+    "label": "client-lua-static"
+   }
+  ],
+  "rewards": {
+   "gil": 1001,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "instanceContentUnlock": null,
+   "unlocks": [],
+   "evidence": "client-sheet"
+  }
+ },
+ "instances": {
+  "questBattles": [],
+  "instanceContent": [],
+  "label": "referenced by id; no duty data authored here"
+ },
+ "cutscenes": [],
+ "sceneDispatch": {
+  "map": "scenes/70410.json",
+  "schema": "original-client-quest-scenes/1",
+  "method": "side-north pipeline (QuestListenerParams slots + Lua scene runs, monotone alignment)",
+  "confidenceCounts": {
+   "structure": 2,
+   "join": 8,
+   "order-dp": 9
+  },
+  "isAcceptPins": 0,
+  "readiness": {
+   "stepsWithoutMapping": [
+    3
+   ],
+   "stepsWithOrderDpOnly": [
+    2
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false,
+   "note": "recomputed by e28: an interaction with e28IsAcceptPin counts as pinned; confidence fields keep the pipeline value"
+  },
+  "unusedScenes": [
+   {
+    "scene": 3,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 4,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 5,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 10,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 11,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 12,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 17,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 18,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 19,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 20,
+    "role": "empty-handler"
+   },
+   {
+    "scene": 21,
+    "role": "empty-handler"
+   }
+  ],
+  "noScene": [
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1046582,
+     "define": "ACTOR2",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1046583,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 0,
+    "actor": {
+     "id": 1046584,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "accept"
+   },
+   {
+    "sequence": 1,
+    "actor": {
+     "id": 1046584,
+     "define": "ACTOR4",
+     "name": null,
+     "listenerKind": "npc"
+    },
+    "stepType": "talk"
+   }
+  ],
+  "crossCheck": {
+   "rule": "IsAcceptEvent true-branch listener order vs pipeline head-scene order",
+   "listeners": 23,
+   "readable": true,
+   "compared": 18,
+   "orderConsistent": true,
+   "violations": [],
+   "listenerOrder": [
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 0,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR1"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR0"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR2"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR3"
+    },
+    {
+     "sequence": 1,
+     "actorDefine": "ACTOR4"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR5"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 2,
+     "actorDefine": "ACTOR7"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT0"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT1"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT2"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT3"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "EOBJECT4"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 3,
+     "actorDefine": "ACTOR9"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR6"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR8"
+    },
+    {
+     "sequence": 255,
+     "actorDefine": "ACTOR9"
+    }
+   ],
+   "exactPairing": "23 IsAcceptEvent listeners vs 32 scene units: counts differ",
+   "isAcceptPins": 0,
+   "conflicts": []
+  },
+  "rule": "pinned = structure | join | order-exact | reference | e28 isAcceptPin; plain order-dp is a candidate, never a pin"
+ },
+ "capabilities": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "closedCapabilities": [
+  "eobj-interact"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "territories": {
+  "all": [
+   1187
+  ],
+  "notServed": [
+   1187
+  ],
+  "withoutNpcTable": []
+ },
+ "definition": {
+  "complete": false,
+  "openCount": 7,
+  "open": [
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 2 actor 烏克・拉瑪特 (ACTOR5): alignment is order-dp only, candidate scene run [13, 14]",
+    "sequence": 2,
+    "actorId": 1046589,
+    "candidateScenes": [
+     13,
+     14
+    ]
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 3 EObj 2013587 碧綠的瑪黛茶葉: ToDo Level row(s) [{'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2013587,
+    "levelRows": [
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 3 EObj 2013588 碧綠的瑪黛茶葉: ToDo Level row(s) [{'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2013588,
+    "levelRows": [
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 3 EObj 2013589 碧綠的瑪黛茶葉: ToDo Level row(s) [{'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2013589,
+    "levelRows": [
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 3 EObj 2013590 碧綠的瑪黛茶葉: ToDo Level row(s) [{'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2013590,
+    "levelRows": [
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "eobj-not-placed",
+    "datum": "seq 3 EObj 2013591 碧綠的瑪黛茶葉: ToDo Level row(s) [{'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269299, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}, {'levelRow': 10269337, 'levelType': 51, 'eobjObject': 0}] do not match an instance in the territory table (base-present-other-instance, base rows in table 1); the interaction point is unknown",
+    "eobjId": 2013591,
+    "levelRows": [
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269299,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     },
+     {
+      "levelRow": 10269337,
+      "levelType": 51,
+      "eobjObject": 0
+     }
+    ]
+   },
+   {
+    "kind": "scene-pin-open",
+    "datum": "seq 3 (interact-eobj): no pinned interaction for the step's target actor(s) [2013587, 2013588, 2013589, 2013590, 2013591]; candidates [{'actorId': 2013587, 'actorName': '碧綠的瑪黛茶葉', 'scenes': [22], 'confidence': 'order-dp'}, {'actorId': 2013588, 'actorName': '碧綠的瑪黛茶葉', 'scenes': [23], 'confidence': 'order-dp'}, {'actorId': 2013589, 'actorName': '碧綠的瑪黛茶葉', 'scenes': [24], 'confidence': 'order-dp'}, {'actorId': 2013590, 'actorName': '碧綠的瑪黛茶葉', 'scenes': [25], 'confidence': 'order-dp'}, {'actorId': 2013591, 'actorName': '碧綠的瑪黛茶葉', 'scenes': [26], 'confidence': 'order-dp'}]",
+    "sequence": 3,
+    "candidateScenes": [
+     22,
+     23,
+     24,
+     25,
+     26
+    ]
+   }
+  ],
+  "note": "open = a datum the definition lacks; playGates = what the served surface lacks before the quest can run"
+ },
+ "playGates": {
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "territoriesNotServed": [
+   1187
+  ],
+  "territoriesWithoutNpcTable": [],
+  "items": [
+   {
+    "kind": "territory-not-served",
+    "datum": "territory 1187 not in data/territories/served-index.json (field/town/indoor served list)",
+    "territoryId": 1187
+   }
+  ]
+ },
+ "e28": {
+  "lane": "xdef-dt-1",
+  "status": "engineering data; never seen in the client",
+  "registered": false,
+  "supersedes": null
+ }
+}

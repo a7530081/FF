@@ -1,0 +1,1438 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "note": "E28 kit-SMN: the SMN abilities Lv2-100 rotation-ACN did not implement. Abilities only: SMN is defined in arcanist-starter.json. Every id, level, quest link, cast, recast, MP, range, radius and potency is the local TC sheet export data/jobs/generated/smn/actions.json (build_smn_kit.py). Load after arcanist-rotation.json (replaces/familyId reference its abilities).",
+ "abilities": [
+  {
+   "id": "smn.ruin_iii",
+   "name": "大毀滅",
+   "sourceActionIds": [
+    3579
+   ],
+   "sourceUnlockLevel": 54,
+   "iconId": 2682,
+   "minPermanentLevel": 54,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.ruin",
+   "tags": [
+    "magic",
+    "single"
+   ],
+   "replaces": [
+    "acn.ruin_ii"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 300,
+    "castSeconds": 1.5,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "filler": true
+   }
+  },
+  {
+   "id": "smn.tri_disaster",
+   "name": "三重災禍",
+   "sourceActionIds": [
+    25826
+   ],
+   "sourceUnlockLevel": 74,
+   "iconId": 2763,
+   "minPermanentLevel": 74,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.outburst",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "replaces": [
+    "acn.outburst"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 120,
+    "castSeconds": 1.5,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "radiusMeters": 5
+   }
+  },
+  {
+   "id": "smn.ruin_iv",
+   "name": "超毀滅",
+   "sourceActionIds": [
+    7426
+   ],
+   "sourceUnlockLevel": 62,
+   "iconId": 2686,
+   "minPermanentLevel": 62,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.ruin_iv",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 430,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 400,
+    "radiusMeters": 5,
+    "requiresStatus": "smn.further_ruin",
+    "consumesStatus": "smn.further_ruin",
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "smn.energy_siphon",
+   "name": "能量抽取",
+   "sourceActionIds": [
+    16510
+   ],
+   "sourceUnlockLevel": 52,
+   "iconId": 2697,
+   "minPermanentLevel": 52,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.energy_drain",
+   "tags": [
+    "magic",
+    "area",
+    "gauge"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 100,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "gaugeGain": {
+     "aetherflow": 2
+    }
+   }
+  },
+  {
+   "id": "smn.necrotize",
+   "name": "壞死爆發",
+   "sourceActionIds": [
+    36990
+   ],
+   "sourceUnlockLevel": 92,
+   "iconId": 2699,
+   "minPermanentLevel": 92,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.fester",
+   "tags": [
+    "magic",
+    "single",
+    "gauge"
+   ],
+   "replaces": [
+    "acn.fester"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 460,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "rangeMeters": 25,
+    "gaugeCost": {
+     "aetherflow": 1
+    }
+   }
+  },
+  {
+   "id": "smn.dreadwyrm_trance",
+   "name": "龍神附體",
+   "sourceActionIds": [
+    3581
+   ],
+   "sourceUnlockLevel": 58,
+   "iconId": 2684,
+   "minPermanentLevel": 58,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi",
+   "tags": [
+    "magic",
+    "burst",
+    "gauge"
+   ],
+   "replaces": [
+    "acn.aethercharge"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "smn.demi",
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeGain": {
+     "rubyFavour": 1,
+     "topazFavour": 1,
+     "emeraldFavour": 1
+    },
+    "applyStatus": [
+     {
+      "id": "smn.dreadwyrm_trance",
+      "name": "龍神附體",
+      "sourceStatusId": 3228,
+      "target": "self",
+      "seconds": 15
+     }
+    ],
+    "requiresCombat": true
+   }
+  },
+  {
+   "id": "smn.summon_bahamut",
+   "name": "龍神召喚",
+   "sourceActionIds": [
+    7427
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 2691,
+   "minPermanentLevel": 70,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi",
+   "tags": [
+    "magic",
+    "burst",
+    "gauge",
+    "pet"
+   ],
+   "replaces": [
+    "smn.dreadwyrm_trance"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "smn.demi",
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeGain": {
+     "rubyFavour": 1,
+     "topazFavour": 1,
+     "emeraldFavour": 1
+    },
+    "applyStatus": [
+     {
+      "id": "smn.bahamut",
+      "name": "龍神附體",
+      "sourceStatusId": 3228,
+      "target": "self",
+      "seconds": 15
+     }
+    ],
+    "rangeMeters": 25
+   }
+  },
+  {
+   "id": "smn.summon_phoenix",
+   "name": "鳳凰召喚",
+   "sourceActionIds": [
+    25831
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2765,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi",
+   "tags": [
+    "magic",
+    "burst",
+    "gauge",
+    "pet"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "smn.demi",
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeGain": {
+     "rubyFavour": 1,
+     "topazFavour": 1,
+     "emeraldFavour": 1
+    },
+    "applyStatus": [
+     {
+      "id": "smn.phoenix",
+      "name": "鳳凰附體",
+      "sourceStatusId": 3229,
+      "target": "self",
+      "seconds": 15
+     }
+    ],
+    "rangeMeters": 25,
+    "requiresStatus": "smn.cycle_phoenix_next",
+    "consumesStatus": "smn.cycle_phoenix_next"
+   }
+  },
+  {
+   "id": "smn.summon_solar_bahamut",
+   "name": "烈日龍神召喚",
+   "sourceActionIds": [
+    36992
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2782,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi",
+   "tags": [
+    "magic",
+    "burst",
+    "gauge",
+    "pet"
+   ],
+   "gameplay": {
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "smn.demi",
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeGain": {
+     "rubyFavour": 1,
+     "topazFavour": 1,
+     "emeraldFavour": 1
+    },
+    "applyStatus": [
+     {
+      "id": "smn.solar_bahamut",
+      "name": "烈日龍神附體",
+      "target": "self",
+      "seconds": 15,
+      "internal": true
+     },
+     {
+      "id": "smn.lux_solaris_ready",
+      "name": "日光普照預備",
+      "sourceStatusId": 3874,
+      "target": "self",
+      "seconds": 30
+     }
+    ],
+    "rangeMeters": 25
+   }
+  },
+  {
+   "id": "smn.astral_impulse",
+   "name": "星極脈衝",
+   "sourceActionIds": [
+    25820
+   ],
+   "sourceUnlockLevel": 58,
+   "iconId": 2757,
+   "minPermanentLevel": 58,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi_gcd",
+   "tags": [
+    "magic",
+    "single"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 440,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "requiresStatus": "龍神附體"
+   }
+  },
+  {
+   "id": "smn.astral_flare",
+   "name": "星極火光",
+   "sourceActionIds": [
+    25821
+   ],
+   "sourceUnlockLevel": 58,
+   "iconId": 2758,
+   "minPermanentLevel": 58,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi_gcd",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 180,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "radiusMeters": 5,
+    "requiresStatus": "龍神附體"
+   }
+  },
+  {
+   "id": "smn.fountain_of_fire",
+   "name": "靈泉之炎",
+   "sourceActionIds": [
+    16514
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2735,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi_gcd",
+   "tags": [
+    "magic",
+    "single",
+    "fire"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 540,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "requiresStatus": "smn.phoenix"
+   }
+  },
+  {
+   "id": "smn.brand_of_purgatory",
+   "name": "煉獄之炎",
+   "sourceActionIds": [
+    16515
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2736,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi_gcd",
+   "tags": [
+    "magic",
+    "area",
+    "fire"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 240,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "radiusMeters": 8,
+    "requiresStatus": "smn.phoenix"
+   }
+  },
+  {
+   "id": "smn.umbral_impulse",
+   "name": "靈極脈衝",
+   "sourceActionIds": [
+    36994
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2784,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi_gcd",
+   "tags": [
+    "magic",
+    "single"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 620,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "requiresStatus": "smn.solar_bahamut"
+   }
+  },
+  {
+   "id": "smn.umbral_flare",
+   "name": "靈極火光",
+   "sourceActionIds": [
+    36995
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2785,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.demi_gcd",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "element": "unaspected",
+    "potency": 280,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "manaCost": 300,
+    "radiusMeters": 8,
+    "requiresStatus": "smn.solar_bahamut"
+   }
+  },
+  {
+   "id": "smn.enkindle_bahamut",
+   "name": "龍神迸發",
+   "sourceActionIds": [
+    7429
+   ],
+   "sourceUnlockLevel": 70,
+   "iconId": 2693,
+   "minPermanentLevel": 70,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.enkindle",
+   "tags": [
+    "magic",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 1300,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 20.0,
+    "rangeMeters": 25,
+    "requiresStatus": "smn.bahamut",
+    "cooldownGroup": "smn.enkindle",
+    "secondaryTargetMultiplier": 0.5
+   }
+  },
+  {
+   "id": "smn.enkindle_phoenix",
+   "name": "鳳凰迸發",
+   "sourceActionIds": [
+    16516
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2737,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.enkindle",
+   "tags": [
+    "magic",
+    "area",
+    "burst",
+    "fire"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "fire",
+    "potency": 1300,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 20.0,
+    "rangeMeters": 25,
+    "requiresStatus": "smn.phoenix",
+    "cooldownGroup": "smn.enkindle",
+    "secondaryTargetMultiplier": 0.5
+   }
+  },
+  {
+   "id": "smn.enkindle_solar_bahamut",
+   "name": "烈日龍神迸發",
+   "sourceActionIds": [
+    36998
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2788,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.enkindle",
+   "tags": [
+    "magic",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 1500,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 20.0,
+    "rangeMeters": 25,
+    "requiresStatus": "smn.solar_bahamut",
+    "cooldownGroup": "smn.enkindle",
+    "secondaryTargetMultiplier": 0.5
+   }
+  },
+  {
+   "id": "smn.deathflare",
+   "name": "死星火光",
+   "sourceActionIds": [
+    3582
+   ],
+   "sourceUnlockLevel": 60,
+   "iconId": 2685,
+   "minPermanentLevel": 60,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.astral_flow",
+   "tags": [
+    "magic",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 500,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 20.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresStatus": "龍神附體",
+    "cooldownGroup": "smn.astral_flow",
+    "secondaryTargetMultiplier": 0.5
+   }
+  },
+  {
+   "id": "smn.sunflare",
+   "name": "烈日火光",
+   "sourceActionIds": [
+    36996
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2786,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.astral_flow",
+   "tags": [
+    "magic",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 800,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 20.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresStatus": "smn.solar_bahamut",
+    "cooldownGroup": "smn.astral_flow",
+    "secondaryTargetMultiplier": 0.5
+   }
+  },
+  {
+   "id": "smn.rekindle",
+   "name": "蘇生之炎",
+   "sourceActionIds": [
+    25830
+   ],
+   "sourceUnlockLevel": 80,
+   "iconId": 2764,
+   "minPermanentLevel": 80,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.astral_flow",
+   "tags": [
+    "heal",
+    "single"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "healPotency": 400,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 20.0,
+    "cooldownGroup": "smn.astral_flow",
+    "rangeMeters": 30,
+    "requiresStatus": "smn.phoenix",
+    "applyStatus": {
+     "id": "smn.rekindle",
+     "name": "蘇生之炎",
+     "sourceStatusId": 2704,
+     "target": "ally",
+     "seconds": 30
+    }
+   }
+  },
+  {
+   "id": "smn.lux_solaris",
+   "name": "日光普照",
+   "sourceActionIds": [
+    36997
+   ],
+   "sourceUnlockLevel": 100,
+   "iconId": 2787,
+   "minPermanentLevel": 100,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.lux_solaris",
+   "tags": [
+    "heal",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "healPotency": 500,
+    "healArea": true,
+    "radiusMeters": 15,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "rangeMeters": 0,
+    "requiresStatus": "smn.lux_solaris_ready",
+    "consumesStatus": "smn.lux_solaris_ready"
+   }
+  },
+  {
+   "id": "smn.ruby_rite",
+   "name": "紅寶石之儀",
+   "sourceActionIds": [
+    25823
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2760,
+   "minPermanentLevel": 72,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.ruby_ruin",
+   "tags": [
+    "magic",
+    "single",
+    "gauge",
+    "fire"
+   ],
+   "replaces": [
+    "acn.ruby_ruin"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 480,
+    "castSeconds": 2.8,
+    "rangeMeters": 25,
+    "gcdSeconds": 3.0,
+    "gaugeCost": {
+     "fireAttunement": 1
+    }
+   }
+  },
+  {
+   "id": "smn.topaz_rite",
+   "name": "黃寶石之儀",
+   "sourceActionIds": [
+    25824
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2761,
+   "minPermanentLevel": 72,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.topaz_ruin",
+   "tags": [
+    "magic",
+    "single",
+    "gauge"
+   ],
+   "replaces": [
+    "acn.topaz_ruin"
+   ],
+   "gameplay": {
+    "element": "earth",
+    "potency": 320,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "gaugeCost": {
+     "earthAttunement": 1
+    }
+   }
+  },
+  {
+   "id": "smn.emerald_rite",
+   "name": "綠寶石之儀",
+   "sourceActionIds": [
+    25825
+   ],
+   "sourceUnlockLevel": 72,
+   "iconId": 2762,
+   "minPermanentLevel": 72,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.emerald_ruin",
+   "tags": [
+    "magic",
+    "single",
+    "gauge"
+   ],
+   "replaces": [
+    "acn.emerald_ruin"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 220,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "gcdSeconds": 1.5,
+    "gaugeCost": {
+     "windAttunement": 1
+    }
+   }
+  },
+  {
+   "id": "smn.ruby_catastrophe",
+   "name": "紅寶石災變",
+   "sourceActionIds": [
+    25832
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2766,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.ruby_outburst",
+   "tags": [
+    "magic",
+    "area",
+    "gauge",
+    "fire"
+   ],
+   "replaces": [
+    "acn.ruby_outburst"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 210,
+    "castSeconds": 2.8,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "gcdSeconds": 3.0,
+    "gaugeCost": {
+     "fireAttunement": 1
+    }
+   }
+  },
+  {
+   "id": "smn.topaz_catastrophe",
+   "name": "黃寶石災變",
+   "sourceActionIds": [
+    25833
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2767,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.topaz_outburst",
+   "tags": [
+    "magic",
+    "area",
+    "gauge"
+   ],
+   "replaces": [
+    "acn.topaz_outburst"
+   ],
+   "gameplay": {
+    "element": "earth",
+    "potency": 140,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "gaugeCost": {
+     "earthAttunement": 1
+    }
+   }
+  },
+  {
+   "id": "smn.emerald_catastrophe",
+   "name": "綠寶石災變",
+   "sourceActionIds": [
+    25834
+   ],
+   "sourceUnlockLevel": 82,
+   "iconId": 2768,
+   "minPermanentLevel": 82,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.emerald_outburst",
+   "tags": [
+    "magic",
+    "area",
+    "gauge"
+   ],
+   "replaces": [
+    "acn.emerald_outburst"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 100,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "gcdSeconds": 1.5,
+    "gaugeCost": {
+     "windAttunement": 1
+    }
+   }
+  },
+  {
+   "id": "smn.crimson_cyclone",
+   "name": "深紅旋風",
+   "sourceActionIds": [
+    25835
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2769,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.ifrit_followup",
+   "tags": [
+    "magic",
+    "area",
+    "fire",
+    "movement"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 430,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresStatus": "smn.crimson_cyclone_ready",
+    "consumesStatus": "smn.crimson_cyclone_ready",
+    "gapCloser": true,
+    "applyStatus": {
+     "id": "smn.crimson_strike_ready",
+     "name": "深紅強襲預備",
+     "sourceStatusId": 4403,
+     "target": "self",
+     "seconds": 3600
+    },
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "smn.crimson_strike",
+   "name": "深紅強襲",
+   "sourceActionIds": [
+    25885
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2779,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.ifrit_followup",
+   "tags": [
+    "magic",
+    "area",
+    "fire"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 430,
+    "castSeconds": 0.0,
+    "rangeMeters": 3,
+    "radiusMeters": 5,
+    "requiresStatus": "smn.crimson_strike_ready",
+    "consumesStatus": "smn.crimson_strike_ready",
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "smn.slipstream",
+   "name": "螺旋氣流",
+   "sourceActionIds": [
+    25837
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2771,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.garuda_followup",
+   "tags": [
+    "magic",
+    "area",
+    "dot"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 430,
+    "castSeconds": 3.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "gcdSeconds": 3.5,
+    "requiresStatus": "smn.slipstream_ready",
+    "consumesStatus": "smn.slipstream_ready",
+    "applyStatus": {
+     "id": "smn.slipstream",
+     "name": "螺旋氣流",
+     "sourceStatusId": 1869,
+     "target": "target",
+     "seconds": 15,
+     "dotPotency": 30
+    },
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "smn.mountain_buster",
+   "name": "山崩",
+   "sourceActionIds": [
+    25836
+   ],
+   "sourceUnlockLevel": 86,
+   "iconId": 2770,
+   "minPermanentLevel": 86,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.titan_followup",
+   "tags": [
+    "magic",
+    "area"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "earth",
+    "potency": 150,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresStatus": "smn.mountain_buster_ready",
+    "consumesStatus": "smn.mountain_buster_ready",
+    "secondaryTargetMultiplier": 0.4
+   }
+  },
+  {
+   "id": "smn.summon_ifrit_ii",
+   "name": "火神召喚II",
+   "sourceActionIds": [
+    25838
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2772,
+   "minPermanentLevel": 90,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.summon_ruby",
+   "tags": [
+    "magic",
+    "area",
+    "gauge",
+    "pet",
+    "fire"
+   ],
+   "replaces": [
+    "smn.summon_ifrit"
+   ],
+   "gameplay": {
+    "element": "fire",
+    "potency": 750,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeCost": {
+     "rubyFavour": 1
+    },
+    "gaugeGain": {
+     "fireAttunement": 2
+    },
+    "secondaryTargetMultiplier": 0.5,
+    "applyStatus": {
+     "id": "smn.crimson_cyclone_ready",
+     "name": "深紅旋風預備",
+     "sourceStatusId": 2724,
+     "target": "self",
+     "seconds": 3600
+    }
+   }
+  },
+  {
+   "id": "smn.summon_titan_ii",
+   "name": "土神召喚II",
+   "sourceActionIds": [
+    25839
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2773,
+   "minPermanentLevel": 90,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.summon_topaz",
+   "tags": [
+    "magic",
+    "area",
+    "gauge",
+    "pet"
+   ],
+   "replaces": [
+    "smn.summon_titan"
+   ],
+   "gameplay": {
+    "element": "earth",
+    "potency": 750,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeCost": {
+     "topazFavour": 1
+    },
+    "gaugeGain": {
+     "earthAttunement": 4
+    },
+    "secondaryTargetMultiplier": 0.5
+   }
+  },
+  {
+   "id": "smn.summon_garuda_ii",
+   "name": "風神召喚II",
+   "sourceActionIds": [
+    25840
+   ],
+   "sourceUnlockLevel": 90,
+   "iconId": 2774,
+   "minPermanentLevel": 90,
+   "category": "evolution",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "arcane.summon_emerald",
+   "tags": [
+    "magic",
+    "area",
+    "gauge",
+    "pet"
+   ],
+   "replaces": [
+    "smn.summon_garuda"
+   ],
+   "gameplay": {
+    "element": "wind",
+    "potency": 750,
+    "castSeconds": 0.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "gaugeCost": {
+     "emeraldFavour": 1
+    },
+    "gaugeGain": {
+     "windAttunement": 4
+    },
+    "secondaryTargetMultiplier": 0.5,
+    "applyStatus": {
+     "id": "smn.slipstream_ready",
+     "name": "螺旋氣流預備",
+     "sourceStatusId": 2725,
+     "target": "self",
+     "seconds": 3600
+    }
+   }
+  },
+  {
+   "id": "smn.searing_light",
+   "name": "灼熱之光",
+   "sourceActionIds": [
+    25801
+   ],
+   "sourceUnlockLevel": 66,
+   "iconId": 2780,
+   "minPermanentLevel": 66,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.searing_light",
+   "tags": [
+    "burst",
+    "buff",
+    "party"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 120.0,
+    "applyStatus": {
+     "id": "smn.searing_light",
+     "name": "灼熱之光",
+     "sourceStatusId": 2703,
+     "target": "party",
+     "radiusMeters": 30,
+     "seconds": 20,
+     "damageDealtMultiplier": 1.05
+    }
+   }
+  },
+  {
+   "id": "smn.searing_flash",
+   "name": "灼熱之閃",
+   "sourceActionIds": [
+    36991
+   ],
+   "sourceUnlockLevel": 96,
+   "iconId": 2781,
+   "minPermanentLevel": 96,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.searing_light",
+   "tags": [
+    "magic",
+    "area",
+    "burst"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "element": "unaspected",
+    "potency": 600,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 1.0,
+    "rangeMeters": 25,
+    "radiusMeters": 5,
+    "requiresStatus": "smn.searing_flash_ready",
+    "consumesStatus": "smn.searing_flash_ready"
+   }
+  },
+  {
+   "id": "smn.radiant_aegis",
+   "name": "守護之光",
+   "sourceActionIds": [
+    25799
+   ],
+   "sourceUnlockLevel": 2,
+   "iconId": 2750,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.radiant_aegis",
+   "tags": [
+    "defense",
+    "pet"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "castSeconds": 0.0,
+    "cooldownSeconds": 60.0,
+    "cooldownGroup": "smn.radiant_aegis",
+    "maxCharges": 1,
+    "chargesByPermanentLevel": {
+     "88": 2
+    },
+    "requiresGauge": {
+     "carbuncle": 1
+    },
+    "applyStatus": {
+     "id": "smn.radiant_aegis",
+     "name": "守護之光",
+     "sourceStatusId": 2702,
+     "target": "self",
+     "seconds": 30,
+     "shieldFraction": 0.2
+    }
+   }
+  },
+  {
+   "id": "smn.addle",
+   "name": "昏亂",
+   "sourceActionIds": [
+    7560
+   ],
+   "sourceUnlockLevel": 8,
+   "iconId": 861,
+   "minPermanentLevel": 8,
+   "category": "tactical",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.addle",
+   "slotCost": 0,
+   "tags": [
+    "tactical",
+    "mitigation"
+   ],
+   "gameplay": {
+    "roleEffect": "addle",
+    "manualIntervention": true,
+    "cooldownSeconds": 90.0,
+    "durationSeconds": 10,
+    "durationByPermanentLevel": {
+     "98": 15
+    }
+   }
+  },
+  {
+   "id": "smn.sleep",
+   "name": "催眠",
+   "sourceActionIds": [
+    25880
+   ],
+   "sourceUnlockLevel": 10,
+   "iconId": 871,
+   "minPermanentLevel": 10,
+   "category": "tactical",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.sleep",
+   "slotCost": 0,
+   "tags": [
+    "tactical",
+    "control"
+   ],
+   "gameplay": {
+    "roleEffect": "sleep",
+    "manualIntervention": true,
+    "rangeMeters": 30,
+    "castSeconds": 2.5,
+    "manaCost": 800,
+    "durationSeconds": 30
+   }
+  },
+  {
+   "id": "smn.swiftcast",
+   "name": "即刻詠唱",
+   "sourceActionIds": [
+    7561
+   ],
+   "sourceUnlockLevel": 18,
+   "iconId": 866,
+   "minPermanentLevel": 18,
+   "category": "tactical",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.swiftcast",
+   "slotCost": 0,
+   "tags": [
+    "mobile",
+    "instant-cast"
+   ],
+   "gameplay": {
+    "roleEffect": "swiftcast",
+    "manualIntervention": true,
+    "cooldownSeconds": 60.0,
+    "durationSeconds": 10,
+    "cooldownByPermanentLevel": {
+     "94": 40
+    }
+   }
+  },
+  {
+   "id": "smn.surecast",
+   "name": "沉穩詠唱",
+   "sourceActionIds": [
+    7559
+   ],
+   "sourceUnlockLevel": 44,
+   "iconId": 869,
+   "minPermanentLevel": 44,
+   "category": "tactical",
+   "jobIds": [
+    "SMN"
+   ],
+   "familyId": "smn.surecast",
+   "slotCost": 0,
+   "tags": [
+    "survival",
+    "knockback"
+   ],
+   "gameplay": {
+    "roleEffect": "surecast",
+    "manualIntervention": true,
+    "cooldownSeconds": 120.0,
+    "durationSeconds": 6
+   }
+  }
+ ]
+}

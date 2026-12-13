@@ -1,0 +1,743 @@
+{
+ "schema": "e28-xdef-hw-2-quest/1",
+ "questId": 67167,
+ "name": "甦醒",
+ "nativeId": "HeaVna330_01631",
+ "level": 54,
+ "genre": "蒼天伊修加爾德",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "expansion": {
+  "id": 1,
+  "name": "蒼天伊修加爾德"
+ },
+ "journalCategory": "蒼天伊修加爾德主線任務",
+ "placeName": {
+  "id": 42,
+  "name": "西薩納蘭"
+ },
+ "station": 52,
+ "orderKey": 11050,
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67166
+  ],
+  "previousNames": [
+   "來自沙都的消息"
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "acceptChecks": [],
+  "level2": null,
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1012729,
+  "name": "阿爾菲諾",
+  "territoryId": 140,
+  "levelRow": 5859908,
+  "position": [
+   -229.186,
+   33.909,
+   428.446
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/140.json",
+   "present": true,
+   "source": "repo",
+   "instanceId": 5859908,
+   "policy": "quest-gated",
+   "questIds": [
+    67166,
+    67167
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna329",
+   "layerSets": [
+    10
+   ]
+  }
+ },
+ "receiver": {
+  "enpcBaseId": 1012731,
+  "name": "阿爾菲諾",
+  "territoryId": 131,
+  "levelRow": 5860199,
+  "position": [
+   -23.91,
+   37.76,
+   78.821
+  ],
+  "evidence": "client-sheet (Level)",
+  "table": {
+   "file": "npcs/131.json",
+   "present": true,
+   "source": "repo",
+   "instanceId": 5860199,
+   "policy": "quest-gated",
+   "questIds": [
+    67167,
+    67168
+   ],
+   "listsThisQuest": true,
+   "layer": "QST_HeaVna330",
+   "layerSets": [
+    2
+   ]
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [
+    "accept"
+   ],
+   "todos": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012729,
+     "name": "阿爾菲諾",
+     "territoryId": 140,
+     "levelRow": 5859908,
+     "position": [
+      -229.186,
+      33.909,
+      428.446
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/140.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5859908,
+      "policy": "quest-gated",
+      "questIds": [
+       67166,
+       67167
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna329",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1012730,
+     "name": "夕霧"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "basis": [
+      "structure: QuestOffer / QuestAccepted calls in the decoded script"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012729,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR0",
+     "actorKind": "offer"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 2 vs non-offer scene order): speaker name 夕霧"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012730,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR1",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": "白銀市集的阿爾菲諾準備前往烏爾達哈。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和御道的巴薩羅繆對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 2621121,
+       "territoryId": 131,
+       "position": [
+        -24.123,
+        38.001,
+        85.313
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1001821,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001821,
+     "name": "巴薩羅繆",
+     "territoryId": 131,
+     "levelRow": 2621121,
+     "position": [
+      -24.123,
+      38.001,
+      85.313
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/131.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 2621121,
+      "policy": "standing",
+      "questIds": [],
+      "listsThisQuest": null,
+      "layer": "QST_ENPC_015",
+      "layerSets": [
+       5
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [
+    {
+     "id": 1012731,
+     "name": "阿爾菲諾"
+    },
+    {
+     "id": 1012732,
+     "name": "夕霧"
+    }
+   ],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 4 vs non-offer scene order): talk, speaker unknown"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1001821,
+     "actorName": "巴薩羅繆",
+     "actorDefine": "ACTOR2",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 5 vs non-offer scene order): speaker name 阿爾菲諾"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012731,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR3",
+     "actorKind": "npc"
+    },
+    {
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "order-exact",
+     "basis": [
+      "hook-chain DP (IsAcceptEvent true branch 6 vs non-offer scene order): speaker name 夕霧"
+     ],
+     "completesStep": false,
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012732,
+     "actorName": "夕霧",
+     "actorDefine": "ACTOR4",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": "和阿爾菲諾交談後決定前往烏爾達哈王宮。和烏爾達哈御道的巴薩羅繆談談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "report"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和阿爾菲諾對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "levels": [
+      {
+       "levelId": 5860199,
+       "territoryId": 131,
+       "position": [
+        -23.91,
+        37.76,
+        78.821
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1012731,
+       "evidence": "client-sheet (Level)"
+      }
+     ]
+    }
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012731,
+     "name": "阿爾菲諾",
+     "territoryId": 131,
+     "levelRow": 5860199,
+     "position": [
+      -23.91,
+      37.76,
+      78.821
+     ],
+     "evidence": "client-sheet (Level)",
+     "table": {
+      "file": "npcs/131.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5860199,
+      "policy": "quest-gated",
+      "questIds": [
+       67167,
+       67168
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna330",
+      "layerSets": [
+       2
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "kills": [],
+   "presentActors": [],
+   "visibleActors": [],
+   "eventRanges": [],
+   "interactions": [
+    {
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "structure",
+     "basis": [
+      "structure: the scene calls QuestReward; the IsAcceptEvent chain has no SEQ_FINISH branch for it, the actor is the quest receiver (Quest.TargetEnd)"
+     ],
+     "completesStep": true,
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "needsFadeOrZoneMove": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "actorId": 1012731,
+     "actorName": "阿爾菲諾",
+     "actorDefine": "ACTOR3",
+     "actorKind": "npc"
+    }
+   ],
+   "journalText": null
+  }
+ ],
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "todoCount": 2,
+ "eventItems": [],
+ "eventItemVars": [],
+ "actors": [
+  {
+   "enpcBaseId": 1001821,
+   "name": "巴薩羅繆",
+   "defines": [
+    "ACTOR2"
+   ],
+   "placements": [
+    {
+     "levelRow": 2621121,
+     "territoryId": 131,
+     "position": [
+      -24.123,
+      38.001,
+      85.313
+     ],
+     "table": {
+      "file": "npcs/131.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 2621121,
+      "policy": "standing",
+      "questIds": [],
+      "listsThisQuest": null,
+      "layer": "QST_ENPC_015",
+      "layerSets": [
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012729,
+   "name": "阿爾菲諾",
+   "defines": [
+    "ACTOR0"
+   ],
+   "placements": [
+    {
+     "levelRow": 5859908,
+     "territoryId": 140,
+     "position": [
+      -229.186,
+      33.909,
+      428.446
+     ],
+     "table": {
+      "file": "npcs/140.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5859908,
+      "policy": "quest-gated",
+      "questIds": [
+       67166,
+       67167
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna329",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012730,
+   "name": "夕霧",
+   "defines": [
+    "ACTOR1"
+   ],
+   "placements": [
+    {
+     "levelRow": 5859909,
+     "territoryId": 140,
+     "position": [
+      -227.792,
+      34.022,
+      427.18
+     ],
+     "table": {
+      "file": "npcs/140.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5859909,
+      "policy": "quest-gated",
+      "questIds": [
+       67166,
+       67167
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna329",
+      "layerSets": [
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012731,
+   "name": "阿爾菲諾",
+   "defines": [
+    "ACTOR3"
+   ],
+   "placements": [
+    {
+     "levelRow": 5860199,
+     "territoryId": 131,
+     "position": [
+      -23.91,
+      37.76,
+      78.821
+     ],
+     "table": {
+      "file": "npcs/131.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5860199,
+      "policy": "quest-gated",
+      "questIds": [
+       67167,
+       67168
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna330",
+      "layerSets": [
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "enpcBaseId": 1012732,
+   "name": "夕霧",
+   "defines": [
+    "ACTOR4"
+   ],
+   "placements": [
+    {
+     "levelRow": 5860201,
+     "territoryId": 131,
+     "position": [
+      -24.451,
+      37.51,
+      77.395
+     ],
+     "table": {
+      "file": "npcs/131.json",
+      "present": true,
+      "source": "repo",
+      "instanceId": 5860201,
+      "policy": "quest-gated",
+      "questIds": [
+       67167
+      ],
+      "listsThisQuest": true,
+      "layer": "QST_HeaVna330",
+      "layerSets": [
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "eobjs": [],
+ "popRanges": [],
+ "territories": [
+  {
+   "territoryType": 131,
+   "bg": "w1t2",
+   "placeName": "烏爾達哈來生回廊",
+   "npcTable": "present (repo)"
+  },
+  {
+   "territoryType": 140,
+   "bg": "w1f1",
+   "placeName": "西薩納蘭",
+   "npcTable": "present (repo)"
+  }
+ ],
+ "instances": [],
+ "questBattles": [],
+ "cutscenes": [
+  {
+   "define": "CUT_SCENE_N_01",
+   "cutsceneId": 833,
+   "path": "cut/ex1/heavna/heavna33010/heavna33010.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_02",
+   "cutsceneId": 834,
+   "path": "cut/ex1/heavna/heavna33020/heavna33020.cutb"
+  },
+  {
+   "define": "CUT_SCENE_N_03",
+   "cutsceneId": 835,
+   "path": "cut/ex1/heavna/heavna33030/heavna33030.cutb"
+  }
+ ],
+ "rewards": {
+  "gil": 857,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "currency": null,
+  "emote": null,
+  "action": null,
+  "generalActions": [],
+  "systemRewards": [],
+  "otherReward": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "unlocks": [],
+  "sheetSpecialColumns": {},
+  "evidence": "client-sheet (Quest)"
+ },
+ "unlockParams": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "capabilityNotes": "e25d tokens; area/EObj steps use eobj-interact (e25d EOBJ_TYPES), kills of quest-layer enemies use event-enemies; no token was invented",
+ "sceneDispatch": "order-dp",
+ "sceneMapFile": "scenes/67167.json",
+ "sceneSchema": 2,
+ "clientEvidenceComplete": false,
+ "order": -1,
+ "inPlayableJson": false,
+ "needsTestGrant": [
+  67166
+ ],
+ "prerequisitesInList": false,
+ "missing": [
+  {
+   "kind": "scene-dispatch",
+   "datum": "EventStart scene id per (sequence, actor): the hook-chain alignment does not pin 1 interaction(s); one live log of the scene ids each interaction plays settles all of them",
+   "pairs": [
+    {
+     "seq": 1,
+     "kind": "npc",
+     "define": "ACTOR2",
+     "scenes": [
+      3
+     ]
+    }
+   ],
+   "unassignedBranches": []
+  },
+  {
+   "kind": "scene-trigger",
+   "datum": "scene(s) [4] are reached by no IsAcceptEvent branch: their trigger (director, range, duty result, quest battle or continuation of a neighbouring scene) is not in the client script",
+   "scenes": [
+    {
+     "scene": 4,
+     "kinds": [
+      "bgm",
+      "cutscene",
+      "cutscene_begin",
+      "cutscene_end"
+     ],
+     "speakers": [],
+     "cutscenes": [
+      833,
+      834,
+      835
+     ],
+     "popMessage": false,
+     "empty": false
+    }
+   ]
+  }
+ ],
+ "e28": {
+  "lane": "xdef-hw-2",
+  "station": 52,
+  "status": "DEFINITION (engineering data); never played; not an offer list"
+ }
+}
