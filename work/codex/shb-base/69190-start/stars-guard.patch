@@ -1,0 +1,43 @@
+diff --git a/src/Reimagined.Runs/DutyObjective.cs b/src/Reimagined.Runs/DutyObjective.cs
+--- a/src/Reimagined.Runs/DutyObjective.cs
++++ b/src/Reimagined.Runs/DutyObjective.cs
+@@ -69,2 +69,3 @@
+     {
++        if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+         if(!enabled) return StoryDuty.Refused("off");
+diff --git a/src/Reimagined.Runs/PairedAdmission.cs b/src/Reimagined.Runs/PairedAdmission.cs
+--- a/src/Reimagined.Runs/PairedAdmission.cs
++++ b/src/Reimagined.Runs/PairedAdmission.cs
+@@ -85,2 +85,3 @@
+     {
++        if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+         if(!enabled || pairedHost is null)return S.Refused("paired-off");
+diff --git a/src/Reimagined.Runs/PairedObjective.cs b/src/Reimagined.Runs/PairedObjective.cs
+--- a/src/Reimagined.Runs/PairedObjective.cs
++++ b/src/Reimagined.Runs/PairedObjective.cs
+@@ -10,2 +10,3 @@
+     {
++        if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+         if(!enabled || pairedHost is null)return S.Refused("paired-objective-off");
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -62,2 +62,3 @@
+     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
++        starsEnabled && questId==69190 ? Refuse("accept",questId,"stars-proof-required") :
+         golbezEnabled && questId==70213 || childrenEnabled && questId==69985 || birdEnabled && questId==69973 || heroEnabled && questId is 69934 or 69935
+@@ -83,2 +84,3 @@
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
++        starsEnabled && questId==69190 ? Refuse("talk",questId,"stars-proof-required") :
+         golbezEnabled && questId==70213 || childrenEnabled && questId==69985 || birdEnabled && questId==69973 || heroEnabled && questId is 69934
+@@ -200,2 +202,3 @@
+         var rules = QRules();
++        if (starsEnabled && questId==69190) return Refuse("complete",questId,"stars-proof-required");
+         if (golbezEnabled && questId==70213) return Refuse("complete",questId,"golbez-proof-required");
+diff --git a/src/Reimagined.Runs/StoryDuty.cs b/src/Reimagined.Runs/StoryDuty.cs
+--- a/src/Reimagined.Runs/StoryDuty.cs
++++ b/src/Reimagined.Runs/StoryDuty.cs
+@@ -180,2 +180,3 @@
+     {
++        if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+         if(!enabled) return StoryDuty.Refused("off");

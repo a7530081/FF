@@ -1,0 +1,113 @@
+diff --git a/src/Reimagined.Runs/StarsJourney.cs b/src/Reimagined.Runs/StarsJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/StarsJourney.cs
+@@ -0,0 +1,108 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool starsEnabled;
++    public void AttachStarsRoute(bool enabled=false)=>starsEnabled=enabled;
++    public sealed record StarStep(string Id,SceneVisit Visit,int Marker,int? AL,bool? Flag,
++        int[] Scenes,int[] Answers,bool? DefaultDispatch,bool? CalledAccept,bool? CalledAnnounce,P.Open? Prompt);
++
++    public QuestOutcome StarsOffer(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!enabled || !starsEnabled || !eligible || k?.Quest!=69190 || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:0,Flag:false} ||
++           !SeenAt(first.Visit,k,new(1030557,7952534,818,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(69190) is not {Level:80,IssuerNpc:1030557,IssuerTerritory:818} q ||
++           !q.Previous.SequenceEqual([69189]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69190,"stars-offer");
++        return HeroCheckedAccept(op,69190,1030557);
++    }
++
++    private static readonly SceneActor[] StarContacts=[
++        new(1030556,7952533,818,5),new(1030561,7952540,818,10),new(1030560,7952539,818,14),
++        new(1030558,7952536,818,17),new(1030559,7952538,818,19),new(1030562,7952549,818,20)];
++    private static readonly int[][] StarScenes=[[7],[12],[16],[19],[21],[22,23,24]];
++    private static object StarRequest(Operation op,RouteKey key,StarStep[] steps)=>
++        new {kind="stars-talk",op.CharacterId,key,steps};
++    private bool StarsRecorded(SaveState state,Operation op,RouteKey k,StarStep[] steps)=>
++        steps.Length>0 && steps[^1]!=null &&
++        AfterContactRecord<QuestOutcome>(state,op,steps[^1].Id,StarRequest(op,k,steps))
++            is {Accepted:true,Entry:{Quest:69190} e} && e.Seq==steps.Length+1;
++
++    public QuestOutcome StarsTalk(Operation op,RouteKey k,StarStep[] steps,bool enabled=false)
++    {
++        if(!enabled || !starsEnabled || k?.Quest!=69190 || steps is not {Length:>=1 and <=6} ||
++           !SameRoute(op,k,steps.Length) || steps[^1] is not {Visit.SeqZero:0,Scenes:not null,Answers:not null} contact ||
++           contact.Id!=op.Id)return Refuse("talk",69190,"stars-stage");
++        int stage=steps.Length;
++        var actor=StarContacts[stage-1];
++        var scenes=StarScenes[stage-1];
++        if(contact.Marker!=(stage==6?7952552:actor.Level) || !contact.Scenes.SequenceEqual(scenes) ||
++           !SeenAt(contact.Visit,k,actor,new(scenes[^1],[],[],stage==6?[2064]:[])) ||
++           (stage==5?contact.Answers is not [1 or 2,>=1 and <=3]:contact.Answers.Length!=0) ||
++           (stage<=4?contact is not {AL:0,Flag:false,DefaultDispatch:null,CalledAccept:null,CalledAnnounce:null}
++                    :contact is not {AL:null,Flag:null,DefaultDispatch:true,CalledAccept:false,CalledAnnounce:false}) ||
++           contact.Prompt!=(stage==6?new P.Open(24,"LogMessageContentOpen",67,747):null))
++            return Refuse("talk",69190,"stars-unconfirmed");
++        return store.Mutate(op,StarRequest(op,k,steps),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(!log.Active.TryGetValue(69190,out var p) || p.Seq!=stage ||
++               (stage>1 && !StarsRecorded(state,op,k,steps[..^1])))
++                return Refuse("talk",69190,"stars-history");
++            var rules=QRules();
++            var (ok,why,entry)=rules.Talk(log,rules.Catalog.Find(69190)!,actor.Npc);
++            return ok?new QuestOutcome("talk",69190,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("talk",69190,why??"refused");
++        });
++    }
++
++    public sealed record StarsFight(StarStep[] Steps,P.Entry Door,P.Display Display,E.Evidence Proof);
++    private static object StarsVictory(Operation op,RouteKey key,StarsFight fight)=>
++        new {kind="stars-victory",op.CharacterId,key,fight};
++
++    public S.Ack StarsWon(Operation op,RouteKey k,StarsFight f,bool enabled=false)
++    {
++        if(!enabled || !starsEnabled || k?.Quest!=69190 || f is not {Steps.Length:6,Proof:not null} ||
++           f.Door?.Registered is not {Stage:7,Cfc:652} t || !SameRoute(op,k,7,t) ||
++           f.Display?.Message!=f.Steps[5]?.Prompt || P.MatchesDisplay(t.Session,7,f.Display,true)!=true ||
++           !P.SameVictory(t.Session,7,f.Door,f.Proof.Verdict,true) ||
++           E.Consistent(t.Session,7,f.Proof,true)!=true)return S.Refused("stars-admission");
++        return store.Mutate(op,StarsVictory(op,k,f),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var q=QRules().Catalog.Find(69190)!;
++            if(!StarsRecorded(state,op,k,f.Steps) || !LogOf(c).Active.TryGetValue(69190,out var p) ||
++               !PairedAdmission.Authorizes(op,q,p.Seq,t.Session,pairedHost?.Invoke(k.Owner,k.Actor,k.Quest),f.Proof.Verdict,null,null))
++                return S.Refused("stars-history");
++            return S.Victory(op,q,p,t.Session,f.Proof.Verdict,true);
++        });
++    }
++
++    public sealed record StarsReturn(StarsFight Fight,S.Win Win,S.Arrival Arrival,int Level,int[] Scenes,
++        int[] Movies,bool? Finished,P.Open Prompt);
++    public S.Ack StarsBack(Operation op,RouteKey k,StarsReturn r,bool enabled=false)
++    {
++        if(!enabled || !starsEnabled || k?.Quest!=69190 ||
++           r is not {Win:not null,Arrival:not null,Level:9942731,Scenes:[31,32],Movies:[2065],Finished:true} ||
++           r.Fight?.Door?.Registered is not {} t || !SameRoute(op,k,8,t,r.Win) ||
++           r.Prompt!=new P.Open(32,"LogMessageContentOpen",20066,750))return S.Refused("stars-return");
++        return store.Mutate(op,new {kind="stars-back",op.CharacterId,k,r},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var q=QRules().Catalog.Find(69190)!;
++            var ack=AfterContactRecord<S.Ack>(state,op,r.Win.ReceiptId,StarsVictory(op,k,r.Fight));
++            if(ack?.Accepted!=true || ack.Checkpoint!=r.Win || !LogOf(c).Active.TryGetValue(69190,out var p) ||
++               !PairedAdmission.Authorizes(op,q,p.Seq,t.Session,pairedHost?.Invoke(k.Owner,k.Actor,k.Quest),null,r.Win,r.Arrival))
++                return S.Refused("stars-history");
++            return S.Return(op,q,p,t.Session,r.Win,r.Arrival,true);
++        });
++    }
++}
