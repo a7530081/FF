@@ -1933,7 +1933,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     Need(world.ArriveByClient(Fighter(),territoryId,new((float)entrance[0],(float)entrance[1],(float)entrance[2]),0,++clock,deferDutyParty:true),"Duty field arrival");
     var allies=string.Join(",",DutyHost.FillParty(run.Party,job).Where(x=>!x.Slot.Player).Select(x=>x.Job));
     var living=world.LivingMonsters(actor);
-    Need(living.Count==spawns.Count(x=>!held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)),"Duty full roster");
+    Need(living.Count==spawns.Count(x=>!held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)!=held.Contains(t.Instance)),"Duty full roster");
     Console.WriteLine($"IC{content} {job} allies={allies} active={living.Count}");
     var from=new System.Numerics.Vector3((float)entrance[0],(float)entrance[1],(float)entrance[2]);
     Need(world.Command(Fighter(),Op(),"territory-companions",JsonSerializer.SerializeToElement(
@@ -1960,6 +1960,15 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
         }
         Need(world.View(Fighter(),clock)!.RecentKills.Any(k=>k.MonsterId==mob.Id && k.BNpcNameId==nameId && k.TerritoryId==territoryId),
             $"Duty kill missing {site} wipes={world.DutyWipes.Count} tick={clock}");
+        if (site==4305689)
+        {
+            Need(run.ExpectedUltima(nameId,site,baseId) && world.OpenUltimaRoom(actor,++clock) &&
+                !world.OpenUltimaRoom(actor,clock),"second arena opens once");
+            var checkpoint=world.UltimaCheckpoint(actor)!.Value;
+            var who=world.View(Fighter(),clock)!.Self;
+            Need(Math.Abs(who.X-checkpoint.X)<.01 && Math.Abs(who.Y-checkpoint.Y)<.01 &&
+                Math.Abs(who.Z-checkpoint.Z)<.01 && world.LivingMonsters(actor).Single().InstanceId==4305719,"second arena arrival");
+        }
         recordKill(mob.InstanceId,mob.BNpcNameId,mob.BNpcBaseId);
         Console.WriteLine($"IC{content} isolated party defeat {site}/{baseId}/{nameId} tick={clock}");
     }
@@ -2482,11 +2491,17 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
                 Hit(4305689,1975)==null && Hit(4305689,14592)==null &&
                 finaleHost.OnInstanceDefeat(zone,2137,true,clock16,4305689,1974)==null &&
                 finaleHost.OnInstanceDefeat(1044,2137,false,clock16,4305689,1974)==null,"Ultima wrong order");
-            Need((string?)JsonSerializer.SerializeToNode(Hit(4305689,1974))!["action"]=="state" &&
-                session.UltimaSecondPhase && session.BossesDown.Count==0 && Hit(4305689,1974)==null &&
-                !session.DirectorCleared(session.Instance,zone,ic) && !Award(cfc),"Ultima no early award");
-            Need((string?)JsonSerializer.SerializeToNode(Hit(4305719,1975))!["action"]=="award" &&
-                session.BossesDown.SetEquals([2137]) && Hit(4305719,1975)==null,"Ultima final award once");
+            void Record830(long site,int nameId,int basis)
+            {
+                var answer=JsonSerializer.SerializeToNode(Hit(site,basis))!;
+                Need(nameId==2137 && Hit(site,basis)==null,"Ultima credit once");
+                if(site==4305689)
+                    Need((string?)answer["action"]=="state" && session.UltimaSecondPhase && session.BossesDown.Count==0 &&
+                        !session.DirectorCleared(session.Instance,zone,ic) && !Award(cfc),"Ultima no early award");
+                else Need((string?)answer["action"]=="award" && session.BossesDown.SetEquals([2137]),"Ultima final award once");
+            }
+            if(order=="agm") FightTrial(s,job,session,ic,[4305719],Record830);
+            else { Record830(4305689,2137,1974); Record830(4305719,2137,1975); }
         }
         Need(!Award(other) && Award(cfc) && !Award(cfc),"distinct duty result");
         Need((int)Op16("leave")["returnTerritory"]! ==1053,"finale return "+cfc);

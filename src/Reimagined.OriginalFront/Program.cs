@@ -360,8 +360,12 @@ public sealed class Bridge : IDisposable
                 File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1044.json")) &&
                 !File.Exists(Path.Combine(project,"data/original-client/spawns/1044.json")) &&
                 territories.RegisterFinaleTrial();
+            bool ultimaTrial=praetoriumTrial && Environment.GetEnvironmentVariable("OF_DUTY_ULTIMA_TRIAL")=="1" &&
+                File.Exists(Path.Combine(dutyData,"cfc-830.json")) &&
+                File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1048.json")) &&
+                !File.Exists(Path.Combine(project,"data/original-client/spawns/1048.json"));
             dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
-                castrumTrial && quests?.Find(69409)?.IsTrial==true,praetoriumTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+                castrumTrial && quests?.Find(69409)?.IsTrial==true,praetoriumTrial,ultimaTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -2646,8 +2650,9 @@ public sealed class Bridge : IDisposable
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
             if (s.Duty.Cfc==15) fields.HeldPlacements[dutyTerritory]=[DutyCatalog.CastrumAlternate];
             else if (s.Duty.Cfc==16) fields.HeldPlacements[dutyTerritory]=DutyCatalog.PraetoriumHeld();
+            else if (s.Duty.Cfc==830) fields.HeldPlacements[dutyTerritory]=[4305719];
             else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
-            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 15 or 16)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
+            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 15 or 16 or 830)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
         }
         catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
         territory = dutyTerritory;
@@ -2773,6 +2778,7 @@ public sealed class Bridge : IDisposable
         switch (op)
         {
             case "release":
+                if (dutyHost?.Active?.Duty.Cfc==830) return;
                 var ids = (m["layouts"] as JsonArray ?? []).Select(x => (long)x!).ToArray();
                 var n = fields.ReleasePlacements(CharacterId, ids, tick);
                 Console.WriteLine($"DUTY DIRECTOR release [{string.Join(",", ids)}] -> {n} spawned (tick {tick})");
@@ -2794,9 +2800,13 @@ public sealed class Bridge : IDisposable
         }
     }
 
+    private double[] DutyCheckpoint() =>
+        dutyHost!.Active!.UltimaSecondPhase && fields.UltimaCheckpoint(CharacterId) is {} p
+            ? [p.X,p.Y,p.Z] : dutyHost.Active.Duty.Entrance ?? [0,0,0];
+
     private void DutyRestartAtEntrance(string why)
     {
-        var en = dutyHost!.Active!.Duty.Entrance ?? [0, 0, 0];
+        var en = DutyCheckpoint();
         if (!fields.RestartDutyParty(CharacterId, new Vector3((float)en[0], (float)en[1], (float)en[2]), 0, tick)) return;
         ApplyWeakness(why);
         if (fields.View(Career(), tick) is { } v)
@@ -3023,7 +3033,15 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(string slain, int nameId)
     {
         var spawn = fields.DefeatedSpawn(CharacterId,slain);
-        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 && spawn?.BNpcNameId!=nameId) return null;
+        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn?.BNpcNameId!=nameId) return null;
+        if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
+            spawn!=null && trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId) &&
+            !fields.RetreatedIds.Contains(slain))
+        {
+            if (!fields.OpenUltimaRoom(CharacterId,tick)) { Say("Ultima second arena unavailable"); return null; }
+            if (fields.View(Career(),tick) is {} room)
+                Emit(new {type="warp",x=room.Self.X,y=room.Self.Y,z=room.Self.Z,rot=room.Self.Facing,reason="ultima phase two"});
+        }
         return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,fields.RetreatedIds.Contains(slain),tick,
             spawn?.InstanceId ?? 0,spawn?.BNpcBaseId ?? 0);
     }
@@ -3456,7 +3474,7 @@ public sealed class Bridge : IDisposable
         if (InDutyWorld)
         {   // E24: inside a duty the return point is the duty's start (entrance), not the home aetheryte
             fields.ReviveHuman(CharacterId, tick);
-            var en = dutyHost!.Active!.Duty.Entrance ?? [0, 0, 0];
+            var en = DutyCheckpoint();
             fields.Relocate(CharacterId, FieldTerritory.Stand(fields.Territories[territory].Map.Collision, new Vector3((float)en[0], (float)en[1], (float)en[2])) ?? new Vector3((float)en[0], (float)en[1], (float)en[2]), 0, tick);
             ApplyWeakness("return " + why);
             if (fields.View(Career(), tick) is { } dv) Emit(new { type = "warp", x = dv.Self.X, y = dv.Self.Y, z = dv.Self.Z, rot = dv.Self.Facing, reason = "duty death return" });

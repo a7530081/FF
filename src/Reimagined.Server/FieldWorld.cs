@@ -1505,7 +1505,8 @@ public sealed partial class FieldWorlds
         m.State = MonsterState.Engaged; m.RoamTo = null;
         s.Engaged.Add(m);
         // E24: the duty host names the final boss (light party gains its 2nd limit bar when it is engaged)
-        if (s.Territory.Map.Kind == "instance" && InstanceFinalBosses.TryGetValue(s.Territory.Map.TerritoryId, out var finals) && finals.Contains(m.Spawn.BNpcNameId))
+        if (s.Territory.Map.Kind == "instance" && InstanceFinalBosses.TryGetValue(s.Territory.Map.TerritoryId, out var finals) && finals.Contains(m.Spawn.BNpcNameId) &&
+            (s.Territory.Map.TerritoryId!=1048 || m.Spawn.InstanceId==4305719))
             s.World.LimitFinalBoss = true;
         s.InCombat = true; s.PeaceSince = -1;
         foreach (var companion in s.Companions) s.World.AddEnmity(m.Spawn.Id, companion.Id, 1e-3);
@@ -1520,6 +1521,22 @@ public sealed partial class FieldWorlds
 
     /// <summary>E24: final-boss BNpcName ids per duty instance territory (set by the duty host).</summary>
     public Dictionary<int, HashSet<int>> InstanceFinalBosses { get; } = [];
+
+    public Vector3? UltimaCheckpoint(string characterId)
+    {
+        if (!sessions.TryGetValue(characterId,out var s) ||
+            s.Territory.Map is not {TerritoryId:1048,Kind:"instance",BgName:"w1d5"} map ||
+            !map.Pops.TryGetValue(4305700,out var pop)) return null;
+        return FieldTerritory.Stand(map.Collision,pop.Position,1.5f,3f);
+    }
+
+    public bool OpenUltimaRoom(string characterId,long tick)
+    {
+        if (UltimaCheckpoint(characterId) is not {} floor ||
+            ReleasePlacements(characterId,[4305719],tick)!=1) return false;
+        Relocate(characterId,floor,0,tick);
+        return true;
+    }
 
     /// <summary>E25 duty director (Sastasha, REF Kawari s1d1_re.lua spawn_boss/spawn_bnpc): per instance territory, the layout instance ids
     /// that are not spawned at entry. Set by the host before entry; <see cref="ReleasePlacements"/> brings them in at their home.</summary>
