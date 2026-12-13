@@ -208,6 +208,16 @@ def suites(args, rundir):
                      protects='Fake host walk and test aid boundaries'))
     dotnet('travel-wire', 'Reimagined.TravelChecks', 'fast', 'Travel and optional system guards', [ROOT],
            env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
+    dotnet('Crafting', 'Reimagined.Crafting.Checks', 'fast', 'Blacksmith recipe transaction rules',
+           [os.path.join(ROOT, 'data/original-client/systems/crafting/recipes.sample.json')])
+    dotnet('ManualCraft', 'Reimagined.ManualCraft.Checks', 'fast', 'Opt-in manual craft, inventory rollback and replay', [ROOT])
+    out.append(Suite('craft-replay', 'fast', [PY, '-B', 'work/original-client-run/e27_crafting_replay.py', '--applied'],
+                     protects='Crafting front and static bridge registration'))
+    exd = os.environ.get('E27_TC_EXD') or os.path.abspath(os.path.join(ROOT, '..', 'FINAL FANTASY XIV TC',
+                                                                      '素材提取', 'named_tables', 'exd'))
+    out.append(Suite('solo-catalogs', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     'work/codex/takeover3/pack-python/verify.py', '--installed'],
+                     env={'E27_TC_EXD': exd}, protects='Housing, Gold Saucer and repair reference checks'))
     dotnet('Gathering', 'Reimagined.Gathering.Checks', 'fast', 'Static gathering points and journal')
     dotnet('AdaptMail', 'Reimagined.AdaptMail.Checks', 'fast', 'Synthetic mailbox isolation and claims',
            env={'REIMAGINED_PROJECT': ROOT, 'REIMAGINED_MAIL_DUMP': '',

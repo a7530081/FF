@@ -422,7 +422,11 @@ Check("e20_shop_buyback_at_the_sold_price_newest_first_and_cleared_with_the_area
     var list = s.Buyback("character"); Eq(1, list.Count, "one line"); Eq(stackable.Id, list[0].Item, "item"); Eq(3, list[0].Qty, "qty"); Eq((long)unit, list[0].UnitPrice, "unit");
     True(s.ShopBuyback(Op(), shop, 5).Reason == "bad-index", "bad index");
     var gil = s.GetCharacter("owner", "character").Career.Gil;
-    var back = s.ShopBuyback(Op(), shop, 0);
+    Eq("bad-index", s.ShopBuyback(Op(), -1, 5).Reason, "default uses legacy index check");
+    Eq("unknown-shop", s.ShopBuyback(Op(), -1, 0, validateShop: true).Reason, "enabled validates shop");
+    Eq(gil, s.GetCharacter("owner", "character").Career.Gil, "refusal preserves gil");
+    Eq(1, s.Buyback("character").Count, "refusal preserves row");
+    var back = s.ShopBuyback(Op(), shop, 0, validateShop: true);
     True(back.Accepted, "buyback " + back.Reason); Eq(gil - unit * 3, back.GilAfter, "paid the sold price"); Eq(0, s.Buyback("character").Count, "line removed");
     True(s.GetInventorySnapshot(Op()).Slots.Where(x => x.ItemId == stackable.Id).Sum(x => x.Quantity) == 3, "stack back");
     s.ShopSell(Op(), shop, s.GetInventorySnapshot(Op()).Slots.First(x => x.ItemId == stackable.Id && InvContainers.IsBag(x.Container)).Container,

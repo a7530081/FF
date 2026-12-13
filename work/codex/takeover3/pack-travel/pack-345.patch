@@ -1,0 +1,311 @@
+diff --git a/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs b/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs
+index 7ea0de4..e27da2a 100644
+--- a/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs
++++ b/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs
+@@ -59,7 +59,7 @@ public static class E27MountsMinionsChecks
+             Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, null);
+             var offA = Fresh("off-a"); var offB = Fresh("off-b");
+             Party(offA, Duo); Party(offB, Duo);
+-            var offWrapped = Send(offA, T(10, "water", swim));
++            var offWrapped = Send(offA, T(10, "water", new JsonObject { ["mode"] = "swim", ["releasePartyMounts"] = true }));
+             var offPlain = JsonSerializer.SerializeToNode(offB.Host.Handle(T(10, "water", swim))!)!.AsObject();
+             check(offWrapped.ToJsonString() == offPlain.ToJsonString(), "E27-mm off: water swim through Wrap equals TravelHost.Handle byte for byte: " + offWrapped.ToJsonString());
+             check((bool?)offWrapped["accepted"] == true && Ids(offWrapped["released"]).Count == 0 && offWrapped["companionMounts"]?["ally-b"] is not null && offWrapped["e27"] is null,
+@@ -70,7 +70,7 @@ public static class E27MountsMinionsChecks
+             var on = Fresh("on-swim"); Party(on, Duo);
+             var seated = on.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
+             check(seated.Passengers.ContainsKey("ally-a") && seated.CompanionMounts.ContainsKey("ally-b"), "E27-mm on: ally-a on seat 1, ally-b on its own mount before the swim");
+-            var w = Send(on, T(11, "water", swim));
++            var w = Send(on, T(11, "water", new JsonObject { ["mode"] = "swim", ["releasePartyMounts"] = false, ["fromFlight"] = true }));
+             var after = on.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
+             check((bool?)w["accepted"] == true && (int?)w["mounted"] == 0 && Ids(w["released"]).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(["ally-a", "ally-b"])
+                   && Ids(w["releasedCompanionMounts"]).SequenceEqual(["ally-b"]) && (string?)w["e27"] == E27MountsMinionsHost.Tag
+diff --git a/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs b/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs
+index 2c5e472..d18028b 100644
+--- a/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs
++++ b/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs
+@@ -11,10 +11,7 @@ namespace Reimagined.OriginalFront;
+ ///
+ /// What it adds (engineering check only, nothing here was seen in the client):
+ ///  1. travel-op water mode "swim" (client CT 608, REFERENCE name; no row in docs/original-client-travel-packets.md, OPEN) while mounted on
+-///     the ground: main RunService.Water clears Passengers only and reports nobody released; CompanionMounts (AI members on their own mount)
+-///     survive (MEASURED RunService.Travel.cs Water "swim"). Here every passenger and own-mount member is taken off first with the existing
+-///     public RunService.Alight, then the normal Water call runs, and the answer's `released` lists them (implementation_choice; the Codex
+-///     alternative is the shared-file overload Water(..., releasePartyMounts) in work/codex/systems/handoff/default-off/mounts.patch, not used).
++///     the ground: Water atomically releases passengers and independently mounted party members on success.
+ ///     Flying (Water refuses "flying") and dive-from-flight (OF_DIVE) are left untouched.
+ ///  2. travel-op dismount: main Dismount clears CompanionMounts but only reports passengers in `released` (MEASURED RunService.Travel.cs
+ ///     Dismount). An accepted answer gets the own-mount members appended, so the front's existing result_steps sends their AC 930.
+@@ -46,24 +43,17 @@ public static class E27MountsMinionsHost
+         try { var who = op("e27-mm-probe"); pre = Probe(runs, who.OwnerId, who.CharacterId); }
+         catch (Exception e) { say?.Invoke("e27 mounts: probe failed, unchanged path: " + e.GetType().Name); return handle(m); }
+
+-        var released = new List<string>();
+-        var swim = what == "water" && (string?)m["mode"] == "swim" && (bool?)m["fromFlight"] != true;
+-        if (swim && pre.Mounted != 0 && !pre.Flying)
+-        {
+-            foreach (var id in pre.Passengers.Concat(pre.OwnMounts).Distinct())
+-            {
+-                try { released.AddRange(runs.Alight(op("e27-mm-water-alight"), id).Released); }
+-                catch (Exception e) { say?.Invoke($"e27 mounts: alight {id} before swim failed: {e.GetType().Name}"); }
+-            }
+-        }
+         var answer = handle(m);
+         if (answer is null) return null;
+         var node = JsonSerializer.SerializeToNode(answer)!.AsObject();
+-        var accepted = (bool?)node["accepted"] == true;
+-        if (what == "water" && released.Count == 0) return answer;                       // nothing was taken off: the answer is untouched
+-        if (what == "dismount" && (!accepted || pre.OwnMounts.Count == 0)) return answer;
++        if ((bool?)node["accepted"] != true) return answer;
+         var all = (node["released"] as JsonArray)?.Select(x => (string?)x ?? "").ToList() ?? [];
+-        foreach (var id in what == "water" ? released : pre.OwnMounts) if (!all.Contains(id)) all.Add(id);
++        if (what == "water" && ((string?)m["mode"] != "swim" || all.Count == 0)) return answer;
++        if (what == "dismount")
++        {
++            if (pre.OwnMounts.Count == 0) return answer;
++            foreach (var id in pre.OwnMounts) if (!all.Contains(id)) all.Add(id);
++        }
+         node["released"] = new JsonArray(all.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+         node["releasedCompanionMounts"] = new JsonArray(pre.OwnMounts.Where(all.Contains).Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+         node["e27"] = Tag;
+diff --git a/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs b/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs
+index 593efd9..e12c393 100644
+--- a/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs
++++ b/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs
+@@ -5,7 +5,7 @@ using Reimagined.Runs;
+ namespace Reimagined.OriginalFront;
+
+ /// <summary>
+-/// E27 lane wire-shops offline replay of the host entry point (<see cref="E27ShopsWire"/>) followed by the unchanged QuestHost, the same order
++/// E27 lane wire-shops offline replay of the host entry point (<see cref="E27ShopsWire"/>) followed by the QuestHost, the same order
+ /// the Program.cs hook gives. The front messages are the ones work/original-client-run/e27_shops_replay_test.py gets out of EventFlow from
+ /// encoded client packets (docs/original-client-event-packets.md 6b): sell [2, container, slot] on 486 (MEASURED E19), buy-back [3, index] on
+ /// 710 (REFERENCE Kawari). The stale shop id case cannot come out of the front (its window only opens for a shop in shops.json) and is a
+@@ -87,6 +87,7 @@ public static class E27ShopsChecks
+             var w = new E27ShopsWire(s, shops, Op, log.Add);
+             var stale = Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{EmptyShop}},"index":0,"via":"return","ctx":2}""");
+             check(w.Guard(stale) is null, "e27-shops off: Guard passes a stale-shop buy-back to QuestHost");
++            stale["validateShop"] = true;
+             var r = Route(w, q, stale);
+             check(r is not null && (bool?)r["accepted"] == true && (long)r["gil"]! == gil - unit * (long)qty,
+                 "e27-shops off: legacy behaviour kept, the stale-shop buy-back completes through QuestHost: " + r?.ToJsonString());
+@@ -104,6 +105,8 @@ public static class E27ShopsChecks
+                   && (long?)stale["ctx"] == 7 && (int?)stale["shopId"] == EmptyShop && (long)stale["gil"]! == gil && stale["buyback"]!.AsArray().Count == 1,
+                 "e27-shops on: stale-shop buy-back refused unknown-shop with the real gil and the unchanged buy-back list: " + stale?.ToJsonString());
+             check(s.Buyback("character").Count == 1 && s.GetCharacter("owner", "character").Career.Gil == gil, "e27-shops on: the refusal leaves gil and the list untouched");
++            var direct = Ans(q.Handle(Msg("""{"type":"shop-op","op":"buyback","shopId":-1,"index":0,"validateShop":false,"ctx":81}""")));
++            check((string?)direct?["reason"] == "unknown-shop" && s.Buyback("character").Count == 1, "e27-shops: direct host ignores client override");
+             var neg = Route(w, q, Msg("""{"type":"shop-op","op":"buyback","shopId":-1,"index":0,"ctx":8}"""));
+             check((string?)neg?["reason"] == "unknown-shop", "e27-shops on: shop id -1 refused unknown-shop");
+             // the refusal has QuestHost's shop-result keys
+diff --git a/src/Reimagined.OriginalFront/E27/TeleportWire.cs b/src/Reimagined.OriginalFront/E27/TeleportWire.cs
+index ca0dae7..5d736a3 100644
+--- a/src/Reimagined.OriginalFront/E27/TeleportWire.cs
++++ b/src/Reimagined.OriginalFront/E27/TeleportWire.cs
+@@ -5,14 +5,14 @@ namespace Reimagined.OriginalFront.E27;
+
+ /// <summary>
+ /// E27 wire-teleport lane (work/e27/lanes/wire-teleport/STATUS.md). Default OFF: nothing happens unless OF_E27_TELEPORT=1 when the host starts
+-/// (Attach returns null otherwise, and Program.cs keeps a null field). Inert until the three hooks in work/e27/lanes/wire-teleport/HOOKS.md are added.
++/// (Attach returns null otherwise, and Program.cs keeps a null field). TravelHost also reads the same switch for each call.
+ ///
+-/// What it does when on: a host-side guard in front of TravelHost.Handle for the aethernet op. The rules (RunService.Aethernet,
++/// What it does when on: a host-side guard in front of TravelHost.Handle for the aethernet op. The legacy rules (RunService.Aethernet,
+ /// RunService.Travel.cs:212) check group, attunement and arrival, but not that the SOURCE aetheryte row is in the territory the host believes
+ /// the character is in (work/e26/plan/systems-wiring.md section 4; work/e27/lanes/sys-teleport). This guard refuses such a jump with
+ /// reason "wrong-source-territory", code 4, before the rules run, so the position is never touched. The front already turns a refused aethernet
+ /// into ACS 203 {4} (client LogMessage 1661, MEASURED 0xa1cb50) plus a Conditions release (bridge_front.py r_travel_result).
+-/// This is an ALTERNATIVE to the default-off RunService overload (work/e27/lanes/sys-teleport/ref-default-off-teleport.patch): integrate one, not both.
++/// The shared RunService overload also checks callers entering TravelHost directly. When host territory is unknown it checks the stored town location.
+ ///
+ /// Values: source territory = TravelAether.Territory (aetherytes.json `territory`, client-sheet Aetheryte +0x2c, MEASURED column offset in
+ /// docs/original-client-travel-packets.md section 4). Host territory 0 (unknown) is passed through unchanged (no guess). Nothing here was run
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+index 5234244..82c3be4 100644
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -4521,6 +4521,8 @@ public static class SelfTest
+         RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
+         E27.HousingChecks.Run(Check);   // E27 wire-housing (E27/HousingHost.cs): sets and restores OF_HOUSING itself
+         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
++        var teleportFailures = E27.TeleportWire.SelfCheck(TravelCatalog.Load(Path.Combine(a.ProjectRoot, "data/original-client/travel")));
++        Check(teleportFailures.Count == 0, "E27 teleport checks " + string.Join("; ", teleportFailures));
+         E27ShopsChecks.Run(a.ProjectRoot, Check);   // E27 wire-shops (E27/E27ShopsChecks.cs): sets and restores its own switch
+         TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
+         E27.GatheringWireChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-gathering (own save, switches passed in, never from the shell)
+diff --git a/src/Reimagined.OriginalFront/QuestHost.cs b/src/Reimagined.OriginalFront/QuestHost.cs
+index 956e399..4fbd6b6 100644
+--- a/src/Reimagined.OriginalFront/QuestHost.cs
++++ b/src/Reimagined.OriginalFront/QuestHost.cs
+@@ -132,7 +132,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
+                 {
+                     // E19: sell names (container, slot) as the client's shop window sends it ([2, container, slot], MEASURED); the whole stack is sold
+                     var o = name == "buy" ? runs.ShopBuy(op("shop-buy"), I("shopId"), I("index"), I("qty")) : name == "sell" ? runs.ShopSell(op("shop-sell"), I("shopId"), I("container"), I("slot"))
+-                        : name == "buyback" ? runs.ShopBuyback(op("shop-buyback"), I("shopId"), I("index"))
++                        : name == "buyback" ? runs.ShopBuyback(op("shop-buyback"), I("shopId"), I("index"), validateShop: Environment.GetEnvironmentVariable("OF_SHOP_BUYBACK_VALIDATE") == "1")
+                         : name == "list" ? new ShopOutcome("list", true, null, I("shopId"), 0, 0, 0, [], 0, [])
+                         : new ShopOutcome(name, false, "unknown-op", I("shopId"), 0, I("qty"), 0, [], 0, []);
+                     foreach (var n in o.Notes) say("shops: " + n);
+diff --git a/src/Reimagined.OriginalFront/TravelHost.cs b/src/Reimagined.OriginalFront/TravelHost.cs
+index 2271a5f..c9e9df7 100644
+--- a/src/Reimagined.OriginalFront/TravelHost.cs
++++ b/src/Reimagined.OriginalFront/TravelHost.cs
+@@ -109,7 +109,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
+                 "return" when ((bool?)m["commit"] ?? true) && (bool?)m["ko"] != true && ReturnRecastOn && DateTime.UtcNow < returnReadyAt => TravelOutcome.No("return", "recast"),
+                 "return" => Recast(runs.TravelReturn(op(what), c, (bool?)m["commit"] ?? true), ((bool?)m["commit"] ?? true) && (bool?)m["ko"] != true),
+                 "set-home" => runs.SetHome(op(what), I("aetheryte")),
+-                "aethernet" => runs.Aethernet(op(what), I("from"), I("to"), c),
++                "aethernet" => runs.Aethernet(op(what), I("from"), I("to"), c, validateSource: Environment.GetEnvironmentVariable("OF_E27_TELEPORT") == "1"),
+                 "zone-line" => runs.TravelZoneLine(op(what), L("exitId"), c),
+                 "mount" => runs.Mount(op(what), I("mount"), c),
+                 "dismount" => runs.Dismount(op(what), (bool?)m["onGround"] ?? true),
+@@ -118,7 +118,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
+                 "fly" when inDuty?.Invoke() == true => TravelOutcome.No("fly", "in-duty"),   // E17: never inside a duty (the host's territory is the frozen field one)
+                 "fly" => runs.Takeoff(op(what), c),
+                 "land" => runs.Land(op(what)),
+-                "water" => runs.Water(op(what), (string?)m["mode"] ?? "", (bool?)m["diveAllowed"] ?? false, (bool?)m["fromFlight"] ?? false),   // E17: fromFlight only from an OF_DIVE=1 front
++                "water" => runs.Water(op(what), (string?)m["mode"] ?? "", (bool?)m["diveAllowed"] ?? false, (bool?)m["fromFlight"] ?? false, releasePartyMounts: Environment.GetEnvironmentVariable("OF_E27_MOUNTS_MINIONS") == "1"),   // E17: fromFlight only from an OF_DIVE=1 front
+                 "unlock-mount" => runs.UnlockMount(op(what), I("mount")),
+                 "unlock-flight" => runs.UnlockFlight(op(what), I("territory")),
+                 "move" => runs.TravelMove(op(what), (double?)m["x"] ?? 0, (double?)m["y"] ?? 0, (double?)m["z"] ?? 0, (double?)m["rot"] ?? 0),
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+index fb0d35a..8c10064 100644
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -357,12 +357,19 @@ public sealed partial class RunService
+     public void ClearBuyback(string characterId) { lock (buyback) buyback.Remove(characterId); }
+
+     /// <summary>E20 owner item 4: buy back line <paramref name="index"/> (client window [3, index], REFERENCE Kawari) at qty x the price it sold for.</summary>
+-    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index) => store.Mutate(operation, new { kind = "shop-buyback", operation.CharacterId, shopId, index }, state =>
++    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index) => ShopBuyback(operation, shopId, index, validateShop: false);
++
++    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index, bool validateShop) => store.Mutate(operation, new { kind = validateShop ? "shop-buyback-validated" : "shop-buyback", operation.CharacterId, shopId, index }, state =>
+     {
+         var career = Own(state, operation);
+         RequireOutsideRunOrField(state, career);
+         var list = BuybackOf(career.CharacterId);
+         ShopOutcome No(string r, int item = 0, long total = 0, int qty = 0) => new("buyback", false, r, shopId, item, qty, total, [], career.Gil, []);
++        if (validateShop)
++        {
++            if (shopCatalog is null) return No("shops-unavailable");
++            if (shopCatalog.Find(shopId) is null) return No("unknown-shop");
++        }
+         if (index < 0 || index >= list.Count) return No("bad-index");
+         var line = list[index];
+         var itemRules = ItemRules();
+diff --git a/src/Reimagined.Runs/RunService.Travel.cs b/src/Reimagined.Runs/RunService.Travel.cs
+index c33a2c3..7224c7e 100644
+--- a/src/Reimagined.Runs/RunService.Travel.cs
++++ b/src/Reimagined.Runs/RunService.Travel.cs
+@@ -209,12 +209,16 @@ public sealed partial class RunService
+     });
+
+     /// <summary>Aethernet: free (implementation_choice; no fee in any sheet), same AethernetGroup as the shard/aetheryte the player stands at, destination attuned.</summary>
+-    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx) => store.Mutate(operation, new { kind = "travel-aethernet", operation.CharacterId, fromId, toId, ctx }, state =>
++    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx) => Aethernet(operation, fromId, toId, ctx, validateSource: false);
++
++    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx, bool validateSource) => store.Mutate(operation, new { kind = validateSource ? "travel-aethernet-validated" : "travel-aethernet", operation.CharacterId, fromId, toId, ctx }, state =>
+     {
+         var career = Own(state, operation); var cat = TCat(); var st = TravelOf(career);
+         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("aethernet", rb);
+         if (ctx.InCombat) return TravelOutcome.No("aethernet", "in-combat");
+         if (!cat.Aetherytes.TryGetValue(fromId, out var from) || !cat.Aetherytes.TryGetValue(toId, out var to)) return TravelOutcome.No("aethernet", "unknown-aetheryte");
++        if (validateSource && (ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId) != from.Territory)
++            return TravelOutcome.No("aethernet", "wrong-source-territory");
+         if (from.Group == 0 || from.Group != to.Group || fromId == toId) return TravelOutcome.No("aethernet", "not-same-network");
+         if (!AttunedOf(career).Contains(fromId) || !AttunedOf(career).Contains(toId)) return TravelOutcome.No("aethernet", "not-attuned");
+         if (to.Arrival is null) return TravelOutcome.No("aethernet", "arrival-unresolved");
+@@ -335,11 +339,21 @@ public sealed partial class RunService
+     /// diveAllowed is supplied by the host from the territory's water data (gap: no sheet column).
+     /// <para>E17 (OF_DIVE=1 only; the front sends fromFlight only then): the client also dives from flight (dive gate 0x1721100 accepts flying or swimming,
+     /// MEASURED-STATIC); the mount is kept and Flying ends (implementation_choice). Default callers pass fromFlight false: unchanged.</para></summary>
+-    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight = false) => store.Mutate(operation, fromFlight ? new { kind = "travel-water", operation.CharacterId, mode, diveAllowed, fromFlight } : (object)new { kind = "travel-water", operation.CharacterId, mode, diveAllowed }, state =>
++    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight = false) => Water(operation, mode, diveAllowed, fromFlight, releasePartyMounts: false);
++
++    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight, bool releasePartyMounts) => store.Mutate(operation, releasePartyMounts ? (object)new { kind = "travel-water-party-release", operation.CharacterId, mode, diveAllowed, fromFlight } : fromFlight ? new { kind = "travel-water", operation.CharacterId, mode, diveAllowed, fromFlight } : (object)new { kind = "travel-water", operation.CharacterId, mode, diveAllowed }, state =>
+     {
+         var career = Own(state, operation); var st = TravelOf(career);
+         switch (mode)
+         {
++            case "swim" when releasePartyMounts:
++                if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying");
++                var released = st.Passengers.Keys.Union(st.CompanionMounts.Keys).ToList();
++                st.Mounted = 0;
++                st.Passengers.Clear();
++                st.CompanionMounts.Clear();
++                st.Swimming = true;
++                return Fill("water", career, st, TCat(), released: released);
+             case "swim": if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying"); st.Mounted = 0; st.Passengers.Clear(); st.Swimming = true; break;
+             case "dive" when fromFlight && st.Flying: if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Flying = false; st.Diving = true; break;
+             case "dive": if (!st.Swimming) return TravelOutcome.No("water", "not-swimming"); if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Diving = true; break;
+diff --git a/tests/Reimagined.Quests.Checks/Program.cs b/tests/Reimagined.Quests.Checks/Program.cs
+index 567f262..4440c57 100644
+--- a/tests/Reimagined.Quests.Checks/Program.cs
++++ b/tests/Reimagined.Quests.Checks/Program.cs
+@@ -422,7 +422,11 @@ Check("e20_shop_buyback_at_the_sold_price_newest_first_and_cleared_with_the_area
+     var list = s.Buyback("character"); Eq(1, list.Count, "one line"); Eq(stackable.Id, list[0].Item, "item"); Eq(3, list[0].Qty, "qty"); Eq((long)unit, list[0].UnitPrice, "unit");
+     True(s.ShopBuyback(Op(), shop, 5).Reason == "bad-index", "bad index");
+     var gil = s.GetCharacter("owner", "character").Career.Gil;
+-    var back = s.ShopBuyback(Op(), shop, 0);
++    Eq("bad-index", s.ShopBuyback(Op(), -1, 5).Reason, "default uses legacy index check");
++    Eq("unknown-shop", s.ShopBuyback(Op(), -1, 0, validateShop: true).Reason, "enabled validates shop");
++    Eq(gil, s.GetCharacter("owner", "character").Career.Gil, "refusal preserves gil");
++    Eq(1, s.Buyback("character").Count, "refusal preserves row");
++    var back = s.ShopBuyback(Op(), shop, 0, validateShop: true);
+     True(back.Accepted, "buyback " + back.Reason); Eq(gil - unit * 3, back.GilAfter, "paid the sold price"); Eq(0, s.Buyback("character").Count, "line removed");
+     True(s.GetInventorySnapshot(Op()).Slots.Where(x => x.ItemId == stackable.Id).Sum(x => x.Quantity) == 3, "stack back");
+     s.ShopSell(Op(), shop, s.GetInventorySnapshot(Op()).Slots.First(x => x.ItemId == stackable.Id && InvContainers.IsBag(x.Container)).Container,
+diff --git a/tests/Reimagined.Travel.Checks/Program.cs b/tests/Reimagined.Travel.Checks/Program.cs
+index 2aa74f7..076309b 100644
+--- a/tests/Reimagined.Travel.Checks/Program.cs
++++ b/tests/Reimagined.Travel.Checks/Program.cs
+@@ -183,6 +183,25 @@ Check("aethernet_same_group_attuned_free_and_refusals", () =>
+     Attune(s, Uldah, shards[0].Id);
+     var ok = s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130)); True(ok.Accepted, "aethernet " + ok.Reason); Eq(0L, ok.Fee, "free");
+     Eq(shards[0].Arrival![0], ok.X, "arrival x");
++    var savedSwitch = Environment.GetEnvironmentVariable("OF_E27_TELEPORT");
++    try
++    {
++        var host = new TravelHost(s, _ => Op(), _ => { }, () => (140, false, false));
++        foreach (var flag in new[] { "0", "true", "1" })
++        {
++            Environment.SetEnvironmentVariable("OF_E27_TELEPORT", flag);
++            var msg = new JsonObject { ["type"] = "travel-op", ["op"] = "aethernet", ["from"] = (int)Uldah, ["to"] = (int)shards[0].Id, ["validateSource"] = flag != "1" };
++            var answer = Jn(host.Handle(msg)!);
++            Eq(flag != "1", (bool)answer["accepted"]!, "source validation is host-only");
++            if (flag == "1") Eq("wrong-source-territory", (string?)answer["reason"], "direct host validates territory");
++        }
++    }
++    finally { Environment.SetEnvironmentVariable("OF_E27_TELEPORT", savedSwitch); }
++    True(s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140)).Accepted, "original caller uses stored network eligibility");
++    var before = s.GetCharacter("owner", "character").Career.TownLocation;
++    Eq("wrong-source-territory", s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140), validateSource: true).Reason, "enabled checks supplied territory");
++    Eq(before, s.GetCharacter("owner", "character").Career.TownLocation, "refusal preserves position");
++    True(s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130), validateSource: true).Accepted, "enabled accepts valid source");
+     Attune(s, Gridania);
+     Eq("not-same-network", s.Aethernet(Op(), Uldah, Gridania, Field(t: 130)).Reason, "other city network");
+     Eq("not-same-network", s.Aethernet(Op(), Uldah, Uldah, Field(t: 130)).Reason, "same row");
+@@ -278,6 +297,23 @@ Check("flight_flag_is_cleared_by_force_dismount_and_zone_change_without_unlock",
+ });
+
+ // ------------------------------------------------------------------------------------------------------ water
++Check("swimming_party_mount_release_is_opt_in", () =>
++{
++    foreach (var enabled in new[] { false, true })
++    {
++        var service = Fresh("swim-party-" + enabled);
++        service.UnlockMount(Op(), mountIds.Duo);
++        service.Mount(Op(), mountIds.Duo, Field());
++        var seated = service.SeatCompanions(Op(), ["seat", "other"], Field());
++        True(seated.Passengers.ContainsKey("seat") && seated.CompanionMounts!.ContainsKey("other"), "party mounted");
++        var result = enabled ? service.Water(Op(), "swim", true, false, releasePartyMounts: true) : service.Water(Op(), "swim", true);
++        True(result.Accepted && result.Mounted == 0 && result.Passengers.Count == 0, "both enter water");
++        Eq(enabled, result.Released.Contains("seat"), "release notification is opt-in");
++        Eq(enabled, result.Released.Contains("other"), "independent release notification is opt-in");
++        Eq(!enabled, result.CompanionMounts!.ContainsKey("other"), "independent mount cleared only when enabled");
++    }
++});
++
+ Check("swim_dive_surface_states_and_speeds", () =>
+ {
+     var s = Fresh("w", 140); s.UnlockMount(Op(), mountIds.Gobu); s.Mount(Op(), mountIds.Gobu, Field());

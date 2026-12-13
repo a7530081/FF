@@ -17,9 +17,8 @@ namespace Reimagined.OriginalFront.E27;
 /// never a client success claim. Job, level, materials and the result come from the server-side port only; any client field such as
 /// "success", "item", "qty", "craftType" or "level" is ignored.
 ///
-/// The rules are reached through <see cref="ICraftingWirePort"/>. At HEAD no RunService method can take several materials and grant the result
-/// in one SaveStore mutation, so the port stays unbound (null) and an enabled host answers "crafting-rules-not-attached". Binding it needs
-/// the sys-crafting CraftingRules moved into src/Reimagined.Runs plus one RunService partial and a persisted attempt (HOOKS.md part B).
+/// OF_CRAFT_MANUAL=1 additionally selects the three-recipe TEST AID port. Settlement is a single SaveStore mutation.
+/// Begin/cancel reserve nothing. In-flight attempts are deliberately not resumed after host restart.
 /// Attempt state lives in this host only (lost on restart: persistence OPEN). Slot objects use the inventory host's {c, s, item, qty, hq, cond, primary}.
 /// </summary>
 public interface ICraftingWirePort

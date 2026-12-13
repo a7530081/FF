@@ -5,14 +5,14 @@ namespace Reimagined.OriginalFront.E27;
 
 /// <summary>
 /// E27 wire-teleport lane (work/e27/lanes/wire-teleport/STATUS.md). Default OFF: nothing happens unless OF_E27_TELEPORT=1 when the host starts
-/// (Attach returns null otherwise, and Program.cs keeps a null field). Inert until the three hooks in work/e27/lanes/wire-teleport/HOOKS.md are added.
+/// (Attach returns null otherwise, and Program.cs keeps a null field). TravelHost also reads the same switch for each call.
 ///
-/// What it does when on: a host-side guard in front of TravelHost.Handle for the aethernet op. The rules (RunService.Aethernet,
+/// What it does when on: a host-side guard in front of TravelHost.Handle for the aethernet op. The legacy rules (RunService.Aethernet,
 /// RunService.Travel.cs:212) check group, attunement and arrival, but not that the SOURCE aetheryte row is in the territory the host believes
 /// the character is in (work/e26/plan/systems-wiring.md section 4; work/e27/lanes/sys-teleport). This guard refuses such a jump with
 /// reason "wrong-source-territory", code 4, before the rules run, so the position is never touched. The front already turns a refused aethernet
 /// into ACS 203 {4} (client LogMessage 1661, MEASURED 0xa1cb50) plus a Conditions release (bridge_front.py r_travel_result).
-/// This is an ALTERNATIVE to the default-off RunService overload (work/e27/lanes/sys-teleport/ref-default-off-teleport.patch): integrate one, not both.
+/// The shared RunService overload also checks callers entering TravelHost directly. When host territory is unknown it checks the stored town location.
 ///
 /// Values: source territory = TravelAether.Territory (aetherytes.json `territory`, client-sheet Aetheryte +0x2c, MEASURED column offset in
 /// docs/original-client-travel-packets.md section 4). Host territory 0 (unknown) is passed through unchanged (no guess). Nothing here was run

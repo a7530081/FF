@@ -59,7 +59,7 @@ public static class E27MountsMinionsChecks
             Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, null);
             var offA = Fresh("off-a"); var offB = Fresh("off-b");
             Party(offA, Duo); Party(offB, Duo);
-            var offWrapped = Send(offA, T(10, "water", swim));
+            var offWrapped = Send(offA, T(10, "water", new JsonObject { ["mode"] = "swim", ["releasePartyMounts"] = true }));
             var offPlain = JsonSerializer.SerializeToNode(offB.Host.Handle(T(10, "water", swim))!)!.AsObject();
             check(offWrapped.ToJsonString() == offPlain.ToJsonString(), "E27-mm off: water swim through Wrap equals TravelHost.Handle byte for byte: " + offWrapped.ToJsonString());
             check((bool?)offWrapped["accepted"] == true && Ids(offWrapped["released"]).Count == 0 && offWrapped["companionMounts"]?["ally-b"] is not null && offWrapped["e27"] is null,
@@ -70,7 +70,7 @@ public static class E27MountsMinionsChecks
             var on = Fresh("on-swim"); Party(on, Duo);
             var seated = on.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
             check(seated.Passengers.ContainsKey("ally-a") && seated.CompanionMounts.ContainsKey("ally-b"), "E27-mm on: ally-a on seat 1, ally-b on its own mount before the swim");
-            var w = Send(on, T(11, "water", swim));
+            var w = Send(on, T(11, "water", new JsonObject { ["mode"] = "swim", ["releasePartyMounts"] = false, ["fromFlight"] = true }));
             var after = on.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
             check((bool?)w["accepted"] == true && (int?)w["mounted"] == 0 && Ids(w["released"]).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(["ally-a", "ally-b"])
                   && Ids(w["releasedCompanionMounts"]).SequenceEqual(["ally-b"]) && (string?)w["e27"] == E27MountsMinionsHost.Tag

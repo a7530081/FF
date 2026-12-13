@@ -1,0 +1,59 @@
+{
+  "hosts": {
+    "housing": {
+      "host": "src/Reimagined.OriginalFront/E27/HousingHost.cs",
+      "flag": "OF_HOUSING",
+      "anchors": {
+        "house-interior-open": 74,
+        "house-exit-open": 76
+      }
+    },
+    "gold-saucer": {
+      "host": "src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs",
+      "flag": "OF_SAUCER",
+      "anchors": {
+        "triad-window-open": 98,
+        "mgp-sync": 68,
+        "TryApply(": 40
+      }
+    },
+    "repair": {
+      "host": "src/Reimagined.OriginalFront/E27/RepairMateriaHost.cs",
+      "flag": "OF_REPAIR",
+      "anchors": {
+        "ConditionFull = 30000": 35,
+        "self-repair-open": 87,
+        "materia-open": 77,
+        "fee-open": 105,
+        "commit-open": 110
+      }
+    }
+  },
+  "modules": {
+    "housing": {
+      "path": "work/codex/systems/housing/rules/housing.py",
+      "catalogSha256": "449465bb32cdefbde62af8b35ae5d9cd91c6cb31ba7d713d6035c1f098851f02",
+      "moduleSha256": "badc6f5f288b1b84942569d88b4add4ce9715ebbc990ae37786ea16e7db5a574",
+      "checks": [
+        "PASS single owner, indoor/yard catalog, navigation, bounds rejection, inventory conservation, replay"
+      ]
+    },
+    "gold-saucer": {
+      "path": "work/codex/systems/gold-saucer/rules/saucer.py",
+      "catalogSha256": "6d8c8cea22d1ccb9006fb754390324f51505b0b72c749168b4ea706b17e607cd",
+      "moduleSha256": "70f89459119cfff6bcb5aa04205dee8415e5883e3aaf3240fd44e9cd71b8b932",
+      "checks": [
+        "PASS native catalog, weekly 0..4 suffix, mini reveals and one-time settlement, rules 4/6/8",
+        "PASS native basic rules, turn rejection, both starters, 9 moves, four directions, ties, deterministic NPC, hand-inclusive scores"
+      ]
+    },
+    "repair": {
+      "path": "work/codex/systems/repair/rules/repair.py",
+      "catalogSha256": "bc4d097dce19c068444cd8fb9224aab46c2a3cc93cbe63f41d0cdd4fba0f616b",
+      "moduleSha256": "d16ed9f69a4c1810ba3d376e84c1c526782d024bdf15363c0702f73c51c0cb5e",
+      "checks": [
+        "PASS NPC full condition with verified fee, personal material/job/target guards, normal materia slot capacity"
+      ]
+    }
+  }
+}

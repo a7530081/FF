@@ -101,7 +101,7 @@ public sealed class Bridge : IDisposable
     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
     private E27.GatheringWireHost? gatherHost;   // E27 wire-gathering (work/e27/lanes/wire-gathering): only with OF_GATHER=1
-    private E27.CraftingWireHost? craftHost;   // E27 wire-crafting (E27/CraftingWire.cs), only with OF_CRAFT=1; port unbound = refusals, work/e27/lanes/wire-crafting/HOOKS.md
+    private E27.CraftingWireHost? craftHost;   // E27 wire-crafting (E27/CraftingWire.cs), only with OF_CRAFT=1; manual settlement also needs OF_CRAFT_MANUAL=1
     private E27AdaptMarketHost? marketHost;   // E27 adapt-market (改編): NPC-simulated market board, only with OF_E27_MARKET=1
     private MailHost? mailHost;         // adapt-mail (work/e27/lanes/adapt-mail): 莫古利信箱 (改編), only with OF_ADAPT_MAIL=1
     private E27.ChocoboCompanion? e27Chocobo;   // E27 c5-sys-chocobo-companion (OF_E27_CHOCOBO_COMPANION=1 only), work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md
@@ -241,7 +241,7 @@ public sealed class Bridge : IDisposable
             Environment.GetEnvironmentVariable("OF_NO_LOOT") == "1" ? null : LootTable.Load(Path.Combine(project, "data/original-client/items/loot.json"), itemData),
             testKit: Environment.GetEnvironmentVariable("OF_INV_TEST_KIT") == "1");
         inventory = new InventoryHost(runs, Op, Say);
-        if (Environment.GetEnvironmentVariable(E27.CraftingWireHost.Switch) == "1") craftHost = new E27.CraftingWireHost(true, null, Op, Say);   // E27 wire-crafting: rules port OPEN (HOOKS.md part B)
+        if (Environment.GetEnvironmentVariable(E27.CraftingWireHost.Switch) == "1") craftHost = new E27.CraftingWireHost(true, E27.CraftingRunsPort.TryAttach(runs, project, Say), Op, Say);
         if (Environment.GetEnvironmentVariable("OF_ADAPT_MAIL") == "1") mailHost = new MailHost(runs, Op, Say, absorbStore: Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_STORE") == "1");   // adapt-mail HOOK
         if (E27.RepairMateriaHost.SwitchOn) e27Repair = new E27.RepairMateriaHost(() => E27.RepairMateriaRunsAdapter.View(runs.ReadInventorySlots(Owner, CharacterId)), Say);
         // store lane: data/original-client/store/catalogue.json (+ unlock-items.json). OF_STORE=1 only (default off)
@@ -4522,6 +4522,8 @@ public static class SelfTest
         RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
         E27.HousingChecks.Run(Check);   // E27 wire-housing (E27/HousingHost.cs): sets and restores OF_HOUSING itself
         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
+        var teleportFailures = E27.TeleportWire.SelfCheck(TravelCatalog.Load(Path.Combine(a.ProjectRoot, "data/original-client/travel")));
+        Check(teleportFailures.Count == 0, "E27 teleport checks " + string.Join("; ", teleportFailures));
         E27ShopsChecks.Run(a.ProjectRoot, Check);   // E27 wire-shops (E27/E27ShopsChecks.cs): sets and restores its own switch
         TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
         E27.GatheringWireChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-gathering (own save, switches passed in, never from the shell)

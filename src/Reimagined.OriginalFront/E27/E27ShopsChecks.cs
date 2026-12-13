@@ -5,7 +5,7 @@ using Reimagined.Runs;
 namespace Reimagined.OriginalFront;
 
 /// <summary>
-/// E27 lane wire-shops offline replay of the host entry point (<see cref="E27ShopsWire"/>) followed by the unchanged QuestHost, the same order
+/// E27 lane wire-shops offline replay of the host entry point (<see cref="E27ShopsWire"/>) followed by the QuestHost, the same order
 /// the Program.cs hook gives. The front messages are the ones work/original-client-run/e27_shops_replay_test.py gets out of EventFlow from
 /// encoded client packets (docs/original-client-event-packets.md 6b): sell [2, container, slot] on 486 (MEASURED E19), buy-back [3, index] on
 /// 710 (REFERENCE Kawari). The stale shop id case cannot come out of the front (its window only opens for a shop in shops.json) and is a
@@ -87,6 +87,7 @@ public static class E27ShopsChecks
             var w = new E27ShopsWire(s, shops, Op, log.Add);
             var stale = Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{EmptyShop}},"index":0,"via":"return","ctx":2}""");
             check(w.Guard(stale) is null, "e27-shops off: Guard passes a stale-shop buy-back to QuestHost");
+            stale["validateShop"] = true;
             var r = Route(w, q, stale);
             check(r is not null && (bool?)r["accepted"] == true && (long)r["gil"]! == gil - unit * (long)qty,
                 "e27-shops off: legacy behaviour kept, the stale-shop buy-back completes through QuestHost: " + r?.ToJsonString());
@@ -104,6 +105,8 @@ public static class E27ShopsChecks
                   && (long?)stale["ctx"] == 7 && (int?)stale["shopId"] == EmptyShop && (long)stale["gil"]! == gil && stale["buyback"]!.AsArray().Count == 1,
                 "e27-shops on: stale-shop buy-back refused unknown-shop with the real gil and the unchanged buy-back list: " + stale?.ToJsonString());
             check(s.Buyback("character").Count == 1 && s.GetCharacter("owner", "character").Career.Gil == gil, "e27-shops on: the refusal leaves gil and the list untouched");
+            var direct = Ans(q.Handle(Msg("""{"type":"shop-op","op":"buyback","shopId":-1,"index":0,"validateShop":false,"ctx":81}""")));
+            check((string?)direct?["reason"] == "unknown-shop" && s.Buyback("character").Count == 1, "e27-shops: direct host ignores client override");
             var neg = Route(w, q, Msg("""{"type":"shop-op","op":"buyback","shopId":-1,"index":0,"ctx":8}"""));
             check((string?)neg?["reason"] == "unknown-shop", "e27-shops on: shop id -1 refused unknown-shop");
             // the refusal has QuestHost's shop-result keys

@@ -132,7 +132,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 {
                     // E19: sell names (container, slot) as the client's shop window sends it ([2, container, slot], MEASURED); the whole stack is sold
                     var o = name == "buy" ? runs.ShopBuy(op("shop-buy"), I("shopId"), I("index"), I("qty")) : name == "sell" ? runs.ShopSell(op("shop-sell"), I("shopId"), I("container"), I("slot"))
-                        : name == "buyback" ? runs.ShopBuyback(op("shop-buyback"), I("shopId"), I("index"))
+                        : name == "buyback" ? runs.ShopBuyback(op("shop-buyback"), I("shopId"), I("index"), validateShop: Environment.GetEnvironmentVariable("OF_SHOP_BUYBACK_VALIDATE") == "1")
                         : name == "list" ? new ShopOutcome("list", true, null, I("shopId"), 0, 0, 0, [], 0, [])
                         : new ShopOutcome(name, false, "unknown-op", I("shopId"), 0, I("qty"), 0, [], 0, []);
                     foreach (var n in o.Notes) say("shops: " + n);

@@ -151,3 +151,8 @@ OF_E27_TELEPORT、OF_E27_CHOCOBO_COMPANION、OF_E27_GLAMOUR、OF_E27_GC 全部�
 ## 6A 補充
 
 樵鳴洞 CFC 12 僅保留 enc-arr-d3，排除 d2 重複版本。離線資料已核對，進場、最後首領到離場交付仍等實機。其餘未量測選項不變。
+
+
+## 2.0 八包驗收補充
+
+商店買回沿用 OF_SHOP_BUYBACK_VALIDATE。城內傳送與坐騎開關、正反例見 [三包](../codex/takeover3/pack-travel/README.md)。手動製作限 OF_CRAFT=1 及 OF_CRAFT_MANUAL=1，試鍛鐵配方 1–3，分開看取消、滿包、成功重送及重登。見[製作與採集](../codex/takeover3/pack-craft/report.md)。房屋、金碟、修理僅有[離線規則](../codex/takeover3/pack-python/README.md)結果。

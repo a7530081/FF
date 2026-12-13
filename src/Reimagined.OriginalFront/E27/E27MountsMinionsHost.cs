@@ -11,10 +11,7 @@ namespace Reimagined.OriginalFront;
 ///
 /// What it adds (engineering check only, nothing here was seen in the client):
 ///  1. travel-op water mode "swim" (client CT 608, REFERENCE name; no row in docs/original-client-travel-packets.md, OPEN) while mounted on
-///     the ground: main RunService.Water clears Passengers only and reports nobody released; CompanionMounts (AI members on their own mount)
-///     survive (MEASURED RunService.Travel.cs Water "swim"). Here every passenger and own-mount member is taken off first with the existing
-///     public RunService.Alight, then the normal Water call runs, and the answer's `released` lists them (implementation_choice; the Codex
-///     alternative is the shared-file overload Water(..., releasePartyMounts) in work/codex/systems/handoff/default-off/mounts.patch, not used).
+///     the ground: Water atomically releases passengers and independently mounted party members on success.
 ///     Flying (Water refuses "flying") and dive-from-flight (OF_DIVE) are left untouched.
 ///  2. travel-op dismount: main Dismount clears CompanionMounts but only reports passengers in `released` (MEASURED RunService.Travel.cs
 ///     Dismount). An accepted answer gets the own-mount members appended, so the front's existing result_steps sends their AC 930.
@@ -46,24 +43,17 @@ public static class E27MountsMinionsHost
         try { var who = op("e27-mm-probe"); pre = Probe(runs, who.OwnerId, who.CharacterId); }
         catch (Exception e) { say?.Invoke("e27 mounts: probe failed, unchanged path: " + e.GetType().Name); return handle(m); }
 
-        var released = new List<string>();
-        var swim = what == "water" && (string?)m["mode"] == "swim" && (bool?)m["fromFlight"] != true;
-        if (swim && pre.Mounted != 0 && !pre.Flying)
-        {
-            foreach (var id in pre.Passengers.Concat(pre.OwnMounts).Distinct())
-            {
-                try { released.AddRange(runs.Alight(op("e27-mm-water-alight"), id).Released); }
-                catch (Exception e) { say?.Invoke($"e27 mounts: alight {id} before swim failed: {e.GetType().Name}"); }
-            }
-        }
         var answer = handle(m);
         if (answer is null) return null;
         var node = JsonSerializer.SerializeToNode(answer)!.AsObject();
-        var accepted = (bool?)node["accepted"] == true;
-        if (what == "water" && released.Count == 0) return answer;                       // nothing was taken off: the answer is untouched
-        if (what == "dismount" && (!accepted || pre.OwnMounts.Count == 0)) return answer;
+        if ((bool?)node["accepted"] != true) return answer;
         var all = (node["released"] as JsonArray)?.Select(x => (string?)x ?? "").ToList() ?? [];
-        foreach (var id in what == "water" ? released : pre.OwnMounts) if (!all.Contains(id)) all.Add(id);
+        if (what == "water" && ((string?)m["mode"] != "swim" || all.Count == 0)) return answer;
+        if (what == "dismount")
+        {
+            if (pre.OwnMounts.Count == 0) return answer;
+            foreach (var id in pre.OwnMounts) if (!all.Contains(id)) all.Add(id);
+        }
         node["released"] = new JsonArray(all.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
         node["releasedCompanionMounts"] = new JsonArray(pre.OwnMounts.Where(all.Contains).Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
         node["e27"] = Tag;

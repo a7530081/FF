@@ -109,7 +109,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
                 "return" when ((bool?)m["commit"] ?? true) && (bool?)m["ko"] != true && ReturnRecastOn && DateTime.UtcNow < returnReadyAt => TravelOutcome.No("return", "recast"),
                 "return" => Recast(runs.TravelReturn(op(what), c, (bool?)m["commit"] ?? true), ((bool?)m["commit"] ?? true) && (bool?)m["ko"] != true),
                 "set-home" => runs.SetHome(op(what), I("aetheryte")),
-                "aethernet" => runs.Aethernet(op(what), I("from"), I("to"), c),
+                "aethernet" => runs.Aethernet(op(what), I("from"), I("to"), c, validateSource: Environment.GetEnvironmentVariable("OF_E27_TELEPORT") == "1"),
                 "zone-line" => runs.TravelZoneLine(op(what), L("exitId"), c),
                 "mount" => runs.Mount(op(what), I("mount"), c),
                 "dismount" => runs.Dismount(op(what), (bool?)m["onGround"] ?? true),
@@ -118,7 +118,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
                 "fly" when inDuty?.Invoke() == true => TravelOutcome.No("fly", "in-duty"),   // E17: never inside a duty (the host's territory is the frozen field one)
                 "fly" => runs.Takeoff(op(what), c),
                 "land" => runs.Land(op(what)),
-                "water" => runs.Water(op(what), (string?)m["mode"] ?? "", (bool?)m["diveAllowed"] ?? false, (bool?)m["fromFlight"] ?? false),   // E17: fromFlight only from an OF_DIVE=1 front
+                "water" => runs.Water(op(what), (string?)m["mode"] ?? "", (bool?)m["diveAllowed"] ?? false, (bool?)m["fromFlight"] ?? false, releasePartyMounts: Environment.GetEnvironmentVariable("OF_E27_MOUNTS_MINIONS") == "1"),   // E17: fromFlight only from an OF_DIVE=1 front
                 "unlock-mount" => runs.UnlockMount(op(what), I("mount")),
                 "unlock-flight" => runs.UnlockFlight(op(what), I("territory")),
                 "move" => runs.TravelMove(op(what), (double?)m["x"] ?? 0, (double?)m["y"] ?? 0, (double?)m["z"] ?? 0, (double?)m["rot"] ?? 0),

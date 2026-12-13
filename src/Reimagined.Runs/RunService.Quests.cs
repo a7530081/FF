@@ -357,12 +357,19 @@ public sealed partial class RunService
     public void ClearBuyback(string characterId) { lock (buyback) buyback.Remove(characterId); }
 
     /// <summary>E20 owner item 4: buy back line <paramref name="index"/> (client window [3, index], REFERENCE Kawari) at qty x the price it sold for.</summary>
-    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index) => store.Mutate(operation, new { kind = "shop-buyback", operation.CharacterId, shopId, index }, state =>
+    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index) => ShopBuyback(operation, shopId, index, validateShop: false);
+
+    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index, bool validateShop) => store.Mutate(operation, new { kind = validateShop ? "shop-buyback-validated" : "shop-buyback", operation.CharacterId, shopId, index }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
         var list = BuybackOf(career.CharacterId);
         ShopOutcome No(string r, int item = 0, long total = 0, int qty = 0) => new("buyback", false, r, shopId, item, qty, total, [], career.Gil, []);
+        if (validateShop)
+        {
+            if (shopCatalog is null) return No("shops-unavailable");
+            if (shopCatalog.Find(shopId) is null) return No("unknown-shop");
+        }
         if (index < 0 || index >= list.Count) return No("bad-index");
         var line = list[index];
         var itemRules = ItemRules();

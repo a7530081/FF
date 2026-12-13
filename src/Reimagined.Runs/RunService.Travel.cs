@@ -209,12 +209,16 @@ public sealed partial class RunService
     });
 
     /// <summary>Aethernet: free (implementation_choice; no fee in any sheet), same AethernetGroup as the shard/aetheryte the player stands at, destination attuned.</summary>
-    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx) => store.Mutate(operation, new { kind = "travel-aethernet", operation.CharacterId, fromId, toId, ctx }, state =>
+    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx) => Aethernet(operation, fromId, toId, ctx, validateSource: false);
+
+    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx, bool validateSource) => store.Mutate(operation, new { kind = validateSource ? "travel-aethernet-validated" : "travel-aethernet", operation.CharacterId, fromId, toId, ctx }, state =>
     {
         var career = Own(state, operation); var cat = TCat(); var st = TravelOf(career);
         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("aethernet", rb);
         if (ctx.InCombat) return TravelOutcome.No("aethernet", "in-combat");
         if (!cat.Aetherytes.TryGetValue(fromId, out var from) || !cat.Aetherytes.TryGetValue(toId, out var to)) return TravelOutcome.No("aethernet", "unknown-aetheryte");
+        if (validateSource && (ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId) != from.Territory)
+            return TravelOutcome.No("aethernet", "wrong-source-territory");
         if (from.Group == 0 || from.Group != to.Group || fromId == toId) return TravelOutcome.No("aethernet", "not-same-network");
         if (!AttunedOf(career).Contains(fromId) || !AttunedOf(career).Contains(toId)) return TravelOutcome.No("aethernet", "not-attuned");
         if (to.Arrival is null) return TravelOutcome.No("aethernet", "arrival-unresolved");
@@ -335,11 +339,21 @@ public sealed partial class RunService
     /// diveAllowed is supplied by the host from the territory's water data (gap: no sheet column).
     /// <para>E17 (OF_DIVE=1 only; the front sends fromFlight only then): the client also dives from flight (dive gate 0x1721100 accepts flying or swimming,
     /// MEASURED-STATIC); the mount is kept and Flying ends (implementation_choice). Default callers pass fromFlight false: unchanged.</para></summary>
-    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight = false) => store.Mutate(operation, fromFlight ? new { kind = "travel-water", operation.CharacterId, mode, diveAllowed, fromFlight } : (object)new { kind = "travel-water", operation.CharacterId, mode, diveAllowed }, state =>
+    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight = false) => Water(operation, mode, diveAllowed, fromFlight, releasePartyMounts: false);
+
+    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight, bool releasePartyMounts) => store.Mutate(operation, releasePartyMounts ? (object)new { kind = "travel-water-party-release", operation.CharacterId, mode, diveAllowed, fromFlight } : fromFlight ? new { kind = "travel-water", operation.CharacterId, mode, diveAllowed, fromFlight } : (object)new { kind = "travel-water", operation.CharacterId, mode, diveAllowed }, state =>
     {
         var career = Own(state, operation); var st = TravelOf(career);
         switch (mode)
         {
+            case "swim" when releasePartyMounts:
+                if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying");
+                var released = st.Passengers.Keys.Union(st.CompanionMounts.Keys).ToList();
+                st.Mounted = 0;
+                st.Passengers.Clear();
+                st.CompanionMounts.Clear();
+                st.Swimming = true;
+                return Fill("water", career, st, TCat(), released: released);
             case "swim": if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying"); st.Mounted = 0; st.Passengers.Clear(); st.Swimming = true; break;
             case "dive" when fromFlight && st.Flying: if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Flying = false; st.Diving = true; break;
             case "dive": if (!st.Swimming) return TravelOutcome.No("water", "not-swimming"); if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Diving = true; break;

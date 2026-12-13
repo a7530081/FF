@@ -183,6 +183,25 @@ Check("aethernet_same_group_attuned_free_and_refusals", () =>
     Attune(s, Uldah, shards[0].Id);
     var ok = s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130)); True(ok.Accepted, "aethernet " + ok.Reason); Eq(0L, ok.Fee, "free");
     Eq(shards[0].Arrival![0], ok.X, "arrival x");
+    var savedSwitch = Environment.GetEnvironmentVariable("OF_E27_TELEPORT");
+    try
+    {
+        var host = new TravelHost(s, _ => Op(), _ => { }, () => (140, false, false));
+        foreach (var flag in new[] { "0", "true", "1" })
+        {
+            Environment.SetEnvironmentVariable("OF_E27_TELEPORT", flag);
+            var msg = new JsonObject { ["type"] = "travel-op", ["op"] = "aethernet", ["from"] = (int)Uldah, ["to"] = (int)shards[0].Id, ["validateSource"] = flag != "1" };
+            var answer = Jn(host.Handle(msg)!);
+            Eq(flag != "1", (bool)answer["accepted"]!, "source validation is host-only");
+            if (flag == "1") Eq("wrong-source-territory", (string?)answer["reason"], "direct host validates territory");
+        }
+    }
+    finally { Environment.SetEnvironmentVariable("OF_E27_TELEPORT", savedSwitch); }
+    True(s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140)).Accepted, "original caller uses stored network eligibility");
+    var before = s.GetCharacter("owner", "character").Career.TownLocation;
+    Eq("wrong-source-territory", s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140), validateSource: true).Reason, "enabled checks supplied territory");
+    Eq(before, s.GetCharacter("owner", "character").Career.TownLocation, "refusal preserves position");
+    True(s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130), validateSource: true).Accepted, "enabled accepts valid source");
     Attune(s, Gridania);
     Eq("not-same-network", s.Aethernet(Op(), Uldah, Gridania, Field(t: 130)).Reason, "other city network");
     Eq("not-same-network", s.Aethernet(Op(), Uldah, Uldah, Field(t: 130)).Reason, "same row");
@@ -278,6 +297,23 @@ Check("flight_flag_is_cleared_by_force_dismount_and_zone_change_without_unlock",
 });
 
 // ------------------------------------------------------------------------------------------------------ water
+Check("swimming_party_mount_release_is_opt_in", () =>
+{
+    foreach (var enabled in new[] { false, true })
+    {
+        var service = Fresh("swim-party-" + enabled);
+        service.UnlockMount(Op(), mountIds.Duo);
+        service.Mount(Op(), mountIds.Duo, Field());
+        var seated = service.SeatCompanions(Op(), ["seat", "other"], Field());
+        True(seated.Passengers.ContainsKey("seat") && seated.CompanionMounts!.ContainsKey("other"), "party mounted");
+        var result = enabled ? service.Water(Op(), "swim", true, false, releasePartyMounts: true) : service.Water(Op(), "swim", true);
+        True(result.Accepted && result.Mounted == 0 && result.Passengers.Count == 0, "both enter water");
+        Eq(enabled, result.Released.Contains("seat"), "release notification is opt-in");
+        Eq(enabled, result.Released.Contains("other"), "independent release notification is opt-in");
+        Eq(!enabled, result.CompanionMounts!.ContainsKey("other"), "independent mount cleared only when enabled");
+    }
+});
+
 Check("swim_dive_surface_states_and_speeds", () =>
 {
     var s = Fresh("w", 140); s.UnlockMount(Op(), mountIds.Gobu); s.Mount(Op(), mountIds.Gobu, Field());
