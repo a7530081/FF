@@ -546,6 +546,31 @@ Check("enemy_loot_is_idempotent_stable_and_empty_without_a_table", () =>
     var op = Op(); var a = s.GrantEnemyLoot(op, 2, "kill-x"); var b = s.GrantEnemyLoot(op, 2, "kill-x");
     Eq(a.Loot!.Count, b.Loot!.Count, "replay of the same operation returns the same result");
 });
+Check("starter appearance and non-weapon moves with class change enabled", () =>
+{
+    var msg = new JsonObject { ["race"] = 8, ["tribe"] = 16, ["gender"] = 1 };
+    True(InventoryHost.StarterAppearance(msg, false) is null);
+    var look = InventoryHost.StarterAppearance(msg, true)!;
+    Eq(8, look.RaceId); Eq(16, look.TribeId); Eq(1, look.Gender);
+    msg["tribe"] = 1;
+    True(InventoryHost.StarterAppearance(msg, true) is null);
+    using var s = NewService(FreshSave("starter-receipt"));
+    s.CreateCharacter(Op(), "THM", appearance: look);
+    var host = new InventoryHost(s, _ => Op(), _ => {}) {
+        SafeReceipt = true, ClassChange = _ => throw new Exception("body is not a weapon") };
+    var slots = JsonSerializer.SerializeToNode(host.Sync())!["slots"]!.AsArray();
+    var body = (int)slots.Single(x => (int)x!["c"]! == 1000 && (int)x["s"]! == 3)!["item"]!;
+    True(starters.RaceClothes(8, 1).Contains(body));
+    var probe = Op();
+    var request = new InventoryRequest("move", 1000, 3, 1, body, 3202, 11);
+    True(s.WeaponClassChangeTarget(probe, request, true) is null);
+    True(s.WeaponClassChangeTarget(probe, request, true) is null);
+    var move = new JsonObject { ["ctx"] = 1L, ["op"] = "move", ["srcC"] = 1000, ["srcS"] = 3,
+        ["srcQ"] = 1, ["srcItem"] = body, ["dstC"] = 3202, ["dstS"] = 11 };
+    var result = JsonSerializer.SerializeToNode(host.Operate(move))!;
+    True((bool)result["accepted"]!, result.ToJsonString());
+    Eq(false, (bool)JsonSerializer.SerializeToNode(host.Operate(move))!["accepted"]!);
+});
 Check("host_messages_have_the_shape_the_python_front_reads_and_are_written_for_the_contract_test", () =>
 {
     var save = FreshSave("host");

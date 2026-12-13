@@ -2699,7 +2699,8 @@ public sealed class Bridge : IDisposable
         if (!runs.ListCharacters(Owner).Any(c => c.CharacterId == id))
         {
             var job = (string?)m["job"] ?? throw new ArgumentException("select of a new character without job");
-            runs.CreateCharacter(Op("create"), job, (string?)m["name"]);
+            runs.CreateCharacter(Op("create"), job, (string?)m["name"],
+                InventoryHost.StarterAppearance(m, Environment.GetEnvironmentVariable("OF_STARTER_APPEARANCE") == "1"));
             if (catalog.Job(job).StarterEquipmentId is { } wid && encounters.Equipment.TryGetValue(wid, out var weapon))
             {
                 runs.GrantEquipment(Op("starter-weapon"), wid);

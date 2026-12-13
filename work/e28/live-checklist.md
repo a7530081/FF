@@ -78,3 +78,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 ## E28 live3 #10 跨區衰弱 OPEN
 
 OF_WEAKNESS_CLOCK=1。記錄復活時刻、狀態 43 秒數、換區前後秒數。確認倒數不增加、100 秒內再復活為 44、到期再復活回到 43。對照組關閉開關。
+
+## E28 live3 #11 建角與裝備 OPEN
+
+新角開 OF_STARTER_APPEARANCE=1 比對大廳、進場及背包衣服。OF_INVENTORY_RECEIPT=1 並保留 OF_CLASS_CHANGE=1，移動身體裝備到空衣櫃格，確認無無效收據錯誤、無錯誤轉職，換回並重登檢查。

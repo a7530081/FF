@@ -19,6 +19,16 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
     private readonly HashSet<string> lootKeys = new(StringComparer.Ordinal);
     /// <summary>E21 class change by weapon: called with the target class before the equip is applied; true = the class was switched.</summary>
     public Func<string, bool>? ClassChange { get; set; }
+    public bool SafeReceipt { get; init; } = Environment.GetEnvironmentVariable("OF_INVENTORY_RECEIPT") == "1";
+
+    public static CharacterAppearance? StarterAppearance(JsonObject message, bool enabled)
+    {
+        if (!enabled || message["race"] is not JsonValue r || !r.TryGetValue<int>(out var race)
+            || message["tribe"] is not JsonValue t || !t.TryGetValue<int>(out var tribe)
+            || message["gender"] is not JsonValue g || !g.TryGetValue<int>(out var gender)
+            || race is < 1 or > 8 || gender is < 0 or > 1 || tribe < 2 * race - 1 || tribe > 2 * race) return null;
+        return new CharacterAppearance(RaceId: race, TribeId: tribe, Gender: gender);
+    }
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
     private static object Equipped(EquippedModel e) => new { slot = e.Slot, item = e.ItemId, main = e.MainModel, sub = e.SubModel, hq = e.Hq };
@@ -40,7 +50,7 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
         var request = new InventoryRequest(name, I("srcC"), I("srcS"), I("srcQ"), I("srcItem"), I("dstC"), I("dstS"), I("dstQ"), I("dstItem"));
         try
         {
-            if (ClassChange is not null && runs.WeaponClassChangeTarget(op("inv-class-probe"), request) is { } target)
+            if (ClassChange is not null && runs.WeaponClassChangeTarget(op(SafeReceipt ? "inv-class-v2" : "inv-class-probe"), request, SafeReceipt) is { } target)
                 say(ClassChange(target) ? $"inventory: class change to {target} by weapon" : $"inventory: class change to {target} refused");
             var o = runs.InventoryOperate(op("inv-op"), request);
             if (!o.Result.Accepted) say($"inventory: refused {name} {request.SrcContainer}/{request.SrcSlot} -> {request.DstContainer}/{request.DstSlot}: {o.Result.Reason}");

@@ -512,6 +512,8 @@ def select_character(za, z, log=print, hp0=100, mp0=10000):
     extra = {'openingTerritory': z['opening_territory']} if z.get('opening_territory') else {}
     if extra:
         log('OPENING select: new character -> opening territory %s (OF_OPENING=1; the rules host decides)' % z['opening_territory'])
+    if os.environ.get('OF_STARTER_APPEARANCE') == '1':
+        extra.update({k: z[k] for k in ('race', 'tribe', 'gender') if k in z})
     m = LINK.select(careerId=z['career_id'], name=z['name'], job=z['job'], classJob=z['class_id'],
                     startTerritory=z['start_territory'], startPos=list(z['start_pos']) if z['start_pos'] else None,
                     weaponItem=z.get('weapon_item'), **extra)

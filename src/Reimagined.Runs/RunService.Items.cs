@@ -147,8 +147,15 @@ public sealed partial class RunService
     /// switch to when <paramref name="request"/> puts a main-hand weapon into the equipped main-hand slot that the current job cannot use but an
     /// already unlocked class can (a guild already joined); null otherwise. Never unlocks anything: only classes in UnlockedJobs qualify.
     /// </summary>
-    public string? WeaponClassChangeTarget(Operation operation, InventoryRequest request) => store.Mutate(operation,
-        new { kind = "class-change-probe", operation.CharacterId, request }, state =>
+    public string? WeaponClassChangeTarget(Operation operation, InventoryRequest request, bool safeReceipt = false)
+    {
+        var payload = new { kind = safeReceipt ? "class-change-probe-v2" : "class-change-probe", operation.CharacterId, request };
+        if (!safeReceipt) return store.Mutate(operation, payload, Probe);
+        // SaveStore rejects null receipts. The empty string is never a job id.
+        var job = store.Mutate(operation, payload, state => Probe(state) ?? string.Empty);
+        return job.Length == 0 ? null : job;
+
+        string? Probe(SaveState state)
         {
             var career = Own(state, operation);
             if (items is null) return null;
@@ -161,7 +168,8 @@ public sealed partial class RunService
             if (!row.Slots.Contains(0) || items.UsableBy(row, career.SelectedJobId)) return null;
             return career.UnlockedJobs.Where(j => catalog.Jobs.Any(job => job.Id == j && job.BaseJobId is null) && items.UsableBy(row, j))
                 .OrderBy(j => j, StringComparer.Ordinal).FirstOrDefault();
-        });
+        }
+    }
 
     /// <summary>E21 original-front-death-durability-v1 (T3 consolegameswiki Gear Durability: 2 % per KO): every equipped item loses 600 of
     /// its 30000 condition (floor 0). killKey makes one KO count once.</summary>

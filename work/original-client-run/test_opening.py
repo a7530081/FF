@@ -119,6 +119,10 @@ EXPECT = lambda z: dict(careerId=z['career_id'], name=z['name'], job=z['job'], c
 m_off, za_off, logs_off = select_message(base[7])
 check('switch off: the select message is byte-for-byte the old one (same keys, same order, no openingTerritory)',
       json.dumps(m_off, ensure_ascii=False) == json.dumps(EXPECT(base[7]), ensure_ascii=False) and not any('OPENING' in x for x in logs_off), m_off)
+from unittest.mock import patch
+with patch.dict(os.environ, OF_STARTER_APPEARANCE='1'):
+    gear, _, _ = select_message(dict(base[7], race=8, tribe=16, gender=1))
+    check('starter appearance forwards just three extra fields', gear == dict(m_off, race=8, tribe=16, gender=1))
 m_on, za_on, logs_on = select_message(on_new[7])
 check('switch on, new record: the select message is the old one plus openingTerritory 182 at the end; the front takes the territory the rules answer',
       json.dumps(m_on, ensure_ascii=False) == json.dumps(dict(EXPECT(on_new[7]), openingTerritory=182), ensure_ascii=False) and za_on.territory == 182
