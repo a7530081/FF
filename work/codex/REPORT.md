@@ -1727,3 +1727,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67201](hw-base/67201-receipts/STATUS.md)　九路重播至領獎，2578 項檢查，實際落點 OPEN。[五版缺證](hw-base/67201-receipts/pending.md)
 
 [67699](hw-base/67699-chain/STATUS.md)　場景 24 條件重播 12 路，1633 項檢查，實際派送 OPEN。
+
+[67201 收據保留](hw-base/67201-retention/STATUS.md)　十次錯誤請求後正確領獎從 0／9 至 9／9，舊進度與真實落點 OPEN。

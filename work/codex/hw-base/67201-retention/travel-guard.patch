@@ -1,0 +1,36 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -61,3 +61,6 @@
+
+-    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
++    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
++        strictTravel && questId==67201 ? Refuse("accept",questId,"travel-proof-required") :
++        TravelAcceptCore(operation,questId,npc,new { kind = "quest-accept", operation.CharacterId, questId, npc });
++    private QuestOutcome TravelAcceptCore(Operation operation,int questId,int npc,object payload,string? digest=null) => store.Mutate(operation,payload, state =>
+     {
+@@ -74,2 +77,3 @@
+         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
++        if(digest!=null)p.TravelHistory67201=digest;
+         return new QuestOutcome("accept", questId, true, null, entry, false, false, null, [], p.Slot);
+@@ -77,3 +81,5 @@
+
+-    public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
++    public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
++        strictTravel && questId==67201 ? Refuse("talk",questId,"travel-proof-required") :
++        store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
+     {
+@@ -88,3 +94,5 @@
+     /// <summary>E24: EObj / location objective (QuestRules.Interact). Receipted like every other quest op.</summary>
+-    public QuestOutcome QuestInteract(Operation operation, int questId, int eobj, int instance = 0, int action = 0) => store.Mutate(operation,
++    public QuestOutcome QuestInteract(Operation operation, int questId, int eobj, int instance = 0, int action = 0) =>
++        strictTravel && questId==67201 ? Refuse("interact",questId,"travel-proof-required") :
++        store.Mutate(operation,
+         new { kind = "quest-interact", operation.CharacterId, questId, eobj, instance, action }, state =>
+@@ -178,3 +186,5 @@
+     /// </summary>
+-    public QuestOutcome QuestComplete(Operation operation, int questId, int npc, int choice) => store.Mutate(operation,
++    public QuestOutcome QuestComplete(Operation operation, int questId, int npc, int choice) =>
++        strictTravel && questId==67201 ? Refuse("complete",questId,"travel-proof-required") :
++        store.Mutate(operation,
+         new { kind = "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
