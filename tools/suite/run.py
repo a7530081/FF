@@ -136,6 +136,9 @@ def suites(args, rundir):
             out.append(Suite('bridge-close-guard', 'extra', argv, cwd=FRONT, group=PORT_GROUP,
                              env={'SUITE_FRONT_DLL': front, 'OF_COMBAT_CLOSE_GUARD': '1'},
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
+    for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check'):
+        out.append(Suite(script, 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')],
+                         protects='Offline duty weather or coffer replay and local data consistency'))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],
                      protects='Deferred combat events before and after connection close'))
     out.append(Suite('battle-registers', 'fast', [PY, '-B', 'tools/suite/check_battle_registers.py'],

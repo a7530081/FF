@@ -1,0 +1,325 @@
+{
+ "questId": 66300,
+ "name": "埋在聖堂中的疑惑",
+ "nativeId": "GaiUsa602_00764",
+ "level": 32,
+ "genre": "支線任務：薩納蘭",
+ "groups": [
+  "unlock:dungeon-unlock"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1005021,
+  "name": "奈德里克・艾恩哈特",
+  "territoryId": 140,
+  "levelRow": 4265812,
+  "position": [
+   -472.485,
+   23.029,
+   -354.971
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006220,
+  "name": "比比姆",
+  "territoryId": 146,
+  "levelRow": 4253259,
+  "position": [
+   185.748,
+   13.866,
+   -443.198
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1005021,
+     "name": "奈德里克・艾恩哈特",
+     "territoryId": 140,
+     "levelRow": 4265812,
+     "position": [
+      -472.485,
+      23.029,
+      -354.971
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1005021,
+     "actorName": "奈德里克・艾恩哈特",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "奈德里克有情報想要告訴冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006220,
+     "name": "比比姆",
+     "territoryId": 146,
+     "levelRow": 4253259,
+     "position": [
+      185.748,
+      13.866,
+      -443.198
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和喀恩埋沒聖堂的比比姆對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006220,
+     "actorName": "比比姆",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "奈德里克向冒險者介紹了南薩納蘭的喀恩埋沒聖堂。和聖堂入口處的比比姆交談。"
+  }
+ ],
+ "rewards": {
+  "gil": 1518,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [
+  {
+   "cfcId": 9,
+   "name": "古代遺跡喀恩埋沒聖堂",
+   "territoryId": 1267,
+   "levelRequired": 35,
+   "evidence": "client-sheet"
+  }
+ ],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/66300.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27gu1": {
+  "enabled": false,
+  "lane": "gap-unlock-1",
+  "status": "CANDIDATE",
+  "note": "the quest has no closed capability token only if requiresCapabilities has no token missing from the served sets; the unlock effects are PENDING (nothing applies them)",
+  "requiresCapabilities": [],
+  "capabilityEvidence": {},
+  "generatorCapabilities": [
+   "instance-duty"
+  ],
+  "servedHostAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedFrontAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "eobjPlacements": {},
+  "npcPlacementsResolved": [],
+  "questParams": {
+   "instructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1005021
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1006220
+    },
+    {
+     "instruction": "UNLOCK_IMAGE_DUNGEON",
+     "arg": 86
+    },
+    {
+     "instruction": "UNLOCK_ADD_NEW_CONTENT_TO_CF",
+     "arg": 3702
+    },
+    {
+     "instruction": "SCREENIMAGE1",
+     "arg": 91
+    },
+    {
+     "instruction": "HOW_TO_000",
+     "arg": 134
+    },
+    {
+     "instruction": "INSTANCEDUNGEON0",
+     "arg": 9
+    }
+   ],
+   "enemyRows": [],
+   "eobjectIds": [],
+   "eventRangeRows": []
+  },
+  "killRows": [],
+  "killBindings": [],
+  "dataReadyGroups": null,
+  "previousStatus": [],
+  "defineBindings": [],
+  "originalGates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])"
+  ],
+  "unlock": {
+   "groups": [
+    "unlock:dungeon-unlock"
+   ],
+   "setMemberships": [
+    {
+     "set": "dungeon-unlock",
+     "role": "instance-unlock",
+     "note": "Quest.InstanceContentUnlock -> CFC 9 古代遺跡喀恩埋沒聖堂 (ContentType 迷宮挑戰)"
+    }
+   ],
+   "effects": [
+    {
+     "kind": "duty-unlock",
+     "cfcId": 9,
+     "name": "古代遺跡喀恩埋沒聖堂",
+     "territoryId": 1267,
+     "basis": "Quest.InstanceContentUnlock (local sheet)",
+     "label": "MEASURED",
+     "duty": {
+      "cfcId": 9,
+      "dutyFile": null,
+      "note": "no data/original-client/duties/cfc-9.json (no duty data: the duty cannot be entered by DutyHost either)"
+     },
+     "systemSide": "rules: record the unlocked duty when the quest completes (the quest is the unlock; DutyHost.Unlocked() today reads DutyDef.UnlockQuest of a data/original-client/duties/cfc-<n>.json file and w.QuestsSeen, src/Reimagined.OriginalFront/DutyHost.cs:66-69), so a duty file with unlock.msqQuest = this quest is needed; client: the Duty Finder list needs the \"duty unlocked\" bit, whose storage is UNKNOWN (work/original-client-run/duty_flow.py:163-165; candidate ACS 131 UnlockInstanceContent {InstanceContent row, 1}, REFERENCE only, work/original-client-run/duty_director.py:34, work/e26/specs/duty-packets.md:76)"
+    }
+   ],
+   "dutyClearRequirements": [],
+   "unlockParams": [
+    {
+     "instruction": "UNLOCK_IMAGE_DUNGEON",
+     "arg": 86
+    },
+    {
+     "instruction": "UNLOCK_ADD_NEW_CONTENT_TO_CF",
+     "arg": 3702
+    },
+    {
+     "instruction": "HOW_TO_000",
+     "arg": 134
+    },
+    {
+     "instruction": "INSTANCEDUNGEON0",
+     "arg": 9
+    }
+   ],
+   "presentationNote": "UNLOCK_IMAGE_DUNGEON / HOW_TO_nnn / SCREENIMAGEn / UNLOCK_ADD_NEW_CONTENT_TO_CF args are script instructions of the quest (MEASURED, Quest.QuestParams); what the client shows for them (unlock image, how-to page, new-content notice) and which sheet their arg indexes is OPEN",
+   "unlocksJsonRecord": true
+  }
+ }
+}

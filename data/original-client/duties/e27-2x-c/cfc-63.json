@@ -1,0 +1,208 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty2x-c",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "enabled": false,
+ "duty": {
+  "cfc": 63,
+  "tcName": "極 伊弗利特殲滅戰",
+  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
+  "dutyClass": "trial",
+  "territoryType": 295,
+  "instanceContentRow": 20008,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "membersPerParty": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "col8": 2,
+   "col9": 2,
+   "col10": 2,
+   "col11": 2
+  },
+  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 70,
+  "itemLevelSync": 0,
+  "timeLimitMin": 60,
+  "sheetUnlockQuestColumn": 0,
+  "category": "trial_extreme",
+  "difficulty": "extreme",
+  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
+  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
+ },
+ "entry": {
+  "questLinks": [
+   {
+    "quest": 66733,
+    "tcName": "登峰造極的火神伊弗利特",
+    "instruction": "INSTANCEDUNGEON0",
+    "source": "data/story/quests/quests/66733.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66732,
+      "name": "登峰造極的土神泰坦"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [
+     {
+      "todoIndex": 2,
+      "completesSeq": 3,
+      "text": "完成極 伊弗利特殲滅戰",
+      "resultListener": 5010000
+     }
+    ],
+    "bossBNpcBaseField": 0
+   },
+   {
+    "quest": 66845,
+    "tcName": "登峰造極的蠻神",
+    "instruction": "INSTANCEDUNGEON2",
+    "source": "data/story/quests/quests/66845.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66734,
+      "name": "對抗蠻神之力"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [
+     {
+      "todoIndex": 2,
+      "completesSeq": 1,
+      "text": "完成極 伊弗利特殲滅戰 獲取〔…〕",
+      "resultListener": 5010000
+     }
+    ],
+    "bossBNpcBaseField": 0
+   },
+   {
+    "quest": 67206,
+    "tcName": "鍋嫌壺黑",
+    "instruction": "INSTANCEDUNGEON0",
+    "source": "data/story/quests/quests/67206.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66097,
+      "name": "黃道無雙"
+     },
+     {
+      "id": 67823,
+      "name": "黃道無雙"
+     }
+    ],
+    "previousQuestJoin": "any",
+    "contentResultTodosInDutyTerritory": [
+     {
+      "todoIndex": 3,
+      "completesSeq": 4,
+      "text": "完成極伊弗利特殲滅戰 獲取〔…〕",
+      "resultListener": 5010000
+     }
+    ],
+    "bossBNpcBaseField": 0
+   }
+  ],
+  "unlockByQuestReward": [],
+  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
+  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
+  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
+ },
+ "bosses": {
+  "candidates": [
+   {
+    "bnpcName": 1185,
+    "tcName": "伊弗利特",
+    "sameTextRows": [
+     9288
+    ],
+    "sources": [
+     "boss_aggro_distances",
+     "bossmod:Ex4Ifrit",
+     "sapphire_legacy_layouts"
+    ],
+    "bases": [
+     {
+      "bnpcBase": 211,
+      "modelChara": 304,
+      "rank": 2,
+      "modelPath": "chara/monster/m0096/obj/body/b0001/model/m0096b0001.mdl",
+      "helper": false,
+      "legacyPlacementCount": 9
+     },
+     {
+      "bnpcBase": 434,
+      "modelChara": 480,
+      "rank": 0,
+      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+      "helper": true,
+      "legacyPlacementCount": 1
+     },
+     {
+      "bnpcBase": 2312,
+      "modelChara": 480,
+      "rank": 0,
+      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+      "helper": true,
+      "legacyPlacementCount": 1
+     }
+    ],
+    "baseVerdict": "candidate",
+    "baseCandidate": 211,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   }
+  ],
+  "lodestoneBossListEn": [
+   {
+    "section": 0,
+    "name": "Ifrit"
+   }
+  ],
+  "finalBoss": 1185,
+  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
+  "nameOnlyCandidates": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
+ },
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "questAdvance": [
+   {
+    "quest": 66733,
+    "completesSeq": 3,
+    "text": "完成極 伊弗利特殲滅戰"
+   },
+   {
+    "quest": 66845,
+    "completesSeq": 1,
+    "text": "完成極 伊弗利特殲滅戰 獲取〔…〕"
+   },
+   {
+    "quest": 67206,
+    "completesSeq": 4,
+    "text": "完成極伊弗利特殲滅戰 獲取〔…〕"
+   }
+  ],
+  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
+  "winBgmRow": null,
+  "chest": "OPEN",
+  "exit": "OPEN",
+  "clearImage": "OPEN"
+ },
+ "open": [
+  "death -> duty clear trigger",
+  "native placement/BNpcBase of the final actor",
+  "arrival PopRange",
+  "chest/clear image/exit/return reward",
+  "whether Duty Finder lists the duty on the TC client",
+  "ilvl gate behaviour (sheet value only)"
+ ]
+}

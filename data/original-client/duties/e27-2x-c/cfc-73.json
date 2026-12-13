@@ -1,0 +1,137 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty2x-c",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "enabled": false,
+ "duty": {
+  "cfc": 73,
+  "tcName": "極 利維坦殲滅戰",
+  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
+  "dutyClass": "trial",
+  "territoryType": 359,
+  "instanceContentRow": 20018,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "membersPerParty": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "col8": 2,
+   "col9": 2,
+   "col10": 2,
+   "col11": 2
+  },
+  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 80,
+  "itemLevelSync": 0,
+  "timeLimitMin": 60,
+  "sheetUnlockQuestColumn": 0,
+  "category": "trial_extreme",
+  "difficulty": "extreme",
+  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
+  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
+ },
+ "entry": {
+  "questLinks": [
+   {
+    "quest": 66949,
+    "tcName": "登峰造極的水神利維坦",
+    "instruction": "rewards.instanceContentUnlock",
+    "source": "data/story/quests/quests/66949.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66899,
+      "name": "混沌的漩渦"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [],
+    "bossBNpcBaseField": null
+   }
+  ],
+  "unlockByQuestReward": [
+   {
+    "quest": 66949,
+    "tcName": "登峰造極的水神利維坦"
+   }
+  ],
+  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
+  "entryUnlock": "quest-reward",
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
+  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
+ },
+ "bosses": {
+  "candidates": [
+   {
+    "bnpcName": 2550,
+    "tcName": "利維坦",
+    "sameTextRows": [
+     2505,
+     8486
+    ],
+    "sources": [
+     "boss_aggro_distances",
+     "sapphire_legacy_layouts"
+    ],
+    "bases": [
+     {
+      "bnpcBase": 2802,
+      "modelChara": 305,
+      "rank": 2,
+      "modelPath": "chara/monster/m0097/obj/body/b0001/model/m0097b0001.mdl",
+      "helper": false,
+      "legacyPlacementCount": 1
+     },
+     {
+      "bnpcBase": 2804,
+      "modelChara": 305,
+      "rank": 2,
+      "modelPath": "chara/monster/m0097/obj/body/b0001/model/m0097b0001.mdl",
+      "helper": false,
+      "legacyPlacementCount": 2
+     },
+     {
+      "bnpcBase": 2805,
+      "modelChara": 480,
+      "rank": 0,
+      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+      "helper": true,
+      "legacyPlacementCount": 1
+     }
+    ],
+    "baseVerdict": "ambiguous",
+    "baseCandidate": null,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   }
+  ],
+  "lodestoneBossListEn": [],
+  "finalBoss": null,
+  "finalBossVerdict": "OPEN",
+  "nameOnlyCandidates": [
+   2550
+  ],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
+ },
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "questAdvance": [],
+  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
+  "winBgmRow": null,
+  "chest": "OPEN",
+  "exit": "OPEN",
+  "clearImage": "OPEN"
+ },
+ "open": [
+  "death -> duty clear trigger",
+  "native placement/BNpcBase of the final actor",
+  "arrival PopRange",
+  "chest/clear image/exit/return reward",
+  "whether Duty Finder lists the duty on the TC client",
+  "ilvl gate behaviour (sheet value only)"
+ ]
+}

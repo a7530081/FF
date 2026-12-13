@@ -1,0 +1,142 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty-2",
+ "tool": "e27-duty-2/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 830,
+ "tcName": "究極武器破壞作戰",
+ "territoryType": 1048,
+ "dutyClass": "trial",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-830.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "levelSyncTier": "MEASURED sheet value as carried in cfc-830.json",
+ "allowUndersized": true,
+ "timeLimitMin": 60,
+ "entry": {
+  "unlockQuest": {
+   "id": 70058,
+   "tcName": "超越幻想，究極武器",
+   "param": "INSTANCEDUNGEON1",
+   "order": 218
+  },
+  "cfcUnlockQuest": null,
+  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
+  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/830.json"
+ },
+ "registration": {
+  "state": "held",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until a writer registers it; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 33200,
+   "text": "蠻神的力量……究極的力量……\n我已經無人能及！"
+  },
+  "end": {
+   "id": 33235,
+   "text": "傾聽……感受……思考……"
+  },
+  "contentTodo": [],
+  "tier": "MEASURED (InstanceContentTextData)"
+ },
+ "boss": {
+  "bnpcNameId": 2137,
+  "displayName": "究極武器",
+  "nameVerdict": "confirmed",
+  "nameBasis": "unique BNpcName text; MSQ 70058 SEQ_04 names 破壞究極武器; observed in territory 1048",
+  "finalBody": null,
+  "heldBodies": [
+   {
+    "bnpcBase": 14587,
+    "reason": "phase 1 body (BossMod Phase1 SortOrder 1), observed at -774,-400,-598"
+   },
+   {
+    "bnpcBase": 14592,
+    "reason": "phase 2 body, observed at -708,-185,479; INFERRED terminal"
+   }
+  ],
+  "alsoNameRows": [],
+  "rejectedBases": [
+   {
+    "bnpcBase": 9020,
+    "reason": "helper actor, ModelChara 480"
+   }
+  ],
+  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "result": 5010000,
+  "quest": 70058,
+  "questSeq": 4,
+  "territories": [
+   1048
+  ],
+  "clearSequence": [
+   4
+  ],
+  "finalDeathBinding": null,
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear"
+   }
+  ],
+  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
+  "tier": "result code and step MEASURED from quest data via result-contracts/830.json; trigger OPEN"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 0,
+  "cutsceneRow": 127,
+  "cutsceneTier": "INFERRED (schema label only)",
+  "clearExp": {
+   "FinalBossExp": 172593,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "exitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     -720.251,
+     -185.732,
+     479.959
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "coffers": [],
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
+ },
+ "open": [
+  "two non-helper bodies 14587/14592 (same ModelChara 307): terminal body INFERRED 14592 only",
+  "clear may follow the 14592 death or the scripted 究極魔法 ending (texts 33223-33235): OPEN",
+  "no encounter file for 1048: placement is observation only",
+  "coffer markers in the cfc file duplicate the 1044 rows (4326416/4326446/4326447): treated as not this duty; chest flow OPEN"
+ ],
+ "sources": [
+  "data/original-client/duties/cfc-830.json",
+  "data/original-client/duties/result-contracts/830.json",
+  "work/e26/plan/duty-bosses.md",
+  "E27_EXD (BNpcName,BNpcBase,ModelChara)"
+ ]
+}

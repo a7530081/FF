@@ -1,0 +1,144 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty2x-c",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "enabled": false,
+ "duty": {
+  "cfc": 85,
+  "tcName": "真 吉爾伽美什殲滅戰",
+  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
+  "dutyClass": "trial",
+  "territoryType": 396,
+  "instanceContentRow": 20030,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "membersPerParty": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "col8": 2,
+   "col9": 2,
+   "col10": 2,
+   "col11": 2
+  },
+  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 90,
+  "itemLevelSync": 0,
+  "timeLimitMin": 60,
+  "sheetUnlockQuestColumn": 0,
+  "category": "trial_hard",
+  "difficulty": "hard_named",
+  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
+  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
+ },
+ "entry": {
+  "questLinks": [
+   {
+    "quest": 66038,
+    "tcName": "隨風而逝的結局",
+    "instruction": "INSTANCEDUNGEON0",
+    "source": "data/story/quests/quests/66038.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66029,
+      "name": "在血液中蔓延的詛咒"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [
+     {
+      "todoIndex": 3,
+      "completesSeq": 4,
+      "text": "完成真 吉爾伽美什殲滅戰",
+      "resultListener": 5010000
+     }
+    ],
+    "bossBNpcBaseField": 0
+   }
+  ],
+  "unlockByQuestReward": [],
+  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
+  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
+  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
+ },
+ "bosses": {
+  "candidates": [
+   {
+    "bnpcName": 2665,
+    "tcName": "吉爾伽美什",
+    "sameTextRows": [
+     7573,
+     7577
+    ],
+    "sources": [
+     "boss_aggro_distances"
+    ],
+    "bases": [],
+    "baseVerdict": "open",
+    "baseCandidate": null,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   },
+   {
+    "bnpcName": 3304,
+    "tcName": "恩奇都",
+    "sameTextRows": [
+     2666,
+     11642
+    ],
+    "sources": [
+     "boss_aggro_distances"
+    ],
+    "bases": [],
+    "baseVerdict": "open",
+    "baseCandidate": null,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   }
+  ],
+  "lodestoneBossListEn": [
+   {
+    "section": 0,
+    "name": "Enkidu"
+   },
+   {
+    "section": 0,
+    "name": "Gilgamesh"
+   }
+  ],
+  "finalBoss": null,
+  "finalBossVerdict": "OPEN",
+  "nameOnlyCandidates": [
+   2665,
+   3304
+  ],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
+ },
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "questAdvance": [
+   {
+    "quest": 66038,
+    "completesSeq": 4,
+    "text": "完成真 吉爾伽美什殲滅戰"
+   }
+  ],
+  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
+  "winBgmRow": null,
+  "chest": "OPEN",
+  "exit": "OPEN",
+  "clearImage": "OPEN"
+ },
+ "open": [
+  "death -> duty clear trigger",
+  "native placement/BNpcBase of the final actor",
+  "arrival PopRange",
+  "chest/clear image/exit/return reward",
+  "whether Duty Finder lists the duty on the TC client",
+  "ilvl gate behaviour (sheet value only)"
+ ]
+}

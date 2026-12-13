@@ -1,0 +1,130 @@
+{
+ "schemaVersion": 1,
+ "tool": "e27-duty-1/2026-12-12",
+ "cfc": 11,
+ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
+ "registered": false,
+ "duty": {
+  "tcName": "對龍城塞石衛塔",
+  "dutyClass": "dungeon",
+  "territoryType": 1042,
+  "instanceContentRow": 11,
+  "partySize": 4,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-11.json)",
+  "levelRequired": 41,
+  "levelSync": 43,
+  "timeLimitMin": 90,
+  "allowUndersized": true,
+  "levelTier": "MEASURED (cfc-11.json client_sheet; levelSync column meaning INFERRED)",
+  "ilvlRequired": null,
+  "ilvlSync": null,
+  "ilvlTier": "OPEN (not read in cfc-11.json; not rescanned)"
+ },
+ "entryRequirements": {
+  "msqQuest": {
+   "id": 66488,
+   "tcName": "石衛塔霸主",
+   "param": "INSTANCEDUNGEON0",
+   "order": 186
+  },
+  "cfcUnlockQuest": null,
+  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
+  "tier": "INFERRED"
+ },
+ "finalBoss": {
+  "bnpcName": 1680,
+  "displayName": "足枷冰龍",
+  "nameVerdict": "confirmed",
+  "nameTier": "MEASURED value; column meaning INFERRED",
+  "nameBasis": "InstanceContent row 11 Column38 = 1680 and ObjectiveEnd text 4402 打倒足枷冰龍; unique BNpcName text",
+  "bnpcBase": 1455,
+  "bnpcBaseTier": "INFERRED",
+  "bnpcBaseBasis": "ModelChara 231 rank 2; legacy LVD_boss placement + 23 observation rows (community BossMod D103Isgebind, reference only). 1456 (ModelChara 403, rank 0, three placements in LVD_mboss_02) is INFERRED to be an earlier scripted appearance, not the final; 434/9020 are helpers",
+  "bnpcBaseCandidates": null,
+  "legacyBases": [
+   1455
+  ],
+  "helperBasesRejectedForDeathCredit": [
+   434,
+   9020,
+   1456
+  ],
+  "placement": {
+   "instanceId": 4001014,
+   "layer": "LVD_boss",
+   "file": "data/original-client/spawns/encounters/1042.json",
+   "group": "1042.ambient.1680.1455",
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
+ },
+ "completion": {
+  "status": "BOUND-CANDIDATE",
+  "finalDeathBinding": null,
+  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
+  "questStep": {
+   "quest": 66488,
+   "clearSequence": [
+    3
+   ],
+   "objectives": [
+    {
+     "seq": 3,
+     "result": 5010000,
+     "territories": [
+      1042
+     ],
+     "acceptsClear": true
+    },
+    {
+     "seq": 4,
+     "result": 5020000,
+     "territories": [
+      132
+     ],
+     "acceptsClear": false
+    }
+   ],
+   "note": "quest 66488 seq 3 -> SEQ_04",
+   "tier": "MEASURED (result-contracts/11.json from the Codex clear sequence)"
+  },
+  "holdReason": "death -> clear trigger OPEN",
+  "registrable": false
+ },
+ "presentationFlow": {
+  "winBgm": 18,
+  "bgmOverride": 0,
+  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
+  "clearBanner": {
+   "icon": 120022,
+   "tex": "ui/icon/120000/tc/120022_hr1.tex",
+   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
+  },
+  "cutsceneRow": 298,
+  "cutsceneTier": "INFERRED (entry vs clear unknown)",
+  "chest": {
+   "layoutMarkers": 8,
+   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-11.json coffers)"
+  },
+  "exit": {
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "observed": [],
+   "tier": "observation_cluster where present; empty = OPEN"
+  },
+  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
+ },
+ "open": [
+  "death -> duty clear trigger (all)",
+  "ilvl requirements not read",
+  "entrance PopRange/arrival position unknown-to-measure (cfc-11.json entrance tier INFERRED)"
+ ]
+}

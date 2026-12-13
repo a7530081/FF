@@ -1,0 +1,406 @@
+{
+ "questId": 66677,
+ "name": "神秘地圖",
+ "nativeId": "JobRel006_01141",
+ "level": 50,
+ "genre": "支線任務：摩杜納",
+ "groups": [
+  "unlock:dungeon-unlock"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   66676
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006981,
+  "name": "布蘭格維茵",
+  "territoryId": 156,
+  "levelRow": 4797414,
+  "position": [
+   25.727,
+   29.0,
+   -738.206
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006981,
+  "name": "布蘭格維茵",
+  "territoryId": 156,
+  "levelRow": 4797414,
+  "position": [
+   25.727,
+   29.0,
+   -738.206
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006981,
+     "name": "布蘭格維茵",
+     "territoryId": 156,
+     "levelRow": 4797414,
+     "position": [
+      25.727,
+      29.0,
+      -738.206
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006981,
+     "actorName": "布蘭格維茵",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "喪靈鐘的布蘭格維茵願意將神秘地圖交換給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "instance-entry",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "完成隨機任務：拾級迷宮\n獲取冒險者的遺物",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006981,
+     "actorName": "布蘭格維茵",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "布蘭格維茵想用神秘地圖交換冒險者的遺物。完成「隨機任務：拾級迷宮」，獲取冒險者的遺物。\n\n※只有在接受任務的狀態下完成「隨機任務：拾級迷宮」，才能獲得冒險者的遺物。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006981,
+     "name": "布蘭格維茵",
+     "territoryId": 156,
+     "levelRow": 4797414,
+     "position": [
+      25.727,
+      29.0,
+      -738.206
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將冒險者的遺物交給布蘭格維茵",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006981,
+     "actorName": "布蘭格維茵",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001350,
+       "name": "冒險者的遺物"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "獲得了冒險者的遺物。將其交給喪靈鐘的布蘭格維茵。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 7884,
+    "name": "神秘地圖",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [
+  {
+   "cfcId": 22,
+   "name": "腐壞遺跡無限城市街古跡",
+   "territoryId": 363,
+   "levelRequired": 50,
+   "evidence": "client-sheet"
+  }
+ ],
+ "capabilities": [
+  "hand-over",
+  "instance-duty"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/66677.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27gu1": {
+  "enabled": false,
+  "lane": "gap-unlock-1",
+  "status": "CLOSED",
+  "note": "the quest has no closed capability token only if requiresCapabilities has no token missing from the served sets; the unlock effects are PENDING (nothing applies them)",
+  "requiresCapabilities": [
+   "hand-over",
+   "instance-duty"
+  ],
+  "capabilityEvidence": {
+   "instance-duty": [
+    "generator capabilities field (definitions-e25d.json)",
+    "seq 1 instance-entry",
+    "instances[] CFC 22 腐壞遺跡無限城市街古跡 (quest has an instance-entry step)"
+   ],
+   "hand-over": [
+    "seq 255 actor 1006981 trades 冒險者的遺物"
+   ]
+  },
+  "generatorCapabilities": [
+   "instance-duty"
+  ],
+  "servedHostAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedFrontAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "eobjPlacements": {},
+  "npcPlacementsResolved": [],
+  "questParams": {
+   "instructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1006981
+    },
+    {
+     "instruction": "EVENT_ACTION_SEARCH",
+     "arg": 1
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 5010000
+    },
+    {
+     "instruction": "ITEM0",
+     "arg": 2001350
+    },
+    {
+     "instruction": "INSTANCEDUNGEON0",
+     "arg": 22
+    }
+   ],
+   "enemyRows": [],
+   "eobjectIds": [],
+   "eventRangeRows": []
+  },
+  "killRows": [],
+  "killBindings": [],
+  "dataReadyGroups": null,
+  "previousStatus": [
+   {
+    "questId": 66676,
+    "inPlayable": false,
+    "inDefinitions": false
+   }
+  ],
+  "defineBindings": [],
+  "originalGates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])"
+  ],
+  "unlock": {
+   "groups": [
+    "unlock:dungeon-unlock"
+   ],
+   "setMemberships": [
+    {
+     "set": "dungeon-unlock",
+     "role": "instance-requires",
+     "note": "INSTANCEDUNGEON param -> InstanceContent 22 CFC 22 腐壞遺跡無限城市街古跡; no InstanceContentUnlock on this quest (the duty is entered by it, not unlocked by it)"
+    }
+   ],
+   "effects": [
+    {
+     "kind": "duty-entered",
+     "cfcId": 22,
+     "name": "腐壞遺跡無限城市街古跡",
+     "territoryId": 363,
+     "enteredByQuest": true,
+     "basis": "QuestParams INSTANCEDUNGEON0 = InstanceContent 22 (the quest names the duty; the sheet does not say it unlocks it)",
+     "label": "MEASURED (reference) / OPEN (whether it also unlocks)",
+     "duty": {
+      "cfcId": 22,
+      "dutyFile": null,
+      "note": "no data/original-client/duties/cfc-22.json (no duty data: the duty cannot be entered by DutyHost either)"
+     },
+     "systemSide": "the duty is entered by an instance-entry step of this quest (duty lane: DutyHost / cfc data); nothing is unlocked by the quest itself"
+    }
+   ],
+   "dutyClearRequirements": [],
+   "unlockParams": [
+    {
+     "instruction": "INSTANCEDUNGEON0",
+     "arg": 22
+    }
+   ],
+   "presentationNote": "UNLOCK_IMAGE_DUNGEON / HOW_TO_nnn / SCREENIMAGEn / UNLOCK_ADD_NEW_CONTENT_TO_CF args are script instructions of the quest (MEASURED, Quest.QuestParams); what the client shows for them (unlock image, how-to page, new-content notice) and which sheet their arg indexes is OPEN",
+   "unlocksJsonRecord": true
+  }
+ }
+}

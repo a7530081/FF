@@ -1,0 +1,196 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty-3",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC BNpcName sheet",
+ "duty": {
+  "cfc": 59,
+  "tcName": "真 伊弗利特殲滅戰",
+  "territoryType": 292,
+  "placeName": "炎帝陵",
+  "instanceContentRow": 20004,
+  "dutyClass": "trial",
+  "partySize": 8,
+  "roles": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "rolesTier": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "allowUndersized": true,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "partyNote": "original party size; shortfall filled by recruited AI companions (project rule). Same legal skill pools as the player."
+ },
+ "entry": {
+  "unlock": {
+   "quest": 65899,
+   "tcName": "艾奧傑亞的支柱",
+   "previousQuests": [
+    {
+     "id": 65625,
+     "name": "寒冰的幻想",
+     "isMsq": true
+    }
+   ],
+   "previousQuestJoin": "all",
+   "classJobLevel": 50,
+   "source": "data/story/msq/quests/65899.json requirements",
+   "tier": "MEASURED (local projection)"
+  },
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row); AI party recruited on entry and released on leave",
+  "tier": "MEASURED for quest and dawn row; path INFERRED"
+ },
+ "boss": {
+  "role": "final",
+  "bnpcNameId": 1185,
+  "tcName": "伊弗利特",
+  "nameVerdict": "candidate",
+  "sameTextRows": [
+   {
+    "bnpcName": 9288,
+    "tcName": "伊弗利特",
+    "observedInTerritory": false
+   }
+  ],
+  "bnpcBase": 209,
+  "baseTier": "candidate (single non-helper body observed in this territory; not native-confirmed)",
+  "modelChara": 304,
+  "rank": 2,
+  "modelPath": "chara/monster/m0096/obj/body/b0001/model/m0096b0001.mdl",
+  "materialVariant": 1,
+  "placement": {
+   "tier": "observation_cluster",
+   "nativePlacement": false,
+   "rows": 24,
+   "centroid": [
+    4.022,
+    0.0,
+    2.092
+   ],
+   "bbox": [
+    [
+     -21.0,
+     0.0,
+     -21.0
+    ],
+    [
+     21.0,
+     0.0,
+     21.0
+    ]
+   ],
+   "legacy": "nine legacy 1185/209 rows (3292760, 3640608-3640615): no single placement id can be bound (duty-bosses.md section 3)",
+   "note": "observation samples are wander positions, not spawn anchors; kept separate from BNpcBase/ModelChara"
+  },
+  "rejectedHelpers": [
+   {
+    "bnpcName": 1185,
+    "bnpcBase": 434,
+    "modelChara": 480,
+    "rank": 0,
+    "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+    "materialVariant": 1,
+    "reason": "same-name helper actor, ModelChara 480 (model 0): never credits the clear"
+   }
+  ],
+  "otherObserved": [
+   {
+    "bnpcName": 1186,
+    "tcName": "火獄之楔",
+    "bnpcBase": 210,
+    "rows": 8,
+    "modelChara": 298,
+    "rank": 0,
+    "modelPath": "chara/monster/m0090/obj/body/b0001/model/m0090b0001.mdl",
+    "materialVariant": 1
+   }
+  ]
+ },
+ "clear": {
+  "sequence": [],
+  "sequenceSource": "data/original-client/duties/result-contracts/59.json",
+  "sequenceTier": "OPEN (empty)",
+  "questStep": "no quest step: 65899 lists 59/60/61 only as Quest.InstanceContent (duty unlock)",
+  "finalDeathBinding": null,
+  "trigger": "OPEN",
+  "registered": false,
+  "text": [
+   {
+    "id": 2600,
+    "text": "勇猛無比……\n神之力量！震懾四方！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 2605,
+    "text": "不共戴天……\n祝福光芒……莫非命也……",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ]
+ },
+ "flow": {
+  "winBgm": {
+   "value": 18,
+   "tier": "client_sheet"
+  },
+  "clearImageAndSound": "OPEN: IC Cutscene row 363 is INFERRED entry-or-clear; clear image not located",
+  "chest": {
+   "markers": [
+    {
+     "instanceId": 4300444,
+     "layer": "LVD_treasure_01",
+     "position": [
+      5.0,
+      0.0,
+      0.0
+     ],
+     "treasureRow": 202,
+     "baseIdField": 0,
+     "tier": "client_layout",
+     "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+     "observed": "matched"
+    },
+    {
+     "instanceId": 4378657,
+     "layer": "LVD_treasure_02",
+     "position": [
+      5.0,
+      0.0,
+      0.0
+     ],
+     "treasureRow": 226,
+     "baseIdField": 0,
+     "tier": "client_layout",
+     "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+     "observed": "layout-only",
+     "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+    }
+   ],
+   "tier": "client_layout; distribution (需求/貪婪/放棄) not wired",
+   "status": "candidate"
+  },
+  "exit": {
+   "observed": [],
+   "eobj": 2000139,
+   "tcName": "退出點",
+   "status": "OPEN: no observed exit position"
+  },
+  "rewards": {
+   "FinalBossExp": 1170
+  },
+  "rewardNote": "item ids/counts not decoded; returned-reward receipt OPEN"
+ },
+ "open": [
+  "clear is duty-internal; trigger unknown",
+  "no quest result row; do not advance 65899",
+  "layout arrival PopRange",
+  "wall/door states",
+  "live: record final actor Name/Base/spawn id at death in the same session as the quest step change"
+ ]
+}

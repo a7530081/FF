@@ -121,6 +121,16 @@ public sealed class DutySession
         return (item, null);
     }
 
+    public static bool RetryCoffer(string? reason) =>
+        reason is "bag-full" or "stack-full" && Environment.GetEnvironmentVariable("OF_E27_LOOT_COFFERS") == "1";
+
+    // Called immediately after a failed grant. OpenCoffer always selects an item not previously given.
+    public void ReturnCoffer(int index, int item)
+    {
+        if (item != 0 && CoffersOpened.Contains(index) && Duty.Coffers[index].ItemIds.Contains(item) && given.Remove(item))
+            CoffersOpened.Remove(index);
+    }
+
     /// <summary>Wipe (implementation_choice): every member revives at the room entrance, the current boss resets; the timer keeps running.</summary>
     public string? Wipe() { if (Phase != DutyPhase.Entered) return "not-in-duty"; Wipes++; return null; }
 

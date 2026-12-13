@@ -1,0 +1,141 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty2x-c",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "enabled": false,
+ "duty": {
+  "cfc": 81,
+  "tcName": "艾瑪姬娜杯鬥技大會決賽",
+  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
+  "dutyClass": "trial",
+  "territoryType": 142,
+  "instanceContentRow": 20026,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "membersPerParty": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "col8": 2,
+   "col9": 2,
+   "col10": 2,
+   "col11": 2
+  },
+  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 80,
+  "itemLevelSync": 0,
+  "timeLimitMin": 60,
+  "sheetUnlockQuestColumn": 0,
+  "category": "trial_normal",
+  "difficulty": "standard",
+  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
+  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
+ },
+ "entry": {
+  "questLinks": [
+   {
+    "quest": 65740,
+    "tcName": "鬥技場的預告信",
+    "instruction": "INSTANCEDUNGEON0",
+    "source": "data/story/quests/quests/65740.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 65739,
+      "name": "公平競爭"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [
+     {
+      "todoIndex": 3,
+      "completesSeq": 4,
+      "text": "贏得艾瑪姬娜杯鬥技大會決賽",
+      "resultListener": 5010000
+     }
+    ],
+    "bossBNpcBaseField": 0
+   }
+  ],
+  "unlockByQuestReward": [],
+  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
+  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
+  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
+ },
+ "bosses": {
+  "candidates": [
+   {
+    "bnpcName": 3046,
+    "tcName": "杜彭",
+    "sameTextRows": [],
+    "sources": [
+     "boss_aggro_distances"
+    ],
+    "bases": [],
+    "baseVerdict": "open",
+    "baseCandidate": null,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   },
+   {
+    "bnpcName": 3047,
+    "tcName": "奧爾特羅斯",
+    "sameTextRows": [
+     7111
+    ],
+    "sources": [
+     "boss_aggro_distances",
+     "bossmod:T09DragonsNeck"
+    ],
+    "bases": [],
+    "baseVerdict": "open",
+    "baseCandidate": null,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   }
+  ],
+  "lodestoneBossListEn": [
+   {
+    "section": 0,
+    "name": "Typhon"
+   },
+   {
+    "section": 0,
+    "name": "Ultros"
+   }
+  ],
+  "finalBoss": null,
+  "finalBossVerdict": "OPEN",
+  "nameOnlyCandidates": [
+   3046,
+   3047
+  ],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
+ },
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "questAdvance": [
+   {
+    "quest": 65740,
+    "completesSeq": 4,
+    "text": "贏得艾瑪姬娜杯鬥技大會決賽"
+   }
+  ],
+  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
+  "winBgmRow": null,
+  "chest": "OPEN",
+  "exit": "OPEN",
+  "clearImage": "OPEN"
+ },
+ "open": [
+  "death -> duty clear trigger",
+  "native placement/BNpcBase of the final actor",
+  "arrival PopRange",
+  "chest/clear image/exit/return reward",
+  "whether Duty Finder lists the duty on the TC client",
+  "ilvl gate behaviour (sheet value only)"
+ ]
+}

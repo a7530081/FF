@@ -164,9 +164,11 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (CofferGrant is { } grant)
                     {   // E24: through the inventory lane (inv-loot -> client container + obtain line), keyed per duty instance and coffer
                         var (ok, reason) = grant(item, $"{s.Duty.Cfc}-{s.Instance}-{index}");
+                        if (!ok && DutySession.RetryCoffer(reason)) s.ReturnCoffer(index, item);
                         return Result(ctx, name, ok, ok ? null : reason, "award", new { items = new[] { new { item, qty = 1 } } });
                     }
                     var g = runs.GrantItem(op("duty-coffer"), item, 1);
+                    if (!g.Result.Accepted && DutySession.RetryCoffer(g.Result.Reason)) s.ReturnCoffer(index, item);
                     return Result(ctx, name, g.Result.Accepted, g.Result.Accepted ? null : g.Result.Reason, "award", new { items = new[] { new { item, qty = 1 } } });
                 }
                 case "wipe":

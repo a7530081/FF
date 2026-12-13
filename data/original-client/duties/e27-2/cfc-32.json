@@ -1,0 +1,183 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty-2",
+ "tool": "e27-duty-2/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 32,
+ "tcName": "幻龍殘骸密約之塔",
+ "territoryType": 1063,
+ "dutyClass": "dungeon",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-32.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "levelSyncTier": "MEASURED sheet value as carried in cfc-32.json",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "unlockQuest": {
+   "id": 65902,
+   "tcName": "前往密約之塔",
+   "param": "INSTANCEDUNGEON0",
+   "order": 278
+  },
+  "cfcUnlockQuest": null,
+  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
+  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/32.json"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until a writer registers it; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 7500,
+   "text": "突破旗艦船體"
+  },
+  "end": {
+   "id": 7516,
+   "text": "領教始祖幻龍的吐息吧！"
+  },
+  "contentTodo": [],
+  "tier": "MEASURED (InstanceContentTextData)"
+ },
+ "boss": {
+  "bnpcNameId": 3374,
+  "displayName": "幻龍米德加爾特",
+  "nameVerdict": "candidate",
+  "nameBasis": "BNpcName text matches MSQ 65902 SEQ_04 journal and BossMod NameID 3374; native objective 7516 is a breath line and the objective todo text is hidden (打倒???); same text also on rows 7641 and 11639",
+  "finalBody": {
+   "bnpcBase": 14634,
+   "modelChara": 1020,
+   "rank": 2,
+   "placement": "observation_cluster at [-40.786,640.183,-98.25], 2 rows; no legacy or native placement",
+   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
+   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
+  },
+  "heldBodies": [],
+  "alsoNameRows": [],
+  "rejectedBases": [
+   {
+    "bnpcBase": 9020,
+    "reason": "helper actor, ModelChara 480"
+   }
+  ],
+  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "result": 5010000,
+  "quest": 65902,
+  "questSeq": 3,
+  "territories": [
+   1063
+  ],
+  "clearSequence": [
+   3
+  ],
+  "finalDeathBinding": null,
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear"
+   }
+  ],
+  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
+  "tier": "result code and step MEASURED from quest data via result-contracts/32.json; trigger OPEN"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 243,
+  "cutsceneRow": 736,
+  "cutsceneTier": "INFERRED (schema label only)",
+  "clearExp": {
+   "FinalBossExp": 39750,
+   "BossExp[0]": 17670,
+   "BossExp[1]": 30920,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "exitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     -48.339,
+     641.027,
+     -87.713
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "coffers": [
+   {
+    "instanceId": 5687806,
+    "treasureRow": 413,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688102,
+    "treasureRow": 414,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688106,
+    "treasureRow": 415,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688112,
+    "treasureRow": 416,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688139,
+    "treasureRow": 417,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688166,
+    "treasureRow": 418,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688167,
+    "treasureRow": 419,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 5688215,
+    "treasureRow": 420,
+    "observed": "matched"
+   }
+  ],
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
+ },
+ "open": [
+  "client nameplate may show ??? instead of the sheet name: check live",
+  "death -> clear link OPEN",
+  "3375 龍之幻象 (4 bases) are adds, not terminal",
+  "8 coffers 5687806..5688215: 6 matched to observation"
+ ],
+ "sources": [
+  "data/original-client/duties/cfc-32.json",
+  "data/original-client/duties/result-contracts/32.json",
+  "work/e26/plan/duty-bosses.md",
+  "E27_EXD (BNpcName,BNpcBase,ModelChara)"
+ ]
+}

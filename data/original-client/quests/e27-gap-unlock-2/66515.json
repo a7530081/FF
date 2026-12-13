@@ -1,0 +1,288 @@
+{
+ "questId": 66515,
+ "name": "調查澤梅爾要塞",
+ "nativeId": "GaiUsc404_00979",
+ "level": 41,
+ "genre": "支線任務：庫爾札斯",
+ "groups": [
+  "unlock:dungeon-unlock"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006382,
+  "name": "卡里洛",
+  "territoryId": 155,
+  "levelRow": 4260909,
+  "position": [
+   165.237,
+   223.0,
+   367.738
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006516,
+  "name": "奧菲麗",
+  "territoryId": 155,
+  "levelRow": 4273881,
+  "position": [
+   -82.678,
+   233.237,
+   317.214
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006382,
+     "name": "卡里洛",
+     "territoryId": 155,
+     "levelRow": 4260909,
+     "position": [
+      165.237,
+      223.0,
+      367.738
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006382,
+     "actorName": "卡里洛",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "阿德內爾占星台的卡里洛，想要冒險者前往某個地方。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006516,
+     "name": "奧菲麗",
+     "territoryId": 155,
+     "levelRow": 4273881,
+     "position": [
+      -82.678,
+      233.237,
+      317.214
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和澤梅爾要塞的奧菲麗對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006516,
+     "actorName": "奧菲麗",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "據卡里洛所說，澤梅爾要塞變為了魔物的巢穴。與澤梅爾要塞入口處的奧菲麗交談。"
+  }
+ ],
+ "rewards": {
+  "gil": 1729,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [
+  {
+   "cfcId": 13,
+   "name": "山中戰線澤梅爾要塞",
+   "territoryId": 171,
+   "levelRequired": 44,
+   "evidence": "client-sheet"
+  }
+ ],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/66515.json",
+ "sceneSchema": 2,
+ "gates": [
+  "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])"
+ ],
+ "e27gu2": {
+  "lane": "gap-unlock-2",
+  "enabled": false,
+  "status": "CANDIDATE",
+  "note": "definition only; nothing reads this folder; nothing here was played",
+  "requiresCapabilities": [],
+  "generatorCapabilities": [
+   "instance-duty"
+  ],
+  "generatorCapabilityNote": "instance-duty in generatorCapabilities comes from instances[] (the unlocked duty), not from a step: the steps are accept/report only",
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "unlockClass": "instance-unlock",
+  "pendingEffects": [
+   {
+    "kind": "instance-content-unlock",
+    "source": "Quest.InstanceContentUnlock = 13",
+    "instanceContentRow": 13,
+    "cfc": 13,
+    "cfcName": "山中戰線澤梅爾要塞",
+    "territoryType": 171,
+    "classJobLevelRequired": 44,
+    "itemLevelRequired": 0,
+    "appliesWhen": "quest complete (QuestReward scene), unless already unlocked",
+    "status": "PENDING (no consumer: ClientDuties reads unlock.msqQuest only)",
+    "label": "MEASURED (Quest, InstanceContent, ContentFinderCondition rows)"
+   },
+   {
+    "kind": "content-finder-unlock",
+    "appliesWhen": "quest complete while IsContentFinderUnlocked() == false",
+    "status": "PENDING (where the client stores the unlock is OPEN: docs/original-client-play.md 4264)",
+    "label": "MEASURED-static (script condition); packet OPEN"
+   }
+  ],
+  "scriptEffects": [
+   {
+    "kind": "screen-image",
+    "scene": 2,
+    "screenImageRow": 91,
+    "condition": "ret#7 and p1:IsContentFinderUnlocked() == false",
+    "note": "first Content Finder unlock image",
+    "label": "MEASURED-static (decoded script)"
+   },
+   {
+    "kind": "screen-image",
+    "scene": 2,
+    "screenImageRow": 83,
+    "condition": "ret#7 and p1:IsInstanceContentUnlocked(INSTANCEDUNGEON0) == false",
+    "label": "MEASURED-static (decoded script)"
+   },
+   {
+    "kind": "log-message",
+    "scene": 2,
+    "logMessageRow": 3702,
+    "text": "任務搜尋器的「通常任務」中增加了新的任務。",
+    "condition": "ret#7 and p1:IsInstanceContentUnlocked(INSTANCEDUNGEON0) == false",
+    "label": "MEASURED-static (decoded script + LogMessage sheet)"
+   },
+   {
+    "kind": "system-talk",
+    "scene": 2,
+    "textKey": "TEXT_GAIUSC404_00979_SYSTEM_000_030",
+    "text": "開放了「任務搜尋器」！\n可以很方便快捷地參加各種迷宮以及行會令等需要組隊的內容。",
+    "condition": "ret#7 and p1:IsContentFinderUnlocked() == false",
+    "label": "MEASURED-static (decoded script text)"
+   },
+   {
+    "kind": "system-talk",
+    "scene": 2,
+    "textKey": "TEXT_GAIUSC404_00979_SYSTEM_000_031",
+    "text": "若想啟動任務搜尋器，\n請選擇設定選單的任務情報中的「任務搜尋器」。",
+    "condition": "ret#7 and p1:IsContentFinderUnlocked() == false",
+    "label": "MEASURED-static (decoded script text)"
+   }
+  ],
+  "previousStatus": []
+ }
+}

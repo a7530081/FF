@@ -72,6 +72,39 @@ Check("session_phases_register_enter_bosses_clear_coffer_leave", () =>
     True(t.Wipe() is null && t.Wipes == 1, "wipe counted, session continues");
 });
 
+Check("full_coffer_retry_requires_opt_in_and_does_not_double_grant", () =>
+{
+    const string flag = "OF_E27_LOOT_COFFERS";
+    var previous = Environment.GetEnvironmentVariable(flag);
+    try
+    {
+        foreach (var enabled in new[] { false, true })
+        foreach (var refusal in new[] { "bag-full", "stack-full", "already-granted" })
+        {
+            Environment.SetEnvironmentVariable(flag, enabled ? "1" : null);
+            using var runs = Fresh("coffer-retry");
+            var host = new DutyHost(duties, runs, _ => Op(), _ => { }, () => ("THM", "damage", 20, new List<int> { 65781 }, (141, 10.0, 0.0, -5.0, 1.0)));
+            var attempts = new List<(int Item, string Key)>();
+            host.CofferGrant = (item, key) =>
+            {
+                attempts.Add((item, key));
+                return attempts.Count == 1 ? (false, refusal) : (true, null);
+            };
+            JsonNode Send(string op) => Jn(host.Handle(new JsonObject { ["type"]="duty-op", ["op"]=op,
+                ["cfc"]=4, ["answer"]="commence", ["index"]=0 }, 10)!);
+            True((bool)Send("register")["accepted"]!);
+            Eq("enter", (string?)Send("commence")["action"]);
+            Eq(refusal, (string?)Send("coffer")["reason"]);
+            var retry = enabled && refusal != "already-granted";
+            Eq(retry, (bool)Send("coffer")["accepted"]!);
+            Eq("already-opened", (string?)Send("coffer")["reason"]);
+            Eq(retry ? 2 : 1, attempts.Count);
+            if (retry) Eq(attempts[0], attempts[1]);
+        }
+    }
+    finally { Environment.SetEnvironmentVariable(flag, previous); }
+});
+
 Check("host_contract_locked_register_commence_clear_coffer_leave_returns_to_launch", () =>
 {
     var runs = Fresh("host");

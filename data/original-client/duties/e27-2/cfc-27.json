@@ -1,0 +1,183 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty-2",
+ "tool": "e27-duty-2/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 27,
+ "tcName": "凜冽洞天披雪大冰壁",
+ "territoryType": 1062,
+ "dutyClass": "dungeon",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-27.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "levelSyncTier": "MEASURED sheet value as carried in cfc-27.json",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "unlockQuest": {
+   "id": 65611,
+   "tcName": "別有洞天",
+   "param": "INSTANCEDUNGEON0",
+   "order": 264
+  },
+  "cfcUnlockQuest": null,
+  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
+  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/27.json"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until a writer registers it; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 6800,
+   "text": "獲得小鑰匙"
+  },
+  "end": {
+   "id": 6804,
+   "text": "打倒芬里爾"
+  },
+  "contentTodo": [],
+  "tier": "MEASURED (InstanceContentTextData)"
+ },
+ "boss": {
+  "bnpcNameId": 3044,
+  "displayName": "芬里爾",
+  "nameVerdict": "confirmed",
+  "nameBasis": "text 6804 打倒芬里爾 is linked as ObjectiveEnd; unique BNpcName text",
+  "finalBody": {
+   "bnpcBase": 14713,
+   "modelChara": 248,
+   "rank": 2,
+   "placement": "observation_cluster centroid [1.188,40.068,65.073], 11 rows; no legacy or native placement",
+   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
+   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
+  },
+  "heldBodies": [],
+  "alsoNameRows": [],
+  "rejectedBases": [
+   {
+    "bnpcBase": 9020,
+    "reason": "helper actor, ModelChara 480"
+   }
+  ],
+  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "result": 5010000,
+  "quest": 65611,
+  "questSeq": 4,
+  "territories": [
+   1062
+  ],
+  "clearSequence": [
+   4
+  ],
+  "finalDeathBinding": null,
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear"
+   }
+  ],
+  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
+  "tier": "result code and step MEASURED from quest data via result-contracts/27.json; trigger OPEN"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 233,
+  "cutsceneRow": 647,
+  "cutsceneTier": "INFERRED (schema label only)",
+  "clearExp": {
+   "FinalBossExp": 36690,
+   "BossExp[0]": 16310,
+   "BossExp[1]": 28540,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "exitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     18.404,
+     40.0,
+     67.026
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "coffers": [
+   {
+    "instanceId": 5032231,
+    "treasureRow": 388,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 5032232,
+    "treasureRow": 389,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 5032236,
+    "treasureRow": 390,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 5032237,
+    "treasureRow": 391,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 5032240,
+    "treasureRow": 392,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5032241,
+    "treasureRow": 393,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5032242,
+    "treasureRow": 394,
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5032265,
+    "treasureRow": 395,
+    "observed": "matched"
+   }
+  ],
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
+ },
+ "open": [
+  "death of 3044/14713 -> duty clear link not in any local source",
+  "IC Column38 is null",
+  "8 layout coffers 5032231..5032265: 4 matched to observation, 4 layout-only; observed item-id table for row 392 is a candidate pool, not drop rates",
+  "arrival PopRange unknown-to-measure"
+ ],
+ "sources": [
+  "data/original-client/duties/cfc-27.json",
+  "data/original-client/duties/result-contracts/27.json",
+  "work/e26/plan/duty-bosses.md",
+  "E27_EXD (BNpcName,BNpcBase,ModelChara)"
+ ]
+}

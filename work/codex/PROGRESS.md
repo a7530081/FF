@@ -1,6 +1,6 @@
 ## 任務 27 接手（2026-12-13）
 
-Codex 為主樹寫入者。甲類 4 件已推送 19e082b2，乙類 184 件因 fast 失敗已完整保存於本機 stash 65fa3355。見 [當日交接](../../docs/claude/handover-2026-12-13.md)、[第 0 步](takeover3/baseline.md)及[逐檔清單](takeover3/inventory.md)。先處理第三場實機 12 項缺陷，任務 28 接續 27。第 65 步完成盤點，第三組 fast 82 過、E12 失敗、2 桌面略過。下一項第 66 步 duty-1。，再依整合清單進行。任務 25 原續點保留於下。
+Codex 為主樹寫入者。甲類 4 件已推送 19e082b2，乙類 184 件因 fast 失敗已完整保存於本機 stash 65fa3355。見 [當日交接](../../docs/claude/handover-2026-12-13.md)、[第 0 步](takeover3/baseline.md)及[逐檔清單](takeover3/inventory.md)。先處理第三場實機 12 項缺陷，任務 28 接續 27。第 77 步完成，第四組 fast 85 過、E12 失敗、2 桌面略過。下一項第 78 步 rotation-MRD。任務 25 原續點保留於下。
 
 # 任務 25 進度
 

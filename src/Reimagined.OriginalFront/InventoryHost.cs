@@ -103,9 +103,15 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
         try
         {
             var o = runs.GrantItem(op("inv-coffer"), itemId, 1);
+            if (!o.Result.Accepted && DutySession.RetryCoffer(o.Result.Reason)) lootKeys.Remove("coffer/" + cofferKey);
             return (o.Result.Accepted, o.Result.Reason, Gain("coffer", o, [new LootDrop(itemId, 1)]));
         }
-        catch (RuleException e) { say($"inventory: coffer item failed: {e.Code}"); return (false, e.Code, null); }
+        catch (RuleException e)
+        {
+            if (DutySession.RetryCoffer(e.Code)) lootKeys.Remove("coffer/" + cofferKey);
+            say($"inventory: coffer item failed: {e.Code}");
+            return (false, e.Code, null);
+        }
     }
 
     public object? OnEnemyDefeated(int bnpcNameId, string killKey)

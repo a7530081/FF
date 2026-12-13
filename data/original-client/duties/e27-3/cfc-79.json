@@ -1,0 +1,224 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty-3",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC BNpcName sheet",
+ "duty": {
+  "cfc": 79,
+  "tcName": "真 濕婆殲滅戰",
+  "territoryType": 377,
+  "placeName": "無盡輪迴劇場",
+  "instanceContentRow": 20024,
+  "dutyClass": "trial",
+  "partySize": 8,
+  "roles": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "rolesTier": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "allowUndersized": true,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "partyNote": "original party size; shortfall filled by recruited AI companions (project rule). Same legal skill pools as the player."
+ },
+ "entry": {
+  "unlock": {
+   "quest": 65620,
+   "tcName": "冷若霜雪的冰神濕婆",
+   "previousQuests": [
+    {
+     "id": 65618,
+     "name": "賢人穆恩布瑞達",
+     "isMsq": true
+    }
+   ],
+   "previousQuestJoin": "all",
+   "classJobLevel": 50,
+   "source": "data/story/msq/quests/65620.json requirements",
+   "tier": "MEASURED (local projection)"
+  },
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row); AI party recruited on entry and released on leave",
+  "tier": "MEASURED for quest and dawn row; path INFERRED"
+ },
+ "boss": {
+  "role": "final",
+  "bnpcNameId": 2994,
+  "tcName": "濕婆",
+  "nameVerdict": "candidate",
+  "sameTextRows": [
+   {
+    "bnpcName": 9353,
+    "tcName": "濕婆",
+    "observedInTerritory": false
+   }
+  ],
+  "bnpcBase": 3100,
+  "baseTier": "candidate (single non-helper body observed in this territory; not native-confirmed)",
+  "modelChara": 312,
+  "rank": 2,
+  "modelPath": "chara/monster/m0101/obj/body/b0001/model/m0101b0001.mdl",
+  "materialVariant": 1,
+  "placement": {
+   "tier": "observation_cluster",
+   "nativePlacement": false,
+   "rows": 14,
+   "centroid": [
+    0.028,
+    0.0,
+    -1.626
+   ],
+   "bbox": [
+    [
+     -1.486,
+     0.0,
+     -8.819
+    ],
+    [
+     1.986,
+     0.0,
+     8.04
+    ]
+   ],
+   "legacy": "legacy 4738615 (3100, name 0) per duty-bosses.md section 3; not re-read here",
+   "note": "observation samples are wander positions, not spawn anchors; kept separate from BNpcBase/ModelChara"
+  },
+  "rejectedHelpers": [
+   {
+    "bnpcName": 2994,
+    "bnpcBase": 3105,
+    "modelChara": 480,
+    "rank": 0,
+    "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+    "materialVariant": 1,
+    "reason": "same-name helper actor, ModelChara 480 (model 0): never credits the clear"
+   },
+   {
+    "bnpcName": 2994,
+    "bnpcBase": 3106,
+    "modelChara": 480,
+    "rank": 0,
+    "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+    "materialVariant": 1,
+    "reason": "same-name helper actor, ModelChara 480 (model 0): never credits the clear"
+   },
+   {
+    "bnpcName": 2994,
+    "bnpcBase": 3107,
+    "modelChara": 480,
+    "rank": 0,
+    "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+    "materialVariant": 1,
+    "reason": "same-name helper actor, ModelChara 480 (model 0): never credits the clear"
+   }
+  ],
+  "otherObserved": [
+   {
+    "bnpcName": 2995,
+    "tcName": "寒冰士兵",
+    "bnpcBase": 3104,
+    "rows": 29,
+    "modelChara": 825,
+    "rank": 0,
+    "modelPath": "chara/monster/m1009/obj/body/b0009/model/m1009b0009.mdl",
+    "materialVariant": 1
+   },
+   {
+    "bnpcName": 3218,
+    "tcName": "冰塊",
+    "bnpcBase": 3103,
+    "rows": 15,
+    "modelChara": 835,
+    "rank": 0,
+    "modelPath": "chara/monster/m0072/obj/body/b0001/model/m0072b0001.mdl",
+    "materialVariant": 3
+   }
+  ]
+ },
+ "clear": {
+  "sequence": [
+   4
+  ],
+  "sequenceSource": "data/original-client/duties/result-contracts/79.json",
+  "sequenceTier": "MEASURED (quest todo content-result row, territory 377)",
+  "questStep": "SEQ_04 -> SEQ_05 (journal 成功討伐了蠻神濕婆)",
+  "finalDeathBinding": null,
+  "trigger": "OPEN",
+  "registered": false,
+  "text": [
+   {
+    "id": 7100,
+    "text": "呼喚戰爭之人……\n必將遭到戰爭所帶來的報應！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 7104,
+    "text": "我親愛的龍……請原諒他們……",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ]
+ },
+ "flow": {
+  "winBgm": {
+   "value": 18,
+   "tier": "client_sheet"
+  },
+  "clearImageAndSound": "OPEN: IC Cutscene row 622 is INFERRED entry-or-clear; clear image not located",
+  "chest": {
+   "markers": [
+    {
+     "instanceId": 4979258,
+     "layer": "LVD_treasure_01",
+     "position": [
+      -0.0117,
+      0.0,
+      -12.163
+     ],
+     "treasureRow": 366,
+     "baseIdField": 366,
+     "tier": "client_layout",
+     "note": "treasure row = BaseId",
+     "observed": "layout-only",
+     "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+    }
+   ],
+   "tier": "client_layout; distribution (需求/貪婪/放棄) not wired",
+   "status": "candidate"
+  },
+  "exit": {
+   "observed": [
+    {
+     "eobjBase": 2000139,
+     "tcName": "退出點",
+     "position": [
+      0.0,
+      0.0,
+      -15.0
+     ],
+     "tier": "observation_cluster"
+    }
+   ],
+   "eobj": 2000139,
+   "tcName": "退出點",
+   "status": "candidate"
+  },
+  "rewards": {
+   "FinalBossExp": 1170
+  },
+  "rewardNote": "item ids/counts not decoded; returned-reward receipt OPEN"
+ },
+ "open": [
+  "death-of-3100 -> duty clear trigger",
+  "which of the 2994/3105/3106 actors is on the field at the end",
+  "whether the client nameplate shows 濕婆",
+  "layout arrival PopRange",
+  "wall/door states",
+  "live: record final actor Name/Base/spawn id at death in the same session as the quest step change"
+ ]
+}

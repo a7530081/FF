@@ -124,9 +124,9 @@ def todo_args(lua):
 def definition_sources():
     srcs = [('playable.json', {q['questId']: q for q in load(os.path.join(QDIR, 'playable.json'))['quests']})]
     for d in sorted(glob.glob(os.path.join(QDIR, 'e27-*'))):
-        # Class/job lane files are review evidence. Keep their input hashes, but
+        # Class/job and unlock lane files are review evidence. Keep their input hashes, but
         # consume a definition only after promotion to trial/ or playable.json.
-        if os.path.basename(d).lower().startswith(('e27-class-', 'e27-job-', 'e27-doh-')):
+        if os.path.basename(d).lower().startswith(('e27-class-', 'e27-job-', 'e27-doh-', 'e27-gap-unlock-')):
             continue
         m = {}
         for f in sorted(glob.glob(os.path.join(d, '*.json'))):

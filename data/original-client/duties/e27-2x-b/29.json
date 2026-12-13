@@ -1,0 +1,228 @@
+{
+ "schemaVersion": 1,
+ "tool": "e27-duty2x-b/2026-12-12",
+ "cfc": 29,
+ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "duty": {
+  "tcName": "邪念妖地無限城古堡",
+  "dutyClass": "dungeon",
+  "contentType": 2,
+  "territoryType": 189,
+  "instanceContentRow": 29,
+  "bg": "f1d7",
+  "party": {
+   "contentMemberTypeId": 2,
+   "totalPlayers": 4,
+   "perPartyTank/Healer/Melee/Ranged": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "tier": "MEASURED ContentMemberType row; role-column order INFERRED (as cfc-4.json)"
+  },
+  "levelRequired": 50,
+  "levelSync": 50,
+  "ilvlRequired": 90,
+  "ilvlSync": 0,
+  "timeLimitMin": 90,
+  "patchInferred": "2.5",
+  "patchTier": "INFERRED: no patch column in any local sheet; ilvl tier (90) + CFC row order + unlock quest chain (all behind 70058)",
+  "npcCompanions": "project rule: AI companions are recruited for the missing members when the duty is entered and leave afterwards"
+ },
+ "entryRequirements": {
+  "unlockQuest": {
+   "id": 65966,
+   "tcName": "古堡凶影",
+   "inMsq": false,
+   "category": "摩杜納支線任務",
+   "level": 50,
+   "previousQuests": [
+    70058
+   ],
+   "issuer": "洛莉安娜",
+   "issuerTerritory": "摩杜納",
+   "instancesParam": [
+    {
+     "instanceContentId": 29,
+     "name": "邪念妖地無限城古堡"
+    },
+    {
+     "instanceContentId": 14,
+     "name": "邪教駐地無限城古堡"
+    }
+   ],
+   "questBattlesParam": [],
+   "tier": "MEASURED data/story/quests-index.json (decoded quest script + Quest sheet)"
+  },
+  "questObjectiveLocation": [
+   {
+    "levelRow": 5590431,
+    "pos": [
+     200.076,
+     0.159093,
+     230.193
+    ],
+    "todoSlot": 2,
+    "completeSequence": 3
+   }
+  ],
+  "locationNote": "TW_QUEST_OBJECTIVE_LOCATION rows for the unlock quest inside this territory: the todo slot / complete sequence give the quest step the clear must advance (meaning INFERRED)",
+  "cfcUnlockQuestColumn": "not read (column meaning unverified)"
+ },
+ "instanceContent": {
+  "winBgm": 18,
+  "objectiveStartText": 7300,
+  "objectiveEndText": 7309,
+  "exp": {
+   "finalBoss": 39750,
+   "clear": 135900,
+   "clearGil": 3000,
+   "tier": "INFERRED columns (as cfc-4.json)"
+  },
+  "rewardItemRow": 10,
+  "tier": "MEASURED values; column meaning INFERRED except TimeLimit/WinBGM/CFC link"
+ },
+ "nativeObjectiveTexts": [
+  {
+   "id": 7300,
+   "text": "打倒安可哈格"
+  },
+  {
+   "id": 7301,
+   "text": "打倒夜魔人"
+  },
+  {
+   "id": 7302,
+   "text": "打倒弗迪亞"
+  },
+  {
+   "id": 7303,
+   "text": "哎呀哎呀，是不請自來的客人啊！機會難得，就讓你們欣賞一下小丑的獨門絕技吧！"
+  },
+  {
+   "id": 7304,
+   "text": "哎喲……好凶的客人，精彩的演出都被破壞了……不過，總有一天我會重返舞台……"
+  },
+  {
+   "id": 7305,
+   "text": "距離壓殺還有 150 秒！"
+  },
+  {
+   "id": 7306,
+   "text": "距離壓殺還有 90 秒！"
+  },
+  {
+   "id": 7307,
+   "text": "距離壓殺還有 30 秒！"
+  },
+  {
+   "id": 7308,
+   "text": "距離壓殺還有 10 秒！"
+  },
+  {
+   "id": 7309,
+   "text": "距離壓殺還有 5 秒！"
+  }
+ ],
+ "bosses": [
+  {
+   "order": 1,
+   "objectiveTextId": 7300,
+   "objectiveText": "打倒安可哈格",
+   "bnpcNameCandidates": [
+    {
+     "row": 3272,
+     "displayName": "安可哈格"
+    }
+   ],
+   "bnpcName": 3272,
+   "displayName": "安可哈格",
+   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
+   "role": "mid",
+   "bnpcBaseCandidate": null,
+   "placement": null
+  },
+  {
+   "order": 2,
+   "objectiveTextId": 7301,
+   "objectiveText": "打倒夜魔人",
+   "bnpcNameCandidates": [
+    {
+     "row": 3274,
+     "displayName": "夜魔人"
+    },
+    {
+     "row": 3275,
+     "displayName": "夜魔人"
+    }
+   ],
+   "bnpcName": null,
+   "displayName": null,
+   "nameTier": "OPEN: 2 BNpcName rows share this text",
+   "role": "mid",
+   "bnpcBaseCandidate": null,
+   "placement": null
+  },
+  {
+   "order": 3,
+   "objectiveTextId": 7302,
+   "objectiveText": "打倒弗迪亞",
+   "bnpcNameCandidates": [
+    {
+     "row": 3280,
+     "displayName": "弗迪亞"
+    }
+   ],
+   "bnpcName": 3280,
+   "displayName": "弗迪亞",
+   "nameTier": "MEASURED objective text; row binding by unique whitespace-normalised text equality = INFERRED",
+   "role": "final",
+   "bnpcBaseCandidate": null,
+   "placement": null
+  }
+ ],
+ "communityModules": [
+  {
+   "moduleClass": "D312Boogyman",
+   "nameId": 3274,
+   "baseId": 3426,
+   "nameText": "夜魔人",
+   "baseModelChara": 795,
+   "baseRank": 6,
+   "tier": "REFERENCE (community BossMod, evidence-pack dataset bossmod_all_modules); not native"
+  }
+ ],
+ "lodestoneBossListEn": [
+  "Anchag",
+  "Boogyman",
+  "Ferdiad"
+ ],
+ "legacyBossLayout": {
+  "rows": [],
+  "tier": "Sapphire 3.3 legacy layout (reference); base ids are not valid for 7.3 (renumbered), name column is 0",
+  "nativePlacements": "none found for BattleNPC in client layout files per Codex native-audit (not rescanned); unmeasured for this duty"
+ },
+ "completion": {
+  "status": "OPEN",
+  "finalDeathBinding": null,
+  "registrable": false,
+  "sequence": [
+   "打倒安可哈格",
+   "打倒夜魔人",
+   "打倒弗迪亞"
+  ],
+  "sequenceTier": "MEASURED native objective order (InstanceContentTextData); mid-boss objective texts such as the first-mate line are also kill objectives",
+  "deathToClearLink": "OPEN: no ContentDirector script or capture ties an actor death to the clear"
+ },
+ "open": [
+  "final-boss death -> clear trigger",
+  "BNpcBase of every boss for 7.3 (no native placement)",
+  "boss placement and arena positions",
+  "entry position / PopRange",
+  "chest table and distribution",
+  "exit flow and return reward",
+  "patch number (inferred only)"
+ ]
+}

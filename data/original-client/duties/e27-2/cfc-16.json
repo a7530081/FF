@@ -1,0 +1,192 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty-2",
+ "tool": "e27-duty-2/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 16,
+ "tcName": "最終決戰天幕魔導城",
+ "territoryType": 1044,
+ "dutyClass": "dungeon",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-16.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "levelSyncTier": "MEASURED sheet value as carried in cfc-16.json",
+ "allowUndersized": true,
+ "timeLimitMin": 120,
+ "entry": {
+  "unlockQuest": {
+   "id": 70058,
+   "tcName": "超越幻想，究極武器",
+   "param": "INSTANCEDUNGEON0",
+   "order": 218
+  },
+  "cfcUnlockQuest": null,
+  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
+  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/16.json"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until a writer registers it; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 32900,
+   "text": "我已經為你準備了激動人心的舞台。\n不要讓我失望！"
+  },
+  "end": {
+   "id": 32921,
+   "text": "操作這台魔導終端應該就能繼續前進了。\n你們先走……我調查一下附近再去追你們。"
+  },
+  "contentTodo": [
+   {
+    "id": 32910,
+    "text": "到達軍團長室"
+   },
+   {
+    "id": 32911,
+    "text": "突破軍團長室"
+   },
+   {
+    "id": 32912,
+    "text": "到達斯卡艾瓦研究室"
+   },
+   {
+    "id": 32913,
+    "text": "突破斯卡艾瓦研究室"
+   },
+   {
+    "id": 32914,
+    "text": "到達斜行升降機"
+   },
+   {
+    "id": 32915,
+    "text": "打倒蓋烏斯・范・巴艾薩"
+   }
+  ],
+  "tier": "MEASURED (InstanceContentTextData)"
+ },
+ "boss": {
+  "bnpcNameId": 2136,
+  "displayName": "蓋烏斯・范・巴艾薩",
+  "nameVerdict": "confirmed",
+  "nameBasis": "ContentTodo row 6 text 32915 names it; unique BNpcName text; IC Column38 is null so the sheet link itself is not set",
+  "finalBody": {
+   "bnpcBase": 14453,
+   "modelChara": 3572,
+   "rank": 2,
+   "placement": "observation_cluster, no legacy anchor needed; legacy layer LVD_bnpc_mboss_01 holds 2136 on stale bases 410/1441/2032 at instances 4329501/4305650/4312515 (name repeats across 1044 stages)",
+   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
+   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
+  },
+  "heldBodies": [],
+  "alsoNameRows": [],
+  "rejectedBases": [
+   {
+    "bnpcBase": 9020,
+    "reason": "helper actor, ModelChara 480"
+   },
+   {
+    "bnpcBase": 410,
+    "reason": "stale legacy base, not observed"
+   },
+   {
+    "bnpcBase": 1441,
+    "reason": "stale legacy base"
+   },
+   {
+    "bnpcBase": 2032,
+    "reason": "stale legacy base"
+   },
+   {
+    "bnpcBase": 14454,
+    "reason": "bnpcName 11285 蓋烏斯的幻影, rank 0, same ModelChara 3572"
+   },
+   {
+    "bnpcBase": 14455,
+    "reason": "bnpcName 11285 蓋烏斯的幻影, same ModelChara 3572"
+   }
+  ],
+  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "result": 5010000,
+  "quest": 70058,
+  "questSeq": 2,
+  "territories": [
+   1044
+  ],
+  "clearSequence": [
+   2
+  ],
+  "finalDeathBinding": null,
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear"
+   }
+  ],
+  "closedBecause": "native final link empty; name repeats across 1044 stages; 830 separate duty",
+  "tier": "result code and step MEASURED from quest data via result-contracts/16.json; trigger OPEN"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 149,
+  "cutsceneRow": 279,
+  "cutsceneTier": "INFERRED (schema label only)",
+  "clearExp": {
+   "FinalBossExp": 77666,
+   "BossExp[0]": 34518,
+   "BossExp[1]": 60407,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "exitObjects": [],
+  "coffers": [
+   {
+    "instanceId": 4326416,
+    "treasureRow": 197,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 4326446,
+    "treasureRow": 199,
+    "observed": "layout-only"
+   },
+   {
+    "instanceId": 4326447,
+    "treasureRow": 200,
+    "observed": "layout-only"
+   }
+  ],
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
+ },
+ "open": [
+  "death of 2136/14453 -> duty clear link not in any local source",
+  "name repeats across 1044 stages (mid-duty 2136 legacy layer LVD_bnpc_mboss_01 vs final): which spawn is terminal is OPEN",
+  "arrival PopRange and wall/door EObj states unknown-to-measure",
+  "chests: 3 layout-only coffers 4326416/4326446/4326447 (treasure rows 197/199/200), none observed; clear-time chest flow OPEN"
+ ],
+ "sources": [
+  "data/original-client/duties/cfc-16.json",
+  "data/original-client/duties/result-contracts/16.json",
+  "work/e26/plan/duty-bosses.md",
+  "E27_EXD (BNpcName,BNpcBase,ModelChara)"
+ ]
+}

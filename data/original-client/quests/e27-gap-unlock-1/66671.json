@@ -1,0 +1,355 @@
+{
+ "questId": 66671,
+ "name": "古堡惡靈",
+ "nativeId": "SubFst900_01135",
+ "level": 50,
+ "genre": "支線任務：薩納蘭",
+ "groups": [
+  "unlock:dungeon-unlock"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   70058
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1005021,
+  "name": "奈德里克・艾恩哈特",
+  "territoryId": 140,
+  "levelRow": 4265812,
+  "position": [
+   -472.485,
+   23.029,
+   -354.971
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1007574,
+  "name": "馬克西娜",
+  "territoryId": 153,
+  "levelRow": 4308690,
+  "position": [
+   163.409,
+   37.626,
+   175.036
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1005021,
+     "name": "奈德里克・艾恩哈特",
+     "territoryId": 140,
+     "levelRow": 4265812,
+     "position": [
+      -472.485,
+      23.029,
+      -354.971
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1005021,
+     "actorName": "奈德里克・艾恩哈特",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "奈德里克・艾恩哈特打算告訴冒險者一些好消息。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1007574,
+     "name": "馬克西娜",
+     "territoryId": 153,
+     "levelRow": 4308690,
+     "position": [
+      163.409,
+      37.626,
+      175.036
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和無限城古堡的馬克西娜對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1007574,
+     "actorName": "馬克西娜",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "此消息對尋求刺激的冒險者十分有幫助。前往格里達尼亞南部林區的無限城古堡，和馬克西娜對話。"
+  }
+ ],
+ "rewards": {
+  "gil": 5368,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [
+  {
+   "cfcId": 14,
+   "name": "邪教駐地無限城古堡",
+   "territoryId": 167,
+   "levelRequired": 50,
+   "evidence": "client-sheet"
+  },
+  {
+   "cfcId": 5,
+   "name": "毒霧洞窟黃金谷",
+   "territoryId": 172,
+   "levelRequired": null,
+   "evidence": "client-sheet"
+  }
+ ],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/66671.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27gu1": {
+  "enabled": false,
+  "lane": "gap-unlock-1",
+  "status": "CLOSED",
+  "note": "the quest has no closed capability token only if requiresCapabilities has no token missing from the served sets; the unlock effects are PENDING (nothing applies them)",
+  "requiresCapabilities": [],
+  "capabilityEvidence": {},
+  "generatorCapabilities": [
+   "instance-duty"
+  ],
+  "servedHostAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedFrontAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "eobjPlacements": {},
+  "npcPlacementsResolved": [],
+  "questParams": {
+   "instructions": [
+    {
+     "instruction": "ACTOR0",
+     "arg": 1005021
+    },
+    {
+     "instruction": "ACTOR1",
+     "arg": 1007574
+    },
+    {
+     "instruction": "INSTANCEDUNGEON0",
+     "arg": 14
+    },
+    {
+     "instruction": "UNLOCK_IMAGE_DUNGEON",
+     "arg": 85
+    },
+    {
+     "instruction": "UNLOCK_ADD_NEW_CONTENT_TO_CF",
+     "arg": 3702
+    },
+    {
+     "instruction": "SCREENIMAGE1",
+     "arg": 91
+    },
+    {
+     "instruction": "HOW_TO_000",
+     "arg": 134
+    }
+   ],
+   "enemyRows": [],
+   "eobjectIds": [],
+   "eventRangeRows": []
+  },
+  "killRows": [],
+  "killBindings": [],
+  "dataReadyGroups": null,
+  "previousStatus": [
+   {
+    "questId": 70058,
+    "inPlayable": false,
+    "inDefinitions": true
+   }
+  ],
+  "defineBindings": [],
+  "originalGates": [
+   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])"
+  ],
+  "unlock": {
+   "groups": [
+    "unlock:dungeon-unlock"
+   ],
+   "setMemberships": [
+    {
+     "set": "dungeon-unlock",
+     "role": "instance-unlock",
+     "note": "Quest.InstanceContentUnlock -> CFC 14 邪教駐地無限城古堡 (ContentType 迷宮挑戰)"
+    }
+   ],
+   "effects": [
+    {
+     "kind": "duty-unlock",
+     "cfcId": 14,
+     "name": "邪教駐地無限城古堡",
+     "territoryId": 167,
+     "basis": "Quest.InstanceContentUnlock (local sheet)",
+     "label": "MEASURED",
+     "duty": {
+      "cfcId": 14,
+      "dutyFile": null,
+      "note": "no data/original-client/duties/cfc-14.json (no duty data: the duty cannot be entered by DutyHost either)"
+     },
+     "systemSide": "rules: record the unlocked duty when the quest completes (the quest is the unlock; DutyHost.Unlocked() today reads DutyDef.UnlockQuest of a data/original-client/duties/cfc-<n>.json file and w.QuestsSeen, src/Reimagined.OriginalFront/DutyHost.cs:66-69), so a duty file with unlock.msqQuest = this quest is needed; client: the Duty Finder list needs the \"duty unlocked\" bit, whose storage is UNKNOWN (work/original-client-run/duty_flow.py:163-165; candidate ACS 131 UnlockInstanceContent {InstanceContent row, 1}, REFERENCE only, work/original-client-run/duty_director.py:34, work/e26/specs/duty-packets.md:76)"
+    }
+   ],
+   "dutyClearRequirements": [
+    {
+     "instanceContentId": 5,
+     "cfcId": 5,
+     "name": "毒霧洞窟黃金谷",
+     "territoryId": 172,
+     "basis": "Quest.InstanceContent[] (local sheet), join 1",
+     "label": "MEASURED (column) / INFERRED (meaning: the duty has to be cleared)",
+     "systemSide": "rules: the quest requires the duty to have been cleared; DutyHost keeps a cleared set (src/Reimagined.OriginalFront/DutyHost.cs:74) but ClientQuests does not read it when offering the quest; needs a clear-state gate in the offer check, and the clear itself needs the duty lane",
+     "duty": {
+      "cfcId": 5,
+      "dutyFile": null,
+      "note": "no data/original-client/duties/cfc-5.json (no duty data: the duty cannot be entered by DutyHost either)"
+     }
+    }
+   ],
+   "unlockParams": [
+    {
+     "instruction": "INSTANCEDUNGEON0",
+     "arg": 14
+    },
+    {
+     "instruction": "UNLOCK_IMAGE_DUNGEON",
+     "arg": 85
+    },
+    {
+     "instruction": "UNLOCK_ADD_NEW_CONTENT_TO_CF",
+     "arg": 3702
+    },
+    {
+     "instruction": "HOW_TO_000",
+     "arg": 134
+    }
+   ],
+   "presentationNote": "UNLOCK_IMAGE_DUNGEON / HOW_TO_nnn / SCREENIMAGEn / UNLOCK_ADD_NEW_CONTENT_TO_CF args are script instructions of the quest (MEASURED, Quest.QuestParams); what the client shows for them (unlock image, how-to page, new-content notice) and which sheet their arg indexes is OPEN",
+   "unlocksJsonRecord": true
+  }
+ }
+}

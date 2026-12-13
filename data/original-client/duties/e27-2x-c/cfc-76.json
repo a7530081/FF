@@ -1,0 +1,148 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty2x-c",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "enabled": false,
+ "duty": {
+  "cfc": 76,
+  "tcName": "吉爾伽美什殲滅戰",
+  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
+  "dutyClass": "trial",
+  "territoryType": 366,
+  "instanceContentRow": 20021,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "membersPerParty": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "col8": 2,
+   "col9": 2,
+   "col10": 2,
+   "col11": 2
+  },
+  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 50,
+  "itemLevelSync": 0,
+  "timeLimitMin": 60,
+  "sheetUnlockQuestColumn": 0,
+  "category": "trial_normal",
+  "difficulty": "standard",
+  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
+  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
+ },
+ "entry": {
+  "questLinks": [
+   {
+    "quest": 66854,
+    "tcName": "天下無雙的挑戰者",
+    "instruction": "INSTANCEDUNGEON0",
+    "source": "data/story/quests/quests/66854.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66853,
+      "name": "危險的金工師"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [
+     {
+      "todoIndex": 5,
+      "completesSeq": 6,
+      "text": "討伐吉爾伽美什",
+      "resultListener": 5010000
+     }
+    ],
+    "bossBNpcBaseField": 0
+   }
+  ],
+  "unlockByQuestReward": [],
+  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
+  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
+  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
+ },
+ "bosses": {
+  "candidates": [
+   {
+    "bnpcName": 2665,
+    "tcName": "吉爾伽美什",
+    "sameTextRows": [
+     7573,
+     7577
+    ],
+    "sources": [
+     "boss_aggro_distances",
+     "sapphire_legacy_layouts"
+    ],
+    "bases": [
+     {
+      "bnpcBase": 2823,
+      "modelChara": 636,
+      "rank": 2,
+      "modelPath": "chara/monster/m0131/obj/body/b0001/model/m0131b0001.mdl",
+      "helper": false,
+      "legacyPlacementCount": 2
+     },
+     {
+      "bnpcBase": 2930,
+      "modelChara": 681,
+      "rank": 0,
+      "modelPath": "chara/monster/m9995/obj/body/b0001/model/m9995b0001.mdl",
+      "helper": false,
+      "legacyPlacementCount": 1
+     },
+     {
+      "bnpcBase": 2931,
+      "modelChara": 480,
+      "rank": 0,
+      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
+      "helper": true,
+      "legacyPlacementCount": 1
+     }
+    ],
+    "baseVerdict": "candidate",
+    "baseCandidate": 2823,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   }
+  ],
+  "lodestoneBossListEn": [
+   {
+    "section": 0,
+    "name": "Gilgamesh"
+   }
+  ],
+  "finalBoss": 2665,
+  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
+  "nameOnlyCandidates": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
+ },
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "questAdvance": [
+   {
+    "quest": 66854,
+    "completesSeq": 6,
+    "text": "討伐吉爾伽美什"
+   }
+  ],
+  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
+  "winBgmRow": null,
+  "chest": "OPEN",
+  "exit": "OPEN",
+  "clearImage": "OPEN"
+ },
+ "open": [
+  "death -> duty clear trigger",
+  "native placement/BNpcBase of the final actor",
+  "arrival PopRange",
+  "chest/clear image/exit/return reward",
+  "whether Duty Finder lists the duty on the TC client",
+  "ilvl gate behaviour (sheet value only)"
+ ]
+}

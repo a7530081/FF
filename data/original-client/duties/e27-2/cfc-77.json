@@ -1,0 +1,143 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty-2",
+ "tool": "e27-duty-2/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 77,
+ "tcName": "真 拉姆殲滅戰",
+ "territoryType": 374,
+ "dutyClass": "trial",
+ "party": {
+  "total": 8,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-77.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "levelSyncTier": "MEASURED sheet value as carried in cfc-77.json",
+ "allowUndersized": true,
+ "timeLimitMin": 60,
+ "entry": {
+  "unlockQuest": {
+   "id": 69421,
+   "tcName": "制裁之雷",
+   "param": "INSTANCEDUNGEON0",
+   "order": 250
+  },
+  "cfcUnlockQuest": null,
+  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
+  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/77.json"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until a writer registers it; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 6200,
+   "text": "很好，光明的化身，你很有勇氣。\n不過實力究竟如何，就讓我來考驗一下吧！"
+  },
+  "end": {
+   "id": 6205,
+   "text": "天光在上，你們將得到我公正嚴明的制裁！"
+  },
+  "contentTodo": [],
+  "tier": "MEASURED (InstanceContentTextData)"
+ },
+ "boss": {
+  "bnpcNameId": 2832,
+  "displayName": "拉姆",
+  "nameVerdict": "candidate",
+  "nameBasis": "BNpcName text matches MSQ 69421 SEQ_05/06 journal and BossMod T16RamuhH; row 9281 carries the same text; no native objective names it",
+  "finalBody": {
+   "bnpcBase": 2987,
+   "modelChara": 345,
+   "rank": 2,
+   "placement": "observation_cluster centroid [-0.008,75.087,-0.008], 4 rows; legacy instance 4712010 (Sapphire 3.3) is legacy tier only",
+   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
+   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
+  },
+  "heldBodies": [],
+  "alsoNameRows": [],
+  "rejectedBases": [
+   {
+    "bnpcBase": 2988,
+    "reason": "helper actor, ModelChara 480"
+   }
+  ],
+  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "result": 5010000,
+  "quest": 69421,
+  "questSeq": 5,
+  "territories": [
+   374
+  ],
+  "clearSequence": [
+   5
+  ],
+  "finalDeathBinding": null,
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear"
+   }
+  ],
+  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
+  "tier": "result code and step MEASURED from quest data via result-contracts/77.json; trigger OPEN"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 221,
+  "cutsceneRow": 561,
+  "cutsceneTier": "INFERRED (schema label only)",
+  "clearExp": {
+   "FinalBossExp": 1170
+  },
+  "exitObjects": [
+   {
+    "eobjBase": 2000139,
+    "tcName": "退出點",
+    "position": [
+     0.0,
+     75.0,
+     -7.672
+    ],
+    "tier": "observation_cluster"
+   }
+  ],
+  "coffers": [
+   {
+    "instanceId": 4769861,
+    "treasureRow": 340,
+    "observed": "layout-only"
+   }
+  ],
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
+ },
+ "open": [
+  "death of 2832/2987 -> duty clear link OPEN",
+  "2833 仲裁者之影 is an add",
+  "coffer 4769861 layout-only"
+ ],
+ "sources": [
+  "data/original-client/duties/cfc-77.json",
+  "data/original-client/duties/result-contracts/77.json",
+  "work/e26/plan/duty-bosses.md",
+  "E27_EXD (BNpcName,BNpcBase,ModelChara)"
+ ]
+}

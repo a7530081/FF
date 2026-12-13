@@ -253,8 +253,8 @@ spec = importlib.util.spec_from_file_location('build_quest_vars', os.path.join(R
 gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
 sources = gen.definition_sources()
 held_sources = [name for name, rows in sources if any('/e27-' + kind + '-' in name.lower()
-                for kind in ('class', 'job', 'doh'))]
-check('5a held class, job and trade records cannot override runtime definitions',
+                for kind in ('class', 'job', 'doh', 'gap-unlock'))]
+check('5a held class, job, trade and unlock records cannot override runtime definitions',
       not held_sources and all(gen.find_def(sources, i)[0] for i in (65975, 65977, 66615)), held_sources)
 st_ = gen.stats(evf.load_json(qv.TABLE_PATH))
 check('5b spec section 12 counts: group A 65 quests (per-target 62, mixed 3), shared 37', (st_['groupA'], st_['per-target'], st_['mixed'], st_['shared']) == (65, 62, 3, 37), st_)

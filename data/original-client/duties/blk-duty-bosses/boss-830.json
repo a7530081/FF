@@ -1,0 +1,183 @@
+{
+ "schemaVersion": 1,
+ "lane": "blk-duty-bosses",
+ "status": "default-off boss binding; engineering data only; nothing seen in the client",
+ "cfc": 830,
+ "tcName": "究極武器破壞作戰",
+ "territoryType": 1048,
+ "placeNameId": 457,
+ "placeName": "後營門",
+ "instanceContentRow": 20082,
+ "instanceContentColumn38": 0,
+ "registered": false,
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null
+ },
+ "bosses": [
+  {
+   "role": "final",
+   "bnpcNameId": 2137,
+   "tcName": "究極武器",
+   "nameVerdict": "confirmed-name-local",
+   "sameTextRows": [],
+   "creditBases": [
+    {
+     "bnpcBase": 14592,
+     "modelChara": 307,
+     "rank": 2,
+     "observedInTerritory": true
+    }
+   ],
+   "observation": [
+    {
+     "bnpcBase": 9020,
+     "rows": 64,
+     "centroid": [
+      -750.332,
+      -326.35,
+      -228.82
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcBase": 14587,
+     "rows": 14,
+     "centroid": [
+      -774.701,
+      -399.996,
+      -598.641
+     ],
+     "tier": "observation_cluster"
+    },
+    {
+     "bnpcBase": 14592,
+     "rows": 17,
+     "centroid": [
+      -708.664,
+      -185.623,
+      479.223
+     ],
+     "tier": "observation_cluster"
+    }
+   ],
+   "legacyGroups": [],
+   "legacyLayoutRows": [],
+   "web": [
+    {
+     "garlandMobId": "19740000002137",
+     "decoded": {
+      "bnpcBase": 1974,
+      "bnpcNameId": 2137
+     },
+     "englishName": "The Ultima Weapon",
+     "garlandZonePlaceName": 430,
+     "placeNameText": "天幕魔導城",
+     "zoneEqualsTerritoryPlaceName": false,
+     "placeShared": [
+      1044
+     ],
+     "url": "https://www.garlandtools.org/api/search.php?text=Ultima%20Weapon&lang=en&type=mob",
+     "reading": "INFERRED: id = BNpcBase*10^10 + BNpcName and z = PlaceName (consistent for every id here)"
+    },
+    {
+     "garlandMobId": "23190000002137",
+     "decoded": {
+      "bnpcBase": 2319,
+      "bnpcNameId": 2137
+     },
+     "englishName": "The Ultima Weapon",
+     "garlandZonePlaceName": 477,
+     "placeNameText": "後營門",
+     "zoneEqualsTerritoryPlaceName": false,
+     "placeShared": [
+      348
+     ],
+     "url": "https://www.garlandtools.org/api/search.php?text=Ultima%20Weapon&lang=en&type=mob",
+     "reading": "INFERRED: id = BNpcBase*10^10 + BNpcName and z = PlaceName (consistent for every id here)"
+    }
+   ],
+   "bossMod": [
+    {
+     "module": "T04PortaDecumana1",
+     "primaryOid": 14587
+    },
+    {
+     "module": "T04PortaDecumana2",
+     "primaryOid": 14592
+    }
+   ],
+   "evidenceTiers": {
+    "name": "MEASURED TC BNpcName Column0",
+    "base": "MEASURED in-territory observation (AkuTrack); terminal role INFERRED",
+    "placement": "legacy/observation only; 0 native BattleNPC (Codex native-audit)",
+    "web": "identification only"
+   }
+  }
+ ],
+ "sequenceEvidence": {
+  "lodestone": [
+   [
+    "0",
+    "The Ultima Weapon"
+   ]
+  ],
+  "objectives": [],
+  "orderBasis": "objectives (native) where present, then Lodestone list order, BossMod module numbering as reference"
+ },
+ "notSequenced": [
+  {
+   "bnpcNameId": 2139,
+   "reason": "phase actor with the Ultima phase-1 body (rank 0 bases 14588-14591), not a kill target (INFERRED)"
+  },
+  {
+   "bnpcNameId": 2140,
+   "reason": "phase actor with the Ultima phase-1 body (rank 0 bases 14588-14591), not a kill target (INFERRED)"
+  },
+  {
+   "bnpcNameId": 2141,
+   "reason": "phase actor with the Ultima phase-1 body (rank 0 bases 14588-14591), not a kill target (INFERRED)"
+  },
+  {
+   "bnpcNameId": 1804,
+   "reason": "phase actor with the Ultima phase-1 body (rank 0 bases 14588-14591), not a kill target (INFERRED)"
+  },
+  {
+   "bnpcNameId": 2138,
+   "reason": "phase-2 add next to 14592 (INFERRED)"
+  },
+  {
+   "bnpcNameId": 2142,
+   "reason": "phase-2 add next to 14592 (INFERRED)"
+  }
+ ],
+ "rejectedForDeathCredit": [
+  {
+   "bnpcNameId": 2137,
+   "bnpcBase": 9020,
+   "modelChara": 480,
+   "rank": 0,
+   "source": "observed",
+   "reason": "ModelChara 480 helper"
+  },
+  {
+   "bnpcNameId": 2137,
+   "bnpcBase": 14587,
+   "modelChara": 307,
+   "rank": 2,
+   "source": "observed",
+   "reason": "not the credited body"
+  }
+ ],
+ "webNegative": [],
+ "quotedNotReread": [
+  "0 native BattleNPC placements: Codex round2-duties/native-audit/report.md (quoted)",
+  "60 terminal death in the 2024 global ACT log: work/e26/plan/duty-bosses.md section 3 (quoted)"
+ ],
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "spawn id of the final actor at death (live)",
+  "name-only keying would clear on the phase-1 body 14587 (same BNpcName 2137, same ModelChara 307, rank 2); final credit must require base 14592 or a terminal signal",
+  "whether the clear follows the 14592 death or the scripted 究極魔法 ending (text 33223-33235)"
+ ]
+}

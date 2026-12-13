@@ -481,6 +481,28 @@ Check("snapshot_seeds_starter_gear_persists_and_reloads", () =>
         Eq(0, snap.Notes.Count, "not seeded twice");
     }
 });
+Check("coffer_full_crystal_stack_retry_is_not_duplicate", () =>
+{
+    const string flag = "OF_E27_LOOT_COFFERS";
+    var previous = Environment.GetEnvironmentVariable(flag);
+    try
+    {
+        foreach (var enabled in new[] { false, true })
+        {
+            Environment.SetEnvironmentVariable(flag, enabled ? "1" : null);
+            using var s = NewService(FreshSave("coffer-full"), kit: true);
+            s.CreateCharacter(Op(), "THM"); s.GetInventorySnapshot(Op());
+            True(s.GrantItem(Op(), 2, 9999).Result.Accepted);
+            var host = new InventoryHost(s, _ => Op(), _ => {});
+            Eq("stack-full", host.OnCofferItem(2, "same").Reason);
+            Eq(enabled ? "stack-full" : "already-granted", host.OnCofferItem(2, "same").Reason);
+            True(host.OnCofferItem(5594, "other").Accepted);
+            Eq("already-granted", host.OnCofferItem(5594, "other").Reason);
+        }
+    }
+    finally { Environment.SetEnvironmentVariable(flag, previous); }
+});
+
 Check("operations_persist_and_gil_is_career_gil", () =>
 {
     var save = FreshSave("ops");

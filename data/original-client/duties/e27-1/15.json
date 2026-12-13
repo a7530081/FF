@@ -1,0 +1,124 @@
+{
+ "schemaVersion": 1,
+ "tool": "e27-duty-1/2026-12-12",
+ "cfc": 15,
+ "status": "candidate-data; default-off; registered=false; engineering only; nothing verified in the client; BNpcName text verbatim from the installed TC sheet",
+ "registered": false,
+ "duty": {
+  "tcName": "神兵要塞帝國南方堡",
+  "dutyClass": "dungeon",
+  "territoryType": 1043,
+  "instanceContentRow": 15,
+  "partySize": 4,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
+  "partySizeTier": "MEASURED (InstanceContent/ContentFinderCondition sheet value copied from cfc-15.json)",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 90,
+  "allowUndersized": true,
+  "levelTier": "MEASURED (cfc-15.json client_sheet; levelSync column meaning INFERRED)",
+  "ilvlRequired": null,
+  "ilvlSync": null,
+  "ilvlTier": "OPEN (not read in cfc-15.json; not rescanned)"
+ },
+ "entryRequirements": {
+  "msqQuest": {
+   "id": 69409,
+   "tcName": "南方堡死戰",
+   "param": "INSTANCEDUNGEON0",
+   "order": 217
+  },
+  "cfcUnlockQuest": null,
+  "note": "quest INSTANCEDUNGEON0 parameter names this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty. Entry gate for the local server: quest accepted + level >= levelRequired; AI companions are recruited for the missing party members (project amendment 2026-12-06)",
+  "tier": "INFERRED"
+ },
+ "finalBoss": {
+  "bnpcName": 2118,
+  "displayName": "莉維亞・薩斯・尤尼烏斯",
+  "nameVerdict": "confirmed",
+  "nameTier": "MEASURED (sheet text; row choice by observation)",
+  "nameBasis": "ContentTodo row 5 = 33505 打倒莉維亞 (per work/e26/plan/duty-bosses.md; substring of the name); BNpcName 2118 is the only row in 1043 with that name that is observed or placed (10290 迷執愛戀的莉維亞 is a different row)",
+  "bnpcBase": 14542,
+  "bnpcBaseTier": "INFERRED",
+  "bnpcBaseBasis": "observed in 1043, ModelChara 3592 rank 2; legacy 1438 (ModelChara 545, rank 2) and 2027 (ModelChara 0, rank 6) are not matched to a native object; 9020 helper",
+  "bnpcBaseCandidates": null,
+  "legacyBases": [
+   1438,
+   2027
+  ],
+  "helperBasesRejectedForDeathCredit": [
+   9020
+  ],
+  "placement": {
+   "instanceId": null,
+   "candidates": [
+    4302710,
+    4249676
+   ],
+   "file": "data/original-client/spawns/encounters/1043.json",
+   "tier": "legacy_layout_candidate, neither matched to a native object"
+  },
+  "placementNote": "placement evidence is kept separate from BNpcBase/ModelChara; no native BattleNPC instance exists in the client layout files (Codex native-audit, MEASURED, not rescanned)"
+ },
+ "completion": {
+  "status": "OPEN",
+  "finalDeathBinding": null,
+  "deathToClearLink": "OPEN: no local source ties an actor death to the duty clear (no ContentDirector script). Do not register",
+  "questStep": {
+   "quest": 69409,
+   "clearSequence": [
+    2
+   ],
+   "objectives": [
+    {
+     "seq": 2,
+     "result": 5010000,
+     "territories": [
+      1043
+     ],
+     "acceptsClear": true
+    }
+   ],
+   "note": "quest 69409 seq 2 -> SEQ_03",
+   "tier": "MEASURED (result-contracts/15.json from the Codex clear sequence)"
+  },
+  "holdReason": "multi-stage duty; terminal actor/phase not proven (no ObjectiveEnd link; text 33505 is the last objective row)",
+  "registrable": false
+ },
+ "presentationFlow": {
+  "winBgm": 18,
+  "bgmOverride": 148,
+  "winBgmTier": "MEASURED (InstanceContent sheet, docs/dungeon-audio.md)",
+  "clearBanner": {
+   "icon": 120022,
+   "tex": "ui/icon/120000/tc/120022_hr1.tex",
+   "note": "docs/presentation-requirements.md; which banner row/duration this duty uses is OPEN"
+  },
+  "cutsceneRow": 266,
+  "cutsceneTier": "INFERRED (entry vs clear unknown)",
+  "chest": {
+   "layoutMarkers": 4,
+   "tier": "client_layout markers only; loot table/distribution OPEN (see cfc-15.json coffers)"
+  },
+  "exit": {
+   "eobjBase": 2000139,
+   "tcName": "退出點",
+   "observed": [],
+   "tier": "observation_cluster where present; empty = OPEN"
+  },
+  "remaining": "stay-in-instance after the final hit, exit prompt (LogMessage 1538/2018/9590, Addon 3792/2545) and return-reward are not built here; need a live session"
+ },
+ "open": [
+  "death -> duty clear trigger (all)",
+  "multi-stage duty; terminal actor/phase not proven (no ObjectiveEnd link; text 33505 is the last objective row)",
+  "ilvl requirements not read",
+  "entrance PopRange/arrival position unknown-to-measure (cfc-15.json entrance tier INFERRED)"
+ ]
+}

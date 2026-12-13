@@ -1,0 +1,151 @@
+{
+ "schemaVersion": 1,
+ "lane": "e27/duty2x-c",
+ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "registered": false,
+ "enabled": false,
+ "duty": {
+  "cfc": 67,
+  "tcName": "極王莫古爾・莫古XII世殲滅戰",
+  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
+  "dutyClass": "trial",
+  "territoryType": 364,
+  "instanceContentRow": 20012,
+  "contentMemberTypeId": 3,
+  "totalPlayers": 8,
+  "membersPerParty": 8,
+  "parties": 1,
+  "rolesPerPartySheet": {
+   "col8": 2,
+   "col9": 2,
+   "col10": 2,
+   "col11": 2
+  },
+  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 80,
+  "itemLevelSync": 0,
+  "timeLimitMin": 60,
+  "sheetUnlockQuestColumn": 0,
+  "category": "trial_extreme",
+  "difficulty": "extreme",
+  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
+  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
+ },
+ "entry": {
+  "questLinks": [
+   {
+    "quest": 66948,
+    "tcName": "登峰造極的極王莫古爾・莫古XII世",
+    "instruction": "rewards.instanceContentUnlock",
+    "source": "data/story/quests/quests/66948.json",
+    "classJobLevel": 50,
+    "previousQuests": [
+     {
+      "id": 66727,
+      "name": "邪惡的引路人"
+     }
+    ],
+    "previousQuestJoin": "all",
+    "contentResultTodosInDutyTerritory": [],
+    "bossBNpcBaseField": null
+   }
+  ],
+  "unlockByQuestReward": [
+   {
+    "quest": 66948,
+    "tcName": "登峰造極的極王莫古爾・莫古XII世"
+   }
+  ],
+  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
+  "entryUnlock": "quest-reward",
+  "dawnContentRow": null,
+  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
+  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
+ },
+ "bosses": {
+  "candidates": [
+   {
+    "bnpcName": 2752,
+    "tcName": "極王莫古爾・莫古XII世",
+    "sameTextRows": [],
+    "sources": [
+     "boss_aggro_distances",
+     "sapphire_legacy_layouts"
+    ],
+    "bases": [
+     {
+      "bnpcBase": 236,
+      "modelChara": 8,
+      "rank": 2,
+      "modelPath": "chara/monster/m1006/obj/body/b0001/model/m1006b0001.mdl",
+      "helper": false,
+      "legacyPlacementCount": 1
+     }
+    ],
+    "baseVerdict": "candidate",
+    "baseCandidate": 236,
+    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
+   }
+  ],
+  "lodestoneBossListEn": [
+   {
+    "section": 0,
+    "name": "Furryfoot Kupli Kipp"
+   },
+   {
+    "section": 0,
+    "name": "Good King Moggle Mog XII"
+   },
+   {
+    "section": 0,
+    "name": "Pukla Puki The Pomburner"
+   },
+   {
+    "section": 0,
+    "name": "Pukna Pako The Tailturner"
+   },
+   {
+    "section": 0,
+    "name": "Puksi Piko The Shaggysong"
+   },
+   {
+    "section": 0,
+    "name": "Ruffletuft Kupta Kapa"
+   },
+   {
+    "section": 0,
+    "name": "Whiskerwall Kupdi Koop"
+   },
+   {
+    "section": 0,
+    "name": "Woolywart Kupqu Kogi"
+   }
+  ],
+  "finalBoss": null,
+  "finalBossVerdict": "OPEN",
+  "nameOnlyCandidates": [
+   2752
+  ],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
+ },
+ "clear": {
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "questAdvance": [],
+  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
+  "winBgmRow": null,
+  "chest": "OPEN",
+  "exit": "OPEN",
+  "clearImage": "OPEN"
+ },
+ "open": [
+  "death -> duty clear trigger",
+  "native placement/BNpcBase of the final actor",
+  "arrival PopRange",
+  "chest/clear image/exit/return reward",
+  "whether Duty Finder lists the duty on the TC client",
+  "ilvl gate behaviour (sheet value only)"
+ ]
+}

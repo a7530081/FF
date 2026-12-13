@@ -1,0 +1,441 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty2x-a",
+ "tool": "e27-duty2x-a/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 21,
+ "tcName": "劍鬥領域日影地修練所",
+ "territoryType": 360,
+ "shortCode": "w1d7",
+ "dutyClass": "dungeon",
+ "patch": {
+  "value": "2.2",
+  "english": "Halatali (Hard)",
+  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
+ },
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
+  "dutySupportRow": null
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "itemLevelRequired": 55,
+ "itemLevelSync": 110,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "unlockQuest": {
+   "id": 66946,
+   "tcName": "挑戰日影地修練所",
+   "previousQuests": [
+    70058
+   ],
+   "level": 50,
+   "instanceContentJoin": [
+    7
+   ],
+   "param": "Quest.InstanceContentUnlock",
+   "tier": "MEASURED (Quest sheet)",
+   "ownedByLane": "gap-unlock-1",
+   "note": "unlock quest is defined by that lane; this file only references id and TC name",
+   "alsoRequiresDutyClear": {
+    "cfc": 7,
+    "tier": "MEASURED: 66946 InstanceContent[0] = 7"
+   }
+  },
+  "entryQuest": null,
+  "clearGatedQuests": [],
+  "cfcUnlockQuest": null
+ },
+ "registration": {
+  "state": "held",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 5100,
+   "text": "前面是第一修練區！路上會有很多小型魔法人偶來試探你的實力！",
+   "linkedAs": [
+    "ObjectiveStart"
+   ]
+  },
+  "end": {
+   "id": 5116,
+   "text": "奔走逃散吧！否則你們將會感受到咒術之雷的威力！",
+   "linkedAs": [
+    "ObjectiveEnd"
+   ]
+  },
+  "textRows": [
+   {
+    "id": 5100,
+    "text": "前面是第一修練區！路上會有很多小型魔法人偶來試探你的實力！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 5102,
+    "text": "去第二修練區吧！看看你能不能應付得來猛獸和魔獸！"
+   },
+   {
+    "id": 5104,
+    "text": "很好，你竟然有實力來到這最後的修練區！接下來就要和劍鬥士們展開戰鬥了！"
+   },
+   {
+    "id": 5106,
+    "text": "打倒自走人偶"
+   },
+   {
+    "id": 5107,
+    "text": "打倒皮拉刻蒙"
+   },
+   {
+    "id": 5108,
+    "text": "打倒魔獸"
+   },
+   {
+    "id": 5109,
+    "text": "打倒卡托佈雷帕斯"
+   },
+   {
+    "id": 5110,
+    "text": "打倒劍鬥士"
+   },
+   {
+    "id": 5111,
+    "text": "打倒所有敵人"
+   },
+   {
+    "id": 5112,
+    "text": "終於到達最後的關頭了！你們能夠漂亮地展現出你們的實力嗎？"
+   },
+   {
+    "id": 5113,
+    "text": "不錯，竟然擊退了一流的劍鬥士。接下來就由我大導師穆穆艾珀來做你們的對手！"
+   },
+   {
+    "id": 5114,
+    "text": "沒有任何人能夠擺脫阿達內斯聖櫃堂古代魔法的束縛！"
+   },
+   {
+    "id": 5115,
+    "text": "什、什麼？竟然擺脫了完全束縛？"
+   },
+   {
+    "id": 5116,
+    "text": "奔走逃散吧！否則你們將會感受到咒術之雷的威力！",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
+ },
+ "boss": {
+  "icLinkColumn38": {
+   "value": 1197,
+   "text": "獸鬥士 坦伽塔"
+  },
+  "bnpcNameId": null,
+  "displayName": null,
+  "nameVerdict": "candidate-conflicting",
+  "nameBasis": "IC Column38 = 1197 獸鬥士 坦伽塔 is absent from the territory 360 layout; objective 5111 is 打倒所有敵人; text 5112-5113 make 穆穆艾珀 the last opponent after the gladiators (INFERRED)",
+  "finalBody": null,
+  "heldBodies": [
+   {
+    "bnpcNameId": 2602,
+    "displayName": "退位主教 穆穆艾珀",
+    "bnpcBase": 2724,
+    "modelChara": 0,
+    "rank": 2,
+    "kind": "held",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4600224,
+      "group": "LVD_BNPC_BOSS",
+      "level": 50,
+      "position": [
+       -296.959,
+       17.404,
+       17.564
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   },
+   {
+    "bnpcNameId": 2603,
+    "displayName": "那羅希摩",
+    "bnpcBase": 2764,
+    "modelChara": 603,
+    "rank": 2,
+    "kind": "held",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4620368,
+      "group": "LVD_BNPC_BOSS",
+      "level": 50,
+      "position": [
+       -296.59,
+       17.38,
+       20.493
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   },
+   {
+    "bnpcNameId": 2604,
+    "displayName": "美貌劍 弗朗茨",
+    "bnpcBase": 2721,
+    "modelChara": 0,
+    "rank": 2,
+    "kind": "held",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4620363,
+      "group": "LVD_BNPC_BOSS",
+      "level": 50,
+      "position": [
+       -264.851,
+       17.594,
+       18.997
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   },
+   {
+    "bnpcNameId": 2605,
+    "displayName": "無雙槍 朗格盧瓦西耶",
+    "bnpcBase": 2722,
+    "modelChara": 0,
+    "rank": 2,
+    "kind": "held",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4620364,
+      "group": "LVD_BNPC_BOSS",
+      "level": 50,
+      "position": [
+       -264.881,
+       17.594,
+       17.807
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   },
+   {
+    "bnpcNameId": 2606,
+    "displayName": "沙漠獵人 烏・琳波",
+    "bnpcBase": 2723,
+    "modelChara": 0,
+    "rank": 2,
+    "kind": "held",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4620365,
+      "group": "LVD_BNPC_BOSS",
+      "level": 50,
+      "position": [
+       -267.811,
+       17.594,
+       15.976
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   },
+   {
+    "bnpcNameId": 2607,
+    "displayName": "女帝 賽倫特・莫斯",
+    "bnpcBase": 2725,
+    "modelChara": 0,
+    "rank": 2,
+    "kind": "held",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4620366,
+      "group": "LVD_BNPC_BOSS",
+      "level": 50,
+      "position": [
+       -267.628,
+       17.594,
+       21.103
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   }
+  ],
+  "alsoNameRows": [],
+  "rejectedBases": [
+   {
+    "bnpcNameId": 2605,
+    "displayName": "無雙槍 朗格盧瓦西耶",
+    "bnpcBase": 434,
+    "modelChara": 480,
+    "rank": 0,
+    "kind": "rejected",
+    "reason": "無雙槍 朗格盧瓦西耶 helper, ModelChara 480"
+   },
+   {
+    "bnpcNameId": 2598,
+    "displayName": "卡托布雷帕斯",
+    "bnpcBase": 434,
+    "modelChara": 480,
+    "rank": 0,
+    "kind": "rejected",
+    "reason": "卡托布雷帕斯 helper, ModelChara 480"
+   },
+   {
+    "bnpcNameId": 2603,
+    "displayName": "那羅希摩",
+    "bnpcBase": 2831,
+    "modelChara": 389,
+    "rank": 0,
+    "kind": "rejected",
+    "reason": "那羅希摩 second base, rank 0"
+   }
+  ],
+  "midBosses": [
+   {
+    "bnpcNameId": 2597,
+    "displayName": "皮拉刻蒙",
+    "bnpcBase": 2757,
+    "modelChara": 674,
+    "rank": 6,
+    "kind": "midBoss",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4600222,
+      "group": "LVD_BNPC_MBOSS_01",
+      "level": 50,
+      "position": [
+       -73.625,
+       -10.208,
+       -100.877
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   },
+   {
+    "bnpcNameId": 2598,
+    "displayName": "卡托布雷帕斯",
+    "bnpcBase": 2761,
+    "modelChara": 563,
+    "rank": 6,
+    "kind": "midBoss",
+    "placementLegacy": [
+     {
+      "layoutInstanceId": 4600223,
+      "group": "LVD_BNPC_MBOSS_02",
+      "level": 50,
+      "position": [
+       155.413,
+       4.501,
+       227.985
+      ]
+     }
+    ],
+    "placementTier": "legacy Sapphire layout (old repository) only; not native, not observed in TC 7.3"
+   }
+  ],
+  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
+  "bossmodReference": [],
+  "lodestoneBosses": [
+   {
+    "order": 0,
+    "en": "Pyracmon"
+   },
+   {
+    "order": 1,
+    "en": "Catoblepas"
+   },
+   {
+    "order": 2,
+    "en": "Franz The Fair"
+   },
+   {
+    "order": 2,
+    "en": "Langloisiert The Lionheart"
+   },
+   {
+    "order": 2,
+    "en": "Mumuepo The Beholden"
+   },
+   {
+    "order": 2,
+    "en": "Narasimha"
+   },
+   {
+    "order": 2,
+    "en": "Silent Moss The Solemn"
+   },
+   {
+    "order": 2,
+    "en": "U'linbho The Sand Devil"
+   }
+  ]
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
+   }
+  ],
+  "questObjectiveRows": [
+   {
+    "questId": 65893,
+    "questName": "滴水之恩",
+    "todoSlot": 4,
+    "completeSequence": 4,
+    "levelRow": 5495664,
+    "tier": "client objective marker, not a live spawn"
+   }
+  ],
+  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 1123,
+  "cutsceneRow": 496,
+  "lgbEventRange": 4569373,
+  "clearExp": {
+   "FinalBossExp": 30580,
+   "BossExp": [
+    13590,
+    23780,
+    0
+   ],
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "coffers": "not collected in this lane (OPEN)",
+  "exit": "not collected in this lane (OPEN)"
+ },
+ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
+}

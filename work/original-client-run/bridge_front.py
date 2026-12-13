@@ -107,6 +107,7 @@ try:   # E28 event-abort-cleanup: close the events the front drops (OF_EVENT_ABO
 except ImportError:   # pragma: no cover
     eab = None
 import weather_front as wf
+import e27_weather_time_duty as e27wt
 import duty_sastasha as dsas        # E25-A Sastasha director state machine (OF_DUTY_DIRECTOR=0 = off)         # E19 world task 1: InitZone weather + WeatherChange 233 at each 1400 s period (OF_WEATHER=0 = off)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -3184,6 +3185,10 @@ class BridgeConn(e3.E3):
         if st is None:
             return
         op, act = m.get('op'), m.get('action')
+        if op == 'coffer' and os.environ.get('OF_E27_LOOT_COFFERS') == '1':
+            import e27_loot_coffers_front
+            if e27_loot_coffers_front.hold_chest(self, st, m):
+                return
         if op == 'event' and act == 'award':       # the last of the clear results (each boss-down answers 'state' first)
             if st.completed:
                 return
@@ -3329,6 +3334,7 @@ class BridgeConn(e3.E3):
         pos = (float(m.get('x', 0.0)), float(m.get('y', 0.0)), float(m.get('z', 0.0)))
         terr, cfc = int(m['territory']), int(m.get('cfc', 0))
         weather = getattr(self.a, 'weather', None) or 1
+        weather = e27wt.duty_weather(terr, weather, self.L)
         try:   # keep the proven zone_c bytes (U-Z1) and patch the instance fields, as duty_flow.instance_init_zone does with init_base
             from zone_c import p_init_zone
             base = p_init_zone(terr, weather, pos, 0)

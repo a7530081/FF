@@ -1,0 +1,216 @@
+{
+ "schemaVersion": 1,
+ "lane": "duty2x-a",
+ "tool": "e27-duty2x-a/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
+ "cfc": 25,
+ "tcName": "激戰城塞石衛塔",
+ "territoryType": 365,
+ "shortCode": "r1d2",
+ "dutyClass": "dungeon",
+ "patch": {
+  "value": "2.3",
+  "english": "The Stone Vigil (Hard)",
+  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
+ },
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
+  "dutySupportRow": null
+ },
+ "levelRequired": 50,
+ "levelSync": 50,
+ "itemLevelRequired": 70,
+ "itemLevelSync": 110,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "unlockQuest": null,
+  "entryQuest": {
+   "id": 67061,
+   "tcName": "夙願得償",
+   "previousQuests": [
+    70058
+   ],
+   "level": 50,
+   "param": "INSTANCEDUNGEON (unlocks.json: 'the duty is entered by it, not unlocked by it')",
+   "tier": "id/name/previous MEASURED; that the duty is entered through it is INFERRED",
+   "note": "no Quest.InstanceContentUnlock names this duty (full Quest sheet scan): how Duty Finder unlocks it is OPEN"
+  },
+  "clearGatedQuests": [],
+  "cfcUnlockQuest": null
+ },
+ "registration": {
+  "state": "held",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds the file to duties/index.json; held = no single final body can be bound"
+ },
+ "objective": {
+  "start": {
+   "id": 6100,
+   "text": "打倒格里尼奇惡龍",
+   "linkedAs": [
+    "ObjectiveStart"
+   ]
+  },
+  "end": {
+   "id": 6106,
+   "text": "竟、竟然全軍覆沒……作戰……失敗了……",
+   "linkedAs": [
+    "ObjectiveEnd"
+   ]
+  },
+  "textRows": [
+   {
+    "id": 6100,
+    "text": "打倒格里尼奇惡龍",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 6101,
+    "text": "打倒庫卡龍龜"
+   },
+   {
+    "id": 6102,
+    "text": "獲得主飛艇庫的鑰匙"
+   },
+   {
+    "id": 6103,
+    "text": "打倒吉魯維伽諾斯"
+   },
+   {
+    "id": 6104,
+    "text": "這傢伙交給我們！快去用加農砲掩護！"
+   },
+   {
+    "id": 6105,
+    "text": "該死！這傢伙太硬了！看准了再開砲啊！"
+   },
+   {
+    "id": 6106,
+    "text": "竟、竟然全軍覆沒……作戰……失敗了……",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "tier": "MEASURED text rows in InstanceContent Column39..Column40; which row is an objective vs speech is INFERRED; ContentTodo (subrow sheet) not read"
+ },
+ "boss": {
+  "icLinkColumn38": {
+   "value": 0,
+   "text": ""
+  },
+  "bnpcNameId": 2774,
+  "displayName": "吉魯維伽諾斯",
+  "nameVerdict": "confirmed-name-only",
+  "nameBasis": "objective text 6103 (打倒吉魯維伽諾斯) equals the unique BNpcName 2774; IC Column38 = 0; the world pack has 0 layout rows for territory 365, so no base or placement exists locally",
+  "finalBody": null,
+  "heldBodies": [],
+  "alsoNameRows": [],
+  "rejectedBases": [],
+  "midBosses": [],
+  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
+  "bossmodReference": [],
+  "lodestoneBosses": [
+   {
+    "order": 0,
+    "en": "Gorynich"
+   },
+   {
+    "order": 1,
+    "en": "Cuca Fera"
+   },
+   {
+    "order": 2,
+    "en": "Giruveganaus"
+   },
+   {
+    "order": 2,
+    "en": "Giruveganaus"
+   }
+  ],
+  "nameOnlyRows": [
+   {
+    "bnpcNameId": 2774,
+    "displayName": "吉魯維伽諾斯",
+    "role": "final: objective 6103"
+   },
+   {
+    "bnpcNameId": 2778,
+    "displayName": "格里尼奇惡龍",
+    "role": "first boss: objective 6100"
+   },
+   {
+    "bnpcNameId": 2775,
+    "displayName": "庫卡龍龜",
+    "role": "second boss: objective 6101"
+   }
+  ]
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links a death to the duty clear; 0 native BattleNPC, 0 mappy/ACT rows for this territory"
+   }
+  ],
+  "questObjectiveRows": [
+   {
+    "questId": 65896,
+    "questName": "慈母手中物",
+    "todoSlot": 6,
+    "completeSequence": 5,
+    "levelRow": 5498185,
+    "tier": "client objective marker, not a live spawn"
+   },
+   {
+    "questId": 67061,
+    "questName": "夙願得償",
+    "todoSlot": 2,
+    "completeSequence": 3,
+    "levelRow": 5473398,
+    "tier": "client objective marker, not a live spawn"
+   }
+  ],
+  "tier": "clearSequence stays empty: no MSQ step names this duty; quest rows are objective markers only"
+ },
+ "flow": {
+  "winBgm": 18,
+  "bgm": 17,
+  "cutsceneRow": 568,
+  "lgbEventRange": 4616677,
+  "clearExp": {
+   "FinalBossExp": 33640,
+   "BossExp": [
+    14950,
+    26160,
+    0
+   ],
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
+  "coffers": "not collected in this lane (OPEN)",
+  "exit": "not collected in this lane (OPEN)"
+ },
+ "evidenceTier": "every base and placement here is a legacy Sapphire layout row or a community module: weaker than the observed bases of duty-1/duty-2"
+}
