@@ -1,0 +1,23 @@
+    public bool RequireThreeJobContacts { get; init; }
+    public bool RequireBattleContacts { get; init; }
+    private (bool Ok, string? Reason, QuestEntry? Entry) ReviewedTalk(QuestRules rules, ClientQuestLog log, QuestDef q, int npc)
+    {
+        if (!log.Active.TryGetValue(q.Id, out var p)) return rules.Talk(log, q, npc);
+        int[]? targets = (q.Id, p.Seq) switch
+        {
+            (68097, 1) when RequireThreeJobContacts => [1021843,1021844,1021845],
+            (70387, 2) when RequireThreeJobContacts => [1046374,1046375,1046376],
+            (67248, 1) when RequireBattleContacts => [1014834,1014835,1014836,1014837],
+            (68106, 1) when RequireBattleContacts => [1022207,1022208,1022209],
+            _ => null
+        };
+        if (targets is null || QuestVars.Rule8(q,p.Seq) is not null) return rules.Talk(log, q, npc);
+        if (q.Step(p.Seq) is not { Type: "talk" } step || !step.TargetNpcs.Order().SequenceEqual(targets))
+            return (false, "unreviewed-contacts", null);
+        if (!targets.Contains(npc)) return (false, "wrong-npc", null);
+        p.Credited ??= [];
+        if (!p.Credited.Add(npc)) return (false, "already-credited", null);
+        QuestVars.MarkTarget(q, p, npc);
+        if (targets.All(id => p.Credited.Contains(id))) QuestRules.Advance(q, p);
+        return (true, null, QuestRules.View(q.Id, p));
+    }
