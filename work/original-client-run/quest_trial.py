@@ -78,12 +78,14 @@ def load(qid, root=None):
             return q
         except (OSError, KeyError, TypeError, ValueError):
             return None
-    p = os.path.join(root or TRIAL_DIR, '%d.json' % int(qid))
+    p = (os.path.join(root or TRIAL_DIR, '..','..','quest-battles','instance-qb11.json') if qid==65981
+         else os.path.join(root or TRIAL_DIR, '%d.json' % int(qid)))
     if not os.path.isfile(p):
         return None
     try:
         with open(p, encoding='utf-8') as f:
             q = json.load(f)
+            if qid==65981 and isinstance(q,dict): q = q.get("questTrial")
     except (OSError, ValueError):
         return None
     return q if isinstance(q, dict) and q.get('questId') == int(qid) and isinstance(q.get('trial'), dict) else None
@@ -166,6 +168,15 @@ def apply(plans, log=None, root=None):
                     or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
+                continue
+        if qid == 65981:
+            import qb_prompt
+            if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB11','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
+                    'OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_VARS')) or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
+                    or 'noenemies' in [v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(',')]
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65981.json'))):
+                log('TRIAL 65981 needs QB11, staged objects, scenes and seeded handover')
                 continue
         if qid == 66503:
             import qb_prompt
@@ -323,6 +334,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid == 65981 and st['seq']==2:
+                continue  # The instance host owns the result, no NPC scene.
             if qid == 69409 and st['seq'] == 2:
                 continue  # Duty guide only, no talk credit.
             if qid == 70058 and st['seq'] in (2,3,4,5,6,7):

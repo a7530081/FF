@@ -527,5 +527,428 @@
     "work/e26/specs/wp-quest-battle.md"
    ]
   }
- ]
+ ],
+ "questTrial": {
+  "questId": 65981,
+  "name": "追蹤可疑者",
+  "nativeId": "ManFst005_00445",
+  "level": 5,
+  "genre": "新生艾奧傑亞",
+  "groups": [
+   "msq:gridania"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    65737
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1000421,
+   "name": "加爾弗里德",
+   "territoryId": 148,
+   "levelRow": 1145504,
+   "position": [
+    98.253,
+    -8.0,
+    -78.447
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1000421,
+   "name": "加爾弗里德",
+   "territoryId": 148,
+   "levelRow": 1145504,
+   "position": [
+    98.253,
+    -8.0,
+    -78.447
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000421,
+      "name": "加爾弗里德",
+      "territoryId": 148,
+      "levelRow": 1145504,
+      "position": [
+       98.253,
+       -8.0,
+       -78.447
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000421,
+      "actorName": "加爾弗里德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "烤餅練兵所的教官加爾弗里德，希望冒險者能夠協助調查「可疑分子」。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "調查再生的殘樁",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2000953,
+      "actorName": "插在殘樁上的劍",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 11,
+       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000953,
+      "name": "插在殘樁上的劍",
+      "territoryId": 148,
+      "levelRow": 3802075,
+      "position": [
+       323.626,
+       0.3708,
+       -309.542
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet",
+      "yaw": -0.7690505981445312,
+      "layer": "QST_ManFst005_001"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 3802075,
+        "territoryId": 148,
+        "position": [
+         323.626,
+         0.371,
+         -309.542
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2000953
+       }
+      ]
+     }
+    ],
+    "journalText": "最近，「可疑分子」經常在黑衣森林出沒，同時，鳥人族也開始頻繁活動。前往烤餅練兵所東北方，調查再生的殘樁。"
+   },
+   {
+    "seq": 2,
+    "type": "quest-battle",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "拔出插在再生的殘樁上的劍",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "發現了插在再生的殘樁上的劍和鳥人族的遺體。",
+    "questBattleId": 11
+   },
+   {
+    "seq": 3,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "拔出插在再生的殘樁上的劍",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 5,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2001194,
+      "actorName": "插在殘樁上的劍",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001194,
+      "name": "插在殘樁上的劍",
+      "territoryId": 148,
+      "levelRow": 4202446,
+      "position": [
+       323.627,
+       0.3168,
+       -309.5412
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet",
+      "yaw": -0.7690514326095581,
+      "layer": "QST_ManFst005_001"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 2,
+      "rows": [
+       {
+        "levelId": 4202446,
+        "territoryId": 148,
+        "position": [
+         323.627,
+         0.317,
+         -309.541
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2001194
+       }
+      ]
+     }
+    ],
+    "journalText": "不過,戴著古怪器械的二人組，和剛才看見的景象又是怎麼一回事……總之，先拔出插在殘樁上的劍。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000421,
+      "name": "加爾弗里德",
+      "territoryId": 148,
+      "levelRow": 1145504,
+      "position": [
+       98.253,
+       -8.0,
+       -78.447
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "將含有魔力的劍交給加爾弗里德",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 9,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000421,
+      "actorName": "加爾弗里德",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 10,
+        "playAfter": 9,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000229,
+        "name": "含有魔力的劍"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "拔出了插在殘樁上的劍。將這把劍交給烤餅練兵所的加爾弗里德。"
+   }
+  ],
+  "rewards": {
+   "gil": 132,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": 6,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "cutscene",
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/65981.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [3] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "trial": {
+   "order": "INFERRED",
+   "source": "data/original-client/quests/definitions-e25d.json",
+   "unverified": [
+    "scene 5 after victory",
+    "entry and return",
+    "report item"
+   ]
+  }
+ }
 }

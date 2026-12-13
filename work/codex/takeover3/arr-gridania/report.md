@@ -1,6 +1,12 @@
 # 格里達尼亞 65737 → 65981 → 69390
 
-**OPEN。** 65737 已列入 playable。65981 在 station-trial.json 的 notListed，沒有正式登記。candidate.json 只供離線觀察，預設關閉，不能安裝。69390 的前置包含 65981。
+**離線試驗已接線，實機 OPEN。** Play-Trial 的基本設定加 OF_QUEST_TRIAL=65981、OF_QB11=1、OF_QUEST_EOBJ=1、OF_QUEST_EOBJ_SPAWN=1、OF_QUEST_REPORT_TRADE=1。兩端由 instance-qb11.json 的 questTrial 載入，與早期觀察檔分開。資料重建用 work/e26/tools/build_qb_bindings.py --gridania --check。
+
+062908-fast 的 18 條森林路線由 65737 完成狀態接取，必要時補至 5 級。驗證取消、失敗、逾時後階段不變，合成勝利到第 3 段，回收後才可交件、領獎和重載。063214-fast 前端各階段獨立驗證物件生成、朝向、點擊與場景，未驗同一客戶端返場、實際戰鬥及舊物件消失。69390 僅驗接取條件。
+
+## 早期觀察範圍
+
+65737 已列入 playable。65981 在 station-trial.json 的 notListed，沒有正式登記。candidate.json 只供離線觀察，預設關閉，不能安裝。69390 的前置包含 65981。
 
 - data/original-client/quests/{playable,definitions-e25d}.json 和 tests/fixtures/e28-replay/msq-1/{65737,65981}.json 一致顯示 65737 回報場景 1 後，65981 接取場景為 0、1。同一位加爾弗里德（1000421，區域 148，Level 1145504）。65981 要求完成 65737、等級 5、職業類別 130。不能由 65737 等級 4 推定交付後必達 5 級，需確認實際等級及可接取狀態。
 - station-battle-observations.json 列兩把劍。第 1 段 2000953（3802075）場景 3 有 QB11 提示。任務定義頂層 questBattles 雖空，步驟 2 與重播動作仍明示 QB11。data/original-client/quest-battles/{11,e27-1/qb-11}.json 把結果監聽 5020000 列在第 2 段，分別以數字和文字表示。提示本身不代表成功進場。

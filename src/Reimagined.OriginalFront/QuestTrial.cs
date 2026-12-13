@@ -178,6 +178,15 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66540 needs QB63 patrol, targeted emote and seeded item");
                 continue;
             }
+            if (id==65981 && (new[]{"OF_SCENES_NEW","OF_QB11","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
+                QuestBattlePrompt.StrictBind || QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Contains("noenemies") ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65981.json"))))
+            {
+                say("QUEST TRIAL: 65981 needs QB11, staged objects, scenes and seeded handover");
+                continue;
+            }
             if (id==66503 && (new[]{"OF_SCENES_NEW","OF_QB86","OF_QUEST_EOBJ","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 QuestBattlePrompt.StrictBind || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
@@ -338,13 +347,15 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65645 requires 65643, intro, handover, new scenes and the Arcanist tour");
                 continue;
             }
-            var file = id == 65645 ? Path.Combine(projectRoot, IntroTourTable.ArcanistPath)
+            var file = id == 65981 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb11.json")
+                : id == 65645 ? Path.Combine(projectRoot, IntroTourTable.ArcanistPath)
                 : Path.Combine(projectRoot, TrialDirectory, id + ".json");
             if (listed.Contains(id)) { say($"QUEST TRIAL: {id} is already in playable.json; trial file not used"); continue; }
             if (!File.Exists(file)) { say($"QUEST TRIAL: {id} has no trial file {TrialDirectory}/{id}.json; not added"); continue; }
             try
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
+                if (id == 65981) q = q["questTrial"]!.AsObject();
                 if (id == 65645)
                 {
                     q = q["definition"]!.AsObject();

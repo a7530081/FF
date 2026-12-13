@@ -125,9 +125,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q is 66422 or 66425 or 66475 or 66538 && runs.RangeAttached && EventEnemiesOn =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
+                        "interact" when q==65981 && (CurrentTerritory?.Invoke()!=148 || I("eobj")!=2001194 || I("instance")!=4202446) =>
+                            new QuestOutcome(name,q,false,"wrong-qb11-phase",null,false,false,null,[]),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
-                        "battle-result" when q is 70057 or 70058 =>
+                        "battle-result" when q is 65981 or 70057 or 70058 =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" when I("cfcId") is 16 or 830 &&

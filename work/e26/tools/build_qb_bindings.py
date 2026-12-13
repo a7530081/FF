@@ -186,6 +186,8 @@ def build(*, gridania=False, limsa=False, captain=False, shadow=False, copper=Fa
             lua = load(os.path.join(ROOT, 'data', 'story', 'scenes', '65981.json'))
             if (objects != [(1,2000953,3802075),(3,2001194,4202446)] or
                     any((levels[lid]['Object'],levels[lid]['Territory']) != (eid,148) for _,eid,lid in objects) or
+                    any(abs(levels[r['instanceId']]['Yaw']-r['yaw'])>.0001 for r in
+                        load(os.path.join(os.path.dirname(DEFS),'station-battle-observations.json'))['swords']) or
                     [lua['defines'][k]['value'] for k in ('EOBJECT0','EOBJECT1','QUESTBATTLE0','ITEM0')] != [2000953,2001194,11,2000229] or
                     [s['scene'] for s in lua['scenes'] if any(a.get('method')=='YesNoQuestBattle' and
                         a['args']==[dict(define='QUESTBATTLE0')] for a in s['steps'])] != [3] or
@@ -405,6 +407,21 @@ def main():
                 or [(a['kind'],a['id']) for a in b['promptActors']] != [('eobj',2000953)] or len(b['enemies']) != 13
                 or any(e.get('matchLevel') != 'position' or e['status'] != 'bound' for e in b['enemies'])):
             raise SystemExit('QB11: review binding evidence')
+        quest, = [q for q in load(DEFS)['quests'] if q['questId']==65981]
+        if ([(s['seq'],[r['scene'] for r in s['scenes']]) for s in quest['steps']] !=
+                [(0,[0,1]),(1,[3]),(2,[]),(3,[5]),(255,[9,10])] or
+                quest['steps'][-1]['interactions'][0]['tradeItems'][0]['eventItemId'] != 2000229):
+            raise SystemExit('QB11: recheck post-battle scenes and handover')
+        survey = load(os.path.join(os.path.dirname(DEFS), 'station-battle-observations.json'))['swords']
+        for step in quest['steps']:
+            for obj in step.get('targetEobj', []):
+                placement, = [r for r in survey if (r['instanceId'],r['eobjBaseId'])==(obj['levelRow'],obj['eobjId'])]
+                if (placement['questUses'] != [dict(questId=65981,seq=step['seq'],role='target')] or
+                        any(abs(a-b)>.001 for a,b in zip(placement['position'],obj['position'],strict=True))):
+                    raise SystemExit('QB11: recheck phase placement')
+                obj.update(position=placement['position'], yaw=placement['yaw'], layer=placement['layer'])
+        doc['questTrial'] = dict(quest, trial=dict(order='INFERRED', source=rel(DEFS),
+            unverified=['scene 5 after victory', 'entry and return', 'report item']))
         b['start']['basis'] = 'INFERRED: only Type 40 row within 0.5m of both phase objects in the matching host map. Client arrival OPEN.'
     if limsa:
         doc['switch'] = 'OF_QB35=1 with matching instance mode and prompt switches'

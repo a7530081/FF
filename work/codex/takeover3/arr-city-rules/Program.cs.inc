@@ -5374,6 +5374,11 @@ try
         Need(!QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json")).ContainsKey(66540),"QB63 disabled "+flag);
         Environment.SetEnvironmentVariable(flag,"1");
     }
+    Environment.SetEnvironmentVariable("OF_QB11","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"forest-off"),[65981],Console.WriteLine)==original,"QB11 disabled");
+    Environment.SetEnvironmentVariable("OF_QB11","1");
+    var forest=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"forest"),[65981],Console.WriteLine),original);
+    Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
          def11.Cfc==296 && def11.LevelSync==9 && def11.PromptSeq==1 && def11.BattleSeq==2 &&
@@ -5617,6 +5622,47 @@ try
              && after.Active.Select(e => (e.Quest,e.Seq)).SequenceEqual(end.Active.Select(e => (e.Quest,e.Seq))), "reload drift");
         No(restored.QuestComplete(Op(),next,outpost,0), "double report after reload");
         Need(done.Order().SequenceEqual(new[]{first,intro,starterId,followId,station,next}.Order()),"completed set");
+        if (!ul)
+        {
+            const int quest=65981;
+            var woods=Fresh(job,forest,oldTable,true);
+            RouteLevel(woods,job,5);
+            Yes(woods.QuestAccept(Op(),quest,outpost),"QB11 accept");
+            int Phase()=>woods.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==quest).Seq;
+            int area=134;
+            var instance11=new QuestBattleInstanceHost(bindings,forest,woods,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+            {
+                DutyOn=()=>true, SourceTerritory=()=>area,
+                EnterWorld=(def,story,comp)=>{
+                    Need(def.Cfc==296 && story.Enemies.Count()==13 && !comp,"QB11 instance");
+                    return (null,new QuestBattleSpot(148,323.626,0.371,-309.542,0));
+                }
+            };
+            var host11=new StationTrial(StationTrial.Parse(null,"instance",""),forest,woods,_=>Op(),_=>{}) {Instance=instance11};
+            No(host11.BattleCheck(quest,11,0,2000953,3802075),"wrong forest");
+            area=148;
+            No(host11.BattleEnter(quest,11,0,2000953,4202446),"wrong object site");
+            No(woods.QuestInteract(Op(),quest,2001194,4202446),"no early recovery");
+            Yes(host11.BattleCheck(quest,11,0,2000953,3802075),"QB11 check");
+            Need(Phase()==1 && instance11.TakePendingEnter()==null,"QB11 not entered");
+            foreach(var outcome in new[]{"lost","abandoned","timeout","won"})
+            {
+                Yes(host11.BattleEnter(quest,11,0,2000953,3802075),"QB11 enter");
+                Need(instance11.TakePendingEnter()!=null && Phase()==1,"QB11 pending");
+                var result=instance11.Result(outcome)!.Value;
+                Need(result.Quest.Count==(outcome=="won"?2:0) && result.Quest.All(x=>x.Accepted),"QB11 results");
+                Need(instance11.Result("won")==null && instance11.Return()!=null && Phase()==(outcome=="won"?3:1),"QB11 return");
+            }
+            No(woods.QuestInteract(Op(),quest,2000953,3802075),"old forest site");
+            No(woods.QuestInteract(Op(),quest,2001194,3802075),"wrong recovery site");
+            Yes(woods.QuestInteract(Op(),quest,2001194,4202446),"recover after win");
+            Need(Phase()==255,"QB11 report ready");
+            No(woods.QuestComplete(Op(),quest,outpost,-1),"QB11 trade required");
+            Yes(woods.QuestHandOver(Op(),quest,outpost),"QB11 handover");
+            Yes(woods.QuestComplete(Op(),quest,outpost,-1),"QB11 report");
+            Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(quest),"QB11 saved");
+            Console.WriteLine($"PASS QB11 synthetic outcomes and report {job} {order}");
+        }
         if (ul)
         {
             // Keep this route's character. Only the world response is synthetic.

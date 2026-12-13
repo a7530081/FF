@@ -323,6 +323,10 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
+    if 65981 in flow.mirror.active:
+        site = encounter_entry(flow.plans, 65981)
+        if site:
+            entries = {**entries, 65981: site}
     if 69401 in flow.mirror.active:
         egg = encounter_entry(flow.plans, 69401)
         if egg:
@@ -427,6 +431,15 @@ FOOTPRINTS = [(1,2002196,4301694,2),(2,2002197,4301697,10),(3,2002198,4301701,16
 
 
 def encounter_entry(plans, qid):
+    if qid == 65981:
+        q = plans.get(qid)
+        if not q or not q.get('trial') or not eobj_spawn_on() or qid not in instance_quests():
+            return None
+        objects = [dict(seq=s['seq'], eobjBaseId=o['eobjId'], name=o['name'],
+                        placements=[dict(territoryId=o['territoryId'], instanceId=o['levelRow'], position=o['position'],
+                                         yaw=o['yaw'], layer=o['layer'])])
+                   for s in q['steps'] for o in s.get('targetEobj', [])]
+        return dict(questId=qid, listed=False, eventObjects=objects)
     if qid == 66393:
         if not on('eobj') or not (plans.get(qid) or {}).get('trial') or os.environ.get('OF_DUTY_TITAN_TRIAL') != '1':
             return None
@@ -711,7 +724,12 @@ def route_quest_eobj(flow, s, step, entry):
         scenes = [dict(pair[0],role='select-event-item',requiredItem=2000766),pair[1]]
         it = dict(it, completesStep=True, headScene=first, scenes=scenes, playPlan=[
             dict(scene=first,playAfter=None,when=None),dict(scene=first+1,playAfter=first,when=None)])
-    if qid == 66540:
+    if qid == 65981:
+        if (not encounter_entry(flow.plans,qid) or flow.table.territory!=148 or len(scenes)!=1 or
+                (seq,base,inst,scenes[0]['scene']) not in ((1,2000953,3802075,3),(3,2001194,4202446,5)) or
+                (seq==1 and not instance_prompt(qid,st,it))):
+            return stop('wrong forest phase or unavailable battle')
+    elif qid == 66540:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(156,2,2002329,4302067)
                 or [sc.get('scene') for sc in scenes]!=[11,12] or not instance_prompt(qid,st,it)
                 or scenes[0].get('role')!='select-event-item' or scenes[0].get('requiredItem')!=2000771):

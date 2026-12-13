@@ -1307,6 +1307,53 @@ talk(b,obj(4321520),66541)
 ret(b,66541,50,[1,0,0])
 check('QB64 report',[m['op'] for m in ops(b)]==['complete'],b.logs[-5:])
 
+forest11 = dict(TRIAL, QUEST_TRIAL='65981', QB11='1', QUEST_EOBJ='1', QUEST_EOBJ_SPAWN='1', QUEST_REPORT_TRADE='1')
+for key,value in [('QB11','0'),('QB_BIND','strict'),('QB_WIRE','noenemies'),('DUTY','0'),('QB_PROMPT','0'),
+                  ('QUEST_EOBJ','0'),('QUEST_EOBJ_SPAWN','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
+    env(**dict(forest11, **{key:value}))
+    b=bridge(148,completed=[65737],level=5)
+    check('QB11 closed '+key,65981 not in b.evflow.plans.quests)
+env(**forest11)
+b=bridge(148,completed=[65737],level=5)
+check('QB11 offer',available(65981),b.build_logs[-5:])
+for area,seq,site in [(148,1,3802075),(148,2,None),(148,3,4202446),(134,1,None),(148,255,None)]:
+    b=bridge(area,active=[(65981,seq)],level=5,keep_entry=True)
+    stn.spawn_objects(b)
+    layout=[struct.unpack_from('<I',packet,12)[0] for kind,_,packet,_ in b.c.sent if kind=='ObjectSpawn']
+    check('QB11 spawn %d/%d'%(area,seq),layout==([site] if site else []) and stn.spawn_objects(b)==0,(layout,b.logs[-4:]))
+    if site:
+        aid=b.evflow.table.entity_of.get(('eobj',site))
+        check('QB11 rotation %d'%seq,aid and abs(b.evflow.table.spawned[aid][1]['yaw']+.769051)<.00001)
+        if aid:
+            talk(b,aid,65981)
+            check('QB11 entity click %d'%seq,plays(b)==[3 if seq==1 else 5],b.logs[-4:])
+for area,seq,site in [(148,1,4202446),(148,2,3802075),(148,2,4202446),(148,3,3802075),(134,1,3802075)]:
+    b=bridge(area,active=[(65981,seq)],level=5)
+    talk(b,obj(site),65981)
+    check('QB11 blocked %d/%d/%d'%(area,seq,site),not plays(b) and not ops(b),b.logs[-4:])
+for selection in (0,1):
+    b=bridge(148,active=[(65981,1)],level=5)
+    talk(b,obj(3802075),65981)
+    check('QB11 briefing',plays(b)==[3],b.logs[-5:])
+    client_ct(b,ct(slot=0,kind=10,qb=11,p4=1))
+    req=qops(b,'battle-check')
+    check('QB11 check',len(req)==1 and (req[0]['eobj'],req[0]['instance'])==(2000953,3802075) and not qops(b,'battle-enter'),b.logs[-4:])
+    if req: check_answer(b,True)
+    ret(b,65981,3,[selection,0,0])
+    check('QB11 choice %d'%selection,len(qops(b,'battle-enter'))==selection and not qops(b,'interact'),b.logs[-4:])
+b=bridge(148,active=[(65981,3)],level=5)
+talk(b,obj(4202446),65981)
+ret(b,65981,5,[0,0])
+check('QB11 recovery',plays(b)==[5] and [(m['eobj'],m['instance']) for m in qops(b,'interact')]==[(2001194,4202446)],b.logs[-6:])
+b=bridge(148,active=[(65981,255)],level=5)
+talk(b,obj(1145504),65981)
+ret(b,65981,9,[1,0,0])
+check('QB11 trade',[m['op'] for m in ops(b)]==['hand-over'],b.logs[-5:])
+if qops(b,'hand-over'):
+    answer(b,entry=entry(65981,255))
+    ret(b,65981,10,[1,0,0])
+    check('QB11 report',[m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-5:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
