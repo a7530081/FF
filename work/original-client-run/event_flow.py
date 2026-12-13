@@ -1252,6 +1252,8 @@ class EventFlow:
                     step.notes.append('offer declined (return %s)' % (params,))
                     s.scenes = []
                 self._play_next(s, step)
+            elif mode == 'sands-arrival':
+                self._rules(s, step, dict(type='quest-op', op='room-arrival', questId=66053))
             elif mode == 'guild-join':
                 # E19: guild dialogue (65719). Join = params[0] == GUILD_JOIN_RESULT (INFERRED from the scene's Lua return); the rules complete
                 # the quest without reward (RunService.QuestGuildJoin through quest-op complete) and the answer brings the 419 flag.
@@ -1461,6 +1463,24 @@ class EventFlow:
                 return step.extend(unhandled_start_step(d, self.player_id, terr))
             return unhandled_start_step(d, self.player_id, terr)
         return None
+
+    def sands_arrival(self):
+        # Trial 66053. Scene 3 is FadeIn only. Do not advance on zone sync alone.
+        qid = 66053
+        active = self.mirror.active.get(qid)
+        if self.table.territory != 212 or self.open or not active or active.get('seq') != 2:
+            return None
+        q = self.plans.get(qid)
+        st = self.plans.step(qid, 2) if q and q.get('trial') else None
+        if not st or st.get('arrivalTerritory') != 212 or [x['scene'] for x in st['scenes']] != [3]:
+            return None
+        step = Step()
+        s = Session('Quest', qid, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=212)
+        s.ctx.update(mode='sands-arrival', quest=qid, seq=2)
+        self._start(s, step)
+        s.scenes = [dict(scene=3)]
+        self._play_next(s, step)
+        return step
 
     def _opening_enter(self, d, mode, territory):
         """E26-enter F2 (OF_OPENING_ENTER=scene40|scene0 only): the client's 506 on an Opening handler (0x13xxxx) is answered with

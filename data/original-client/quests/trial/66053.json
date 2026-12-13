@@ -1,0 +1,710 @@
+{
+ "questId": 66053,
+ "name": "陰雲籠罩",
+ "nativeId": "ManFst313_00517",
+ "level": 34,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66393
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006343,
+  "name": "雅・修朵拉",
+  "territoryId": 139,
+  "levelRow": 4260022,
+  "position": [
+   427.636,
+   4.114,
+   85.942
+  ],
+  "evidence": "client-sheet (TC Level row 4260022 Type 8 Object 1006343; ENpcResident 1006343 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "receiver": {
+  "enpcBaseId": 1006355,
+  "name": "伊琉德",
+  "territoryId": 145,
+  "levelRow": 4260832,
+  "position": [
+   -512.474,
+   -16.465,
+   -7.523
+  ],
+  "evidence": "client-sheet (TC Level row 4260832 Type 8 Object 1006355; ENpcResident 1006355 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006343,
+     "name": "雅・修朵拉",
+     "territoryId": 139,
+     "levelRow": 4260022,
+     "position": [
+      427.636,
+      4.114,
+      85.942
+     ],
+     "evidence": "client-sheet (TC Level row 4260022 Type 8 Object 1006343; ENpcResident 1006343 name) [e27 blk-msq-missing, MEASURED]"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006343,
+     "actorDefine": "ACTOR0",
+     "actorName": "雅・修朵拉",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [
+      "YSHTOLA"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "e27": {
+      "label": "MEASURED-static",
+      "basis": [
+       "client-lua-static: OnScene00000 QuestOffer + OnScene00001 QuestAccepted (structure)",
+       "reference (Sapphire 3.3 ManFst313::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3240",
+       "reference (Sapphire 3.3 ManFst313::Scene00000Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3243"
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "雅・修朵拉想委託冒險者報告泰坦討伐戰的情況。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003281,
+     "name": "爾・阿夏",
+     "territoryId": 128,
+     "levelRow": 4101423,
+     "position": [
+      97.52,
+      40.238,
+      81.132
+     ],
+     "evidence": "client-sheet (TC Level row 4101423 Type 8 Object 1003281; ENpcResident 1003281 name) [e27 blk-msq-missing, MEASURED]"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "向黑渦軍司令部的爾・阿夏報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1003281,
+     "actorDefine": "ACTOR1",
+     "actorName": "爾・阿夏",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [
+      "MINFILIA",
+      "RASHAHT"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 ManFst313::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3240",
+       "reference (Sapphire 3.3 ManFst313::Scene00002Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3247"
+      ],
+      "note": "speaker keys RASHAHT + MINFILIA (linkpearl, LOC_TALKSHAPE1); RASHAHT has no name join in data/story/scenes speakers, the actor is bound by the chain and the Sapphire reference (Actor1 / Seq1 -> Scene00002 -> Seq2)"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功完成了討伐泰坦的任務。向利姆薩・羅敏薩黑渦軍司令部的爾・阿夏報告。"
+  },
+  {
+   "seq": 2,
+   "type": "enter-area",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "返回砂之家",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": null,
+     "actorDefine": "TERRITORYTYPE0",
+     "actorName": null,
+     "trigger": "enter-territory",
+     "headScene": 3,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "territoryTypeId": 212,
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 ManFst313::onEnterTerritory, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3241",
+       "reference (Sapphire 3.3 ManFst313::Scene00003Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3249"
+      ],
+      "note": "IsAcceptEvent SEQ_2 first branch accepts BASE_ID_TERRITORY_TYPE (territory-entry event); TERRITORYTYPE0 = 212 砂之家; scene 3 is only FadeIn(FADE_SHORT). Reference: onEnterTerritory -> Scene00003 -> sendEventNotice + Seq3"
+     }
+    },
+    {
+     "actorId": 1007686,
+     "actorDefine": "ACTOR2",
+     "actorName": "緊張的居民",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "speakers": [
+      "NPCA"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 ManFst313::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3240",
+       "client-lua-static: speaker key NPCA of the scene text (TEXT_<quest>_<SPEAKER>_...)"
+      ],
+      "note": "ambient (Sapphire Scene00004Return is empty)"
+     }
+    },
+    {
+     "actorId": 1007687,
+     "actorDefine": "ACTOR3",
+     "actorName": "擔心的居民",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "speakers": [
+      "NPCB"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 ManFst313::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3240",
+       "client-lua-static: speaker key NPCB of the scene text (TEXT_<quest>_<SPEAKER>_...)"
+      ],
+      "note": "ambient (Sapphire Scene00005Return is empty)"
+     }
+    },
+    {
+     "actorId": 1007688,
+     "actorDefine": "ACTOR4",
+     "actorName": "",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "speakers": [],
+     "emptyHandlers": [
+      6
+     ],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "client-lua-static: the OnScene handler only returns (empty handler)"
+      ],
+      "note": "empty handler; Sapphire onTalk Actor4 has no scene"
+     }
+    },
+    {
+     "actorId": 1007689,
+     "actorDefine": "ACTOR5",
+     "actorName": "",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "speakers": [],
+     "emptyHandlers": [
+      7
+     ],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "client-lua-static: the OnScene handler only returns (empty handler)"
+      ],
+      "note": "empty handler; Sapphire onTalk Actor5 has no scene"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 10107832,
+       "territoryId": 212,
+       "position": [
+        13.128,
+        -3.76,
+        -5.021
+       ],
+       "radius": 3.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "向爾・阿夏報告完畢後，接到了敏菲利亞的聯絡，要冒險者返回砂之家。回到西薩納蘭黃昏灣的砂之家。",
+   "presentEnpc": [
+    {
+     "enpcBaseId": 1007686,
+     "name": "緊張的居民",
+     "territoryId": 140,
+     "levelRow": null,
+     "position": [
+      -492.764,
+      19.051,
+      -371.515
+     ],
+     "evidence": "client layout (data/original-client/npcs/140.json instanceId 4333411, layer QST_ENPC_010) [MEASURED layout, not a Level row]"
+    },
+    {
+     "enpcBaseId": 1007687,
+     "name": "擔心的居民",
+     "territoryId": 140,
+     "levelRow": null,
+     "position": [
+      -489.455,
+      19.051,
+      -370.97
+     ],
+     "evidence": "client layout (data/original-client/npcs/140.json instanceId 4333412, layer QST_ENPC_010) [MEASURED layout, not a Level row]"
+    },
+    {
+     "enpcBaseId": 1007688,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    },
+    {
+     "enpcBaseId": 1007689,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    }
+   ],
+   "arrivalTerritory": 212
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1007467,
+     "name": "諾拉克希亞",
+     "territoryId": 212,
+     "levelRow": 4309225,
+     "position": [
+      36.057,
+      0.322,
+      -1.541
+     ],
+     "evidence": "client-sheet (TC Level row 4309225 Type 8 Object 1007467; ENpcResident 1007467 name) [e27 blk-msq-missing, MEASURED]"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "調查周圍",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 8,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1007467,
+     "actorDefine": "ACTOR6",
+     "actorName": "諾拉克希亞",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [],
+     "emptyHandlers": [],
+     "cutscenes": [
+      {
+       "define": "CUT_MANFST31310",
+       "cutsceneId": 246,
+       "file": "ffxiv/manfst/manfst31310/manfst31310"
+      },
+      {
+       "define": "CUT_MANFST31320",
+       "cutsceneId": 98,
+       "file": "ffxiv/manfst/manfst31320/manfst31320"
+      },
+      {
+       "define": "CUT_MANFST31330",
+       "cutsceneId": 247,
+       "file": "ffxiv/manfst/manfst31330/manfst31330"
+      }
+     ],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 ManFst313::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3240",
+       "reference (Sapphire 3.3 ManFst313::Scene00008Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3259"
+      ],
+      "note": "records.json types this step 'investigate' from the ToDo text 調查周圍; the target is ENpcResident 1007467, so it is typed talk here (INFERRED). The script defines EVENT_ACTION_SEARCH = 1: whether an event action (search cast bar) plays before scene 8 is OPEN"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "砂之家變得面目全非……調查周圍，看看到底發生了什麼事。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006355,
+     "name": "伊琉德",
+     "territoryId": 145,
+     "levelRow": 4260832,
+     "position": [
+      -512.474,
+      -16.465,
+      -7.523
+     ],
+     "evidence": "client-sheet (TC Level row 4260832 Type 8 Object 1006355; ENpcResident 1006355 name) [e27 blk-msq-missing, MEASURED]"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和聖阿達瑪・蘭達瑪教會的伊琉德對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 9,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": false
+    },
+    {
+     "scene": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006355,
+     "actorDefine": "ACTOR7",
+     "actorName": "伊琉德",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 10,
+       "playAfter": 9,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "menu choice 3 played QuestReward (client returns result 11 only on choice 3; choices 1/2 return 0 and end the event) -- reference Scene00009Return result(0) == 1 -> Scene00010 (INFERRED)"
+       }
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [
+      "ILIUD"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [
+      {
+       "define": "CUT_MANFST31340",
+       "cutsceneId": 248,
+       "file": "ffxiv/manfst/manfst40010/manfst40010"
+      }
+     ],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 ManFst313::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3240",
+       "reference (Sapphire 3.3 ManFst313::Scene00009Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3261",
+       "reference (Sapphire 3.3 ManFst313::Scene00010Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:3263"
+      ],
+      "note": "scene 9 is a 3-choice Menu (TEXT_MANFST313_00517_Q1_000_050); only choice 3 reaches QuestReward; scene 10 plays cutscene 248 then QuestCompleted"
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "碰到諾拉克希亞後，了解到了砂之家發生的情況。敏菲利亞在與冒險者用通訊珠通話後，被襲擊砂之家的加雷馬帝國軍帶走了。按照諾拉克希亞的遺言，前往東薩納蘭的聖阿達瑪・蘭達瑪教會。"
+  }
+ ],
+ "rewards": {
+  "gil": 1404,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet (TC Quest row 66053: gil Column1389)"
+ },
+ "sceneDispatch": "e27-inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": 112,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "tier": "B",
+ "sceneMapFile": "scenes/66053.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "blk-msq-missing",
+  "status": "closed",
+  "registrable": false,
+  "whyNotInDefinitionsE25d": "work/quest-data/cache/records.json completeness.stepsTyped == false (steps typed 'unknown': [2]); work/e25d/tools/build_playable_e25d.py line 466 skips such records",
+  "sourceScript": "data/story/scenes/66053.json (game_script/quest/005/manfst313_00517.luab)",
+  "sourceRecord": "work/quest-data/cache/records.json key 66053",
+  "chainCheck": "11 scenes (0..10) = offer 0 + accepted 1 + 8 accepting (seq, actor) pairs [seq1 ACTOR1; seq2 territory, ACTOR2..5; seq3 ACTOR6; seq255 ACTOR7] + reward continuation 10",
+  "codexClue": "work/codex/takeover2/gap-definitions/66053.json (proposal data; compared, not copied)",
+  "open": [
+   "seq 3: EVENT_ACTION_SEARCH = 1 is defined; whether an event action plays before scene 8 is OPEN",
+   "seq 255: scene 9 menu: only choice 3 reaches QuestReward; the server must re-offer the talk after choices 1/2",
+   "seq 2: 1007688 / 1007689 have an empty ENpcResident name and no placement (ambient, empty handlers 6 / 7)",
+   "no capability token here is in the served set {cutscene, guild-join, hand-over, scene-zone-move}: ['eobj-interact']"
+  ],
+  "liveCheck": "quest 66053: talk to 爾・阿夏 (1003281, Level 4101423, territory 128) -> scene 2 (linkpearl call); enter 砂之家 (territory 212) -> scene 3 and seq -> 3; talk to 諾拉克希亞 (1007467, Level 4309225) -> cutscenes 246/98/247 (scene 8); at 伊琉德 (1006355, Level 4260832, territory 145) choose the third menu answer -> reward and cutscene 248 (scene 10)",
+  "routeOrderByRoute": {
+   "uldah": 112,
+   "gridania": 111,
+   "limsa": 110
+  },
+  "sceneMapNote": "steps[].interactions here supersede the alignment in data/original-client/quests/scenes/66053.json (that map has order-dp / unmapped entries for these steps)"
+ },
+ "trial": {
+  "switch": "OF_QUEST_TRIAL + OF_SCENES_NEW",
+  "source": "e27-blk-msq-missing/66053.json + Level + TERRITORYTYPE0",
+  "status": "TRIAL; live OPEN",
+  "unverified": [
+   "scene 2 fade",
+   "room arrival timing",
+   "cutscene chain and reward menu"
+  ]
+ }
+}

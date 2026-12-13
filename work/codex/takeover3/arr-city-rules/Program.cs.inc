@@ -976,6 +976,30 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
+void CheckSands(string job,QuestCatalog trial)
+{
+    const int id=66053;
+    var s=Fresh(job,trial,oldTable,true);
+    int zone=212;
+    var host=new QuestHost(s,_=>Op(),_=>{}) { CurrentTerritory=()=>zone };
+    bool Arrive()=> (bool)JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="room-arrival",["questId"]=id,["territory"]=212}))!["accepted"]!;
+    Yes(s.QuestAccept(Op(),id,1006343),"Sands offer");
+    Need(!Arrive(),"briefing required");
+    Yes(s.QuestTalk(Op(),id,1003281),"Sands briefing");
+    zone=128;
+    Need(!Arrive(),"ignore supplied territory");
+    No(s.QuestInteract(Op(),id,5020000,0),"territory is not an object");
+    No(s.QuestTalk(Op(),id,1007686),"resident cannot advance");
+    zone=212;
+    Need(Arrive() && !Arrive(),"Sands arrival once");
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestComplete(Op(),id,1006355,-1),"investigation required");
+    Yes(s.QuestTalk(Op(),id,1007467),"Sands investigation");
+    Yes(s.QuestComplete(Op(),id,1006355,-1),"Sands report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Sands persisted");
+}
+
 void CheckTitan(string job,QuestCatalog trial)
 {
     const int id=66393;
@@ -3118,6 +3142,9 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var sandsPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"sands-arrival"),[66053],Console.WriteLine);
+    var sandsQuest=QuestCatalog.LoadTrial(sandsPath,original);
+    Need(plain.Find(66053)==null && sandsQuest.Find(66053)?.Step(2)?.ArrivalTerritory==212,"Sands trial");
     var titanQuestPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan"),[66393],Console.WriteLine);
     var titanQuest=QuestCatalog.LoadTrial(titanQuestPath,original);
     Need(plain.Find(66393)==null && titanQuest.Find(66393)?.Step(2)?.DutyClearCfcId==57,"Titan trial");
@@ -3346,9 +3373,10 @@ try
             CheckVineyard(job,order,wineTrial);
             CheckCoastFeast(job,order,coastFeastTrial);
             CheckTitan(job,titanQuest);
+            CheckSands(job,sandsQuest);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66393:0,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66053:0,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

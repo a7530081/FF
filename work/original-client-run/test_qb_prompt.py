@@ -69,7 +69,7 @@ class FakeLink:
         self.msgs.append(m)
 
 
-def bridge(territory, active=(), completed=(), level=10):
+def bridge(territory, active=(), completed=(), level=10, keep_entry=False):
     b = object.__new__(bf.BridgeConn)
     b.c = FakeConn(); b.lock = threading.Lock(); b.logs = []; b.L = b.logs.append   # a plain Lock as in BridgeConn: a hook that takes it twice deadlocks here too
     b.link = FakeLink(); b.a = argparse.Namespace(territory=territory, e3_load=set(), e3_move=False)
@@ -80,6 +80,8 @@ def bridge(territory, active=(), completed=(), level=10):
     b.r_quest_state(dict(type='quest-state', active=[entry(q, s, slot=i) for i, (q, s) in enumerate(active)], completed=list(completed), attuned=[],
                          level=level, jobId=3))
     b.build_logs = list(b.logs)
+    if keep_entry:
+        return b
     b.c.sent.clear(); b.link.msgs.clear(); b.logs.clear()
     return b
 
@@ -735,6 +737,37 @@ for qid,seq,site,head,after in [(69402,255,4258062,2,255),(66381,255,4258297,3,2
     answer(b,entry=entry(qid,after))
     check('vineyard continuation %d/%d' % (qid,seq),plays(b)==[head,head+1],b.logs[-4:])
 
+env(**dict(TRIAL, QUEST_TRIAL='66053'))
+b = bridge(139,completed=[66393],level=34)
+check('Sands offer',available(66053),b.build_logs[-4:])
+for zone,seq,site,scene in [(128,1,4101423,2),(212,3,4309225,8)]:
+    b = bridge(zone,active=[(66053,seq)],level=34)
+    talk(b,obj(site),66053)
+    check('Sands talk scene %d' % scene,plays(b)==[scene],b.logs[-4:])
+    ret(b,66053,scene,[0,0])
+    check('Sands talk %d' % scene,[m['op'] for m in ops(b)]==['talk'],b.logs[-4:])
+for zone,seq in [(128,2),(212,1),(212,3)]:
+    b = bridge(zone,active=[(66053,seq)],level=34,keep_entry=True)
+    check('Sands wrong arrival %d/%d' % (zone,seq),not plays(b) and not ops(b))
+for status in (0x32,0):
+    b = bridge(212,active=[(66053,2)],level=34,keep_entry=True)
+    check('Sands arrival scene',plays(b)==[3] and not ops(b) and b.evflow.sands_arrival() is None,b.logs[-4:])
+    ret(b,66053,3,[0,0],status=status)
+    check('Sands arrival result %d' % status,[m['op'] for m in ops(b)]==([] if status else ['room-arrival']),b.logs[-4:])
+    if not status:
+        answer(b,entry=entry(66053,3))
+    check('Sands arrival finished',not b.evflow.open and b.evmirror.active[66053]['seq']==(2 if status else 3))
+b = bridge(145,active=[(66053,255)],level=34)
+talk(b,obj(4260832),66053)
+ret(b,66053,9,[0,0,0])
+check('Sands menu back',plays(b)==[9] and not ops(b) and not b.evflow.open,b.logs[-4:])
+talk(b,obj(4260832),66053)
+ret(b,66053,9,[1,0,0])
+check('Sands reward',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
+answer(b,cleared=True,completeFlag=True)
+check('Sands concluding cutscene',plays(b)==[9,9,10],b.logs[-4:])
+ret(b,66053,10,[0,0])
+check('Sands closed',not b.evflow.open and 66053 in b.evmirror.completed)
 titan = dict(TRIAL, QUEST_TRIAL='66393', DUTY_TITAN_TRIAL='1', QUEST_EOBJ='1')
 for off in ('DUTY','DUTY_TITAN_TRIAL','DUTY_COMBAT','QUEST_EOBJ'):
     env(**dict(titan, **{off:'0'}))

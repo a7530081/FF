@@ -134,6 +134,22 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
     });
 
+    // The territory comes from the rules host, never from the scene return payload.
+    public QuestOutcome QuestRoomArrival(Operation operation, int questId, int territory) => store.Mutate(operation,
+        new { kind = "quest-room-arrival", operation.CharacterId, questId, territory }, state =>
+    {
+        var career=Own(state,operation);
+        RequireOutsideRunOrField(state,career);
+        var log=LogOf(career);
+        if (questId!=66053 || territory!=212 || QRules().Catalog.Find(questId) is not {IsTrial:true} q ||
+            !log.Active.TryGetValue(questId,out var p) || p.Seq!=2 ||
+            q.Step(p.Seq) is not {Type:"enter-area",ArrivalTerritory:212})
+            return Refuse("room-arrival",questId,"wrong-room-or-stage");
+        QuestRules.Advance(q,p);
+        var entry=QuestRules.View(questId,p);
+        return new QuestOutcome("room-arrival",questId,true,null,entry,false,false,null,[],entry.Slot);
+    });
+
     /// <summary>E24: EObj / location objective (QuestRules.Interact). Receipted like every other quest op.</summary>
     public QuestOutcome QuestInteract(Operation operation, int questId, int eobj, int instance = 0, int action = 0, int eventItem = 0) => store.Mutate(operation,
         eventItem==0 ? (object)new { kind = "quest-interact", operation.CharacterId, questId, eobj, instance, action }

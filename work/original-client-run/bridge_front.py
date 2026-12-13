@@ -2543,6 +2543,7 @@ class BridgeConn(e3.E3):
         if self.evmirror is None:
             self.evmirror = evf.QuestMirror()
         self.evmirror.apply_sync(m)
+        fresh_flow = self.evflow is None
         if self.evflow is None:
             self.evflow = self._events_build()
             if self.evflow is None:
@@ -2565,6 +2566,10 @@ class BridgeConn(e3.E3):
         self._events_spawn()
         if rwp is not None and rwp.spawn_on():     # E26-ranges: OF_ROOM_WARP_SPAWN=1 only (door EObjs, in case the client does not place them)
             rwp.spawn_doors(self)
+        if fresh_flow and not m.get('error') and 66053 in self.evmirror.active:
+            arrival = self.evflow.sands_arrival()
+            if arrival is not None:
+                self._events_apply(arrival)
 
     def r_quest_result(self, m):
         if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer

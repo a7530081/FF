@@ -55,6 +55,7 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     public IReadOnlyList<int> EmoteIds { get; init; } = [];
     public IReadOnlyList<int> ActionIds { get; init; } = [];
     // Null keeps legacy instance-entry definitions. Zero denotes a result outside the dungeon.
+    public int ArrivalTerritory { get; init; }
     public int? DutyClearCfcId { get; init; }
     public int QuestBattleId { get; init; }
     public int ReportTradeNpc { get; init; }
@@ -331,6 +332,7 @@ public sealed class QuestCatalog
                 {
                     ReportTradeNpc = ReportTradeNpc(q.GetProperty("questId").GetInt32(),s,targets),
                     TargetEobjs = eobjs.Distinct().ToArray(), TargetEobjPlacements = placements, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
+                    ArrivalTerritory = s.TryGetProperty("arrivalTerritory", out var arrival) ? arrival.GetInt32() : 0,
                     DutyClearCfcId = s.TryGetProperty("dutyClearCfcId", out var dutyResult) ? dutyResult.GetInt32() : null,
                     QuestBattleId = s.TryGetProperty("questBattleId", out var qbv) && qbv.ValueKind == JsonValueKind.Number ? qbv.GetInt32() : 0
                 });
