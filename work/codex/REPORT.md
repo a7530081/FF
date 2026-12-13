@@ -1787,3 +1787,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69952](ew-base/69952-quality/STATUS.md)　兩種品質已驗 12 路，實收 OPEN。
 
 [70414](dt-base/70414-quality/STATUS.md)　兩種品質已驗 2 路，實收 OPEN。
+
+[70429](dt-base/70429-quality/STATUS.md)　兩種品質已驗 16 路，實收 OPEN。
