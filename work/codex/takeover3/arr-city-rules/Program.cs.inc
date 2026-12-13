@@ -820,6 +820,61 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckDesert(string job,string order,QuestCatalog trial)
+{
+    const int npc=1004917;
+    var s=Fresh(job,trial,oldTable,true);
+    foreach(var (id,seq,obj,site,item,wait,spot,level,name,baseId) in new[]{
+        (66357,1,2002044,4293183,2000643,2002045,4293184,4293187,1977,1889),
+        (66358,2,2002046,4293189,2000645,2002576,4330140,4293190,1978,1890)})
+    {
+        List<StoryQuestSpawn> group=[];
+        QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
+        var host=Host();
+        void Reload(){s=Fresh(job,trial,oldTable,true);host=Host();host.RefreshSpawns();}
+        void Check(int expected,int qty)
+        {
+            var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+            Need(e.Seq==expected && e.Counters.GetValueOrDefault("UI8BH")==qty,"desert item "+id+" seq "+expected);
+        }
+        Yes(s.QuestAccept(Op(),id,npc),"desert offer "+id);
+        if(id==66358)
+        {
+            Check(1,0);
+            No(s.QuestInteract(Op(),id,obj,site,eventItem:item),"cannot place before bait kill");
+            Need(host.OnEnemyDefeated(307,"bait").Count==1,"obtain bait");
+        }
+        Reload();
+        Check(seq,1);
+        No(s.QuestInteract(Op(),id,obj,site,eventItem:2000636),"wrong bait");
+        No(s.QuestInteract(Op(),id,wait,spot),"wait before bait");
+        Yes(s.QuestInteract(Op(),id,obj,site,eventItem:item),"place desert bait");
+        Reload();
+        Check(seq+1,0);
+        Need(group.Count==0,"no early spawn");
+        No(s.QuestEventEnemyKill(Op(),id,level,name),"wait before defeat");
+        Yes(s.QuestInteract(Op(),id,wait,spot),"wait at site");
+        Reload();
+        Need(group.Single() is {TerritoryId:146} target && target.LayoutInstanceId==level &&
+            target.BNpcNameId==name && target.BNpcBaseId==baseId,"desert spawn");
+        No(s.QuestHandOver(Op(),id,npc),"no item before kill");
+        Need(host.OnEnemyDefeated(name,"wrong").Count==0 &&
+            host.OnEnemyDefeated(name,"event","q"+group.Single().Key+".1").Count==1 && group.Count==0,"desert kill");
+        Reload();
+        Check(255,1);
+        No(s.QuestComplete(Op(),id,npc,0),"must trade first");
+        Yes(s.QuestHandOver(Op(),id,npc),"desert trade");
+        Yes(s.QuestComplete(Op(),id,npc,"agm".IndexOf(order[0])),"desert choice");
+    }
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66367,npc),"wine offer");
+    Need(s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66367).Counters["UI8BH"]==1,"one wine");
+    No(s.QuestComplete(Op(),66367,1006266,0),"must hand wine over");
+    Yes(s.QuestHandOver(Op(),66367,1006266),"wine trade");
+    Yes(s.QuestComplete(Op(),66367,1006266,0),"wine report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66367),"wine persisted");
+}
+
 void CheckEgg(string job,QuestCatalog trial)
 {
     const int id=69401,npc=1006279;
@@ -2797,9 +2852,12 @@ try
     var eggPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"egg"),[69401],Console.WriteLine);
     var eggTrial=QuestCatalog.LoadTrial(eggPath,original);
     Need(plain.Find(69401)==null && eggTrial.Find(69401)?.EggTrial==true,"opt-in egg");
+    var desertPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"desert"),[66357,66358],Console.WriteLine);
+    var desertTrial=QuestCatalog.LoadTrial(desertPath,original);
+    Need(new[]{66357,66358}.All(id=>plain.Find(id)==null && desertTrial.Find(id)?.Bait!=null),"desert trials");
     var coastPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast"),[66348],Console.WriteLine);
     var coastTrial=QuestCatalog.LoadTrial(coastPath,original);
-    Need(plain.Find(66348)==null && coastTrial.Find(66348)?.CoastTrial==true,"opt-in coast");
+    Need(plain.Find(66348)==null && coastTrial.Find(66348)?.Bait!=null,"opt-in coast");
     var windPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"windmill"),[66345,66346],Console.WriteLine);
     var windTrial=QuestCatalog.LoadTrial(windPath,original);
     Need(plain.Find(66345)==null && plain.Find(66346)==null && windTrial.Find(66345)?.Step(1)?.Kills.Count==5 &&
@@ -3011,9 +3069,10 @@ try
             CheckWindmill(job,order,windTrial);
             CheckCoast(job,coastTrial);
             CheckEgg(job,eggTrial);
+            CheckDesert(job,order,desertTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69401:0,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66367:0,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

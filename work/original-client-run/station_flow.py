@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*WINDMILL, 66348, 69401):
+    for qid in (*WINDMILL, *BAIT, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -403,11 +403,15 @@ def spawn_objects(front):
         return 0
 
 
+# Territory, placement sequence, item, placement and waiting objects (base, Level).
+BAIT = {66348: (137, 1, 2000636, (2002035, 4291559), (2002639, 4334884)),
+        66357: (146, 1, 2000643, (2002044, 4293183), (2002045, 4293184)),
+        66358: (146, 2, 2000645, (2002046, 4293189), (2002576, 4330140))}
 WINDMILL = {66345: (2002033, 4286266), 66346: (2002034, 4286899)}
 
 
 def encounter_entry(plans, qid):
-    if qid not in (*WINDMILL, 66348, 69401) or not on('eobj') or not on('event-enemies'):
+    if qid not in (*WINDMILL, *BAIT, 69401) or not on('eobj') or not on('event-enemies'):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
@@ -420,10 +424,11 @@ def encounter_entry(plans, qid):
                     objects.append(dict(seq=st['seq'], eobjBaseId=e['eobjId'], name=e.get('name'),
                                         placements=[dict(territoryId=153, instanceId=e['levelRow'], position=e['position'])]))
         return dict(questId=qid, listed=False, eventObjects=objects) if len(objects)==2 else None
-    if qid == 66348:
+    if qid in BAIT:
+        zone, first, _, place, wait = BAIT[qid]
         return dict(questId=qid, listed=False, eventObjects=[
-            dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=137, instanceId=site)])
-            for seq, obj, site in [(1, 2002035, 4291559), (2, 2002639, 4334884)]])
+            dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=zone, instanceId=site)])
+            for seq, (obj, site) in enumerate((place, wait), first)])
     base, site = WINDMILL[qid]
     return dict(questId=qid, listed=False, eventObjects=[
         dict(seq=1, eobjBaseId=base, placements=[dict(territoryId=135, instanceId=site)])])
@@ -599,13 +604,14 @@ def route_quest_eobj(flow, s, step, entry):
                 (seq, base, inst, scenes[0]['scene']) not in ((1,2002646,4335236,3),(2,2002574,4330015,6))):
             return stop('inactive egg object')
         it = dict(it, completesStep=True)
-    if qid == 66348:
-        if (not encounter_entry(flow.plans, qid) or flow.table.territory != 137 or len(scenes) != 1 or
-                (seq, base, inst, scenes[0]['scene']) not in ((1, 2002035, 4291559, 2), (2, 2002639, 4334884, 6))):
-            return stop('wrong coast interaction')
+    if qid in BAIT:
+        zone, first, item, place, wait = BAIT[qid]
+        if (not encounter_entry(flow.plans, qid) or flow.table.territory != zone or len(scenes) != 1 or
+                (seq, base, inst, scenes[0]['scene']) not in ((first, *place, 2), (first + 1, *wait, 6))):
+            return stop('wrong bait interaction')
         it = dict(it, completesStep=True)
-        if seq == 1:
-            it['scenes'] = [dict(scenes[0], role='select-event-item', requiredItem=2000636)]
+        if seq == first:
+            it['scenes'] = [dict(scenes[0], role='select-event-item', requiredItem=item)]
     if seq == 1 and qid in WINDMILL:
         if (not encounter_entry(flow.plans, qid) or flow.table.territory != 135 or
                 (base, inst) != WINDMILL[qid] or [p['scene'] for p in it['playPlan']] != [3]):

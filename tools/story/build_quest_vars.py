@@ -388,18 +388,22 @@ def egg_items(qid, lua, event_vars, interactions):
 
 def coast_items(qid, lua, definition, event_vars, interactions):
     """One shared slot changes meaning from bait to the recovered quest item."""
-    if qid != 66348:
+    routes = {66348: (1, 2002035, 2000636, 2000637, 1006266),
+              66357: (1, 2002044, 2000643, 2000644, 1004917),
+              66358: (2, 2002046, 2000645, 2000833, 1004917)}
+    if qid not in routes:
         return {}
+    first, obj, bait, loot, npc = routes[qid]
     use = [(x.get('condition'), x['args']) for x in lua['hooks']['IsEventItemUsable']['steps'] if x['args']]
-    if use != [('p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and p2:GetBaseId() == EOBJECT0 and p3 == ITEM0', [True]),
-               (None, [False])] or set(eobj_ids(step_of(definition, 1))) != {2002035}:
+    if use != [(f'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_{first} and p2:GetBaseId() == EOBJECT0 and p3 == ITEM0', [True]),
+               (None, [False])] or set(eobj_ids(step_of(definition, first))) != {obj}:
         raise ValueError('review coast bait placement')
     trade = [x for x in interactions if x.get('sequence') == 255 and x.get('handsOverItems')]
-    if (len(trade) != 1 or trade[0]['actor']['id'] != 1006266 or
-            finish_trade_count(lua, trade, dict(define='ITEM1', eventItemId=2000637)) != 1):
+    if (len(trade) != 1 or trade[0]['actor']['id'] != npc or
+            finish_trade_count(lua, trade, dict(define='ITEM1', eventItemId=loot)) != 1):
         raise ValueError('review coast report')
     result = {}
-    for seq, token, item, held in [(1, 'ITEM0', 2000636, 1), (2, 'ITEM1', 2000637, 0), (255, 'ITEM1', 2000637, 1)]:
+    for seq, token, item, held in [(first, 'ITEM0', bait, 1), (first+1, 'ITEM1', loot, 0), (255, 'ITEM1', loot, 1)]:
         if [(x['define'], x['eventItemId'], x['var']) for x in event_vars[seq]] != [(token, item, 'UI8BH')]:
             raise ValueError('review coast slot')
         result[seq, item] = held
@@ -643,7 +647,7 @@ def build_quest(qid, srcs, trade, intro):
                 continue
             if (seq, x['eventItemId']) in coast:
                 r.update(seed=coast[seq, x['eventItemId']],
-                         seedBasis='UI8BH changes from ITEM0 to ITEM1 at seq 2, trade x1 at report (held counts INFERRED)')
+                         seedBasis='UI8BH changes from ITEM0 to ITEM1 at seq %d, trade x1 at report (held counts INFERRED)' % (3 if qid == 66358 else 2))
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in rocks:

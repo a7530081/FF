@@ -222,3 +222,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ## 69401 堅鋼龜的巨蛋（已有進度才順路觀察）
 
 雙端 OF_QUEST_TRIAL 含 69401，OF_SCENES_NEW、OF_QUEST_EOBJ、OF_QUEST_EOBJ_SPAWN、OF_QUEST_EVENT_ENEMIES、OF_QUEST_ALLOW_HANDOVER、OF_QUEST_VARS 設 1。正常調查、打倒堅鋼龜、取蛋及交付，工程端核對同位置 4335236 換 4330015 時能否點到新物件，場景 3、6、10、11、12 與交付數量 1。
+
+
+## 66357、66358（已有進度才順路觀察）
+
+沿用 66348 設定，雙端 OF_QUEST_TRIAL 加入 66357、66358。正常放置、等待、擊倒並交付。工程端比對場景 2、6、8、9，66358 先打怪後 UI8BH 應保留一件，放置後歸零，事件擊殺後再變一件。毋須單獨測練等。

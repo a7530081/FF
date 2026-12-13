@@ -78,7 +78,15 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public bool IsTrial { get; init; }
     public bool WindmillTrial => IsTrial && Id is 66345 or 66346;
     public bool EggTrial => IsTrial && Id==69401;
-    public bool CoastTrial => IsTrial && Id==66348;
+    public readonly record struct BaitRoute(int Seq,int Site,int Placement,int Item,int Wait,int WaitPlacement,
+        int Enemy,int Name,int Territory,int Base);
+    public BaitRoute? Bait => !IsTrial ? null : Id switch
+    {
+        66348 => new(1,2002035,4291559,2000636,2002639,4334884,4292674,1976,137,1887),
+        66357 => new(1,2002044,4293183,2000643,2002045,4293184,4293187,1977,146,1889),
+        66358 => new(2,2002046,4293189,2000645,2002576,4330140,4293190,1978,146,1890),
+        _ => null
+    };
 
     /// <summary>E25-B: ContentFinderCondition ids of the quest's instance-entry duties and its QuestBattle ids (records "instances" / "questBattles").</summary>
     public IReadOnlyList<int> InstanceCfcIds { get; init; } = [];
@@ -523,15 +531,16 @@ public sealed class QuestRules(QuestCatalog catalog)
             if (p.Seq!=2 || (eobj,instance)!=(2002574,4330015)) return (false,"wrong-egg-stage",null);
             return Credit(q,p,st,eobj,1);
         }
-        if (q.CoastTrial)
+        if (q.Bait is { } bait)
         {
             if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)
                 return (false,"coast-site-unavailable",null);
-            if (p.Seq==1 && (eobj,instance,eventItem)==(2002035,4291559,2000636) &&
+            if (p.Seq==bait.Seq && (eobj,instance,eventItem)==(bait.Site,bait.Placement,bait.Item) &&
                 p.Counters.GetValueOrDefault("UI8BH")==1)
                 Advance(q,p);
-            else if (p.Seq==2 && (eobj,instance,eventItem)==(2002639,4334884,0) &&
-                st.Kills is [{EventLevelRow:4292674, BNpcNameId:1976, Placement:{TerritoryId:137,BNpcBaseId:1887}}])
+            else if (p.Seq==bait.Seq+1 && (eobj,instance,eventItem)==(bait.Wait,bait.WaitPlacement,0) &&
+                st.Kills is [{Placement:{ } target} enemy] &&
+                (enemy.EventLevelRow,enemy.BNpcNameId,target.TerritoryId,target.BNpcBaseId)==(bait.Enemy,bait.Name,bait.Territory,bait.Base))
             {
                 p.Credited ??= [];
                 if (!p.Credited.Add(eobj)) return (false,"already-waited",null);
@@ -752,7 +761,7 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
         q.EggTrial ? p.Seq==1 && p.Credited?.Contains(2002646)==true :
-        q.CoastTrial ? p.Seq==2 && p.Credited?.Contains(2002639)==true :
+        q.Bait is { } bait ? p.Seq==bait.Seq+1 && p.Credited?.Contains(bait.Wait)==true :
         !q.WindmillTrial || (p.Credited?.Contains(WindmillSite(q.Id).Item1)==true && WindmillGroup(q.Id,st));
 
     private static bool K1Done(QuestStepDef st, QuestProgress p) => IsK1Step(st)
@@ -780,7 +789,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || q.WindmillTrial || q.CoastTrial || q.EggTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || q.WindmillTrial || q.Bait!=null || q.EggTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -845,7 +854,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.EggTrial && (p.Seq!=3 || npc!=1006279 || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"egg-required",null);
-        if (q.CoastTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1))
+        if (q.Bait!=null && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"coast-item-required",null);
         // Reopening after a cancelled reward acknowledges the same trade without a second debit.
         if ((ReportTrades && st.ReportTradeNpc == npc && npc > 0) ||
@@ -894,7 +903,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.CoastTrial) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.Bait!=null) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";
