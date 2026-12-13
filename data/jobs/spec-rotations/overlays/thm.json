@@ -1,0 +1,760 @@
+{
+ "schemaVersion": 1,
+ "job": "THM",
+ "rule": "e27-thm-class-overlay-v1",
+ "note": "Hand-authored overlay (work/e27/lanes/rotation-THM/make_overlays.py); replaces the generated THM levels it covers (SpecOverlay.cs).",
+ "brackets": [
+  {
+   "fromLevel": 35,
+   "toLevel": 41,
+   "source": "work/e27/lanes/rotation-THM",
+   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
+   "fidelityGaps": [],
+   "aoeMinTargets": 2,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "thm.transpose",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "not proc:firestarter",
+      "cooldown.ready:thm.transpose"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 149
+    },
+    {
+     "do": "caster.lucid_dreaming",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<6000",
+      "in_combat"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7562
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7447
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ]
+  },
+  {
+   "fromLevel": 42,
+   "toLevel": 44,
+   "source": "work/e27/lanes/rotation-THM",
+   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "thm.transpose",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "not proc:firestarter",
+      "cooldown.ready:thm.transpose"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 149
+    },
+    {
+     "do": "caster.lucid_dreaming",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<6000",
+      "in_combat"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7562
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7447
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ]
+  },
+  {
+   "fromLevel": 45,
+   "toLevel": 49,
+   "source": "work/e27/lanes/rotation-THM",
+   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "thm.transpose",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "not proc:firestarter",
+      "cooldown.ready:thm.transpose"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 149
+    },
+    {
+     "do": "caster.lucid_dreaming",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<6000",
+      "in_combat"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7562
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7447
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ]
+  },
+  {
+   "fromLevel": 50,
+   "toLevel": 51,
+   "source": "work/e27/lanes/rotation-THM",
+   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "thm.transpose",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "not proc:firestarter",
+      "cooldown.ready:thm.transpose"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 149
+    },
+    {
+     "do": "caster.lucid_dreaming",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<6000",
+      "in_combat"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7562
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 7447
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 152
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,899 @@
+{
+ "schemaVersion": 1,
+ "job": "BLM",
+ "rule": "e27-blm-aoe-overlay-v1",
+ "note": "Copy of generated blm.json sha256 33ea808a1e3604f75af7ec37773ed902765e7b2953ac000a3379ce1ff3f9c799 brackets 40-49 with one AoE entry (中火焰 from Umbral Ice) inserted; regenerate when blm.json changes.",
+ "brackets": [
+  {
+   "fromLevel": 40,
+   "toLevel": 41,
+   "source": "derived-rotations.json#BLM.L40 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
+   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
+   "fidelityGaps": [],
+   "aoeMinTargets": 2,
+   "st": [
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 144
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [],
+     "basis": "derived",
+     "action": 154,
+     "questLock": 66610
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "blm.manafont",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "cooldown.ready:blm.manafont",
+      "target.ttk>=15"
+     ],
+     "basis": "derived",
+     "action": 158,
+     "questLock": 66609
+    }
+   ],
+   "soloOgcd": null,
+   "aoe": [
+    {
+     "do": "blm.freeze",
+     "when": [
+      "gauge:umbralIce>=1",
+      "gauge:umbralHearts<3",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 159,
+     "questLock": 66611
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 7447
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 25793
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 144
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [],
+     "basis": "derived",
+     "action": 154,
+     "questLock": 66610
+    }
+   ]
+  },
+  {
+   "fromLevel": 42,
+   "toLevel": 43,
+   "source": "derived-rotations.json#BLM.L42 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
+   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 144
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 154,
+     "questLock": 66610
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "derived",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    }
+   ],
+   "solo": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": null,
+     "action": 152
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": null,
+     "action": 144
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": null,
+     "action": 141
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire"
+     ],
+     "basis": null,
+     "action": 154,
+     "questLock": 66610
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": null,
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": null,
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": null,
+     "action": 152
+    }
+   ],
+   "ogcd": [
+    {
+     "do": "blm.manafont",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "cooldown.ready:blm.manafont",
+      "target.ttk>=15"
+     ],
+     "basis": "derived",
+     "action": 158,
+     "questLock": 66609
+    }
+   ],
+   "soloOgcd": [],
+   "aoe": [
+    {
+     "do": "blm.freeze",
+     "when": [
+      "gauge:umbralIce>=1",
+      "gauge:umbralHearts<3",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 159,
+     "questLock": 66611
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 7447
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "derived",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    }
+   ]
+  },
+  {
+   "fromLevel": 44,
+   "toLevel": 44,
+   "source": "derived-rotations.json#BLM.L44 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
+   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 144
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 154,
+     "questLock": 66610
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "derived",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    }
+   ],
+   "solo": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": null,
+     "action": 152
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": null,
+     "action": 144
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": null,
+     "action": 141
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire"
+     ],
+     "basis": null,
+     "action": 154,
+     "questLock": 66610
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": null,
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": null,
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": null,
+     "action": 152
+    }
+   ],
+   "ogcd": [
+    {
+     "do": "blm.manafont",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "cooldown.ready:blm.manafont",
+      "target.ttk>=15"
+     ],
+     "basis": "derived",
+     "action": 158,
+     "questLock": 66609
+    }
+   ],
+   "soloOgcd": [],
+   "aoe": [
+    {
+     "do": "blm.freeze",
+     "when": [
+      "gauge:umbralIce>=1",
+      "gauge:umbralHearts<3",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 159,
+     "questLock": 66611
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 7447
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "thm.thunder",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 144
+    },
+    {
+     "do": "thm.blizzard",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp<9600"
+     ],
+     "basis": "derived",
+     "action": 142
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    }
+   ]
+  },
+  {
+   "fromLevel": 45,
+   "toLevel": 49,
+   "source": "derived-rotations.json#BLM.L45 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
+   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
+   "fidelityGaps": [],
+   "aoeMinTargets": 3,
+   "st": [
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.thunder_iii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 153,
+     "questLock": 66612
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [],
+     "basis": "derived",
+     "action": 154,
+     "questLock": 66610
+    }
+   ],
+   "solo": null,
+   "ogcd": [
+    {
+     "do": "blm.manafont",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "cooldown.ready:blm.manafont",
+      "target.ttk>=15"
+     ],
+     "basis": "derived",
+     "action": 158,
+     "questLock": 66609
+    },
+    {
+     "do": "thm.transpose",
+     "when": [
+      "gauge:astralFire>=1",
+      "not afford:thm.fire",
+      "cooldown.ready:thm.transpose"
+     ],
+     "basis": "derived",
+     "action": 149
+    }
+   ],
+   "soloOgcd": [],
+   "aoe": [
+    {
+     "do": "blm.freeze",
+     "when": [
+      "gauge:umbralIce>=1",
+      "gauge:umbralHearts<3",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 159,
+     "questLock": 66611
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:umbralIce>=1",
+      "mp>=9000",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "e27-rotation-thm",
+     "action": 147
+    },
+    {
+     "do": "thm.fire_ii",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire_ii",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 147
+    },
+    {
+     "do": "thm.thunder_ii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=9",
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 7447
+    },
+    {
+     "do": "thm.blizzard_ii",
+     "when": [
+      "enemies.near.target(5)>=3"
+     ],
+     "basis": "derived",
+     "action": 25793
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire>=1",
+      "proc:firestarter"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.thunder_iii",
+     "when": [
+      "proc:thunderhead",
+      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
+      "target.ttk>=12"
+     ],
+     "basis": "derived",
+     "action": 153,
+     "questLock": 66612
+    },
+    {
+     "do": "thm.fire",
+     "when": [
+      "gauge:astralFire>=1",
+      "afford:thm.fire"
+     ],
+     "basis": "derived",
+     "action": 141
+    },
+    {
+     "do": "blm.fire_shift",
+     "when": [
+      "gauge:astralFire==0",
+      "gauge:umbralIce==0",
+      "mp>=9600"
+     ],
+     "basis": "derived",
+     "action": 152
+    },
+    {
+     "do": "blm.ice_shift",
+     "when": [],
+     "basis": "derived",
+     "action": 154,
+     "questLock": 66610
+    }
+   ]
+  }
+ ]
+}

@@ -106,3 +106,6 @@ OF_SCENES_NEW=1、OF_QUEST_TRIAL=65949，僅隔離試玩。先確認 65951 前�
 ## 第四組實機待驗
 - OF_E27_LOOT_COFFERS=1。同箱背包滿或疊滿後騰空重試，應只給一次。觀察多箱同時開啟與訊息，仍 OPEN。
 - OF_E27_WEATHER_DUTY=1。單一天氣 793/1000 筆才覆蓋，其他保留原值。觀察進場及換區，兩開關均預設關。
+
+## 職業規則第 78–84 步
+分開試 OF_MRD_CLASS_SPEC、OF_GLA_SPEC_OVERLAY、OF_ARC_SPEC_OVERLAY、OF_THM_SPEC_OVERLAY、OF_CNJ_SPEC_OVERLAY，各為 1 時開，OF_SPEC_ROTATION 勿設 0。觀察斧術士低級連擊、劍術士雙目標、弓術士範圍選擇、咒術士 35–51 級是否空轉、幻術士持續傷害時機。BRD 舊路徑、THM 0002 仍保留。

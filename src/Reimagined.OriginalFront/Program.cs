@@ -135,6 +135,7 @@ public sealed class Bridge : IDisposable
         json.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         var project = a.ProjectRoot;
         catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
+        if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
         T Read<T>(string relative) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(project, relative)), json)!;
         var routes = new[] { "config/dungeons/totorak-study.json", "config/dungeons/windcut-quarry.json", "config/dungeons/eight-party-drill.json" }
             .Select(Read<EncounterSet>).ToArray();

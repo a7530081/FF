@@ -1,0 +1,76 @@
+{
+ "schemaVersion": 1,
+ "job": "GLA",
+ "rule": "e27-gla-overlay-v1",
+ "note": "E27 lane rotation-GLA. Applied on top of the generated data/jobs/spec-rotations/gla.json by src/Reimagined.Runs/GlaSpecOverlay.cs, only when the integrator hook is present and OF_GLA_SPEC_OVERLAY=1. Potencies: data/jobs/generated/gla/actions.json parsed TC Action/ActionTransient text (client 2026.11.05). Engineering rule, no client evidence.",
+ "ops": [
+  {
+   "id": "gla.aoe-breakpoint-2-lv6-25",
+   "fromLevel": 6,
+   "toLevel": 25,
+   "aoeMinTargets": 2,
+   "rewriteWhen": [
+    {
+     "list": "aoe",
+     "do": "gla.total_eclipse",
+     "from": "enemies.near.target(5)>=3",
+     "to": "enemies.near.self(5)>=2"
+    }
+   ],
+   "label": "INFERRED from MEASURED sheet potencies",
+   "evidence": "日全蝕 7381 Lv6 potency 120 per target, caster circle, EffectRange 5; 先鋒劍 9 potency 150; 暴亂劍 15 combo 260 (Lv4-57 text). Single-target loop (150+260)/2 = 205 per GCD; 2 targets 240 > 205. From Lv26 戰女神之怒 21 combo 330 lifts the loop to 246.7 > 240, so the generated threshold 3 stays from Lv26. Same breakpoint as data/jobs/rotations/gla.json GLA.b3-b5 aoe.threshold 2 and curated gla.kit.json areaBreakpoints. The entry counts enemies around the caster because the AoE is caster-centred."
+  },
+  {
+   "id": "gla.shield-lob-out-of-reach-lv15-51",
+   "fromLevel": 15,
+   "toLevel": 51,
+   "append": [
+    {
+     "list": "st",
+     "entry": {
+      "do": "gla.shield_lob",
+      "when": [],
+      "basis": "e27-gla-overlay",
+      "action": 24,
+      "questLock": 65798
+     }
+    },
+    {
+     "list": "aoe",
+     "entry": {
+      "do": "gla.shield_lob",
+      "when": [],
+      "basis": "e27-gla-overlay",
+      "action": 24,
+      "questLock": 65798
+     }
+    }
+   ],
+   "label": "MEASURED action data; ordering INFERRED",
+   "evidence": "投盾 24 Lv15, Range 20, UnlockLink 65798 箭雨中的勝機, potency 100, ranged. Last entry: an entry fires only when its ability is in reach, so it is chosen only when no melee GCD reaches the target. Same behaviour as the fallback PlanDamageLoop step 0 ranged.uptime (RoleRotation.cs:246), now explicit in the spec."
+  },
+  {
+   "id": "gla.fight-or-flight-in-melee-lv2-51",
+   "fromLevel": 2,
+   "toLevel": 51,
+   "addWhen": [
+    {
+     "list": "ogcd",
+     "do": "gla.fight_or_flight",
+     "when": [
+      "combat.in_melee_range"
+     ]
+    },
+    {
+     "list": "soloOgcd",
+     "do": "gla.fight_or_flight",
+     "when": [
+      "combat.in_melee_range"
+     ]
+    }
+   ],
+   "label": "MEASURED buff data; gate INFERRED",
+   "evidence": "戰逃反應 20 Lv2: own damage +25% for 20 s, recast 60 s (Action recast100ms 600; parsed text 持續時間：20秒). The generated entry has no condition and the engine fires it as a clipped oGCD while the GLA is still 12 m away (lane measurement: spec.ogcd.clip at 0.0 s, then only 投盾 until melee). Gate = the project's own legacy rule: PlanBurstWeave inReach (melee kit within 3.5 m, RoleRotation.cs PlanBurstWeave) and data/jobs/rotations/gla.json patchNotes 'FoF should be late-weaved' (S5). combat.in_melee_range is the same 3.5 m test (StrategyRunner.cs Evaluate). The ttk>=15 gate of rotations/gla.json is NOT added (OPEN)."
+  }
+ ]
+}

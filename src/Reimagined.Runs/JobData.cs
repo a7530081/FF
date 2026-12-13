@@ -52,9 +52,12 @@ public static class JobData
                 jobErrors.AddRange(StrategyConditions.Validate(catalog, job, kit.Strategy));
             }
             var specPath = Path.Combine(jobsDirectory, "spec-rotations", abbr + ".json");
+            if (Environment.GetEnvironmentVariable("OF_MRD_CLASS_SPEC") == "1" && File.Exists(Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json"))) specPath = Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json");   // E27 lane rotation-MRD: class spec (tools/job_audit/class_spec_mrd.py), inert unless OF_MRD_CLASS_SPEC=1
             if (File.Exists(specPath))
             {
-                kit.Spec = StrategyConditions.ReadSpec(specPath);
+                kit.Spec = GlaSpecOverlay.Apply(StrategyConditions.ReadSpec(specPath), jobsDirectory, abbr);   // E27 lane rotation-GLA: inert unless OF_GLA_SPEC_OVERLAY=1
+                if (Environment.GetEnvironmentVariable("OF_ARC_SPEC_OVERLAY") == "1") kit.Spec = ArcherSpecOverlay.Apply(jobsDirectory, job.Id, kit.Spec);   // E27 rotation-ARC: ARC/BRD overlay (spec-rotations/overlays), inert unless OF_ARC_SPEC_OVERLAY=1
+                if (Environment.GetEnvironmentVariable("OF_THM_SPEC_OVERLAY") == "1") jobErrors.AddRange(SpecOverlay.Apply(kit.Spec, jobsDirectory, abbr));   // E27 rotation-THM: THM/BLM overlay (spec-rotations/overlays), inert unless OF_THM_SPEC_OVERLAY=1
                 jobErrors.AddRange(StrategyConditions.ValidateSpec(catalog, job, kit.Spec));
             }
             errors.AddRange(jobErrors.Select(e => job.Id + ": " + e));

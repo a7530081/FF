@@ -1,0 +1,95 @@
+{
+ "schemaVersion": 1,
+ "job": "PLD",
+ "rule": "e27-pld-overlay-v1",
+ "note": "E27 lane rotation-GLA (騎士, the job 劍術士 becomes at Lv30). Applied on top of the generated data/jobs/spec-rotations/pld.json by src/Reimagined.Runs/GlaSpecOverlay.cs, only when the integrator hook is present and OF_GLA_SPEC_OVERLAY=1. Potencies: data/jobs/generated/pld/actions.json parsed TC text. Engineering rule, no client evidence.",
+ "ops": [
+  {
+   "id": "pld.shield-lob-out-of-reach-lv30-51",
+   "fromLevel": 30,
+   "toLevel": 51,
+   "append": [
+    {
+     "list": "st",
+     "entry": {
+      "do": "gla.shield_lob",
+      "when": [],
+      "basis": "e27-gla-overlay",
+      "action": 24,
+      "questLock": 65798
+     }
+    },
+    {
+     "list": "aoe",
+     "entry": {
+      "do": "gla.shield_lob",
+      "when": [],
+      "basis": "e27-gla-overlay",
+      "action": 24,
+      "questLock": 65798
+     }
+    }
+   ],
+   "label": "MEASURED action data; ordering INFERRED",
+   "evidence": "投盾 24 Lv15, Range 20, UnlockLink 65798, usable by GLA and PLD (ClassJobCategory 38). Last entry, so only when no melee GCD reaches."
+  },
+  {
+   "id": "pld.prominence-aoe-breakpoint-2-lv40-51",
+   "fromLevel": 40,
+   "toLevel": 51,
+   "aoeMinTargets": 2,
+   "rewriteWhen": [
+    {
+     "list": "aoe",
+     "do": "pld.prominence",
+     "from": "enemies.near.target(5)>=3",
+     "to": "enemies.near.self(5)>=2"
+    }
+   ],
+   "insertAfter": [
+    {
+     "list": "aoe",
+     "after": "gla.total_eclipse",
+     "afterWhen": [
+      "enemies.near.target(5)>=3"
+     ],
+     "entry": {
+      "do": "gla.total_eclipse",
+      "when": [
+       "enemies.near.self(5)>=2",
+       "can_use:pld.prominence"
+      ],
+      "basis": "e27-gla-overlay",
+      "action": 7381,
+      "questLock": 0
+     }
+    }
+   ],
+   "label": "INFERRED from MEASURED sheet potencies",
+   "evidence": "日珥斬 16457 Lv40 (UnlockLink 66593), potency 100, combo after 日全蝕 220 (Lv40-71 text), caster circle EffectRange 5; 日全蝕 120. AoE loop (120+220)/2 = 170 per target per GCD; 2 targets 340 > single-target loop (150+260+330)/3 = 246.7. Without 66593 the 2-target 日全蝕 entry needs can_use:pld.prominence and does not fire (240 < 246.7), so the generated threshold 3 still governs. data/jobs/rotations/pld.json note: Prominence AoE on as few as two enemies. Lv51 is inside the generated 50-51 bracket; its potencies are the same as Lv50."
+  },
+  {
+   "id": "pld.fight-or-flight-in-melee-lv30-51",
+   "fromLevel": 30,
+   "toLevel": 51,
+   "addWhen": [
+    {
+     "list": "ogcd",
+     "do": "gla.fight_or_flight",
+     "when": [
+      "combat.in_melee_range"
+     ]
+    },
+    {
+     "list": "soloOgcd",
+     "do": "gla.fight_or_flight",
+     "when": [
+      "combat.in_melee_range"
+     ]
+    }
+   ],
+   "label": "MEASURED buff data; gate INFERRED",
+   "evidence": "戰逃反應 20 Lv2: own damage +25% for 20 s, recast 60 s (Action recast100ms 600; parsed text 持續時間：20秒). The generated entry has no condition and the engine fires it as a clipped oGCD while the GLA is still 12 m away (lane measurement: spec.ogcd.clip at 0.0 s, then only 投盾 until melee). Gate = the project's own legacy rule: PlanBurstWeave inReach (melee kit within 3.5 m, RoleRotation.cs PlanBurstWeave) and data/jobs/rotations/gla.json patchNotes 'FoF should be late-weaved' (S5). combat.in_melee_range is the same 3.5 m test (StrategyRunner.cs Evaluate). The ttk>=15 gate of rotations/gla.json is NOT added (OPEN)."
+  }
+ ]
+}

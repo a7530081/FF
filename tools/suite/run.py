@@ -106,6 +106,14 @@ def suites(args, rundir):
             # each check refuses a path without its marker; a per-run dir keeps two runs (and run-suites.sh) apart
             env[var] = os.path.join(tmp, 'lane', name, 'tmp', marker) + os.sep
         dotnet(name, 'Reimagined.%s.Checks' % name, 'fast', LANE_TEXT.get(name, ''), [ROOT] if rootarg else [], env=env)
+    overlays = dict.fromkeys(('OF_MRD_CLASS_SPEC', 'OF_GLA_SPEC_OVERLAY', 'OF_ARC_SPEC_OVERLAY',
+                              'OF_THM_SPEC_OVERLAY', 'OF_CNJ_SPEC_OVERLAY'), '1')
+    for name in ('RotationMRD', 'RotationGLA', 'ArcRotation', 'ThmRotation', 'CnjRotation'):
+        for suffix, flags in (('', {}), ('-enabled', overlays)):
+            dotnet(name + suffix, 'Reimagined.%s.Checks' % name, 'fast', 'Offline rotation rules ' + name + suffix,
+                   [ROOT], env=flags)
+    dotnet('overlay-pacing', 'Reimagined.Server.Checks', 'fast', 'Pacing checks with job loader overrides',
+           env={**overlays, 'FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY': '1', 'FFXIV_SERVER_CHECKS_ONLY_PACING': '1'})
     dotnet('selftest', 'Reimagined.OriginalFront', 'fast', '規則主機本體自我測試（怪物、數值、野外戰鬥、任務、副本、開場離場、道具欄、傳送、商城）',
            ['--self-test', '--project-root', ROOT])
     dotnet('route-rotation', 'Reimagined.RouteRotation', 'fast', '新：起始職業以前端實際的 OriginalKit＋SpecRotations＋client-timed 路徑自動施放的合法性',
