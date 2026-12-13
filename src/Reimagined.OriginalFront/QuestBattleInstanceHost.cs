@@ -95,7 +95,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
 
     /// <summary>OF_QB_WIRE comma list -> the known tokens (unknown words are dropped by the caller after logging).</summary>
     public static IReadOnlySet<string> ParseTokens(string? wire) =>
-        (wire ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(t => t.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+        QuestBattlePrompt.ParseWire(wire);
 
     public sealed class Battle
     {

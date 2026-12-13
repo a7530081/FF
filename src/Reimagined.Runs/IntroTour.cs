@@ -16,6 +16,7 @@ public sealed record IntroTourQuest(int QuestId, string City, int AetheryteId, s
 
 public sealed class IntroTourTable
 {
+    public const string ArcanistPath = "data/original-client/quests/e27-gap-data-2/65645.json";
     public const string RelativePath = "data/original-client/quests/intro-tour.json";
     public const string Switch = "OF_QUEST_INTRO";
 
@@ -28,7 +29,7 @@ public sealed class IntroTourTable
     public IntroTourQuest? Find(int questId) => quests.GetValueOrDefault(questId);
 
     /// <summary>Every row of the data file; an empty table when the file is missing or unreadable (the reason goes to <paramref name="issues"/>).</summary>
-    public static IntroTourTable Load(string projectRoot, List<string>? issues = null)
+    public static IntroTourTable Load(string projectRoot, List<string>? issues = null, bool acnTrial = false)
     {
         var path = Path.Combine(projectRoot, RelativePath);
         if (!File.Exists(path)) { issues?.Add($"{RelativePath} missing (run work/e26/tools/build_intro_tour.py)"); return new IntroTourTable([]); }
@@ -36,7 +37,7 @@ public sealed class IntroTourTable
         {
             using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
             var rows = new List<IntroTourQuest>();
-            foreach (var q in doc.RootElement.GetProperty("quests").EnumerateArray())
+            void Add(JsonElement q)
             {
                 string S(string a, string b) => q.GetProperty(a).GetProperty(b).GetString() ?? throw new InvalidDataException($"{a}.{b}");
                 int I(string a, string b) => q.GetProperty(a).GetProperty(b).GetInt32();
@@ -46,6 +47,21 @@ public sealed class IntroTourTable
                 if (names.Distinct().Count() != 4 || names.Any(n => Array.IndexOf(QuestCatalog.CounterNames, n) < 0))
                     throw new InvalidDataException($"quest {row.QuestId}: counters {string.Join(",", names)} are not four distinct UI8 names");
                 rows.Add(row);
+            }
+            foreach (var q in doc.RootElement.GetProperty("quests").EnumerateArray()) Add(q);
+            if (acnTrial && rows.All(r => r.QuestId != 65645))
+            {
+                try
+                {
+                    using var bundle = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(projectRoot, ArcanistPath)));
+                    var row = bundle.RootElement.GetProperty("introTourRow");
+                    if (row.GetProperty("questId").GetInt32() != 65645 || row.GetProperty("startClassJobId").GetInt32() != 26
+                        || row.GetProperty("city").GetString() != "limsa" || row.GetProperty("scenes").GetProperty("report").GetInt32() != 7)
+                        throw new InvalidDataException("unexpected Arcanist tour");
+                    Add(row);
+                }
+                catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException or InvalidOperationException or InvalidDataException or FormatException)
+                { issues?.Add($"{ArcanistPath}: {e.Message}"); }
             }
             return new IntroTourTable(rows);
         }

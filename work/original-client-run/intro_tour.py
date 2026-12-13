@@ -92,7 +92,11 @@ def install(plans, log=None):
     if not enabled():
         return []
     served = []
-    for qid in table():
+    plans.intro_rows = dict(table())
+    acn = plans.get(65645)
+    if acn and isinstance(acn.get('trial'), dict) and acn['trial'].get('introTourRow'):
+        plans.intro_rows[65645] = acn['trial']['introTourRow']
+    for qid in plans.intro_rows:
         q = plans.get(qid)
         if q is None:
             continue
@@ -113,7 +117,7 @@ def install(plans, log=None):
 def _row(flow, qid):
     if not enabled() or qid not in getattr(flow.plans, 'intro_quests', ()):
         return None
-    return table().get(qid)
+    return flow.plans.intro_rows.get(qid)
 
 
 def _flags(row, scene, role=None):
@@ -219,7 +223,7 @@ def route_aetheryte(flow, s, step, aid):
     if not enabled():
         return False
     for qid in sorted(getattr(flow.plans, 'intro_quests', ())):
-        row, act = table().get(qid), flow.mirror.active.get(qid)
+        row, act = _row(flow, qid), flow.mirror.active.get(qid)
         if row is None or act is None or act['seq'] != 1 or row['aetheryte']['aetheryteId'] != aid or nibble(act['vars'], row['aetheryte']['counter']):
             continue
         s.ctx.update(mode=MODE, quest=qid, intro=dict(kind='aetheryte-menu', row=row, phase='attune'))

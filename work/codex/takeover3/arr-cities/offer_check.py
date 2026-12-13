@@ -14,6 +14,7 @@ def probe():
     live=dict(re.findall(r'(?im)^\s+set "(OF_\w+)=(.*)"$',cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (')[1].split(')')[0]))
     base['OF_DUTY_WIRE']=re.search(r'if not defined OF_DUTY_WIRE set OF_DUTY_WIRE=(.*)',cmd)[1]
     configs={'default':{},'uldah':live,'limsa':{'OF_QUEST_TRIAL':'65643','OF_QB35':'1','OF_QUEST_EOBJ':'1'}}
+    configs['limsa-acn'] = dict(configs['limsa'], OF_QUEST_TRIAL='65645,65643')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
     expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
               ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('limsa','limsa'):(6,66002)}
@@ -24,7 +25,7 @@ def probe():
         os.environ.update(base)
         os.environ.update(extra)
         for city,variants in jobs.items():
-            if profile not in ('default',city):continue
+            if profile.split('-')[0] not in ('default',city):continue
             seq={x['cities'][city]:x['id'] for x in rows if x['cities'].get(city)}
             b=object.__new__(bf.BridgeConn)
             b.L=lambda msg:None
@@ -45,10 +46,13 @@ def probe():
                 else:
                     raise AssertionError('all ten stations now offered, refresh checklist')
                 print(profile,city,job,done,'stop',qid,reason)
-                want=(1,65645) if profile=='limsa' and job==26 else expected[profile,city]
+                if profile=='limsa-acn':
+                    mirror.apply_sync(dict(active=[],completed=[65643],attuned=[],level=50,jobId=job))
+                    assert [i for i in variants.values() if ev._available(plans,mirror,i)] == [intro]
+                want=(1,65645) if profile=='limsa' and job==26 else expected[profile.split('-')[0],city]
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==13
-    print('PASS 13 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==15
+    print('PASS 15 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

@@ -94,7 +94,7 @@ public static class QuestTrial
         var list = root["quests"]!.AsArray();
         var listed = list.Select(q => (int)q!["questId"]!).ToHashSet();
         var added = new List<int>();
-        foreach (var id in ids)
+        foreach (var id in ids.OrderBy(id => id == 65645))
         {
             if (id==66538 && (Environment.GetEnvironmentVariable("OF_QUEST_RANGE")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="0" ||
@@ -138,7 +138,7 @@ public static class QuestTrial
                 Environment.GetEnvironmentVariable("OF_QB5061")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" || QuestBattlePrompt.StrictBind ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
-                QuestBattleInstanceHost.ParseTokens(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Contains("noenemies") ||
+                QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Contains("noenemies") ||
                 !FinaleFiles(path=>File.Exists(Path.Combine(projectRoot,"data/original-client",path)))))
             {
                 say("QUEST TRIAL: 70058 requires both duty trials, finale scenes, duty combat, travel and the adapted 5061 binding");
@@ -330,12 +330,28 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs its trial scene map, OF_QUEST_EMOTE=1 and OF_SCENES_NEW=1");
                 continue;
             }
-            var file = Path.Combine(projectRoot, TrialDirectory, id + ".json");
+            if (id == 65645 && (!listed.Contains(65643) || !IntroTourTable.SwitchOn ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW") != "1" || Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER") != "1" ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65645.json")) ||
+                IntroTourTable.Load(projectRoot, acnTrial: true).Find(id) == null))
+            {
+                say("QUEST TRIAL: 65645 requires 65643, intro, handover, new scenes and the Arcanist tour");
+                continue;
+            }
+            var file = id == 65645 ? Path.Combine(projectRoot, IntroTourTable.ArcanistPath)
+                : Path.Combine(projectRoot, TrialDirectory, id + ".json");
             if (listed.Contains(id)) { say($"QUEST TRIAL: {id} is already in playable.json; trial file not used"); continue; }
             if (!File.Exists(file)) { say($"QUEST TRIAL: {id} has no trial file {TrialDirectory}/{id}.json; not added"); continue; }
             try
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
+                if (id == 65645)
+                {
+                    q = q["definition"]!.AsObject();
+                    if ((int)q["requirements"]!["startClassJobId"]! != 26 || q["requirements"]!["previous"]?.ToJsonString() != "[65643]")
+                        throw new InvalidDataException("unexpected Arcanist requirements");
+                    q["trial"] = new JsonObject { ["status"] = "INFERRED intro tour" };
+                }
                 if ((int)q["questId"]! != id || q["trial"] is not JsonObject) throw new InvalidDataException("not a trial quest object for this id");
                 if (LoadProblem(q) is { } problem)
                 {

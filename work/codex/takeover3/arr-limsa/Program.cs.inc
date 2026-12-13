@@ -11,17 +11,6 @@ var parent = Path.GetFullPath(args[1]);
 if (!parent.StartsWith(Path.Combine(root,"work","e27","suite","results")+Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
     || Path.GetFileName(parent)!="tmp") throw new ArgumentException("Expected suite scratch path");
 var sandbox = Directory.CreateDirectory(Path.Combine(parent, "limsa-" + Guid.NewGuid().ToString("N"))).FullName;
-var questFolder = "data/original-client/quests";
-var stageDir = Path.Combine(sandbox,questFolder);
-Directory.CreateDirectory(Path.Combine(stageDir,"trial"));
-File.Copy(Path.Combine(root,questFolder,"trial/65643.json"),Path.Combine(stageDir,"trial/65643.json"));
-var acn = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,questFolder,"e27-gap-data-2/65645.json")))!;
-var extra = acn["definition"]!.AsObject();
-extra["trial"] = new System.Text.Json.Nodes.JsonObject { ["status"]="OPEN synthetic only" };
-File.WriteAllText(Path.Combine(stageDir,"trial/65645.json"),extra.ToJsonString());
-var tour = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,questFolder,"intro-tour.json")))!;
-tour["quests"]!.AsArray().Add(acn["introTourRow"]!.DeepClone());
-File.WriteAllText(Path.Combine(stageDir,"intro-tour.json"),tour.ToJsonString());
 #else
 var sandbox = Path.GetFullPath(args[1]);
 if (!sandbox.StartsWith(Path.Combine(root, "work", "e27", "suite", "tmp", "arr-limsa-"), StringComparison.OrdinalIgnoreCase))
@@ -37,9 +26,17 @@ var original = Path.Combine(root, "data/original-client/quests/playable.json");
 Environment.SetEnvironmentVariable("OF_QB35",null);
 var plain = QuestCatalog.Load(original);
 var oldTable = IntroTourTable.Load(root);
-var candidate = IntroTourTable.Load(sandbox);
+var candidate = IntroTourTable.Load(root, acnTrial:true);
+foreach (var key in new[]{"OF_QUEST_INTRO","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"})
+    Environment.SetEnvironmentVariable(key,"1");
+if (QuestTrial.Resolve(original,root,Path.Combine(sandbox,"missing43"),[65645],Console.WriteLine)!=original)
+    throw new InvalidDataException("missing prerequisite");
+Environment.SetEnvironmentVariable("OF_QUEST_INTRO",null);
+var off = QuestCatalog.LoadTrial(QuestTrial.Resolve(original, root, Path.Combine(sandbox, "off"), [65643,65645], Console.WriteLine), original);
+if (off.Find(65645)!=null || off.Find(65643)==null) throw new InvalidDataException("intro gate");
+Environment.SetEnvironmentVariable("OF_QUEST_INTRO","1");
 var trial = QuestCatalog.LoadTrial(QuestTrial.Resolve(original, root, Path.Combine(sandbox, "only43"), [65643], Console.WriteLine), original);
-var both = QuestCatalog.LoadTrial(QuestTrial.Resolve(original, sandbox, Path.Combine(sandbox, "both"), [65643,65645], Console.WriteLine), original);
+var both = QuestCatalog.LoadTrial(QuestTrial.Resolve(original, root, Path.Combine(sandbox, "both"), [65645,65643], Console.WriteLine), original);
 void Need(bool b, string why) { if (!b) throw new InvalidDataException(why); }
 Need(plain.Find(65643) == null && plain.Find(65645) == null && oldTable.Find(65645) == null, "base changed");
 Need(trial.Find(65643) != null && trial.Find(65645) == null && both.Find(65645) != null, "scratch trial failed");
@@ -220,7 +217,7 @@ foreach (var job in new[]{"MRD","ACN"})
             Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
             Environment.SetEnvironmentVariable("OF_QB_BIND","strict");
             var variant=job=="MRD";
-            var staged35=QuestTrial.Resolve(original,variant?root:sandbox,Path.Combine(sandbox,"trial35-"+token),
+            var staged35=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"trial35-"+token),
                 variant ? [65643] : [65643,65645], _ => {});
             var trial35=QuestCatalog.LoadTrial(staged35,original);
             Need(trial35.Quests.Keys.Order().SequenceEqual(cat.Quests.Keys.Order()),"changed starter catalog");
@@ -284,7 +281,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var again=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(again.QuestComplete(Op(),66079,1002626,0),"duplicate QB35 after reload");
             Need(again.GetQuestSnapshot(Op()).Completed.Order().SequenceEqual(frozen.Completed.Append(66079).Order()),"completion drift after reload");
-            foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"})
+            foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
                 Environment.SetEnvironmentVariable(k,null);
         }
 #endif

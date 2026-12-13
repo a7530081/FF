@@ -49,14 +49,7 @@ def stage():
         need(req["previous"] == [65643] and req["startClassJobId"] == class_id, qid)
     BASE.mkdir(exist_ok=True, parents=True)
     tmp = Path(tempfile.mkdtemp(prefix="arr-limsa-", dir=BASE))
-    data = tmp / Q.relative_to(ROOT)
-    data.joinpath("trial").mkdir(parents=True)
-    shutil.copyfile(FILES[2], data / "trial/65643.json")
-    # Trial-file format only. No scene mapping, no production registration.
-    candidate["trial"] = {"status": "OPEN scratch only", "source": "e27-gap-data-2/65645.json#definition"}
-    intro["quests"].append(variant)
-    (data / "trial/65645.json").write_text(json.dumps(candidate), "utf8")
-    (data / "intro-tour.json").write_text(json.dumps(intro), "utf8")
+    # Resolve reads the same optional bundle as the host. No staged quest overrides.
     (tmp / "before.json").write_text(json.dumps(hashes()), "utf8")
     runs = ROOT / "src/Reimagined.Runs"
     dest = tmp / "src/Reimagined.Runs"

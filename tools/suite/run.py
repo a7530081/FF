@@ -204,7 +204,7 @@ def suites(args, rundir):
     out.append(Suite('arr-status', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/arr-status/recompute.py', '--check'],
                      protects='ARR status and three city station consistency'))
-    dotnet('ArrLimsa', 'Reimagined.ArrLimsa.Checks', 'fast', 'Limsa class routes with scratch-only ACN variant',
+    dotnet('ArrLimsa', 'Reimagined.ArrLimsa.Checks', 'fast', 'Limsa class routes with optional ACN trial',
            [ROOT, os.path.abspath(tmp)])
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))

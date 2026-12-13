@@ -12,6 +12,9 @@ namespace Reimagined.Runs;
 /// </summary>
 public static class QuestBattlePrompt
 {
+    public static IReadOnlySet<string> ParseWire(string? wire) =>
+        (wire ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(t => t.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+
     public const string Capability = "quest-battle";
     public const string Switch = "OF_QB_PROMPT";
     public const string WireSwitch = "OF_QB_PROMPT_WIRE";

@@ -292,7 +292,7 @@ public sealed class Bridge : IDisposable
             if (introOn)
             {
                 var introIssues = new List<string>();
-                var introTable = IntroTourTable.Load(project, introIssues);
+                var introTable = IntroTourTable.Load(project, introIssues, acnTrial: quests.Find(65645)?.IsTrial == true);
                 runs.AttachIntroTour(introTable);
                 foreach (var issue in introIssues) Console.WriteLine("INTRO data: " + issue);
                 Console.WriteLine($"INTRO switch on ({IntroTourTable.Switch}=1): {introTable.Quests.Count} quests with per-ToDo rules: {string.Join(",", introTable.Quests.Keys.Order())}; code only, never run live");

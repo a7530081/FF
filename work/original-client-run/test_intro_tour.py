@@ -250,9 +250,13 @@ def npc_target(t, base):
 class World:
     """Plans + mirror + rules for one configuration; a fresh EventFlow per territory like the live front builds one per zone."""
 
-    def __init__(self, scenes_new=True, level=1, completed=()):
+    def __init__(self, scenes_new=True, level=1, completed=(), acn=False):
         self.plans = F.QuestPlans.load(PLAYABLE_PATH, scenes_new=scenes_new)
         self.mirror = F.QuestMirror(); self.mirror.level = level; self.mirror.completed = set(completed)
+        if acn:
+            with patch.dict(os.environ, OF_QUEST_TRIAL='65645,65643', OF_SCENES_NEW='1', OF_QUEST_ALLOW_HANDOVER='1'):
+                assert trial.apply(self.plans) == [65643,65645]
+            self.mirror.job_id = 26
         self.rules = Rules()
         self.flows, self.scenes_new, self.logs = {}, scenes_new, []
 
@@ -360,15 +364,27 @@ wq = World(completed=(66130, 65575)); wq.flow(182)
 check('switch ON: a quest whose prerequisite is not completed (65644 needs 65643, not listed) is still not offered',
       not F._available(wq.plans, wq.mirror, 65644) and F._available(wq.plans, wq.mirror, 66104))
 
-for qid in ONE_PER_CITY:
+import quest_trial as trial
+from unittest.mock import patch
+with patch.dict(os.environ, OF_QUEST_TRIAL='65645,65643', OF_SCENES_NEW='1', OF_QUEST_ALLOW_HANDOVER='1'):
+    PREV[65645] = 65643
+    TABLE[65645] = trial.load(65645)['trial']['introTourRow']
+    for key in ('OF_QUEST_INTRO', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER'):
+        with patch.dict(os.environ, {key:'0'}):
+            probe = World()
+            check('ACN disabled without ' + key, trial.apply(probe.plans) == [65643])
+    with patch.dict(os.environ, OF_QUEST_TRIAL='65645'):
+        check('ACN requires the first quest', not trial.apply(World().plans))
+
+for qid in ONE_PER_CITY + (65645,):
     row = TABLE[qid]; sc = row['scenes']; city = row['city']
     # ---- decline
-    w = World(completed=(PREV[qid],))
+    w = World(completed=(PREV[qid],), acn=qid == 65645)
     played, log = w.npc(qid, 'issuer', ret=lambda s, h: [0, 0, 0])
     check('%s %d decline: offer scene %d only, no rules op, one EventStart / one EventFinish' % (city, qid, sc['offer']),
           played == [sc['offer']] and not w.rules.ops and names(log).count('EventStart') == 1 and names(log).count('EventFinish') == 1 and qid not in w.mirror.active, (played, names(log)))
     # ---- accept: offer -> accept scene -> accept op
-    w = World(completed=(PREV[qid],))
+    w = World(completed=(PREV[qid],), acn=qid == 65645)
     played, log = w.npc(qid, 'issuer')
     kinds = [x[0] if x[0] != 'pk' else x[1] for x in log if x[0] in ('pk', 'rule')]
     check('%s %d accept (OF_SCENES_NEW=1, real scene maps): scenes %s in the opening territory %d, then ONE accept op after the accept scene, UpdateQuest + EventFinish on its answer; '
@@ -381,7 +397,7 @@ for qid in ONE_PER_CITY:
     want = {'aetheryte': sc['aetheryte'], 'guild': sc['guild'], 'merchant': [sc['trade']] + sc['tradeOk']}
     ok, info = True, []
     for order in itertools.permutations(('aetheryte', 'guild', 'merchant')):
-        w = World(completed=(PREV[qid],))
+        w = World(completed=(PREV[qid],), acn=qid == 65645)
         w.npc(qid, 'issuer')
         for i, k in enumerate(order):
             played, log = acts[k](w)
@@ -398,7 +414,7 @@ for qid in ONE_PER_CITY:
           'the event item counter drops at the hand-over, seq stays 1 until the third and is then 255 with cleared vars'
           % (city, qid, want['aetheryte'], want['guild'], want['merchant']), ok, info[:2])
     # ---- already attuned still credits, without the learn packet
-    w = World(completed=(PREV[qid],)); w.npc(qid, 'issuer')
+    w = World(completed=(PREV[qid],), acn=qid == 65645); w.npc(qid, 'issuer')
     w.rules.attuned.add(row['aetheryte']['aetheryteId']); w.mirror.attuned.add(row['aetheryte']['aetheryteId'])
     played, log = w.aetheryte(qid)
     check('%s %d: an aetheryte that is already attuned still credits the ToDo (no learn-teleport packet)' % (city, qid),
@@ -433,7 +449,7 @@ for qid in ONE_PER_CITY:
           w.rules.ops[-1] == ('quest-op', 'complete', None) and played == [sc['report']] and qid in w.mirror.completed and 'QuestCompleteFlag' in names(log)
           and names(log).count('EventFinish') == 1 and not any('intro' in n for n in notes(log)), (played, names(log), notes(log)))
     # ---- Aetheryte-handler fallback
-    w = World(completed=(PREV[qid],)); w.npc(qid, 'issuer')
+    w = World(completed=(PREV[qid],), acn=qid == 65645); w.npc(qid, 'issuer')
     a = row['aetheryte']
     played, log = w.talk(a['territoryId'], a['instanceId'] | (1 << 32), 0x50000 | a['aetheryteId'], ret=lambda s, h: [])
     menu = [ep.decode_event_play(bytes.fromhex(x[3])) for x in log if x[0] == 'pk' and x[1] == 'EventPlay']
@@ -444,6 +460,8 @@ for qid in ONE_PER_CITY:
     played, log = w.talk(a['territoryId'], a['instanceId'] | (1 << 32), 0x50000 | a['aetheryteId'], ret=lambda s, h: [])
     check('%s %d: the next click on the Aetheryte handler is the plain menu again (no rules op)' % (city, qid), played == [0] and not any(x[0] == 'rule' for x in log), names(log))
 
+del TABLE[65645]
+check('ACN trial never leaks into the shared table', sorted(IT.table()) == SEVEN)
 # Gridania's report NPC 繆恩 1000100 @132 sits on a quest layer (spawn policy quest-gated); Ul'dah's 莫莫蒂 1001353 @130 is standing
 w = World(completed=(65575,))
 tb = w.flow(132).table

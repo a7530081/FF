@@ -508,6 +508,9 @@ def _available(plans, mirror, qid):
         return False
     # E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed now; never offer one while the other is active or
     # done (the rules refuse it too: RunService.QuestAccept "alias-taken"), so the reward cannot be paid twice
+    if qid in (65644, 65645) and 65645 in getattr(plans, 'intro_quests', ()):
+        if mirror.job_id != q['requirements']['startClassJobId']:
+            return False
     if qid == 69407 and q.get('trial') and 66539 in mirror.active:
         return False
     if qid in (66216, 66217, 66218) and {66216, 66217, 66218}.intersection(mirror.active.keys() | mirror.completed):

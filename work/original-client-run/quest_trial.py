@@ -59,6 +59,25 @@ def enabled():
 
 def load(qid, root=None):
     """The trial quest object, or None when there is no (readable) trial file for this id."""
+    if qid == 65645:
+        folder = os.path.join(root or TRIAL_DIR, '..')
+        if not os.path.isfile(os.path.join(folder, 'scenes', '65645.json')):
+            return None
+        try:
+            import intro_tour
+            with open(os.path.join(folder, 'e27-gap-data-2', '65645.json'), encoding='utf-8') as src:
+                bundle = json.load(src)
+            q, row = bundle['definition'], bundle['introTourRow']
+            counters = {row[k]['counter'] for k in ('guild','merchant','item','aetheryte')}
+            if (q['questId'] != qid or row['questId'] != qid or row['city'] != 'limsa'
+                    or q['requirements']['previous'] != [65643] or q['requirements']['startClassJobId'] != 26
+                    or row['startClassJobId'] != 26 or row['scenes']['report'] != 7
+                    or len(counters) != 4 or not counters.issubset(intro_tour.UI8) or not intro_tour.table()):
+                return None
+            q['trial'] = {'status':'INFERRED intro tour', 'introTourRow':row}
+            return q
+        except (OSError, KeyError, TypeError, ValueError):
+            return None
     p = os.path.join(root or TRIAL_DIR, '%d.json' % int(qid))
     if not os.path.isfile(p):
         return None
@@ -80,7 +99,11 @@ def apply(plans, log=None, root=None):
     if not getattr(plans, 'scenes_new', False):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
-    for qid in want:
+    for qid in sorted(want, key=lambda x: x == 65645):
+        if qid == 65645 and (65643 not in plans.quests or any(os.environ.get(k) != '1'
+                for k in ('OF_QUEST_INTRO','OF_SCENES_NEW','OF_QUEST_ALLOW_HANDOVER'))):
+            log('TRIAL 65645 requires 65643, intro, handover and new scenes')
+            continue
         if qid in (66422, 66425, 66475) and (os.environ.get('OF_QUEST_RANGE') != '1' or os.environ.get('OF_QUEST_RANGE_FALLBACK') == '0'
                 or os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1'
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '%d.json' % qid))
