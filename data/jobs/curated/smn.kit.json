@@ -1,7 +1,83 @@
 {
  "schemaVersion": 1,
  "job": "SMN",
- "projectAbilities": [],
+ "projectAbilities": [
+  {
+   "abilityId": "acn.summon_carbuncle",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.physick",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.aethercharge",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.summon_ruby",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.ruby_ruin",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.summon_topaz",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.topaz_ruin",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.summon_emerald",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.emerald_ruin",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.ruby_outburst",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.topaz_outburst",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "acn.emerald_outburst",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "smn.summon_ifrit",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "smn.summon_titan",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  },
+  {
+   "abilityId": "smn.summon_garuda",
+   "pool": false,
+   "reason": "E27 rotation-ACN: original kit action from arcanist-rotation.json (TC Action row cited there); not a draft card"
+  }
+ ],
  "levelBindings": [
   {
    "abilityId": "acn.ruin",
@@ -54,6 +130,63 @@
    "unlockLevel": 10,
    "kind": "gauge",
    "source": "TC Action 16508 吸取能量 '追加效果：2階乙太超流' (Lv10); Action 3578 痛苦火光 '發動條件：乙太超流'. Maximum 3 is TC Action 166 '最大階數：3階' (SCH row); the ACN row states none (implementation_choice)."
+  },
+  {
+   "id": "carbuncle",
+   "name": "卡邦庫爾",
+   "maximum": 1,
+   "unlockLevel": 2,
+   "kind": "gauge",
+   "source": "TC Action 25798 卡邦庫爾召喚 (Lv2) '召喚協助召喚士的卡邦庫爾'; 25800/25802-25804 '發動條件：…卡邦庫爾處於同行狀態'. The pet itself is not modelled: 1 = summoned (pet hits, position and despawn OPEN)."
+  },
+  {
+   "id": "rubyFavour",
+   "name": "紅寶石的奧秘",
+   "maximum": 1,
+   "unlockLevel": 6,
+   "kind": "gauge",
+   "source": "TC Action 25800 乙太蓄能 Lv6 '追加效果：紅寶石的奧秘'; spent by 25802 紅寶石召喚 (PrimaryCostType 71 value 1). Not a Status row (job gauge state)."
+  },
+  {
+   "id": "topazFavour",
+   "name": "黃寶石的奧秘",
+   "maximum": 1,
+   "unlockLevel": 15,
+   "requiresAbility": "acn.summon_topaz",
+   "kind": "gauge",
+   "source": "TC Trait 466 乙太蓄能效果提高 (Lv15, Quest 66639 黃玉的魔紋) '對自身附加紅寶石的奧秘、黃寶石的奧秘狀態'; gated by the ability 66639 teaches (25803 UnlockLink 66639)."
+  },
+  {
+   "id": "emeraldFavour",
+   "name": "綠寶石的奧秘",
+   "maximum": 1,
+   "unlockLevel": 22,
+   "kind": "gauge",
+   "source": "TC Trait 467 乙太蓄能效果提高II (Lv22, no quest) '…綠寶石的奧秘狀態'; spent by 25804 綠寶石召喚 (cost 71 value 3)."
+  },
+  {
+   "id": "fireAttunement",
+   "name": "火屬性乙太",
+   "maximum": 2,
+   "unlockLevel": 6,
+   "kind": "gauge",
+   "source": "TC Action 25802 '為自身附加2階火屬性乙太狀態 持續時間：30秒'; spent by 25808/25814 (PrimaryCostType 72). The 30 s expiry is not modelled (OPEN)."
+  },
+  {
+   "id": "earthAttunement",
+   "name": "土屬性乙太",
+   "maximum": 4,
+   "unlockLevel": 15,
+   "kind": "gauge",
+   "source": "TC Action 25803 '為自身附加4階土屬性乙太狀態 持續時間：30秒'; spent by 25809/25815 (PrimaryCostType 73). The 30 s expiry is not modelled (OPEN)."
+  },
+  {
+   "id": "windAttunement",
+   "name": "風屬性乙太",
+   "maximum": 4,
+   "unlockLevel": 22,
+   "kind": "gauge",
+   "source": "TC Action 25804 '為自身附加4階風屬性乙太狀態 持續時間：30秒'; spent by 25810/25816 (PrimaryCostType 74). The 30 s expiry is not modelled (OPEN)."
   }
  ],
  "traits": [
