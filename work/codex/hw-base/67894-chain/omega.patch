@@ -1,0 +1,86 @@
+diff --git a/src/Reimagined.Runs/EventOmega.cs b/src/Reimagined.Runs/EventOmega.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventOmega.cs
+@@ -0,0 +1,81 @@
++#nullable enable
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool omegaEnabled;
++    public void AttachOmegaRoute(bool enabled=false)=>omegaEnabled=enabled;
++    private bool OmegaManaged(int quest)=>omegaEnabled && quest==67894;
++    public sealed record OmegaContact(RouteKey Key,string Id,int Slot,int Scene,int Actor,int Place,int Area,
++        bool? Yes,bool? Finished,bool? Cancelled,int Before,int After,long Instance,string Result);
++    public sealed record OmegaArrival(RouteKey Key,string Id,int Before,int After,long Instance,string Result,
++        bool? Arrived,bool? InOrder,bool? ObservedTransition,int? SeqZero,bool? ContactObserved,OmegaContact? Contact);
++    public sealed record OmegaVisit(RouteKey Key,string Id,int Stage,int Slot,int Actor,int Place,int Area,
++        int Scene,string Films,bool? Finished,bool? Cancelled,bool? Dispatched,
++        BattleTransition.Event? Win=null,OmegaArrival? Back=null,int? AL=null,bool? Flag=null,bool? Yes=null,bool? PaidScene=null);
++    private static object OmegaRequest(Operation op,OmegaVisit[] visits)=>new {kind="omega-route",op.CharacterId,visits};
++    private static string OmegaDigest(OmegaVisit[] trail)=>Convert.ToHexString(
++        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
++    public QuestOutcome OmegaRoute(Operation op,OmegaVisit[] visits,Func<RouteKey,OmegaVisit?>? host,bool enabled=false)
++    {
++        QuestOutcome No()=>Refuse("omega-route",67894,"missing-proof");
++        if(!enabled || !omegaEnabled || visits is not {Length:>=1 and <=5} ||
++           visits[^1] is not {Key:{Quest:67894,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
++           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
++           visits.Any(x=>x?.Key!=k) || visits.Select(x=>x.Id).Distinct().Count()!=visits.Length || e.Stage!=(visits.Length==5?255:visits.Length-1) ||
++           (e.Stage==1)!=(e.Win!=null) || (e.Stage==2)!=(e.Back!=null) ||
++           (e.Stage!=3 && e is not {AL:null,Flag:null,Yes:null}) ||
++           (e.Stage!=255 && e.PaidScene!=null))return No();
++        if((e.Stage,e.Slot,e.Actor,e.Place,e.Area,e.Scene,e.Films) is not (
++            (0,-1,1018043,6532740,351,1,"") or (1,7,1018044,6493836,156,9,"") or
++            (2,15,5020000,6685358,636,18,"1310,1311,1298") or (3,19,1018045,6685062,636,22,"") or
++            (255,23,1018046,6532518,132,26,"")))return No();
++        if(e.Stage==3 && e is not {AL:0,Flag:false,Yes:true})return No();
++        return store.Mutate(op,OmegaRequest(op,visits),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            var rules=QRules();
++            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:60} q ||
++               host?.Invoke(k)!=e)return No();
++            if(e.Stage==0){
++                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([67893]) || IsGuildJoin(q) ||
++                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
++                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
++                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
++                accepted.OmegaHistory=OmegaDigest(visits);
++                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
++            }
++            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
++               p.OmegaHistory!=OmegaDigest(visits[..^1]))return No();
++            switch(e.Stage){
++                case 1:
++                    if(e.Win is not {} win || win.Result!=e.Id ||
++                       BattleTransition.Apply(rules,log,k,win,_=>win,true)==null)return No();
++                    break;
++                case 2:
++                    // A prompt never proves a transfer. Require a distinct observation of 2 -> 3.
++                    if(e.Back is not {Before:2,After:3,Arrived:true,InOrder:true,ObservedTransition:true,SeqZero:0} b ||
++                       b.ContactObserved!=(b.Contact!=null) || b.Key!=k || b.Id!=e.Id || visits[1].Win is not {} w || b.Instance!=w.Instance ||
++                       b.Result!=w.Result || b.Id==w.Result || b.Id==w.Confirmation ||
++                       q.Step(2) is not {Type:"unresolved",TargetNpcs:[1018044],TargetEobjs.Count:0} ||
++                       q.NextSeq(2)!=3)return No();
++                    if(b.Contact is {} x && (x is not {Slot:18,Scene:21 or 25,Actor:1018044,Place:6493836,Area:156,
++                        Yes:true,Finished:true,Cancelled:false,Before:2,After:2} || x.Key!=k || x.Instance!=w.Instance ||
++                        x.Result!=w.Result || string.IsNullOrWhiteSpace(x.Id) || x.Id==w.Confirmation ||
++                        visits.Any(prior=>prior.Id==x.Id)))return No();
++                    QuestRules.Advance(q,p);
++                    break;
++                case 3:
++                    if(q.NextSeq(3)!=255 || !rules.Talk(log,q,e.Actor).Item1)return No();
++                    break;
++                case 255:
++                    if(e.PaidScene!=true)return No();
++                    return PayOmega(c,k.Quest,e.Actor,-1,true);
++                default:return No();
++            }
++            p.OmegaHistory=OmegaDigest(visits);
++            return new QuestOutcome("omega-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
