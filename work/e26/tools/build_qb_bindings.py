@@ -27,7 +27,7 @@ docs/original-client-play.md (E28 build-2): the hosts accept a data-level `bound
 checklist); OF_QB_BIND=strict restores the earlier gate (a data-level row counts as a candidate only). QB18 (65856) is written `waive: false`
 (E27 review S7: its seq 3 has no scene; hand-over-multi is still closed), so neither end waives its capability.
 
-Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--limsa | --gridania] [--check]
+Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--limsa | --gridania | --relic] [--check]
 """
 import json
 import os
@@ -60,10 +60,10 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build(*, gridania=False, limsa=False, captain=False, shadow=False, copper=False, ifrit=False, company=False, sylph=False, laurentius=False, wilred=False):
-    if sum((gridania,limsa,captain,shadow,copper,ifrit,company,sylph,laurentius,wilred)) > 1:
+def build(*, relic=False, gridania=False, limsa=False, captain=False, shadow=False, copper=False, ifrit=False, company=False, sylph=False, laurentius=False, wilred=False):
+    if sum((relic,gridania,limsa,captain,shadow,copper,ifrit,company,sylph,laurentius,wilred)) > 1:
         raise SystemExit('choose one trial')
-    selected = (11,) if gridania else (58,) if wilred else (13,) if laurentius else (57,) if sylph else (46, 47, 48) if company else (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
+    selected = (14,) if relic else (11,) if gridania else (58,) if wilred else (13,) if laurentius else (57,) if sylph else (46, 47, 48) if company else (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
@@ -78,7 +78,7 @@ def build(*, gridania=False, limsa=False, captain=False, shadow=False, copper=Fa
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in selected:
-        section = '### QB11 - 65981' if gridania else '### QB58 - 66318' if wilred else '### QB13 - 69398' if laurentius else '### QB57 - 66260' if sylph else ('### QB%d - %d' % (qb, {46:66216, 47:66218, 48:66217}[qb])) if company else '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
+        section = '### QB14 - 65697' if relic else '### QB11 - 65981' if gridania else '### QB58 - 66318' if wilred else '### QB13 - 69398' if laurentius else '### QB57 - 66260' if sylph else ('### QB%d - %d' % (qb, {46:66216, 47:66218, 48:66217}[qb])) if company else '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -93,7 +93,22 @@ def build(*, gridania=False, limsa=False, captain=False, shadow=False, copper=Fa
             quest_id = msq['id']
         q = defs[quest_id]
         steps = q['steps']
-        if company:
+        if relic:
+            folder = os.path.join(ROOT,'data','original-client','quests','e27-gap-order-4')
+            trial = load(os.path.join(folder,'65697.json'))
+            lua = load(os.path.join(ROOT,'data','story','scenes','65697.json'))
+            prompt = battle = trial['steps'][3]
+            npc, = prompt['targetEnpc']
+            hook, = [a for a in prompt['interactions'] if a['actorId']==1003002]
+            if ((quest_id,t,cfc,trial['questId'],npc['enpcBaseId'],npc['levelRow'],npc['territoryId']) !=
+                    (65697,227,299,65697,1003002,3857282,148) or
+                    [(s['seq'],s['type']) for s in trial['steps']] != [(0,'accept'),(1,'talk'),(2,'talk'),(3,'talk'),(4,'talk'),(5,'deliver-item'),(255,'report')] or
+                    levels[3857282]['Object']!=1003002 or lua['defines']['QUESTBATTLE0']['value']!=14 or
+                    (hook['headScene'],hook['startsQuestBattle']['questBattleId'])!=(5,14) or
+                    [s['scene'] for s in lua['scenes'] if any(a.get('method')=='YesNoQuestBattle' and
+                        a['args']==[dict(define='QUESTBATTLE0')] for a in s['steps'])]!=[5]):
+                raise SystemExit('QB14: recheck relic stages and prompt')
+        elif company:
             expected = {46:(66216,1004886,4126725,4126642,152), 47:(66218,1004887,4126792,4126799,140),
                         48:(66217,1004888,4126875,4126868,135)}[qb]
             prompt = battle = steps[2]
@@ -218,7 +233,9 @@ def build(*, gridania=False, limsa=False, captain=False, shadow=False, copper=Fa
             actors = [dict(kind='eobj', id=2001592, source='INFERRED: SEQ_02 wait location before SEQ_03 captivity. Scene 8 timing OPEN.')]
         if company:
             actors = [dict(kind='npc', id=crew['enpcBaseId'], source='INFERRED: ACTOR4 and EVENTRANGE0 are both announced at sequence 2. Prompt scene order OPEN.')]
-        for kind, aid in ([] if gridania or limsa or captain or shadow or copper or ifrit or company or sylph or laurentius or wilred else PROMPT_CLUES[qb]):
+        if relic:
+            actors = [dict(kind='npc',id=1003002,source='INFERRED: seq 3 Level 3857282, scene 5. Legacy seq 2 NPC 1000471 disputed.')]
+        for kind, aid in ([] if relic or gridania or limsa or captain or shadow or copper or ifrit or company or sylph or laurentius or wilred else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -314,8 +331,22 @@ def main():
     copper = '--copper' in sys.argv
     ifrit = '--ifrit' in sys.argv
     company = '--company' in sys.argv
-    doc = build(gridania=gridania, limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit, company=company, sylph='--sylph' in sys.argv, laurentius='--laurentius' in sys.argv, wilred='--wilred' in sys.argv)
-    if '--wilred' in sys.argv:
+    doc = build(relic='--relic' in sys.argv, gridania=gridania, limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit, company=company, sylph='--sylph' in sys.argv, laurentius='--laurentius' in sys.argv, wilred='--wilred' in sys.argv)
+    if '--relic' in sys.argv:
+        target = os.path.join(QB_DIR,'instance-qb14.json')
+        b, = doc['battles']
+        if (b['hostTerritoryId']!=148 or b['start']['levelRow']!=3863609 or
+                [(x['levelRow'],x['bnpcNameId'],x['status']) for x in b['enemies']]!=
+                [(2319770,185,'bound'),(2319771,186,'bound'),(2319772,186,'bound'),(2319773,186,'bound')]):
+            raise SystemExit('QB14: check enemy bindings and arrival')
+        b.update(promptScene=5,promptStepType='quest-battle')
+        b['sources']+=['data/original-client/quests/e27-gap-order-4/65697.json','data/story/scenes/65697.json']
+        doc['switch']='OF_QB14=1 with instance, prompt and trial 65697'
+        trial=load(os.path.join(ROOT,b['sources'][-2]))
+        trial['steps'][3].update(type='quest-battle',questBattleId=14)
+        trial['trial']=dict(order='INFERRED',source=b['sources'][-2],unverified=['prompt NPC','return','trade timing'])
+        doc['questTrial']=trial
+    elif '--wilred' in sys.argv:
         target = os.path.join(ROOT,'work','codex','takeover3','arr-city-rules','qb58-trial.json')
         doc['switch'] = 'Offline only. No live registration.'
         b, = doc['battles']

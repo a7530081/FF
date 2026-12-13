@@ -490,6 +490,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65697 && q.IsTrial && log.Active.ContainsKey(65692)) return "relic-conflict";
         if (q.Id==65923 && q.IsTrial && log.Active.ContainsKey(65695)) return "cargo-conflict";
         // The three airship rescues are mutually exclusive but cannot satisfy each other's prerequisites.
         if (q.Id is 66216 or 66217 or 66218 &&
@@ -1209,6 +1210,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==65697 && q.IsTrial && (p.Seq!=5 || npc!=1000471 || p.Counters.GetValueOrDefault("UI8BH")!=1))
+            return (false,"relic-required",null);
         if (q.Id==65923 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=2)) return (false,"cargo-required",null);
         if (q.Id==65916 && ReportTrades && QuestVars.On && QuestVars.SeedOn)

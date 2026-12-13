@@ -149,6 +149,9 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
         if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");
         if (atBattle && entry.Seq != def.BattleSeq) return ("not-a-battle-prompt-step", null, "");
+        if (id==65697 && (!q.IsTrial || entry.Seq!=3 || !atBattle || questBattleId!=14 ||
+            npc!=1003002 || eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc)))
+            return ("wrong-relic-prompt",null,"");
         if (id==65665 && q.IsTrial && (entry.Seq!=3 || atBattle || questBattleId!=15 || npc!=1000740 ||
             eobj!=0 || SourceTerritory?.Invoke()!=148 || !def.AllBound || tokens.Contains(TokenNoEnemies) ||
             tokens.Contains(TokenSeqEarly))) return ("wrong-rescue-prompt",null,"");

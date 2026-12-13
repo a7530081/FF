@@ -80,6 +80,8 @@ def load(qid, root=None):
             return None
     p = (os.path.join(root or TRIAL_DIR, '..','..','quest-battles','instance-qb11.json') if qid==65981
          else os.path.join(root or TRIAL_DIR, '%d.json' % int(qid)))
+    if qid==65697:
+        p=os.path.join(root or TRIAL_DIR,'..','..','quest-battles','instance-qb14.json')
     if qid==65923:
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-3','65923.json')
     if qid==65917:
@@ -112,7 +114,7 @@ def load(qid, root=None):
                 q['trial']=dict(order='INFERRED',source='e27-gap-cap-2',unverified=['nest interaction and spawn timing'])
             if qid==65665 and isinstance(q,dict):
                 q['trial']=dict(order='INFERRED',source='e27-gap-order-4',unverified=['rescue dialogue and QB15 entry'])
-            if qid==65981 and isinstance(q,dict): q = q.get("questTrial")
+            if qid in (65697,65981) and isinstance(q,dict): q = q.get("questTrial")
     except (OSError, ValueError):
         return None
     return q if isinstance(q, dict) and q.get('questId') == int(qid) and isinstance(q.get('trial'), dict) else None
@@ -205,14 +207,18 @@ def apply(plans, log=None, root=None):
                 or not all(os.path.isfile(os.path.join(root or TRIAL_DIR,'..',path)) for path in ('scenes/65917.json','spawn-groups-e25d.json'))):
             log('TRIAL 65917 needs nest interaction and field enemy placements')
             continue
-        if qid==65665:
+        if qid==65697 and (os.environ.get('OF_QB14')!='1' or os.environ.get('OF_QUEST_ALLOW_HANDOVER')!='1'
+                           or os.environ.get('OF_QUEST_VARS_SEED')=='off'):
+            log('TRIAL 65697 needs QB14 and seeded handover')
+            continue
+        if qid in (65665,65697):
             import qb_prompt
             if (os.environ.get('OF_SCENES_NEW')!='1' or os.environ.get('OF_QUEST_VARS')!='1'
                     or (os.environ.get('OF_QB_BIND') or '').strip().lower()=='strict'
                     or {'noenemies','seq=early'}.intersection(v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(','))
                     or not qb_prompt.quest_served(qid)
-                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','scenes','65665.json'))):
-                log('TRIAL 65665 needs rescue scenes and a bound QB15 with credit on victory')
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','scenes',f'{qid}.json'))):
+                log(f'TRIAL {qid} needs scenes and a bound instance with credit on victory')
                 continue
         if qid in (65711,69391) and (any(os.environ.get(k)!='1' for k in ('OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
                 'OF_QUEST_VARS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')) or
@@ -437,8 +443,8 @@ def scene_docs(base_docs, root=None):
         def get(self, quest_id):
             if quest_id not in self._cache and quest_id in ids():
                 p = os.path.join(trial_root, '%d.json' % quest_id)
-                if quest_id==65665:
-                    p=os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','scenes','65665.json')
+                if quest_id in (65665,65697):
+                    p=os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','scenes',f'{quest_id}.json')
                 if os.path.isfile(p) and load(quest_id, root) is not None:
                     with open(p, encoding='utf-8') as f:
                         self._cache[quest_id] = json.load(f)

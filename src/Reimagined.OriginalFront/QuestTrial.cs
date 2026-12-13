@@ -178,6 +178,15 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66540 needs QB63 patrol, targeted emote and seeded item");
                 continue;
             }
+            if (id==65697 && (new[]{"OF_QB14","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_ALLOW_HANDOVER"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" || QuestBattlePrompt.StrictBind ||
+                QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/scenes/65697.json"))))
+            {
+                say("QUEST TRIAL: 65697 needs QB14, seeded handover and relic scenes");
+                continue;
+            }
             if (id==65665 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QUEST_VARS")!="1" || QuestBattlePrompt.StrictBind ||
                 QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||
@@ -381,6 +390,7 @@ public static class QuestTrial
             var file = id == 65923 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-3/65923.json")
                 : id == 65917 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-2/65917.json")
                 : id == 65665 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/65665.json")
+                : id == 65697 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb14.json")
                 : id == 65981 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb11.json")
                 : id == 65645 ? Path.Combine(projectRoot, IntroTourTable.ArcanistPath)
                 : Path.Combine(projectRoot, TrialDirectory, id + ".json");
@@ -396,7 +406,7 @@ public static class QuestTrial
                 }
                 if (id == 65917) q["trial"] = new JsonObject { ["status"]="INFERRED nest trigger" };
                 if (id == 65665) q["trial"] = new JsonObject { ["status"]="INFERRED rescue scenes" };
-                if (id == 65981) q = q["questTrial"]!.AsObject();
+                if (id is 65981 or 65697) q = q["questTrial"]!.AsObject();
                 if (id == 65645)
                 {
                     q = q["definition"]!.AsObject();

@@ -511,6 +511,8 @@ def _available(plans, mirror, qid):
     if qid in (65644, 65645) and 65645 in getattr(plans, 'intro_quests', ()):
         if mirror.job_id != q['requirements']['startClassJobId']:
             return False
+    if qid==65697 and q.get('trial') and 65692 in mirror.active:
+        return False
     if qid==65923 and q.get('trial') and 65695 in mirror.active:
         return False
     if qid == 69407 and q.get('trial') and 66539 in mirror.active:
