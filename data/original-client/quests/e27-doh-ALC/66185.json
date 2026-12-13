@@ -1,0 +1,410 @@
+{
+ "questId": 66185,
+ "name": "禁忌的研究",
+ "nativeId": "ClsAlc450_00649",
+ "level": 45,
+ "genre": "鍊金術師任務",
+ "groups": [
+  "doh:ALC"
+ ],
+ "requirements": {
+  "categoryName": "鍊金術師",
+  "categoryId": 15,
+  "startClassJobId": null,
+  "previous": [
+   66184
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1002299,
+  "name": "塞文利安",
+  "territoryId": 131,
+  "levelRow": 3987402,
+  "position": [
+   -98.869,
+   40.177,
+   120.866
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002299,
+  "name": "塞文利安",
+  "territoryId": 131,
+  "levelRow": 3987402,
+  "position": [
+   -98.869,
+   40.177,
+   120.866
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002299,
+     "name": "塞文利安",
+     "territoryId": 131,
+     "levelRow": 3987402,
+     "position": [
+      -98.869,
+      40.177,
+      120.866
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002299,
+     "actorName": "塞文利安",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "鍊金術師行會的塞文利安看起來十分焦躁。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002299,
+     "name": "塞文利安",
+     "territoryId": 131,
+     "levelRow": 3987402,
+     "position": [
+      -98.869,
+      40.177,
+      120.866
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將委託品交給塞文利安",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002299,
+     "actorName": "塞文利安",
+     "trigger": "talk",
+     "headScene": 1,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 1,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 2,
+       "playAfter": 1,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了塞文利安的委託。製作〔…〕、〔…〕和〔…〕各1個，交給烏爾達哈鍊金術師行會的塞文利安。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 3300,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 2477,
+    "name": "綠金蒸餾器",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2854,
+    "name": "呢絨獵鹿帽",
+    "count": 1
+   },
+   {
+    "itemId": 3187,
+    "name": "呢絨圍裙裝",
+    "count": 1
+   },
+   {
+    "itemId": 3668,
+    "name": "盜龍革耐熱手套",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 8
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "capabilities": [
+  "hand-over",
+  "inventory-item-hand-over",
+  "doh-class-alc"
+ ],
+ "tier": "C",
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "needsTestGrant": [
+  66184
+ ],
+ "prerequisitesInList": false,
+ "instances": [],
+ "e27": {
+  "lane": "doh-ALC",
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "note": "inert definition; nothing reads data/original-client/quests/e27-doh-ALC. The tags inventory-item-hand-over, doh-class-alc are deliberately outside FrontServedCapabilities so a loaded copy is never offered.",
+  "classJobRequired": 14,
+  "itemRequirements": [
+   {
+    "slot": "RITEM0",
+    "item": 4607,
+    "filter": "HQ",
+    "filterBasis": "client-lua-static GetTodoArgs/IsQualified (filter name only; meaning INFERRED from the name)",
+    "qty": 1,
+    "qtyBasis": "client-lua-static",
+    "positionalExtraArgs": [],
+    "listenFlag": true,
+    "listenedAt": [
+     "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_FINISH and p2 == ACTOR0"
+    ]
+   },
+   {
+    "slot": "RITEM1",
+    "item": 4608,
+    "filter": null,
+    "filterBasis": "OPEN (no GetNumOfItems check for this slot in the decoded Lua)",
+    "qty": null,
+    "qtyBasis": "OPEN (no Lua count; journal text only)",
+    "positionalExtraArgs": [],
+    "listenFlag": true,
+    "listenedAt": [
+     "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_FINISH and p2 == ACTOR0"
+    ]
+   },
+   {
+    "slot": "RITEM2",
+    "item": 4606,
+    "filter": null,
+    "filterBasis": "OPEN (no GetNumOfItems check for this slot in the decoded Lua)",
+    "qty": null,
+    "qtyBasis": "OPEN (no Lua count; journal text only)",
+    "positionalExtraArgs": [],
+    "listenFlag": true,
+    "listenedAt": [
+     "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_FINISH and p2 == ACTOR0"
+    ]
+   }
+  ],
+  "sceneStructure": [
+   {
+    "scene": 0,
+    "steps": 17,
+    "kinds": [
+     [
+      "quest_offer",
+      "QuestOffer",
+      0
+     ],
+     [
+      "quest_accepted",
+      "QuestAccepted",
+      null
+     ]
+    ],
+    "returns": [
+     {
+      "cond": "ret#0",
+      "args": [
+       1
+      ]
+     },
+     {
+      "cond": "not (ret#0)",
+      "args": [
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "scene": 1,
+    "steps": 9,
+    "kinds": [
+     [
+      "trade",
+      "SetNpcTradeItem",
+      null
+     ],
+     [
+      "trade",
+      "NpcTrade",
+      10
+     ]
+    ],
+    "returns": [
+     {
+      "cond": "ret#10 == 1",
+      "args": [
+       {
+        "result": 10
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "scene": 2,
+    "steps": 70,
+    "kinds": [
+     [
+      "quest_reward",
+      "QuestReward",
+      60
+     ],
+     [
+      "quest_completed",
+      "QuestCompleted",
+      null
+     ],
+     [
+      "trade",
+      "CancelNpcTrade",
+      null
+     ]
+    ],
+    "returns": [
+     {
+      "cond": null,
+      "args": [
+       {
+        "result": 60
+       },
+       {
+        "expr": "ret#60[1]"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "scene": 3,
+    "steps": 1,
+    "kinds": [],
+    "returns": []
+   }
+  ],
+  "closedCapabilities": [
+   "inventory-item-hand-over",
+   "doh-class-alc"
+  ],
+  "blockers": [
+   {
+    "kind": "no-alc-class",
+    "evidence": "MEASURED",
+    "detail": "OF_DOH=1 supplies ALC 14 and category lookup only. Progression and guild registration are missing."
+   },
+   {
+    "kind": "item-check-missing",
+    "evidence": "MEASURED",
+    "detail": "QuestRules.HandOver (ClientQuests.cs:548-560) only checks the NPC is a step target and removes nothing ('implementation_choice: the handed items are quest event items'); this quest hands real inventory Items (e27.itemRequirements), so a registered copy would complete empty-handed."
+   },
+   {
+    "kind": "crafting-not-wired",
+    "evidence": "MEASURED",
+    "detail": "no crafting, crafting EXP or gathering is served by the front/rules (CraftingRules.cs only in Codex's unapplied pack); the player cannot obtain the item except by gil-shop purchase where a shop sells it (alc-requirements.json)."
+   },
+   {
+    "kind": "handover-carrier",
+    "evidence": "MEASURED",
+    "detail": "hand-over is served only with OF_QUEST_ALLOW_HANDOVER=1 and the NpcTrade answer carrier is unmeasured (event_flow.py:350-374, M2)."
+   },
+   {
+    "kind": "hq-required",
+    "evidence": "MEASURED (client-lua-static filter name; HQ meaning INFERRED from the name)",
+    "detail": "GetNumOfItems filter HQ for RITEM0; the Codex crafting pack settles normal quality only (CompleteNormal) and every needed Recipe has CanHq true; no quality/CP model exists."
+   }
+  ],
+  "labels": {
+   "scenes": "client-lua-static (data/story/scenes); the scene-to-step mapping is structural INFERRED, no scene-map tool was run and no scene was played"
+  }
+ }
+}

@@ -1,0 +1,248 @@
+{
+ "schema": "e27-doh-quest/1",
+ "lane": "doh-BTN",
+ "questId": 65545,
+ "nativeId": "ClsHrv007_00009",
+ "name": "自然的洗禮",
+ "level": 30,
+ "genre": "園藝師任務",
+ "kind": "class-quest",
+ "requirements": {
+  "previous": [
+   65544
+  ],
+  "previousJoin": "all",
+  "classJobRequired": 17,
+  "classJobCategory": {
+   "id": 18,
+   "name": "園藝師"
+  },
+  "evidence": "MEASURED data/story/quests/quests/65545.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000815,
+  "name": "弗弗茶",
+  "title": "行會會長",
+  "territoryId": 133,
+  "levelRow": 1565640,
+  "position": [
+   -233.936,
+   6.689,
+   -171.038
+  ]
+ },
+ "todos": [
+  {
+   "index": 0,
+   "completesSeq": 1,
+   "text": "和彎枝牧場的索琉斯對話",
+   "target": [
+    "索琉斯"
+   ],
+   "targetIds": [
+    1000129
+   ],
+   "qty": 1,
+   "kind": "talk"
+  },
+  {
+   "index": 1,
+   "completesSeq": 255,
+   "text": "將〔…〕交給園藝師行會的弗弗茶",
+   "target": [
+    "弗弗茶"
+   ],
+   "targetIds": [
+    1000815
+   ],
+   "qty": 1,
+   "kind": "hand-over"
+  }
+ ],
+ "itemRequirements": [
+  {
+   "param": "RITEM0",
+   "item": 4813,
+   "name": "鱷梨",
+   "count": 15,
+   "countBasis": "MEASURED client-lua-static: hooks.GetNpcTradeItemInfo row {RITEM0, count, hqFlag} of data/story/scenes/65545.json (equals the journal text count)",
+   "luaTradeRows": [
+    {
+     "count": 15,
+     "hqFlag": false
+    }
+   ],
+   "allCountsInText": [
+    15
+   ],
+   "sources": {
+    "item": 4813,
+    "name": "鱷梨",
+    "gatherable": [
+     {
+      "gatheringItemRow": 106,
+      "hidden": false,
+      "itemLevelRow": 30,
+      "itemLevel": 30,
+      "stars": 0,
+      "base": 27,
+      "slot": 0,
+      "gatheringType": 2,
+      "typeName": "採伐",
+      "botanistType": true,
+      "baseLevel": 30,
+      "places": [
+       {
+        "territory": 153,
+        "place": "沉默花壇",
+        "placeNameRow": 81,
+        "points": [
+         30057,
+         30058,
+         30059,
+         30317
+        ],
+        "placeless": false
+       }
+      ],
+      "pointCount": 4
+     }
+    ],
+    "gatherableByBotanist": true,
+    "recipes": [],
+    "gilShops": []
+   }
+  }
+ ],
+ "rewards": {
+  "gil": 639,
+  "expFactor": 2200,
+  "items": [
+   {
+    "itemId": 2552,
+    "name": "白鋼手斧",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2758,
+    "name": "白鋼護目鏡",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3369,
+    "name": "巨蟾蜍革及膝褲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3601,
+    "name": "棉絨工作手套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3829,
+    "name": "巨蟾蜍革工作靴",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "unlocks": [],
+  "evidence": "MEASURED local Quest sheet via data/story/quests"
+ },
+ "journal": [
+  "園藝師行會的弗弗茶好像有什麼煩惱，一籌莫展……",
+  "由於遭受蟲害，園藝師行會所種植的〔…〕絕收了。弗弗茶說，也許其他地方還有希望。去彎枝牧場找索琉斯問問情況。",
+  "據索琉斯所說，在石場水車的東北方能採到〔…〕。採集15個〔…〕，交給園藝師行會的弗弗茶。",
+  "總算能夠順利向繆恩交貨了。弗弗茶說，即使天不如人願，身為園藝師，也要謙虛地接受這一切。將弗弗茶的教誨銘記於心，好好磨練自己的園藝師本領。\n\n※園藝師的等級達到35級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65545.json (client-lua-static)",
+  "list": [
+   {
+    "scene": 0,
+    "roles": [
+     "offer",
+     "accepted"
+    ],
+    "talkLines": 6,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 1,
+    "roles": [
+     "empty"
+    ],
+    "talkLines": 0,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 2,
+    "roles": [
+     "talk"
+    ],
+    "talkLines": 4,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 3,
+    "roles": [
+     "npc-trade"
+    ],
+    "talkLines": 1,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 4,
+    "roles": [
+     "reward",
+     "completed",
+     "staged-cutscene"
+    ],
+    "talkLines": 7,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 5,
+    "roles": [
+     "empty"
+    ],
+    "talkLines": 0,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 6,
+    "roles": [
+     "talk"
+    ],
+    "talkLines": 1,
+    "yesNoReturn": null
+   }
+  ],
+  "npcTradeScenes": [
+   3
+  ],
+  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
+ },
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "multipleTradeScenes": false,
+ "blockers": [
+  "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+  "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+ ],
+ "status": "DATA ONLY; nothing played in the client; not in playable.json"
+}

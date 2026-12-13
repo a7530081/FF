@@ -1,0 +1,143 @@
+{
+ "schema": "e27-doh-quest/1",
+ "lane": "doh-BTN",
+ "questId": 65539,
+ "nativeId": "ClsHrv001_00003",
+ "name": "首席園藝師弗弗茶",
+ "level": 1,
+ "genre": "園藝師任務",
+ "kind": "class-quest",
+ "requirements": {
+  "previous": [
+   65729
+  ],
+  "previousJoin": "all",
+  "classJobRequired": null,
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "evidence": "MEASURED data/story/quests/quests/65539.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000294,
+  "name": "萊昂索",
+  "title": "行會接待員",
+  "territoryId": 133,
+  "levelRow": 1143529,
+  "position": [
+   -238.025,
+   8.0,
+   -142.931
+  ]
+ },
+ "todos": [
+  {
+   "index": 0,
+   "completesSeq": 255,
+   "text": "和弗弗茶對話",
+   "target": [
+    "弗弗茶"
+   ],
+   "targetIds": [
+    1000815
+   ],
+   "qty": 1,
+   "kind": "talk"
+  }
+ ],
+ "itemRequirements": [],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "items": [
+   {
+    "itemId": 2545,
+    "name": "風化手斧",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "unlocks": [
+   {
+    "instruction": "UNLOCK_IMAGE_GATHER_BOOK",
+    "value": 17
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_CLASS_HRV",
+    "value": 26
+   },
+   {
+    "instruction": "HOW_TO_CLASS_CHANGE",
+    "value": 10
+   },
+   {
+    "instruction": "HOW_TO_GEAR_SET",
+    "value": 38
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_GEAR_SET",
+    "value": 29
+   },
+   {
+    "instruction": "HOW_TO_JOB",
+    "value": 94
+   }
+  ],
+  "evidence": "MEASURED local Quest sheet via data/story/quests"
+ },
+ "journal": [
+  "若想成為園藝師行會的一員，就需要辦理好相關的手續，將想加入行會的意願，傳達給園藝師行會接待處的萊昂索。",
+  "若想正式加入園藝師行會，就必須獲得行會會長弗弗茶的認可。去和園藝師行會的弗弗茶打聲招呼。",
+  "弗弗茶已認可冒險者成為園藝師行會的一員。她似乎要介紹一下園藝師的工作內容。裝備上從弗弗茶那裡獲得的〔…〕，並再次和她對話。"
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65539.json (client-lua-static)",
+  "list": [
+   {
+    "scene": 0,
+    "roles": [
+     "offer",
+     "accepted"
+    ],
+    "talkLines": 6,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 1,
+    "roles": [
+     "yes-no",
+     "reward",
+     "completed"
+    ],
+    "talkLines": 10,
+    "yesNoReturn": [
+     {
+      "kind": "return",
+      "method": "return",
+      "args": [
+       {
+        "result": 14
+       },
+       {
+        "expr": "ret#14[1]"
+       }
+      ],
+      "condition": "ret#8 == true and ret#14",
+      "i": 25
+     }
+    ]
+   }
+  ],
+  "npcTradeScenes": [],
+  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
+ },
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "multipleTradeScenes": false,
+ "blockers": [
+  "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=None / category=1"
+ ],
+ "status": "DATA ONLY; nothing played in the client; not in playable.json"
+}

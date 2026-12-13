@@ -1,0 +1,336 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "questId": 65704,
+ "name": "健壯的小樹",
+ "nativeId": "ClsWdk005_00168",
+ "level": 25,
+ "genre": "木工師任務",
+ "classLabel": {
+  "abbr": "CRP",
+  "classJobId": 8,
+  "sheetName": "木工師",
+  "note": "TC 7.3 ClassJob row 8 is named 木工師; the lane request said 刻木匠, which is not the sheet name. 'class:CRP' is this lane's own label (scope.py has no crafting family)."
+ },
+ "requirements": {
+  "previous": [
+   65678
+  ],
+  "previousJoin": "all",
+  "categoryName": "木工師",
+  "categoryId": 9,
+  "classJobLevel": 25,
+  "evidence": "MEASURED data/story/quests (client-sheet)"
+ },
+ "issuer": {
+  "id": 1000153,
+  "name": "貝亞坦",
+  "territoryId": 132
+ },
+ "receiver": {
+  "id": 1000153,
+  "name": "貝亞坦"
+ },
+ "npcs": [
+  {
+   "id": 1000153,
+   "name": "貝亞坦",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000162,
+   "name": "尼科利奧",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [],
+   "trade": []
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "id": 1000162,
+     "name": "尼科利奧"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和尼科利奧對話",
+     "qty": 1
+    }
+   ],
+   "trade": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給貝亞坦",
+     "qty": 1
+    }
+   ],
+   "trade": [
+    {
+     "scriptSeq": "SEQ_FINISH",
+     "sheetSeq": 255,
+     "actorId": 1000153,
+     "actorBasis": "INFERRED: the listen condition names no actor; the sequence has one target NPC",
+     "actorDefine": null,
+     "items": [
+      {
+       "itemId": 5371,
+       "name": "胡桃木材",
+       "hqRequired": true,
+       "hqEvidence": "MEASURED client-lua-static data/story/scenes/65704.json hooks.GetListenItems arg 2",
+       "quantityNeeded": 1,
+       "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['HQ'])",
+       "extraRaw": [],
+       "extraMeaning": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "itemRequirements": [
+  {
+   "seq": 255,
+   "actorId": 1000153,
+   "itemId": 5371,
+   "name": "胡桃木材",
+   "quantity": 1,
+   "hqRequired": true,
+   "hqEvidence": "MEASURED client-lua-static data/story/scenes/65704.json hooks.GetListenItems arg 2",
+   "quantityEvidence": "MEASURED hooks.GetTodoArgs max (filter ['HQ'])",
+   "extraRaw": [],
+   "extraMeaning": null,
+   "recipes": [
+    {
+     "recipe": 1056,
+     "craftType": 0,
+     "craftName": "木工",
+     "classLevel": 25,
+     "amountResult": 1,
+     "canHq": true,
+     "ingredients": [
+      {
+       "item": 5388,
+       "name": "胡桃原木",
+       "qty": 3
+      },
+      {
+       "item": 4,
+       "name": "風之碎晶",
+       "qty": 2
+      }
+     ],
+     "gateFields": {},
+     "codexSimple": true
+    }
+   ],
+   "gather": [],
+   "availabilityInLocalSheets": "craftable (木工)"
+  }
+ ],
+ "sceneDispatch": {
+  "f1Measured": [
+   {
+    "sheetSeq": 0,
+    "actorId": 1000153,
+    "suffix": null,
+    "scene": 0,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   },
+   {
+    "sheetSeq": 1,
+    "actorId": 1000162,
+    "suffix": null,
+    "scene": 1,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   },
+   {
+    "sheetSeq": 255,
+    "actorId": 1000153,
+    "suffix": null,
+    "scene": 2,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   },
+   {
+    "sheetSeq": 255,
+    "actorId": 1000153,
+    "suffix": "NPCTRADEOK",
+    "scene": 100,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   },
+   {
+    "sheetSeq": 255,
+    "actorId": 1000153,
+    "suffix": "NPCTRADENO",
+    "scene": 99,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   }
+  ],
+  "candidatesInferred": [
+   {
+    "seq": 0,
+    "actor": 1000153,
+    "kind": "offer",
+    "stepType": null,
+    "head": 0,
+    "scenes": [
+     0
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:offer",
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 1,
+    "actor": 1000162,
+    "kind": "npc",
+    "stepType": "talk",
+    "head": 1,
+    "scenes": [
+     1
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   },
+   {
+    "seq": 255,
+    "actor": 1000153,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 100,
+    "scenes": [
+     100
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:reward",
+     "join:speaker-name"
+    ]
+   }
+  ],
+  "note": "f1Measured wins where present; candidatesInferred = work/lane-scenes scene_mapper.map_quest run in scratch on records built by work/quest-data build_record (not re-derived by the checker)"
+ },
+ "rewards": {
+  "gil": 557,
+  "expFactor": 2000,
+  "items": [
+   {
+    "itemId": 2332,
+    "name": "新來者羊角錘",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2731,
+    "name": "白銀作業眼鏡",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3065,
+    "name": "新來者長外衣",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3575,
+    "name": "棉絨半指手套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1,
+    "hq": false
+   }
+  ],
+  "action": null,
+  "systemUnlocks": [],
+  "evidence": "MEASURED data/story quest rewards / questParams"
+ },
+ "capabilitiesNeeded": [
+  "hand-over"
+ ],
+ "blockers": [
+  {
+   "code": "class-model-no-crp",
+   "label": "MEASURED",
+   "detail": "Default combat categories omit CRP. OF_DOH=1 adds CRP 8 and category lookup only. Crafting level validation is still missing.",
+   "evidence": "src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock"
+  },
+  {
+   "code": "prerequisite-chain-closed",
+   "label": "MEASURED",
+   "detail": "65720 (guild join) is not reachable: no CRP row in guild-join-results.json, not in playable.json",
+   "evidence": "data/original-client/quests/guild-join-results.json classes ['ACN', 'ARC', 'CNJ', 'GLA', 'LNC', 'MRD', 'PGL', 'ROG', 'THM']"
+  },
+  {
+   "code": "hand-over-no-inventory",
+   "label": "MEASURED",
+   "detail": "QuestRules/ClientQuests.HandOver advances on the NPC only: no item id, quantity or HQ check and nothing is removed (its comment: items are EventItems); these quests hand over real crafted Item rows",
+   "evidence": "ClientQuests.cs HandOver"
+  },
+  {
+   "code": "no-item-source",
+   "label": "MEASURED",
+   "detail": "the player cannot hold the required crafted item: no crafting or gathering flow is served (CraftingRules/GatheringRules are unmerged Codex proposals, default-off, no front entry)",
+   "evidence": "work/codex/systems/handoff/apply-order.md rows 6 and 8 (no front wiring); src has no CraftingRules.cs"
+  },
+  {
+   "code": "hq-required",
+   "label": "MEASURED",
+   "detail": "client Lua listens for HQ: 胡桃木材(5371); Codex CraftingRules grants normal quality only",
+   "evidence": "hooks.GetListenItems arg 2 = true; crafting.patch CompleteNormal"
+  }
+ ],
+ "registrable": false,
+ "registrableWhy": [
+  "class-model-no-crp",
+  "prerequisite-chain-closed",
+  "hand-over-no-inventory",
+  "no-item-source",
+  "hq-required"
+ ],
+ "sources": [
+  "data/story/quests/quests/65704.json",
+  "data/story/scenes/65704.json",
+  "data/story/jobquests/CRP.json",
+  "TC sheets Item/Recipe/Gathering*/ClassJob"
+ ]
+}

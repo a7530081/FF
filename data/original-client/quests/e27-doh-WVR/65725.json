@@ -1,0 +1,163 @@
+{
+ "questId": 65725,
+ "name": "如何加入裁縫師行會",
+ "nativeId": "ClsWvr001_00189",
+ "level": 1,
+ "genre": "",
+ "groups": [
+  "doh:WVR"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet",
+  "classJobUnlock": 0,
+  "startClassJobId": null,
+  "classJobUnlockNote": "client-sheet Quest.ClassJobUnlock = 0 for 65725 (ROG 65637 has 29): the rules unlock no class here; the WVR class itself is CLASSJOB param 13 of 66070"
+ },
+ "issuer": {
+  "enpcBaseId": 1002283,
+  "name": "瑪隆妮",
+  "territoryId": 131,
+  "levelRow": 3643128,
+  "position": [
+   134.905,
+   7.592,
+   98.039
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002283,
+  "name": "瑪隆妮",
+  "territoryId": 131,
+  "levelRow": 3643128,
+  "position": [
+   134.905,
+   7.592,
+   98.039
+  ],
+  "evidence": "INFERRED"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "guild-join-dialogue",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002283,
+     "name": "瑪隆妮",
+     "territoryId": 131,
+     "levelRow": 3643128,
+     "position": [
+      134.905,
+      7.592,
+      98.039
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002283,
+     "actorName": "瑪隆妮",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "guild-join"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/65725.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [0] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "e27": {
+  "status": "registrable",
+  "capabilitiesNeeded": [
+   "guild-join"
+  ],
+  "servedBy": "event_flow.SUPPORTED_CAPABILITIES / ClientQuests.FrontServedCapabilities",
+  "luaFacts": {
+   "questParams": {},
+   "trade": {
+    "getListenItems": [],
+    "getNpcTradeItemInfo": [],
+    "getNumOfItems": [],
+    "npcTrade": []
+   },
+   "scenes": [
+    {
+     "scene": 0,
+     "roles": [
+      "yesno"
+     ],
+     "talkLines": 24,
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"select\": {\"if\": \"0 <= p1:GetClassLevel(CLASS_JOB_WEAVER)\", \"then\": {\"result\": 8}, \"else\": false}}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ]
+    }
+   ]
+  },
+  "npcPresence": {},
+  "open": [
+   "no client evidence for this quest (docs/original-client-quests coverage: liveVerified null)",
+   "OPEN 65725: Quest.ClassJobUnlock 0 and job-quests.json guildJoinQuest null: the rules unlock no class; nothing but the Completed flag changes",
+   "OPEN 66070: its reward scene carries CLASSJOB 13 / UNLOCK_IMAGE_CLASS_WVR 49 / UNLOCK_RECIPE_BOOK 17 / GEARSET_UNLOCK 1905; WVR 13 is test-only under OF_DOH=1. The listed rewards include gil 115, exp factor 100 and item 風化縫針 x1; what the client does on the class-change YesNo answer is unmeasured"
+  ]
+ }
+}

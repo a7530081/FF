@@ -1,0 +1,132 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "questId": 65720,
+ "name": "如何加入木工師行會",
+ "nativeId": "ClsWdk999_00184",
+ "level": 1,
+ "genre": "",
+ "classLabel": {
+  "abbr": "CRP",
+  "classJobId": 8,
+  "sheetName": "木工師",
+  "note": "TC 7.3 ClassJob row 8 is named 木工師; the lane request said 刻木匠, which is not the sheet name. 'class:CRP' is this lane's own label (scope.py has no crafting family)."
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "classJobLevel": 1,
+  "evidence": "MEASURED data/story/quests (client-sheet)"
+ },
+ "issuer": {
+  "id": 1000148,
+  "name": "考格",
+  "territoryId": 132
+ },
+ "receiver": {
+  "id": 1000148,
+  "name": "考格"
+ },
+ "npcs": [
+  {
+   "id": 1000148,
+   "name": "考格",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "seq": 0,
+   "type": "guild-join-dialogue",
+   "targetEnpc": [
+    {
+     "id": 1000148,
+     "name": "考格"
+    }
+   ],
+   "todos": [],
+   "trade": []
+  }
+ ],
+ "itemRequirements": [],
+ "sceneDispatch": {
+  "f1Measured": [],
+  "candidatesInferred": [
+   {
+    "seq": 0,
+    "actor": 1000148,
+    "kind": "offer",
+    "stepType": null,
+    "head": 0,
+    "scenes": [
+     0
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  ],
+  "note": "f1Measured wins where present; candidatesInferred = work/lane-scenes scene_mapper.map_quest run in scratch on records built by work/quest-data build_record (not re-derived by the checker)"
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "items": [],
+  "optionalItems": [],
+  "action": null,
+  "systemUnlocks": [],
+  "evidence": "MEASURED data/story quest rewards / questParams"
+ },
+ "capabilitiesNeeded": [
+  "guild-join"
+ ],
+ "blockers": [
+  {
+   "code": "class-model-no-crp",
+   "label": "MEASURED",
+   "detail": "Default combat categories omit CRP. OF_DOH=1 adds CRP 8 and category lookup only. Crafting level validation is still missing.",
+   "evidence": "src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock"
+  },
+  {
+   "code": "guild-join-row-missing",
+   "label": "MEASURED",
+   "detail": "guild-join-results.json has no CRP row; this lane supplies it from scenes/65720.json (join result 7, CLASS_JOB_WOODWORKER) as data only; event_flow.GUILD_JOIN_RESULT/the class-level write for a crafter is unmeasured",
+   "evidence": "data/story/scenes/65720.json scene 0 returns"
+  }
+ ],
+ "registrable": false,
+ "registrableWhy": [
+  "class-model-no-crp",
+  "guild-join-row-missing"
+ ],
+ "sources": [
+  "data/story/quests/quests/65720.json",
+  "data/story/scenes/65720.json",
+  "data/story/jobquests/CRP.json",
+  "TC sheets Item/Recipe/Gathering*/ClassJob"
+ ],
+ "e27": {
+  "guildJoinRow": {
+   "questId": 65720,
+   "name": "如何加入木工師行會",
+   "issuer": "考格",
+   "issuerTerritory": 132,
+   "issuerEnpcBaseId": 1000148,
+   "sceneReturns": [
+    {
+     "cond": null,
+     "args": "[{\"select\": {\"if\": \"0 <= p1:GetClassLevel(CLASS_JOB_WOODWORKER)\", \"then\": {\"result\": 7}, \"else\": false}}]"
+    },
+    {
+     "cond": null,
+     "args": "[]"
+    }
+   ],
+   "evidence": "client-lua-static (scenes/65720.json scene 0 returns), same extraction as guild-join-results.json"
+  }
+ }
+}

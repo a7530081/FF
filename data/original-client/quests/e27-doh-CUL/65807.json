@@ -1,0 +1,242 @@
+{
+ "acceptEvents": [],
+ "actors": [
+  {
+   "dataset": {
+    "evidence": "project dataset data/original-client/npcs/128.json",
+    "layer": "QST_ENPC02",
+    "levelRow": 1673086,
+    "name": "查里斯",
+    "position": [
+     -61.1228,
+     42.3471,
+     -164.035
+    ],
+    "territory": 128
+   },
+   "define": "ACTOR0",
+   "enpcBaseId": 1000946,
+   "name": "查里斯"
+  },
+  {
+   "dataset": {
+    "evidence": "project dataset data/original-client/npcs/128.json",
+    "layer": "QST_ENPC02",
+    "levelRow": 1673087,
+    "name": "林格薩斯",
+    "position": [
+     -54.6426,
+     43.9917,
+     -151.2017
+    ],
+    "territory": 128
+   },
+   "define": "ACTOR1",
+   "enpcBaseId": 1000947,
+   "name": "林格薩斯"
+  }
+ ],
+ "allCapabilitiesServed": false,
+ "capabilitiesNeeded": [
+  "guild-join-in-reward-scene"
+ ],
+ "enabled": false,
+ "expansion": "新生艾奧傑亞",
+ "gateFree": false,
+ "gates": [
+  {
+   "evidence": "MEASURED src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock; re-read by doh_cul.py check",
+   "id": "cul-class-not-modelled",
+   "text": "CUL 15 and its category are mapped only under OF_DOH=1. No CUL progression track validates the required CUL level 1"
+  },
+  {
+   "evidence": "MEASURED scenes/65807.json scene 1",
+   "id": "class-unlock-in-reward-scene",
+   "text": "the class is announced (UNLOCK_IMAGE_CLASS_CUL, HOW_TO_CLASS_CHANGE) inside the reward scene 1 behind a YesNo; the front serves guild-join only for single-step quests"
+  }
+ ],
+ "handOver": [],
+ "issuer": {
+  "enpcBaseId": 1000946,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 1673086,
+  "name": "查里斯",
+  "position": [
+   -61.123,
+   42.347,
+   -164.035
+  ],
+  "territoryId": 128
+ },
+ "job": "CUL",
+ "journal": {
+  "category": "能工巧匠職業任務",
+  "categoryId": 87,
+  "genre": "烹調師任務",
+  "genreId": 170,
+  "section": "職業任務"
+ },
+ "lane": "doh-CUL",
+ "level": 1,
+ "live": false,
+ "missingCapabilities": [
+  "guild-join-in-reward-scene"
+ ],
+ "name": "林格薩斯總廚師長",
+ "nativeId": "ClsCul011_00271",
+ "open": [
+  "real client behaviour of every scene (nothing was played)",
+  "CUL job level source and exp for the class (no CUL job exists in the rules)"
+ ],
+ "questId": 65807,
+ "receiver": {
+  "enpcBaseId": 1000947,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 1673087,
+  "name": "林格薩斯",
+  "position": [
+   -54.643,
+   43.992,
+   -151.202
+  ],
+  "territoryId": 128
+ },
+ "registered": false,
+ "requirements": {
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "classJobRequiredId": null,
+  "evidence": "MEASURED Quest sheet + data/story",
+  "previous": [
+   65727
+  ],
+  "previousJoin": "all",
+  "questSheet": {
+   "ClassJobCategory0": 1,
+   "ClassJobRequired": 0,
+   "ClassJobUnlock": 0,
+   "ExpFactor": 100,
+   "GilReward": 115,
+   "IssuerStart": 1000946,
+   "Name": "林格薩斯總廚師長",
+   "TargetEnd": 1000947
+  }
+ },
+ "rewards": {
+  "expAmount": null,
+  "expFactor": 100,
+  "gil": 115,
+  "items": [
+   {
+    "count": 1,
+    "itemId": 2493,
+    "name": "風化平底鍋",
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "unlockParams": [
+   {
+    "instruction": "UNLOCK_IMAGE_CLASS_CUL",
+    "value": 51
+   },
+   {
+    "instruction": "HOW_TO_GEAR_SET",
+    "value": 38
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_GEAR_SET",
+    "value": 29
+   },
+   {
+    "instruction": "HOW_TO_CLASS_CHANGE",
+    "value": 10
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_RECIPE_BOOK",
+    "value": 16
+   },
+   {
+    "instruction": "HOW_TO_JOB",
+    "value": 94
+   }
+  ]
+ },
+ "sceneKinds": {
+  "animation": 9,
+  "howto": 1,
+  "log_message": 1,
+  "quest_accepted": 1,
+  "quest_completed": 1,
+  "quest_offer": 1,
+  "quest_reward": 1,
+  "return": 5,
+  "screen_image": 2,
+  "system_talk": 3,
+  "talk": 17,
+  "turn": 2,
+  "wait": 3,
+  "yes_no": 1
+ },
+ "sceneMap": {
+  "accept": {
+   "basis": "structure: QuestOffer/QuestAccepted calls",
+   "scenes": [
+    0
+   ]
+  },
+  "basis": "structure",
+  "complete": true,
+  "noUnassignedContent": true,
+  "steps": [],
+  "turnIn": {
+   "basis": "structure: QuestReward call",
+   "scene": 1
+  },
+  "unassignedScenes": []
+ },
+ "sceneRoles": {
+  "0": [
+   "quest_accepted",
+   "quest_offer"
+  ],
+  "1": [
+   "quest_completed",
+   "quest_reward",
+   "screen_image",
+   "yes_no"
+  ]
+ },
+ "schema": "e27-doh-cul-definition/1",
+ "sequences": [
+  {
+   "listeners": [
+    {
+     "id": 1000947,
+     "kind": "ENpcResident",
+     "name": "林格薩斯",
+     "role": "target",
+     "todoIndex": 0,
+     "uint8A": 1
+    }
+   ],
+   "seq": 255
+  }
+ ],
+ "todos": [
+  {
+   "completesSeq": 255,
+   "index": 0,
+   "levelRows": [
+    1673087
+   ],
+   "qty": 1,
+   "targets": [
+    "林格薩斯"
+   ],
+   "text": "和林格薩斯對話"
+  }
+ ]
+}

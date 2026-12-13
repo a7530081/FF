@@ -1,0 +1,282 @@
+{
+ "schema": "e27-doh-ALC-register/1",
+ "lane": "doh-ALC",
+ "materialAvailability": {
+  "gatheredByTypeName": {
+   "割草": [
+    "毒蛇",
+    "草棉",
+    "金錢蘑",
+    "風茄",
+    "黑蠍"
+   ],
+   "採伐": [
+    "榆木原木",
+    "紫杉原木",
+    "紫檀枝",
+    "蜂巢",
+    "諾菲卡槲寄生"
+   ],
+   "採掘": [
+    "氣泡水",
+    "渾水"
+   ],
+   "碎石": [
+    "岩鹽",
+    "朱砂",
+    "榴彈怪的灰",
+    "鐵沙"
+   ]
+  },
+  "gatherPointsVsPlainPoints": {
+   "金錢蘑": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "鐵沙": {
+    "gatherPoints": 5,
+    "plainPoints": 3
+   },
+   "草棉": {
+    "gatherPoints": 5,
+    "plainPoints": 2
+   },
+   "榆木原木": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "紫杉原木": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "紫檀枝": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "渾水": {
+    "gatherPoints": 10,
+    "plainPoints": 6
+   },
+   "氣泡水": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "蜂巢": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "岩鹽": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "朱砂": {
+    "gatherPoints": 5,
+    "plainPoints": 3
+   },
+   "榴彈怪的灰": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "諾菲卡槲寄生": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "風茄": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "毒蛇": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   },
+   "黑蠍": {
+    "gatherPoints": 4,
+    "plainPoints": 2
+   }
+  },
+  "noLocalSourceAtAll": [
+   "布丁的肉"
+  ],
+  "mobDropOnlyPackReference": [
+   "六識之血",
+   "惡精靈的翅膀"
+  ],
+  "labels": "MEASURED from GatheringItem/GatheringPointBase/GatheringPoint and data/original-client/items/shops.json (sellers non-empty); mob drops are pack-reference"
+ },
+ "codexPackFindings": [
+  {
+   "id": "crafting-sample-coverage",
+   "label": "MEASURED",
+   "detail": "work/codex/systems/crafting/out/recipes.json holds Recipe rows 1,2,3, all CraftType 1 (鍛造); extract.py hard-codes ids {1,2,3}. ALC (CraftType 6) has zero coverage; the Recipe rows the ALC chain needs are listed per quest in alc-requirements.json (alcRecipes)."
+  },
+  {
+   "id": "no-classjob-craft-mapping",
+   "label": "MEASURED",
+   "detail": "CraftingRules.Start takes craftType as a caller argument and the patch never mentions ClassJob. The installed ClassJob sheet gives the mapping: ClassJob 8..15 (CRP BSM ARM GSM LTW WVR ALC CUL) have DohDolJobIndex 0..7 = CraftType rows 0..7, so ALC 14 -> 6 -> 鍊金."
+  },
+  {
+   "id": "nq-only-vs-hq-quests",
+   "label": "MEASURED",
+   "detail": "CompleteNormal settles normal quality only; the client Lua filter is HQ for 66119, 66120, 66183, 66184, 66185, 66186 (every needed Recipe row has CanHq true). No quality/CP model exists to produce HQ."
+  },
+  {
+   "id": "recipe-level-above-quest-level",
+   "label": "MEASURED",
+   "detail": "Start refuses level < Recipe level: 66117 needs 智力之藥 (recipe 1126, Lv16) and 巧力之藥 (1127, Lv17) at quest level 15; 66185 耐力之秘藥 (1179, Lv46) at quest level 45. Both 66117 items are also sold in gil shops (alc-requirements.json)."
+  },
+  {
+   "id": "gather-tool-type-equality",
+   "label": "INFERRED",
+   "detail": "GatheringRules.Open requires node.Type == toolType where Type is GatheringPointBase.GatheringType (0 採掘, 1 碎石, 2 採伐, 3 割草). A class owns two types (MIN 0+1, BTN 2+3, grouped by the type names) while ClassJob.DohDolJobIndex is 0 (MIN) / 1 (BTN); one scalar toolType cannot express a class. The pack has no class-to-type table."
+  },
+  {
+   "id": "gather-special-nodes-refused",
+   "label": "MEASURED",
+   "detail": "Open returns special-node-unverified for any node with a bonus row or GatheringSubCategory; materialAvailability.gatherPointsVsPlainPoints counts, per ALC-chain item, how many of its nodes stay refused."
+  },
+  {
+   "id": "gather-sample-coverage",
+   "label": "MEASURED",
+   "detail": "gathering sample = points 30012, 30013 (採伐 Lv5, 148) and 32843 (採掘 Lv5, 134): none yields an ALC-chain material."
+  },
+  {
+   "id": "no-source-items",
+   "label": "MEASURED",
+   "detail": "布丁的肉 (5558, 66185) has no recipe, shop, gathering row or mob-drop row locally: OPEN. 六識之血 (5494) and 惡精靈的翅膀 (5553) exist only as pack-reference mob drops without probability."
+  }
+ ],
+ "integrationNotes": [
+  "The default combat categories do not restrict quests to ALC. Keep them held.",
+  "OF_DOH=1 supplies ALC (14) and its category only. No ALC progression track is registered.",
+  "guild-join-results.json needs an ALC row for 65726 (issuer 迪特里希 1002281, territory 131) before the guild dialogue can be answered; the scene return is the decoded YesNo select (result index 7).",
+  "QuestRules.HandOver verifies/consumes no inventory item; ALC hand-overs need an inventory-aware path (tag inventory-item-hand-over, closed here).",
+  "Crafting/gathering EXP, class change by equipping the crafter tool (66111 text) and the recipe book unlock (UNLOCK_RECIPE_BOOK 17) have no served path."
+ ],
+ "status": "INERT: register is empty; nothing reads this folder",
+ "register": [],
+ "whyEmpty": [
+  "ALC lookup requires OF_DOH=1 and does not provide guild registration or progression",
+  "QuestRules.HandOver neither checks nor consumes inventory items; 8 of the 13 quests hand real Items (HQ-only from 66119)",
+  "crafting, gathering and crafting EXP are not wired (Codex packs are unapplied proposals)"
+ ],
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "servedSource": "work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES = ClientQuests.cs FrontServedCapabilities",
+ "closedTags": [
+  "inventory-item-hand-over",
+  "doh-class-alc"
+ ],
+ "quests": [
+  {
+   "questId": 65726,
+   "name": "如何加入鍊金術師行會",
+   "level": 1,
+   "status": "defined-closed",
+   "definitionFile": "65726.json",
+   "reason": null
+  },
+  {
+   "questId": 66111,
+   "name": "偏執的鍊金術師塞文利安",
+   "level": 1,
+   "status": "defined-closed",
+   "definitionFile": "66111.json",
+   "reason": null
+  },
+  {
+   "questId": 66113,
+   "name": "純水是一切鍊金術的開始",
+   "level": 1,
+   "status": "defined-closed",
+   "definitionFile": "66113.json",
+   "reason": null
+  },
+  {
+   "questId": 66114,
+   "name": "第二準則",
+   "level": 5,
+   "status": "defined-closed",
+   "definitionFile": "66114.json",
+   "reason": null
+  },
+  {
+   "questId": 66116,
+   "name": "不務正業的行會會長",
+   "level": 10,
+   "status": "defined-closed",
+   "definitionFile": "66116.json",
+   "reason": null
+  },
+  {
+   "questId": 66117,
+   "name": "調製的責任人",
+   "level": 15,
+   "status": "closed-no-definition",
+   "definitionFile": null,
+   "reason": "two NPCs (塞文利安 seq 1, 阿爾達拉 seq 2) listen for the same two items and scenes 2,3,5,6,8 have no steps: scene dispatch for the second hand-over is unmapped"
+  },
+  {
+   "questId": 66118,
+   "name": "巴術士與鍊金術",
+   "level": 20,
+   "status": "closed-no-definition",
+   "definitionFile": null,
+   "reason": "needs a melded item (extra GetNumOfItems arg) and scene 1 is empty between the offer and the trade scene 2: dispatch unmapped"
+  },
+  {
+   "questId": 66119,
+   "name": "無味且危險的追求",
+   "level": 25,
+   "status": "defined-closed",
+   "definitionFile": "66119.json",
+   "reason": null
+  },
+  {
+   "questId": 66120,
+   "name": "毒藥的愉悅",
+   "level": 30,
+   "status": "closed-no-definition",
+   "definitionFile": null,
+   "reason": "two NPCs (塞文利安, 瓦・布莉亞) listen for the same 3 HQ items; scenes 2,3,5,6,8 empty; seq 2 target is in another placement set: dispatch unmapped"
+  },
+  {
+   "questId": 66183,
+   "name": "助手的職責",
+   "level": 35,
+   "status": "closed-no-definition",
+   "definitionFile": null,
+   "reason": "seq 1 and 2 are bare talks (迪特里希, 塞文利安) with empty scenes 1,2; the HQ hand-over is scene 3: dispatch unmapped"
+  },
+  {
+   "questId": 66184,
+   "name": "更深一步的線索",
+   "level": 40,
+   "status": "defined-closed",
+   "definitionFile": "66184.json",
+   "reason": null
+  },
+  {
+   "questId": 66185,
+   "name": "禁忌的研究",
+   "level": 45,
+   "status": "defined-closed",
+   "definitionFile": "66185.json",
+   "reason": null
+  },
+  {
+   "questId": 66186,
+   "name": "一瞬間的奇蹟",
+   "level": 50,
+   "status": "closed-no-definition",
+   "definitionFile": null,
+   "reason": "four NPC steps, three information NPCs in 130, empty scenes 2-6,8, cutscene scene 9, melded + HQ staff: dispatch unmapped"
+  }
+ ]
+}

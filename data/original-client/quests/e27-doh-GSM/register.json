@@ -1,0 +1,997 @@
+{
+ "schema": "e27-doh-GSM-register/1",
+ "lane": "doh-GSM",
+ "status": "INERT: no definition is registered; `register` is empty on purpose (see STATUS.md)",
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "servedSource": "work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES (= ClientQuests.cs FrontServedCapabilities)",
+ "classJob": {
+  "id": 11,
+  "abbr": "GSM",
+  "name": "金工師",
+  "craftTypeRow": 3,
+  "craftTypeName": "金工",
+  "dohDolJobIndex": 3,
+  "evidence": "MEASURED ClassJob row 11 + CraftType row 3 (local sheets)"
+ },
+ "register": [],
+ "candidatesIfIntegratorWantsTheTalkOnlyHead": [
+  65723,
+  66144
+ ],
+ "candidateRequirements": [
+  "a typed record for the quest (scope.py FAMILIES has no crafter family; records.json lacks it)",
+  "the scene map files in data/original-client/quests/e27-doh-GSM/scenes/ copied to data/original-client/quests/scenes/",
+  "OF_DOH=1 provides GSM lookup only; leave disabled outside offline tests",
+  "a live check that the join dialogue (scene 0) and the 66144 offer/reward scenes play on the stated NPCs"
+ ],
+ "sheetHeaders": {
+  "Recipe": "cf7e556be35e3f21b881a90a6d1d6a7df07e999b8430a7c2f7796233b2ffe252",
+  "RecipeLevelTable": "b88efc78b60372f5c517ab8014d44b32e2dc67c282a447be6b1550f68409e505",
+  "CraftType": "c47bf72f7d177bf4ff6514780b7690291d65af93dd4d7004090296a0c65b341b",
+  "Item": "8e1c5cf4115d7a4762c65463d21ef6ab282d631639cfe89f6e9fc20e891b623b",
+  "GatheringItem": "ccab8ac12c0184868b2ccd1a43a037d0880dc2abe52da1314f86b395e3e37d6d",
+  "GatheringPoint": "5fd20781baec8bcb8ef0dc3648ff87fb2d97798b88039fd7d1ea8b626a86ac3e",
+  "GatheringPointBase": "d2f18c4bb87055cbd786d31d581adc840b800eca835f05deb584cfe79009a641",
+  "ClassJob": "6d82cd84439269d6dda8fcef31c4fd631c5d45f8f0e8ba61007c8616c6933820"
+ },
+ "quests": [
+  {
+   "questId": 65723,
+   "name": "如何加入金工師行會",
+   "level": 1,
+   "previous": [],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1002280,
+    "name": "傑麥姆",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1002280,
+    "name": "傑麥姆",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/65723.json",
+   "candidateFile": "data/original-client/quests/e27-doh-GSM/65723.playable.json",
+   "requiredItems": [],
+   "capabilitiesNeeded": [],
+   "unserved": [],
+   "blockers": [
+    {
+     "kind": "no-typed-record",
+     "detail": "class GSM is outside work/quest-data/scope.py FAMILIES: 65723 is not in work/quest-data/cache/records.json, playable.json, definitions-e25d.json or data/original-client/quests/scenes; GSM lookup requires OF_DOH=1; this does not enable crafting"
+    },
+    {
+     "kind": "guild-join-accept-gate",
+     "detail": "Lua scene 0 shows SYSTEM_000_23 'finish the Lv10 class quest of the first combat class' when IsQuestAcceptQualified is false; what that evaluates for a crafter guild is not in the Quest sheet columns read (acceptChecks empty)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66144,
+   "name": "金工少女賽倫蒂碧提",
+   "level": 1,
+   "previous": [
+    65723
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1002280,
+    "name": "傑麥姆",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66144.json",
+   "candidateFile": "data/original-client/quests/e27-doh-GSM/66144.playable.json",
+   "requiredItems": [],
+   "capabilitiesNeeded": [],
+   "unserved": [],
+   "blockers": [
+    {
+     "kind": "no-typed-record",
+     "detail": "same as 65723: not in records.json/playable.json/scenes; prerequisite 65723 not reachable on the front"
+    },
+    {
+     "kind": "system-rewards",
+     "detail": "QuestParams UNLOCK_RECIPE_BOOK 17, UNLOCK_IMAGE_RECIPE_BOOK 16, UNLOCK_IMAGE_CLASS_GLD 48, HOW_TO_CLASS_CHANGE 10, HOW_TO_GEAR_SET 38, UNLOCK_IMAGE_GEAR_SET 29, HOW_TO_JOB 94, LOGMESSAGE_CRAFT_NOTE_PAGE_UNLOCK 1193, GEARSET_UNLOCK 1905: meaning from names only; no server effect modelled"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66146,
+   "name": "打銅要趁熱",
+   "level": 1,
+   "previous": [
+    66144
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66146.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 5062,
+     "name": "紅銅錠",
+     "recipes": [
+      {
+       "recipe": 663,
+       "craftName": "金工",
+       "level": 1,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66147,
+   "name": "向衝鋒項環衝鋒",
+   "level": 5,
+   "previous": [
+    66146
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66147.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 4305,
+     "name": "紅銅衝鋒項環",
+     "recipes": [
+      {
+       "recipe": 668,
+       "craftName": "金工",
+       "level": 5,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66146 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66149,
+   "name": "銀胄團的請求",
+   "level": 10,
+   "previous": [
+    66147
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66149.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 5086,
+     "name": "紅銅環",
+     "recipes": [
+      {
+       "recipe": 666,
+       "craftName": "金工",
+       "level": 4,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66147 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66150,
+   "name": "獸牙與黃銅",
+   "level": 15,
+   "previous": [
+    66149
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66150.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 4204,
+     "name": "獸牙耳墜",
+     "recipes": [
+      {
+       "recipe": 695,
+       "craftName": "金工",
+       "level": 15,
+       "gates": {}
+      }
+     ]
+    },
+    {
+     "param": "RITEM1",
+     "itemId": 4309,
+     "name": "黃銅衝鋒項環",
+     "recipes": [
+      {
+       "recipe": 696,
+       "craftName": "金工",
+       "level": 15,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66149 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66151,
+   "name": "來把咒杖怎麼樣？",
+   "level": 20,
+   "previous": [
+    66150
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66151.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 2111,
+     "name": "羚羊角長杖",
+     "recipes": [
+      {
+       "recipe": 710,
+       "craftName": "金工",
+       "level": 19,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "real-item-hand-over",
+    "materia-meld",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "materia-meld",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "materia-meld",
+     "detail": "quest text asks for an item with materia melded; no meld model is served (OPEN)"
+    },
+    {
+     "kind": "drop-only-material",
+     "detail": "5435 羚羊角: only MobDrop relations (BNpcName 雄羚羊, 傷痕羚羊), no probability, no spawn binding to a field"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66150 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66152,
+   "name": "白銀的特殊光輝",
+   "level": 25,
+   "previous": [
+    66151
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66152.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 5064,
+     "name": "白銀錠",
+     "recipes": [
+      {
+       "recipe": 725,
+       "craftName": "金工",
+       "level": 23,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "hq-item",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "hq-item",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "hq-item",
+     "detail": "quest text asks for a high-quality item; the Quest sheet columns / Lua for the required quality are not read (OPEN)"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66151 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66153,
+   "name": "孔雀石的希望之光",
+   "level": 30,
+   "previous": [
+    66152
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66153.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 4218,
+     "name": "孔雀石耳墜",
+     "recipes": [
+      {
+       "recipe": 766,
+       "craftName": "金工",
+       "level": 30,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "hq-item",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "hq-item",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "hq-item",
+     "detail": "quest text asks for a high-quality item; the Quest sheet columns / Lua for the required quality are not read (OPEN)"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66152 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66191,
+   "name": "怒火人偶",
+   "level": 35,
+   "previous": [
+    66153
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66191.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 2078,
+     "name": "火華咒角",
+     "recipes": [
+      {
+       "recipe": 796,
+       "craftName": "金工",
+       "level": 35,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66153 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66192,
+   "name": "不祥的咒杖",
+   "level": 40,
+   "previous": [
+    66191
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66192.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 2125,
+     "name": "獸角長杖",
+     "recipes": [
+      {
+       "recipe": 838,
+       "craftName": "金工",
+       "level": 41,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "drop-only-material",
+     "detail": "5444 狼之牙: only MobDrop relations (BNpcName 守衛軍狼, 狂野黑豺, 雪地白狼, 雪地白狼幼獸), no probability, no spawn binding to a field"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66191 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66193,
+   "name": "色彩繽紛的王冠",
+   "level": 45,
+   "previous": [
+    66192
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66193.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 2872,
+     "name": "綠金頭冠（鋯石）",
+     "recipes": [
+      {
+       "recipe": 866,
+       "craftName": "金工",
+       "level": 45,
+       "gates": {}
+      }
+     ]
+    },
+    {
+     "param": "RITEM1",
+     "itemId": 2876,
+     "name": "綠金頭冠（琥珀）",
+     "recipes": [
+      {
+       "recipe": 865,
+       "craftName": "金工",
+       "level": 45,
+       "gates": {}
+      }
+     ]
+    },
+    {
+     "param": "RITEM2",
+     "itemId": 2878,
+     "name": "綠金頭冠（尖晶石）",
+     "recipes": [
+      {
+       "recipe": 867,
+       "craftName": "金工",
+       "level": 45,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66192 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 66194,
+   "name": "起源的珍珠",
+   "level": 50,
+   "previous": [
+    66193
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/66194.json",
+   "candidateFile": null,
+   "requiredItems": [
+    {
+     "param": "RITEM0",
+     "itemId": 4514,
+     "name": "黑珍珠戒指",
+     "recipes": [
+      {
+       "recipe": 891,
+       "craftName": "金工",
+       "level": 49,
+       "gates": {}
+      }
+     ]
+    }
+   ],
+   "capabilitiesNeeded": [
+    "hand-over",
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over",
+    "cutscene"
+   ],
+   "unserved": [
+    "craft-item",
+    "gather-nodes",
+    "real-item-hand-over"
+   ],
+   "blockers": [
+    {
+     "kind": "craft-item",
+     "detail": "proposed tag only (not in SUPPORTED_CAPABILITIES): the front serves no crafting window/synthesis; Codex CraftingRules (work/codex/systems/crafting) is a rules-only pack with no front hook and BSM-only samples"
+    },
+    {
+     "kind": "gather-nodes",
+     "detail": "proposed tag only: the front serves no gathering node/tool interaction; Codex GatheringRules is rules-only (3 sample nodes, none an ore node)"
+    },
+    {
+     "kind": "real-item-hand-over",
+     "detail": "ClientQuests.HandOver does not read or consume inventory (event-item implementation_choice, ClientQuests.cs:548-552); a crafted RITEM would be accepted without being held"
+    },
+    {
+     "kind": "unresolved-material",
+     "detail": "5466 黑蝶貝: OPEN: no GatheringItem row, no NPC shop row and no MobDrop row in the local indices"
+    },
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66193 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  },
+  {
+   "questId": 67606,
+   "name": "無形之物",
+   "level": 50,
+   "previous": [
+    66194,
+    65964
+   ],
+   "previousJoin": "all",
+   "issuer": {
+    "id": 1004093,
+    "name": "賽倫蒂碧提",
+    "territoryId": 131
+   },
+   "target": {
+    "id": 1012528,
+    "name": "馬塞爾",
+    "territoryId": 131
+   },
+   "definitionFile": "data/original-client/quests/e27-doh-GSM/67606.json",
+   "candidateFile": null,
+   "requiredItems": [],
+   "capabilitiesNeeded": [
+    "cutscene"
+   ],
+   "unserved": [],
+   "blockers": [
+    {
+     "kind": "previous-quest-closed",
+     "detail": "previous quest 66194 is a closed definition of this lane (needs crafting)"
+    },
+    {
+     "kind": "previous-quest-outside-lane",
+     "detail": "previous quest 65964 (希望的燈火) is not typed in the project (scope.py FAMILIES) and not a GSM class quest"
+    },
+    {
+     "kind": "scene-order",
+     "detail": "which scene plays on which step (offer scene 0 / NpcTrade scene / reward cutscene) is order-dp only (no scene map built for crafter quests)"
+    }
+   ],
+   "status": "closed"
+  }
+ ]
+}

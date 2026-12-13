@@ -1,0 +1,232 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "questId": 65674,
+ "name": "木工師貝亞坦師傅",
+ "nativeId": "ClsWdk000_00138",
+ "level": 1,
+ "genre": "木工師任務",
+ "classLabel": {
+  "abbr": "CRP",
+  "classJobId": 8,
+  "sheetName": "木工師",
+  "note": "TC 7.3 ClassJob row 8 is named 木工師; the lane request said 刻木匠, which is not the sheet name. 'class:CRP' is this lane's own label (scope.py has no crafting family)."
+ },
+ "requirements": {
+  "previous": [
+   65720
+  ],
+  "previousJoin": "all",
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "classJobLevel": 1,
+  "evidence": "MEASURED data/story/quests (client-sheet)"
+ },
+ "issuer": {
+  "id": 1000148,
+  "name": "考格",
+  "territoryId": 132
+ },
+ "receiver": {
+  "id": 1000153,
+  "name": "貝亞坦"
+ },
+ "npcs": [
+  {
+   "id": 1000148,
+   "name": "考格",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000153,
+   "name": "貝亞坦",
+   "placedTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "id": 1000148,
+     "name": "考格"
+    }
+   ],
+   "todos": [],
+   "trade": []
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "id": 1000153,
+     "name": "貝亞坦"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和貝亞坦對話",
+     "qty": 1
+    }
+   ],
+   "trade": []
+  }
+ ],
+ "itemRequirements": [],
+ "sceneDispatch": {
+  "f1Measured": [
+   {
+    "sheetSeq": 0,
+    "actorId": 1000148,
+    "suffix": null,
+    "scene": 0,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   },
+   {
+    "sheetSeq": 255,
+    "actorId": 1000153,
+    "suffix": null,
+    "scene": 1,
+    "label": "MEASURED client-lua-static define SEQ_n_ACTORk (rule F1)"
+   }
+  ],
+  "candidatesInferred": [
+   {
+    "seq": 0,
+    "actor": 1000148,
+    "kind": "offer",
+    "stepType": null,
+    "head": 0,
+    "scenes": [
+     0
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:offer",
+     "join:speaker-name"
+    ]
+   },
+   {
+    "seq": 255,
+    "actor": 1000153,
+    "kind": "npc",
+    "stepType": "report",
+    "head": 1,
+    "scenes": [
+     1
+    ],
+    "confidence": "structure",
+    "basis": [
+     "structure:reward",
+     "join:speaker-name"
+    ]
+   }
+  ],
+  "note": "f1Measured wins where present; candidatesInferred = work/lane-scenes scene_mapper.map_quest run in scratch on records built by work/quest-data build_record (not re-derived by the checker)"
+ },
+ "rewards": {
+  "gil": 115,
+  "expFactor": 100,
+  "items": [
+   {
+    "itemId": 2314,
+    "name": "風化手鋸",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "action": null,
+  "systemUnlocks": [
+   {
+    "instruction": "UNLOCK_RECIPE_BOOK",
+    "value": 17
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_RECIPE_BOOK",
+    "value": 16
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_CLASS_WDK",
+    "value": 28
+   },
+   {
+    "instruction": "HOW_TO_CLASS_CHANGE",
+    "value": 10
+   },
+   {
+    "instruction": "HOW_TO_GEAR_SET",
+    "value": 38
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_GEAR_SET",
+    "value": 29
+   },
+   {
+    "instruction": "LOGMESSAGE_CRAFT_NOTE_PAGE_UNLOCK",
+    "value": 1187
+   },
+   {
+    "instruction": "GEARSET_UNLOCK",
+    "value": 1905
+   },
+   {
+    "instruction": "HOW_TO_JOB",
+    "value": 94
+   }
+  ],
+  "evidence": "MEASURED data/story quest rewards / questParams"
+ },
+ "capabilitiesNeeded": [],
+ "blockers": [
+  {
+   "code": "class-model-no-crp",
+   "label": "MEASURED",
+   "detail": "Default combat categories omit CRP. OF_DOH=1 adds CRP 8 and category lookup only. Crafting level validation is still missing.",
+   "evidence": "src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock"
+  },
+  {
+   "code": "prerequisite-chain-closed",
+   "label": "MEASURED",
+   "detail": "65720 (guild join) is not reachable: no CRP row in guild-join-results.json, not in playable.json",
+   "evidence": "data/original-client/quests/guild-join-results.json classes ['ACN', 'ARC', 'CNJ', 'GLA', 'LNC', 'MRD', 'PGL', 'ROG', 'THM']"
+  },
+  {
+   "code": "unlock-side-effects",
+   "label": "INFERRED",
+   "detail": [
+    "UNLOCK_RECIPE_BOOK",
+    "UNLOCK_IMAGE_RECIPE_BOOK",
+    "UNLOCK_IMAGE_CLASS_WDK",
+    "HOW_TO_CLASS_CHANGE",
+    "HOW_TO_GEAR_SET",
+    "UNLOCK_IMAGE_GEAR_SET",
+    "LOGMESSAGE_CRAFT_NOTE_PAGE_UNLOCK",
+    "GEARSET_UNLOCK",
+    "HOW_TO_JOB"
+   ],
+   "evidence": "questParams UNLOCK_*/GEARSET_UNLOCK (meaning from the name only); no server effect on this route"
+  }
+ ],
+ "registrable": false,
+ "registrableWhy": [
+  "class-model-no-crp",
+  "prerequisite-chain-closed",
+  "unlock-side-effects"
+ ],
+ "sources": [
+  "data/story/quests/quests/65674.json",
+  "data/story/scenes/65674.json",
+  "data/story/jobquests/CRP.json",
+  "TC sheets Item/Recipe/Gathering*/ClassJob"
+ ]
+}

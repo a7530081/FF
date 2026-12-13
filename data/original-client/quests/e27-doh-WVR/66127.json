@@ -1,0 +1,502 @@
+{
+ "questId": 66127,
+ "name": "裁縫師的職責",
+ "nativeId": "ClsWvr200_00591",
+ "level": 20,
+ "genre": "裁縫師任務",
+ "groups": [
+  "doh:WVR"
+ ],
+ "status": "held",
+ "registrable": false,
+ "requirements": {
+  "categoryName": "裁縫師",
+  "categoryId": 14,
+  "classJobRequired": 13,
+  "startClassJobId": null,
+  "previous": [
+   66126
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet (Quest row, read this session)"
+ },
+ "issuer": {
+  "enpcBaseId": 1003818,
+  "name": "雷多倫特・羅斯",
+  "territoryId": 131,
+  "levelRow": 3947407,
+  "position": [
+   157.366,
+   7.767,
+   98.924
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1003818,
+  "name": "雷多倫特・羅斯",
+  "territoryId": 131,
+  "levelRow": 3947407,
+  "position": [
+   157.366,
+   7.767,
+   98.924
+  ],
+  "evidence": "client-sheet"
+ },
+ "rewards": {
+  "gil": 470,
+  "expFactor": 1400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 2446,
+    "name": "黃銅縫針",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2714,
+    "name": "新來者頭甲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3562,
+    "name": "新來者手套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3336,
+    "name": "棉布巧匠馬褲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4,
+    "hq": false
+   }
+  ],
+  "systemRewards": [],
+  "unlocks": [],
+  "evidence": "client-sheet"
+ },
+ "todos": [
+  {
+   "index": 0,
+   "completesSeq": 1,
+   "text": "和太陽絲綢服裝店的馬馬加璐對話",
+   "qty": 1,
+   "targets": [
+    {
+     "id": 1003820,
+     "name": "馬馬加璐"
+    }
+   ],
+   "levelRows": [
+    {
+     "levelId": 4021739,
+     "territoryId": 130,
+     "position": [
+      -64.534,
+      4.0,
+      -118.162
+     ]
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "completesSeq": 2,
+   "text": "和裁縫師行會的雷多倫特・羅斯對話",
+   "qty": 1,
+   "targets": [
+    {
+     "id": 1003818,
+     "name": "雷多倫特・羅斯"
+    }
+   ],
+   "levelRows": [
+    {
+     "levelId": 3947407,
+     "territoryId": 131,
+     "position": [
+      157.366,
+      7.767,
+      98.924
+     ]
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "completesSeq": 255,
+   "text": "將鑲有魔晶石的〔…〕交給雷多倫特・羅斯",
+   "qty": 1,
+   "targets": [
+    {
+     "id": 1003818,
+     "name": "雷多倫特・羅斯"
+    }
+   ],
+   "levelRows": [
+    {
+     "levelId": 3947407,
+     "territoryId": 131,
+     "position": [
+      157.366,
+      7.767,
+      98.924
+     ]
+    }
+   ]
+  }
+ ],
+ "cutscenes": [],
+ "luaFacts": {
+  "questParams": {
+   "ACTOR0": 1003818,
+   "ACTOR1": 1003820,
+   "ACTOR2": 1003825,
+   "RITEM0": 3039,
+   "LOC_POS_EOBJ1": 4065277,
+   "LOC_POS_MAN1": 4065322,
+   "LOC_ACTOR0": 1004089,
+   "LOC_ACTOR1": 1004238,
+   "LOC_ITEM1": 3039
+  },
+  "trade": {
+   "getListenItems": [
+    {
+     "args": [
+      {
+       "define": "RITEM0"
+      },
+      false,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_FINISH and p2 == ACTOR0"
+    }
+   ],
+   "getNpcTradeItemInfo": [
+    {
+     "expr": "{1={1=RITEM0, 2=1, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]",
+     "condition": "not (p2 == SEQ_0) and not (p2 == SEQ_1) and not (p2 == SEQ_2) and p2 == SEQ_FINISH and p3 == ACTOR0"
+    }
+   ],
+   "getNumOfItems": [
+    {
+     "hook": "GetTodoArgs",
+     "expr": "p1:GetNumOfItems(RITEM0, NUM_OF_ITEMS_FILTER_NQ_OR_HQ, false, true, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)",
+     "condition": "not (p2 == 0) and not (p2 == 1) and p2 == 2"
+    },
+    {
+     "hook": "IsQualified",
+     "expr": "p1:GetNumOfItems(RITEM0, NUM_OF_ITEMS_FILTER_NQ_OR_HQ, false, true, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)",
+     "condition": null
+    }
+   ],
+   "npcTrade": [
+    {
+     "scene": 5,
+     "args": [
+      {
+       "define": "NPC_TRADE_INVENTORY_MODE_NORMAL"
+      },
+      null,
+      null,
+      1
+     ],
+     "condition": null
+    }
+   ]
+  },
+  "scenes": [
+   {
+    "scene": 0,
+    "roles": [
+     "offer",
+     "accepted"
+    ],
+    "talkLines": 4,
+    "returns": [
+     {
+      "cond": "ret#3",
+      "args": "[1]"
+     },
+     {
+      "cond": "not (ret#3)",
+      "args": "[0]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 1,
+    "roles": [],
+    "talkLines": 0,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 2,
+    "roles": [],
+    "talkLines": 6,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 3,
+    "roles": [],
+    "talkLines": 7,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 4,
+    "roles": [],
+    "talkLines": 1,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 5,
+    "roles": [
+     "trade"
+    ],
+    "talkLines": 1,
+    "returns": [
+     {
+      "cond": "ret#10 == 1",
+      "args": "[{\"result\": 10}]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 6,
+    "roles": [
+     "reward",
+     "completed"
+    ],
+    "talkLines": 7,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[{\"result\": 76}, {\"expr\": \"ret#76[1]\"}]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 7,
+    "roles": [],
+    "talkLines": 0,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 8,
+    "roles": [],
+    "talkLines": 1,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   }
+  ]
+ },
+ "npcPresence": {
+  "1003818": {
+   "enpcBase": 1003818,
+   "name": "雷多倫特・羅斯",
+   "territories": [
+    131
+   ],
+   "levelRows": [
+    3947407
+   ],
+   "npcFile": [
+    {
+     "territory": 131,
+     "spawnPolicy": "standing",
+     "questIds": [],
+     "instanceId": 3947407
+    }
+   ]
+  },
+  "1003820": {
+   "enpcBase": 1003820,
+   "name": "馬馬加璐",
+   "territories": [
+    130
+   ],
+   "levelRows": [
+    4021739
+   ],
+   "npcFile": [
+    {
+     "territory": 130,
+     "spawnPolicy": "quest-gated",
+     "questIds": [
+      66127
+     ],
+     "instanceId": 4021739
+    }
+   ]
+  },
+  "1003825": {
+   "enpcBase": 1003825,
+   "name": "馬馬加璐",
+   "territories": [
+    131
+   ],
+   "levelRows": [
+    4023344
+   ],
+   "npcFile": [
+    {
+     "territory": 131,
+     "spawnPolicy": "quest-gated",
+     "questIds": [
+      66127
+     ],
+     "instanceId": 4023344
+    }
+   ]
+  }
+ },
+ "itemRequirements": {
+  "items": [
+   {
+    "ritem": "RITEM0",
+    "item": 3039,
+    "name": "棉布棉甲",
+    "qty": 1,
+    "hqRequired": false,
+    "listenTailNonzero": [
+     10
+    ]
+   }
+  ],
+  "evidence": "client-lua-static: GetListenItems / NpcTrade / GetNpcTradeItemInfo (verbatim in luaFacts.trade); quantities are NOT the sheet ToDoQty (1 or 0)",
+  "hqFlagMeaning": "INFERRED: GetListenItems value 2 and GetNpcTradeItemInfo field 3 is true exactly for 66128 and later, where GetNumOfItems uses NUM_OF_ITEMS_FILTER_HQ (MEASURED correlation, meaning INFERRED)",
+  "craftTrees": {
+   "3039": {
+    "item": 3039,
+    "name": "棉布棉甲",
+    "kind": "item",
+    "recipes": [
+     534
+    ]
+   }
+  },
+  "numOfItemsFilters": [
+   "NUM_OF_ITEMS_FILTER_NQ_OR_HQ"
+  ],
+  "meldedItemRequired": {
+   "value": true,
+   "evidence": "MEASURED todo text '將鑲有魔晶石的〔…〕交給雷多倫特・羅斯' + GetListenItems/GetNumOfItems 13th value 1; what the 13th value means is INFERRED (at least one materia)"
+  }
+ },
+ "blockers": [
+  {
+   "id": "hand-over-inventory-item",
+   "need": [
+    {
+     "item": 3039,
+     "name": "棉布棉甲",
+     "qty": 1,
+     "hqRequired": false
+    }
+   ],
+   "detail": "1 item(s) of the Item sheet (not EventItems) are handed over from the bag. QuestRules.HandOver (src/Reimagined.Runs/ClientQuests.cs:548-560) is written for quest event items, checks only step type and NPC, and removes nothing; tagging this quest 'hand-over' would let it finish without any item. No bag check, no HQ/quantity/materia check exists.",
+   "label": "MEASURED (Lua args in luaFacts.trade; ClientQuests.cs read this session)"
+  },
+  {
+   "id": "craft-or-buy-path-not-wired",
+   "detail": "Producing the items needs a synthesis path (CraftingRules is only an unmerged Codex proposal, its sample has 3 CraftType-1 recipes) or GilShop buying in the front; neither is registered. Shops: items.shops.json rows exist as data only.",
+   "label": "MEASURED (work/codex/systems/crafting/out/recipes.json rows 1-3; work/e26/plan/systems-wiring.md:58-60)"
+  },
+  {
+   "id": "input-sources",
+   "otherCraftClassOnly": {},
+   "mobDropOnly": {
+    "5355": {
+     "name": "渡渡鳥之羽",
+     "bnpcNames": [
+      "暴食格特魯德",
+      "渡渡鳥",
+      "胖渡渡鳥",
+      "離群渡渡鳥"
+     ]
+    }
+   },
+   "noLocalRoute": {},
+   "label": "MEASURED for the sheet rows (Recipe, GilShop rows of shops.json, GatheringItem chain); mob drops are community MobDrop edges (Global data, no probability, not TC-verified) = INFERRED/OPEN"
+  },
+  {
+   "id": "melded-item",
+   "detail": "ToDo text: 將鑲有魔晶石的〔…〕交給雷多倫特・羅斯; Lua 13th value 1 (INFERRED: at least one materia). No materia/meld model is a hand-over check.",
+   "label": "MEASURED text, INFERRED meaning"
+  },
+  {
+   "id": "class-wvr-unmodelled",
+   "detail": "OF_DOH=1 enables WVR 13 and its category filter in tests. The job grant and real inventory hand-over remain OPEN.",
+   "label": "MEASURED"
+  },
+  {
+   "id": "scene-map-not-built",
+   "detail": "no data/original-client/quests/scenes/<id>.json and no playPlan: the work/lane-scenes mapper reads work/quest-data/cache/records.json which holds only 521 combat-class/MSQ records; luaFacts.scenes lists the Lua scenes and their roles (facts, not a play plan)",
+   "label": "MEASURED"
+  }
+ ],
+ "capabilitiesNeeded": [
+  "hand-over-inventory-item"
+ ]
+}

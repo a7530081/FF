@@ -1,0 +1,325 @@
+{
+ "questId": 65832,
+ "name": "職業工具與鍛造技術",
+ "nativeId": "ClsBsm201_00296",
+ "level": 20,
+ "genre": "鍛造師任務",
+ "groups": [
+  "class:BSM"
+ ],
+ "requirements": {
+  "categoryName": "鍛造師",
+  "categoryId": 10,
+  "startClassJobId": null,
+  "previous": [
+   65831
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000997,
+  "name": "布瑞賽爾",
+  "territoryId": 128,
+  "levelRow": 1673112,
+  "position": [
+   -31.266,
+   44.48,
+   185.534
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000997,
+  "name": "布瑞賽爾",
+  "territoryId": 128,
+  "levelRow": 1673112,
+  "position": [
+   -31.266,
+   44.48,
+   185.534
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000997,
+     "name": "布瑞賽爾",
+     "territoryId": 128,
+     "levelRow": 1673112,
+     "position": [
+      -31.266,
+      44.48,
+      185.534
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000997,
+     "actorName": "布瑞賽爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "鍛造師行會的布瑞賽爾，想要委託冒險者製作工具。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000997,
+     "name": "布瑞賽爾",
+     "territoryId": 128,
+     "levelRow": 1673112,
+     "position": [
+      -31.266,
+      44.48,
+      185.534
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將鑲有魔晶石的〔…〕交給布瑞賽爾",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000997,
+     "actorName": "布瑞賽爾",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接到了布瑞賽爾的委託，製作1把鑲有魔晶石的〔…〕。因為行會商店的斯密德海穆爾那裡沒有製作錘子的材料，接下來需要靠自己去採集，或者去西國際商店街的市場佈告板找找看。中薩納蘭狼煙丘的工匠們會說明鑲嵌魔晶石的詳細步驟。製作完成後，交給布瑞賽爾。"
+  }
+ ],
+ "rewards": {
+  "gil": 470,
+  "expFactor": 1400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 2344,
+    "name": "黑鐵橫頭錘",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2714,
+    "name": "新來者頭甲",
+    "count": 1
+   },
+   {
+    "itemId": 3562,
+    "name": "新來者手套",
+    "count": 1
+   },
+   {
+    "itemId": 3336,
+    "name": "棉布巧匠馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/65832.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "doh-BSM",
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "status": "inert data: nothing in the repo loads data/original-client/quests/e27-doh-BSM; nothing was run in the client or the server",
+  "classJob": {
+   "id": 9,
+   "abbr": "BSM",
+   "nameTc": "鍛造師",
+   "note": "the task label 鍛鐵匠 is not the TC name; ClassJob row 9 = 鍛造師 (MEASURED)"
+  },
+  "requiredCapabilities": [
+   "hand-over"
+  ],
+  "itemRequirements": [
+   {
+    "seq": 255,
+    "enpcBaseId": 1000997,
+    "npcName": "布瑞賽爾",
+    "slots": [
+     {
+      "slot": 1,
+      "define": "RITEM0",
+      "itemId": 2344,
+      "name": "黑鐵橫頭錘",
+      "count": 1,
+      "hqRequired": false,
+      "materiaArgs": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "totals": [
+     {
+      "itemId": 2344,
+      "name": "黑鐵橫頭錘",
+      "count": 1
+     }
+    ],
+    "filters": {
+     "RITEM0": {
+      "filter": "NUM_OF_ITEMS_FILTER_NQ_AND_HQ",
+      "tail": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "form": "GetNpcTradeItemInfo",
+    "label": "MEASURED client Lua data/story/scenes/65832.json (GetNpcTradeItemInfo / NpcTrade / GetNumOfItems); the filter names are verbatim, their meaning is INFERRED (NQ_OR_HQ / NQ_AND_HQ: either quality, FILTER_HQ: HQ only)"
+   }
+  ],
+  "requiredItemRecipes": [
+   2344
+  ],
+  "corrections": [],
+  "tradeItemsAdjustments": [],
+  "blockers": [],
+  "commonBlockers": [
+   "no-doh-job-model",
+   "hand-over-takes-nothing",
+   "npctrade-carrier-m2"
+  ],
+  "sceneMap": {
+   "file": "scenes/65832.json",
+   "readiness": {
+    "stepsWithoutMapping": [],
+    "stepsWithOrderDpOnly": [],
+    "mappedForPlay": true,
+    "mappedButUnconfirmed": false
+   },
+   "label": "scene map = work/lane-scenes build_one output (client-lua-static + sheet slots, alignment INFERRED); order-dp steps are never counted as playable"
+  },
+  "questLuaTradeScenes": [
+   {
+    "seq": 255,
+    "enpcBaseId": 1000997,
+    "headScene": 2,
+    "confidence": "structure"
+   }
+  ],
+  "open": [
+   "reward choice: 4 optionalItems (choose one in the client's reward window); no capability for the window exists in the rules or the front",
+   "EXP: only ExpFactor 1400 is a sheet value; the EXP amount is OPEN"
+  ]
+ }
+}

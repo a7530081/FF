@@ -1,0 +1,238 @@
+{
+ "schema": "e27-doh-quest/1",
+ "lane": "doh-BTN",
+ "questId": 65543,
+ "nativeId": "ClsHrv005_00007",
+ "name": "園藝師的修養",
+ "level": 20,
+ "genre": "園藝師任務",
+ "kind": "class-quest",
+ "requirements": {
+  "previous": [
+   65542
+  ],
+  "previousJoin": "all",
+  "classJobRequired": 17,
+  "classJobCategory": {
+   "id": 18,
+   "name": "園藝師"
+  },
+  "evidence": "MEASURED data/story/quests/quests/65543.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000815,
+  "name": "弗弗茶",
+  "title": "行會會長",
+  "territoryId": 133,
+  "levelRow": 1565640,
+  "position": [
+   -233.936,
+   6.689,
+   -171.038
+  ]
+ },
+ "todos": [
+  {
+   "index": 0,
+   "completesSeq": 255,
+   "text": "將〔…〕交給園藝師行會的桑德雷",
+   "target": [
+    "桑德雷"
+   ],
+   "targetIds": [
+    1000292
+   ],
+   "qty": 1,
+   "kind": "hand-over"
+  }
+ ],
+ "itemRequirements": [
+  {
+   "param": "RITEM0",
+   "item": 5599,
+   "name": "1級碳化黑暗物質",
+   "count": 15,
+   "countBasis": "MEASURED client-lua-static: hooks.GetNpcTradeItemInfo row {RITEM0, count, hqFlag} of data/story/scenes/65543.json (equals the journal text count)",
+   "luaTradeRows": [
+    {
+     "count": 15,
+     "hqFlag": false
+    }
+   ],
+   "allCountsInText": [
+    15
+   ],
+   "sources": {
+    "item": 5599,
+    "name": "1級碳化黑暗物質",
+    "gatherable": [
+     {
+      "gatheringItemRow": 24,
+      "hidden": false,
+      "itemLevelRow": 20,
+      "itemLevel": 20,
+      "stars": 0,
+      "base": 35,
+      "slot": 5,
+      "gatheringType": 2,
+      "typeName": "採伐",
+      "botanistType": true,
+      "baseLevel": 20,
+      "places": [
+       {
+        "territory": 138,
+        "place": "骷髏谷",
+        "placeNameRow": 171,
+        "points": [
+         30098,
+         30099,
+         30100,
+         30101
+        ],
+        "placeless": false
+       }
+      ],
+      "pointCount": 4
+     },
+     {
+      "gatheringItemRow": 24,
+      "hidden": false,
+      "itemLevelRow": 20,
+      "itemLevel": 20,
+      "stars": 0,
+      "base": 164,
+      "slot": 4,
+      "gatheringType": 1,
+      "typeName": "碎石",
+      "botanistType": false,
+      "baseLevel": 20,
+      "places": [
+       {
+        "territory": 134,
+        "place": "三星里彎陷",
+        "placeNameRow": 163,
+        "points": [
+         30453,
+         30454,
+         30455,
+         30456
+        ],
+        "placeless": false
+       }
+      ],
+      "pointCount": 4
+     }
+    ],
+    "gatherableByBotanist": true,
+    "recipes": [],
+    "gilShops": []
+   }
+  }
+ ],
+ "rewards": {
+  "gil": 470,
+  "expFactor": 1400,
+  "items": [
+   {
+    "itemId": 2549,
+    "name": "新來者手斧",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2700,
+    "name": "棉布大地兜帽",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3341,
+    "name": "新來者工作褲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3561,
+    "name": "棉布工作手套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3790,
+    "name": "內襯鞣革大地鴨嘴靴",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4,
+    "hq": false
+   }
+  ],
+  "unlocks": [],
+  "evidence": "MEASURED local Quest sheet via data/story/quests"
+ },
+ "journal": [
+  "園藝師行會的弗弗茶好像很在意冒險者的裝備。",
+  "據說，如果換上與能力相符的裝備，那麼工作效率也將大大提升。除了去買新裝備，魔晶石工藝也是一種升級裝備的辦法。去西拉諾西亞的小麥酒港附近收集15個從前鑲嵌魔晶石需要的〔…〕，交給園藝師行會的桑德雷。",
+  "只要從用舊了的裝備上精製出魔晶石，就能提升裝備的效能了。如果想更詳細地了解魔晶石，最好去中薩納蘭的狼煙丘詢問那裡的人。等有機會挑戰魔晶石鑲嵌時，就去拜訪他們。\n\n※園藝師等級達到25級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65543.json (client-lua-static)",
+  "list": [
+   {
+    "scene": 0,
+    "roles": [
+     "offer",
+     "accepted"
+    ],
+    "talkLines": 7,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 1,
+    "roles": [
+     "npc-trade"
+    ],
+    "talkLines": 1,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 2,
+    "roles": [
+     "reward",
+     "completed",
+     "staged-cutscene"
+    ],
+    "talkLines": 9,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 3,
+    "roles": [
+     "empty"
+    ],
+    "talkLines": 0,
+    "yesNoReturn": null
+   }
+  ],
+  "npcTradeScenes": [
+   1
+  ],
+  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
+ },
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "multipleTradeScenes": false,
+ "blockers": [
+  "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+  "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+ ],
+ "status": "DATA ONLY; nothing played in the client; not in playable.json"
+}

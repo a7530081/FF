@@ -1,0 +1,82 @@
+{
+ "schema": "e27-doh-quest/1",
+ "lane": "doh-BTN",
+ "questId": 65729,
+ "nativeId": "ClsHrv999_00193",
+ "name": "如何加入園藝師行會",
+ "level": 1,
+ "genre": "",
+ "kind": "guild-join",
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "classJobRequired": null,
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "evidence": "MEASURED data/story/quests/quests/65729.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000294,
+  "name": "萊昂索",
+  "title": "行會接待員",
+  "territoryId": 133,
+  "levelRow": 1143529,
+  "position": [
+   -238.025,
+   8.0,
+   -142.931
+  ]
+ },
+ "todos": [],
+ "itemRequirements": [],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "items": [],
+  "optionalItems": [],
+  "unlocks": [],
+  "evidence": "MEASURED local Quest sheet via data/story/quests"
+ },
+ "journal": [],
+ "scenes": {
+  "source": "data/story/scenes/65729.json (client-lua-static)",
+  "list": [
+   {
+    "scene": 0,
+    "roles": [
+     "yes-no"
+    ],
+    "talkLines": 18,
+    "yesNoReturn": [
+     {
+      "kind": "return",
+      "method": "return",
+      "args": [
+       {
+        "select": {
+         "if": "0 <= p1:GetClassLevel(CLASS_JOB_HARVESTER)",
+         "then": {
+          "result": 6
+         },
+         "else": false
+        }
+       }
+      ],
+      "i": 31
+     }
+    ]
+   }
+  ],
+  "npcTradeScenes": [],
+  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
+ },
+ "capabilities": [
+  "guild-join"
+ ],
+ "unservedCapabilities": [],
+ "multipleTradeScenes": false,
+ "blockers": [],
+ "status": "DATA ONLY; nothing played in the client; not in playable.json"
+}

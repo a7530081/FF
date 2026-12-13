@@ -1,0 +1,205 @@
+{
+ "schema": "e27-doh-ltw-quest/1",
+ "status": "DATA ONLY; inert (nothing loads it). Engineering data: nothing was run in the client or against a server. A quest is registerable only when `gates` is empty.",
+ "questId": 65641,
+ "nativeId": "ClsTan000_00105",
+ "name": "皮革師蓋娃大姐",
+ "level": 1,
+ "genre": "皮革師任務",
+ "classJob": {
+  "id": 12,
+  "abbr": "LTW",
+  "name": "皮革師"
+ },
+ "requirements": {
+  "previous": [
+   65724
+  ],
+  "previousJoin": "all",
+  "classJobLevelRequired": 1,
+  "classJobRequired": null,
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "label": "MEASURED (Quest sheet export, data/story/quests/quests)"
+ },
+ "issuer": {
+  "enpcBaseId": 1000352,
+  "name": "蘭德爾",
+  "placement": {
+   "territory": 133,
+   "instanceId": 1143829,
+   "levelRow": {
+    "row": 1143829,
+    "territory": 133,
+    "match": "instanceId",
+    "distance": 0.0004,
+    "yaw": -0.4929429888725281,
+    "eventId": 0,
+    "radius": 1.0
+   },
+   "position": [
+    65.69,
+    8,
+    -147.4174
+   ],
+   "source": "data/original-client/npcs/133.json (ENpcResident/Level sheet export)",
+   "label": "MEASURED"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "todoText": null,
+   "targets": [
+    {
+     "enpcBaseId": 1000352,
+     "name": "蘭德爾",
+     "placement": {
+      "territory": 133,
+      "instanceId": 1143829,
+      "levelRow": {
+       "row": 1143829,
+       "territory": 133,
+       "match": "instanceId",
+       "distance": 0.0004,
+       "yaw": -0.4929429888725281,
+       "eventId": 0,
+       "radius": 1.0
+      },
+      "position": [
+       65.69,
+       8,
+       -147.4174
+      ],
+      "source": "data/original-client/npcs/133.json (ENpcResident/Level sheet export)",
+      "label": "MEASURED"
+     }
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "todoText": "和蓋娃對話",
+   "todoIndex": 0,
+   "qty": 1,
+   "targets": [
+    {
+     "enpcBaseId": 1000691,
+     "name": "蓋娃",
+     "placement": {
+      "territory": 133,
+      "instanceId": 1170781,
+      "levelRow": {
+       "row": 1170781,
+       "territory": 133,
+       "match": "instanceId",
+       "distance": 0.0003,
+       "yaw": -0.17492499947547913,
+       "eventId": 0,
+       "radius": 1.0
+      },
+      "position": [
+       71.9767,
+       8,
+       -166.5217
+      ],
+      "source": "data/original-client/npcs/133.json (ENpcResident/Level sheet export)",
+      "label": "MEASURED"
+     }
+    }
+   ]
+  }
+ ],
+ "capabilities": [],
+ "itemRequirements": [],
+ "tradeScenes": [],
+ "journalItemRefs": {
+  "SEQ_02": [
+   2416
+  ]
+ },
+ "rewards": {
+  "gil": 115,
+  "expFactor": 100,
+  "items": [
+   {
+    "itemId": 2416,
+    "name": "風化裁皮刀",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "unlockActions": [],
+  "unlockTraits": [],
+  "label": "MEASURED (Quest sheet export)"
+ },
+ "sceneEvidence": {
+  "script": "data/story/scenes/65641.json",
+  "scenes": 2,
+  "storyMap": {
+   "complete": true,
+   "basis": "structure",
+   "accept": {
+    "scenes": [
+     0
+    ],
+    "basis": "structure: QuestOffer/QuestAccepted calls"
+   },
+   "turnIn": {
+    "scene": 1,
+    "basis": "structure: QuestReward call"
+   },
+   "steps": [],
+   "unassignedScenes": []
+  },
+  "label": "MEASURED, coarse: not an e25 scene map"
+ },
+ "evidenceLabels": {
+  "itemRefs": "MEASURED: journal rawHex SeString Item payloads decoded (tools/e27-doh-ltw/_common.py item_refs)",
+  "placements": "MEASURED: npcs/<territory>.json"
+ },
+ "servedOnly": true,
+ "gates": [
+  {
+   "id": "scene-map-missing",
+   "state": "open",
+   "label": "MEASURED",
+   "evidence": [
+    "data/original-client/quests/scenes/<id>.json absent for every LTW chain quest (the folder holds 522 maps of other quests)",
+    "work/quest-data/cache/records.json and data/original-client/quests/index-quests.json hold none of the LTW quests (inputs of work/lane-scenes/scene_mapper.py and work/e25d/tools/build_playable_e25d.py)",
+    "the story-side map (data/story/jobquests/LTW.json chain[].scene.map) is coarse: no per-step alignment"
+   ]
+  },
+  {
+   "id": "class-12-not-modelled",
+   "state": "open",
+   "label": "MEASURED",
+   "evidence": [
+    "src/Reimagined.Runs/ClientQuests.cs:123 default class lookup excludes LTW. OF_DOH=1 enables ID 12 and category lookup only.",
+    "src/Reimagined.Runs/ClientQuests.cs:403 AcceptBlock tests the SELECTED job's level; there is no LTW level, the chain's levels (5..50) would be judged against another class",
+    "the class is granted by script param CLASSJOB 12 of quest 65641 (UNLOCK_IMAGE_CLASS_TAN, GEARSET_UNLOCK 1905); the Quest sheet has no ClassJobUnlock quest for ClassJob 12 (catalogue/job-quests.json classJobUnlockQuests is empty)"
+   ]
+  },
+  {
+   "id": "hand-over-flag-default-off",
+   "state": "open",
+   "label": "MEASURED",
+   "evidence": [
+    "hand-over is served only with OF_QUEST_ALLOW_HANDOVER=1 on the host (work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES comment; ClientQuests.cs HandOver doc)"
+   ]
+  },
+  {
+   "id": "guild-join-prerequisite-65724",
+   "state": "open",
+   "label": "MEASURED",
+   "evidence": [
+    "previous quest 65724 如何加入皮革師行會 is a guild-join dialogue (same shape as the nine in guild-join-results.json) but is not registered; its Quest.ClassJobUnlock is 0, so RunService.GuildJoin completes it and unlocks no class"
+   ]
+  }
+ ]
+}

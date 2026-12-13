@@ -1,0 +1,171 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66070,
+ "nativeId": "ClsWvr011_00534",
+ "name": "秀麗的裁縫師雷多倫特・羅斯",
+ "level": 1,
+ "method": "tools/e27-doh-WVR/build_defs.py: structure mapping read directly from data/story/scenes/<id>.json (QuestOffer / QuestAccepted / QuestReward calls); NOT work/lane-scenes/scene_mapper.py",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "structure (forced by a unique client call)",
+  "validationKeys": "none run: the lane-scenes answer keys (Sapphire 3.3 / previous build) do not cover crafter quests"
+ },
+ "sequences": [
+  0,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1002283,
+    "define": "ACTOR0",
+    "name": "瑪隆妮",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#3",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#3)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MARONNE"
+     ],
+     "talkLines": 7,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1003818,
+    "define": "ACTOR1",
+    "name": "雷多倫特・羅斯",
+    "listenerKind": "npc",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 1,
+   "scenes": [
+    {
+     "scene": 1,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": "ret#8 == true and ret#15",
+       "args": "[{\"result\": 15}, {\"expr\": \"ret#15[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "REDOLENTROSE",
+      "SYSTEM"
+     ],
+     "talkLines": 9,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 1,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 0.0,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {},
+ "questBattleIds": [],
+ "eventItemVars": []
+}

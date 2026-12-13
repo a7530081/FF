@@ -1,0 +1,602 @@
+{
+ "schema": "e27-doh-FSH-register/1",
+ "lane": "doh-FSH",
+ "status": "INERT: nothing here is read by the front or the rules host until the integrator merges the two definition files into playable.json",
+ "labels": "MEASURED = project data file / installed TC sheet row read by check_doh_fsh.py or fsh_data.py; INFERRED; OPEN",
+ "classNameNote": "the task text says 捕魚人; the installed TC ClassJob row 18 (FSH, Fisher) and JournalGenre 173 say 漁師 (MEASURED fsh-data.json classJob); 漁師 is used verbatim",
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "servable": [
+  66670,
+  66643
+ ],
+ "integration": {
+  "merge": [
+   {
+    "questId": 66670,
+    "into": "data/original-client/quests/playable.json quests[]",
+    "from": "e27-doh-FSH/66670.json .quest",
+    "sceneMap": "e27-doh-FSH/scenes/66670.json -> data/original-client/quests/scenes/66670.json"
+   },
+   {
+    "questId": 66643,
+    "into": "data/original-client/quests/playable.json quests[]",
+    "from": "e27-doh-FSH/66643.json .quest",
+    "sceneMap": "e27-doh-FSH/scenes/66643.json -> data/original-client/quests/scenes/66643.json"
+   }
+  ],
+  "preconditions": [
+   "OF_DOH=1 exposes FSH 18 and the class-category filter only in the test model. Class grant remains OPEN; Quest.ClassJobUnlock of 66670 is 0 in the sheet (MEASURED fsh-data.json), the class comes from 66643 QuestParam CLASSJOB 18 (MEASURED), no handler for that param exists (OPEN)",
+   "group \"class:FSH\" is a new group name (playable.json groups of existing entries are class:<family>); whether any reader switches on the group is OPEN",
+   "the two scene maps are hand-built by the structure rule of scene_mapper.py (INFERRED); scene_mapper records.json has no 漁師 quest. A live session must confirm: 66670 scene 0 on Talk to 恩・恩姆莉加 plays the join dialogue and a YesNo answer 1 completes it; 66643 scene 0 offer, scene 2 reward at 希希蒲",
+   "66643 grants 風化釣竿 2571 x1 and 沙蠶 2585 x99 (MEASURED reward rows; both in items.json); reward-slot / bag-full behaviour is the same as every other quest reward",
+   "the 66670 scene Lua calls GetClassLevel(CLASS_JOB_BLACKSMITH) (decoded literally, MEASURED data/story/scenes/66670.json); read as a copy-paste guard that is true for any character, INFERRED"
+  ],
+  "switches": "none: the files are read by nothing; after merge both quests are offered through the existing guild-join / cutscene-free path with no new OF_* switch"
+ },
+ "quests": [
+  {
+   "questId": 66670,
+   "name": "如何加入漁師行會",
+   "level": 1,
+   "previous": [],
+   "status": "servable",
+   "definitionFile": "66670.json",
+   "sceneMapFile": "scenes/66670.json",
+   "blockers": []
+  },
+  {
+   "questId": 66643,
+   "name": "代理漁頭希希蒲",
+   "level": 1,
+   "previous": [
+    66670
+   ],
+   "status": "servable",
+   "definitionFile": "66643.json",
+   "sceneMapFile": "scenes/66643.json",
+   "blockers": []
+  },
+  {
+   "questId": 66644,
+   "name": "弱小的魚與挑戰者",
+   "level": 1,
+   "previous": [
+    66643
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4870 (羅敏薩鯷魚): 9 FishingSpot rows, FishParameter rows [5], Recipe rows 0, GatheringItem rows 0; shop route: ['shop 262210 price 7 seller 荷拉斯菲斯 魚商(territories [128])', 'shop 262559 price 7 seller 開朗的漁師 季節商店(territories [137])', 'shop 262894 price 7 seller 開朗的漁師 季節商店(territories [137])', 'shop 263009 price 7 seller 開朗的漁師 季節商店(territories [137])']; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66644.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 5 x 羅敏薩鯷魚 (4870, HQ flag false) to 希希蒲 1000857: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66645,
+   "name": "因地投餌",
+   "level": 5,
+   "previous": [
+    66644
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4874 (海港鯡): 12 FishingSpot rows, FishParameter rows [15], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66645.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 3 x 海港鯡 (4874, HQ flag false) to 希希蒲 1000857: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66646,
+   "name": "魚中公主",
+   "level": 10,
+   "previous": [
+    66645
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4930 (公主鱒): 4 FishingSpot rows, FishParameter rows [11], Recipe rows 0, GatheringItem rows 0; shop route: ['shop 262210 price 10 seller 荷拉斯菲斯 魚商(territories [128])', 'shop 262559 price 10 seller 開朗的漁師 季節商店(territories [137])', 'shop 262894 price 10 seller 開朗的漁師 季節商店(territories [137])', 'shop 263009 price 10 seller 開朗的漁師 季節商店(territories [137])']; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66646.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 1 x 公主鱒 (4930, HQ flag false) to 希希蒲 1000857: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66647,
+   "name": "銀光閃閃",
+   "level": 15,
+   "previous": [
+    66646
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4882 (海神刀): 2 FishingSpot rows, FishParameter rows [38], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66647.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3, 4, 5, 6, 7]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 4 hand over 5 x 海神刀 (4882, HQ flag false) to 圖圖盧恩 1003516: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    },
+    {
+     "kind": "step-chain",
+     "details": [
+      "ToDo chain 1:圖圖盧恩 -> 2:希希蒲 -> 3:瓦瓦拉哥 -> 4:圖圖盧恩 -> 255:希希蒲: talk / hand-over steps with no measured scene order (order-dp)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66648,
+   "name": "欺瞞的擬餌",
+   "level": 20,
+   "previous": [
+    66647
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4955 (暖水鱒): 6 FishingSpot rows, FishParameter rows [51], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66648.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 5 x 暖水鱒 (4955, HQ flag false) to 圖圖盧恩 1003516: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66649,
+   "name": "善用食物鏈",
+   "level": 25,
+   "previous": [
+    66648
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4963 (黑鯰魚): 2 FishingSpot rows, FishParameter rows [64], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66649.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 1 x 黑鯰魚 (4963, HQ flag false) to 希希蒲 1000857: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66650,
+   "name": "夜晚的釣線",
+   "level": 30,
+   "previous": [
+    66649
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4898 (滿月沙丁魚): 6 FishingSpot rows, FishParameter rows [83], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66650.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3, 4, 5, 6, 7]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 3 hand over 10 x 滿月沙丁魚 (4898, HQ flag false) to 托克提克斯 1003628: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    },
+    {
+     "kind": "step-chain",
+     "details": [
+      "ToDo chain 1:托克提克斯 -> 2:瓦瓦拉哥 -> 3:托克提克斯 -> 255:希希蒲: talk / hand-over steps with no measured scene order (order-dp)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66651,
+   "name": "魚游熱砂",
+   "level": 35,
+   "previous": [
+    66650
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "cross-territory",
+     "details": [
+      "ToDo territories [129, 146]"
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "5033 (沙鯰魚): 1 FishingSpot rows, FishParameter rows [96], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66651.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3, 4]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 1 x 沙鯰魚 (5033, HQ flag false) to 托克提克斯 1003628: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    },
+    {
+     "kind": "step-chain",
+     "details": [
+      "ToDo chain 1:烏・葛洛姆麗 -> 255:托克提克斯: talk / hand-over steps with no measured scene order (order-dp)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66652,
+   "name": "雨中垂釣",
+   "level": 40,
+   "previous": [
+    66651
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4905 (求雨魚): 2 FishingSpot rows, FishParameter rows [117], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66652.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3, 4]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 5 x 求雨魚 (4905, HQ flag false) to 西貝爾 1003629: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    },
+    {
+     "kind": "step-chain",
+     "details": [
+      "ToDo chain 1:西貝爾 -> 255:西貝爾: talk / hand-over steps with no measured scene order (order-dp)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66653,
+   "name": "雲破魚現",
+   "level": 45,
+   "previous": [
+    66652
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "cross-territory",
+     "details": [
+      "ToDo territories [129, 155]"
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "5040 (破雲飛魚): 2 FishingSpot rows, FishParameter rows [134], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66653.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3, 4, 5, 6]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 255 hand over 5 x 破雲飛魚 (5040, HQ flag false) to 希希蒲 1000857: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    },
+    {
+     "kind": "step-chain",
+     "details": [
+      "ToDo chain 1:西貝爾 -> 2:菲米尼南 -> 255:希希蒲: talk / hand-over steps with no measured scene order (order-dp)"
+     ]
+    }
+   ]
+  },
+  {
+   "questId": 66654,
+   "name": "網倉大危機",
+   "level": 50,
+   "previous": [
+    66653
+   ],
+   "status": "blocked",
+   "definitionFile": null,
+   "sceneMapFile": null,
+   "blockers": [
+    {
+     "kind": "class-category",
+     "details": [
+      "FSH 18 category 19 is test-only under OF_DOH=1. Class grant OPEN."
+     ]
+    },
+    {
+     "kind": "fish-acquisition",
+     "details": [
+      "4917 (馬茲拉雅槍魚): 2 FishingSpot rows, FishParameter rows [165], Recipe rows 0, GatheringItem rows 0; shop route: none; no fishing system in the sources"
+     ]
+    },
+    {
+     "kind": "no-scene-map",
+     "details": [
+      "data/original-client/quests/scenes/66654.json does not exist; scene map not produced by scene_mapper.py (records.json has no 漁師 quest); scenes in the Lua [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]"
+     ]
+    },
+    {
+     "kind": "real-item-trade",
+     "details": [
+      "seq 4 hand over 1 x 馬茲拉雅槍魚 (4917, HQ flag false) to 希希蒲 1000857: an inventory Item, not an EventItem; ClientQuests.HandOver never checks or removes inventory (its doc comment, ClientQuests.cs:549-552)"
+     ]
+    },
+    {
+     "kind": "step-chain",
+     "details": [
+      "ToDo chain 1:西貝爾 -> 2:圖圖盧恩 -> 3:瓦瓦拉哥 -> 4:希希蒲 -> 255:希希蒲: talk / hand-over steps with no measured scene order (order-dp)"
+     ]
+    }
+   ]
+  }
+ ],
+ "chainOutOfScope": [
+  {
+   "id": 67621,
+   "name": "回歸故鄉",
+   "level": 50,
+   "expansion": {
+    "id": 1,
+    "name": "蒼天伊修加爾德"
+   },
+   "label": "MEASURED data/story/quests/quests/67621.json expansion"
+  }
+ ],
+ "codexReview": {
+  "packs": [
+   "work/codex/systems/crafting (recipes 1,2,3)",
+   "work/codex/systems/gathering (points 30012, 30013, 32843)"
+  ],
+  "rowsMatchSheets": "MEASURED by check_doh_fsh.py: every pack row equals the sheet (Recipe CraftType/ItemResult/AmountResult, GatheringPoint Base/Territory/PlaceName/Type)",
+  "gatheringTypeNames": {
+   "0": "採掘",
+   "1": "碎石",
+   "2": "採伐",
+   "3": "割草",
+   "4": "●銛",
+   "5": "●銛"
+  },
+  "gatheringPointBaseTypesPresent": [
+   0,
+   1,
+   2,
+   3,
+   5
+  ],
+  "craftTypeNames": {
+   "0": "木工",
+   "1": "鍛造",
+   "2": "甲冑",
+   "3": "金工",
+   "4": "皮革",
+   "5": "裁縫",
+   "6": "鍊金",
+   "7": "烹調"
+  },
+  "dohDolJobIndex": {
+   "CRP": 0,
+   "BSM": 1,
+   "ARM": 2,
+   "GSM": 3,
+   "LTW": 4,
+   "WVR": 5,
+   "ALC": 6,
+   "CUL": 7,
+   "MIN": 0,
+   "BTN": 1,
+   "FSH": 2
+  },
+  "mismatches": [
+   {
+    "id": "FSH-1",
+    "text": "The gathering pack models GatheringPoint -> GatheringPointBase -> GatheringItem only. 漁師 fish are not there: GatheringPointBase has no GatheringType 4 row and every fish of the class quests has 0 GatheringItem and 0 Recipe rows; they live in FishingSpot (Item[0..9], territory, place, level) and FishParameter. The pack cannot represent 漁師 at all (MEASURED sheets)."
+   },
+   {
+    "id": "FSH-2",
+    "text": "GatheringType rows 4 and 5 both read ●銛 in the TC sheet, so the sheet gives no distinct fishing type name; the pack passes typeName through (a type-5 spearfishing point would print ●銛) (MEASURED)."
+   },
+   {
+    "id": "FSH-3",
+    "text": "DohDolJobIndex collides across categories: FSH 2 = ARM 2 (CraftType 2 甲冑) and CRP/MIN 0, BSM/BTN 1; only ClassJobCategory (32 gatherer, 33 crafter) separates them. The crafting spec correctly says craftType is not a ClassJob id; any tool-class -> type rule keyed on DohDolJobIndex alone would map FSH to 甲冑 (values MEASURED, the risk INFERRED)."
+   },
+   {
+    "id": "FSH-4",
+    "text": "The gathering spec asks the host for a tool category, but no source for rods and bait exists in the pack: rods are Item rows with ClassJobCategory 19 (漁師) / classJobUse 18 (items.json 2571), bait is a separate Item class (2585) (MEASURED); nothing models bait, bite or hook."
+   },
+   {
+    "id": "FSH-5",
+    "text": "Both packs ship samples of other classes only (鍛造 recipes, 採伐/採掘 points): no 漁師 sample, so the class is untested by Codex (MEASURED pack contents)."
+   }
+  ]
+ }
+}

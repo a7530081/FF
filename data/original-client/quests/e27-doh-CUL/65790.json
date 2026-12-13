@@ -1,0 +1,333 @@
+{
+ "acceptEvents": [],
+ "actors": [
+  {
+   "dataset": {
+    "evidence": "project dataset data/original-client/npcs/128.json",
+    "layer": "QST_ENPC02",
+    "levelRow": 1673087,
+    "name": "林格薩斯",
+    "position": [
+     -54.6426,
+     43.9917,
+     -151.2017
+    ],
+    "territory": 128
+   },
+   "define": "ACTOR0",
+   "enpcBaseId": 1000947,
+   "name": "林格薩斯"
+  }
+ ],
+ "allCapabilitiesServed": true,
+ "capabilitiesNeeded": [
+  "hand-over"
+ ],
+ "enabled": false,
+ "expansion": "新生艾奧傑亞",
+ "gateFree": false,
+ "gates": [
+  {
+   "evidence": "MEASURED src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock; re-read by doh_cul.py check",
+   "id": "cul-class-not-modelled",
+   "text": "CUL 15 and its category are mapped only under OF_DOH=1. No CUL progression track validates the required CUL level 1"
+  },
+  {
+   "evidence": "MEASURED ClientQuests.cs HandOver summary and body; Codex crafting README",
+   "id": "hand-over-ignores-items",
+   "text": "QuestRules.HandOver (ClientQuests.cs) checks the step and NPC only, removes nothing and was written for EventItems (2000xxx); these are normal Item rows the player must craft, and crafting has no front entry (work/codex/systems/crafting README: not mounted). Registering would let the step complete without the dish."
+  }
+ ],
+ "handOver": [
+  {
+   "actor": "ACTOR0",
+   "actorId": 1000947,
+   "actorName": "林格薩斯",
+   "evidence": "client-lua-static (scenes/65790.json hooks.GetNpcTradeItemInfo)",
+   "items": [
+    {
+     "count": 1,
+     "hqFlag": false,
+     "ingredients": [
+      {
+       "gathering": {
+        "gatheringItemRows": [
+         134
+        ],
+        "gatheringTypes": [
+         "採伐"
+        ],
+        "minGatheringLevel": 5,
+        "placeNamesSample": [
+         "私語巨木"
+        ],
+        "pointBaseRows": [
+         13
+        ],
+        "pointCount": 4,
+        "pointRowsSample": [
+         30019,
+         30020,
+         30021,
+         30082
+        ],
+        "territories": [
+         154
+        ]
+       },
+       "gilShopCount": 9,
+       "gilShops": [
+        {
+         "price": 3,
+         "sellers": 1,
+         "shop": 262174
+        },
+        {
+         "price": 3,
+         "sellers": 1,
+         "shop": 262182
+        },
+        {
+         "price": 3,
+         "sellers": 1,
+         "shop": 262192
+        },
+        {
+         "price": 3,
+         "sellers": 1,
+         "shop": 262202
+        },
+        {
+         "price": 3,
+         "sellers": 43,
+         "shop": 262462
+        }
+       ],
+       "gilShopsWithSeller": 9,
+       "item": 5498,
+       "kind": "gathering+gil-shop",
+       "name": "楓樹樹汁",
+       "quantity": 1
+      },
+      {
+       "item": 2,
+       "kind": "crystal",
+       "name": "火之碎晶",
+       "quantity": 1
+      }
+     ],
+     "itemId": 4849,
+     "name": "楓糖漿",
+     "questLevel": 1,
+     "recipes": [
+      {
+       "canHq": true,
+       "craftType": 7,
+       "gates": {},
+       "materials": [
+        {
+         "item": 5498,
+         "quantity": 1
+        },
+        {
+         "item": 2,
+         "quantity": 1
+        }
+       ],
+       "recipeClassJobLevel": 1,
+       "recipeId": 902,
+       "recipeLevelRow": 1,
+       "result": 4849,
+       "resultQuantity": 3,
+       "simple": true
+      }
+     ],
+     "ritem": "RITEM0",
+     "slot": 1,
+     "todoCountFilter": "NQ_OR_HQ"
+    }
+   ],
+   "sequence": 255,
+   "sequenceDefine": "SEQ_FINISH"
+  }
+ ],
+ "issuer": {
+  "enpcBaseId": 1000947,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 1673087,
+  "name": "林格薩斯",
+  "position": [
+   -54.643,
+   43.992,
+   -151.202
+  ],
+  "territoryId": 128
+ },
+ "job": "CUL",
+ "journal": {
+  "category": "能工巧匠職業任務",
+  "categoryId": 87,
+  "genre": "烹調師任務",
+  "genreId": 170,
+  "section": "職業任務"
+ },
+ "lane": "doh-CUL",
+ "level": 1,
+ "live": false,
+ "missingCapabilities": [],
+ "name": "百味的要領",
+ "nativeId": "ClsCul021_00254",
+ "open": [
+  "real client behaviour of every scene (nothing was played)",
+  "CUL job level source and exp for the class (no CUL job exists in the rules)",
+  "HQ requirement: only the trade-row flag and the GetTodoArgs filter are read; the window text was not seen"
+ ],
+ "questId": 65790,
+ "receiver": {
+  "enpcBaseId": 1000947,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 1673087,
+  "name": "林格薩斯",
+  "position": [
+   -54.643,
+   43.992,
+   -151.202
+  ],
+  "territoryId": 128
+ },
+ "registered": false,
+ "requirements": {
+  "classJobCategory": {
+   "id": 16,
+   "name": "烹調師"
+  },
+  "classJobRequiredId": 15,
+  "evidence": "MEASURED Quest sheet + data/story",
+  "previous": [
+   65807
+  ],
+  "previousJoin": "all",
+  "questSheet": {
+   "ClassJobCategory0": 16,
+   "ClassJobRequired": 15,
+   "ClassJobUnlock": 0,
+   "ExpFactor": 300,
+   "GilReward": 0,
+   "IssuerStart": 1000947,
+   "Name": "百味的要領",
+   "TargetEnd": 1000947
+  }
+ },
+ "rewards": {
+  "expAmount": null,
+  "expFactor": 300,
+  "gil": 0,
+  "items": [
+   {
+    "count": 30,
+    "itemId": 5518,
+    "name": "岩鹽",
+    "stain": 0
+   },
+   {
+    "count": 1,
+    "itemId": 2961,
+    "name": "草布無領襯衫",
+    "stain": 43
+   }
+  ],
+  "optionalItems": [],
+  "unlockParams": [
+   {
+    "instruction": "HOW_TO_28",
+    "value": 28
+   }
+  ]
+ },
+ "sceneKinds": {
+  "animation": 14,
+  "bgm": 1,
+  "camera": 8,
+  "fade": 4,
+  "gaze": 1,
+  "howto": 1,
+  "position": 5,
+  "quest_accepted": 1,
+  "quest_completed": 1,
+  "quest_offer": 1,
+  "quest_reward": 1,
+  "return": 8,
+  "script_function": 1,
+  "spawn": 2,
+  "system_talk": 5,
+  "talk": 16,
+  "trade": 3,
+  "turn": 13,
+  "visibility": 2,
+  "wait": 23
+ },
+ "sceneMap": {
+  "accept": {
+   "basis": "structure: QuestOffer/QuestAccepted calls",
+   "scenes": [
+    0
+   ]
+  },
+  "basis": "structure",
+  "complete": true,
+  "noUnassignedContent": false,
+  "steps": [],
+  "turnIn": {
+   "basis": "structure: QuestReward call",
+   "scene": 2
+  },
+  "unassignedScenes": [
+   1
+  ]
+ },
+ "sceneRoles": {
+  "0": [
+   "quest_accepted",
+   "quest_offer"
+  ],
+  "1": [
+   "trade"
+  ],
+  "2": [
+   "quest_completed",
+   "quest_reward",
+   "trade"
+  ],
+  "3": []
+ },
+ "schema": "e27-doh-cul-definition/1",
+ "sequences": [
+  {
+   "listeners": [
+    {
+     "id": 1000947,
+     "kind": "ENpcResident",
+     "name": "林格薩斯",
+     "role": "target",
+     "todoIndex": 0,
+     "uint8A": 1
+    }
+   ],
+   "seq": 255
+  }
+ ],
+ "todos": [
+  {
+   "completesSeq": 255,
+   "index": 0,
+   "levelRows": [
+    1673087
+   ],
+   "qty": 1,
+   "targets": [
+    "林格薩斯"
+   ],
+   "text": "將〔…〕交給林格薩斯"
+  }
+ ]
+}

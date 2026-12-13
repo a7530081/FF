@@ -1,0 +1,429 @@
+{
+ "schema": "e27-doh-register/1",
+ "lane": "doh-BTN",
+ "defaultOff": true,
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "note": "INERT: nothing here is read by the host. An integrator merges \"quests\" into a playable.json-shaped list only after the gates in \"gates\" are closed. No quest is claimed live-playable.",
+ "classJob": {
+  "id": 17,
+  "abbr": "BTN",
+  "nameTC": "園藝師",
+  "evidence": "MEASURED ClassJob row 17"
+ },
+ "guildJoin": {
+  "questId": 65729,
+  "name": "如何加入園藝師行會",
+  "issuer": "ENpc 萊昂索 (1000294, MEASURED issuer of 65729 in data/story/quests/quests/65729.json)",
+  "sceneReturns": [
+   {
+    "cond": null,
+    "args": "[{\"select\": {\"if\": \"0 <= p1:GetClassLevel(CLASS_JOB_HARVESTER)\", \"then\": {\"result\": 6}, \"else\": false}}]"
+   },
+   {
+    "cond": null,
+    "args": "[]"
+   }
+  ],
+  "evidence": "client-lua-static (data/story/scenes/65729.json scene 0 returns)"
+ },
+ "gates": [
+  "G1 OF_DOH=1 supplies BTN=17 and category lookup only. Verify job unlock and progression before registration.",
+  "G2 scene->step mapping for DoL/DoH quests (scene_mapper over data/story/scenes) must be generated and reviewed (INFERRED here)",
+  "G3 hand-over quantity: MEASURED from the decoded quest Lua trade rows (GetNpcTradeItemInfo, equal to the journal text); what the client NpcTrade window actually shows and sends is unmeasured (OPEN, needs a live session)",
+  "G4 item supply: gathering rules (codex gathering pack, default-off) or an equivalent must be wired before any RITEM can be held",
+  "G5 OF_QUEST_ALLOW_HANDOVER=1 on host and front (hand-over is gated default-off)"
+ ],
+ "quests": [
+  {
+   "questId": 65729,
+   "name": "如何加入園藝師行會",
+   "level": 1,
+   "file": "65729.json",
+   "capabilities": [
+    "guild-join"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [],
+   "multipleTradeScenes": false,
+   "itemRequirements": [],
+   "registerNow": false,
+   "blockers": []
+  },
+  {
+   "questId": 65539,
+   "name": "首席園藝師弗弗茶",
+   "level": 1,
+   "file": "65539.json",
+   "capabilities": [],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65729
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=None / category=1"
+   ]
+  },
+  {
+   "questId": 65744,
+   "name": "園藝的恩惠",
+   "level": 1,
+   "file": "65744.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65539
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5509,
+     "name": "乳膠",
+     "count": 10,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 2
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65540,
+   "name": "帶上笑容",
+   "level": 5,
+   "file": "65540.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65744
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5498,
+     "name": "楓樹樹汁",
+     "count": 10,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 9
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65541,
+   "name": "戰前的準備",
+   "level": 10,
+   "file": "65541.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65540
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5352,
+     "name": "烏鴉之羽",
+     "count": 10,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 3
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65542,
+   "name": "自私自利的下場",
+   "level": 15,
+   "file": "65542.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65541
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 4832,
+     "name": "馬鬱蘭",
+     "count": 10,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [6] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65543,
+   "name": "園藝師的修養",
+   "level": 20,
+   "file": "65543.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65542
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5599,
+     "name": "1級碳化黑暗物質",
+     "count": 15,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65544,
+   "name": "飄上雲海的芳香",
+   "level": 25,
+   "file": "65544.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65543
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5542,
+     "name": "甘菊",
+     "count": 15,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [3] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65545,
+   "name": "自然的洗禮",
+   "level": 30,
+   "file": "65545.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65544
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 4813,
+     "name": "鱷梨",
+     "count": 15,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65546,
+   "name": "凱旋的晚宴",
+   "level": 35,
+   "file": "65546.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65545
+   ],
+   "multipleTradeScenes": true,
+   "itemRequirements": [
+    {
+     "item": 4839,
+     "name": "月桂",
+     "count": 20,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [3, 5] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65547,
+   "name": "菜餚中的回憶",
+   "level": 40,
+   "file": "65547.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [
+    "event-item/eobj"
+   ],
+   "servedOnly": false,
+   "previous": [
+    65546
+   ],
+   "multipleTradeScenes": true,
+   "itemRequirements": [
+    {
+     "item": 4792,
+     "name": "櫛瓜",
+     "count": 20,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "event item(s) ['特製香燴時蔬'] are produced by another step (event item grant not a served capability)",
+    "scenes [5] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65548,
+   "name": "戰火仍未平息",
+   "level": 45,
+   "file": "65548.json",
+   "capabilities": [
+    "hand-over"
+   ],
+   "unservedCapabilities": [],
+   "servedOnly": true,
+   "previous": [
+    65547
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5536,
+     "name": "槲寄生",
+     "count": 20,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  },
+  {
+   "questId": 65549,
+   "name": "希望的種子",
+   "level": 50,
+   "file": "65549.json",
+   "capabilities": [
+    "hand-over",
+    "cutscene"
+   ],
+   "unservedCapabilities": [
+    "event-item/eobj"
+   ],
+   "servedOnly": false,
+   "previous": [
+    65548
+   ],
+   "multipleTradeScenes": false,
+   "itemRequirements": [
+    {
+     "item": 5395,
+     "name": "雲杉原木",
+     "count": 3,
+     "gatherableByBotanist": true,
+     "recipes": 0,
+     "gilShops": 0
+    }
+   ],
+   "registerNow": false,
+   "blockers": [
+    "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+    "cutscene file ['cut/ffxiv/clshrv/clshrv50010/clshrv50010.cutb']",
+    "script event object [2001899] (EObj interaction not a served capability; sheet name empty)",
+    "scenes [9] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+   ]
+  }
+ ]
+}

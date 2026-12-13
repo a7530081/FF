@@ -1,0 +1,644 @@
+{
+ "acceptEvents": [],
+ "actors": [
+  {
+   "dataset": {
+    "evidence": "project dataset data/original-client/npcs/128.json",
+    "layer": "QST_ENPC02",
+    "levelRow": 1673087,
+    "name": "林格薩斯",
+    "position": [
+     -54.6426,
+     43.9917,
+     -151.2017
+    ],
+    "territory": 128
+   },
+   "define": "ACTOR0",
+   "enpcBaseId": 1000947,
+   "name": "林格薩斯"
+  },
+  {
+   "dataset": {
+    "evidence": "project dataset data/original-client/npcs/128.json",
+    "layer": "QST_ENPC02",
+    "levelRow": 3277403,
+    "name": "拉蒂莎",
+    "position": [
+     -58.8541,
+     42.2827,
+     -164.0498
+    ],
+    "territory": 128
+   },
+   "define": "ACTOR1",
+   "enpcBaseId": 1001537,
+   "name": "拉蒂莎"
+  }
+ ],
+ "allCapabilitiesServed": true,
+ "capabilitiesNeeded": [
+  "hand-over"
+ ],
+ "enabled": false,
+ "expansion": "新生艾奧傑亞",
+ "gateFree": false,
+ "gates": [
+  {
+   "evidence": "MEASURED src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock; re-read by doh_cul.py check",
+   "id": "cul-class-not-modelled",
+   "text": "CUL 15 and its category are mapped only under OF_DOH=1. No CUL progression track validates the required CUL level 45"
+  },
+  {
+   "evidence": "MEASURED ClientQuests.cs HandOver summary and body; Codex crafting README",
+   "id": "hand-over-ignores-items",
+   "text": "QuestRules.HandOver (ClientQuests.cs) checks the step and NPC only, removes nothing and was written for EventItems (2000xxx); these are normal Item rows the player must craft, and crafting has no front entry (work/codex/systems/crafting README: not mounted). Registering would let the step complete without the dish."
+  },
+  {
+   "evidence": "MEASURED scenes hooks GetNpcTradeItemInfo / GetTodoArgs / IsQualified; meaning of the flag INFERRED; Codex CraftingRules.cs",
+   "id": "hq-dish-required",
+   "text": "the trade rows carry the HQ flag true and/or the Lua item-count filter is HQ for 澤梅爾家風味焗菜; the Codex crafting pack settles normal quality only (CompleteNormal) and its TakeMaterials refuses HQ inputs, so no HQ dish can be produced"
+  }
+ ],
+ "handOver": [
+  {
+   "actor": "ACTOR1",
+   "actorId": 1001537,
+   "actorName": "拉蒂莎",
+   "evidence": "client-lua-static (scenes/65805.json hooks.GetNpcTradeItemInfo)",
+   "items": [
+    {
+     "count": 1,
+     "hqFlag": true,
+     "ingredients": [
+      {
+       "gathering": {
+        "gatheringItemRows": [
+         187
+        ],
+        "gatheringTypes": [
+         "割草"
+        ],
+        "minGatheringLevel": 20,
+        "placeNamesSample": [
+         "沙門"
+        ],
+        "pointBaseRows": [
+         38
+        ],
+        "pointCount": 4,
+        "pointRowsSample": [
+         30102,
+         30103,
+         30104,
+         30114
+        ],
+        "territories": [
+         145
+        ]
+       },
+       "item": 4787,
+       "kind": "gathering",
+       "name": "新薯",
+       "quantity": 1
+      },
+      {
+       "gathering": {
+        "gatheringItemRows": [
+         149
+        ],
+        "gatheringTypes": [
+         "割草"
+        ],
+        "minGatheringLevel": 15,
+        "placeNamesSample": [
+         "豐饒神井"
+        ],
+        "pointBaseRows": [
+         18
+        ],
+        "pointCount": 4,
+        "pointRowsSample": [
+         30068,
+         30069,
+         30070,
+         30071
+        ],
+        "territories": [
+         140
+        ]
+       },
+       "gilShopCount": 3,
+       "gilShops": [
+        {
+         "price": 5,
+         "sellers": 1,
+         "shop": 262174
+        },
+        {
+         "price": 5,
+         "sellers": 43,
+         "shop": 262472
+        },
+        {
+         "price": 5,
+         "sellers": 1,
+         "shop": 262695
+        }
+       ],
+       "gilShopsWithSeller": 3,
+       "item": 4829,
+       "kind": "gathering+gil-shop",
+       "name": "大蒜",
+       "quantity": 1
+      },
+      {
+       "gathering": {
+        "gatheringItemRows": [
+         183
+        ],
+        "gatheringTypes": [
+         "割草"
+        ],
+        "minGatheringLevel": 15,
+        "placeNamesSample": [
+         "執掌峽谷"
+        ],
+        "pointBaseRows": [
+         25
+        ],
+        "pointCount": 4,
+        "pointRowsSample": [
+         30072,
+         30073,
+         30074,
+         30075
+        ],
+        "territories": [
+         141
+        ]
+       },
+       "gilShopCount": 3,
+       "gilShops": [
+        {
+         "price": 13,
+         "sellers": 1,
+         "shop": 262174
+        },
+        {
+         "price": 13,
+         "sellers": 43,
+         "shop": 262472
+        },
+        {
+         "price": 13,
+         "sellers": 1,
+         "shop": 262695
+        }
+       ],
+       "gilShopsWithSeller": 3,
+       "item": 4830,
+       "kind": "gathering+gil-shop",
+       "name": "黑胡椒",
+       "quantity": 1
+      },
+      {
+       "gathering": {
+        "gatheringItemRows": [
+         125
+        ],
+        "gatheringTypes": [
+         "採伐"
+        ],
+        "minGatheringLevel": 40,
+        "placeNamesSample": [
+         "接雨草樹林"
+        ],
+        "pointBaseRows": [
+         137
+        ],
+        "pointCount": 4,
+        "pointRowsSample": [
+         30349,
+         30350,
+         30351,
+         30352
+        ],
+        "territories": [
+         137
+        ]
+       },
+       "item": 4844,
+       "kind": "gathering",
+       "name": "肉豆蔻",
+       "quantity": 1
+      },
+      {
+       "item": 4852,
+       "kind": "recipe",
+       "name": "奶油",
+       "quantity": 1,
+       "recipes": [
+        {
+         "canHq": true,
+         "craftType": 7,
+         "gates": {},
+         "materials": [
+          {
+           "item": 4753,
+           "quantity": 1
+          },
+          {
+           "item": 2,
+           "quantity": 1
+          }
+         ],
+         "recipeClassJobLevel": 6,
+         "recipeId": 912,
+         "recipeLevelRow": 6,
+         "result": 4852,
+         "resultQuantity": 3,
+         "simple": true
+        }
+       ],
+       "subIngredients": [
+        {
+         "gilShopCount": 11,
+         "gilShops": [
+          {
+           "price": 4,
+           "sellers": 1,
+           "shop": 262174
+          },
+          {
+           "price": 4,
+           "sellers": 1,
+           "shop": 262182
+          },
+          {
+           "price": 4,
+           "sellers": 1,
+           "shop": 262192
+          },
+          {
+           "price": 4,
+           "sellers": 1,
+           "shop": 262202
+          },
+          {
+           "price": 4,
+           "sellers": 1,
+           "shop": 262350
+          }
+         ],
+         "gilShopsWithSeller": 11,
+         "item": 4753,
+         "kind": "gil-shop",
+         "name": "水牛奶",
+         "quantity": 1
+        },
+        {
+         "item": 2,
+         "kind": "crystal",
+         "name": "火之碎晶",
+         "quantity": 1
+        }
+       ]
+      },
+      {
+       "item": 4769,
+       "kind": "mob-drop-reference",
+       "mobDropReference": {
+        "bnpcNameSample": [
+         [
+          645,
+          "泥沼蠑螈"
+         ],
+         [
+          1831,
+          "鈍口螈"
+         ],
+         [
+          2014,
+          "翡翠火焰蜥蜴"
+         ],
+         [
+          2060,
+          "斑紋泥沼蠑螈"
+         ],
+         [
+          2409,
+          "護領水蜥"
+         ],
+         [
+          8139,
+          "靜水泥沼蠑螈"
+         ]
+        ],
+        "edges": 6,
+        "evidence": "reference tier: data/original-client/items/loot.json mobDropRelations (community MobDrop edges; not TC-verified, no probability/placement)"
+       },
+       "name": "水蜥尾肉",
+       "quantity": 1
+      },
+      {
+       "item": 2,
+       "kind": "crystal",
+       "name": "火之碎晶",
+       "quantity": 5
+      },
+      {
+       "item": 7,
+       "kind": "crystal",
+       "name": "水之碎晶",
+       "quantity": 5
+      }
+     ],
+     "itemId": 4679,
+     "name": "澤梅爾家風味焗菜",
+     "questLevel": 45,
+     "recipes": [
+      {
+       "canHq": true,
+       "craftType": 7,
+       "gates": {},
+       "materials": [
+        {
+         "item": 4787,
+         "quantity": 1
+        },
+        {
+         "item": 4829,
+         "quantity": 1
+        },
+        {
+         "item": 4830,
+         "quantity": 1
+        },
+        {
+         "item": 4844,
+         "quantity": 1
+        },
+        {
+         "item": 4852,
+         "quantity": 1
+        },
+        {
+         "item": 4769,
+         "quantity": 1
+        },
+        {
+         "item": 2,
+         "quantity": 5
+        },
+        {
+         "item": 7,
+         "quantity": 5
+        }
+       ],
+       "recipeClassJobLevel": 44,
+       "recipeId": 1503,
+       "recipeLevelRow": 44,
+       "result": 4679,
+       "resultQuantity": 3,
+       "simple": true
+      }
+     ],
+     "ritem": "RITEM0",
+     "slot": 1,
+     "todoCountFilter": "HQ"
+    }
+   ],
+   "sequence": 255,
+   "sequenceDefine": "SEQ_FINISH"
+  }
+ ],
+ "issuer": {
+  "enpcBaseId": 1000947,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 1673087,
+  "name": "林格薩斯",
+  "position": [
+   -54.643,
+   43.992,
+   -151.202
+  ],
+  "territoryId": 128
+ },
+ "job": "CUL",
+ "journal": {
+  "category": "能工巧匠職業任務",
+  "categoryId": 87,
+  "genre": "烹調師任務",
+  "genreId": 170,
+  "section": "職業任務"
+ },
+ "lane": "doh-CUL",
+ "level": 45,
+ "live": false,
+ "missingCapabilities": [],
+ "name": "海外思鄉的廚藝",
+ "nativeId": "ClsCul451_00269",
+ "open": [
+  "real client behaviour of every scene (nothing was played)",
+  "CUL job level source and exp for the class (no CUL job exists in the rules)",
+  "HQ requirement: only the trade-row flag and the GetTodoArgs filter are read; the window text was not seen"
+ ],
+ "questId": 65805,
+ "receiver": {
+  "enpcBaseId": 1001537,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 3277403,
+  "name": "拉蒂莎",
+  "position": [
+   -58.854,
+   42.283,
+   -164.05
+  ],
+  "territoryId": 128
+ },
+ "registered": false,
+ "requirements": {
+  "classJobCategory": {
+   "id": 16,
+   "name": "烹調師"
+  },
+  "classJobRequiredId": 15,
+  "evidence": "MEASURED Quest sheet + data/story",
+  "previous": [
+   65804
+  ],
+  "previousJoin": "all",
+  "questSheet": {
+   "ClassJobCategory0": 16,
+   "ClassJobRequired": 15,
+   "ClassJobUnlock": 0,
+   "ExpFactor": 3300,
+   "GilReward": 0,
+   "IssuerStart": 1000947,
+   "Name": "海外思鄉的廚藝",
+   "TargetEnd": 1001537
+  }
+ },
+ "rewards": {
+  "expAmount": null,
+  "expFactor": 3300,
+  "gil": 0,
+  "items": [
+   {
+    "count": 1,
+    "itemId": 2503,
+    "name": "鈷鐵平底鍋",
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "count": 1,
+    "hq": false,
+    "itemId": 2854,
+    "name": "呢絨獵鹿帽"
+   },
+   {
+    "count": 1,
+    "hq": false,
+    "itemId": 3187,
+    "name": "呢絨圍裙裝"
+   },
+   {
+    "count": 1,
+    "hq": false,
+    "itemId": 3668,
+    "name": "盜龍革耐熱手套"
+   },
+   {
+    "count": 8,
+    "hq": false,
+    "itemId": 5825,
+    "name": "亞拉戈銀幣"
+   }
+  ],
+  "unlockParams": []
+ },
+ "sceneKinds": {
+  "animation": 14,
+  "bgm": 1,
+  "camera": 8,
+  "fade": 4,
+  "gaze": 1,
+  "position": 5,
+  "quest_accepted": 1,
+  "quest_completed": 1,
+  "quest_offer": 1,
+  "quest_reward": 1,
+  "return": 9,
+  "script_function": 1,
+  "spawn": 2,
+  "talk": 14,
+  "trade": 3,
+  "turn": 14,
+  "visibility": 3,
+  "wait": 22
+ },
+ "sceneMap": {
+  "accept": {
+   "basis": "structure: QuestOffer/QuestAccepted calls",
+   "scenes": [
+    0
+   ]
+  },
+  "basis": "speaker-join",
+  "complete": true,
+  "noUnassignedContent": true,
+  "steps": [
+   {
+    "acceptEvent": false,
+    "basis": "speaker-join",
+    "id": 1001537,
+    "kind": "ENpcResident",
+    "name": "拉蒂莎",
+    "scenes": [
+     2,
+     3
+    ],
+    "todoIndex": 0
+   }
+  ],
+  "turnIn": {
+   "basis": "structure: QuestReward call",
+   "scene": 4
+  },
+  "unassignedScenes": []
+ },
+ "sceneRoles": {
+  "0": [
+   "quest_accepted",
+   "quest_offer"
+  ],
+  "1": [],
+  "2": [],
+  "3": [
+   "trade"
+  ],
+  "4": [
+   "quest_completed",
+   "quest_reward",
+   "trade"
+  ]
+ },
+ "schema": "e27-doh-cul-definition/1",
+ "sequences": [
+  {
+   "listeners": [
+    {
+     "id": 1001537,
+     "kind": "ENpcResident",
+     "name": "拉蒂莎",
+     "role": "target",
+     "todoIndex": 0,
+     "uint8A": 1
+    }
+   ],
+   "seq": 1
+  },
+  {
+   "listeners": [
+    {
+     "id": 1001537,
+     "kind": "ENpcResident",
+     "name": "拉蒂莎",
+     "role": "target",
+     "todoIndex": 1,
+     "uint8A": 1
+    }
+   ],
+   "seq": 255
+  }
+ ],
+ "todos": [
+  {
+   "completesSeq": 1,
+   "index": 0,
+   "levelRows": [
+    3277403
+   ],
+   "qty": 1,
+   "targets": [
+    "拉蒂莎"
+   ],
+   "text": "和拉蒂莎對話"
+  },
+  {
+   "completesSeq": 255,
+   "index": 1,
+   "levelRows": [
+    3277403
+   ],
+   "qty": 1,
+   "targets": [
+    "拉蒂莎"
+   ],
+   "text": "將〔…〕交給拉蒂莎"
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "acceptEvents": [],
+ "actors": [],
+ "allCapabilitiesServed": true,
+ "capabilitiesNeeded": [
+  "guild-join"
+ ],
+ "enabled": false,
+ "expansion": "新生艾奧傑亞",
+ "gateFree": false,
+ "gates": [
+  {
+   "evidence": "MEASURED src/Reimagined.Runs/ClientQuests.cs ClassJobIds / CategoryJobs / AcceptBlock; re-read by doh_cul.py check",
+   "id": "cul-class-not-modelled",
+   "text": "CUL 15 and its category are mapped only under OF_DOH=1. No CUL progression track validates the required CUL level 1"
+  },
+  {
+   "evidence": "MEASURED Quest sheet row 65727 ClassJobUnlock=0",
+   "id": "guild-join-admits-no-class",
+   "text": "Quest.ClassJobUnlock is 0 for 65727 (ARC/CNJ/THM join quests carry 5/6/7); RunService.GuildJoin unlocks a class only when ClassJobUnlock > 0 and the catalog has that job"
+  },
+  {
+   "evidence": "MEASURED data/story/quests/scene-map.json",
+   "id": "scene-map-incomplete",
+   "text": "scene-map.json complete=false"
+  }
+ ],
+ "handOver": [],
+ "issuer": {
+  "enpcBaseId": 1000946,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "levelRow": 1673086,
+  "name": "查里斯",
+  "position": [
+   -61.123,
+   42.347,
+   -164.035
+  ],
+  "territoryId": 128
+ },
+ "job": "CUL",
+ "journal": {
+  "category": "無效分類",
+  "categoryId": 0,
+  "genre": "",
+  "genreId": 0,
+  "section": ""
+ },
+ "lane": "doh-CUL",
+ "level": 1,
+ "live": false,
+ "missingCapabilities": [],
+ "name": "如何加入烹調師行會",
+ "nativeId": "ClsCul001_00191",
+ "open": [
+  "real client behaviour of every scene (nothing was played)",
+  "CUL job level source and exp for the class (no CUL job exists in the rules)"
+ ],
+ "questId": 65727,
+ "receiver": {
+  "enpcBaseId": 1000946,
+  "evidence": "client-sheet (data/story quest json, Quest Level row)",
+  "name": "查里斯"
+ },
+ "registered": false,
+ "requirements": {
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "classJobRequiredId": null,
+  "evidence": "MEASURED Quest sheet + data/story",
+  "previous": [],
+  "previousJoin": "all",
+  "questSheet": {
+   "ClassJobCategory0": 1,
+   "ClassJobRequired": 0,
+   "ClassJobUnlock": 0,
+   "ExpFactor": 0,
+   "GilReward": 0,
+   "IssuerStart": 1000946,
+   "Name": "如何加入烹調師行會",
+   "TargetEnd": 1000946
+  }
+ },
+ "rewards": {
+  "expAmount": null,
+  "expFactor": 0,
+  "gil": 0,
+  "items": [],
+  "optionalItems": [],
+  "unlockParams": []
+ },
+ "sceneKinds": {
+  "animation": 6,
+  "return": 2,
+  "system_talk": 1,
+  "talk": 16,
+  "turn": 1,
+  "wait": 1,
+  "yes_no": 1
+ },
+ "sceneMap": {
+  "accept": null,
+  "basis": null,
+  "complete": false,
+  "noUnassignedContent": false,
+  "steps": [],
+  "turnIn": null,
+  "unassignedScenes": [
+   0
+  ]
+ },
+ "sceneRoles": {
+  "0": [
+   "yes_no"
+  ]
+ },
+ "schema": "e27-doh-cul-definition/1",
+ "sequences": [],
+ "todos": []
+}

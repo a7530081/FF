@@ -1,0 +1,452 @@
+{
+ "questId": 66126,
+ "name": "重要的大主顧",
+ "nativeId": "ClsWvr150_00590",
+ "level": 15,
+ "genre": "裁縫師任務",
+ "groups": [
+  "doh:WVR"
+ ],
+ "status": "held",
+ "registrable": false,
+ "requirements": {
+  "categoryName": "裁縫師",
+  "categoryId": 14,
+  "classJobRequired": 13,
+  "startClassJobId": null,
+  "previous": [
+   66125
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet (Quest row, read this session)"
+ },
+ "issuer": {
+  "enpcBaseId": 1003818,
+  "name": "雷多倫特・羅斯",
+  "territoryId": 131,
+  "levelRow": 3947407,
+  "position": [
+   157.366,
+   7.767,
+   98.924
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1003818,
+  "name": "雷多倫特・羅斯",
+  "territoryId": 131,
+  "levelRow": 3947407,
+  "position": [
+   157.366,
+   7.767,
+   98.924
+  ],
+  "evidence": "client-sheet"
+ },
+ "rewards": {
+  "gil": 382,
+  "expFactor": 900,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 2458,
+    "name": "新兵紡車",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 3019,
+    "name": "草布巧匠工作坎肩",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3779,
+    "name": "梣木木鞋",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 1,
+    "hq": false
+   }
+  ],
+  "systemRewards": [],
+  "unlocks": [],
+  "evidence": "client-sheet"
+ },
+ "todos": [
+  {
+   "index": 0,
+   "completesSeq": 1,
+   "text": "和瓦瓦魯卡對話",
+   "qty": 1,
+   "targets": [
+    {
+     "id": 1003819,
+     "name": "瓦瓦魯卡"
+    }
+   ],
+   "levelRows": [
+    {
+     "levelId": 3950315,
+     "territoryId": 131,
+     "position": [
+      17.75,
+      12.279,
+      108.207
+     ]
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "completesSeq": 255,
+   "text": "將委託品交給雷多倫特・羅斯",
+   "qty": 1,
+   "targets": [
+    {
+     "id": 1003818,
+     "name": "雷多倫特・羅斯"
+    }
+   ],
+   "levelRows": [
+    {
+     "levelId": 3947407,
+     "territoryId": 131,
+     "position": [
+      157.366,
+      7.767,
+      98.924
+     ]
+    }
+   ]
+  }
+ ],
+ "cutscenes": [],
+ "luaFacts": {
+  "questParams": {
+   "ACTOR0": 1003818,
+   "ACTOR1": 1003819,
+   "RITEM0": 2670,
+   "RITEM1": 3322,
+   "ACTOR2": 1003824,
+   "LOC_POS_EOBJ1": 4065277,
+   "LOC_POS_MAN1": 4065322,
+   "LOC_ACTOR0": 1004089,
+   "LOC_ACTOR1": 1004237,
+   "LOC_ITEM1": 2670,
+   "LOC_ITEM2": 3322,
+   "LOC_ITEM0": 2523
+  },
+  "trade": {
+   "getListenItems": [
+    {
+     "args": [
+      {
+       "define": "RITEM0"
+      },
+      false,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      {
+       "define": "RITEM1"
+      },
+      false,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "condition": "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_FINISH and p2 == ACTOR0"
+    }
+   ],
+   "getNpcTradeItemInfo": [],
+   "getNumOfItems": [
+    {
+     "hook": "IsQualified",
+     "expr": "p1:GetNumOfItems(RITEM0, NUM_OF_ITEMS_FILTER_NQ_OR_HQ, false, true)",
+     "condition": null
+    }
+   ],
+   "npcTrade": [
+    {
+     "scene": 2,
+     "args": [
+      {
+       "define": "NPC_TRADE_INVENTORY_MODE_NORMAL"
+      },
+      null,
+      null,
+      {
+       "define": "RITEM0"
+      },
+      1,
+      false,
+      {
+       "define": "RITEM1"
+      },
+      1,
+      false
+     ],
+     "condition": null
+    }
+   ]
+  },
+  "scenes": [
+   {
+    "scene": 0,
+    "roles": [
+     "offer",
+     "accepted"
+    ],
+    "talkLines": 4,
+    "returns": [
+     {
+      "cond": "ret#1",
+      "args": "[1]"
+     },
+     {
+      "cond": "not (ret#1)",
+      "args": "[0]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 1,
+    "roles": [],
+    "talkLines": 6,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 2,
+    "roles": [
+     "trade"
+    ],
+    "talkLines": 1,
+    "returns": [
+     {
+      "cond": "ret#4 == 1",
+      "args": "[{\"result\": 4}, {\"expr\": \"ret#4[1]\"}, {\"expr\": \"ret#4[2]\"}, {\"expr\": \"ret#4[3]\"}, {\"expr\": \"ret#4[4]\"}, {\"expr\": \"ret#4[5]\"}, {\"expr\": \"ret#4[6]\"}]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 3,
+    "roles": [
+     "reward",
+     "completed"
+    ],
+    "talkLines": 10,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[{\"result\": 87}, {\"expr\": \"ret#87[1]\"}]"
+     },
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 4,
+    "roles": [],
+    "talkLines": 0,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   },
+   {
+    "scene": 5,
+    "roles": [],
+    "talkLines": 1,
+    "returns": [
+     {
+      "cond": null,
+      "args": "[]"
+     }
+    ]
+   }
+  ]
+ },
+ "npcPresence": {
+  "1003818": {
+   "enpcBase": 1003818,
+   "name": "雷多倫特・羅斯",
+   "territories": [
+    131
+   ],
+   "levelRows": [
+    3947407
+   ],
+   "npcFile": [
+    {
+     "territory": 131,
+     "spawnPolicy": "standing",
+     "questIds": [],
+     "instanceId": 3947407
+    }
+   ]
+  },
+  "1003819": {
+   "enpcBase": 1003819,
+   "name": "瓦瓦魯卡",
+   "territories": [
+    131
+   ],
+   "levelRows": [
+    3950315
+   ],
+   "npcFile": [
+    {
+     "territory": 131,
+     "spawnPolicy": "quest-gated",
+     "questIds": [
+      66126
+     ],
+     "instanceId": 3950315
+    }
+   ]
+  },
+  "1003824": {
+   "enpcBase": 1003824,
+   "name": "瓦瓦魯卡",
+   "territories": [
+    131
+   ],
+   "levelRows": [
+    4022023
+   ],
+   "npcFile": [
+    {
+     "territory": 131,
+     "spawnPolicy": "quest-gated",
+     "questIds": [
+      66126
+     ],
+     "instanceId": 4022023
+    }
+   ]
+  }
+ },
+ "itemRequirements": {
+  "items": [
+   {
+    "ritem": "RITEM0",
+    "item": 2670,
+    "name": "棉布圍巾",
+    "qty": 1,
+    "hqRequired": false,
+    "listenTailNonzero": []
+   },
+   {
+    "ritem": "RITEM1",
+    "item": 3322,
+    "name": "棉布牧羊褲",
+    "qty": 1,
+    "hqRequired": false,
+    "listenTailNonzero": []
+   }
+  ],
+  "evidence": "client-lua-static: GetListenItems / NpcTrade / GetNpcTradeItemInfo (verbatim in luaFacts.trade); quantities are NOT the sheet ToDoQty (1 or 0)",
+  "hqFlagMeaning": "INFERRED: GetListenItems value 2 and GetNpcTradeItemInfo field 3 is true exactly for 66128 and later, where GetNumOfItems uses NUM_OF_ITEMS_FILTER_HQ (MEASURED correlation, meaning INFERRED)",
+  "craftTrees": {
+   "2670": {
+    "item": 2670,
+    "name": "棉布圍巾",
+    "kind": "item",
+    "recipes": [
+     522
+    ]
+   },
+   "3322": {
+    "item": 3322,
+    "name": "棉布牧羊褲",
+    "kind": "item",
+    "recipes": [
+     521
+    ]
+   }
+  },
+  "numOfItemsFilters": [
+   "NUM_OF_ITEMS_FILTER_NQ_OR_HQ"
+  ],
+  "meldedItemRequired": null
+ },
+ "blockers": [
+  {
+   "id": "hand-over-inventory-item",
+   "need": [
+    {
+     "item": 2670,
+     "name": "棉布圍巾",
+     "qty": 1,
+     "hqRequired": false
+    },
+    {
+     "item": 3322,
+     "name": "棉布牧羊褲",
+     "qty": 1,
+     "hqRequired": false
+    }
+   ],
+   "detail": "2 item(s) of the Item sheet (not EventItems) are handed over from the bag. QuestRules.HandOver (src/Reimagined.Runs/ClientQuests.cs:548-560) is written for quest event items, checks only step type and NPC, and removes nothing; tagging this quest 'hand-over' would let it finish without any item. No bag check, no HQ/quantity/materia check exists.",
+   "label": "MEASURED (Lua args in luaFacts.trade; ClientQuests.cs read this session)"
+  },
+  {
+   "id": "craft-or-buy-path-not-wired",
+   "detail": "Producing the items needs a synthesis path (CraftingRules is only an unmerged Codex proposal, its sample has 3 CraftType-1 recipes) or GilShop buying in the front; neither is registered. Shops: items.shops.json rows exist as data only.",
+   "label": "MEASURED (work/codex/systems/crafting/out/recipes.json rows 1-3; work/e26/plan/systems-wiring.md:58-60)"
+  },
+  {
+   "id": "class-wvr-unmodelled",
+   "detail": "OF_DOH=1 enables WVR 13 and its category filter in tests. The job grant and real inventory hand-over remain OPEN.",
+   "label": "MEASURED"
+  },
+  {
+   "id": "scene-map-not-built",
+   "detail": "no data/original-client/quests/scenes/<id>.json and no playPlan: the work/lane-scenes mapper reads work/quest-data/cache/records.json which holds only 521 combat-class/MSQ records; luaFacts.scenes lists the Lua scenes and their roles (facts, not a play plan)",
+   "label": "MEASURED"
+  }
+ ],
+ "capabilitiesNeeded": [
+  "hand-over-inventory-item"
+ ]
+}

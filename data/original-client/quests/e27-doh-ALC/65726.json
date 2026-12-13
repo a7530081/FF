@@ -1,0 +1,183 @@
+{
+ "questId": 65726,
+ "name": "如何加入鍊金術師行會",
+ "nativeId": "ClsAlc001_00190",
+ "level": 1,
+ "genre": "",
+ "groups": [
+  "doh:ALC"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1002281,
+  "name": "迪特里希",
+  "territoryId": 131,
+  "levelRow": 3643126,
+  "position": [
+   -115.74,
+   41.6,
+   118.897
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002281,
+  "name": "迪特里希",
+  "territoryId": 131,
+  "levelRow": 3643126,
+  "position": [
+   -115.74,
+   41.6,
+   118.897
+  ],
+  "evidence": "INFERRED"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "guild-join-dialogue",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002281,
+     "name": "迪特里希",
+     "territoryId": 131,
+     "levelRow": 3643126,
+     "position": [
+      -115.74,
+      41.6,
+      118.897
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002281,
+     "actorName": "迪特里希",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "capabilities": [
+  "guild-join",
+  "doh-class-alc"
+ ],
+ "tier": "A",
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "needsTestGrant": [],
+ "prerequisitesInList": false,
+ "instances": [],
+ "e27": {
+  "lane": "doh-ALC",
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "note": "inert definition; nothing reads data/original-client/quests/e27-doh-ALC. The tags doh-class-alc are deliberately outside FrontServedCapabilities so a loaded copy is never offered.",
+  "classJobRequired": null,
+  "itemRequirements": [],
+  "sceneStructure": [
+   {
+    "scene": 0,
+    "steps": 29,
+    "kinds": [
+     [
+      "yes_no",
+      "YesNo",
+      7
+     ],
+     [
+      "system_talk",
+      "SystemTalk",
+      null
+     ]
+    ],
+    "returns": [
+     {
+      "cond": null,
+      "args": [
+       {
+        "select": {
+         "if": "0 <= p1:GetClassLevel(CLASS_JOB_ALCHEMIST)",
+         "then": {
+          "result": 7
+         },
+         "else": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "closedCapabilities": [
+   "doh-class-alc"
+  ],
+  "blockers": [
+   {
+    "kind": "no-alc-guild-row",
+    "evidence": "MEASURED",
+    "detail": "guild-join-results.json classes = ACN ARC CNJ GLA LNC MRD PGL ROG THM; no ALC row. Scene 0 returns {select if 0 <= GetClassLevel(CLASS_JOB_ALCHEMIST) then result 7} (client-lua-static), same shape as the other guilds; the join answer would be the YesNo boolean (1) per GUILD_JOIN_RESULT."
+   },
+   {
+    "kind": "quest-classjobunlock-zero",
+    "evidence": "MEASURED",
+    "detail": "Quest sheet row 65726 ClassJobUnlock = 0 (65719 has 7); RunService.GuildJoin unlocks a class only when q.ClassJobUnlock > 0 and ClassJobIds/catalog.Jobs know it: ALC 14 exists only in the OF_DOH=1 lookup, data/jobs has no ALC job, so joining unlocks nothing."
+   },
+   {
+    "kind": "accept-qualification",
+    "evidence": "MEASURED text / OPEN rule",
+    "detail": "scene 0 branches on p1:IsQuestAcceptQualified(questId); the refusal text says a 10-level quest of the first-chosen battle class is needed. The Quest sheet row has no ToDo/accept check for it; the rule is not in AcceptBlock."
+   }
+  ],
+  "labels": {
+   "scenes": "client-lua-static (data/story/scenes); the scene-to-step mapping is structural INFERRED, no scene-map tool was run and no scene was played"
+  }
+ }
+}

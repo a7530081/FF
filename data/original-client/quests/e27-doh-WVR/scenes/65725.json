@@ -1,0 +1,99 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65725,
+ "nativeId": "ClsWvr001_00189",
+ "name": "如何加入裁縫師行會",
+ "level": 1,
+ "method": "tools/e27-doh-WVR/build_defs.py: structure mapping read directly from data/story/scenes/<id>.json (QuestOffer / QuestAccepted / QuestReward calls); NOT work/lane-scenes/scene_mapper.py",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "none run: the lane-scenes answer keys (Sapphire 3.3 / previous build) do not cover crafter quests"
+ },
+ "sequences": [
+  0
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1002283,
+    "define": null,
+    "name": "瑪隆妮",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "guild-join-dialogue",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"select\": {\"if\": \"0 <= p1:GetClassLevel(CLASS_JOB_WEAVER)\", \"then\": {\"result\": 8}, \"else\": false}}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MARONNE",
+      "Q1"
+     ],
+     "talkLines": 24,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene); one scene, single step"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   0
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": 0.0,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {},
+ "questBattleIds": [],
+ "eventItemVars": []
+}

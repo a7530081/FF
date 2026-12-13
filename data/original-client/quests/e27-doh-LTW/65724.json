@@ -1,0 +1,114 @@
+{
+ "schema": "e27-doh-ltw-quest/1",
+ "status": "DATA ONLY; inert (nothing loads it). Engineering data: nothing was run in the client or against a server. A quest is registerable only when `gates` is empty.",
+ "questId": 65724,
+ "nativeId": "ClsTan999_00188",
+ "name": "如何加入皮革師行會",
+ "level": 1,
+ "genre": "(none: guild-join quest, category 所有職業)",
+ "classJob": {
+  "id": 12,
+  "abbr": "LTW",
+  "name": "皮革師"
+ },
+ "requirements": {
+  "previous": [],
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "classJobUnlock": 0,
+  "classJobUnlockLabel": "MEASURED: catalogue/job-quests.json LTW classJobUnlockQuests is empty"
+ },
+ "issuer": {
+  "enpcBaseId": 1000352,
+  "name": "蘭德爾",
+  "placement": {
+   "territory": 133,
+   "instanceId": 1143829,
+   "levelRow": {
+    "row": 1143829,
+    "territory": 133,
+    "match": "instanceId",
+    "distance": 0.0004,
+    "yaw": -0.4929429888725281,
+    "eventId": 0,
+    "radius": 1.0
+   },
+   "position": [
+    65.69,
+    8,
+    -147.4174
+   ],
+   "source": "data/original-client/npcs/133.json (ENpcResident/Level sheet export)",
+   "label": "MEASURED"
+  }
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "guild-join-dialogue",
+   "todoText": null,
+   "targets": [
+    {
+     "enpcBaseId": 1000352,
+     "name": "蘭德爾",
+     "placement": {
+      "territory": 133,
+      "instanceId": 1143829,
+      "levelRow": {
+       "row": 1143829,
+       "territory": 133,
+       "match": "instanceId",
+       "distance": 0.0004,
+       "yaw": -0.4929429888725281,
+       "eventId": 0,
+       "radius": 1.0
+      },
+      "position": [
+       65.69,
+       8,
+       -147.4174
+      ],
+      "source": "data/original-client/npcs/133.json (ENpcResident/Level sheet export)",
+      "label": "MEASURED"
+     }
+    }
+   ]
+  }
+ ],
+ "capabilities": [
+  "guild-join"
+ ],
+ "servedOnly": true,
+ "itemRequirements": [],
+ "rewards": {
+  "gil": 0,
+  "items": [],
+  "label": "MEASURED (Quest sheet export: none)"
+ },
+ "gates": [
+  {
+   "id": "scene-map-missing",
+   "state": "open",
+   "label": "MEASURED",
+   "evidence": [
+    "data/original-client/quests/scenes/<id>.json absent for every LTW chain quest (the folder holds 522 maps of other quests)",
+    "work/quest-data/cache/records.json and data/original-client/quests/index-quests.json hold none of the LTW quests (inputs of work/lane-scenes/scene_mapper.py and work/e25d/tools/build_playable_e25d.py)",
+    "the story-side map (data/story/jobquests/LTW.json chain[].scene.map) is coarse: no per-step alignment"
+   ]
+  },
+  {
+   "id": "guild-join-record-and-class-grant",
+   "state": "open",
+   "label": "MEASURED",
+   "evidence": [
+    "guild-join-results.json has no LTW row: register.json guildJoinProposal carries it (the front uses GUILD_JOIN_RESULT = 1 for every class, event_flow.py, so the row is reference only)",
+    "src/Reimagined.Runs/RunService.Quests.cs:247 GuildJoin unlocks a class only for Quest.ClassJobUnlock > 0 and a class present in catalog.Jobs: neither holds for ClassJob 12"
+   ]
+  }
+ ],
+ "evidenceLabels": {
+  "dialogue": "MEASURED data/story/scenes/65724.json scene 0 (YesNo 你想學習製革嗎？; Yes branch returns {result: 7}, condition GetClassLevel(CLASS_JOB_TANNER))"
+ }
+}

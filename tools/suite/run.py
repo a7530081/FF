@@ -138,6 +138,8 @@ def suites(args, rundir):
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],
                      protects='Deferred combat events before and after connection close'))
+    out.append(Suite('job-registers', 'fast', [PY, '-B', 'tools/suite/check_job_registers.py'],
+                     protects='Class, job and trade capability snapshots and isolated candidate registrations'))
     out.append(Suite('check_travel_data', 'fast', [PY, '-B', 'tools/original-client/travel/check_travel_data.py'], protects='旅行資料表自洽'))
     out.append(Suite('check_duty_data', 'fast', [PY, '-B', 'tools/check_duty_data.py'], protects='副本資料表自洽'))
     # full = fast + these

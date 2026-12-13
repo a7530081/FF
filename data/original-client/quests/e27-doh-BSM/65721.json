@@ -1,0 +1,157 @@
+{
+ "questId": 65721,
+ "name": "如何加入鍛造師行會",
+ "nativeId": "ClsBsm001_00185",
+ "level": 1,
+ "genre": "",
+ "groups": [
+  "class:BSM"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet",
+  "classJobUnlock": null,
+  "startClassJobId": null,
+  "classJobUnlockNote": "client-sheet Quest.ClassJobUnlock; read as the class the guild opens, not a start class (implementation_choice IC-Q-GUILD-1)"
+ },
+ "issuer": {
+  "enpcBaseId": 1000995,
+  "name": "蘭多沃夫",
+  "territoryId": 128,
+  "levelRow": 1673109,
+  "position": [
+   -52.006,
+   42.799,
+   192.248
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000995,
+  "name": "蘭多沃夫",
+  "territoryId": 128,
+  "levelRow": 1673109,
+  "position": [
+   -52.006,
+   42.799,
+   192.248
+  ],
+  "evidence": "INFERRED"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "guild-join-dialogue",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000995,
+     "name": "蘭多沃夫",
+     "territoryId": 128,
+     "levelRow": 1673109,
+     "position": [
+      -52.006,
+      42.799,
+      192.248
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000995,
+     "actorName": "蘭多沃夫",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "guild-join"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/65721.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [0] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "e27": {
+  "lane": "doh-BSM",
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "status": "inert data (guild-join, E21 shape of 65719). The scene-map confidence was order-dp for the single scene; it is set to 'join' only because a guild-join quest has exactly one scene and the E21 generator does the same for the nine installed guild quests",
+  "requiredCapabilities": [
+   "guild-join"
+  ],
+  "itemRequirements": [],
+  "corrections": [
+   {
+    "field": "interactions[].confidence",
+    "from": "order-dp",
+    "to": "join",
+    "why": "same treatment as the nine guild-join quests in playable.json (work/e21/gen_guild_joins.py); the only scene of the script holds the YesNo"
+   }
+  ],
+  "blockers": [
+   "OF_DOH=1 adds BSM=9 to ClassJobIds. QuestGuildJoin still requires a playable job in the catalog (RunService.Quests.cs).",
+   "guild-join-results.json has no row for 65721 (its YesNo is gated by GetClassLevel(CLASS_JOB_BLACKSMITH), client Lua scene 0); the front answers 1 for every guild (event_flow.GUILD_JOIN_RESULT)"
+  ],
+  "commonBlockers": [],
+  "sceneMap": {
+   "file": "scenes/65721.json",
+   "readiness": {
+    "stepsWithoutMapping": [],
+    "stepsWithOrderDpOnly": [
+     0
+    ],
+    "mappedForPlay": false,
+    "mappedButUnconfirmed": true
+   }
+  }
+ }
+}

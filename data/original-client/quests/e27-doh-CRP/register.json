@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "lane": "e27-doh-CRP",
+ "status": "INERT lane data: no loader reads this folder; nothing is merged into playable.json / definitions / indices",
+ "register": [],
+ "registerWhyEmpty": "OF_DOH=1 maps CRP without progression. Guild registration, crafting and item validation remain open.",
+ "capabilityClean": [
+  65720,
+  65674,
+  65741,
+  65675,
+  65676,
+  65678,
+  65704,
+  66072,
+  66073,
+  66074
+ ],
+ "capabilityCleanMeaning": "quests whose needed capabilities are all served and whose dispatch/NPC/multi-trade checks pass; NOT registrable until the preconditions hold. Order = chain order.",
+ "capabilitiesNeededButServed": [
+  65720,
+  65674,
+  65741,
+  65675,
+  65676,
+  65677,
+  65678,
+  65704,
+  65705,
+  66072,
+  66073,
+  66074,
+  66075
+ ],
+ "preconditions": [
+  {
+   "id": "P1-class-gate",
+   "detail": "OF_DOH=1 supplies CRP=8 and category lookup only. AcceptBlock still needs crafting-class progression."
+  },
+  {
+   "id": "P2-guild-join",
+   "detail": "guild-join-results.json needs a CRP row for 65720 (scene 0 return: select{if GetClassLevel(CLASS_JOB_WOODWORKER) >= 0 then result 7}, same shape as THM) and the join must create the class level record",
+   "supplied": "65720.json e27.guildJoinRow (data only)"
+  },
+  {
+   "id": "P3-hand-over-items",
+   "detail": "a hand-over that checks item id, quantity and HQ against the TC inventory and removes them (HandOver today only checks the NPC), plus a source of crafted items (crafting/gathering/vendor)"
+  }
+ ],
+ "outsideRange": [
+  {
+   "questId": 67533,
+   "name": "尋找長槍的主人",
+   "level": 50,
+   "expansion": "蒼天伊修加爾德",
+   "previous": [
+    66075,
+    65964
+   ]
+  }
+ ],
+ "front": {
+  "served": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "classJobIds": [
+   "ACN",
+   "ARC",
+   "BLM",
+   "BRD",
+   "CNJ",
+   "DRG",
+   "GLA",
+   "LNC",
+   "MNK",
+   "MRD",
+   "NIN",
+   "PGL",
+   "PLD",
+   "ROG",
+   "SCH",
+   "SMN",
+   "THM",
+   "WAR",
+   "WHM"
+  ],
+  "categoryJobs": [
+   "劍術士",
+   "召喚士",
+   "吟遊詩人",
+   "咒術士",
+   "學者",
+   "巴術士",
+   "幻術士",
+   "弓術士",
+   "忍者",
+   "戰士",
+   "斧術士",
+   "格鬥士",
+   "槍術士",
+   "武僧",
+   "白魔道士",
+   "雙劍士",
+   "騎士",
+   "黑魔道士",
+   "龍騎士"
+  ],
+  "guildJoinClasses": [
+   "ACN",
+   "ARC",
+   "CNJ",
+   "GLA",
+   "LNC",
+   "MRD",
+   "PGL",
+   "ROG",
+   "THM"
+  ]
+ }
+}

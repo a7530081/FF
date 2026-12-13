@@ -1,0 +1,231 @@
+{
+ "schema": "e27-doh-quest/1",
+ "lane": "doh-BTN",
+ "questId": 65548,
+ "nativeId": "ClsHrv010_00012",
+ "name": "戰火仍未平息",
+ "level": 45,
+ "genre": "園藝師任務",
+ "kind": "class-quest",
+ "requirements": {
+  "previous": [
+   65547
+  ],
+  "previousJoin": "all",
+  "classJobRequired": 17,
+  "classJobCategory": {
+   "id": 18,
+   "name": "園藝師"
+  },
+  "evidence": "MEASURED data/story/quests/quests/65548.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000815,
+  "name": "弗弗茶",
+  "title": "行會會長",
+  "territoryId": 133,
+  "levelRow": 1565640,
+  "position": [
+   -233.936,
+   6.689,
+   -171.038
+  ]
+ },
+ "todos": [
+  {
+   "index": 0,
+   "completesSeq": 1,
+   "text": "和雙蛇黨統合司令部的加文對話",
+   "target": [
+    "加文"
+   ],
+   "targetIds": [
+    1000193
+   ],
+   "qty": 1,
+   "kind": "talk"
+  },
+  {
+   "index": 1,
+   "completesSeq": 255,
+   "text": "將〔…〕交給園藝師行會的弗弗茶",
+   "target": [
+    "弗弗茶"
+   ],
+   "targetIds": [
+    1000815
+   ],
+   "qty": 1,
+   "kind": "hand-over"
+  }
+ ],
+ "itemRequirements": [
+  {
+   "param": "RITEM0",
+   "item": 5536,
+   "name": "槲寄生",
+   "count": 20,
+   "countBasis": "MEASURED client-lua-static: hooks.GetNpcTradeItemInfo row {RITEM0, count, hqFlag} of data/story/scenes/65548.json (equals the journal text count)",
+   "luaTradeRows": [
+    {
+     "count": 20,
+     "hqFlag": false
+    }
+   ],
+   "allCountsInText": [
+    20
+   ],
+   "sources": {
+    "item": 5536,
+    "name": "槲寄生",
+    "gatherable": [
+     {
+      "gatheringItemRow": 131,
+      "hidden": false,
+      "itemLevelRow": 44,
+      "itemLevel": 44,
+      "stars": 0,
+      "base": 142,
+      "slot": 1,
+      "gatheringType": 2,
+      "typeName": "採伐",
+      "botanistType": true,
+      "baseLevel": 45,
+      "places": [
+       {
+        "territory": 155,
+        "place": "白雲崖",
+        "placeNameRow": 383,
+        "points": [
+         30365,
+         30366,
+         30367,
+         30368
+        ],
+        "placeless": false
+       }
+      ],
+      "pointCount": 4
+     }
+    ],
+    "gatherableByBotanist": true,
+    "recipes": [],
+    "gilShops": []
+   }
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 3300,
+  "items": [
+   {
+    "itemId": 2555,
+    "name": "鈷鐵手斧",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2837,
+    "name": "纖維大地兜帽",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3909,
+    "name": "盜龍革工作靴",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3188,
+    "name": "呢絨工作服",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3653,
+    "name": "盜龍革大地半指護手",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5826,
+    "name": "亞拉戈金幣",
+    "count": 2,
+    "hq": false
+   }
+  ],
+  "unlocks": [],
+  "evidence": "MEASURED local Quest sheet via data/story/quests"
+ },
+ "journal": [
+  "園藝師行會的弗弗茶，想委託給冒險者一份工作。",
+  "接受了弗弗茶的委託。和格里達尼亞雙蛇黨統合司令部的加文對話。",
+  "和加文進行了交談。將20束〔…〕交給格里達尼亞園藝師行會的弗弗茶。可以在庫爾札斯中央高地巨龍首營地附近的良材上採到〔…〕。",
+  "將〔…〕交給了弗弗茶。她對戰爭傷害森林一事深感痛心，並思考了園藝師存在的意義。不要受弗弗茶心中迷惘的影響，堅定信念，鍛鍊園藝師的本領。\n\n※園藝師等級達到50級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65548.json (client-lua-static)",
+  "list": [
+   {
+    "scene": 0,
+    "roles": [
+     "offer"
+    ],
+    "talkLines": 0,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 1,
+    "roles": [
+     "accepted"
+    ],
+    "talkLines": 4,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 2,
+    "roles": [
+     "talk"
+    ],
+    "talkLines": 6,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 3,
+    "roles": [
+     "npc-trade"
+    ],
+    "talkLines": 1,
+    "yesNoReturn": null
+   },
+   {
+    "scene": 4,
+    "roles": [
+     "reward",
+     "completed",
+     "staged-cutscene"
+    ],
+    "talkLines": 5,
+    "yesNoReturn": null
+   }
+  ],
+  "npcTradeScenes": [
+   3
+  ],
+  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
+ },
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "multipleTradeScenes": false,
+ "blockers": [
+  "OF_DOH=1 adds BTN=17 and category lookup only; progression unverified; requirement classJobRequired=17 / category=18",
+  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
+  "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
+ ],
+ "status": "DATA ONLY; nothing played in the client; not in playable.json"
+}
