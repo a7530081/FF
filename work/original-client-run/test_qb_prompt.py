@@ -759,6 +759,34 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+letter = dict(TRIAL, QUEST_TRIAL='66476', QUEST_EMOTE='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
+for key in ('QUEST_EMOTE','QUEST_EOBJ','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(letter, **{key:'0'}))
+    b = bridge(155,completed=[66475],level=40)
+    check('letter closed '+key,66476 not in b.evflow.plans.quests)
+env(**letter)
+b = bridge(155,completed=[66475],level=40)
+check('letter offer',available(66476),b.build_logs[-4:])
+for seq,site,head in [(1,4261609,2),(2,4262276,4),(255,4261568,16)]:
+    b = bridge(155,active=[(66476,seq)],level=40)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66476,seq,counters={'UI8BH':1,'UI8BL':int(seq==255)})))
+    talk(b,obj(site),66476)
+    ret(b,66476,head,[0,0,0])
+    check('letter cancel %d'%seq,not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),66476)
+    ret(b,66476,head,[1,0,0])
+    check('letter trade %d'%seq,[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(66476,min(seq+1,255),counters={'UI8BH':1}))
+    check('letter continuation %d'%seq,plays(b)==[head,head,head+1],b.logs[-4:])
+    ret(b,66476,head+1,[1,3854,0] if seq==255 else [0,0])
+    check('letter finish %d'%seq,[m['op'] for m in ops(b)]==(['hand-over','complete'] if seq==255 else ['hand-over']),b.logs[-4:])
+for seq,site,scene in [(4,4297161,8),(5,4297163,14)]:
+    b = bridge(155,active=[(66476,seq)],level=40)
+    talk(b,obj(site),66476)
+    check('letter search %d'%seq,plays(b)==[scene],b.logs[-4:])
+    ret(b,66476,scene,[0,0])
+    check('letter evidence %d'%seq,[(m['op'],m.get('instance')) for m in ops(b)]==[('interact',site)],b.logs[-4:])
+
 snow = dict(TRIAL, QUEST_TRIAL='66475', QUEST_RANGE='1', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
 for key in ('QUEST_RANGE','QUEST_RANGE_FALLBACK','QUEST_EOBJ','QUEST_VARS','QUEST_EVENT_ENEMIES','QUEST_REPORT_TRADE'):
     env(**dict(snow, **{key:'0'}))

@@ -133,7 +133,7 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs separate target credit and scene map");
                 continue;
             }
-            if (id is 66384 or 66425 or 66475 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1" ||
+            if (id is 66384 or 66425 or 66475 or 66476 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first"))
             {
                 say("QUEST TRIAL: cargo needs three separate object credits");
@@ -175,18 +175,18 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs search objects, event enemies and new scenes");
                 continue;
             }
-            if (id is 66054 or 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 or 66425 or 66447 or 66463 or 66475 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
+            if (id is 66054 or 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 or 66425 or 66447 or 66463 or 66475 or 66476 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {
                 say($"QUEST TRIAL: {id} requires report trades, handovers, new scenes and seeded quest variables");
                 continue;
             }
-            if (id==69399 && (Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")!="1" ||
+            if (id is 69399 or 66476 && (Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")!="1" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
-                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69399.json"))))
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json"))))
             {
-                say("QUEST TRIAL: 69399 needs its trial scene map, OF_QUEST_EMOTE=1 and OF_SCENES_NEW=1");
+                say($"QUEST TRIAL: {id} needs its trial scene map, OF_QUEST_EMOTE=1 and OF_SCENES_NEW=1");
                 continue;
             }
             var file = Path.Combine(projectRoot, TrialDirectory, id + ".json");

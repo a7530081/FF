@@ -524,6 +524,11 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==66476 &&
+            (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
+             (p.Seq,eobj,instance) is not ((4,2002174,4297161) or (5,2002175,4297163)) ||
+             !ReportTrades || !QuestVars.On || !QuestVars.SeedOn || p.Counters.GetValueOrDefault("UI8BH")!=1))
+            return (false,"wrong-snow-evidence",null);
         if (q.IsTrial && q.Id==66475)
         {
             if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)
@@ -1008,6 +1013,10 @@ public sealed class QuestRules(QuestCatalog catalog)
             else if (p.Counters.GetValueOrDefault("UI8BH")!=1 || (p.Seq,npc) is not ((2,1006448) or (255,1007567))
                      || (p.Seq==255 && st.ReportTradeNpc!=npc)) return (false,"wrong-meal-trade",null);
         }
+        if (q.IsTrial && q.Id==66476 && (!ReportTrades || !QuestVars.On || !QuestVars.SeedOn ||
+            p.Counters.GetValueOrDefault("UI8BH")!=1 || (p.Seq,npc) is not ((1,1006466) or (2,1006468) or (255,1006444)) ||
+            (p.Seq==255 && (st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BL")!=1))))
+            return (false,"missing-snow-evidence",null);
         if (q.IsTrial && q.Id==66447 && (!ReportTrades || !QuestVars.On || !QuestVars.SeedOn ||
             p.Counters.GetValueOrDefault("UI8BH")!=2 || (p.Seq,npc) is not ((4,1006413) or (255,1006384)) ||
             (p.Seq==255 && st.ReportTradeNpc!=npc))) return (false,"two-rosaries-required",null);
@@ -1079,7 +1088,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 or 66475 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 or 66475 or 66476 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

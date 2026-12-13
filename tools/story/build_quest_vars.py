@@ -369,6 +369,25 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def snow_evidence(qid, lua, ev):
+    if qid != 66476:
+        return {}
+    trades = [s for s in lua['hooks']['GetNpcTradeItemInfo']['steps'] if s['args']]
+    for row, (seq, actor, items) in zip(trades, [('1',1,['ITEM0']),('2',2,['ITEM0']),('FINISH',3,['ITEM0','ITEM1'])], strict=True):
+        if (not row['condition'].endswith(f'p2 == SEQ_{seq} and p3 == ACTOR{actor}') or
+                re.findall(r'\{1=(ITEM\d+), 2=1,', row['args'][0]['expr']) != items):
+            raise ValueError('review appointment letter trades')
+    result = {}
+    for seq in (1,2,3,4,5,255):
+        expected = [(2000866,'UI8BH')] + ([(2000945,'UI8BL')] if seq in (5,255) else [])
+        if [(x['eventItemId'],x['var']) for x in ev[seq]] != expected:
+            raise ValueError('review snow evidence slots')
+        result[seq,2000866] = 1
+    result[5,2000945] = 0
+    result[255,2000945] = 1
+    return result
+
+
 def meal_items(qid, lua, ev):
     if qid != 66463:
         return {}
@@ -618,6 +637,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    evidence = snow_evidence(qid, lua, ev)
     meals = meal_items(qid, lua, ev)
     rosary = rosary_items(qid, lua, ev)
     letter = letter_items(qid, lua, ev)
@@ -777,6 +797,13 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in evidence:
+                r.update(seed=evidence[seq,x['eventItemId']],
+                         seedBasis='One letter shown twice, one necklace from the crate for final trade (timing INFERRED)')
+                if (seq, x['eventItemId']) == (5,2000945):
+                    r['perCredit'] = 1
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in meals:

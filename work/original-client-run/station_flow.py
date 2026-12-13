@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 69401):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -428,11 +428,17 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
             for zone, seq, base, site, _ in BANQUET[qid]])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 69401) or not on('eobj') or (qid not in (66384, 66447) and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 69401) or not on('eobj') or (qid not in (66384, 66447, 66476) and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 66476:
+        if not on('emote'):
+            return None
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=155, instanceId=site)])
+            for seq,obj,site in ((4,2002174,4297161),(5,2002175,4297163))])
     if qid == 66475:
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=155, instanceId=site)])
@@ -636,6 +642,10 @@ def route_quest_eobj(flow, s, step, entry):
         if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (139, 1, 2002086, 4293686)
                 or [sc['scene'] for sc in scenes] != [2]):
             return stop('wrong Titan crystal')
+    if qid == 66476:
+        if (not encounter_entry(flow.plans, qid) or flow.table.territory != 155 or len(scenes) != 1 or
+                (seq,base,inst,scenes[0]['scene']) not in ((4,2002174,4297161,8),(5,2002175,4297163,14))):
+            return stop('wrong evidence site')
     if qid == 66475:
         if (not encounter_entry(flow.plans, qid) or flow.table.territory != 155 or len(scenes) != 1 or
                 (seq, base, inst, scenes[0]['scene']) not in ((1,2002170,4297129,3),(2,2002590,4330878,6))):

@@ -102,7 +102,7 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes/66391.json' if qid == 66391 else '../scenes/66392.json'))):
             log('TRIAL %d needs separate target credit and scene map' % qid)
             continue
-        if qid in (66384, 66425, 66475) and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
+        if qid in (66384, 66425, 66475, 66476) and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
             log('TRIAL cargo needs three separate object credits')
             continue
         if qid == 66393 and (any(os.environ.get(k) != '1' for k in ('OF_DUTY', 'OF_DUTY_TITAN_TRIAL', 'OF_QUEST_EOBJ'))
@@ -130,15 +130,15 @@ def apply(plans, log=None, root=None):
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d requires report trades, handovers and seeded quest variables' % qid)
             continue
-        if qid == 69399 and (os.environ.get('OF_QUEST_EMOTE') != '1' or
-                             not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '69399.json'))):
-            log('TRIAL 69399 requires targeted emotes and the trial scene map')
+        if qid in (69399, 66476) and (os.environ.get('OF_QUEST_EMOTE') != '1' or
+                             not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '%d.json' % qid))):
+            log(f'TRIAL {qid} requires targeted emotes and the trial scene map')
             continue
         q = load(qid, root)
         if q is None:
