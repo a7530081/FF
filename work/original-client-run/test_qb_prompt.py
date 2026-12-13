@@ -1237,6 +1237,55 @@ check('Titan report',plays(b)==[6],b.logs[-4:])
 ret(b,66393,6,[1,0,0])
 check('Titan complete',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
 
+crystal = dict(TRIAL, QUEST_TRIAL='66492', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
+for key in ('QUEST_EOBJ','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(crystal, **{key:'0'}))
+    b = bridge(145,completed=[66491],level=41)
+    check('crystal closed '+key,66492 not in b.evflow.plans.quests)
+env(**crystal)
+for qid,prev,zone,site in [(66489,66488,132,4265780),(66491,66489,145,4260889),(66492,66491,145,4260892),
+                          (66495,66492,145,4260889),(66496,66495,138,4266607),(66497,66496,138,4266607),
+                          (66498,66497,138,4266607),(66499,66498,138,4268612)]:
+    b=bridge(zone,completed=[prev],level=42)
+    check('crystal offer %d'%qid,available(qid),b.build_logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,0,[1,0,0])
+    check('crystal accept %d'%qid,plays(b)[:1]==[0] and [o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+    if not ops(b): continue
+    answer(b,entry=entry(qid,255 if qid in (66489,66491,66495) else 1))
+    check('crystal intro %d'%qid,plays(b)==[0,1],b.logs[-4:])
+    ret(b,qid,1,[0,0])
+for seq,site,scene,item in [(1,4299848,2,2000742),(2,4335308,4,2000837)]:
+    b=bridge(145,active=[(66492,seq)],level=41)
+    for choice in (0,1,2000838,item):
+        talk(b,obj(site),66492)
+        ret(b,66492,scene,[choice,0,0])
+        check('crystal tool %d/%d'%(seq,choice),[(o.get('instance'),o.get('eventItem')) for o in ops(b)]==
+              ([(site,item)] if choice==item else []),b.logs[-4:])
+for qid,seq,zone,site,head,item in [(66491,255,145,4260892,2,3149),(66492,3,145,4260892,6,0),(66492,255,145,4260889,8,3628),
+                                    (66495,255,138,4266607,2,3411),(66497,3,138,4268449,5,0),(66497,255,138,4266607,8,0),
+                                    (66498,255,138,4268612,6,0)]:
+    b=bridge(zone,active=[(qid,seq)],level=42)
+    b.r_quest_update(dict(type='quest-update',entry=entry(qid,seq,counters={'UI8BH':1})))
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[1,0,0])
+    check('crystal trade %d/%d'%(qid,seq),[o['op'] for o in ops(b)]==['hand-over'],b.logs[-4:])
+    if not ops(b): continue
+    answer(b,entry=entry(qid,255,counters={'UI8BH':1}))
+    ret(b,qid,head+1,[1,item,0,0] if seq==255 else [0,0])
+    if seq==255:
+        check('crystal choice %d'%qid,ops(b)[-1].get('choice')==item,ops(b)[-1])
+    check('crystal after trade %d/%d'%(qid,seq),plays(b)==[head,head+1] and [o['op'] for o in ops(b)]==
+          (['hand-over','complete'] if seq==255 else ['hand-over']),b.logs[-4:])
+for qid,seq,site,scene in [(66489,255,4260889,3),(66496,1,4268434,2),(66496,1,4268432,3),(66496,1,4268436,4),(66496,255,4266607,5),
+                          (66497,1,4268470,2),(66497,2,4266607,3),(66498,1,4329171,2),(66498,2,4300024,3),
+                          (66499,1,4268615,2),(66499,1,4329167,3),(66499,1,4268614,4),(66499,255,4268612,5)]:
+    b=bridge(145 if qid==66489 else 138,active=[(qid,seq)],level=42)
+    talk(b,obj(site),qid)
+    ret(b,qid,scene,[1,2812 if qid==66489 else 0,0,0] if seq==255 else [0,0])
+    check('crystal scene %d/%d'%(qid,scene),plays(b)==[scene] and [o['op'] for o in ops(b)]==
+          ['complete' if seq==255 else 'talk'],b.logs[-4:])
+
 stone11 = dict(TRIAL, QUEST_TRIAL='66488', DUTY_VIGIL_TRIAL='1')
 for off in ('DUTY','DUTY_VIGIL_TRIAL','DUTY_COMBAT','SCENES_NEW'):
     env(**dict(stone11, **{off:'0'}))

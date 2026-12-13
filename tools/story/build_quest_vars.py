@@ -369,6 +369,31 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def crystal_items(qid, lua, ev):
+    if qid == 66497:
+        trade = [s for s in lua['hooks']['GetEventItems']['steps'] if (s.get('condition') or '').endswith(' == SEQ_3')]
+        if len(trade)!=1 or trade[0]['args'] != [
+                {'select': {'if':'p1:GetQuestUI8AL(p0:GetQuestId()) < 1','then':{'define':'ITEM0'},'else':{'define':'ITEM1'}}},
+                {'expr':'p1:GetQuestUI8BH(p0:GetQuestId())'},False]:
+            raise ValueError('review Aleport trade')
+        if (lua['defines']['ITEM0']['value'],lua['defines']['ITEM1']['value']) != (2000745,2000843):
+            raise ValueError('review Aleport items')
+        ev.setdefault(3,[dict(define='ITEM0',var='UI8BH',eventItemId=2000745)])
+        return {(2,2000745):1,(3,2000745):1,(255,2000843):1}
+    if qid != 66492:
+        return {}
+    use = [x['condition'] for x in lua['hooks']['IsEventItemUsable']['steps'] if x['args']==[True]]
+    if use != [f'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_{i+1} and p2:GetBaseId() == EOBJECT{i} and p3 == ITEM{i}' for i in (0,1)]:
+        raise ValueError('review crystal item targets')
+    result = {}
+    for seq, items in [(1,[(2000742,1),(2000837,1)]),(2,[(2000837,1),(2000838,0)]),(3,[(2000838,1)]),(255,[(2000838,1)])]:
+        if [(x['eventItemId'],x['var']) for x in ev[seq]] != [(item,var) for (item,_),var in zip(items,('UI8BH','UI8BL'))]:
+            raise ValueError('review crystal item slots')
+        for item,count in items:
+            result[seq,item]=count
+    return result
+
+
 def snow_evidence(qid, lua, ev):
     if qid != 66476:
         return {}
@@ -637,6 +662,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    crystals = crystal_items(qid, lua, ev)
     evidence = snow_evidence(qid, lua, ev)
     meals = meal_items(qid, lua, ev)
     rosary = rosary_items(qid, lua, ev)
@@ -797,6 +823,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in crystals:
+                r.update(seed=crystals[seq,x['eventItemId']],
+                         seedBasis=('One sealed jar after using both quest items' if qid==66492 else 'Golden feather exchanged for special passage at Aleport')+' (INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in evidence:

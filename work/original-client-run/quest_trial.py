@@ -109,6 +109,10 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes/66391.json' if qid == 66391 else '../scenes/66392.json'))):
             log('TRIAL %d needs separate target credit and scene map' % qid)
             continue
+        if qid == 66492 and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'
+                             or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66492.json'))):
+            log('TRIAL 66492 needs crystal objects and the trial map')
+            continue
         if qid in (66384, 66425, 66475, 66476) and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
             log('TRIAL cargo needs three separate object credits')
             continue
@@ -142,7 +146,7 @@ def apply(plans, log=None, root=None):
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476, 66492) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):

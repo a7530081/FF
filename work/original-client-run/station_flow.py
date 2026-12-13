@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 69401):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -407,6 +407,7 @@ def spawn_objects(front):
 BAIT = {66348: (137, 1, 2000636, (2002035, 4291559), (2002639, 4334884)),
         66357: (146, 1, 2000643, (2002044, 4293183), (2002045, 4293184)),
         66358: (146, 2, 2000645, (2002046, 4293189), (2002576, 4330140))}
+CRYSTALS = {1: (2002327,4299848,2,2000742), 2: (2002501,4335308,4,2000837)}
 SEARCH_SITES = {66463: (155, 2002158, 4293213), 66054: (145, 2002105, 4296977), 66345: (135, 2002033, 4286266), 66346: (135, 2002034, 4286899)}
 
 
@@ -428,11 +429,15 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
             for zone, seq, base, site, _ in BANQUET[qid]])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 69401) or not on('eobj') or (qid not in (66384, 66447, 66476) and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492) and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 66492:
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=145, instanceId=site)])
+            for seq,(obj,site,_,_) in CRYSTALS.items()])
     if qid == 66476:
         if not on('emote'):
             return None
@@ -642,6 +647,12 @@ def route_quest_eobj(flow, s, step, entry):
         if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (139, 1, 2002086, 4293686)
                 or [sc['scene'] for sc in scenes] != [2]):
             return stop('wrong Titan crystal')
+    if qid == 66492:
+        target = CRYSTALS.get(seq)
+        if (not target or not encounter_entry(flow.plans, qid) or flow.table.territory != 145 or
+                len(scenes) != 1 or (base,inst,scenes[0]['scene']) != target[:3]):
+            return stop('wrong crystal site')
+        it = dict(it, completesStep=True, scenes=[dict(scenes[0], role='select-event-item', requiredItem=target[3])])
     if qid == 66476:
         if (not encounter_entry(flow.plans, qid) or flow.table.territory != 155 or len(scenes) != 1 or
                 (seq,base,inst,scenes[0]['scene']) not in ((4,2002174,4297161,8),(5,2002175,4297163,14))):

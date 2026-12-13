@@ -297,3 +297,8 @@ OF_QUEST_TRIAL=66477，OF_QB61=1，OF_QB_PROMPT=1，OF_DUTY=1，OF_QUEST_BATTLE=
 ### 66488（自然到站再驗）
 
 OF_QUEST_TRIAL=66488、OF_DUTY_VIGIL_TRIAL=1、OF_DUTY=1、OF_DUTY_COMBAT=1、OF_SCENES_NEW=1，需載入生成資料。第 3 段納特朗只提醒，確認 CFC11 進場、足枷冰龍結算、正常離場到格里達尼亞 132、場景 7 和場景 8 交件。實戰、回程落點與過場 OPEN。
+
+
+### 66489 至 66499（自然到站再驗）
+
+OF_QUEST_TRIAL=66492、OF_SCENES_NEW=1、OF_QUEST_EOBJ=1、OF_QUEST_VARS=1、OF_QUEST_ALLOW_HANDOVER=1、OF_QUEST_REPORT_TRADE=1，保留完整計數與物品初值。觀察同一位置由水晶塊變水晶片、兩次使用道具與絕靈壺出示、港口黃金羽毛換許可證、船程及訪談標記。物品回傳與實際航行 OPEN。
