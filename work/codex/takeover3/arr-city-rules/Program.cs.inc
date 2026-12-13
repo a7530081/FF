@@ -2338,7 +2338,88 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(Probe5061(shadow,9164247)=="quest-battle-enemies-unbound" &&
         entry5061.BattleEnter(last,5061,shadow,0,9164247).Reason=="quest-battle-enemies-unbound" &&
         arena5061.TakePendingEnter()==null && Active(last).Seq==6,"no unbound entry");
-    Yes(s.QuestBattleResult(Op(),last,5061,true),"synthetic solo win");
+    if(order=="agm")
+    {
+        // Legacy 1044 placement near SG88, not a confirmed TC 1052 spawn. Test roster only.
+        using var layout=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/spawns/encounters/1044.json")));
+        var group=layout.RootElement.GetProperty("ambient").EnumerateArray().Single(g=>g.GetProperty("groupKey").GetString()=="1044.ambient.2143.1976");
+        var point=group.GetProperty("points").EnumerateArray().Single();
+        var pos5061=point.GetProperty("position");
+        var label=group.GetProperty("bnpcName");
+        var boss=new QuestBattleInstanceEnemy("legacy4305720",point.GetProperty("instanceId").GetInt64(),
+            group.GetProperty("bnpcBase").GetProperty("value").GetInt32(),pos5061[0].GetDouble(),pos5061[1].GetDouble(),pos5061[2].GetDouble(),
+            point.GetProperty("rotationRad").GetDouble(),true,label.GetProperty("id").GetProperty("value").GetInt32(),0,null,"bound")
+            {Name=label.GetProperty("tcName").GetProperty("value").GetString(),BindingLevel="data"};
+        var pop=manorMaps.Maps[1053].Pops[9163577];
+        var start5061=pop.Position;
+        roster5061[last]=trial5061 with {StartX=start5061.X,StartY=start5061.Y,StartZ=start5061.Z,StartYaw=pop.Facing,Enemies=[boss]};
+        var travel5061=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+            Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+        int attemptSeed=0;
+        var fields5061=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel5061,
+            skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[]){ClientLoadingHold=false,NonceSource=()=>"arr5061-"+job+"-"+attemptSeed++};
+        fields5061.LevelSync[1052]=50;
+        var launch=new TownLocation(1053,start5061.X,start5061.Y,start5061.Z,pop.Facing);
+        const string who="test-character";
+        long tick=1;
+        arena5061.EnterWorld=(def,story,companions)=>{
+            Need(!companions && def.TerritoryTypeId==1052,"solo only");
+            fields5061.StartQuestBattleInstance(s.GetCharacter("test-owner",who).Career,story,manorMaps.FieldMaps[1044],launch,tick,false);
+            return (null,new QuestBattleSpot(1053,start5061.X,start5061.Y,start5061.Z,pop.Facing));
+        };
+        bool soloWon=false;
+        for(int attempt=0;attempt<3 && !soloWon;attempt++)
+        {
+            if(attempt==2)
+            {
+                // Only the isolated retry receives a level-50 loadout, never alter combat stats directly.
+                var kit=skills.NativeItems.Where(x=>x.Slot is not null and not "soul" && x.RequiredLevel<=50 &&
+                    x.ItemLevel<=130 && x.AllowedJobs.Contains(job) && (x.OccupiedSlots.Count==0 || x.Slot=="weapon"))
+                    .GroupBy(x=>x.Slot).Select(g=>g.OrderByDescending(x=>x.ItemLevel).ThenBy(x=>x.SourceItemId).First()).ToArray();
+                Need(kit.Any(x=>x.Slot=="weapon"),"no retry weapon "+job);
+                var main=kit.Single(x=>x.Slot=="weapon");
+                kit=kit.Where(x=>!main.OccupiedSlots.Contains(x.Slot!)).ToArray();
+                foreach(var item in kit)
+                {
+                    s.GrantEquipment(Op(),item.Id);
+                    s.Equip(Op(),item.AsEquipment());
+                }
+                Console.WriteLine($"5061 {job} synthetic retry gear {string.Join(",",kit.Select(x=>x.SourceItemId))}");
+            }
+            Yes(entry5061.BattleEnter(last,5061,shadow,0,9164247),"solo enter");
+            Need(arena5061.TakePendingEnter()!=null && arena5061.TakePendingEnter()==null,"one entry");
+            fields5061.Tick(++tick);
+            Need(fields5061.QuestBattleEnemiesAlive(who)==1 && fields5061.QuestBattleOutcome(who)==null,"live solo enemy");
+            if(attempt==0)
+                Need(fields5061.EndQuestBattle(who,"abandoned",++tick),"abandon");
+            else
+            {
+                var route=fields5061.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(10));
+                Need(route.Missing.Count==0,"solo path");
+                var fighter=s.GetCharacter("test-owner",who).Career;
+                Need(fighter.AutoBattle && fields5061.Command(fighter,Op(),"field-engage",
+                    JsonSerializer.SerializeToElement(new {targetId="qb5061.legacy4305720"}),tick,out _),"solo target");
+                long until=tick+60*180;
+                while(tick<until && fields5061.QuestBattleOutcome(who)==null) fields5061.Tick(++tick);
+                Need(fields5061.QuestBattleOutcome(who) is "won" or "lost",
+                    $"solo {job} outcome={fields5061.QuestBattleOutcome(who)} tick={tick}");
+            }
+            string expected=fields5061.QuestBattleOutcome(who)!;
+            soloWon=expected=="won";
+            Need(!soloWon || fields5061.QuestBattleEnemiesAlive(who)==0,"victory requires kill");
+            Console.WriteLine($"5061 {job} attempt {attempt} {expected} at {tick}");
+            tick+=600;
+            var result5061=fields5061.TakeFinishedQuestBattles(tick).Single();
+            Need(result5061.Outcome==expected && result5061.Launch==launch && !fields5061.TakeFinishedQuestBattles(tick).Any(),"one return");
+            fields5061.Leave(who,"solo-return",tick,launch);
+            var applied=arena5061.Result(result5061.Outcome);
+            Need(applied!=null && applied.Value.Quest.Count==(expected=="won"?1:0) && arena5061.Result("won")==null,"one result");
+            Need(arena5061.Return()!=null && arena5061.Return()==null && Active(last).Seq==(expected=="won"?7:6),"solo retry or return");
+        }
+        Need(soloWon,"solo retry failed "+job);
+        Console.WriteLine($"5061 {job} legacy spawn, abandon and field victory and return at tick {tick}");
+    }
+    else Yes(s.QuestBattleResult(Op(),last,5061,true),"synthetic solo win");
     No(s.QuestBattleResult(Op(),last,5061,true),"duplicate solo");
     s=Fresh(job,trial,oldTable,true);
     No(s.QuestComplete(Op(),last,finalLeader,-1),"return first");

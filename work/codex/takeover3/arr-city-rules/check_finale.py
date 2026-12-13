@@ -1,6 +1,8 @@
 """Verify TC finale identifiers and transitions. Run at the repo root with python -I -B."""
 from pathlib import Path
 import json
+import math
+import struct
 import sys
 
 sys.path.insert(0, 'work/quest-data')
@@ -55,6 +57,29 @@ for i, rid in enumerate((9168838,9163576,9163577,4332881)):
         assert all(abs(row[k]-p)<0.01 for k,p in zip('XYZ',pops[rid]['matrix'][12:15]))
 assert any(x['method']=='PlayStaffRoll' for x in scenes[30])
 assert any(x['method']=='QuestReward' for x in scenes[36])
+# Managed SG is a location cross-check only. No modern enemy binding follows from VFX.
+assert ic[5061]['ContentDirectorManagedSG'] == 88
+raw = (C.EXD/'ContentDirectorManagedSG_0.exd').read_bytes()
+index_size = struct.unpack_from('>I',raw,8)[0]
+offset = dict(struct.iter_unpack('>II',raw[32:32+index_size]))[88]
+size,n = struct.unpack_from('>IH',raw,offset)
+assert n == 1 and struct.unpack_from('>HIB',raw,offset+6) == (0,9142217,0)
+effect, = [x for x in markers['vfx'] if '/9142217/' in x['id']]
+legacy = read('data/original-client/spawns/encounters/1044.json')['ambient']
+boss, = [g for g in legacy if g['groupKey']=='1044.ambient.2143.1976']
+point, = boss['points']
+assert point['instanceId']==4305720 and point['level']==50 and point['layer']=='LVD_bnpc_boss_02'
+assert boss['bnpcBase']['value']==1976 and boss['bnpcName']['id']['value']==2143
+assert boss['bnpcBase']['tier']=='legacy_layout_candidate'
+def battle_row(table,key):
+    return C.S.read(C.EXD,table,Path(f'state/test-work/story-schemas/{table}.yml'),rows={key})[key]
+base = battle_row('BNpcBase',1976)
+assert base['ModelChara']==547 and base['Rank']==2
+name = battle_row('BNpcName',2143)['Singular']
+assert name == boss['bnpcName']['tcName']['value']
+gap = math.dist(effect['position'],point['position'])
+assert gap < .05
+print('5061 legacy candidate only:',name,'4305720 vs SG88/9142217',round(gap,4),'m')
 # Guide and companion paths independently refer to the same CFC.
 dawn = C.S.read(C.EXD,'DawnContent')
 objects = C.S.read(C.EXD,'EObj',rows={2002710,2002711,2012614,2002544,2012580})
