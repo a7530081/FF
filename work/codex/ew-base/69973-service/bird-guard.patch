@@ -1,0 +1,23 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -62,4 +62,4 @@
+     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
+-        heroEnabled && questId is 69934 or 69935
+-            ? Refuse("accept",questId,"hero-proof-required")
++        birdEnabled && questId==69973 || heroEnabled && questId is 69934 or 69935
++            ? Refuse("accept",questId,questId==69973?"bird-proof-required":"hero-proof-required")
+             : HeroCheckedAccept(operation,questId,npc);
+@@ -83,4 +83,4 @@
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
+-        heroEnabled && questId is 69934
+-            ? Refuse("talk",questId,"hero-proof-required")
++        birdEnabled && questId==69973 || heroEnabled && questId is 69934
++            ? Refuse("talk",questId,questId==69973?"bird-proof-required":"hero-proof-required")
+             : HeroCheckedTalk(operation,questId,npc);
+@@ -197,3 +197,4 @@
+         var rules = QRules();
+-        if (heroEnabled && questId==69934) return Refuse("complete",questId,"hero-proof-required");
++        if (birdEnabled && questId==69973) return Refuse("complete",questId,"bird-proof-required");
++        if (heroEnabled && questId==69934) return Refuse("complete",questId,questId==69973?"bird-proof-required":"hero-proof-required");
+         if (OutpostProofManaged(questId)) return Refuse("complete",questId,"outpostproof-proof-required");

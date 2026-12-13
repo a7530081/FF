@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/BirdJourney.cs b/src/Reimagined.Runs/BirdJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/BirdJourney.cs
+@@ -0,0 +1,83 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool birdEnabled;
++    public void AttachBirdRoute(bool enabled=false)=>birdEnabled=enabled;
++
++    public QuestOutcome TakeBird(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!birdEnabled || !enabled || !eligible || k?.Quest!=69973 || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:0,Flag:false} ||
++           !SeenAt(first.Visit,k,new(1040152,8962237,961,null),new(1,[new(1040151,8962236,961,0),new(1040153,8962238,961,1)],[],[])) ||
++           QRules().Catalog.Find(69973) is not {Level:87,IssuerNpc:1040152,IssuerTerritory:961} q ||
++           !q.Previous.SequenceEqual([69972]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69973,"bird-offer");
++        return HeroCheckedAccept(op,69973,1040152);
++    }
++
++    public QuestOutcome BirdTalk(Operation op,RouteKey k,SceneVisit? talk,int? al,bool? flag,
++                                    P.Open? prompt,bool enabled=false)
++    {
++        if(!birdEnabled || !enabled || k?.Quest!=69973 || !SameRoute(op,k,1) || al!=0 || flag!=false ||
++           talk?.SeqZero!=0 || !SeenAt(talk,k,new(1040154,8962240,961,2),new(4,[new(1040155,8962241,961,3),new(1040156,8962242,961,4),new(1040157,8962243,961,5)],[1038061],[])) ||
++           prompt!=new P.Open(4,"LogMessageContentOpen",82,999))
++            return Refuse("talk",69973,"bird-talk");
++        return HeroCheckedTalk(op,69973,1040154);
++    }
++
++    public S.Ack BirdWon(Operation op,RouteKey k,P.Entry? at,P.Display? display,DutyObjective.Evidence? proof,bool enabled=false)
++    {
++        if(!birdEnabled || !enabled || k?.Quest!=69973 || at?.Registered is not {Stage:2,Cfc:787} t ||
++           !SameRoute(op,k,2,t) || !P.SameVictory(t.Session,2,at,proof?.Verdict,true) ||
++           P.MatchesDisplay(t.Session,2,display,true)!=true)return S.Refused("bird-admission");
++        return StoryDutyVerified(op,t.Session,proof,true);
++    }
++
++    private bool BirdRecord(SaveState state,Operation op,S.Win win,DutyObjective.Evidence? evidence)
++    {
++        if(win?.Evidence?.Registered?.Session is not {} active ||
++           evidence?.Verdict!=win.Evidence || string.IsNullOrEmpty(win.ReceiptId) ||
++           DutyObjective.Consistent(active,2,evidence,true)!=true)return false;
++        var proof=evidence;
++        var row=AfterContactRecord<S.Ack>(state,op,win.ReceiptId,
++            new {kind="verified-story-duty",op.CharacterId,active,proof});
++        return row is {Accepted:true,Entry:{Quest:69973,Seq:3}} && row.Checkpoint==win;
++    }
++
++    public S.Ack BirdBack(Operation op,RouteKey k,S.Win win,DutyObjective.Evidence? evidence,S.Arrival arrival,int level,
++        int scene,int[] movies,bool? ended,bool enabled=false)
++    {
++        if(!birdEnabled || !enabled || k?.Quest!=69973 || level!=8962250 || arrival is not {Stage:3,Slot:25,SeqZero:>=0 and <=255 and not 3} ||
++           scene!=26 || movies is not [2682,2683] || ended!=true ||
++           win?.Evidence?.Registered is not {} t || !SameRoute(op,k,3,t,win) || arrival.Session!=t.Session ||
++           !store.Read(state=>BirdRecord(state,op,win,evidence)))
++            return S.Refused("bird-arrival");
++        return StoryDutyReturned(op,t.Session,win,arrival,true);
++    }
++
++    public QuestOutcome BirdReport(Operation op,S.Win win,DutyObjective.Evidence? evidence,S.Arrival arrival,string back,RouteKey key,SceneVisit? visit,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        const int id=69973;
++        var rule=SingleSlotRules[id];
++        if(!birdEnabled || !enabled || key?.Quest!=id || string.IsNullOrWhiteSpace(back) || win?.Evidence?.Registered is not {} t ||
++           arrival?.Session!=t.Session || !SameRoute(op,key,255,t,win,back) ||
++           visit==null || visit.SeqZero!=null || !SeenAt(visit,key,rule.Receiver,new(27,[],[],[])) ||
++           host?.Invoke(key,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:[],Positions:[],Reply:null,Choice:-1,Item:0,High:null} p ||
++           p.Key!=key || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=rule.Scene ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished)
++            return Refuse("complete",id,"bird-proof");
++        return store.Mutate(op,new {kind="bird-report",win,arrival,back,op.CharacterId,key,visit,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!BirdRecord(state,op,win,evidence) || !CommittedArrival(state,op,t.Session,back,win,arrival,255))return Refuse("complete",id,"bird-return");
++            return PayCheckedDuty(c,id,rule.Receiver.Npc,-1,rule.Rewards);
++        });
++    }
++
++}
