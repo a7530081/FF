@@ -1,0 +1,69 @@
+#nullable enable
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    private bool academyEnabled;
+    public void AttachAcademyRoute(bool enabled=false)=>academyEnabled=enabled;
+    private bool AcademyManaged(int quest)=>academyEnabled && quest==69916;
+    public sealed record AcademyPresence(RouteKey Key,string Token,string Previous,int Slot,int Area,int Range,
+        int Place,int Actor,long Epoch,long CurrentEpoch,long Instance,long SceneSource,
+        bool? ActiveBefore,bool? Inside,bool? Visible,bool? Interactive,bool? ActiveNow,int Scene,bool? Completed);
+    public sealed record AcademyVisit(RouteKey Key,string Id,int Stage,int Actor,int Place,int Area,
+        bool? Finished,bool? Cancelled,bool? Dispatched,string Scenes,int? Slot=null,int? Movie=null,AcademyPresence? Proof=null);
+    private static object AcademyRequest(Operation op,AcademyVisit[] visits)=>new {kind="academy-route",op.CharacterId,visits};
+    private static string AcademyDigest(AcademyVisit[] trail)=>Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
+    public QuestOutcome AcademyRoute(Operation op,AcademyVisit[] visits,Func<RouteKey,AcademyVisit?>? host,Func<RouteKey,AcademyPresence?>? observe=null,bool enabled=false)
+    {
+        QuestOutcome No()=>Refuse("academy-route",69916,"missing-proof");
+        if(!enabled || !academyEnabled || visits is not {Length:>=1 and <=7} ||
+           visits[^1] is not {Key:{Quest:69916,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
+           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
+           visits.Any(x=>x?.Key!=k) || visits.Select(x=>x.Id).Distinct().Count()!=visits.Length || e.Stage!=new[]{0,1,2,3,4,5,255}[visits.Length-1] ||
+           (e.Stage==255)!=(e.Proof!=null) || e.Area!=962)return No();
+        if((e.Stage,e.Actor,e.Place,e.Scenes,e.Slot,e.Movie) is not (
+            (0,1038769,8948880,"0,1",null,null) or (1,1038771,8948883,"3",1,null) or
+            (2,1038773,8948889,"7",5,null) or (3,1038776,8948932,"12",10,null) or
+            (4,1038500,8869779,"22",20,null) or (5,1038760,8952906,"33",31,null) or
+            (255,1038780,8948946,"44",42,2623)))return No();
+        return store.Mutate(op,AcademyRequest(op,visits),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            var rules=QRules();
+            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:82} q ||
+               host?.Invoke(k)!=e)return No();
+            if(e.Stage==0){
+                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([69915]) || IsGuildJoin(q) ||
+                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
+                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
+                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
+                accepted.AcademyHistory=AcademyDigest(visits);
+                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
+            }
+            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
+               p.AcademyHistory!=AcademyDigest(visits[..^1]))return No();
+            switch(e.Stage){
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                    if(q.NextSeq(e.Stage)!=(e.Stage==5?255:e.Stage+1) || q.Step(e.Stage) is not {Type:"talk"} step ||
+                        !step.TargetNpcs.Contains(e.Actor))return No();
+                    QuestRules.Advance(q,p);break;
+                case 255:
+                    if(e.Proof is not {Slot:42,Area:962,Range:9033357,Place:8948946,Actor:1038780,
+                        Epoch:>0,Instance:>0,ActiveBefore:not null,Inside:true,Visible:true,Interactive:true,
+                        ActiveNow:true,Scene:44,Completed:true} proof || proof.Key!=k || proof.Token!=e.Id ||
+                        proof.Previous!=visits[^2].Id || proof.Epoch!=proof.CurrentEpoch ||
+                        proof.Instance!=proof.SceneSource || observe?.Invoke(k)!=proof)return No();
+                    return PayAcademy(c,k.Quest,e.Actor,-1,true);
+                default:return No();
+            }
+            p.AcademyHistory=AcademyDigest(visits);
+            return new QuestOutcome("academy-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

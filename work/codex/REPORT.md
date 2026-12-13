@@ -1749,3 +1749,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69167](shb-base/69167-counter/STATUS.md)　六路已驗，寫入 AL 的來源 OPEN。
 
 [69185](shb-base/69185-view-orders/STATUS.md)　五種查看順序 60 路已驗，槽位派送 OPEN。
+
+[69916](ew-base/69916-active/STATUS.md)　五站與末段已驗兩路，啟用 OPEN。
