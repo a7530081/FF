@@ -292,3 +292,8 @@ OF_QUEST_TRIAL=66476，OF_QUEST_EMOTE、OF_QUEST_EOBJ、OF_QUEST_VARS、OF_SCENE
 ### 66477（自然到站再驗）
 
 OF_QUEST_TRIAL=66477，OF_QB61=1，OF_QB_PROMPT=1，OF_DUTY=1，OF_QUEST_BATTLE=instance，OF_SCENES_NEW=1，保留預設資料綁定。觀察騎兵場景 2、拒絕後重談、進區 302 與回報場景 10。場景 9、範圍事件與實際戰鬥 OPEN。
+
+
+### 66488（自然到站再驗）
+
+OF_QUEST_TRIAL=66488、OF_DUTY_VIGIL_TRIAL=1、OF_DUTY=1、OF_DUTY_COMBAT=1、OF_SCENES_NEW=1，需載入生成資料。第 3 段納特朗只提醒，確認 CFC11 進場、足枷冰龍結算、正常離場到格里達尼亞 132、場景 7 和場景 8 交件。實戰、回程落點與過場 OPEN。

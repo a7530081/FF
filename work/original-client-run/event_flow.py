@@ -440,6 +440,9 @@ def scene_interaction(docs, qid, st, base=None):
             continue
         if stn is not None and stn.instance_prompt(qid, st, it):   # E27 quest-battle (OF_QUEST_BATTLE=instance only): the battle prompt of an instance battle
             return it
+        if (qid == 66488 and st['seq'] == 3 and b == 1006490 and it.get('headScene') == 6
+                and not it.get('completesStep') and os.environ.get('OF_DUTY_VIGIL_TRIAL') == '1'):
+            return it
         if (qid == 66368 and st['seq'] == 3 and b == 1006268 and it.get('headScene') == 4
                 and not it.get('completesStep') and os.environ.get('OF_DUTY_BRAY_TRIAL') == '1'):
             return it  # Reminder only. The field clear advances the quest.
@@ -1279,8 +1282,8 @@ class EventFlow:
                     step.notes.append('offer declined (return %s)' % (params,))
                     s.scenes = []
                 self._play_next(s, step)
-            elif mode == 'sands-arrival':
-                self._rules(s, step, dict(type='quest-op', op='room-arrival', questId=66053))
+            elif mode == 'trial-arrival':
+                self._rules(s, step, dict(type='quest-op', op='room-arrival', questId=s.ctx['quest']))
             elif mode == 'guild-join':
                 # E19: guild dialogue (65719). Join = params[0] == GUILD_JOIN_RESULT (INFERRED from the scene's Lua return); the rules complete
                 # the quest without reward (RunService.QuestGuildJoin through quest-op complete) and the answer brings the 419 flag.
@@ -1501,19 +1504,24 @@ class EventFlow:
 
     def sands_arrival(self):
         # Trial 66053. Scene 3 is FadeIn only. Do not advance on zone sync alone.
-        qid = 66053
+        return self._trial_arrival(66053, 212, 2, 3)
+
+    def vigil_arrival(self):
+        return self._trial_arrival(66488, 132, 4, 7)
+
+    def _trial_arrival(self, qid, territory, seq, scene):
         active = self.mirror.active.get(qid)
-        if self.table.territory != 212 or self.open or not active or active.get('seq') != 2:
+        if self.table.territory != territory or self.open or not active or active.get('seq') != seq:
             return None
         q = self.plans.get(qid)
-        st = self.plans.step(qid, 2) if q and q.get('trial') else None
-        if not st or st.get('arrivalTerritory') != 212 or [x['scene'] for x in st['scenes']] != [3]:
+        st = self.plans.step(qid, seq) if q and q.get('trial') else None
+        if not st or st.get('arrivalTerritory') != territory or [x['scene'] for x in st['scenes']] != [scene]:
             return None
         step = Step()
-        s = Session('Quest', qid, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=212)
-        s.ctx.update(mode='sands-arrival', quest=qid, seq=2)
+        s = Session('Quest', qid, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=territory)
+        s.ctx.update(mode='trial-arrival', quest=qid, seq=seq)
         self._start(s, step)
-        s.scenes = [dict(scene=3)]
+        s.scenes = [dict(scene=scene)]
         self._play_next(s, step)
         return step
 

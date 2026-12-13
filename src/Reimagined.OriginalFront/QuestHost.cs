@@ -118,7 +118,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
-                        "room-arrival" when q==66053 && CurrentTerritory!=null =>
+                        "room-arrival" when q is 66053 or 66488 && CurrentTerritory!=null =>
                             runs.QuestRoomArrival(op("quest-room-arrival"),q,CurrentTerritory()),
                         "range" when q is 66422 or 66425 or 66475 && runs.RangeAttached && EventEnemiesOn =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
@@ -130,6 +130,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             (session is not { Phase:DutyPhase.Cleared,Duty.Cfc:57,Duty.Territory:1046,Duty.Bosses:[{RequiredSpawn:not null}] }
                              || !session.BossesDown.Contains(1801))
                             => new QuestOutcome(name,q,false,"titan-clear-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==11 &&
+                            (session is not { Phase:DutyPhase.Cleared,Duty.Cfc:11,Duty.Territory:1042 } || !session.BossesDown.Contains(1680))
+                            => new QuestOutcome(name,q,false,"vigil-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==8 &&
                             (session is not { Phase:DutyPhase.Cleared,Duty.Cfc:8,Duty.Territory:1041 } || !session.BossesDown.Contains(1279))
                             => new QuestOutcome(name,q,false,"bray-clear-required",null,false,false,null,[]),

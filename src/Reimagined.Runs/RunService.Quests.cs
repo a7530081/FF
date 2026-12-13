@@ -141,9 +141,10 @@ public sealed partial class RunService
         var career=Own(state,operation);
         RequireOutsideRunOrField(state,career);
         var log=LogOf(career);
-        if (questId!=66053 || territory!=212 || QRules().Catalog.Find(questId) is not {IsTrial:true} q ||
-            !log.Active.TryGetValue(questId,out var p) || p.Seq!=2 ||
-            q.Step(p.Seq) is not {Type:"enter-area",ArrivalTerritory:212})
+        if (QRules().Catalog.Find(questId) is not {IsTrial:true} q ||
+            !log.Active.TryGetValue(questId,out var p) ||
+            (questId,territory,p.Seq) is not ((66053,212,2) or (66488,132,4)) ||
+            q.Step(p.Seq) is not {Type:"enter-area"} step || step.ArrivalTerritory!=territory)
             return Refuse("room-arrival",questId,"wrong-room-or-stage");
         QuestRules.Advance(q,p);
         var entry=QuestRules.View(questId,p);

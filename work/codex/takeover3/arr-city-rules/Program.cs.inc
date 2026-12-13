@@ -528,6 +528,14 @@ RejectTitan(titanGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
 RejectTitan(titanGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
 RejectTitan(titanGroups[1]!["points"]![0]!,"instanceId",4039257);
 Console.WriteLine($"Titan arena spawns={titanField.Spawns.Count} candidate={titanBoss.RequiredSpawn}");
+Need(manorMaps.RegisterInstance(1042,"r1d1","Stone Vigil"),"Stone Vigil collision");
+var stone11Catalog=DutyCatalog.Load(dutyRoot,false,vigilTrial:true);
+var stone11Field=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1042],root,[],
+    datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1042.json"));
+var ice=stone11Field.Spawns.Single(x=>x.InstanceId==4001014);
+var entry11=stone11Catalog.Duties[11].Entrance!;
+Need(!dutyData.Duties.ContainsKey(11) && !stone11Catalog.Duties.ContainsKey(8) && ice.BNpcNameId==1680 && ice.BNpcBaseId==1455 &&
+    Reimagined.Server.FieldTerritory.Stand(stone11Field.Map.Collision,new((float)entry11[0],(float)entry11[1],(float)entry11[2]))!=null,"Vigil ground and spawn");
 var brayCatalog=DutyCatalog.Load(dutyRoot,false,true);
 var brayField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1041],root,[],
     datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1041.json"));
@@ -1612,6 +1620,60 @@ void CheckTitan(string job,QuestCatalog trial)
     s=Fresh(job,trial,oldTable,true);
     Yes(s.QuestComplete(Op(),id,1006343,-1),"Titan report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Titan persisted");
+}
+
+void CheckStone11(string job,QuestCatalog trial)
+{
+    const int id=66488,npc=1006490;
+    var s=Fresh(job,trial,oldTable,true);
+    RouteLevel(s,job,41);
+    var host=new DutyHost(stone11Catalog,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+            (155,-673.193,205.96,-515.764,0.0));
+    });
+    long tick=0;
+    JsonNode Duty(string op)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=op,["cfc"]=11},++tick))!;
+    var quests=new QuestHost(s,_=>Op(),_=>{});
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(quests.OnDutyAward(11,host.Active))!["accepted"]!;
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Yes(s.QuestAccept(Op(),id,1006467),"Vigil offer");
+    Yes(s.QuestTalk(Op(),id,1006444),"Vigil briefing");
+    Need((string?)Duty("register")["reason"]=="duty-locked","Vigil locked");
+    Yes(s.QuestTalk(Op(),id,npc),"Vigil open");
+    No(s.QuestTalk(Op(),id,npc),"Vigil reminder");
+    No(s.QuestRoomArrival(Op(),id,132),"no early landing");
+    No(s.QuestDutyCleared(Op(),8),"wrong dungeon");
+    void Enter()
+    {
+        Need((string?)Duty("register")["action"]=="ready","Vigil ready");
+        var enter=Duty("commence");
+        Need((int)enter["territory"]! ==1042 && enter["party"]!.AsArray().Count==4,"Vigil party");
+    }
+    Enter();
+    Need(!Credit() && (int)Duty("abandon")["returnTerritory"]! ==155 && Seq()==3,"Vigil abandoned");
+    Enter();
+    var raw=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="duty-op",["op"]="event",
+        ["kind"]="boss-down",["bnpcName"]=1680},++tick))!;
+    Need((string?)raw["reason"]=="vigil-placement-required","no raw ice credit");
+    Need(host.OnInstanceDefeat(1042,1680,true,++tick,4001014,1455)==null &&
+        host.OnInstanceDefeat(1041,1680,false,++tick,4001014,1455)==null &&
+        host.OnInstanceDefeat(1042,1680,false,++tick,4001014,1456)==null &&
+        host.OnInstanceDefeat(1042,1680,false,++tick,4001015,1455)==null && !Credit(),"wrong ice identity");
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1042,ice.BNpcNameId,false,++tick,ice.InstanceId,ice.BNpcBaseId))!;
+    Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==4,"Vigil one award");
+    var exit=Duty("leave");
+    Need((int)exit["returnTerritory"]! ==132 && (double)exit["x"]! ==10.1149 && !Credit(),"Vigil airship");
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestComplete(Op(),id,1006491,-1),"Vigil no early report");
+    No(s.QuestRoomArrival(Op(),id,155),"Vigil wrong arrival");
+    Yes(s.QuestRoomArrival(Op(),id,132),"Vigil arrival");
+    No(s.QuestRoomArrival(Op(),id,132),"Vigil arrival once");
+    Need(Seq()==255,"Vigil report ready");
+    Yes(s.QuestComplete(Op(),id,1006491,-1),"Vigil report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Vigil persisted");
 }
 
 void CheckBray(string job,QuestCatalog trial)
@@ -3667,7 +3729,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -3721,6 +3783,12 @@ try
     Environment.SetEnvironmentVariable("OF_QB61","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"dragon-off"),[66477],Console.WriteLine)==original,"QB61 disabled");
     Environment.SetEnvironmentVariable("OF_QB61","1");
+    Environment.SetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"stone11-off"),[66488],Console.WriteLine)==original,"Stone Vigil disabled");
+    Environment.SetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL","1");
+    var stone11Path=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"stone11"),[66488],Console.WriteLine);
+    var stone11Trial=QuestCatalog.LoadTrial(stone11Path,original);
+    Need(plain.Find(66488)==null && stone11Trial.Find(66488)?.Step(3)?.DutyClearCfcId==11,"Stone Vigil trial");
     var dragonPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"dragon"),[66477],Console.WriteLine);
     var dragonTrial=QuestCatalog.LoadTrial(dragonPath,original);
     Need(plain.Find(66477)==null && dragonTrial.Find(66477)?.IsTrial==true,"QB61 trial");
@@ -4010,9 +4078,10 @@ try
             CheckSnow(job,order,snowTrial);
             CheckLetter(job,order,snowLetterTrial);
             CheckDragonTrial(job,dragonTrial,bindings);
+            CheckStone11(job,stone11Trial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66477:0,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66488:0,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

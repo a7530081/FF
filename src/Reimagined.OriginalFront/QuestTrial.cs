@@ -154,6 +154,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==66488 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66488.json"))))
+            {
+                say("QUEST TRIAL: 66488 requires the Vigil combat trial and arrival scenes");
+                continue;
+            }
             if (id==66368 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_BRAY_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0"))
             {

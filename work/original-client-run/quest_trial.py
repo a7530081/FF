@@ -117,6 +117,11 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '66393.json'))):
             log('TRIAL 66393 needs Titan duty combat and object scenes')
             continue
+        if qid == 66488 and (os.environ.get('OF_DUTY') != '1' or os.environ.get('OF_DUTY_VIGIL_TRIAL') != '1'
+                             or os.environ.get('OF_DUTY_COMBAT') == '0' or os.environ.get('OF_SCENES_NEW') != '1'
+                             or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66488.json'))):
+            log('TRIAL 66488 needs Vigil combat and arrival scenes')
+            continue
         if qid == 66368 and (os.environ.get('OF_DUTY') != '1' or os.environ.get('OF_DUTY_BRAY_TRIAL') != '1'
                              or os.environ.get('OF_DUTY_COMBAT') == '0'):
             log('TRIAL 66368 requires the Brayflox duty trial and combat')
@@ -157,6 +162,10 @@ def apply(plans, log=None, root=None):
         q = copy.deepcopy(q)
         if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
+        if qid == 66488:
+            if not any(s['seq']==3 and s.get('dutyClearCfcId')==11 for s in q['steps']):
+                continue
+            q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 66393:
             # Sequence 2 is completed by the duty host only. Scene 3 ends faded.
             if not any(s['seq'] == 2 and s.get('dutyClearCfcId') == 57 for s in q['steps']):
@@ -186,6 +195,8 @@ def apply(plans, log=None, root=None):
                 continue  # The snowdrift is an object, not an NPC.
             if qid == 66447 and st['seq'] == 3 and st['type'] == 'interact-eobj':
                 continue  # Three distinct objects, not an NPC scene.
+            if qid == 66488 and st['seq'] in (3,4):
+                continue  # Handled by duty clear and the Gridania arrival event.
             plans._scenes_from_interactions(st)
             if qid == 66393 and st['seq'] == 2 and st['type'] == 'instance-entry':
                 st.pop('scenesBlocked', None)

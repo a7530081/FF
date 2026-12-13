@@ -2566,8 +2566,8 @@ class BridgeConn(e3.E3):
         self._events_spawn()
         if rwp is not None and rwp.spawn_on():     # E26-ranges: OF_ROOM_WARP_SPAWN=1 only (door EObjs, in case the client does not place them)
             rwp.spawn_doors(self)
-        if fresh_flow and not m.get('error') and 66053 in self.evmirror.active:
-            arrival = self.evflow.sands_arrival()
+        if fresh_flow and not m.get('error') and (66053 in self.evmirror.active or 66488 in self.evmirror.active):
+            arrival = self.evflow.sands_arrival() or self.evflow.vigil_arrival()
             if arrival is not None:
                 self._events_apply(arrival)
 

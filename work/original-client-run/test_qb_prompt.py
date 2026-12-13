@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1236,6 +1236,32 @@ talk(b,obj(4260022),66393)
 check('Titan report',plays(b)==[6],b.logs[-4:])
 ret(b,66393,6,[1,0,0])
 check('Titan complete',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
+
+stone11 = dict(TRIAL, QUEST_TRIAL='66488', DUTY_VIGIL_TRIAL='1')
+for off in ('DUTY','DUTY_VIGIL_TRIAL','DUTY_COMBAT','SCENES_NEW'):
+    env(**dict(stone11, **{off:'0'}))
+    b = bridge(155,completed=[66477],level=41)
+    check('Vigil closed '+off,not available(66488))
+env(**stone11)
+b = bridge(155,completed=[66477],level=41)
+check('Vigil offer',available(66488),b.build_logs[-4:])
+for seq,site,scene in [(1,4261568,2),(2,4265658,3),(3,4265658,6),(255,4265777,8)]:
+    b = bridge(132 if seq==255 else 155,active=[(66488,seq)],level=41)
+    talk(b,obj(site),66488)
+    check('Vigil scene %d'%scene,plays(b)==[scene],b.logs[-4:])
+    ret(b,66488,scene,[1,0,0] if seq==255 else [0,0])
+    check('Vigil action %d'%seq,[m['op'] for m in ops(b)]==([] if seq==3 else ['complete' if seq==255 else 'talk']),b.logs[-4:])
+for zone,seq in [(155,4),(132,3),(132,255)]:
+    b=bridge(zone,active=[(66488,seq)],level=41,keep_entry=True)
+    check('Vigil no arrival %d/%d'%(zone,seq),not plays(b) and not ops(b))
+for status in (0x32,0):
+    b=bridge(132,active=[(66488,4)],level=41,keep_entry=True)
+    check('Vigil landing',plays(b)==[7] and not ops(b) and b.evflow.vigil_arrival() is None,b.logs[-4:])
+    ret(b,66488,7,[0,0],status=status)
+    check('Vigil landing result %d'%status,[(m['op'],m['questId']) for m in ops(b)]==([] if status else [('room-arrival',66488)]),b.logs[-4:])
+    if not status:
+        answer(b,entry=entry(66488,255))
+    check('Vigil landing close',not b.evflow.open and b.evmirror.active[66488]['seq']==(4 if status else 255))
 
 bray = dict(TRIAL, QUEST_TRIAL='66368', DUTY_BRAY_TRIAL='1', QUEST_REPORT_TRADE='1')
 for off in ('DUTY','DUTY_BRAY_TRIAL','DUTY_COMBAT','QUEST_REPORT_TRADE'):
