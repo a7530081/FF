@@ -288,6 +288,7 @@ var companyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
 var companyDefs=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
     ["quests"]!.AsArray();
 var companyRanges=QuestRangeTable.Load(root);
+var rideCatalog=TravelCatalog.Load(Path.Combine(root,"data/original-client/travel"));
 var companyBindings=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb-company-trial.json"));
 foreach(var b in branches)
 {
@@ -2013,6 +2014,45 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     No(s.QuestHandOver(Op(),core,mechanic),"duplicate core");
     s=Fresh(job,trial,oldTable,true);
     Need(Active(core).Seq==4 && Active(core).Counters.GetValueOrDefault("UI8BH")==0,"core delivered once");
+    s.AttachTravel(rideCatalog);
+    s.AttachQuestRange(companyRanges);
+    var beforeRide=s.TravelSync(Op());
+    var start=new System.Numerics.Vector3(-57.716f,3.801f,-636.662f);
+    var context=new TravelCtx(156,false);
+    TravelOutcome Ride()=>s.BoardWorkshopRide(Op(),1006559,context,start);
+    Need(!s.Mount(Op(),14,context).Accepted,"event mount not permanent");
+    Need(!s.BoardWorkshopRide(Op(),1006559,new TravelCtx(156,true),start).Accepted &&
+         !s.BoardWorkshopRide(Op(),1006559,context,start+new System.Numerics.Vector3(10,0,0)).Accepted &&
+         !s.BoardWorkshopRide(Op(),1006560,context,start).Accepted,"ride gate");
+    No(s.QuestTalk(Op(),core,1006559),"no talk shortcut");
+    Need(Ride() is {Accepted:true,Mounted:14} && Active(core).Seq==5 && !Ride().Accepted,"ride starts once");
+    System.Numerics.Vector3[] stops=[new(-169.7473f,14.21898f,-610.08f),new(-227.0037f,13.91891f,-669.4964f),new(-66.02948f,3.733638f,-633.1479f)];
+    for(int index=0;index<3;index++)
+    {
+        int row=4322856+index;
+        var point=stops[index];
+        No(s.QuestTalk(Op(),core,1006559),"no talk through ride");
+        No(s.QuestRange(Op(),core,4322856+(index+1)%3,156,point),"out of order");
+        No(s.QuestRange(Op(),core,row,155,point),"wrong field");
+        No(s.QuestRange(Op(),core,row,156,point+new System.Numerics.Vector3(3,0,0)),"ride radius");
+        No(s.QuestRange(Op(),core,row,156,point+new System.Numerics.Vector3(0,2,0)),"ride height");
+        if(index==1) Need(s.TravelSync(Op()).Mounts.SequenceEqual(beforeRide.Mounts),"session reset");
+        else Need(s.Dismount(Op()).Accepted,"ride interruption");
+        No(s.QuestRange(Op(),core,row,156,point),"cannot walk");
+        Need(Ride().Accepted && Active(core).Seq==5+index,"resume same checkpoint");
+        var checkpoint=new QuestHost(s,_=>Op(),_=>{}){CurrentTerritory=()=>156,FieldPosition=()=>point};
+        var reply=JsonSerializer.SerializeToNode(checkpoint.Handle(new JsonObject
+            {["type"]="quest-op",["op"]="range",["questId"]=core,["levelRow"]=row}))!;
+        Need((bool)reply["accepted"]! && Active(core).Seq==6+index,"ride checkpoint "+reply);
+        No(s.QuestRange(Op(),core,row,156,point),"duplicate checkpoint");
+    }
+    Need(!s.Dismount(Op()).Accepted && !Ride().Accepted && s.TravelSync(Op()).Mounts.SequenceEqual(beforeRide.Mounts),"end ride");
+    s=Fresh(job,trial,oldTable,true);
+    Yes(s.QuestTalk(Op(),core,1006559),"ride report");
+    No(s.QuestEmote(Op(),core,1006559,41),"welcome target");
+    No(s.QuestEmote(Op(),core,1006561,59),"wrong gesture on armor");
+    Yes(s.QuestEmote(Op(),core,1006561,41),"welcome armor");
+    Need(Active(core).Seq==10,"before QB64");
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -4840,7 +4880,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66540:0,isolatedCoreSeq=ul?4:0,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66540:0,isolatedCoreSeq=ul?10:0,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

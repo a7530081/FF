@@ -60,10 +60,10 @@ public sealed partial class RunService
     {
         var released = new List<string>();
         st.Swimming = st.Diving = false;
-        if (st.Mounted != 0 && (!cat.Territories.TryGetValue(dest, out var t) || !t.MountAllowed))
+        if (st.Mounted != 0 && (st.Mounted == 14 || !cat.Territories.TryGetValue(dest, out var t) || !t.MountAllowed))
         {
             released.AddRange(st.Passengers.Keys); st.Passengers.Clear(); st.CompanionMounts.Clear(); st.Mounted = 0; st.Flying = false;
-            notes.Add("dismounted: destination territory forbids mounts");
+            notes.Add("dismounted: mount unavailable at destination");
         }
         else if (st.Mounted != 0 && !cat.Territories[dest].Pillion && st.Passengers.Count > 0)
         { released.AddRange(st.Passengers.Keys); st.Passengers.Clear(); notes.Add("passengers released: destination does not enable ride-pillion"); }
@@ -257,6 +257,28 @@ public sealed partial class RunService
         var zones = st.FlightZones.Where(t => cat.Territories.TryGetValue(t, out var tt) && tt.MountAllowed && tt.AetherCurrentSet > 0).ToList();
         var open = FlightUnlock.Open(cat, st, career.ClientQuests, territory, inDuty);
         return new FlightSnapshot(territory, open, inDuty, zones, FlightUnlock.OpenSets(cat, zones), zones.Count > 0 ? FlightUnlock.FlyQuests(cat) : [], added);
+    });
+
+    // 66541 MOUNT0 is an event mount (order -1), never a permanent unlock.
+    public TravelOutcome BoardWorkshopRide(Operation operation, int npc, TravelCtx ctx, System.Numerics.Vector3 feet) =>
+        store.Mutate(operation, new { kind = "workshop-ride", operation.CharacterId, npc, ctx, feet.X, feet.Y, feet.Z }, state =>
+    {
+        var career = Own(state, operation);
+        var cat = TCat();
+        var st = TravelOf(career);
+        if (RunBlock(state, career) is { } blocked) return TravelOutcome.No("mount", blocked);
+        if (QRules().Catalog.Find(66541) is not { IsTrial:true } q ||
+            !LogOf(career).Active.TryGetValue(66541,out var p) || p.Seq is <4 or >7 ||
+            npc!=1006559 || q.Step(4)?.TargetNpcs.Contains(npc)!=true ||
+            ctx.Territory!=156 || ctx.InCombat || ctx.Indoors || st.Mounted!=0 || st.Swimming || st.Diving ||
+            !(System.Numerics.Vector3.DistanceSquared(feet,new(-57.716f,3.801f,-636.662f))<=64f) ||
+            !cat.Mounts.TryGetValue(14,out var mount) || mount.Eligible || mount.Order!=-1 ||
+            !cat.Territories.TryGetValue(156,out var field) || !field.MountAllowed)
+            return TravelOutcome.No("mount","workshop-ride-unavailable");
+        if (p.Seq==4) QuestRules.Advance(q,p);
+        st.Mounted=14;
+        st.Flying=false;
+        return Fill("mount",career,st,cat);
     });
 
     public TravelOutcome Mount(Operation operation, int mountId, TravelCtx ctx) => store.Mutate(operation, new { kind = "travel-mount", operation.CharacterId, mountId, ctx }, state =>

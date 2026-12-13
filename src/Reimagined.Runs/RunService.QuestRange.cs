@@ -89,6 +89,25 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
+        if (questId==66541)
+        {
+            if (!q.IsTrial || p.Seq is <5 or >7 || levelRow!=4322856+p.Seq-5 ||
+                atSeq is not [{EventType:QuestRangeTable.WithinRange,Territory:156}] || territory!=156 ||
+                feet is not {} pos || career.ClientTravel is not {Mounted:14,Flying:false} ride)
+                return Refuse(name,questId,"workshop-ride-required");
+            // l1f1 planevent EVENTRANGE0..2. Cylinder dimensions from the marker matrices.
+            var (cx,cy,cz,r,h)=p.Seq switch
+            {
+                5 => (-169.7473,14.21898,-610.08,2.0,1.629491),
+                6 => (-227.0037,13.91891,-669.4964,2.420511,1.5),
+                _ => (-66.02948,3.733638,-633.1479,2.367266,1.5)
+            };
+            if (!(Math.Abs(pos.Y-cy)<=h && Math.Pow(pos.X-cx,2)+Math.Pow(pos.Z-cz,2)<=r*r))
+                return Refuse(name,questId,"outside-workshop-range");
+            if (p.Seq==7) ride.Mounted=0;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome(name,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
+        }
         if (q.IsTrial && questId is 66422 or 66425 or 66475 or 66538)
         {
             // TC planevent cylinders in r1f1 and l1f1. Check host feet before arming an encounter.

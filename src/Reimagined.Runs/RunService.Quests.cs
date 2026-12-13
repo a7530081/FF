@@ -38,7 +38,10 @@ public sealed partial class RunService
     public QuestOutcome QuestAbandon(Operation operation, int questId) => store.Mutate(operation,
         new { kind = "quest-abandon", operation.CharacterId, questId }, state =>
     {
-        var log = LogOf(Own(state, operation));
+        var career = Own(state, operation);
+        var log = LogOf(career);
+        if (questId==66541 && log.Active.ContainsKey(questId) && career.ClientTravel is {Mounted:14} ride)
+            ride.Mounted=0;
         return log.Active.Remove(questId) ? new QuestOutcome("abandon", questId, true, null, null, true, false, null, [])
             : Refuse("abandon", questId, "not-active");
     });

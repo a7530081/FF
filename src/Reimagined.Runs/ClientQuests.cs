@@ -1066,6 +1066,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
+            return (false,"workshop-ride-required",null);
         if (q.Id==66422 && q.IsTrial && p.Seq==1)
         {
             if (npc!=1006731 || st==null || !SearchReady(q,st,p) ||
