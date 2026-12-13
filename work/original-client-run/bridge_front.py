@@ -673,6 +673,10 @@ class BridgeConn(e3.E3):
             self.L('BRIDGE ready -> rules (%s)' % why)
 
     def close(self):
+        if os.environ.get('OF_COMBAT_CLOSE_GUARD') == '1':
+            with self.lock:
+                self.combat_closed = True
+                self.combat_end_pending = False
         self._weather_cancel('disconnect')       # E19
         if dwr is not None: dwr.on_close(self)   # E26-duty: no stale director handler / open finder registration across connections
         if eab is not None: eab.on_close(self)   # E28 event-abort-cleanup: the abort registry never outlives the connection
@@ -4283,6 +4287,8 @@ class BridgeConn(e3.E3):
         on = bool(m.get('on'))
         grace = self.COMBAT_END_GRACE_S
         with self.lock:
+            if self.__dict__.get('combat_closed'):
+                return
             gen = self.__dict__['combat_gen'] = self.__dict__.get('combat_gen', 0) + 1
             if on and self.__dict__.get('combat_end_pending'):
                 self.combat_end_pending = False

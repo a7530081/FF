@@ -1,0 +1,16 @@
+diff --git a/work/original-client-run/bridge_front.py b/work/original-client-run/bridge_front.py
+index d3495174..88e0459c 100644
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -675,2 +675,6 @@ class BridgeConn(e3.E3):
+     def close(self):
++        if os.environ.get('OF_COMBAT_CLOSE_GUARD') == '1':
++            with self.lock:
++                self.combat_closed = True
++                self.combat_end_pending = False
+         self._weather_cancel('disconnect')       # E19
+@@ -4285,2 +4289,4 @@ class BridgeConn(e3.E3):
+         with self.lock:
++            if self.__dict__.get('combat_closed'):
++                return
+             gen = self.__dict__['combat_gen'] = self.__dict__.get('combat_gen', 0) + 1

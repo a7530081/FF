@@ -132,6 +132,12 @@ def suites(args, rundir):
                          group=PORT_GROUP if path in PORT_TESTS else None, timeout=1800, skip=skip,
                          retry='any' if 'py:' + path in RETRY_ANY else None, needs_dll=[front] if path in SHIM_TESTS else (),
                          protects=PY_TEXT.get(path, '前端模組 %s 的封包與流程' % path[5:-3])))
+        if path == 'test_bridge.py':
+            out.append(Suite('bridge-close-guard', 'extra', argv, cwd=FRONT, group=PORT_GROUP,
+                             env={'SUITE_FRONT_DLL': front, 'OF_COMBAT_CLOSE_GUARD': '1'},
+                             needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
+    out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],
+                     protects='Deferred combat events before and after connection close'))
     out.append(Suite('check_travel_data', 'fast', [PY, '-B', 'tools/original-client/travel/check_travel_data.py'], protects='旅行資料表自洽'))
     out.append(Suite('check_duty_data', 'fast', [PY, '-B', 'tools/check_duty_data.py'], protects='副本資料表自洽'))
     # full = fast + these
@@ -334,6 +340,8 @@ def run_once(s, logpath, rundir):
 def verdict(s, rc, text):
     if rc == 'timeout':
         return 'timeout'
+    if s.name == 'bridge-close-guard' and re.search(r'^Exception in thread ', text, re.M):
+        return 'fail'
     if s.after == 'replay-host':
         if re.search(r'^\s*SKIP\b', text, re.M) and 'REAL HOST REPLAY' not in text:
             return 'fail'            # we gave it the DLL: a SKIP means it did not run (never a pass)
