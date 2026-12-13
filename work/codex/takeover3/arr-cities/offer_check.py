@@ -14,7 +14,7 @@ def probe():
     live=dict(re.findall(r'(?im)^\s+set "(OF_\w+)=(.*)"$',cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (')[1].split(')')[0]))
     base['OF_DUTY_WIRE']=re.search(r'if not defined OF_DUTY_WIRE set OF_DUTY_WIRE=(.*)',cmd)[1]
     configs={'default':{},'uldah':live,'limsa':{'OF_QUEST_TRIAL':'65643','OF_QB35':'1','OF_QUEST_EOBJ':'1'}}
-    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665', OF_QB11='1', OF_QUEST_EOBJ='1',
+    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665,65913', OF_QB11='1', OF_QUEST_EOBJ='1',
                                       OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_REPORT_TRADE='1')
     configs['limsa-acn'] = dict(configs['limsa'], OF_QUEST_TRIAL='65645,65643')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
@@ -46,7 +46,10 @@ def probe():
                         break
                     done.append(qid)
                 else:
-                    raise AssertionError('all ten stations now offered, refresh checklist')
+                    assert profile=='gridania-forest' and len(done)==12 and done[-3:]==[65712,65912,65913]
+                    print(profile,city,job,done,'all ten post-intro stations offered')
+                    checked+=1
+                    continue
                 print(profile,city,job,done,'stop',qid,reason)
                 if profile=='limsa-acn':
                     mirror.apply_sync(dict(active=[],completed=[65643],attuned=[],level=50,jobId=job))

@@ -1493,6 +1493,36 @@ for area,seq,site,scene,action in [(148,1,1145864,2,'talk'),(148,5,1145864,24,'t
     ret(b,65665,scene,[1,0,0])
     check('QB15 report %d'%seq,plays(b)==[scene] and len(qops(b,action))==1,b.logs[-5:])
 
+env(**dict(forest11,QUEST_TRIAL='65981,65711,69391,65665,65913'))
+for forest_id,prior,area,issuer,receiver,final_scene,items in (
+        (65712,65665,132,1140490,1145876,1,(3318,3316,5824)),
+        (65912,65712,148,1145876,1317430,3,(3016,3015,5824)),
+        (65913,65912,148,3636767,3637589,5,(2662,2661,5824))):
+    b=bridge(area,completed=[prior],level=10)
+    talk(b,obj(issuer),forest_id)
+    ret(b,forest_id,0,[1,0,0])
+    check('%d offer'%forest_id,plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-4:])
+    for pick in items:
+        b=bridge(148,active=[(forest_id,255)],level=10)
+        talk(b,obj(receiver),forest_id)
+        ret(b,forest_id,final_scene,[1,pick,0,0])
+        check('%d reward %d'%(forest_id,pick),plays(b)==[final_scene] and not qops(b,'hand-over') and
+              [o['choice'] for o in qops(b,'complete')]==[pick],b.logs[-5:])
+b=bridge(148,active=[(65912,1)],level=10)
+talk(b,obj(1317430),65912)
+ret(b,65912,1,[0,0])
+check('65912 briefing',plays(b)==[1] and len(qops(b,'talk'))==1,b.logs[-4:])
+for offset,site in enumerate((3800559,3800562,3800569,3800617)):
+    b=bridge(148,active=[(65913,1)],level=10,keep_entry=True)
+    stn.spawn_objects(b)
+    aid=b.evflow.table.entity_of.get(('eobj',site))
+    check('65913 placement %d'%site,aid and stn.spawn_objects(b)==0,b.logs[-4:])
+    if aid:
+        talk(b,aid,65913)
+        ret(b,65913,offset+1,[0,0])
+        check('65913 clear %d'%site,plays(b)==[offset+1] and
+              [(o['eobj'],o['instance']) for o in qops(b,'interact')]==[(2000748+offset,site)],b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
