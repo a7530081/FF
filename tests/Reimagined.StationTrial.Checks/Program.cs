@@ -116,6 +116,25 @@ Check("duty result contracts isolate shared CFC and quest keys", () =>
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+Check("65949 trial is opt-in with three talk stages", () =>
+{
+    var root = Dir("limsa-trial");
+    Eq(playable, QuestTrial.Resolve(playable, project, root, [], _ => {}));
+    True(plain.Find(65949) is null);
+    var catalog = QuestCatalog.Load(QuestTrial.Resolve(playable, project, root, [65949], _ => {}));
+    var q = catalog.Find(65949)!;
+    True(q.Previous.SequenceEqual(new[] { 65951 }));
+    var rules = new QuestRules(catalog);
+    var log = new ClientQuestLog();
+    var (progress, _) = rules.Accept(log, q, 26);
+    foreach (int stage in new[] { 1, 2, 3 })
+    {
+        Eq(stage, progress.Seq);
+        True(!rules.Talk(log, q, -1).Ok);
+        True(rules.Talk(log, q, q.Step(stage)!.TargetNpcs.First()).Ok);
+    }
+    Eq(255, progress.Seq);
+});
 var merged = QuestCatalog.Load(QuestTrial.Resolve(playable, project, Dir("merged"), install, _ => { }));
 RunService Fresh(string tag, QuestCatalog quests, int level, params int[] done)
 {

@@ -224,8 +224,8 @@ b = bridge()
 check('on: 65643 is added in memory with a line that says INFERRED / never played; an id without a trial file is reported and skipped',
       any(x.startswith('TRIAL quest 65643 歡迎來到海洋之都 added') and 'INFERRED' in x and 'NEVER played' in x for x in b.build_logs)
       and any('TRIAL quest 99999: no trial file' in x for x in b.build_logs) and b.evflow.plans.get(99999) is None, b.build_logs)
-check('on: offered to a new character (empty mirror, level 1) by _available; 65644 (attune) and 65645 (not listed) are not',
-      evf._available(b.evflow.plans, b.evmirror, QID) and not evf._available(b.evflow.plans, b.evmirror, 65644) and b.evflow.plans.get(65645) is None)
+check('on: offered to a new character (empty mirror, level 1) by _available; 65644 (attune) and 65645 (attune) are not',
+      evf._available(b.evflow.plans, b.evmirror, QID) and not evf._available(b.evflow.plans, b.evmirror, 65644) and not evf._available(b.evflow.plans, b.evmirror, 65645))
 check('on: the flow reads the trial scene map for 65643 and the generated maps for every other quest',
       b.evflow.scene_docs.get(QID)['override']['trial'] is True and b.evflow.scene_docs.get(66130) == evf.load_json(os.path.join(QDIR, 'scenes', '66130.json'))
       and isinstance(b.evflow.scene_docs, sf.SceneDocs))
@@ -386,5 +386,12 @@ check('no Codex-owned file names the trial: event_flow.py, scene_flow.py and Cli
           for p in (os.path.join(HERE, 'event_flow.py'), os.path.join(HERE, 'scene_flow.py'), os.path.join(ROOT, 'src', 'Reimagined.Runs', 'ClientQuests.cs'))))
 check('files on disk are still untouched at the end (playable.json and scenes/65643.json hashes)', (sha(PLAYABLE_PATH), sha(SCENES_PATH)) == HASH_BEFORE)
 
+env(None)
+trial_plans = evf.QuestPlans.load(PLAYABLE_PATH, scenes_new=True)
+check('65949 absent by default', qtr.apply(trial_plans) == [] and trial_plans.get(65949) is None)
+env('65949')
+check('65949 trial once, predecessor preserved', qtr.apply(trial_plans) == [65949]
+      and qtr.apply(trial_plans) == [] and trial_plans.get(65949)['requirements']['previous'] == [65951])
+env(None)
 print('%d/%d' % (sum(R), len(R)))
 sys.exit(0 if all(R) else 1)
