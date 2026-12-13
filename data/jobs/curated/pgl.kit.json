@@ -60,10 +60,78 @@
    "keys": {
     "healPotency": "healPotency"
    }
+  },
+  {
+   "abilityId": "pgl.steel_peak",
+   "actionId": 25761,
+   "keys": {
+    "potency": "potency"
+   }
   }
  ],
- "resources": [],
- "traits": [],
+ "resources": [
+  {
+   "id": "chakra",
+   "name": "鬥氣",
+   "maximum": 5,
+   "unlockLevel": 15,
+   "requiresAbility": "pgl.steeled_meditation",
+   "kind": "gauge",
+   "source": "TC Action 36940 鐵山鬥氣 tooltip「對自身附加鬥氣狀態，最多可以累積5階」(Lv15, UnlockLink 66094); Action 25761 鐵山靠 PrimaryCostType 28 value 5「發動條件：自身處於戰鬥狀態且鬥氣5階」; Status 793 鬥氣. In-combat generation (Lv38 MNK trait 160, on weaponskill critical hits) is not modelled: the engine has no critical hits (OPEN)."
+  },
+  {
+   "id": "raptorFury",
+   "name": "盜龍功力",
+   "maximum": 1,
+   "unlockLevel": 18,
+   "kind": "gauge",
+   "source": "TC Action 61 雙掌打 [18-100]「追加效果：盜龍功力」「盜龍功力效果：正拳的威力提升200」; Action 54 [18-100]「盜龍功力狀態中威力：460」. No Status row of this name in the local TC Status sheet (searched by name), so it is kept as a gauge (INFERRED: 7.x job gauge). Maximum 1, one point spent per 正拳 and no expiry: INFERRED, not in the sheets."
+  },
+  {
+   "id": "coeurlFury",
+   "name": "猛虎功力",
+   "maximum": 2,
+   "unlockLevel": 30,
+   "kind": "gauge",
+   "source": "TC Action 66 破碎拳 [30-100]「追加效果：2階猛虎功力」「猛虎功力效果：崩拳的威力提升150」; Action 56 [30-100]「猛虎功力狀態中威力：380」「猛虎功力狀態中側面攻擊威力：440」. No Status row of this name (INFERRED gauge). One point per 崩拳, no expiry: INFERRED."
+  },
+  {
+   "id": "opoFury",
+   "name": "魔猿功力",
+   "maximum": 1,
+   "unlockLevel": 50,
+   "kind": "gauge",
+   "source": "TC Action 74 雙龍腳 [50-100]「魔猿身形狀態中追加效果：魔猿功力」「魔猿功力效果：連擊的威力提升200」; Action 53 [50-100]「魔猿功力狀態中威力：380」. No Status row of this name (INFERRED gauge). Maximum 1, one point per 連擊, no expiry: INFERRED."
+  }
+ ],
+ "traits": [
+  {
+   "traitId": 364,
+   "name": "疾風迅雷",
+   "level": 1,
+   "effects": [
+    {
+     "tag": "form",
+     "key": "gcdSeconds",
+     "value": 2.375
+    }
+   ],
+   "note": "TC Trait 364「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短5%」: 2.5 s weaponskill recast x 0.95. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
+  },
+  {
+   "traitId": 365,
+   "name": "疾風迅雷效果提高",
+   "level": 20,
+   "effects": [
+    {
+     "tag": "form",
+     "key": "gcdSeconds",
+     "value": 2.25
+    }
+   ],
+   "note": "TC Trait 365「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短10%」: 2.5 s weaponskill recast x 0.90. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
+  }
+ ],
  "autoRotation": {
   "model": "outline-v1",
   "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",

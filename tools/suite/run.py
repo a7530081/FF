@@ -116,6 +116,8 @@ def suites(args, rundir):
            env={**overlays, 'FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY': '1', 'FFXIV_SERVER_CHECKS_ONLY_PACING': '1'})
     dotnet('LancerRotation', 'Reimagined.LancerRotation.Checks', 'fast', 'Offline LancerRotation rules', [ROOT],
            env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
+    dotnet('PglRotation', 'Reimagined.PglRotation.Checks', 'fast', 'Offline PglRotation rules', [ROOT],
+           env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
     dotnet('selftest', 'Reimagined.OriginalFront', 'fast', '規則主機本體自我測試（怪物、數值、野外戰鬥、任務、副本、開場離場、道具欄、傳送、商城）',
            ['--self-test', '--project-root', ROOT])
     dotnet('route-rotation', 'Reimagined.RouteRotation', 'fast', '新：起始職業以前端實際的 OriginalKit＋SpecRotations＋client-timed 路徑自動施放的合法性',

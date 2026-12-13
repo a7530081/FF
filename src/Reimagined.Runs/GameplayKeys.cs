@@ -81,6 +81,7 @@ public static class GameplayKeys
         ["baseCharges"] = Kind.Parameter, ["chargesByPermanentLevel"] = Kind.Parameter, ["chargesByJobLevel"] = Kind.Parameter, ["cleanseOrWard"] = Kind.Behaviour,
         ["sourceStatusId"] = Kind.Parameter, ["outgoingDamageMultiplier"] = Kind.Behaviour, ["hasteMultiplier"] = Kind.Behaviour,
         ["damageReduction"] = Kind.Behaviour, ["mitigationDurationMultiplier"] = Kind.Behaviour,
+        ["gaugePotencyBonus"] = Kind.Parameter, ["gaugeGainInStatus"] = Kind.Parameter, ["outOfCombatGaugeGain"] = Kind.Behaviour,   // E27 rotation-PGL (PugilistGauges.cs)
     };
 
     public static bool Known(string key) => All.ContainsKey(key);

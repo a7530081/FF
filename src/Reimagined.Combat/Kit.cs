@@ -433,6 +433,7 @@ public sealed partial class CombatWorld
     {
         foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
         foreach (var (id, amount) in GaugeMap(ability, "gaugeGain")) AddGauge(actor, id, amount);
+        GaugeGainInStatus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 雙龍腳 in 魔猿身形
         // comboGaugeGainFromLevel: the gain is a trait-level addition (E24 gauge diff, T1 tooltip 16462 [74-100]「獲得20點獸魂」).
         if (combo && actor.PermanentLevel >= Gameplay.Number(ability, "comboGaugeGainFromLevel"))
             foreach (var (id, amount) in GaugeMap(ability, "comboGaugeGain")) AddGauge(actor, id, amount);

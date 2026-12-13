@@ -111,7 +111,7 @@ public sealed partial class CombatWorld
         var owned = OwnedActions(actor);
         if (config.Model == HealerModel && PlanHealerSupport(actor, config, owned)) return;
         var enemy = NearestEnemy(actor);
-        if (enemy is null) return;
+        if (enemy is null) { PlanOutOfCombatGauge(actor, owned); return; }   // E27 rotation-PGL hook (PugilistGauges.cs): 鐵山鬥氣 between pulls
         actor.TargetId = enemy.Definition.Id;
         if (config.Model == HealerModel) { if (!PlanSpecGcd(actor, enemy)) PlanHealerDamage(actor, config, owned, enemy); return; }
         if (config.Model == OutlineModel)

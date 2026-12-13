@@ -272,6 +272,7 @@ public sealed partial class CombatWorld
         var positional = Gameplay.Text(ability, "positional");
         if (enemy is not null && positional.Length > 0 && PositionalMet(actor, enemy, positional))
             potency = Value(actor, ability, "positionalPotency", potency);
+        potency += GaugePotencyBonus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 功力 bonus, spends one point
         if (Gameplay.Flag(ability,"requiresHawksEye")) actor.HawksEye = null;
         var procChance = Gameplay.Number(ability,"hawksEyeChance");
         if (actor.PermanentLevel >= Math.Max(2, Gameplay.Number(ability,"hawksEyeFromLevel")) && procChance > 0 && Roll(actor,procChance))
@@ -546,6 +547,7 @@ public sealed partial class CombatWorld
             CancelCast(actor, "tactical-movement");
             actor.Position = ally.Position;
         }
+        else if (OutOfCombatGaugeUse(actor, ability) is { } outOfCombat) { if (!outOfCombat.Accepted) return outOfCombat; }   // E27 rotation-PGL hook (鐵山鬥氣)
         // Generic data utilities: status, gauge or extension effects only (for example a stance-free self buff).
         else if (!StatusDefinitions(ability, "applyStatus").Any() && !GaugeMap(ability, "gaugeGain").Any() &&
                  !StatusDefinitions(ability, "extendsStatus").Any())
