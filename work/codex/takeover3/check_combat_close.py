@@ -41,10 +41,12 @@ def exercise(enabled, close_first):
         callbacks[1]()
         if not close_first:
             conn.close()
-        if enabled:
-            conn.r_combat({'on': False})
-            assert len(callbacks) == 2, 'late event was scheduled after close'
-    expected = [] if enabled and close_first else [False]
+        assert conn.stop_ev.is_set() and not conn.combat_end_pending
+        assert bool(conn.__dict__.get('combat_closed')) == enabled
+        conn.r_combat({'on': False})
+        conn.r_combat({'on': True})
+        assert len(callbacks) == 2, 'late event was scheduled after close'
+    expected = [] if close_first else [False]
     assert sent == expected, (enabled, close_first, sent)
     print('PASS guard=%d close_first=%d callbacks_applied=%d' % (enabled, close_first, len(sent)))
 

@@ -85,12 +85,16 @@ class Suite:
         self.needs_dll = tuple(needs_dll)
 
 
+BRIDGE_LOGS = {'bridge-close-guard': 'bridge-close-guard', 'py:test_bridge.py': 'py_test_bridge.py'}
+
+
 def check_guarded_disconnect(results, background):
     for rec in results:
-        if rec['name'] != 'bridge-close-guard' or rec['status'] != 'pass':
+        stem = BRIDGE_LOGS.get(rec['name'])
+        if not stem or rec['status'] != 'pass':
             continue
         for log, lines in background.items():
-            if log in ('bridge-close-guard.log', 'bridge-close-guard.retry.log'):
+            if log in (stem + '.log', stem + '.retry.log'):
                 rec.update(status='fail', first=[f'Background exception in {log} at {lines}'])
                 break
 
@@ -462,7 +466,7 @@ def run_once(s, logpath, rundir):
 def verdict(s, rc, text):
     if rc == 'timeout':
         return 'timeout'
-    if s.name == 'bridge-close-guard' and re.search(r'^Exception in thread ', text, re.M):
+    if s.name in BRIDGE_LOGS and re.search(r'^Exception in thread ', text, re.M):
         return 'fail'
     if s.after == 'replay-host':
         if re.search(r'^\s*SKIP\b', text, re.M) and 'REAL HOST REPLAY' not in text:

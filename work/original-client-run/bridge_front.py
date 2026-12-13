@@ -719,6 +719,10 @@ class BridgeConn(e3.E3):
             self._scene_hold(False, 'disconnect')     # E26 review fix: never leave the world paused
         if self.link and self.link.conn is self:
             self.link.conn = None
+        # Serialize E3 shutdown with the timer. Join worker threads outside the lock.
+        with self.lock:
+            self.stop_ev.set()
+            self.combat_end_pending = False
         return super().close()
 
     def _forward_pos(self, pos, now):
@@ -4350,7 +4354,7 @@ class BridgeConn(e3.E3):
         on = bool(m.get('on'))
         grace = self.COMBAT_END_GRACE_S
         with self.lock:
-            if self.__dict__.get('combat_closed'):
+            if self.__dict__.get('combat_closed') or ('stop_ev' in self.__dict__ and self.stop_ev.is_set()):
                 return
             gen = self.__dict__['combat_gen'] = self.__dict__.get('combat_gen', 0) + 1
             if on and self.__dict__.get('combat_end_pending'):

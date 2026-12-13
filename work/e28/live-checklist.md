@@ -156,3 +156,8 @@ OF_E27_TELEPORT、OF_E27_CHOCOBO_COMPANION、OF_E27_GLAMOUR、OF_E27_GC 全部�
 ## 2.0 八包驗收補充
 
 商店買回沿用 OF_SHOP_BUYBACK_VALIDATE。城內傳送與坐騎開關、正反例見 [三包](../codex/takeover3/pack-travel/README.md)。手動製作限 OF_CRAFT=1 及 OF_CRAFT_MANUAL=1，試鍛鐵配方 1–3，分開看取消、滿包、成功重送及重登。見[製作與採集](../codex/takeover3/pack-craft/report.md)。房屋、金碟、修理僅有[離線規則](../codex/takeover3/pack-python/README.md)結果。
+
+
+## 目前最少人工驗證（優先於前述完整清單）
+
+不要求測經驗、練等、商店浮窗或重跑三城。由工程端先準備可到 66086 的角色與試驗設定，原始預設缺 66207。若已可接，和穿袍子的少女談話，先看是否出現是／否。沒有就停，記時間與畫面。若有，選否確認可移動，再談選是，確認載入後能操作。只需記第一個異常時間，工程端對同場本機日誌。這是確認客戶端回應，不列為新角色自然通關。其餘候選先做離線，不要求操作。

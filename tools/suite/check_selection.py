@@ -17,9 +17,17 @@ for path in ('src/Reimagined.Runs/QuestVars.cs', 'data/original-client/quests/qu
     assert 'QuestVars' in run.select_changed([path], every, fast)[0]
 records = [dict(name=n, status='pass') for n in ('bridge-close-guard', 'py:test_bridge.py')]
 run.check_guarded_disconnect(records, {'py_test_bridge.py.log': [1]})
-assert all(r['status'] == 'pass' for r in records)
+assert [r['status'] for r in records] == ['pass', 'fail']
+records[1]['status'] = 'pass'
 run.check_guarded_disconnect(records, {'bridge-close-guard.log': [3]})
 assert records[0]['status'] == 'fail' and records[1]['status'] == 'pass'
+for name, stem in run.BRIDGE_LOGS.items():
+    sample = run.Suite(name, 'fast', [])
+    assert run.verdict(sample, 0, 'PASS\nException in thread Timer-1:') == 'fail'
+    assert run.verdict(sample, 0, 'PASS') == 'pass'
+    retry = dict(name=name, status='pass')
+    run.check_guarded_disconnect([retry], {stem + '.retry.log': [3]})
+    assert retry['status'] == 'fail'
 required = {'KitHooks', 'job-kit-data', 'RoleActions', 'route-rotation', 'validate-jobs', 'PglRotation', 'ArcanistRotation',
             'LancerRotation', 'overlay-pacing', 'ThmRotation-enabled'}
 for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.json',
