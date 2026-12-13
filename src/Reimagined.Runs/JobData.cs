@@ -21,6 +21,7 @@ public static class JobData
         if (manifest.Files.Count == 0) throw new InvalidDataException("The catalog manifest lists no catalog files.");
         var catalog = SkillCatalog.Load(Path.Combine(jobsDirectory, manifest.Files[0]),
             manifest.Files.Skip(1).Select(file => Path.Combine(jobsDirectory, file)).ToArray());
+            RoleActionCatalog.Extend(catalog, jobsDirectory);
         Apply(catalog, jobsDirectory);
         return catalog;
     }

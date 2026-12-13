@@ -303,6 +303,7 @@ public sealed partial class CombatWorld
         // Self heal (Second Wind) below half HP in combat (project data rule role.second-wind).
         if (inCombat && actor.Health < actor.MaxHealth * config.Threshold("selfHealBelowFraction", 0.5) &&
             RoleUse(actor, owned.FirstOrDefault(a => IsOffGlobal(a) && Gameplay.IsHeal(a)), actor.Id, "role.second-wind", true)) return;
+        if (catalog.RoleActionsLoaded && inCombat && PlanRoleActionWeave(actor, owned, enemy, config.Threshold("selfHealBelowFraction", 0.5))) return;
         if (inCombat && PlanGaugeGenerator(actor, owned)) return;
         if (enemy is null || !inCombat) return;
         if (PlanSpecWeave(actor, enemy)) return;   // E22: the spec owns burst and oGCD damage when it covers the level

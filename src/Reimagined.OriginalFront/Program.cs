@@ -324,6 +324,8 @@ public sealed class Bridge : IDisposable
         Console.WriteLine($"FIELD NONCE {(Environment.GetEnvironmentVariable("OF_FIELD_NONCE") is { Length: > 0 } fn ? fn : "random (one Guid per session)")}; roam {(a.Roam ? "on (--roam)" : "off")}");
         foreach (var ability in catalog.Abilities)
             foreach (var source in ability.SourceActionIds) abilityByAction.TryAdd(source, ability.Id);
+        if (catalog.RoleActionsLoaded)
+            Console.WriteLine($"ROLE ACTIONS enabled (OF_ROLE_ACTIONS=1), 7542 -> {abilityByAction.GetValueOrDefault(7542, "unmapped")}");
         var existing = runs.ListCharacters(Owner).FirstOrDefault();
         CharacterId = existing?.CharacterId ?? "local-tester";
         if (existing is null) runs.CreateCharacter(Op("create"), "THM", a.CharacterName);

@@ -50,6 +50,7 @@ public sealed partial class CombatWorld
                 var incoming = enemy.AddleUntil > Tick ? (int)Math.Ceiling(baseDamage *
                     (attack.DamageKind == "magical" ? 0.9 : 0.95)) : baseDamage;
                 if (enemy.ReprisalUntil > Tick) incoming = (int)Math.Ceiling(incoming * ReprisalFactor);
+                if (catalog.RoleActionsLoaded) incoming = RoleActionOutgoing(enemy, attack.DamageKind, incoming, Tick);
                 incoming = MitigatedDamage(actor,incoming,damageKind:attack.DamageKind);
                 var blocked = Math.Min(actor.Barrier, incoming);
                 actor.Barrier -= blocked;
@@ -145,6 +146,7 @@ public sealed partial class CombatWorld
             if(distance>0.001)
             {
                 var step=Math.Min(distance,enemy.Definition.PursuitSpeed/TicksPerSecond);
+                if (catalog.RoleActionsLoaded) step = RoleActionPursuitStep(enemy, step);
                 if(terrain is not null)
                 {
                     // Walls: walk around them on the derived walk graph instead of pressing into them.

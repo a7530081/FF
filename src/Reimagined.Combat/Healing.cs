@@ -60,6 +60,7 @@ public sealed partial class CombatWorld
             if(at>end || !(warning.Shape=="single" ? enemy.AttackTargetId==patient.Id : InTelegraph(ExpectedPosition(patient,at),warning))) continue;
             var damage=enemy.AddleUntil>at?(int)Math.Ceiling(attack.Damage*(attack.DamageKind=="magical"?.9:.95)):attack.Damage;
             if(enemy.ReprisalUntil>at) damage=(int)Math.Ceiling(damage*ReprisalFactor);
+            if (catalog.RoleActionsLoaded) damage = RoleActionOutgoing(enemy, attack.DamageKind, damage, at);
             AddDamage(at,1,damage,attack.DamageKind);
         }
         foreach(var poison in patient.Poisons.Values)

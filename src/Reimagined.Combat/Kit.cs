@@ -249,6 +249,7 @@ public sealed partial class CombatWorld
     /// <summary>Per-tick upkeep: expire statuses, tick HoTs on the actor and the actor's DoTs on enemies every 3 s.</summary>
     private void UpdateKit(ActorState actor)
     {
+        if (catalog.RoleActionsLoaded) RoleActionTick(actor);
         SyncMaxHealth(actor);
         GenerateGauges(actor);
         PlanWeave(actor);
@@ -311,6 +312,7 @@ public sealed partial class CombatWorld
     /// <summary>Rear/flank from the enemy's facing (it faces its current enmity target, else its attack target).</summary>
     private bool PositionalMet(ActorState actor, EnemyState enemy, string positional)
     {
+        if (catalog.RoleActionsLoaded && RoleActionIgnoresPositionals(actor)) return true;
         var facingTarget = EnmityTarget(enemy)?.Position ?? (enemy.AttackTargetId is { } t && actors.TryGetValue(t, out var a) ? a.Position : (CombatPoint?)null);
         if (facingTarget is null) return true; // an idle enemy has no defined facing: treat as met
         var facing = Direction(enemy.Position, facingTarget.Value);

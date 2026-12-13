@@ -1,0 +1,103 @@
+diff --git a/src/Reimagined.Runs/Catalog.cs b/src/Reimagined.Runs/Catalog.cs
+--- a/src/Reimagined.Runs/Catalog.cs
++++ b/src/Reimagined.Runs/Catalog.cs
+@@ -6,4 +6,6 @@
+ public sealed class SkillCatalog
+ {
++    [System.Text.Json.Serialization.JsonIgnore]
++    public bool RoleActionsLoaded { get; internal set; }
+     public int SchemaVersion { get; init; } = 1;
+     public List<JobDefinition> Jobs { get; init; } = [];
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -21,6 +21,7 @@
+         if (manifest.Files.Count == 0) throw new InvalidDataException("The catalog manifest lists no catalog files.");
+         var catalog = SkillCatalog.Load(Path.Combine(jobsDirectory, manifest.Files[0]),
+             manifest.Files.Skip(1).Select(file => Path.Combine(jobsDirectory, file)).ToArray());
++            RoleActionCatalog.Extend(catalog, jobsDirectory);
+         Apply(catalog, jobsDirectory);
+         return catalog;
+     }
+diff --git a/src/Reimagined.Combat/Casting.cs b/src/Reimagined.Combat/Casting.cs
+--- a/src/Reimagined.Combat/Casting.cs
++++ b/src/Reimagined.Combat/Casting.cs
+@@ -420,6 +420,7 @@
+     private CombatCommandResult UseUtility(ActorState actor, AbilityDefinition ability, string? targetId, CombatPoint? destination)
+     {
+         if (UseRole(actor, ability, targetId) is { } role) return role;
++        if (catalog.RoleActionsLoaded && UseRoleAction(actor, ability, targetId) is { } roleAction) return roleAction;
+         if (GaugeRestriction(actor, ability) is { } missing) return new(false, missing);
+         if (UseDuty(actor, ability, targetId) is { } duty) return duty;
+         if (Gameplay.Number(ability,"songDamageMultiplier") > 1)
+diff --git a/src/Reimagined.Combat/CombatWorld.cs b/src/Reimagined.Combat/CombatWorld.cs
+--- a/src/Reimagined.Combat/CombatWorld.cs
++++ b/src/Reimagined.Combat/CombatWorld.cs
+@@ -496,6 +496,7 @@
+         enemy.Enmity[actor.Id] = enemy.Enmity.GetValueOrDefault(actor.Id) +
+             damage * actor.StanceEnmityMultiplier * Gameplay.Number(ability, "enmityMultiplier", 1);
+         var dealt = Math.Min(enemy.Health, damage);
++        if (catalog.RoleActionsLoaded) RoleActionLifesteal(actor, ability, dealt, instance);
+         enemy.Health = Math.Max(0, enemy.Health - damage);
+         RecordDamageSample(enemy, actor, dealt);
+         if (ability.Category != AbilityCategory.Limit) FillLimitFromDamageDealt(enemy, dealt);
+diff --git a/src/Reimagined.Combat/Enemies.cs b/src/Reimagined.Combat/Enemies.cs
+--- a/src/Reimagined.Combat/Enemies.cs
++++ b/src/Reimagined.Combat/Enemies.cs
+@@ -50,6 +50,7 @@
+                 var incoming = enemy.AddleUntil > Tick ? (int)Math.Ceiling(baseDamage *
+                     (attack.DamageKind == "magical" ? 0.9 : 0.95)) : baseDamage;
+                 if (enemy.ReprisalUntil > Tick) incoming = (int)Math.Ceiling(incoming * ReprisalFactor);
++                if (catalog.RoleActionsLoaded) incoming = RoleActionOutgoing(enemy, attack.DamageKind, incoming, Tick);
+                 incoming = MitigatedDamage(actor,incoming,damageKind:attack.DamageKind);
+                 var blocked = Math.Min(actor.Barrier, incoming);
+                 actor.Barrier -= blocked;
+@@ -145,6 +146,7 @@
+             if(distance>0.001)
+             {
+                 var step=Math.Min(distance,enemy.Definition.PursuitSpeed/TicksPerSecond);
++                if (catalog.RoleActionsLoaded) step = RoleActionPursuitStep(enemy, step);
+                 if(terrain is not null)
+                 {
+                     // Walls: walk around them on the derived walk graph instead of pressing into them.
+diff --git a/src/Reimagined.Combat/Healing.cs b/src/Reimagined.Combat/Healing.cs
+--- a/src/Reimagined.Combat/Healing.cs
++++ b/src/Reimagined.Combat/Healing.cs
+@@ -60,6 +60,7 @@
+             if(at>end || !(warning.Shape=="single" ? enemy.AttackTargetId==patient.Id : InTelegraph(ExpectedPosition(patient,at),warning))) continue;
+             var damage=enemy.AddleUntil>at?(int)Math.Ceiling(attack.Damage*(attack.DamageKind=="magical"?.9:.95)):attack.Damage;
+             if(enemy.ReprisalUntil>at) damage=(int)Math.Ceiling(damage*ReprisalFactor);
++            if (catalog.RoleActionsLoaded) damage = RoleActionOutgoing(enemy, attack.DamageKind, damage, at);
+             AddDamage(at,1,damage,attack.DamageKind);
+         }
+         foreach(var poison in patient.Poisons.Values)
+diff --git a/src/Reimagined.Combat/Kit.cs b/src/Reimagined.Combat/Kit.cs
+--- a/src/Reimagined.Combat/Kit.cs
++++ b/src/Reimagined.Combat/Kit.cs
+@@ -249,6 +249,7 @@
+     /// <summary>Per-tick upkeep: expire statuses, tick HoTs on the actor and the actor's DoTs on enemies every 3 s.</summary>
+     private void UpdateKit(ActorState actor)
+     {
++        if (catalog.RoleActionsLoaded) RoleActionTick(actor);
+         SyncMaxHealth(actor);
+         GenerateGauges(actor);
+         PlanWeave(actor);
+@@ -311,6 +312,7 @@
+     /// <summary>Rear/flank from the enemy's facing (it faces its current enmity target, else its attack target).</summary>
+     private bool PositionalMet(ActorState actor, EnemyState enemy, string positional)
+     {
++        if (catalog.RoleActionsLoaded && RoleActionIgnoresPositionals(actor)) return true;
+         var facingTarget = EnmityTarget(enemy)?.Position ?? (enemy.AttackTargetId is { } t && actors.TryGetValue(t, out var a) ? a.Position : (CombatPoint?)null);
+         if (facingTarget is null) return true; // an idle enemy has no defined facing: treat as met
+         var facing = Direction(enemy.Position, facingTarget.Value);
+diff --git a/src/Reimagined.Combat/RoleRotation.cs b/src/Reimagined.Combat/RoleRotation.cs
+--- a/src/Reimagined.Combat/RoleRotation.cs
++++ b/src/Reimagined.Combat/RoleRotation.cs
+@@ -303,6 +303,7 @@
+         // Self heal (Second Wind) below half HP in combat (project data rule role.second-wind).
+         if (inCombat && actor.Health < actor.MaxHealth * config.Threshold("selfHealBelowFraction", 0.5) &&
+             RoleUse(actor, owned.FirstOrDefault(a => IsOffGlobal(a) && Gameplay.IsHeal(a)), actor.Id, "role.second-wind", true)) return;
++        if (catalog.RoleActionsLoaded && inCombat && PlanRoleActionWeave(actor, owned, enemy, config.Threshold("selfHealBelowFraction", 0.5))) return;
+         if (inCombat && PlanGaugeGenerator(actor, owned)) return;
+         if (enemy is null || !inCombat) return;
+         if (PlanSpecWeave(actor, enemy)) return;   // E22: the spec owns burst and oGCD damage when it covers the level

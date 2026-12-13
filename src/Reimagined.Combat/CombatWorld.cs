@@ -496,6 +496,7 @@ public sealed partial class CombatWorld
         enemy.Enmity[actor.Id] = enemy.Enmity.GetValueOrDefault(actor.Id) +
             damage * actor.StanceEnmityMultiplier * Gameplay.Number(ability, "enmityMultiplier", 1);
         var dealt = Math.Min(enemy.Health, damage);
+        if (catalog.RoleActionsLoaded) RoleActionLifesteal(actor, ability, dealt, instance);
         enemy.Health = Math.Max(0, enemy.Health - damage);
         RecordDamageSample(enemy, actor, dealt);
         if (ability.Category != AbilityCategory.Limit) FillLimitFromDamageDealt(enemy, dealt);

@@ -96,6 +96,7 @@ def suites(args, rundir):
 
     dotnet('Combat', 'Reimagined.Combat.Checks', 'fast', 'CombatWorld 規則（詠唱、狀態、坦克、治療、範圍、極限技），前端整個戰鬥模擬都用它', [ROOT])
     dotnet('Runs', 'Reimagined.Runs.Checks', 'fast', '存檔、晉升、外觀、結算只發一次、延遲寫入在程序被殺後重放', [ROOT], retry='runs-flake')
+    dotnet('RoleActions', 'Reimagined.RoleActions.Checks', 'fast', 'Role action opt-in, job grants and level 12 confirmation', [ROOT])
     dotnet('JobEngine', 'Reimagined.JobEngine.Checks', 'fast', '各職業技能等級與任務鎖、威力表對 TC 表、Lv1/30/50 腳本戰鬥', [ROOT])
     dotnet('JobQuests', 'Reimagined.JobQuests.Checks', 'fast', '職業任務編號與其解鎖的技能', [ROOT])
     dotnet('Server', 'Reimagined.Server.Checks', 'fast', 'Server 行程內：territory／field／pacing／limit（＋town，無旗標可關）；不跑 story 與 HTTP',

@@ -420,6 +420,7 @@ public sealed partial class CombatWorld
     private CombatCommandResult UseUtility(ActorState actor, AbilityDefinition ability, string? targetId, CombatPoint? destination)
     {
         if (UseRole(actor, ability, targetId) is { } role) return role;
+        if (catalog.RoleActionsLoaded && UseRoleAction(actor, ability, targetId) is { } roleAction) return roleAction;
         if (GaugeRestriction(actor, ability) is { } missing) return new(false, missing);
         if (UseDuty(actor, ability, targetId) is { } duty) return duty;
         if (Gameplay.Number(ability,"songDamageMultiplier") > 1)

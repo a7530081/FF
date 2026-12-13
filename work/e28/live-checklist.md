@@ -62,3 +62,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 ## E28 live3 #6 格鬥士
 
 - 區 130 哈蒙 1003817 的 1 級「一擊」為 66089。第 3 場 5 級「堅若磐石」為 66090，沒有安裝，回 5784 且可繼續互動。不得將 66089 當作它的替代。待試煉之岩位置及 5／4 計數核實後再測。
+
+## E28 live3 #7 職能
+
+- 開機前設 OF_ROLE_ACTIONS=1，核對啟動記錄 7542 → melee.bloodbath。格鬥士在野外 11 級確認未取得，升到 12 級再於野外使用「浴血」，記錄成功或拒絕原因、狀態 84、時間及回復量。另以未設定開關作對照。

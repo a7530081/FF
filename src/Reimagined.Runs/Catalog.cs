@@ -5,6 +5,8 @@ namespace Reimagined.Runs;
 
 public sealed class SkillCatalog
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool RoleActionsLoaded { get; internal set; }
     public int SchemaVersion { get; init; } = 1;
     public List<JobDefinition> Jobs { get; init; } = [];
     public List<AbilityDefinition> Abilities { get; init; } = [];
