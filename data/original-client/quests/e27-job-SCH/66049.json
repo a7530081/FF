@@ -1,0 +1,304 @@
+{
+ "schema": "e27-job-SCH-quest/1",
+ "lane": "job-SCH",
+ "enabled": false,
+ "registered": false,
+ "live": false,
+ "note": "Disabled proposal. definition = definitions-e25d.json entry copied verbatim (plan() shape, e25c-quest-definitions/1). Never load as an offer list.",
+ "evidence": {
+  "definition": "data/original-client/quests/definitions-e25d.json",
+  "class": "data/original-client/quests/class-ACN-SMN-SCH.json",
+  "coverage": "data/original-client/quests/coverage-arr-e25d.json",
+  "scenes": "data/original-client/quests/scenes/66049.json",
+  "labels": "client-sheet / client-lua-static as carried by the sources; nothing was run in the client"
+ },
+ "inventory": {
+  "questId": 66049,
+  "nativeId": "ManFst304_00513",
+  "name": "青葉的思考",
+  "level": 20,
+  "journalCategory": "新生艾奧傑亞",
+  "role": "prerequisite-msq",
+  "classCategory": "所有（除設限特職）",
+  "previous": [
+   66219,
+   66220,
+   66221
+  ],
+  "previousNames": [
+   "森林的意志給我指引",
+   "直至大海吞噬一切",
+   "為了財富為了國家"
+  ],
+  "previousJoin": "any",
+  "issuer": {
+   "id": 1005128,
+   "name": "敏菲利亞",
+   "territoryId": 212
+  },
+  "receiver": {
+   "id": 1000168,
+   "name": "沃爾賽勒",
+   "territoryId": 132
+  },
+  "stepTypes": [
+   "accept",
+   "report"
+  ],
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "todo": [],
+    "npcs": [
+     "敏菲利亞"
+    ]
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "todo": [
+     "和雙蛇黨統合司令部的沃爾賽勒對話"
+    ],
+    "npcs": [
+     "沃爾賽勒"
+    ]
+   }
+  ],
+  "questBattles": [],
+  "instances": [],
+  "rewards": {
+   "gil": 1245,
+   "expFactor": 400,
+   "items": [],
+   "optionalItems": [],
+   "action": null,
+   "systemRewards": [],
+   "label": "client-sheet (Quest reward columns)"
+  },
+  "unlockParams": [],
+  "capabilities": [
+   "cutscene"
+  ],
+  "unservedCapabilities": [],
+  "coverageStatus": "data-ready:cutscene",
+  "coverageBlockedBy": [],
+  "definitionGates": [],
+  "sceneReadiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false
+  },
+  "inPlayableJson": true,
+  "frontServed": false,
+  "liveVerified": null,
+  "blockers": [
+   "MSQ prerequisite; capability cutscene only (served), status data-ready:cutscene, already in playable.json (order 88)",
+   "needs one of 66219/66220/66221 (join any) which are data-ready:cutscene, not yet frontServed in coverage"
+  ],
+  "instanceBlockers": []
+ },
+ "definition": {
+  "questId": 66049,
+  "name": "青葉的思考",
+  "nativeId": "ManFst304_00513",
+  "level": 20,
+  "genre": "新生艾奧傑亞",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    66219,
+    66220,
+    66221
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005128,
+   "name": "敏菲利亞",
+   "territoryId": 212,
+   "levelRow": 4170057,
+   "position": [
+    39.315,
+    1.215,
+    0.823
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1000168,
+   "name": "沃爾賽勒",
+   "territoryId": 132,
+   "levelRow": 1141151,
+   "position": [
+    -75.481,
+    -0.501,
+    -5.07
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005128,
+      "name": "敏菲利亞",
+      "territoryId": 212,
+      "levelRow": 4170057,
+      "position": [
+       39.315,
+       1.215,
+       0.823
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005128,
+      "actorName": "敏菲利亞",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "砂之家的敏菲利亞立刻有事情要拜託冒險者。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000168,
+      "name": "沃爾賽勒",
+      "territoryId": 132,
+      "levelRow": 1141151,
+      "position": [
+       -75.481,
+       -0.501,
+       -5.07
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和雙蛇黨統合司令部的沃爾賽勒對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000168,
+      "actorName": "沃爾賽勒",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "敏菲利亞委託冒險者去調查風精靈族的動向。和格里達尼亞雙蛇黨統合司令部的沃爾賽勒談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 1245,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "structure",
+  "clientEvidenceComplete": true,
+  "routeOrder": 49,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "cutscene"
+  ],
+  "tier": "B",
+  "sceneMapFile": "scenes/66049.json",
+  "sceneSchema": 2,
+  "gates": []
+ }
+}

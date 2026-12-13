@@ -1,0 +1,651 @@
+{
+ "schema": "e27-job-PLD-quest/1",
+ "status": "HELD (inert: not in playable.json, not registered)",
+ "questId": 66596,
+ "name": "高舉騎士的聖劍",
+ "nameLabel": "client-sheet (class-GLA-PLD.json, verbatim)",
+ "level": 50,
+ "lanePart": "job-chain",
+ "inventory": {
+  "nativeId": "JobPld500_01060",
+  "genre": "騎士任務",
+  "placeName": "烏爾達哈",
+  "previous": [
+   {
+    "id": 66595,
+    "name": "各懷異心"
+   }
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 20,
+   "name": "騎士"
+  },
+  "classJobRequiredId": 19,
+  "issuer": {
+   "id": 1006747,
+   "kind": "ENpcResident",
+   "name": "杰林斯",
+   "territoryId": 131,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ]
+  },
+  "receiver": {
+   "id": 1006747,
+   "kind": "ENpcResident",
+   "name": "杰林斯",
+   "territoryId": 131,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ]
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "actors": [
+     {
+      "id": 1006747,
+      "kind": "ENpcResident",
+      "name": "杰林斯",
+      "territoryId": 131,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "role": "issuer"
+     }
+    ],
+    "todo": []
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "actors": [
+     {
+      "id": 1007829,
+      "kind": "ENpcResident",
+      "name": "索爾克扎吉爾",
+      "territoryId": 141,
+      "position": [
+       26.952,
+       13.0,
+       44.444
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "和中薩納蘭的索爾克扎吉爾對話"
+    ]
+   },
+   {
+    "seq": 2,
+    "type": "enter-area",
+    "actors": [
+     {
+      "id": 5000000,
+      "kind": "special",
+      "name": null,
+      "role": "enemy-group"
+     }
+    ],
+    "todo": [
+     "去披雪大冰壁協助杰林斯"
+    ]
+   },
+   {
+    "seq": null,
+    "type": "quest-battle",
+    "actors": [],
+    "todo": []
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "actors": [
+     {
+      "id": 1006747,
+      "kind": "ENpcResident",
+      "name": "杰林斯",
+      "territoryId": 131,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "和御道的杰林斯對話"
+    ]
+   }
+  ],
+  "questBattles": [
+   {
+    "questBattleId": 69,
+    "territoryIds": [
+     313
+    ],
+    "entryScenes": {
+     "scenes": [
+      3
+     ],
+     "label": "client-lua-static"
+    }
+   }
+  ],
+  "instances": [],
+  "cutscenes": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "items": [
+    {
+     "itemId": 3220,
+     "name": "英騎戰甲",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    },
+    {
+     "itemId": 20642,
+     "name": "精騎裝備箱（品級90）",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    }
+   ],
+   "optionalItems": [],
+   "action": {
+    "id": 30,
+    "name": "神聖領域"
+   },
+   "otherReward": null,
+   "unlocks": [
+    {
+     "kind": "action",
+     "name": "神聖領域",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "label": "client-sheet"
+  },
+  "jobQuest": [
+   {
+    "abbr": "PLD",
+    "phase": "job",
+    "order": 15,
+    "unlockActions": [
+     {
+      "id": 30,
+      "name": "神聖領域",
+      "classJob": "PLD",
+      "level": 50,
+      "isPlayerAction": true
+     }
+    ],
+    "unlockTraits": [],
+    "unlocksJob": null,
+    "soulCrystal": null,
+    "jobCertificate": null,
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "MEASURED client-sheet rows via data/original-client/quests/class-GLA-PLD.json; story cross-read data/story/jobquests/PLD.json"
+ },
+ "blockers": {
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "capabilitiesNotServedByFront": [
+   "eobj-interact"
+  ],
+  "needs": {
+   "eobj-interact": "front routing of EObj EventStart plus the rules Interact path (E24 builder comment: rules only; front arrival rule OPEN)",
+   "quest-battle": "OPEN: verify entry, waves and win/loss outcomes separately from the declared quest-battle capability."
+  },
+  "definitionGates": [
+   "quest battle 69: entry only at order-dp (owner check)",
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "coverageStatus": "blocked",
+  "coverageBlockedBy": [
+   "scene-map: order-dp only"
+  ],
+  "classFileCompleteness": {
+   "sceneDispatch": "inferred",
+   "unassignedContentScenes": [],
+   "stepListComplete": false,
+   "clientEvidenceComplete": false,
+   "battleBehaviourComplete": false,
+   "questBattleEntryPlaced": false
+  },
+  "storyRunnable": {
+   "ok": false,
+   "category": "kill-unbound",
+   "reason": "quest enemy group: ENEMY# instances have no BNpcName binding",
+   "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+  },
+  "label": "MEASURED (coverage-arr-e25d.json, definitions-e25d.json gates, data/story/jobquests/PLD.json runnable; the story value is a python mirror, not server output)",
+  "unverifiedQuestBattles": [
+   69
+  ]
+ },
+ "definition": {
+  "questId": 66596,
+  "name": "高舉騎士的聖劍",
+  "nativeId": "JobPld500_01060",
+  "level": 50,
+  "genre": "騎士任務",
+  "groups": [
+   "class:GLA-PLD"
+  ],
+  "requirements": {
+   "categoryName": "騎士",
+   "categoryId": 20,
+   "startClassJobId": null,
+   "previous": [
+    66595
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006747,
+   "name": "杰林斯",
+   "territoryId": 131,
+   "levelRow": 4253800,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006747,
+   "name": "杰林斯",
+   "territoryId": 131,
+   "levelRow": 4253800,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006747,
+      "name": "杰林斯",
+      "territoryId": 131,
+      "levelRow": 4253800,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006747,
+      "actorName": "杰林斯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "近衛兵團銀胄團的總長杰林斯，決定以自己的方法貫徹騎士精神。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007829,
+      "name": "索爾克扎吉爾",
+      "territoryId": 141,
+      "levelRow": 4303317,
+      "position": [
+       26.952,
+       13.0,
+       44.444
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和中薩納蘭的索爾克扎吉爾對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1007829,
+      "actorName": "索爾克扎吉爾",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 69,
+       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "杰林斯將獨自面對共和派。和中薩納蘭隧道裡的索爾克扎吉爾對話。"
+   },
+   {
+    "seq": 2,
+    "type": "enter-area",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "去披雪大冰壁協助杰林斯",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002359,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002714,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002359,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002714,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 4303452,
+        "territoryId": 155,
+        "position": [
+         -777.621,
+         217.189,
+         28.105
+        ],
+        "radius": 203.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "索爾克扎吉爾表示，他將貫徹騎士精神，保護杰林斯。前往庫爾札斯中央高地的披雪大冰壁，協助杰林斯。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006747,
+      "name": "杰林斯",
+      "territoryId": 131,
+      "levelRow": 4253800,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和御道的杰林斯對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 12,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006747,
+      "actorName": "杰林斯",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "協助了杰林斯。向烏爾達哈御道的杰林斯報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 3220,
+     "name": "英騎戰甲",
+     "count": 1
+    },
+    {
+     "itemId": 20642,
+     "name": "精騎裝備箱（品級90）",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 69,
+    "placementCandidate": {
+     "afterSeq": 2,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/66596.json",
+  "sceneSchema": 2,
+  "gates": [
+   "quest battle 69: entry only at order-dp (owner check)",
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "definitionSha256": "aacc7516747eb2b59d6e74f2659f61eb504c9ccd6781659cf5b7760f2a140e1d",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json (quest 66596, verbatim)"
+}

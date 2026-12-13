@@ -1,0 +1,874 @@
+{
+ "schema": "e27-job-SCH-quest/1",
+ "lane": "job-SCH",
+ "enabled": false,
+ "registered": false,
+ "live": false,
+ "note": "Disabled proposal. definition = definitions-e25d.json entry copied verbatim (plan() shape, e25c-quest-definitions/1). Never load as an offer list.",
+ "evidence": {
+  "definition": "data/original-client/quests/definitions-e25d.json",
+  "class": "data/original-client/quests/class-ACN-SMN-SCH.json",
+  "coverage": "data/original-client/quests/coverage-arr-e25d.json",
+  "scenes": "data/original-client/quests/scenes/66637.json",
+  "labels": "client-sheet / client-lua-static as carried by the sources; nothing was run in the client"
+ },
+ "inventory": {
+  "questId": 66637,
+  "nativeId": "JobSch451_01101",
+  "name": "軍事學治療法",
+  "level": 45,
+  "journalCategory": "魔法導師特職任務",
+  "role": "sch-job",
+  "classCategory": "學者",
+  "previous": [
+   66636
+  ],
+  "previousNames": [
+   "還原古代設計"
+  ],
+  "previousJoin": "all",
+  "issuer": {
+   "id": 1006757,
+   "name": "阿爾卡・佐爾卡",
+   "territoryId": 128
+  },
+  "receiver": {
+   "id": 1006757,
+   "name": "阿爾卡・佐爾卡",
+   "territoryId": 128
+  },
+  "stepTypes": [
+   "accept",
+   "talk",
+   "kill",
+   "talk",
+   "report"
+  ],
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "todo": [],
+    "npcs": [
+     "阿爾卡・佐爾卡"
+    ]
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "todo": [
+     "和拉諾西亞高地石綠湖營地的魯庫薩・琺魯薩對話"
+    ],
+    "npcs": [
+     "魯庫薩・琺魯薩"
+    ]
+   },
+   {
+    "seq": 2,
+    "type": "kill",
+    "todo": [
+     "對傷兵使用復原"
+    ],
+    "npcs": [
+     "醉酒的傷兵",
+     "醉酒的傷兵",
+     "痛苦的傷兵",
+     "痛苦的傷兵"
+    ]
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "todo": [
+     "和魯庫薩・琺魯薩對話"
+    ],
+    "npcs": [
+     "魯庫薩・琺魯薩",
+     "醉酒的傷兵",
+     "痛苦的傷兵",
+     "陰森的傷兵"
+    ]
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "todo": [
+     "向利姆薩・羅敏薩斧術士行會的阿爾卡・佐爾卡報告"
+    ],
+    "npcs": [
+     "阿爾卡・佐爾卡"
+    ]
+   }
+  ],
+  "questBattles": [],
+  "instances": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 200,
+   "items": [],
+   "optionalItems": [],
+   "action": {
+    "id": 189,
+    "name": "生命活性法"
+   },
+   "systemRewards": [],
+   "label": "client-sheet (Quest reward columns)"
+  },
+  "unlockParams": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "unservedCapabilities": [
+   "event-enemies"
+  ],
+  "coverageStatus": "blocked",
+  "coverageBlockedBy": [
+   "kill: BNpcBase without BNpcName",
+   "kill: event enemies + talk (K2, OPEN)"
+  ],
+  "definitionGates": [
+   "event enemy BNpcBase 46: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 46: name inferred, spawn membership and trigger unverified",
+   "kill: event enemies + talk target (K2): kill requirement OPEN"
+  ],
+  "sceneReadiness": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": true,
+   "mappedButUnconfirmed": false
+  },
+  "inPlayableJson": false,
+  "frontServed": false,
+  "liveVerified": null,
+  "blockers": [
+   "seq 2 kill step is 'use 復原 on wounded soldiers' (event enemies BNpcBase 46..., K2 OPEN: kill requirement of event enemy + talk target not decided)",
+   "gates: event enemy BNpcBase 46 name inferred, spawn membership and trigger unverified"
+  ],
+  "instanceBlockers": []
+ },
+ "definition": {
+  "questId": 66637,
+  "name": "軍事學治療法",
+  "nativeId": "JobSch451_01101",
+  "level": 45,
+  "genre": "學者任務",
+  "groups": [
+   "class:ACN-SMN-SCH"
+  ],
+  "requirements": {
+   "categoryName": "學者",
+   "categoryId": 29,
+   "startClassJobId": null,
+   "previous": [
+    66636
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006757,
+   "name": "阿爾卡・佐爾卡",
+   "territoryId": 128,
+   "levelRow": 4254781,
+   "position": [
+    -4.45,
+    44.999,
+    -250.558
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006757,
+   "name": "阿爾卡・佐爾卡",
+   "territoryId": 128,
+   "levelRow": 4254781,
+   "position": [
+    -4.45,
+    44.999,
+    -250.558
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006757,
+      "name": "阿爾卡・佐爾卡",
+      "territoryId": 128,
+      "levelRow": 4254781,
+      "position": [
+       -4.45,
+       44.999,
+       -250.558
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006757,
+      "actorName": "阿爾卡・佐爾卡",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "斧術士行會的阿爾卡・佐爾卡有件事想要委託給冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006332,
+      "name": "魯庫薩・琺魯薩",
+      "territoryId": 139,
+      "levelRow": 4260199,
+      "position": [
+       426.963,
+       8.373,
+       20.035
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和拉諾西亞高地石綠湖營地的魯庫薩・琺魯薩對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006332,
+      "actorName": "魯庫薩・琺魯薩",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了阿爾卡・佐爾卡的委託。前往拉諾西亞高地的石綠湖營地，和魯庫薩・琺魯薩對話。"
+   },
+   {
+    "seq": 2,
+    "type": "kill",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007844,
+      "name": "醉酒的傷兵",
+      "territoryId": 139,
+      "levelRow": 4306095,
+      "position": [
+       417.195,
+       3.65,
+       59.663
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1007843,
+      "name": "痛苦的傷兵",
+      "territoryId": 139,
+      "levelRow": 4306070,
+      "position": [
+       388.105,
+       7.858,
+       40.525
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1007842,
+      "name": "陰森的傷兵",
+      "territoryId": 139,
+      "levelRow": 4306069,
+      "position": [
+       477.278,
+       8.51,
+       108.095
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1007841,
+      "name": "睏倦的傷兵",
+      "territoryId": 139,
+      "levelRow": 4306068,
+      "position": [
+       503.045,
+       16.469,
+       72.479
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1007840,
+      "name": "臉色很差的傷兵",
+      "territoryId": 139,
+      "levelRow": 4306066,
+      "position": [
+       427.228,
+       7.61,
+       141.363
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "對傷兵使用復原",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 2056,
+      "name": "毀壞的乙太",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4306098,
+       "placement": {
+        "levelId": 4306098,
+        "territoryId": 139,
+        "mapId": 19,
+        "position": [
+         502.208,
+         16.281,
+         73.278
+        ],
+        "yaw": -0.0,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 46,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 46,
+      "nameEvidence": "Quest same-stage Level rows [4306098, 4306102]; legacyQuest instance/base and Garland pairing agree on BNpcName 2056",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": 2056,
+      "name": "毀壞的乙太",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4306098,
+       "placement": {
+        "levelId": 4306098,
+        "territoryId": 139,
+        "mapId": 19,
+        "position": [
+         502.208,
+         16.281,
+         73.278
+        ],
+        "yaw": -0.0,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 46,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 46,
+      "nameEvidence": "Quest same-stage Level rows [4306098, 4306102]; legacyQuest instance/base and Garland pairing agree on BNpcName 2056",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007844,
+      "actorName": "醉酒的傷兵",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007844,
+      "actorName": "醉酒的傷兵",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007843,
+      "actorName": "痛苦的傷兵",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007843,
+      "actorName": "痛苦的傷兵",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007842,
+      "actorName": "陰森的傷兵",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007842,
+      "actorName": "陰森的傷兵",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007841,
+      "actorName": "睏倦的傷兵",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007841,
+      "actorName": "睏倦的傷兵",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007840,
+      "actorName": "臉色很差的傷兵",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007840,
+      "actorName": "臉色很差的傷兵",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1006332,
+      "actorName": "魯庫薩・琺魯薩",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和魯庫薩・琺魯薩進行了交談。在拉諾西亞高地的石綠湖營地，對傷兵使用復原。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006332,
+      "name": "魯庫薩・琺魯薩",
+      "territoryId": 139,
+      "levelRow": 4260199,
+      "position": [
+       426.963,
+       8.373,
+       20.035
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和魯庫薩・琺魯薩對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006332,
+      "actorName": "魯庫薩・琺魯薩",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007844,
+      "actorName": "醉酒的傷兵",
+      "trigger": "talk",
+      "headScene": 20,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 20,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007843,
+      "actorName": "痛苦的傷兵",
+      "trigger": "talk",
+      "headScene": 21,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007842,
+      "actorName": "陰森的傷兵",
+      "trigger": "talk",
+      "headScene": 22,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "對傷兵使用了復原。在拉諾西亞高地的石綠湖營地，和魯庫薩・琺魯薩對話。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006757,
+      "name": "阿爾卡・佐爾卡",
+      "territoryId": 128,
+      "levelRow": 4254781,
+      "position": [
+       -4.45,
+       44.999,
+       -250.558
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "向利姆薩・羅敏薩斧術士行會的阿爾卡・佐爾卡報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 23,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006757,
+      "actorName": "阿爾卡・佐爾卡",
+      "trigger": "talk",
+      "headScene": 23,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和魯庫薩・琺魯薩進行了交談。向利姆薩・羅敏薩斧術士行會的阿爾卡・佐爾卡報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 200,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "scenes/66637.json",
+  "sceneSchema": 2,
+  "gates": [
+   "event enemy BNpcBase 46: name inferred, spawn membership and trigger unverified",
+   "event enemy BNpcBase 46: name inferred, spawn membership and trigger unverified",
+   "kill: event enemies + talk target (K2): kill requirement OPEN"
+  ]
+ }
+}

@@ -1,0 +1,369 @@
+{
+ "schema": "e27-class-lnc-register/1",
+ "job": "LNC",
+ "enabled": false,
+ "note": "Inert until a writer merges it. registered = quests the front can serve with its served capabilities now; blocked = everything else with its exact blockers (see each file). Nothing here is client-verified.",
+ "servedCapabilities": [
+  "cutscene",
+  "event-abort-cleanup",
+  "guild-join",
+  "hand-over",
+  "quest-battle",
+  "quest-var-sync",
+  "scene-zone-move"
+ ],
+ "registered": [],
+ "blocked": [
+  {
+   "questId": 65583,
+   "name": "無懼的尖槍",
+   "level": 5,
+   "file": "e27-class-LNC/65583.json",
+   "missingCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "blockerIds": [
+    "event-enemies",
+    "gate"
+   ]
+  },
+  {
+   "questId": 65571,
+   "name": "勇氣之卵石",
+   "level": 10,
+   "file": "e27-class-LNC/65571.json",
+   "missingCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "blockerIds": [
+    "event-enemies"
+   ]
+  },
+  {
+   "questId": 65679,
+   "name": "勇氣之卵石",
+   "level": 10,
+   "file": "e27-class-LNC/65679.json",
+   "missingCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "blockerIds": [
+    "event-enemies"
+   ]
+  },
+  {
+   "questId": 65591,
+   "name": "實力的證明",
+   "level": 15,
+   "file": "e27-class-LNC/65591.json",
+   "missingCapabilities": [
+    "eobj-interact",
+    "event-enemies",
+    "wait-at-location"
+   ],
+   "blockerIds": [
+    "event-enemies",
+    "quest-battle",
+    "wait-at-location"
+   ]
+  },
+  {
+   "questId": 65592,
+   "name": "命運的長槍",
+   "level": 20,
+   "file": "e27-class-LNC/65592.json",
+   "missingCapabilities": [
+    "eobj-interact",
+    "wait-at-location"
+   ],
+   "blockerIds": [
+    "eobj-interact",
+    "gate",
+    "quest-battle",
+    "wait-at-location"
+   ]
+  },
+  {
+   "questId": 65974,
+   "name": "功勳卓越之人",
+   "level": 25,
+   "file": "e27-class-LNC/65974.json",
+   "missingCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ],
+   "blockerIds": [
+    "eobj-interact",
+    "event-enemies",
+    "gate"
+   ]
+  },
+  {
+   "questId": 65975,
+   "name": "勇氣的證明",
+   "level": 30,
+   "file": "e27-class-LNC/65975.json",
+   "missingCapabilities": [
+    "eobj-interact"
+   ],
+   "blockerIds": [
+    "eobj-interact",
+    "gate",
+    "quest-battle"
+   ]
+  }
+ ],
+ "codexNotes": [
+  {
+   "scope": "starter LNC (65716/65668/65559/65754)",
+   "result": "no correction",
+   "detail": "issuer 1000251, mentor/receiver 1000254, prior chain, hunts 37/49/47 (base, UI8AL/BH/BL counters, 3 each, zones) all equal definitions-e25d / playable.json; scene first ids 0,1,2 = accept/talk/report scenes",
+   "label": "MEASURED"
+  },
+  {
+   "scope": "advance 65583 seq 1",
+   "result": "incomplete target set",
+   "detail": "Codex Targets [3776272]; Quest listener rows (cond 3, spawnSeq 1) are 3776272..3776279 (8 Level rows, base 42, BNpcName 603). Four nest eobj 2000908-2000911 (Level 3777620/22/23/24) while the journal text says 2 nests: how many rows/nests count is OPEN",
+   "label": "MEASURED rows / OPEN count"
+  },
+  {
+   "scope": "advance 65583 seq 3",
+   "result": "missing target",
+   "detail": "Codex Targets [3777647, 3777654]; listener rows are 3777647 (base 41), 3777652 (base 41), 3777654 (base 26): 3777652 is missing",
+   "label": "MEASURED"
+  },
+  {
+   "scope": "advance 65571 / 65679 seq 1, 2",
+   "result": "possible under-count",
+   "detail": "Codex has one event-death target per step (3785539 / 3785703, Count 1); listener has two Level rows per step with the same base (3785539+3785540 base 142; 3785703+3785704 base 21). Sheet ToDo qty is 0 (script counter), so one-vs-two kills is OPEN",
+   "label": "MEASURED rows / OPEN count"
+  },
+  {
+   "scope": "advance 65571 vs 65679 SystemRewards",
+   "result": "matches sheet, variant asymmetry",
+   "detail": "Codex SystemRewards [6] for 65571 and [] for 65679. Quest sheet systemRewards: 65571 has questRewardOtherId 6 (妖怪大辭典), 65679 has none. Equal to the data; whether the variant really omits it is OPEN",
+   "label": "MEASURED / OPEN"
+  },
+  {
+   "scope": "advance 65591",
+   "result": "no correction",
+   "detail": "prior [65571, 65679] any; skill 90 (貫穿尖) = Quest sheet reward action; QB 7 entry scene 98 (client-lua-static, dispatch order-dp INFERRED); wait-at-location target 2000920 = Level row 3792999 territory 148 (267.584, -0.583, -253.827), which definitions-e25d leaves unplaced",
+   "label": "MEASURED / INFERRED (entry)"
+  }
+ ],
+ "eobjLevelRowsMissingInDefinitionsE25d": [
+  {
+   "questId": 65583,
+   "seq": 1,
+   "eobjId": 2000908,
+   "levelRows": [
+    3777620
+   ],
+   "territoryId": 148,
+   "position": [
+    273.459,
+    -11.793,
+    -190.24
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65583,
+   "seq": 1,
+   "eobjId": 2000909,
+   "levelRows": [
+    3777622
+   ],
+   "territoryId": 148,
+   "position": [
+    252.089,
+    -11.793,
+    -188.133
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65583,
+   "seq": 1,
+   "eobjId": 2000910,
+   "levelRows": [
+    3777623
+   ],
+   "territoryId": 148,
+   "position": [
+    266.326,
+    -11.793,
+    -174.858
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65583,
+   "seq": 1,
+   "eobjId": 2000911,
+   "levelRows": [
+    3777624
+   ],
+   "territoryId": 148,
+   "position": [
+    261.858,
+    -11.793,
+    -161.36
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65571,
+   "seq": 1,
+   "eobjId": 2001847,
+   "levelRows": [
+    4205431
+   ],
+   "territoryId": 148,
+   "position": [
+    510.768,
+    43.978,
+    -44.059
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65571,
+   "seq": 2,
+   "eobjId": 2000917,
+   "levelRows": [
+    3785545
+   ],
+   "territoryId": 148,
+   "position": [
+    216.0,
+    23.539,
+    153.213
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65571,
+   "seq": 2,
+   "eobjId": 2001848,
+   "levelRows": [
+    4205451
+   ],
+   "territoryId": 148,
+   "position": [
+    211.908,
+    23.458,
+    157.11
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65679,
+   "seq": 1,
+   "eobjId": 2001849,
+   "levelRows": [
+    4205449
+   ],
+   "territoryId": 148,
+   "position": [
+    510.785,
+    44.006,
+    -44.051
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65679,
+   "seq": 2,
+   "eobjId": 2000918,
+   "levelRows": [
+    3785546
+   ],
+   "territoryId": 148,
+   "position": [
+    216.0,
+    23.582,
+    153.217
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65679,
+   "seq": 2,
+   "eobjId": 2001850,
+   "levelRows": [
+    4205469
+   ],
+   "territoryId": 148,
+   "position": [
+    211.908,
+    23.458,
+    157.11
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65592,
+   "seq": 5,
+   "eobjId": 2002613,
+   "levelRows": [
+    4333226
+   ],
+   "territoryId": 152,
+   "position": [
+    -238.958,
+    11.565,
+    29.004
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65974,
+   "seq": 10,
+   "eobjId": 2000923,
+   "levelRows": [
+    3781817
+   ],
+   "territoryId": 154,
+   "position": [
+    28.262,
+    -54.318,
+    512.945
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65975,
+   "seq": 1,
+   "eobjId": 2001842,
+   "levelRows": [
+    4189804
+   ],
+   "territoryId": 148,
+   "position": [
+    -389.218,
+    65.561,
+    -186.566
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  },
+  {
+   "questId": 65975,
+   "seq": 2,
+   "eobjId": 2001843,
+   "levelRows": [
+    4189838
+   ],
+   "territoryId": 154,
+   "position": [
+    -287.017,
+    -54.405,
+    289.994
+   ],
+   "label": "MEASURED Level sheet (Type 45, Object = eobj id)"
+  }
+ ]
+}

@@ -1,0 +1,852 @@
+{
+ "schema": "e27-class-pgl-quest/1",
+ "status": "BLOCKED DEFINITION: inert, never loaded by QuestCatalog; nothing here was run in the client or the server",
+ "registrable": false,
+ "questId": 66094,
+ "name": "鬥魂不再",
+ "nativeId": "ClsPgl150_00558",
+ "level": 15,
+ "requirements": {
+  "previous": [
+   66091,
+   66234
+  ],
+  "previousJoin": "any",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "id": 1003817,
+  "name": "哈蒙",
+  "territoryId": 130,
+  "levelId": 3947222,
+  "position": [
+   -74.541,
+   2.0,
+   -42.38
+  ]
+ },
+ "receiver": {
+  "id": 1003827,
+  "name": "秋秋拓",
+  "territoryId": 130,
+  "levelId": 3956763,
+  "position": [
+   -65.656,
+   0.948,
+   -51.983
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "items": [
+   [
+    1685,
+    "硬革護拳",
+    1
+   ]
+  ],
+  "choices": [
+   [
+    3022,
+    "棉布襯衫",
+    1
+   ],
+   [
+    2677,
+    "狩獵帽",
+    1
+   ],
+   [
+    3546,
+    "硬革半指護手",
+    1
+   ],
+   [
+    3780,
+    "硬革尖頭靴",
+    1
+   ],
+   [
+    5824,
+    "亞拉戈銅幣",
+    3
+   ]
+  ],
+  "action": {
+   "id": 25761,
+   "name": "鐵山靠"
+  },
+  "unlockActions": [
+   [
+    25761,
+    "鐵山靠"
+   ],
+   [
+    36940,
+    "鐵山鬥氣"
+   ]
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "journalText": "格鬥士行會的哈蒙， 將要給予冒險者新的課題。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003817,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 130,
+     "position": [
+      -74.541,
+      2.0,
+      -42.38
+     ],
+     "levelRow": 3947222,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenesMapped": [
+    0
+   ],
+   "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "alsoTypes": [],
+   "journalText": "從哈蒙處學到了打倒大塊頭敵人的竅門。打倒邪嗣的毒蟾蜍，獲取5塊毒蟾蜍腿肉。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "從毒蟾蜍身上獲取毒蟾蜍腿肉",
+     "qty": 5,
+     "counter": "UI8AL",
+     "counterMax": 5,
+     "area": [
+      {
+       "territoryId": 141,
+       "position": [
+        306.47,
+        -27.014,
+        -116.04
+       ],
+       "radius": 204.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "kills": [
+    {
+     "bnpcBaseId": 26,
+     "conditionType": 1,
+     "conditionValues": [
+      216
+     ],
+     "bnpcNameId": 216,
+     "name": "毒蟾蜍",
+     "nameEvidence": "listener ConditionType 1 -> BNpcName row (reading INFERRED in class file); string verbatim from TC sheet",
+     "spawn": [
+      {
+       "territoryId": 141,
+       "tier": "legacy_layout_candidate",
+       "runtimeReady": false,
+       "groupKey": "141.ambient.216.26",
+       "bnpcBase": 26,
+       "bnpcNameId": 216,
+       "tcName": "毒蟾蜍",
+       "levelRange": [
+        14,
+        14
+       ],
+       "pointCount": 8,
+       "positions": [
+        [
+         312.9795,
+         -19.7183,
+         -75.4512
+        ],
+        [
+         261.7302,
+         -19.7183,
+         -82.1283
+        ],
+        [
+         274.6994,
+         -19.7183,
+         -117.1672
+        ],
+        [
+         291.3631,
+         -19.7183,
+         -136.0656
+        ],
+        [
+         342.7298,
+         -19.7183,
+         -131.0711
+        ],
+        [
+         353.7241,
+         -19.7183,
+         -85.2154
+        ],
+        [
+         333.4101,
+         -19.7183,
+         -136.3855
+        ],
+        [
+         319.9492,
+         -19.7183,
+         -179.1564
+        ]
+       ]
+      }
+     ],
+     "layoutLevelRowDetail": null
+    }
+   ],
+   "scenesMapped": [],
+   "sceneBasis": null,
+   "killCountPerTarget": 5,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": null
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "alsoTypes": [],
+   "journalText": "獲取了毒蟾蜍腿肉。向黑塵驛站中的哈蒙報告。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003822,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 141,
+     "position": [
+      -27.37,
+      -2.06,
+      -146.899
+     ],
+     "levelRow": 3955440,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將毒蟾蜍腿肉交給黑塵驛站的哈蒙",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 141,
+       "position": [
+        -27.37,
+        -2.06,
+        -146.899
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003822
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22
+   ],
+   "sceneBasis": [
+    "speaker-join"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": [
+    {
+     "items": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000408,
+       "name": "毒蟾蜍腿肉"
+      }
+     ],
+     "actorDefine": "ACTOR1",
+     "label": "client-lua-static"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "journalText": "黑塵驛站附近睡神香的走私很猖獗。哈蒙給予了冒險者捕獲走私者的任務。首先，在黑塵驛站打聽一下，收集情報。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1001578,
+     "name": "茲茲梅達",
+     "sheetName": "茲茲梅達",
+     "territoryId": 141,
+     "position": [
+      -35.416,
+      -2.058,
+      -154.925
+     ],
+     "levelRow": 3775589,
+     "placementLabel": "client-sheet"
+    },
+    {
+     "kind": "ENpcResident",
+     "id": 1001445,
+     "name": "奧斯伯特",
+     "sheetName": "奧斯伯特",
+     "territoryId": 141,
+     "position": [
+      -13.047,
+      -2.072,
+      -184.405
+     ],
+     "levelRow": 2464316,
+     "placementLabel": "client-sheet"
+    },
+    {
+     "kind": "ENpcResident",
+     "id": 1004148,
+     "name": "秋秋拓",
+     "sheetName": "秋秋拓",
+     "territoryId": 141,
+     "position": [
+      5.722,
+      -1.985,
+      -172.778
+     ],
+     "levelRow": 3995555,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "在黑塵驛站收集情報",
+     "qty": 3,
+     "counter": "UI8AL",
+     "counterMax": 3,
+     "area": [
+      {
+       "territoryId": 141,
+       "position": [
+        -35.416,
+        -2.058,
+        -154.925
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1001578
+      },
+      {
+       "territoryId": 141,
+       "position": [
+        -13.047,
+        -2.072,
+        -184.405
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1001445
+      },
+      {
+       "territoryId": 141,
+       "position": [
+        5.722,
+        -1.985,
+        -172.778
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1004148
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [],
+   "sceneBasis": null,
+   "killCountPerTarget": null,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": null
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "journalText": "收集到了有用的情報。先去向黑塵驛站的哈蒙報告。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003822,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 141,
+     "position": [
+      -27.37,
+      -2.06,
+      -146.899
+     ],
+     "levelRow": 3955440,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "向哈蒙報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 141,
+       "position": [
+        -27.37,
+        -2.06,
+        -146.899
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003822
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22
+   ],
+   "sceneBasis": [
+    "speaker-join"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": null
+  },
+  {
+   "seq": 5,
+   "type": "wait-at-location",
+   "alsoTypes": [],
+   "journalText": "有人在酒館金庫靈柩亭西邊的盧恩族盜賊團的巢穴據點看到了人影。埋伏在盧恩族盜賊團的巢穴據點的指定地點，等待走私者出現。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "EObj",
+     "id": 2001349,
+     "name": "指定地點",
+     "sheetName": "指定地點",
+     "territoryId": 141,
+     "position": [
+      -241.411,
+      8.101,
+      -32.215
+     ],
+     "levelRow": 3954552,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "在指定地點等待",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 141,
+       "position": [
+        -241.411,
+        8.101,
+        -32.215
+       ],
+       "radius": 0.992,
+       "levelType": 45,
+       "object": 2001349
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [],
+   "sceneBasis": null,
+   "killCountPerTarget": null,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": null
+  },
+  {
+   "seq": 6,
+   "type": "talk",
+   "alsoTypes": [],
+   "journalText": "在走私者中發現了哈蒙的弟子魯魯庫塔。他似乎發現哈蒙變弱後，便離開了格鬥士行會。去和哈蒙談談。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1004149,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 141,
+     "position": [
+      -242.828,
+      7.405,
+      -29.29
+     ],
+     "levelRow": 3995660,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 5,
+     "text": "和哈蒙談談",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 141,
+       "position": [
+        -242.828,
+        7.405,
+        -29.29
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1004149
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22
+   ],
+   "sceneBasis": [
+    "speaker-join"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": null
+  },
+  {
+   "seq": null,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "journalText": null,
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [],
+   "todos": [],
+   "kills": [],
+   "scenesMapped": null,
+   "sceneBasis": null,
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "journalText": "哈蒙變弱了是事實。活力和鬥魂似乎都隨著歲月一起流逝了。先回一趟格鬥士行會，和秋秋拓談談。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003827,
+     "name": "秋秋拓",
+     "sheetName": "秋秋拓",
+     "territoryId": 130,
+     "position": [
+      -65.656,
+      0.948,
+      -51.983
+     ],
+     "levelRow": 3956763,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 6,
+     "text": "和格鬥士行會的秋秋拓對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 130,
+       "position": [
+        -65.656,
+        0.948,
+        -51.983
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003827
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    20
+   ],
+   "sceneBasis": [
+    "structure"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000408,
+     "name": "毒蟾蜍腿肉",
+     "label": "client-lua-static"
+    }
+   ],
+   "tradeItems": null
+  }
+ ],
+ "questBattles": [
+  {
+   "questBattleId": 30,
+   "territoryIds": [
+    258
+   ],
+   "entryScenes": [
+    14
+   ],
+   "popBases": [
+    {
+     "param": "INIT_P_POP_01",
+     "bnpcBaseOrObject": 694
+    },
+    {
+     "param": "INIT_POP_01A_01",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_01A_02",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_01A_03",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_01A_04",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_01A_05",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_02A_01",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_02A_02",
+     "bnpcBaseOrObject": 692
+    },
+    {
+     "param": "INIT_POP_02C_02",
+     "bnpcBaseOrObject": 691
+    },
+    {
+     "param": "INIT_POP_02C_01",
+     "bnpcBaseOrObject": 691
+    },
+    {
+     "param": "INIT_POP_02B_02",
+     "bnpcBaseOrObject": 690
+    },
+    {
+     "param": "INIT_POP_02B_01",
+     "bnpcBaseOrObject": 690
+    },
+    {
+     "param": "INIT_POP_03C_01",
+     "bnpcBaseOrObject": 691
+    },
+    {
+     "param": "INIT_POP_03C_02",
+     "bnpcBaseOrObject": 691
+    },
+    {
+     "param": "INIT_POP_03C_03",
+     "bnpcBaseOrObject": 691
+    },
+    {
+     "param": "INIT_POP_03C_04",
+     "bnpcBaseOrObject": 691
+    },
+    {
+     "param": "INIT_POP_03D_01",
+     "bnpcBaseOrObject": 693
+    },
+    {
+     "param": "LOC_POS_ACTOR1",
+     "bnpcBaseOrObject": 0
+    },
+    {
+     "param": "LOC_POS_ACTOR2",
+     "bnpcBaseOrObject": 0
+    },
+    {
+     "param": "LOC_POS_ACTOR3",
+     "bnpcBaseOrObject": 0
+    },
+    {
+     "param": "LOC_POS_ACTOR4",
+     "bnpcBaseOrObject": 0
+    },
+    {
+     "param": "INIT_ENPC_POP_01",
+     "bnpcBaseOrObject": 1004988
+    },
+    {
+     "param": "INIT_ENPC_POP_02",
+     "bnpcBaseOrObject": 1004989
+    }
+   ],
+   "bnpcNameBound": false,
+   "enemyActionCandidates": []
+  }
+ ],
+ "capabilitiesNeeded": [
+  "eobj-interact",
+  "hand-over",
+  "quest-battle"
+ ],
+ "capabilitiesDerived": [
+  "eobj-interact",
+  "hand-over",
+  "quest-battle"
+ ],
+ "capabilitiesMissing": [
+  "eobj-interact"
+ ],
+ "blockers": [
+  "ALREADY LISTED in playable.json (tier D, needsTestGrant [66091,66234], front not served); this record adds nothing to the catalog",
+  "seq5 wait-at-location EObj 2001349 指定地點 (EVENT_ACTION_WAITING_SHOR = 11): terr 141 (-241.4, 8.10, -32.2)",
+  "seq6/quest battle 30 (terr 258): entry scene 14, enemy bases 690-694 unnamed, no skill schedule/win-lose/timer in any source",
+  "scenes shared by 15 scenes across steps, unassigned 6 and 7"
+ ],
+ "open": [
+  "reward skills 鐵山靠 (25761, Quest reward column) and 鐵山鬥氣 (36940, jobQuest.unlockActions only); neither has a catalog ability"
+ ],
+ "inPlayableJson": true
+}

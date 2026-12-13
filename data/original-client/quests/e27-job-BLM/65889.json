@@ -1,0 +1,980 @@
+{
+ "questId": 65889,
+ "name": "膽小之人的勇氣",
+ "nativeId": "ClsThm300_00353",
+ "level": 30,
+ "genre": "咒術士任務",
+ "groups": [
+  "class:THM-BLM"
+ ],
+ "requirements": {
+  "categoryName": "咒術士",
+  "categoryId": 8,
+  "startClassJobId": null,
+  "previous": [
+   65888
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1001708,
+  "name": "可可布奇",
+  "territoryId": 130,
+  "levelRow": 3994611,
+  "position": [
+   -250.347,
+   18.0,
+   80.904
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1001708,
+  "name": "可可布奇",
+  "territoryId": 130,
+  "levelRow": 3994611,
+  "position": [
+   -250.347,
+   18.0,
+   80.904
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001708,
+     "name": "可可布奇",
+     "territoryId": 130,
+     "levelRow": 3994611,
+     "position": [
+      -250.347,
+      18.0,
+      80.904
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001708,
+     "actorName": "可可布奇",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "有人目擊到了可可布希，現在需要立刻動身去收集情報。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1004070,
+     "name": "蓋布哈德",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "unknown"
+    },
+    {
+     "enpcBaseId": 1004096,
+     "name": "福爾克琳德",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "INFERRED"
+    },
+    {
+     "enpcBaseId": 1004094,
+     "name": "巴斯伏・蓋瑟",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "unknown"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將可可布希的情報書交給黃昏灣的居民查看",
+     "qty": 3,
+     "counter": "UI8AH",
+     "counterMax": 3
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1004070,
+     "actorName": "蓋布哈德",
+     "trigger": "talk",
+     "headScene": 1,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 1,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 2,
+       "playAfter": 1,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000426,
+       "name": "可可布希的情報書"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1004096,
+     "actorName": "福爾克琳德",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000426,
+       "name": "可可布希的情報書"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1004094,
+     "actorName": "巴斯伏・蓋瑟",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 6,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000426,
+       "name": "可可布希的情報書"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1002316,
+     "actorName": "可可布奇",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002318,
+     "actorName": "可可比格",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002319,
+     "actorName": "可可巴尼",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002320,
+     "actorName": "可可貝吉",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002321,
+     "actorName": "可可博哈",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "據說是在黃昏灣發現可可布希的。將可可布希的情報書交給黃昏灣的居民查看，並收集情報。"
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002316,
+     "name": "可可布奇",
+     "territoryId": 140,
+     "levelRow": 4002775,
+     "position": [
+      -436.714,
+      23.775,
+      -350.797
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和可可布奇對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1002316,
+     "actorName": "可可布奇",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1002318,
+     "actorName": "可可比格",
+     "trigger": "talk",
+     "headScene": 13,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002319,
+     "actorName": "可可巴尼",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002320,
+     "actorName": "可可貝吉",
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002321,
+     "actorName": "可可博哈",
+     "trigger": "talk",
+     "headScene": 16,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "聽說可可布希跟一對斧術士和咒術士的二人組在一起。向黃昏灣的可可布奇報告。"
+  },
+  {
+   "seq": 3,
+   "type": "kill",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002315,
+     "name": "身受重傷的斧術士",
+     "territoryId": 140,
+     "levelRow": 4002785,
+     "position": [
+      -392.325,
+      23.545,
+      -546.99
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "尋找和可可布希一起消失的冒險者",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 1213,
+     "name": "茉門的傳教魔",
+     "qty": 1,
+     "qtySource": "sheet ToDoQty",
+     "todoIndex": 2,
+     "counter": "UI8AL",
+     "bnpcBaseId": 1239,
+     "nameEvidence": "step text ['TEXT_CLSTHM300_00353_SEQ_04'] names 茉門的傳教魔; pairing: Garland mob 12390000001213 (T3, Mormo's Missionary, zone 42); E25-C binding quest 65889 seq 3; corroborated: Garland zone [42] = step territory PlaceName",
+     "spawnTerritories": [
+      140
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1002315,
+     "actorName": "身受重傷的斧術士",
+     "trigger": "talk",
+     "headScene": 17,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002316,
+     "actorName": "可可布奇",
+     "trigger": "talk",
+     "headScene": 18,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "前往黃昏灣的北邊，尋找斧術士和咒術士。"
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002315,
+     "name": "身受重傷的斧術士",
+     "territoryId": 140,
+     "levelRow": 4002785,
+     "position": [
+      -392.325,
+      23.545,
+      -546.99
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和身受重傷的斧術士對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "找到了身受重傷的斧術士，並討伐了來襲的茉門的傳教魔。和身受重傷的斧術士對話。"
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002317,
+     "name": "可可布奇",
+     "territoryId": 140,
+     "levelRow": 4002789,
+     "position": [
+      -269.839,
+      15.348,
+      -718.119
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "和可可布奇對話",
+     "qty": 1,
+     "counter": "UI8AH",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1002317,
+     "actorName": "可可布奇",
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 20,
+       "playAfter": 19,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 43,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": true
+    },
+    {
+     "actorId": 1004319,
+     "actorName": "可可比格",
+     "trigger": "talk",
+     "headScene": 21,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004320,
+     "actorName": "可可巴尼",
+     "trigger": "talk",
+     "headScene": 22,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004321,
+     "actorName": "可可貝吉",
+     "trigger": "talk",
+     "headScene": 23,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004322,
+     "actorName": "可可博哈",
+     "trigger": "talk",
+     "headScene": 24,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2001758,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 26,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001758,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "可可布希帶著咒術士，朝著更北邊的月滴洞去了。準備開始執行討伐茉門的作戰，和可可布奇交談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001708,
+     "name": "可可布奇",
+     "territoryId": 130,
+     "levelRow": 3994611,
+     "position": [
+      -250.347,
+      18.0,
+      80.904
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 5,
+     "text": "和咒術士行會的可可布奇對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 27,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001708,
+     "actorName": "可可布奇",
+     "trigger": "talk",
+     "headScene": 27,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功討伐了茉門。向咒術士行會的可可布奇報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 2069,
+    "name": "白銀咒杖",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 27669,
+    "name": "棉絨外袍",
+    "count": 1
+   },
+   {
+    "itemId": 27671,
+    "name": "改良型棉絨馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 27670,
+    "name": "棉絨手套",
+    "count": 1
+   },
+   {
+    "itemId": 27672,
+    "name": "巨蟾蜍革長靴",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [
+  {
+   "questBattleId": 43,
+   "placementCandidate": {
+    "afterSeq": 5,
+    "label": "INFERRED",
+    "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+   },
+   "evidence": {
+    "type": "client-sheet",
+    "placement": "unknown"
+   }
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "event-enemies",
+  "hand-over",
+  "quest-battle"
+ ],
+ "tier": "D",
+ "sceneMapFile": "scenes/65889.json",
+ "sceneSchema": 2,
+ "gates": [
+  "quest battle 43: entry only at order-dp (owner check)",
+  "steps [4] have no scene mapping",
+  "steps [5] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "e27": {
+  "lane": "job-BLM",
+  "schema": "e27-job-blm-quest/1",
+  "status": "CLOSED-do-not-offer",
+  "note": "definition = definitions-e25d.json plan() entry verbatim (playable.json shape) + this block. Not registered; inert until the integrator merges register.json.",
+  "role": "THM class quest Lv30 (prerequisite of the BLM unlock quest 66609); grants action 魔法護盾 157",
+  "source": {
+   "definition": "data/original-client/quests/definitions-e25d.json",
+   "taxonomy": "data/original-client/quests/class-THM-BLM.json",
+   "label": "MEASURED (file copy)"
+  },
+  "previous": [
+   65888
+  ],
+  "previousJoin": "all",
+  "unlocks": {
+   "actions": [
+    {
+     "id": 157,
+     "name": "魔法護盾",
+     "classJob": "THM",
+     "level": 30,
+     "isPlayerAction": true
+    }
+   ],
+   "traits": [],
+   "unlocksJob": null,
+   "jobCertificate": null,
+   "soulCrystal": null,
+   "label": "client-sheet (class-THM-BLM.json jobQuest)"
+  },
+  "capabilities": [
+   "event-enemies",
+   "hand-over",
+   "quest-battle"
+  ],
+  "unservedCapabilities": [
+   "event-enemies"
+  ],
+  "frontServedCapabilities": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "inPlayableJson": false,
+  "blockers": [
+   {
+    "code": "quest-battle-entry",
+    "detail": "QB43 entry only at order-dp (owner check); no own QB seq, placement is INFERRED after seq 5",
+    "label": "MEASURED definitions-e25d gates + work/e26/plan/questbattle-enemies.md:968"
+   },
+   {
+    "code": "scene-map",
+    "detail": "step 4 has no scene mapping; step 5 scenes 19,22,23,24,26 are order-dp",
+    "label": "MEASURED definitions-e25d gates"
+   },
+   {
+    "code": "capability",
+    "detail": "unserved: event-enemies (kill 茉門的傳教魔, BNpcName 1213 / BNpcBase 1239, spawn territory 140)",
+    "label": "MEASURED definitions-e25d capabilities"
+   },
+   {
+    "code": "prerequisite-chain",
+    "detail": "previous 65888 (QB42), which needs 65887 (QB41) and 65886 (QB40): the whole THM class chain Lv15-30 is closed",
+    "label": "MEASURED playable-blocked-e25d.json + work/e26/plan/class-THM.md section 1"
+   },
+   {
+    "code": "battle-behaviour",
+    "detail": "QB43 wave table is REF-candidate only (682 / 1004 / allies 683-686); enemy skills (DEF_ACTION_MONSTER_SUMMON 867, DEF_ACTION_SUCCUBUS_SILENCE 869) have no owner/timing",
+    "label": "MEASURED work/e26/plan/questbattle-enemies.md:968-985; OPEN"
+   }
+  ],
+  "generatorGates": [
+   "quest battle 43: entry only at order-dp (owner check)",
+   "steps [4] have no scene mapping",
+   "steps [5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

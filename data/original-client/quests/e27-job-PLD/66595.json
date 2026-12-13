@@ -1,0 +1,527 @@
+{
+ "schema": "e27-job-PLD-quest/1",
+ "status": "HELD (inert: not in playable.json, not registered)",
+ "questId": 66595,
+ "name": "各懷異心",
+ "nameLabel": "client-sheet (class-GLA-PLD.json, verbatim)",
+ "level": 45,
+ "lanePart": "job-chain",
+ "inventory": {
+  "nativeId": "JobPld451_01059",
+  "genre": "騎士任務",
+  "placeName": "烏爾達哈",
+  "previous": [
+   {
+    "id": 66594,
+    "name": "勾心鬥角"
+   }
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 20,
+   "name": "騎士"
+  },
+  "classJobRequiredId": 19,
+  "issuer": {
+   "id": 1006747,
+   "kind": "ENpcResident",
+   "name": "杰林斯",
+   "territoryId": 131,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ]
+  },
+  "receiver": {
+   "id": 1006747,
+   "kind": "ENpcResident",
+   "name": "杰林斯",
+   "territoryId": 131,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ]
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "actors": [
+     {
+      "id": 1006747,
+      "kind": "ENpcResident",
+      "name": "杰林斯",
+      "territoryId": 131,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "role": "issuer"
+     }
+    ],
+    "todo": []
+   },
+   {
+    "seq": 1,
+    "type": "wait-at-location",
+    "actors": [
+     {
+      "id": 2002356,
+      "kind": "EObj",
+      "name": "指定地點",
+      "territoryId": 146,
+      "position": [
+       -407.43,
+       7.186,
+       525.71
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "在撒溝厲沙漠的〔…〕等待"
+    ]
+   },
+   {
+    "seq": null,
+    "type": "quest-battle",
+    "actors": [],
+    "todo": []
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "actors": [
+     {
+      "id": 1006747,
+      "kind": "ENpcResident",
+      "name": "杰林斯",
+      "territoryId": 131,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "role": "target"
+     }
+    ],
+    "todo": [
+     "和御道的杰林斯對話"
+    ]
+   }
+  ],
+  "questBattles": [
+   {
+    "questBattleId": 68,
+    "territoryIds": [
+     312
+    ],
+    "entryScenes": {
+     "scenes": [
+      3
+     ],
+     "label": "client-lua-static"
+    }
+   }
+  ],
+  "instances": [],
+  "cutscenes": [],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 200,
+   "items": [],
+   "optionalItems": [],
+   "action": {
+    "id": 27,
+    "name": "保護"
+   },
+   "otherReward": null,
+   "unlocks": [
+    {
+     "kind": "action",
+     "name": "保護",
+     "basis": "local-sheet Quest reward column"
+    }
+   ],
+   "label": "client-sheet"
+  },
+  "jobQuest": [
+   {
+    "abbr": "PLD",
+    "phase": "job",
+    "order": 14,
+    "unlockActions": [
+     {
+      "id": 27,
+      "name": "保護",
+      "classJob": "PLD",
+      "level": 45,
+      "isPlayerAction": true
+     }
+    ],
+    "unlockTraits": [],
+    "unlocksJob": null,
+    "soulCrystal": null,
+    "jobCertificate": null,
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "MEASURED client-sheet rows via data/original-client/quests/class-GLA-PLD.json; story cross-read data/story/jobquests/PLD.json"
+ },
+ "blockers": {
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "capabilitiesNotServedByFront": [
+   "eobj-interact"
+  ],
+  "needs": {
+   "eobj-interact": "front routing of EObj EventStart plus the rules Interact path (E24 builder comment: rules only; front arrival rule OPEN)",
+   "quest-battle": "OPEN: verify entry, waves and win/loss outcomes separately from the declared quest-battle capability."
+  },
+  "definitionGates": [],
+  "coverageStatus": "listed-held:eobj-interact+quest-battle",
+  "coverageBlockedBy": [],
+  "classFileCompleteness": {
+   "sceneDispatch": "incomplete",
+   "unassignedContentScenes": [],
+   "stepListComplete": false,
+   "clientEvidenceComplete": false,
+   "battleBehaviourComplete": false,
+   "questBattleEntryPlaced": false
+  },
+  "storyRunnable": {
+   "ok": true,
+   "category": "runnable",
+   "reason": null,
+   "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+  },
+  "label": "MEASURED (coverage-arr-e25d.json, definitions-e25d.json gates, data/story/jobquests/PLD.json runnable; the story value is a python mirror, not server output)",
+  "unverifiedQuestBattles": [
+   68
+  ]
+ },
+ "definition": {
+  "questId": 66595,
+  "name": "各懷異心",
+  "nativeId": "JobPld451_01059",
+  "level": 45,
+  "genre": "騎士任務",
+  "groups": [
+   "class:GLA-PLD"
+  ],
+  "requirements": {
+   "categoryName": "騎士",
+   "categoryId": 20,
+   "startClassJobId": null,
+   "previous": [
+    66594
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006747,
+   "name": "杰林斯",
+   "territoryId": 131,
+   "levelRow": 4253800,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006747,
+   "name": "杰林斯",
+   "territoryId": 131,
+   "levelRow": 4253800,
+   "position": [
+    -20.824,
+    29.984,
+    -2.396
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006747,
+      "name": "杰林斯",
+      "territoryId": 131,
+      "levelRow": 4253800,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006747,
+      "actorName": "杰林斯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "近衛兵團銀胄團的總長杰林斯，希望和冒險者一起去與逆賊索爾克扎吉爾談判。"
+   },
+   {
+    "seq": 1,
+    "type": "wait-at-location",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在撒溝厲沙漠的〔…〕等待",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002356,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 68,
+       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+      },
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002356,
+      "name": "指定地點",
+      "territoryId": 146,
+      "levelRow": 4303293,
+      "position": [
+       -407.43,
+       7.186,
+       525.71
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 4303293,
+        "territoryId": 146,
+        "position": [
+         -407.43,
+         7.186,
+         525.71
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2002356
+       }
+      ]
+     }
+    ],
+    "journalText": "接受了杰林斯的委託。在南薩納蘭撒溝厲沙漠的〔…〕處等待。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006747,
+      "name": "杰林斯",
+      "territoryId": 131,
+      "levelRow": 4253800,
+      "position": [
+       -20.824,
+       29.984,
+       -2.396
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和御道的杰林斯對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006747,
+      "actorName": "杰林斯",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2002357,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002357,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "遭到了杰林斯攻擊。杰林斯差點被沙蠍眾共和派暗殺。索爾克扎吉爾表示會去照顧受傷的杰林斯。和烏爾達哈御道的杰林斯對話。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 200,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 68,
+    "placementCandidate": {
+     "afterSeq": 1,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/66595.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "definitionSha256": "6d2d79217372f24ac13686f5e1181e872cd5cd17fb9f9e144fbc57c9c17f84c2",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json (quest 66595, verbatim)"
+}

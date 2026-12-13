@@ -1,0 +1,706 @@
+{
+ "schema": "e27-class-pgl-quest/1",
+ "status": "BLOCKED DEFINITION: inert, never loaded by QuestCatalog; nothing here was run in the client or the server",
+ "registrable": false,
+ "questId": 66103,
+ "name": "拳聖",
+ "nativeId": "ClsPgl300_00567",
+ "level": 30,
+ "requirements": {
+  "previous": [
+   66102
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "id": 1003817,
+  "name": "哈蒙",
+  "territoryId": 130,
+  "levelId": 3947222,
+  "position": [
+   -74.541,
+   2.0,
+   -42.38
+  ]
+ },
+ "receiver": {
+  "id": 1003817,
+  "name": "哈蒙",
+  "territoryId": 130,
+  "levelId": 3947222,
+  "position": [
+   -74.541,
+   2.0,
+   -42.38
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "items": [
+   [
+    1699,
+    "白鋼爪",
+    1
+   ]
+  ],
+  "choices": [
+   [
+    3100,
+    "巨蟾蜍革皮甲",
+    1
+   ],
+   [
+    2753,
+    "白鋼角盔",
+    1
+   ],
+   [
+    3597,
+    "巨蟾蜍革護臂",
+    1
+   ],
+   [
+    3827,
+    "巨蟾蜍革腿甲靴",
+    1
+   ],
+   [
+    5825,
+    "亞拉戈銀幣",
+    3
+   ]
+  ],
+  "action": null,
+  "unlockActions": [],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "journalText": "格鬥士行會的哈蒙想要與變強的冒險者一起修行。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003817,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 130,
+     "position": [
+      -74.541,
+      2.0,
+      -42.38
+     ],
+     "levelRow": 3947222,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenesMapped": [
+    0
+   ],
+   "sceneBasis": "structure: QuestOffer/QuestAccepted calls",
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "journalText": "因為獨自一人的修行是存在極限的，所以哈蒙想要與冒險者一起修行。前往撒溝厲沙漠的遺忘綠洲，與哈蒙會合。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003830,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 146,
+     "position": [
+      -301.53,
+      5.3,
+      471.33
+     ],
+     "levelRow": 3961750,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和遺忘綠洲的哈蒙對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 146,
+       "position": [
+        -301.53,
+        5.3,
+        471.33
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003830
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "sceneBasis": [
+    "speaker-join"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "alsoTypes": [],
+   "journalText": "在與哈蒙交手前做一下熱身運動，打倒5隻棲息在綠洲中的沙蠕蟲。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "討伐沙蠕蟲",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 5,
+     "area": [
+      {
+       "territoryId": 146,
+       "position": [
+        -276.6,
+        -7.043,
+        672.413
+       ],
+       "radius": 305.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "kills": [
+    {
+     "bnpcBaseId": 357,
+     "conditionType": 1,
+     "conditionValues": [
+      290
+     ],
+     "bnpcNameId": 290,
+     "name": "沙蠕蟲",
+     "nameEvidence": "listener ConditionType 1 -> BNpcName row (reading INFERRED in class file); string verbatim from TC sheet",
+     "spawn": [
+      {
+       "territoryId": 146,
+       "tier": "legacy_layout_candidate",
+       "runtimeReady": false,
+       "groupKey": "146.ambient.290.357",
+       "bnpcBase": 357,
+       "bnpcNameId": 290,
+       "tcName": "沙蠕蟲",
+       "levelRange": [
+        31,
+        32
+       ],
+       "pointCount": 21,
+       "positions": [
+        [
+         -247.4556,
+         14.5723,
+         601.1597
+        ],
+        [
+         -265.6749,
+         14.3892,
+         594.6287
+        ],
+        [
+         -409.5069,
+         2.863,
+         643.3193
+        ],
+        [
+         -373.1736,
+         1.4821,
+         830.0417
+        ],
+        [
+         -303.573,
+         0.5542,
+         737.4328
+        ],
+        [
+         -285.9388,
+         8.896,
+         674.9523
+        ],
+        [
+         -321.243,
+         0.7481,
+         738.6231
+        ],
+        [
+         -228.9922,
+         -0.1984,
+         779.5681
+        ],
+        [
+         -214.8077,
+         1.4083,
+         692.1283
+        ],
+        [
+         30.808,
+         25.3757,
+         552.1781
+        ],
+        [
+         86.6255,
+         18.0208,
+         513.3896
+        ],
+        [
+         152.6665,
+         8.3466,
+         585.931
+        ],
+        [
+         95.5061,
+         14.9386,
+         536.2782
+        ],
+        [
+         -41.3115,
+         8.9147,
+         618.9969
+        ],
+        [
+         55.1481,
+         12.6394,
+         622.5889
+        ],
+        [
+         99.3514,
+         5.5695,
+         656.3667
+        ],
+        [
+         49.1666,
+         12.0032,
+         629.3946
+        ],
+        [
+         -174.2538,
+         4.0625,
+         619.9207
+        ],
+        [
+         23.8089,
+         0.5632,
+         709.0981
+        ],
+        [
+         -383.8177,
+         -1.0115,
+         901.6724
+        ],
+        [
+         -288.5116,
+         10.6139,
+         859.8823
+        ]
+       ]
+      }
+     ],
+     "layoutLevelRowDetail": null
+    }
+   ],
+   "scenesMapped": [],
+   "sceneBasis": null,
+   "killCountPerTarget": 1,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "alsoTypes": [],
+   "journalText": "打倒了沙蠕蟲。向遺忘綠洲中的哈蒙報告。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003830,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 146,
+     "position": [
+      -301.53,
+      5.3,
+      471.33
+     ],
+     "levelRow": 3961750,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "向遺忘綠洲的哈蒙報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 146,
+       "position": [
+        -301.53,
+        5.3,
+        471.33
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003830
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "sceneBasis": [
+    "speaker-join"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "alsoTypes": [],
+   "journalText": "哈蒙找回了自己曾經的力量。秋秋拓趕來說維格法爾終於來決一勝負了。前往烏爾達哈，與翠玉大街的維格法爾見面。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003890,
+     "name": "維格法爾",
+     "sheetName": "維格法爾",
+     "territoryId": 130,
+     "position": [
+      -21.805,
+      4.0,
+      -145.159
+     ],
+     "levelRow": 3961755,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和翠玉大街的維格法爾對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 130,
+       "position": [
+        -21.805,
+        4.0,
+        -145.159
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003890
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [],
+   "sceneBasis": null,
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": null,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "journalText": null,
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [],
+   "todos": [],
+   "kills": [],
+   "scenesMapped": null,
+   "sceneBasis": null,
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": null,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "journalText": null,
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [],
+   "todos": [],
+   "kills": [],
+   "scenesMapped": null,
+   "sceneBasis": null,
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "journalText": "不認輸的維格法爾使用了冥神香，率領部下攻了過來。冒險者與揭竿而起的魯魯庫塔並肩戰鬥，贏得了「大家的勝利」。回到格鬥士行會，與哈蒙對話。",
+   "journalMapping": "INFERRED (SEQ_nn text row = nn-th sequence; verified by hand on 65882 only)",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1003817,
+     "name": "哈蒙",
+     "sheetName": "哈蒙",
+     "territoryId": 130,
+     "position": [
+      -74.541,
+      2.0,
+      -42.38
+     ],
+     "levelRow": 3947222,
+     "placementLabel": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "和哈蒙對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0,
+     "area": [
+      {
+       "territoryId": 130,
+       "position": [
+        -74.541,
+        2.0,
+        -42.38
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003817
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "scenesMapped": [
+    16
+   ],
+   "sceneBasis": [
+    "structure"
+   ],
+   "killCountPerTarget": null,
+   "eventItems": null,
+   "tradeItems": null
+  }
+ ],
+ "questBattles": [
+  {
+   "questBattleId": 33,
+   "territoryIds": [
+    261
+   ],
+   "entryScenes": [
+    5
+   ],
+   "popBases": [
+    {
+     "param": "INIT_POP_01",
+     "bnpcBaseOrObject": 879
+    },
+    {
+     "param": "INIT_POP_02",
+     "bnpcBaseOrObject": 880
+    },
+    {
+     "param": "INIT_POP_03",
+     "bnpcBaseOrObject": 881
+    },
+    {
+     "param": "LOC_POS_ACTOR0",
+     "bnpcBaseOrObject": 0
+    },
+    {
+     "param": "PC_WARP",
+     "bnpcBaseOrObject": 0
+    }
+   ],
+   "bnpcNameBound": false,
+   "enemyActionCandidates": [
+    {
+     "param": "PC_ACTION_HOUKEN",
+     "slot": 3,
+     "actionId": 56,
+     "actionNameTc": "崩拳",
+     "actionRowExists": true,
+     "owner": "UNKNOWN",
+     "schedule": "UNKNOWN",
+     "probability": "UNKNOWN",
+     "label": "pack-reference",
+     "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+    }
+   ]
+  },
+  {
+   "questBattleId": 34,
+   "territoryIds": [
+    251
+   ],
+   "entryScenes": [
+    8
+   ],
+   "popBases": [
+    {
+     "param": "INIT_P_POP_01",
+     "bnpcBaseOrObject": 703
+    },
+    {
+     "param": "INIT_P_POP_02",
+     "bnpcBaseOrObject": 704
+    },
+    {
+     "param": "INIT_P_POP_03",
+     "bnpcBaseOrObject": 705
+    },
+    {
+     "param": "INIT_POP_BOSS",
+     "bnpcBaseOrObject": 706
+    },
+    {
+     "param": "INIT_POP_01A_01",
+     "bnpcBaseOrObject": 707
+    },
+    {
+     "param": "INIT_POP_01B_01",
+     "bnpcBaseOrObject": 708
+    },
+    {
+     "param": "INIT_POP_01C_01",
+     "bnpcBaseOrObject": 709
+    },
+    {
+     "param": "INIT_POP_01C_02",
+     "bnpcBaseOrObject": 709
+    },
+    {
+     "param": "INIT_POP_01C_03",
+     "bnpcBaseOrObject": 709
+    },
+    {
+     "param": "INIT_POP_01D_01",
+     "bnpcBaseOrObject": 710
+    },
+    {
+     "param": "INIT_POP_01D_02",
+     "bnpcBaseOrObject": 710
+    },
+    {
+     "param": "INIT_POP_01D_03",
+     "bnpcBaseOrObject": 710
+    },
+    {
+     "param": "INIT_POP_02C_01",
+     "bnpcBaseOrObject": 709
+    },
+    {
+     "param": "INIT_POP_02C_02",
+     "bnpcBaseOrObject": 709
+    },
+    {
+     "param": "INIT_POP_02D_01",
+     "bnpcBaseOrObject": 710
+    },
+    {
+     "param": "INIT_POP_02D_02",
+     "bnpcBaseOrObject": 710
+    },
+    {
+     "param": "INIT_POP_02E_01",
+     "bnpcBaseOrObject": 711
+    },
+    {
+     "param": "INIT_POP_02F_01",
+     "bnpcBaseOrObject": 712
+    },
+    {
+     "param": "INIT_POP_04A_01",
+     "bnpcBaseOrObject": 707
+    },
+    {
+     "param": "INIT_POP_04B_01",
+     "bnpcBaseOrObject": 708
+    }
+   ],
+   "bnpcNameBound": false,
+   "enemyActionCandidates": [
+    {
+     "param": "DEF_ACTION_EXC_PBAE",
+     "slot": 22,
+     "actionId": 1003,
+     "actionNameTc": "銳鐵暴風",
+     "actionRowExists": true,
+     "owner": "UNKNOWN",
+     "schedule": "UNKNOWN",
+     "probability": "UNKNOWN",
+     "label": "pack-reference",
+     "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+    }
+   ]
+  }
+ ],
+ "capabilitiesNeeded": [
+  "quest-battle"
+ ],
+ "capabilitiesDerived": [
+  "quest-battle"
+ ],
+ "capabilitiesMissing": [],
+ "blockers": [
+  "quest battles 33 (terr 261, entry scene 5) and 34 (terr 251, entry scene 8): bases 879-881 and 703-710 unnamed; PC_ACTION_HOUKEN 崩拳 / DEF_ACTION_EXC_PBAE 銳鐵暴風 are parameter names only (owner/schedule UNKNOWN)",
+  "scene dispatch incomplete: scenes 1,2,4,5 shared, unassigned 3 and 17 (two quest battles, two NCUT cutscenes 166/167)",
+  "seq2 kill is servable by name (沙蠕蟲 BNpcName 290, listener ConditionType 1; spawns/146.json base 357, Lv31-32, 21 pts, legacy candidate) but ToDo qty 1 vs Lua counter max 5 vs journal 5 (OPEN)"
+ ],
+ "open": [
+  "seq1/seq3 talk with 哈蒙 ENpc 1003830 (terr 146 (-301.53,5.3,471.33)); step 4 talk 維格法爾 1003890 (terr 130 (-21.805,4.0,-145.159))"
+ ],
+ "inPlayableJson": false
+}
