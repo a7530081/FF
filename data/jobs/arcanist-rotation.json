@@ -1,0 +1,328 @@
+{
+ "schemaVersion": 1,
+ "sourceClientVersion": "2026.11.05.0000.0000",
+ "note": "E27 lane rotation-ACN. ACN (ClassJob 26) and SMN (ClassJob 27) actions Lv1-50 that the engine did not implement: Carbuncle, Aethercharge, the gem summons and their attuned Gemshine / Precious Brilliance forms, the Lv30-45 Egi summons, Physick and Lucid Dreaming. Every number is the installed TC Action row (named_tables/exd Action + ActionTransient, read with tools/job_audit/local_excel.py): Cast100ms/Recast100ms in 0.1 s, PrimaryCostType 3 = MP (value x 100), 71 = arcanum (favour) cost, 72/73/74 = fire/earth/wind attunement cost, potency and durations from the ActionTransient text. 乙太蓄能, 紅寶石的奧秘/黃寶石的奧秘/綠寶石的奧秘 and 火屬性乙太/土屬性乙太/風屬性乙太 are not Status rows (Status sheet searched, no row of these names): they are job gauge states, kept as kit gauges here. Inert until this file is listed in catalog-manifest.json and the ids are added to the ACN/SMN allowed lists (work/e27/lanes/rotation-ACN/STATUS.md).",
+ "abilities": [
+  {
+   "id": "acn.summon_carbuncle",
+   "name": "卡邦庫爾召喚",
+   "sourceActionIds": [25798],
+   "sourceUnlockLevel": 2,
+   "minPermanentLevel": 2,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.carbuncle",
+   "tags": ["magic", "pet"],
+   "gameplay": {
+    "castSeconds": 1.5,
+    "cooldownSeconds": 2.5,
+    "manaCost": 400,
+    "gaugeGain": {"carbuncle": 1}
+   }
+  },
+  {
+   "id": "acn.physick",
+   "name": "醫術",
+   "sourceActionIds": [16230],
+   "sourceUnlockLevel": 4,
+   "minPermanentLevel": 4,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.physick",
+   "tags": ["heal", "single"],
+   "gameplay": {
+    "healPotency": 400,
+    "castSeconds": 1.5,
+    "manaCost": 400,
+    "rangeMeters": 30
+   }
+  },
+  {
+   "id": "acn.aethercharge",
+   "name": "乙太蓄能",
+   "sourceActionIds": [25800],
+   "sourceUnlockLevel": 6,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.aethercharge",
+   "tags": ["magic", "gauge", "burst"],
+   "gameplay": {
+    "castSeconds": 0,
+    "cooldownSeconds": 60,
+    "requiresCombat": true,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeGain": {"rubyFavour": 1, "topazFavour": 1, "emeraldFavour": 1},
+    "applyStatus": {"id": "aethercharge", "name": "乙太蓄能", "target": "self", "seconds": 15}
+   }
+  },
+  {
+   "id": "acn.summon_ruby",
+   "name": "紅寶石召喚",
+   "sourceActionIds": [25802],
+   "sourceUnlockLevel": 6,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.summon_ruby",
+   "tags": ["magic", "single", "gauge", "pet"],
+   "gameplay": {
+    "element": "fire",
+    "potency": 400,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeCost": {"rubyFavour": 1},
+    "gaugeGain": {"fireAttunement": 2}
+   }
+  },
+  {
+   "id": "acn.ruby_ruin",
+   "name": "紅寶石毀滅",
+   "sourceActionIds": [25808],
+   "sourceUnlockLevel": 6,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.ruby_ruin",
+   "tags": ["magic", "single", "gauge"],
+   "gameplay": {
+    "element": "fire",
+    "potency": 340,
+    "castSeconds": 2.8,
+    "gcdSeconds": 3.0,
+    "rangeMeters": 25,
+    "gaugeCost": {"fireAttunement": 1}
+   }
+  },
+  {
+   "id": "acn.summon_topaz",
+   "name": "黃寶石召喚",
+   "requiredQuestId": 66639,
+   "sourceActionIds": [25803],
+   "sourceUnlockLevel": 15,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.summon_topaz",
+   "tags": ["magic", "single", "gauge", "pet"],
+   "gameplay": {
+    "element": "earth",
+    "potency": 400,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeCost": {"topazFavour": 1},
+    "gaugeGain": {"earthAttunement": 4}
+   }
+  },
+  {
+   "id": "acn.topaz_ruin",
+   "name": "黃寶石毀滅",
+   "sourceActionIds": [25809],
+   "sourceUnlockLevel": 15,
+   "minPermanentLevel": 15,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.topaz_ruin",
+   "tags": ["magic", "single", "gauge"],
+   "gameplay": {
+    "element": "earth",
+    "potency": 240,
+    "castSeconds": 0,
+    "gcdSeconds": 2.5,
+    "rangeMeters": 25,
+    "gaugeCost": {"earthAttunement": 1}
+   }
+  },
+  {
+   "id": "acn.summon_emerald",
+   "name": "綠寶石召喚",
+   "sourceActionIds": [25804],
+   "sourceUnlockLevel": 22,
+   "minPermanentLevel": 22,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.summon_emerald",
+   "tags": ["magic", "single", "gauge", "pet"],
+   "gameplay": {
+    "element": "wind",
+    "potency": 400,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeCost": {"emeraldFavour": 1},
+    "gaugeGain": {"windAttunement": 4}
+   }
+  },
+  {
+   "id": "acn.emerald_ruin",
+   "name": "綠寶石毀滅",
+   "sourceActionIds": [25810],
+   "sourceUnlockLevel": 22,
+   "minPermanentLevel": 22,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.emerald_ruin",
+   "tags": ["magic", "single", "gauge"],
+   "gameplay": {
+    "element": "wind",
+    "potency": 160,
+    "castSeconds": 0,
+    "gcdSeconds": 1.5,
+    "rangeMeters": 25,
+    "gaugeCost": {"windAttunement": 1}
+   }
+  },
+  {
+   "id": "acn.ruby_outburst",
+   "name": "紅寶石迸裂",
+   "sourceActionIds": [25814],
+   "sourceUnlockLevel": 26,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.ruby_outburst",
+   "tags": ["magic", "area", "gauge"],
+   "gameplay": {
+    "element": "fire",
+    "potency": 160,
+    "radiusMeters": 5,
+    "castSeconds": 2.8,
+    "gcdSeconds": 3.0,
+    "rangeMeters": 25,
+    "gaugeCost": {"fireAttunement": 1}
+   }
+  },
+  {
+   "id": "acn.topaz_outburst",
+   "name": "黃寶石迸裂",
+   "sourceActionIds": [25815],
+   "sourceUnlockLevel": 26,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.topaz_outburst",
+   "tags": ["magic", "area", "gauge"],
+   "gameplay": {
+    "element": "earth",
+    "potency": 110,
+    "radiusMeters": 5,
+    "castSeconds": 0,
+    "gcdSeconds": 2.5,
+    "rangeMeters": 25,
+    "gaugeCost": {"earthAttunement": 1}
+   }
+  },
+  {
+   "id": "acn.emerald_outburst",
+   "name": "綠寶石迸裂",
+   "sourceActionIds": [25816],
+   "sourceUnlockLevel": 26,
+   "minPermanentLevel": 26,
+   "category": "active",
+   "jobIds": ["ACN"],
+   "familyId": "arcane.emerald_outburst",
+   "tags": ["magic", "area", "gauge"],
+   "gameplay": {
+    "element": "wind",
+    "potency": 70,
+    "radiusMeters": 5,
+    "castSeconds": 0,
+    "gcdSeconds": 1.5,
+    "rangeMeters": 25,
+    "gaugeCost": {"windAttunement": 1}
+   }
+  },
+  {
+   "id": "acn.lucid_dreaming",
+   "name": "醒夢",
+   "sourceActionIds": [7562],
+   "sourceUnlockLevel": 14,
+   "minPermanentLevel": 14,
+   "category": "tactical",
+   "jobIds": ["ACN"],
+   "familyId": "acn.lucid_dreaming",
+   "slotCost": 0,
+   "tags": ["mana", "recovery"],
+   "gameplay": {
+    "roleEffect": "lucid",
+    "cooldownSeconds": 60,
+    "durationSeconds": 21
+   }
+  },
+  {
+   "id": "smn.summon_ifrit",
+   "name": "火神召喚",
+   "requiredQuestId": 66627,
+   "sourceActionIds": [25805],
+   "sourceUnlockLevel": 30,
+   "minPermanentLevel": 30,
+   "category": "evolution",
+   "jobIds": ["SMN"],
+   "familyId": "arcane.summon_ruby",
+   "rank": 2,
+   "replaces": ["acn.summon_ruby"],
+   "tags": ["magic", "single", "gauge", "pet"],
+   "gameplay": {
+    "originalKeepsReplaced": true,
+    "element": "fire",
+    "potency": 500,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeCost": {"rubyFavour": 1},
+    "gaugeGain": {"fireAttunement": 2}
+   }
+  },
+  {
+   "id": "smn.summon_titan",
+   "name": "土神召喚",
+   "requiredQuestId": 66628,
+   "sourceActionIds": [25806],
+   "sourceUnlockLevel": 35,
+   "minPermanentLevel": 35,
+   "category": "evolution",
+   "jobIds": ["SMN"],
+   "familyId": "arcane.summon_topaz",
+   "rank": 2,
+   "replaces": ["acn.summon_topaz"],
+   "tags": ["magic", "single", "gauge", "pet"],
+   "gameplay": {
+    "originalKeepsReplaced": true,
+    "element": "earth",
+    "potency": 500,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeCost": {"topazFavour": 1},
+    "gaugeGain": {"earthAttunement": 4}
+   }
+  },
+  {
+   "id": "smn.summon_garuda",
+   "name": "風神召喚",
+   "requiredQuestId": 66631,
+   "sourceActionIds": [25807],
+   "sourceUnlockLevel": 45,
+   "minPermanentLevel": 45,
+   "category": "evolution",
+   "jobIds": ["SMN"],
+   "familyId": "arcane.summon_emerald",
+   "rank": 2,
+   "replaces": ["acn.summon_emerald"],
+   "tags": ["magic", "area", "gauge", "pet"],
+   "gameplay": {
+    "originalKeepsReplaced": true,
+    "element": "wind",
+    "potency": 100,
+    "radiusMeters": 5,
+    "castSeconds": 0,
+    "rangeMeters": 25,
+    "requiresGauge": {"carbuncle": 1},
+    "gaugeCost": {"emeraldFavour": 1},
+    "gaugeGain": {"windAttunement": 4}
+   }
+  }
+ ]
+}
