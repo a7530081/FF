@@ -1,0 +1,109 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    private bool lightEnabled;
+    public void AttachLightRoute(bool enabled=false)=>lightEnabled=enabled;
+    public sealed record LightStep(string Id,SceneVisit Visit,int Marker,int? AL,bool? Flag,
+        int[] Scenes,int Answer,P.Open? Prompt);
+
+    public QuestOutcome LightOffer(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
+    {
+        if(!enabled || !lightEnabled || !eligible || k?.Quest!=69179 || !SameRoute(op,k,0) ||
+           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:0,Flag:false} ||
+           !SeenAt(first.Visit,k,new(1030295,7935272,814,null),new(1,[new(1030294,7935271,814,0)],[],[])) ||
+           QRules().Catalog.Find(69179) is not {Level:79,IssuerNpc:1030295,IssuerTerritory:814} q ||
+           !q.Previous.SequenceEqual([69178]) || q.NextSeq(0)!=1)
+            return Refuse("accept",69179,"light-offer");
+        return HeroCheckedAccept(op,69179,1030295);
+    }
+
+    private static readonly SceneActor[] LightContacts=[
+        new(1030294,7935271,814,2),new(1030302,7936240,814,5)];
+    private static readonly int[][] LightScenes=[[4,5],[8]];
+    private static readonly SceneActor[] LightBound=[
+        new(1030297,7936234,814,6),new(1030298,7936235,814,7),new(1030300,7936237,814,9),
+        new(1030301,7936238,814,10),new(1030299,7936236,814,8)];
+    private static object LightRequest(Operation op,RouteKey key,LightStep[] steps)=>
+        new {kind="light-talk",op.CharacterId,key,steps};
+    private bool LightRecorded(SaveState state,Operation op,RouteKey k,LightStep[] steps)=>
+        steps.Length>0 && steps[^1]!=null &&
+        AfterContactRecord<QuestOutcome>(state,op,steps[^1].Id,LightRequest(op,k,steps))
+            is {Accepted:true,Entry:{Quest:69179} e} && e.Seq==steps.Length+1;
+
+    public QuestOutcome LightTalk(Operation op,RouteKey k,LightStep[] steps,bool enabled=false)
+    {
+        if(!enabled || !lightEnabled || k?.Quest!=69179 || steps is not {Length:>=1 and <=2} ||
+           !SameRoute(op,k,steps.Length) || steps[^1] is not {Visit.SeqZero:0,Scenes:not null} contact ||
+           contact.Id!=op.Id)return Refuse("talk",69179,"light-stage");
+        int stage=steps.Length;
+        var actor=LightContacts[stage-1];
+        var scenes=LightScenes[stage-1];
+        if(contact.Marker!=actor.Level || !contact.Scenes.SequenceEqual(scenes) ||
+           !SeenAt(contact.Visit,k,actor,new(scenes[^1],stage==2?LightBound:[],[],stage==1?[2049]:[])) ||
+           (stage==1?contact.Answer!=1:contact.Answer is <1 or >3) ||
+           contact is not {AL:0,Flag:false} ||
+           contact.Prompt!=(stage==2?new P.Open(8,"LogMessageContentOpen",70,746):null))
+            return Refuse("talk",69179,"light-unconfirmed");
+        return store.Mutate(op,LightRequest(op,k,steps),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(!log.Active.TryGetValue(69179,out var p) || p.Seq!=stage ||
+               (stage>1 && !LightRecorded(state,op,k,steps[..^1])))
+                return Refuse("talk",69179,"light-history");
+            var rules=QRules();
+            var (ok,why,entry)=rules.Talk(log,rules.Catalog.Find(69179)!,actor.Npc);
+            return ok?new QuestOutcome("talk",69179,true,null,entry,false,false,null,[],entry!.Slot)
+                     :Refuse("talk",69179,why??"refused");
+        });
+    }
+
+    public sealed record LightFight(LightStep[] Steps,P.Entry Door,P.Display Display,E.Evidence Proof);
+    private static object LightVictory(Operation op,RouteKey key,LightFight fight)=>
+        new {kind="light-victory",op.CharacterId,key,fight};
+
+    public S.Ack LightWon(Operation op,RouteKey k,LightFight f,bool enabled=false)
+    {
+        if(!enabled || !lightEnabled || k?.Quest!=69179 || f is not {Steps.Length:2,Proof:not null} ||
+           f.Door?.Registered is not {Stage:3,Cfc:659} t || !SameRoute(op,k,3,t) ||
+           f.Display?.Message!=f.Steps[1]?.Prompt || P.MatchesDisplay(t.Session,3,f.Display,true)!=true ||
+           !P.SameVictory(t.Session,3,f.Door,f.Proof.Verdict,true) ||
+           E.Consistent(t.Session,3,f.Proof,true)!=true)return S.Refused("light-admission");
+        return store.Mutate(op,LightVictory(op,k,f),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var q=QRules().Catalog.Find(69179)!;
+            if(!LightRecorded(state,op,k,f.Steps) || !LogOf(c).Active.TryGetValue(69179,out var p) ||
+               !PairedAdmission.Authorizes(op,q,p.Seq,t.Session,pairedHost?.Invoke(k.Owner,k.Actor,k.Quest),f.Proof.Verdict,null,null))
+                return S.Refused("light-history");
+            return S.Victory(op,q,p,t.Session,f.Proof.Verdict,true);
+        });
+    }
+
+    public sealed record LightReturn(LightFight Fight,S.Win Win,S.Arrival Arrival,int Level,int[] Scenes,
+        int[] Movies,bool? Finished,P.Open Prompt);
+    public S.Ack LightBack(Operation op,RouteKey k,LightReturn r,bool enabled=false)
+    {
+        if(!enabled || !lightEnabled || k?.Quest!=69179 ||
+           r is not {Win:not null,Arrival:not null,Level:9941946,Scenes:[26,27],Movies:[2050],Finished:true} ||
+           r.Fight?.Door?.Registered is not {} t || !SameRoute(op,k,4,t,r.Win) ||
+           r.Prompt!=new P.Open(27,"LogMessageContentOpen",20064,753))return S.Refused("light-return");
+        return store.Mutate(op,new {kind="light-back",op.CharacterId,k,r},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var q=QRules().Catalog.Find(69179)!;
+            var ack=AfterContactRecord<S.Ack>(state,op,r.Win.ReceiptId,LightVictory(op,k,r.Fight));
+            if(ack?.Accepted!=true || ack.Checkpoint!=r.Win || !LogOf(c).Active.TryGetValue(69179,out var p) ||
+               !PairedAdmission.Authorizes(op,q,p.Seq,t.Session,pairedHost?.Invoke(k.Owner,k.Actor,k.Quest),null,r.Win,r.Arrival))
+                return S.Refused("light-history");
+            return S.Return(op,q,p,t.Session,r.Win,r.Arrival,true);
+        });
+    }
+}
