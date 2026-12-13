@@ -2286,8 +2286,71 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(!(bool)JsonSerializer.SerializeToNode(fortHost.Handle(new JsonObject
         {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=15}))!["accepted"]!,"Castrum raw clear refused");
     No(s.QuestComplete(Op(),fort,raubahn,westChoice),"Castrum incomplete");
-    Need(fortSession.DirectorCleared(serial15,1043,15) && !fortSession.DirectorCleared(serial15,1043,15) &&
-        FortCredit() && !FortCredit() && Active(fort).Seq==255,"Castrum synthetic clear once");
+    int paid15=0;
+    castrum.StoreClear=(_,_,_)=>paid15++;
+    var raw15=JsonSerializer.SerializeToNode(castrum.Handle(new JsonObject
+        {["type"]="duty-op",["op"]="event",["kind"]="boss-down",["bnpcName"]=2118},++clock15))!;
+    Need((string?)raw15["reason"]=="castrum-placement-required" &&
+        castrum.OnInstanceDefeat(1043,2118,false,clock15,4249676,2027)==null &&
+        castrum.OnInstanceDefeat(1043,2118,false,clock15,4302710,14542)==null &&
+        castrum.OnInstanceDefeat(1044,557,false,clock15,4248226,1882)==null &&
+        castrum.OnInstanceDefeat(1043,557,true,clock15,4248226,1882)==null && fortSession.BossesDown.Count==0,"Castrum invalid events");
+    void Record15(long site,int nameId,int baseId)
+    {
+        var msg=JsonSerializer.SerializeToNode(castrum.OnInstanceDefeat(1043,nameId,false,++clock15,site,baseId))!;
+        bool done15=fortSession.BossesDown.Count==3;
+        Need((string?)msg["action"]==(done15?"award":"state") &&
+            castrum.OnInstanceDefeat(1043,nameId,false,clock15,site,baseId)==null &&
+            paid15==(done15?1:0) && (done15 || (!FortCredit() && Active(fort).Seq==2)),"Castrum field result");
+    }
+    if(order=="agm")
+    {
+        // Isolated combat probes: stage at each arena, suppress unrelated spawns.
+        // No encounter order, navigation or native director completion is inferred.
+        const string actor15="test-character";
+        Career Fighter15()=>s.GetCharacter("test-owner",actor15).Career;
+        var travel15=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+            Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+        var world15=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel15,
+            skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+            id=>id==1043?Path.Combine(root,"data/original-client/spawns/encounters/1043.json"):null)
+            {ClientLoadingHold=false,NonceSource=()=>"castrum-test",AutoAttacks=true};
+        var spawns15=world15.Territories[1043].Spawns;
+        var targets15=new[]{(4248226L,557,1882),(4248840L,2116,1883),(4302710L,2118,1438)};
+        foreach(var (site,nameId,baseId) in targets15.Append((4249676L,2118,2027)))
+            Need(spawns15.Count(x=>x.InstanceId==site && x.BNpcNameId==nameId && x.BNpcBaseId==baseId)==1,"Castrum missing "+site);
+        world15.HeldPlacements[1043]=spawns15.Select(x=>x.InstanceId).Except(targets15.Select(x=>x.Item1)).ToHashSet();
+        world15.LevelSync[1043]=fortSession.Duty.LevelSync;
+        Need(world15.ArriveByClient(Fighter15(),1043,new((float)fortEntrance[0],(float)fortEntrance[1],(float)fortEntrance[2]),0,++clock15),"Castrum field arrival");
+        Need(world15.Command(Fighter15(),Op(),"territory-companions",JsonSerializer.SerializeToElement(
+            new {enabled=true,jobs="CNJ,ARC,THM"}),clock15,out _) && world15.PartyAlive(actor15).Members==4,"Castrum party world");
+        foreach(var (site,nameId,baseId) in targets15)
+        {
+            var mob=spawns15.Single(x=>x.InstanceId==site);
+            world15.Relocate(actor15,mob.Home,0,++clock15);
+            world15.Tick(++clock15);
+            Need(world15.Command(Fighter15(),Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),clock15,out _),"Castrum engage");
+            long deadline=clock15+60*180;
+            while(clock15<deadline && world15.DutyWipes.Count==0)
+            {
+                world15.Tick(++clock15);
+                if(clock15%30==0 && !world15.LivingMonsters(actor15).Any(x=>x.InstanceId==site)) break;
+            }
+            Need(world15.View(Fighter15(),clock15)!.RecentKills.Any(k=>k.MonsterId==mob.Id && k.BNpcNameId==nameId && k.TerritoryId==1043),
+                $"Castrum kill missing {site} wipes={world15.DutyWipes.Count} tick={clock15}");
+            Record15(mob.InstanceId,mob.BNpcNameId,mob.BNpcBaseId);
+            Console.WriteLine($"IC15 isolated party defeat {site}/{baseId}/{nameId} tick={clock15}");
+        }
+        world15.Leave(actor15,"probe-exit",++clock15,new TownLocation(147,-294.79,88,-225.148,0));
+    }
+    else foreach(var key15 in order)
+    {
+        var target15=fortSession.Duty.Bosses["agm".IndexOf(key15)];
+        var spawn15=target15.RequiredSpawn!.Value;
+        Record15(spawn15.Instance,target15.BNpcNameId,spawn15.Base);
+    }
+    Need(paid15==1 && !fortSession.DirectorCleared(serial15,1043,15) &&
+        FortCredit() && !FortCredit() && Active(fort).Seq==255,"Castrum three unique deaths clear once");
     Need((int)FortOp("leave")["returnTerritory"]! ==147 && castrum.Active==null && !FortCredit(),"Castrum exit");
     s=Fresh(job,trial,oldTable,true);
     No(s.QuestComplete(Op(),fort,reporter,westChoice),"Castrum wrong recipient");
@@ -5382,7 +5445,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,syntheticCastrumResult=ul,syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

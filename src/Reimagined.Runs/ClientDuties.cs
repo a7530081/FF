@@ -64,6 +64,38 @@ public sealed class DutyCatalog
             { RequiredSpawn=(instance,id) };
     }
 
+    // Adapted CFC15 trial. The legacy actors share a position, so we use only the rank-2
+    // placement and require both mid bosses as well. No native final-death binding is claimed.
+    public const long CastrumAlternate=4249676;
+    private static List<DutyBoss> CastrumTargets(string dir)
+    {
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"..","spawns","encounters","1043.json")));
+        var data=doc.RootElement;
+        if (data.GetProperty("territory").GetProperty("territoryType").GetInt32()!=1043 ||
+            data.GetProperty("territory").GetProperty("bg").GetString()!="w1d4" ||
+            data.GetProperty("x_arr").GetProperty("contentFinderCondition").GetProperty("contentFinderConditionId").GetInt32()!=15)
+            throw new InvalidDataException("Castrum encounter mismatch");
+        var rows=data.GetProperty("ambient").EnumerateArray().SelectMany(g=>g.GetProperty("points").EnumerateArray()
+            .Select(p=>(Group:g,Point:p))).ToDictionary(x=>x.Point.GetProperty("instanceId").GetInt64());
+        DutyBoss Target(long site,int baseId,int nameId,int rank,string layer,string role)
+        {
+            if (!rows.TryGetValue(site,out var row)) throw new InvalidDataException("Castrum placement missing");
+            var g=row.Group;
+            var name=g.GetProperty("bnpcName");
+            var text=name.GetProperty("tcName").GetProperty("value").GetString();
+            if (string.IsNullOrWhiteSpace(text) || name.GetProperty("id").GetProperty("value").GetInt32()!=nameId ||
+                g.GetProperty("bnpcBase").GetProperty("value").GetInt32()!=baseId ||
+                g.GetProperty("x_arr").GetProperty("bnpcBaseSheet").GetProperty("value").GetProperty("rank").GetInt32()!=rank ||
+                row.Point.GetProperty("layer").GetString()!=layer)
+                throw new InvalidDataException($"Castrum placement changed: {site}");
+            return new DutyBoss(role,nameId,text){RequiredSpawn=(site,baseId)};
+        }
+        _=Target(CastrumAlternate,2027,2118,6,"LVD_bnpc_boss","alternate");
+        return [Target(4248226,1882,557,6,"LVD_bnpc_mboss_02","mid"),
+                Target(4248840,1883,2116,6,"LVD_bnpc_mboss_03","mid"),
+                Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
+    }
+
     public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
@@ -126,6 +158,7 @@ public sealed class DutyCatalog
                 (def is not {Cfc:15,Territory:1043,UnlockQuest:69409,TotalPlayers:4,LevelRequired:50,LevelSync:50,TimeLimitMin:90}
                  || def.Bosses.Count!=0 || def.Entrance is not [264.95,87.4489,-95.4456]))
                 throw new InvalidDataException("CFC 15 trial data changed");
+            if (castrumTrial && file=="cfc-15.json") def=def with {Bosses=CastrumTargets(dir)};
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);
@@ -183,6 +216,18 @@ public sealed class DutySession
             ((15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
         Phase=DutyPhase.Cleared;
         return true;
+    }
+
+    // Field events only. Defeated instance actors do not respawn. Count the set in any
+    // order so defeating the last-room actor early cannot strand a party.
+    public string? CastrumDefeat(int nameId,long site,int baseId)
+    {
+        if (Phase!=DutyPhase.Entered || Instance<=0 ||
+            Duty is not {Cfc:15,Territory:1043,TotalPlayers:4,UnlockQuest:69409,Bosses.Count:3} ||
+            !Duty.Bosses.Any(b=>b.BNpcNameId==nameId && b.RequiredSpawn==(site,baseId)) ||
+            !BossesDown.Add(nameId)) return "castrum-placement-required";
+        if (BossesDown.IsSupersetOf([557,2116,2118])) DirectorCleared(Instance,1043,15);
+        return null;
     }
 
     public string? Enter(long tick)

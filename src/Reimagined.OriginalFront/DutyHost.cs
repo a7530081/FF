@@ -70,6 +70,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory
             || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
         // The trial uses the installed legacy placement. No base substitution from other builds.
+        if (session.Duty.Cfc==15 && !session.Duty.Bosses.Any(b=>b.BNpcNameId==nameId && b.RequiredSpawn==(placement,baseId))) return null;
         if (session.Duty.Cfc==58 && (session.Duty.Bosses is not [{ RequiredSpawn:{} expected }] ||
             expected!=(placement,baseId))) return null;
         if (session.Duty.Cfc==6 && (territory!=1040 || nameId!=422 || placement!=3632938 || baseId!=255)) return null;
@@ -182,7 +183,10 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (s.Duty.Cfc==11 && !fieldDeath) return Result(ctx,name,false,"vigil-placement-required");
                     if (s.Duty.Cfc==8 && !fieldDeath) return Result(ctx,name,false,"bray-placement-required");
                     if (s.Duty.Cfc==6 && !fieldDeath) return Result(ctx,name,false,"manor-placement-required");
-                    if (s.BossDown((int?)m["bnpcName"] ?? 0, placement, baseId) is { } why) return Result(ctx, name, false, why);
+                    if (s.Duty.Cfc==15 && !fieldDeath) return Result(ctx,name,false,"castrum-placement-required");
+                    int nameId=(int?)m["bnpcName"] ?? 0;
+                    var error=s.Duty.Cfc==15 ? s.CastrumDefeat(nameId,placement,baseId) : s.BossDown(nameId,placement,baseId);
+                    if (error!=null) return Result(ctx,name,false,error);
                     if (s.Phase != DutyPhase.Cleared) return Result(ctx, name, true, null, "state");
                     var first = Cleared.Add(s.Duty.Cfc);
                     StoreClear?.Invoke(s.Duty, first, $"{s.Duty.Cfc}-{s.Instance}");

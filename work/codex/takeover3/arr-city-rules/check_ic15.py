@@ -33,13 +33,29 @@ assert cfc['Content']==ic['ContentFinderCondition']==zone['ContentFinderConditio
 assert (cfc['TerritoryType'],cfc['ClassJobLevelRequired'],cfc['ClassJobLevelSync'],ic['TimeLimitmin'])==(1043,50,50,90)
 assert ic['InstanceContentTextDataObjectiveStart']<=33505<=ic['InstanceContentTextDataObjectiveEnd']
 objective = C.S.read(C.EXD,'InstanceContentTextData',rows={33505})[33505]['Column0']
-names = C.S.read(C.EXD,'BNpcName',Path('state/test-work/story-schemas/BNpcName.yml'),rows={2118,10290})
+names = C.S.read(C.EXD,'BNpcName',Path('state/test-work/story-schemas/BNpcName.yml'),rows={557,2116,2118,10290})
 assert all(objective[2:] in names[k]['Singular'] for k in (2118,10290))
 layout = read(data/'spawns/encounters/1043.json')
 legacy = {point['instanceId']:(group['bnpcBase']['value'],point['position'])
           for group in layout['ambient'] if group['bnpcName']['id']['value']==2118 for point in group['points']}
 assert {i:b for i,(b,p) in legacy.items()}=={4302710:1438,4249676:2027}
 assert legacy[4302710][1]==legacy[4249676][1]
+# Adapted encounter rule. Verify the legacy placement independently of any model match.
+bases = C.S.read(C.EXD,'BNpcBase',Path('state/test-work/story-schemas/BNpcBase.yml'),
+                 rows={1882,1883,1438,2027,14542})
+for site,base,name,rank,layer in [(4248226,1882,557,6,'mboss_02'),(4248840,1883,2116,6,'mboss_03'),
+                                  (4302710,1438,2118,2,'boss'),(4249676,2027,2118,6,'boss')]:
+    group, = [g for g in layout['ambient'] for p in g['points'] if p['instanceId']==site]
+    point, = [p for p in group['points'] if p['instanceId']==site]
+    assert group['bnpcBase']['value']==base and group['bnpcName']['id']['value']==name
+    assert point['layer']=='LVD_bnpc_'+layer and bases[base]['Rank']==rank
+    assert group['bnpcName']['tcName']['value']==names[name]['Singular']
+    print('legacy',site,base,name,names[name]['Singular'],rank)
+def appearance(base):
+    return tuple(bases[base][k] for k in ('BNpcCustomize','NpcEquip','Rank'))
+assert appearance(14542)==appearance(1438)==(293,595,2)
+assert appearance(2027)==(293,725,6)
+assert [bases[k]['ModelChara'] for k in (14542,1438,2027)]==[3592,545,0]
 contract = read(data/'duties/result-contracts/15.json')
 assert (contract['quest'],contract['territory'],contract['clearSequence'])==(69409,1043,[2])
 assert contract['finalDeathBinding'] is None

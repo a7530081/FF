@@ -392,3 +392,8 @@ OF_QUEST_TRIAL 加入 70058，OF_QB5061、OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMB
 ### 69409 南方堡死戰（進退試驗，暫不排入實機）
 
 OF_QUEST_TRIAL 加入 69409，OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT、OF_DUTY_CASTRUM_TRIAL 設 1，使用專案生成資料。僅在隔離測試確認入口與放棄。未證實尾王死亡與最終階段，勿用正式角色進行此試驗。
+
+
+### 69409 南方堡更新（取代上段進退限制）
+
+同一組試驗開關可用改編的三首領擊殺結算。保留同名替代配置不生成。原版機制、完整動線及周邊敵人尚待核對，仍不列入下一次玩家必測。

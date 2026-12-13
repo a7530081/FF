@@ -247,7 +247,7 @@ def apply(plans, log=None, root=None):
         if qid == 69409:
             if [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry'] != [(2,15)]:
                 continue
-            log('TRIAL 69409 entry only, terminal boss phase OPEN')
+            log('TRIAL 69409 adapted three-placement clear, native terminal phase OPEN')
             q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 66055:
             if not any(s['seq']==2 and s.get('dutyClearCfcId')==58 for s in q['steps']):

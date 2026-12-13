@@ -240,7 +240,7 @@ public sealed class Bridge : IDisposable
             File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1043.json")) &&
             !File.Exists(Path.Combine(project,"data/original-client/spawns/1043.json")) &&
             territories.RegisterInstance(1043,"w1d4","Castrum");
-        if (QuestTrialIds.Contains(69409)) Say(castrumTrial ? "Castrum trial: entry only, terminal phase OPEN" : "Castrum trial disabled");
+        if (QuestTrialIds.Contains(69409)) Say(castrumTrial ? "Castrum trial: adapted three-placement clear, native terminal phase OPEN" : "Castrum trial disabled");
         bool vigilTrial = QuestTrialIds.Contains(66488) && DutyCombat && a.SpawnDataset &&
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL")=="1" &&
             Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -2637,7 +2637,8 @@ public sealed class Bridge : IDisposable
             if (s.Duty.LevelSync > 0) fields.LevelSync[dutyTerritory] = s.Duty.LevelSync;   // E24 level sync (rules kit, gear rule, HP at the sync)
             // E25 duty director (original-front-duty-director-sastasha-v1): placements the director spawns later stay out at entry
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
-            if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
+            if (s.Duty.Cfc==15) fields.HeldPlacements[dutyTerritory]=[DutyCatalog.CastrumAlternate];
+            else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
             if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
         }
         catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
@@ -3014,7 +3015,7 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(string slain, int nameId)
     {
         var spawn = fields.DefeatedSpawn(CharacterId,slain);
-        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 11 or 57 or 58 && spawn?.BNpcNameId!=nameId) return null;
+        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 11 or 15 or 57 or 58 && spawn?.BNpcNameId!=nameId) return null;
         return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,fields.RetreatedIds.Contains(slain),tick,
             spawn?.InstanceId ?? 0,spawn?.BNpcBaseId ?? 0);
     }
