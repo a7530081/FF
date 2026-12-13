@@ -158,10 +158,12 @@ def suites(args, rundir):
     out.append(Suite('check_duty_data', 'fast', [PY, '-B', 'tools/check_duty_data.py'], protects='副本資料表自洽'))
     # full = fast + these
     jobsim = 'Reimagined.JobSim'
+    dotnet('validate-jobs', jobsim, 'fast', 'Validate job catalog and level tables', ['validate', ROOT])
     for mode, text in (('rotation', 'JobSim THM/BLM 凍結輪替（舊 planner：FullKit、SpecRotations 關）'),
                        ('roles', 'JobSim 坦克／治療凍結輪替（舊 planner）'), ('starters', 'JobSim 起始職業凍結輪替與可招募（舊 planner）')):
         dll = bin_dll(jobsim)
-        out.append(Suite(mode, 'full', [DOTNET, dll, mode, ROOT], project=jobsim, protects=text, needs_dll=[dll]))
+        out.append(Suite(mode, 'full', [DOTNET, dll, mode, ROOT], project=jobsim, protects=text, needs_dll=[dll],
+                         env={'REIMAGINED_JOBSIM_OUTPUT': os.path.abspath(rundir)}))
     # extra (only with --only Geometry): not in the old routine run, 8+ min, and its real-data cases include non-2.0 maps (a2f1 fails today)
     dotnet('Geometry', 'Reimagined.Geometry.Checks', 'extra', '幾何（碰撞、樓梯、卡點）；Combat 引用 Geometry，前端移動與碰撞都經過它')
     tables = 'D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd'

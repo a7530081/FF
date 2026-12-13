@@ -172,7 +172,7 @@ static class Roles
         }
         var text = golden.ToString().Replace("\r\n", "\n");
         var expectedPath = Path.Combine(project, starters ? "tests/Reimagined.JobSim/starters-golden.txt" : "tests/Reimagined.JobSim/roles-golden.txt");
-        var evidence = Path.Combine(project, starters ? "evidence/jobs/rotation-golden-starters.txt" : "evidence/jobs/rotation-golden-roles.txt");
+        var evidence = Path.Combine(Environment.GetEnvironmentVariable("REIMAGINED_JOBSIM_OUTPUT") ?? project, starters ? "evidence/jobs/rotation-golden-starters.txt" : "evidence/jobs/rotation-golden-roles.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(evidence)!);
         File.WriteAllText(evidence, text);
         if (update) File.WriteAllText(expectedPath, text);

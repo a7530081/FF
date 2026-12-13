@@ -109,7 +109,7 @@ static class Rotation
         }
         var text = golden.ToString().Replace("\r\n", "\n");
         var expectedPath = Path.Combine(project, "tests/Reimagined.JobSim/rotation-golden.txt");
-        var evidence = Path.Combine(project, "evidence/jobs/rotation-golden-thm-blm.txt");
+        var evidence = Path.Combine(Environment.GetEnvironmentVariable("REIMAGINED_JOBSIM_OUTPUT") ?? project, "evidence/jobs/rotation-golden-thm-blm.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(evidence)!);
         File.WriteAllText(evidence, text);
         if (update) File.WriteAllText(expectedPath, text);
