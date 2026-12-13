@@ -1,0 +1,54 @@
+diff --git a/src/Reimagined.Runs/SingleSlotReports.cs b/src/Reimagined.Runs/SingleSlotReports.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SingleSlotReports.cs
+@@ -0,0 +1,49 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record SingleSlotProof(RouteKey Key,string Operation,SceneActor Target,int Scene,
++        bool? DefaultHandled,bool? CalledAccept,bool? CalledAnnounce,bool? Active,bool? Aborted,
++        bool? Reply,int Choice,int Item,bool? High,long Reached,long Interacted,long Dispatched,
++        long RewardAccepted,long Completed,long Finished,int[] Hidden,int[] Positions);
++    private sealed record SingleSlotRule(SceneActor Receiver,int Scene,Payout Rewards);
++    private static readonly Dictionary<int,SingleSlotRule> SingleSlotRules=new()
++    {
++        [67170]=new(new(1012746,5860776,400,12),14,new(5000,400,[new(12073,1,false)],[])),
++        [68043]=new(new(1020682,6864849,622,7),9,new(717,400,[new(20555,1,false)],[new(18362,1,true),new(18368,1,true),new(18374,1,true),new(18386,1,true),new(5668,3,false)])),
++        [69210]=new(new(1032451,8227883,813,15),16,new(4800,20,[],[])),
++        [69934]=new(new(1039989,8952027,959,4),8,new(3000,400,[],[])),
++        [69973]=new(new(1040159,8962249,961,26),27,new(4000,400,[],[])),
++        [69985]=new(new(1038588,8929174,962,52),53,new(4000,400,[],[])),
++        [70213]=new(new(1044291,9553602,957,14),16,new(4235,20,[],[new(33918,1,false),new(33919,1,false),new(33920,1,false)])),
++    };
++
++    // Requires a trusted host observation. Never infer default dispatch from a missing callback.
++    public QuestOutcome SingleSlotReport(Operation op,RouteKey key,SceneVisit? visit,int choice,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        int id=key?.Quest??0;
++        if(!enabled || key==null || !SingleSlotRules.TryGetValue(id,out var rule) || !SameRoute(op,key,255) ||
++           visit==null || visit.SeqZero!=null ||
++           !SeenAt(visit,key,rule.Receiver,new(rule.Scene,[],id==68043?[1019571,1019571,1019544,1019710]:[],[])) ||
++           host?.Invoke(key,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:not null,Positions:not null} p ||
++           p.Key!=key || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=rule.Scene ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished ||
++           (id==69985?p.Reply!=true:p.Reply!=null) ||
++           (id==68043 ? p.Hidden is not [1045261,1045262] || p.Positions is not [6980376,6980404]
++                      : p.Hidden.Length!=0 || p.Positions.Length!=0))
++            return Refuse("complete",id,"single-slot-unconfirmed");
++        var picks=rule.Rewards.Optional;
++        if(choice!=p.Choice || (picks.Length==0 ? choice!=-1 || p.Item!=0 || p.High!=null
++           : choice<0 || choice>=picks.Length || p.Item!=picks[choice].Id || p.High!=picks[choice].Hq))
++            return Refuse("complete",id,"single-slot-selection");
++        return store.Mutate(op,new {kind="single-slot-report",op.CharacterId,key,visit,p,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            return PayCheckedDuty(c,id,rule.Receiver.Npc,choice,rule.Rewards);
++        });
++    }
++}

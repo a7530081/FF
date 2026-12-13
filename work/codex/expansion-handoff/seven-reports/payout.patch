@@ -1,0 +1,16 @@
+diff --git a/src/Reimagined.Runs/QualityDuty.cs b/src/Reimagined.Runs/QualityDuty.cs
+--- a/src/Reimagined.Runs/QualityDuty.cs
++++ b/src/Reimagined.Runs/QualityDuty.cs
+@@ -74,6 +74,11 @@
+     private QuestOutcome PayObservedDuty(Career c,int id,int npc,int choice)
+     {
++        if(!DutyPayouts.TryGetValue(id,out var plan))return Refuse("complete",id,"no-pending-report");
++        return PayCheckedDuty(c,id,npc,choice,plan);
++    }
++    private QuestOutcome PayCheckedDuty(Career c,int id,int npc,int choice,Payout plan)
++    {
+         var rules=QRules();
+-        if(!DutyPayouts.TryGetValue(id,out var plan) || rules.Catalog.Find(id) is not { } q ||
++        if(rules.Catalog.Find(id) is not { } q ||
+             c.ClientQuests is not { } log || q.ReceiverNpc!=npc || q.Step(255)?.Type!="report" ||
+             log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var progress) || progress.Seq!=255 ||
