@@ -1,0 +1,103 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Effects69987Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record Effects69987Option(int Id,int Count,bool Hq);
+    public sealed record Effects69987Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Effects69987Option[] Options,Effects69987Step[] Steps);
+    private static Effects69987Path? Effects69987(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Effects69987Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,string? Effect,bool? EffectActive,long? EventId);
+    // The scene/actor link is conditional on independent host evidence. No effect ID is inferred.
+    public sealed record Effects69987Receipt(RouteKey Key,int Stage,SceneActor Actor,long EventId,
+        string Symbol,bool? Mode,bool? Active,bool? Visible,int Bit,bool? BeforeFlag,
+        int Scene,int Film,bool? Dispatched,bool? Ended,string Write,int Value,bool? SyncedAfterWrite,
+        bool? AfterFlag,int BeforeBH,int BeforeAL,int AfterBH,int AfterAL,bool? Cancelled);
+    private Func<RouteKey,int,Effects69987Receipt?>? effects69987Proof;
+    public void AttachEffects69987Receipt(Func<RouteKey,int,Effects69987Receipt?> source)=>effects69987Proof=source;
+    private static bool Effects69987Confirmed(Effects69987Observation r,Effects69987Receipt? e)
+    {
+        if(e is not {Stage:4,EventId:>0,Mode:false,Active:true,Visible:true,BeforeFlag:false,Dispatched:true,
+            Ended:true,Value:1,SyncedAfterWrite:true,AfterFlag:true,Cancelled:false} ||
+           e.Key!=r.Key || e.Actor!=r.Actor || e.EventId!=r.EventId || e.Symbol!=r.Effect)return false;
+        return e.Actor.Npc switch {
+            1039823=>e is {Bit:1,Scene:17,Film:2706,Write:"PLANDEF_FWINDEX_U8_1_ALIS_CHECKED",BeforeBH:0,AfterBH:1}
+                    && e.BeforeAL==e.AfterAL,
+            1039825=>e is {Bit:2,Scene:18,Film:2707,Write:"PLANDEF_FWINDEX_U8_1_ALPH_CHECKED",BeforeAL:0,AfterAL:1}
+                    && e.BeforeBH==e.AfterBH,
+            _=>false
+        };
+    }
+    private Func<RouteKey,int,Effects69987Observation?>? effects69987Host;
+    public void AttachEffects69987(Func<RouteKey,int,Effects69987Observation?> source)=>effects69987Host=source;
+    public QuestOutcome Effects69987Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Effects69987(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           effects69987Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           (k.Quest==69987 && stage==4 ? r.EffectActive!=true || r.Effect!=(s.Actor.Npc==1039823?"EFFECT0":"EFFECT1") :
+              r.EffectActive!=null || r.Effect!=null) ||
+           (stage!=4 && r.EventId!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-effects69987");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        var receipt=stage==4?effects69987Proof?.Invoke(k,stage):null;
+        if(stage==4 && !Effects69987Confirmed(r,receipt))
+            return Refuse("talk",k.Quest,"unconfirmed-effects");
+        return store.Mutate(op,new {kind="effects69987-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Effect,r.EffectActive,receipt},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
+               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            if(k.Quest==69987 && stage==4){
+                var keys=new Dictionary<int,string>{{1039823,"UI8BH"},{1039825,"UI8AL"}};
+                if(receipt==null || receipt.BeforeBH!=p.Counters.GetValueOrDefault("UI8BH") ||
+                    receipt.BeforeAL!=p.Counters.GetValueOrDefault("UI8AL") || p.Counters.Keys.Any(x=>x!="UI8BH" && x!="UI8AL"))
+                    return Refuse("talk",k.Quest,"stale-effects");
+                if(effects69987Proof?.Invoke(k,stage)!=receipt || effects69987Host?.Invoke(k,stage)?.EventId!=receipt.EventId)
+                    return Refuse("talk",k.Quest,"expired-effect");
+                bool second=p.Credited is {Count:1};
+                if(second ? p.EffectAttempt!=k.Attempt || p.EffectEvent is not >0 || p.EffectEvent==receipt.EventId
+                          : p.EffectAttempt!=null || p.EffectEvent!=null)
+                    return Refuse("talk",k.Quest,"mixed-effect-pair");
+                p.Credited??=[];
+                if(p.Credited.Any(x=>!st.TargetNpcs.Any(y=>y==x)) ||
+                   keys.Any(x=>p.Counters.GetValueOrDefault(x.Value)!=(p.Credited.Contains(x.Key)?1:0)))
+                    return Refuse("talk",k.Quest,"bad-counters");
+                if(!p.Credited.Add(s.Actor.Npc))return Refuse("talk",k.Quest,"repeat");
+                p.Counters[keys[s.Actor.Npc]]=1;
+                if(p.Credited.Count==2){
+                    p.Seq=255;p.Credited=null;p.Counters.Clear();p.EffectAttempt=null;p.EffectEvent=null;
+                }else{
+                    p.EffectAttempt=k.Attempt;p.EffectEvent=receipt.EventId;
+                }
+                return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+            }
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}

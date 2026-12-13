@@ -1753,3 +1753,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69916](ew-base/69916-active/STATUS.md)　五站與末段已驗兩路，啟用 OPEN。
 
 [69971](ew-base/69971-flags/STATUS.md)　四組旗標已驗 324 路，正解 OPEN。
+
+[69987](ew-base/69987-receipts/STATUS.md)　兩順序已驗，實際效果 OPEN。
