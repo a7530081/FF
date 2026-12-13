@@ -320,7 +320,7 @@ check('66003 objects are the three 潮濕的黑土 of npcs/134.json (instances 3
 
 # ---------------------------------------------------------------------------------------------- definition Level-row placement (65981 shape, in memory)
 env(SCENES_NEW='1', QUEST_EOBJ='1', QUEST_EOBJ_SPAWN='1')
-fake = {65981: dict(questId=65981, name=DEFS[65981]['name'], eventObjects=[dict(seq=1, eobjBaseId=2000953, name=DEFS[65981]['steps'][1]['targetEobj'][0]['name'], scenes=[1],
+fake = {65981: dict(questId=65981, name=DEFS[65981]['name'], eventObjects=[dict(seq=1, eobjBaseId=2000953, name=DEFS[65981]['steps'][1]['targetEobj'][0]['name'], scenes=[3],
                                                                                   placements=gen.level_rows(DEFS[65981], 1, 2000953))])}
 keep = stn.allow_list
 stn.allow_list = lambda path=None: fake
@@ -340,6 +340,34 @@ try:
           and struct.unpack_from('<3f', sp[0], 0x34) == pos, [x[0] for x in b.c.sent])
     b2 = bridge(134)
     check('the fallback is per territory: the same instance in another territory does not resolve', stn.resolve_eobj(b2.evflow, obj(3802075)) is None)
+    # Use the two independently recorded placements. Never dispatch the unverified seq 3 cutscene.
+    with open(os.path.join(QDIR, 'station-battle-observations.json'), encoding='utf-8') as fp:
+        observations = json.load(fp)['swords']
+    objects = []
+    for sword in observations:
+        seq = sword['questUses'][0]['seq']
+        posrow, = gen.level_rows(DEFS[65981], seq, sword['eobjBaseId'])
+        check('65981 placement %d' % seq, posrow['instanceId'] == sword['instanceId'] and
+              max(abs(x-y) for x, y in zip(posrow['position'], sword['position'])) < .001)
+        posrow.update(position=sword['position'], yaw=sword['yaw'], layer=sword['layer'])
+        objects.append(dict(seq=seq, eobjBaseId=sword['eobjBaseId'], name=sword['name'], placements=[posrow]))
+    fake[65981]['eventObjects'] = objects
+    for territory, seq, expected in [(148, 1, 3802075), (148, 2, None), (148, 3, 4202446), (134, 1, None), (134, 3, None)]:
+        trial = bridge(territory)
+        flow = trial.evflow
+        flow.plans.quests[65981] = copy.deepcopy(DEFS[65981])
+        flow.mirror.active[65981] = entry(65981, seq)
+        label = '65981 territory %d seq %d' % (territory, seq)
+        for oid in (3802075, 4202446):
+            check(label + ' target %d' % oid, (stn.resolve_eobj(flow, obj(oid)) is not None) == (oid == expected))
+        check(label + ' spawn once', stn.spawn_objects(trial) == int(expected is not None) and stn.spawn_objects(trial) == 0)
+        spawned = packets(trial, 'ObjectSpawn')
+        check(label + ' correct layout', [struct.unpack_from('<I', payload, 12)[0] for payload in spawned] ==
+              ([] if expected is None else [expected]))
+        if expected:
+            aid = flow.table.entity_of[('eobj', expected)]
+            row = flow.table.spawned[aid][1]
+            check(label + ' preserves observed rotation', row['yaw'] == next(s['yaw'] for s in observations if s['instanceId']==expected))
 finally:
     stn.allow_list = keep
 

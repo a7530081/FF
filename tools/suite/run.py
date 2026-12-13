@@ -599,7 +599,7 @@ ARR_GROUPS = {
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',
                    'py:test_qb*', 'py:test_trade_multi.py', 'py:test_station_flow.py',
-                   'py:test_scene_flow.py', 'py:test_event_abort.py', 'suite-selection'),
+                   'py:test_scene_flow.py', 'py:test_event_abort.py', 'py:test_eobj_install.py', 'suite-selection'),
     '@arr-systems': ('Travel', 'travel-wire', 'Quests', 'ManualCraft', 'Crafting', 'craft-replay',
                      'Gathering', 'solo-catalogs', 'check_travel_data', 'Duty', 'check_duty_data',
                      'enc-arr-d*', 'suite-selection'),

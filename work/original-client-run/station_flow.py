@@ -290,6 +290,8 @@ def resolve_eobj(flow, target):
     for qid, act in sorted(flow.mirror.active.items()):
         st = flow.plans.step(qid, act['seq']) if flow.plans.get(qid) is not None else None
         for e in (st or {}).get('targetEobj', []):
+            if e.get('territoryId') and e['territoryId'] != flow.table.territory:
+                continue
             if e.get('levelRow') == oid:
                 return ('eobj', dict(eobjBaseId=e['eobjId'], name=e.get('name'), instanceId=oid, position=e.get('position'), questUses=[],
                                      targetType=typ, resolvedBy='quest %d seq %d targetEobj Level row' % (qid, act['seq'])))
@@ -304,10 +306,13 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     for qid, entry in sorted(allow_list().items()):
+        active = flow.mirror.active.get(qid)
         for o in entry.get('eventObjects', []):
+            if active is not None and o['seq'] != active['seq']:
+                continue
             for p in o.get('placements', []):
                 if p.get('instanceId') == oid and p.get('territoryId') == terr and p.get('position'):
-                    return dict(eobjBaseId=o['eobjBaseId'], name=o.get('name'), instanceId=oid, position=list(p['position']), yaw=0.0, layer=p.get('layer'),
+                    return dict(eobjBaseId=o['eobjBaseId'], name=o.get('name'), instanceId=oid, position=list(p['position']), yaw=float(p.get('yaw') or 0), layer=p.get('layer'),
                                 questUses=[], resolvedBy='quest %d seq %d definition Level row (%s)' % (qid, o['seq'], p.get('evidence') or 'station-trial.json'))
     return None
 
