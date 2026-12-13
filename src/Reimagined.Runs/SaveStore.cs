@@ -394,6 +394,7 @@ internal sealed class SaveStore : IDisposable
     private SaveState Load(out byte[]? original)
     {
         original = null;
+        RecoverInterruptedReplace();
         if (!File.Exists(path)) return new SaveState();
         original = File.ReadAllBytes(path);
         var text = original.AsSpan();
@@ -412,6 +413,50 @@ internal sealed class SaveStore : IDisposable
                 if (career.ActiveRunId is { } active && loaded.Runs.TryGetValue(active, out var run)) reconcileActiveRun(run);
         if (mode == SaveMode.WriteThrough) Normalize(loaded, null);
         return loaded;
+    }
+
+    /// <summary>
+    /// File.Replace (Win32 ReplaceFile) is not one atomic step: it renames the save to <c>.previous</c> and then renames the
+    /// temporary file to the save. A process killed (or a power loss) between the two renames leaves no save, the last
+    /// durable version as <c>.previous</c> and the new temporary file. Every waiter of the interrupted write is still waiting
+    /// (durability is acknowledged only after the replace returns), so <c>.previous</c> holds everything acknowledged.
+    /// Before this, the next load saw no save and started an empty state. Only that exact signature (no save, a
+    /// <c>.previous</c>, and a temporary file of this save) is restored; a save that was deliberately removed together with
+    /// its temporary files stays absent. Called under the lock file (per call or for the authority's lifetime), so no other
+    /// writer of this save can be inside its own replace while this runs.
+    /// </summary>
+    private void RecoverInterruptedReplace()
+    {
+        if (File.Exists(path)) return;
+        var folder = Path.GetDirectoryName(path)!;
+        var name = Path.GetFileName(path);
+        // A restore copy left by a process killed during an earlier restore, before its move (after the move it no longer
+        // exists, so a leftover only occurs while the save is still absent). Never loaded.
+        foreach (var leftover in Directory.EnumerateFiles(folder, name + ".*.restore").ToArray()) File.Delete(leftover);
+        var previous = path + ".previous";
+        if (!File.Exists(previous)) return;
+        var unacknowledged = Directory.EnumerateFiles(folder, name + ".*.tmp").ToArray();
+        if (unacknowledged.Length == 0) return;
+        var restoring = path + "." + Guid.NewGuid().ToString("N") + ".restore";
+        try
+        {
+            using (var source = new FileStream(previous, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var copy = new FileStream(restoring, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.None))
+            {
+                source.CopyTo(copy);
+                copy.Flush(flushToDisk: true);
+            }
+            // A plain rename onto a name that does not exist: atomic, and .previous stays as it was.
+            File.Move(restoring, path);
+        }
+        finally
+        {
+            if (File.Exists(restoring)) File.Delete(restoring);
+        }
+        // The interrupted write was never acknowledged; once the save is back its temporary file is only a stale signature
+        // (a write-through reader would otherwise leave it, and a later deliberate removal of the save would be undone).
+        foreach (var stale in unacknowledged) File.Delete(stale);
+        Console.Error.WriteLine($"[save-store] {path} was missing after an interrupted replace; restored from {Path.GetFileName(previous)}.");
     }
 
     private void Persist(SaveState saved)
@@ -461,6 +506,8 @@ internal sealed class SaveStore : IDisposable
         }
         try
         {
+            // Before the temporary files go: they are part of the interrupted-replace signature.
+            RecoverInterruptedReplace();
             // Temporary files of an earlier process that was killed before its replace; this process now owns the save.
             foreach (var stale in Directory.EnumerateFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + ".*.tmp"))
                 File.Delete(stale);

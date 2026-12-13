@@ -18,6 +18,7 @@ static class PersistenceChecks
     {
         check("deferred_failed_operations_leave_memory_and_disk_unchanged", () => FailedOperations(project));
         check("deferred_writer_survives_process_kills_mid_write_and_replays_operations_once", () => details.Add(CrashKills(project)));
+        check("load_restores_a_save_left_between_the_two_renames_of_file_replace", () => InterruptedReplace(project));
         check("deferred_restart_replays_full_compacted_and_conflicting_receipts", () => RestartReplay(project));
         check("deferred_owner_lock_rejects_a_second_store_until_disposed", () => OwnerLock(project));
         check("deferred_reads_and_results_are_detached_from_live_state", () => DetachedReads(project));
@@ -104,6 +105,64 @@ static class PersistenceChecks
             }
             using var after = new RunService(catalog, path, saveMode: SaveMode.Deferred);
             Equal(Character, after.GetCharacter(Owner, Character).Career.CharacterId);
+        }
+        finally { System.IO.Directory.Delete(directory, true); }
+    }
+
+    /// <summary>
+    /// E27: File.Replace renames the save to .previous and then the temporary file to the save. The state between the two
+    /// renames (what a kill there leaves behind) is built by hand here, so the restore is checked on every run instead of
+    /// only when a timed kill happens to land in that window.
+    /// </summary>
+    static void InterruptedReplace(string project)
+    {
+        var directory = Directory(project);
+        try
+        {
+            var path = Path.Combine(directory, "career.json");
+            var previous = path + ".previous";
+            var catalog = Fixture.CatalogFixture();
+            using (var service = new RunService(catalog, path, saveMode: SaveMode.Deferred))
+            {
+                service.CreateCharacter(new Operation("create", Owner, Character), "THM");
+                service.Flush();
+                service.EnterRun(new Operation("enter", Owner, Character), Fixture.Dungeon(), "test.build", 1);
+                service.AwardRunExperience(new Operation("xp-1", Owner, Character), 0, 3);
+                service.Flush();
+            }
+            True(File.Exists(previous));
+            void Interrupt()
+            {
+                // The last durable save becomes .previous; the newer, unacknowledged version is still a temporary file.
+                File.Delete(previous);
+                File.Move(path, previous);
+                File.WriteAllText(path + "." + Guid.NewGuid().ToString("N") + ".tmp", "unacknowledged write; never loaded");
+            }
+            Interrupt();
+            using (var authority = new RunService(catalog, path, saveMode: SaveMode.Deferred))
+                Equal(3L, authority.GetCharacter(Owner, Character).Run!.EarnedCareerExperience);
+            True(File.Exists(path));
+            Equal(0, System.IO.Directory.GetFiles(directory, "*.tmp").Length);
+            Equal(0, System.IO.Directory.GetFiles(directory, "*.restore").Length);
+            // The shared write-through reader restores it the same way (it holds the per-call lock file while loading).
+            Interrupt();
+            var reader = new RunService(catalog, path);
+            Equal(3L, reader.GetCharacter(Owner, Character).Run!.EarnedCareerExperience);
+            True(File.Exists(path) && File.Exists(previous));
+            Equal(0, System.IO.Directory.GetFiles(directory, "*.tmp").Length);
+            // A kill during a restore (before its move) leaves a .restore copy: the next load restores again and removes it.
+            Interrupt();
+            File.WriteAllText(path + "." + Guid.NewGuid().ToString("N") + ".restore", "partial restore copy; never loaded");
+            using (var authority = new RunService(catalog, path, saveMode: SaveMode.Deferred))
+                Equal(3L, authority.GetCharacter(Owner, Character).Run!.EarnedCareerExperience);
+            Equal(0, System.IO.Directory.GetFiles(directory, "*.restore").Length);
+            Equal(0, System.IO.Directory.GetFiles(directory, "*.tmp").Length);
+            // A save removed without a temporary file of its own is not resurrected from .previous.
+            foreach (var stale in System.IO.Directory.GetFiles(directory, "*.tmp")) File.Delete(stale);
+            File.Delete(path);
+            using (var fresh = new RunService(catalog, path, saveMode: SaveMode.Deferred))
+                True(!fresh.ListCharacters(Owner).Any());
+            True(!File.Exists(path));
         }
         finally { System.IO.Directory.Delete(directory, true); }
     }
@@ -213,6 +272,7 @@ static class PersistenceChecks
             var kills = 0;
             var killsDuringWrite = 0;
             var killsBeforeFirstSave = 0;
+            var killsBetweenReplaceRenames = 0;
             var maxFile = 0L;
             for (var round = 0; round < 20; round++)
             {
@@ -247,17 +307,25 @@ static class PersistenceChecks
                 // E8: the first child creates 300 characters and prints "resume 0" before its first deferred save is on disk; a kill
                 // 150-900 ms later can land before that save exists (slower disk or a busy machine: the E7 runs). Nothing was
                 // acknowledged durable then, so a missing file is correct; once anything was acknowledged, it must exist.
-                if (!File.Exists(path))
+                // E27: a kill between the two renames of File.Replace leaves no save, the last durable version as .previous and
+                // the new temporary file (MEASURED in the scratch reproduction). The next load restores .previous.
+                var betweenRenames = !File.Exists(path) && File.Exists(path + ".previous");
+                if (betweenRenames)
+                {
+                    True(System.IO.Directory.GetFiles(directory, "*.tmp").Length > 0);
+                    killsBetweenReplaceRenames++;
+                }
+                else if (!File.Exists(path))
                 {
                     True(lastDurable == 0);
                     killsBeforeFirstSave++;
                     continue;
                 }
-                maxFile = Math.Max(maxFile, new FileInfo(path).Length);
                 // The file loads (checksum verified) in a fresh process-independent reader.
                 using var reader = new RunService(Fixture.CatalogFixture(), path);
                 var survived = reader.GetCharacter(Owner, Character).Run!.EarnedCareerExperience;
                 True(survived >= lastDurable);
+                maxFile = Math.Max(maxFile, new FileInfo(path).Length);
             }
             // Replaying every acknowledged operation after the last kill grants nothing twice.
             using var final = new RunService(Fixture.CatalogFixture(), path, saveMode: SaveMode.Deferred);
@@ -265,7 +333,7 @@ static class PersistenceChecks
             for (var i = Math.Max(1, lastDurable - 20); i <= lastDurable; i++)
                 final.AwardRunExperience(new Operation("xp-" + i, Owner, Character), 0, 1);
             Equal(total, final.GetCharacter(Owner, Character).Run!.EarnedCareerExperience);
-            return new { name = "crash_kill_rounds", kills, killsDuringWrite, killsBeforeFirstSave, lastAcknowledgedDurableOperation = lastDurable, survivedOperations = total,
+            return new { name = "crash_kill_rounds", kills, killsDuringWrite, killsBeforeFirstSave, killsBetweenReplaceRenames, lastAcknowledgedDurableOperation = lastDurable, survivedOperations = total,
                 largestSaveBytes = maxFile, leftoverTemporaryFiles = System.IO.Directory.GetFiles(directory, "*.tmp").Length };
         }
         finally { System.IO.Directory.Delete(directory, true); }
