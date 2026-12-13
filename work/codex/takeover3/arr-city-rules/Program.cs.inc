@@ -4,6 +4,7 @@ using Reimagined.Runs;
 using Reimagined.OriginalFront;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using static Reimagined.Runs.StationObjectives;
 
 var root = Path.GetFullPath(args[0]);
 OreCheck.Run(root);
@@ -58,6 +59,83 @@ Need(trial.Find(66207) is { Trade: not null, Vars: not null } &&
     trial.Battles.ByQuest.ContainsKey(66086) && trial.QuestExp!=null && plain.QuestExp!=null,"missing trial sidecar");
 Need(trial.Quests.Keys.Except(plain.Quests.Keys).SequenceEqual(new[]{66207}) &&
     !plain.Quests.Keys.Except(trial.Quests.Keys).Any(),"unexpected trial delta");
+
+// Local test catalog only. Keep the original zero-quantity ToDo, object and rewards.
+// The ordinary kill table has no counter and must not be used for this compound objective.
+var baseDoc=JsonNode.Parse(File.ReadAllBytes(merged))!.AsObject();
+var oreDef=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 65843)!.DeepClone();
+var oreStep=oreDef["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == 1)!;
+Need((string)oreStep["type"]! == "kill" && oreStep["kills"]!.AsArray().Count == 3,"review ore source");
+oreStep["type"]="station-proof";
+oreStep["kills"]=new JsonArray();
+baseDoc["quests"]!.AsArray().Add(oreDef);
+var orePath=Path.Combine(sandbox,"ore-catalog.json");
+File.WriteAllText(orePath,baseDoc.ToJsonString());
+var oreTrial=QuestCatalog.LoadTrial(orePath,original);
+Need(trial.Find(65843)==null && oreTrial.Find(65843)!=null,"isolated ore catalog");
+
+void CheckOre(string job,string order)
+{
+    var service=Fresh(job,oreTrial,oldTable,true);
+    RunService.StationReceipt? receipt=null;
+    void Attach() => service.AttachStationReceipts((op,qid)=>receipt,true);
+    const int id=65843, issuer=1001447;
+    No(service.QuestAccept(Op(),id,issuer),"disabled station");
+    Attach();
+    var first=Op();
+    Yes(service.QuestAccept(first,id,issuer),"ore trial acceptance");
+    Yes(service.QuestAbandon(Op(),id),"abandon ore trial");
+    var acceptance=Op();
+    Yes(service.QuestAccept(acceptance,id,issuer),"ore retry");
+    var stage=new Stage(71,9,id,1,141);
+    var ore=new Proof(stage,1,true,ActionKind.PlaceOre,1,2000268,3505674,Item:2000212);
+    var stamp=new RunService.StationReceipt(acceptance.OwnerId,acceptance.CharacterId,acceptance.Id,ore);
+    QuestOutcome Send(RunService.StationReceipt r)
+    {
+        receipt=r;
+        return service.QuestStationReceipt(Op(),id);
+    }
+    No(service.QuestStationReceipt(Op(),id),"no receipt");
+    No(Send(stamp with { Acceptance=first.Id }),"previous acceptance");
+    No(Send(stamp with { Owner="other" }),"foreign owner");
+    No(Send(stamp with { Character="other" }),"foreign character");
+    No(Send(stamp with { Evidence=ore with { Confirmed=false } }),"cancelled placement");
+    No(service.QuestInteract(Op(),id,2000268,3505674),"interaction alone");
+    No(service.QuestEventEnemyKill(Op(),id,3785130,575),"no generic event credit");
+    Need(!service.QuestKill(Op(),575).Any(x=>x.Quest==id),"no ambient credit");
+    No(service.QuestComplete(Op(),id,issuer,0),"early ore completion");
+    receipt=stamp;
+    var placed=Op();
+    Yes(service.QuestStationReceipt(placed,id),"confirmed placement");
+    Yes(service.QuestStationReceipt(placed,id),"idempotent placement");
+    No(Send(stamp),"duplicate placement");
+    int ordinal=1;
+    foreach(char member in order)
+    {
+        int i="agm".IndexOf(member);
+        var proof=new Proof(stage,++ordinal,true,ActionKind.Defeat,i+2,187,new[]{3785130,3785131,3785134}[i],575,Life:100+i);
+        var death=stamp with { Evidence=proof };
+        No(Send(death with { Evidence=proof with { Context=stage with { Attempt=11 } } }),"wrong attempt");
+        var update=Send(death);
+        Yes(update,"ore death");
+        Need(update.Entry!.Seq==(ordinal==4?255:1),"advance after three only");
+        if (ordinal<4)
+        {
+            service=Fresh(job,oreTrial,oldTable,true);
+            Attach();
+            var progress=service.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+            Need(progress.Counters["UI8AL"]==ordinal-1,"ore reload");
+            No(service.QuestComplete(Op(),id,issuer,0),"partial kills");
+        }
+        No(Send(death with { Evidence=proof with { Ordinal=ordinal+1,Life=999 } }),"duplicate placement kill");
+    }
+    No(service.QuestComplete(Op(),id,issuer,-1),"ore reward selection");
+    Yes(service.QuestComplete(Op(),id,issuer,3),"ore report");
+    var restored=Fresh(job,oreTrial,oldTable,true);
+    Need(restored.GetQuestSnapshot(Op()).Completed.Contains(id),"ore report persisted");
+    No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
+}
 
 var flags = new[]{TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND"};
@@ -236,9 +314,10 @@ try
             Need(proof.Active.Count==0 && proof.Completed.Order().SequenceEqual(
                  done.Concat(new[]{66086,65839,69388}).Order()),"post-battle reload");
             No(saved.QuestComplete(Op(),69388,1001447,0),"double claim after reload");
+            CheckOre(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul}));
         cases++;
     }
     Need(cases==36,"case count");

@@ -349,6 +349,9 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SortedSet<long>? Credited { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public StationJournal? Station { get; set; }
+
     /// <summary>The six variable bytes (+0xa..+0xf of the QuestWork entry): twelve 4-bit counters, low nibble first.</summary>
     public int[] VarBytes()
     {
@@ -506,6 +509,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var before = QuestVars.Keep ? new Dictionary<string, int>(p.Counters) : null;
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
+        p.Station = null;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
