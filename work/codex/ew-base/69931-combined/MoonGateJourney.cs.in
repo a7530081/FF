@@ -1,0 +1,127 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public QuestOutcome TakeMoonGate(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69931 || !SameRoute(op,k,0) || eligible!=true ||
+           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
+           !SeenAt(e.Visit,k,new(1039940,8951256,958,null),new(2,
+             [new(1039933,8951248,958,0),new(1039934,8951249,958,1),new(1039935,8951251,958,2),
+              new(1039936,8951252,958,3),new(1039937,8951253,958,4),new(1039938,8951254,958,5),
+              new(1039939,8951255,958,6),new(1039941,8951257,958,7)],[1036118],[])) ||
+           QRules().Catalog.Find(69931) is not {IssuerNpc:1039940,IssuerTerritory:958} q ||
+           !q.Previous.SequenceEqual([69930]) || q.NextSeq(0)!=1)
+            return Refuse("accept",69931,"moon-offer");
+        return QuestAccept(op,69931,1039940);
+    }
+
+    public sealed record MoonWait(SceneActor? Guide,bool? AlreadyBelow,bool? Below,int Action,
+        long Arrived,long Interaction,long Start,long End,long Dispatch,long Finished,long Changed,
+        bool? Success,P.Display? Notice);
+    public sealed record MoonReceipt(RouteKey Key,int From,int To,int? AL,bool? Flag,bool? Active,
+        bool? Interacted,bool? Advanced,SceneVisit Visit,MoonWait? Wait);
+    private static bool MoonObserved(RouteKey k,MoonReceipt r)
+    {
+        if(r.From==1)return r.Wait==null && SeenAt(r.Visit,k,new(1039942,8951263,958,8),
+            new(11,[new(1039943,8951266,958,11),new(1039944,8951267,958,12),new(1039945,8951268,958,13)],
+                [1036118,1036118,1036119,1026571,1026569,1026570,1032779,1036120],[]));
+        if(r.From==2)return r.Wait==null && SeenAt(r.Visit,k,new(1039946,8951657,958,14),new(17,[],[],[]));
+        return r.From==3 && r.Wait is {Below:true,Action:12,Success:true,Arrived:>0} w &&
+            ((w.AlreadyBelow==true && w.Guide==null) ||
+             (w.AlreadyBelow==false && w.Guide==new SceneActor(1042016,9024249,958,21))) &&
+            w.Arrived<w.Interaction && w.Interaction<w.Start && w.Start<w.End && w.End<w.Dispatch &&
+            w.Dispatch<w.Finished && w.Finished<w.Changed &&
+            w.Notice==new P.Display(k.Owner,k.Actor,k.Attempt,69931,4,new(24,"LogMessageContentOpen",80,997),true) &&
+            SeenAt(r.Visit,k,new(2012112,8951668,958,20),new(24,[],
+                [1036118,1036118,1036119,1026569,1026571,1026570,1032779,1036120,
+                 1038076,1019559,1018980,1019567,1018979,1041946,1041947,1041948],[]));
+    }
+
+    private static object MoonRequest(Operation op,RouteKey k,MoonReceipt e)=>new {kind="moon-contact",op.CharacterId,k,e};
+    public QuestOutcome MoonContact(Operation op,RouteKey k,MoonReceipt? e,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69931 || e is not {From:>=1 and <=3,AL:0,Flag:false,Active:true,Interacted:true,Advanced:true,Visit.SeqZero:0} ||
+           e.Key!=k || !SameRoute(op,k,e.From) || e.To!=e.From+1 || !MoonObserved(k,e))
+            return Refuse("interact",69931,"moon-evidence");
+        return store.Mutate(op,MoonRequest(op,k,e),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(69931) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(69931) || !log.Active.TryGetValue(69931,out var p) || p.Seq!=e.From ||
+               p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(e.From)!=e.To ||
+               q.Step(e.From) is not {Qty:<=1,Kills.Count:0,QuestBattleId:0} step ||
+               q.Step(e.To)?.Type!=(e.To==2?"talk":"unresolved"))
+                return Refuse("interact",69931,"moon-stage");
+            if(e.From==3)
+            {
+                if(step.Type!="unresolved" || !step.TargetEobjs.Contains(2012112))
+                    return Refuse("interact",69931,"moon-object");
+                QuestRules.Advance(q,p);
+            }
+            else
+            {
+                var result=rules.Talk(log,q,e.Visit.Target.Npc);
+                if(!result.Ok)return Refuse("interact",69931,result.Reason??"failed");
+            }
+            return new QuestOutcome("interact",69931,true,null,QuestRules.View(69931,p),false,false,null,[],p.Slot);
+        });
+    }
+
+    public S.Ack MoonGateWon(Operation op,RouteKey k,P.Entry? entry,E.Evidence? evidence,MoonReceipt? last,string id,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69931 || string.IsNullOrWhiteSpace(id) || entry?.Registered is not {Stage:4} t ||
+           !SameRoute(op,k,4,t) || last is not {From:3,To:4} || last.Key!=k ||
+           !P.SameVictory(t.Session,4,entry,evidence?.Verdict,true) ||
+           P.MatchesDisplay(t.Session,4,last.Wait?.Notice,true)!=true)
+            return S.Refused("moon-admission");
+        if(!store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,id,
+            MoonRequest(op,k,last)) is {Accepted:true,Entry:{Quest:69931,Seq:4}}))
+            return S.Refused("moon-missing-contact");
+        return StoryDutyVerified(op,t.Session,evidence,true);
+    }
+
+    private bool MoonGateHistory(Operation op,RouteKey k,DirectBack? back,string? id)=>
+        k?.Quest==69931 && back is {Victory:{ArriveAt:5,Evidence.Registered:{Stage:4,Cfc:785,Content:80,Zone:969} t},
+            Arrival:{Stage:5,Slot:40,SeqZero:0},BeforeScene:43,Movies:[2638],MovieEnded:true} &&
+        back.Arrival.Session==t.Session && SameRoute(op,k,id==null?5:255,t,back.Victory,id);
+
+    public S.Ack MoonGateReturned(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
+    {
+        if(!enabled || !MoonGateHistory(op,k,back,null))return S.Refused("moon-return");
+        return StoryDutyReturned(op,back!.Arrival.Session,back.Victory,back.Arrival,true);
+    }
+
+    public QuestOutcome DeliverMoonGate(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? visit,T.Proof? proof,bool enabled=false)
+    {
+        if(!enabled || string.IsNullOrWhiteSpace(id) || !MoonGateHistory(op,k,back,id) ||
+           proof?.Last!=back!.Victory.Evidence.Registered || !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(69931)!,proof,true) ||
+           visit?.SeqZero!=0 || proof!.SeqZero!=0 ||
+           !SeenAt(visit,k,new(1039969,8951702,1024,42),new(45,[],[],[])))
+            return Refuse("complete",69931,"moon-report");
+        return store.Mutate(op,new {kind="moon-report",op.CharacterId,k,id,back,proof},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,back.Arrival.Session,id,back.Victory,back.Arrival,255))
+                return Refuse("complete",69931,"moon-arrival");
+            return PayObservedDuty(c,69931,proof.Npc,proof.Choice);
+        });
+    }
+
+    public QuestOutcome AfterMoonGate(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69932 || !SameRoute(op,k,0) || eligible!=true ||
+           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
+           !SeenAt(e.Visit,k,new(1039974,8951707,1024,null),new(1,[],[],[])) ||
+           QRules().Catalog.Find(69932) is not {IssuerNpc:1039974,IssuerTerritory:1024} q ||
+           !q.Previous.SequenceEqual([69931]) || q.NextSeq(0)!=1)
+            return Refuse("accept",69932,"moon-next");
+        return QuestAccept(op,69932,1039974);
+    }
+}
