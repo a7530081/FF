@@ -4577,23 +4577,15 @@ try
         Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"core-off"),[66541],Console.WriteLine)==original,"QB64 closed "+gate64);
         Environment.SetEnvironmentVariable(gate64,"1");
     }
-    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541],Console.WriteLine);
-    var escapeDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
-    var escapeRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
-        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66057)!.DeepClone();
-    escapeRow["trial"]=new JsonObject{["basis"]="isolated escape and tower trial"};
-    var towerSteps=escapeRow["steps"]!.AsArray();
-    var gateStep=towerSteps.Single(row=>(int)row!["seq"]! == 5)!;
-    gateStep["type"]="quest-battle";
-    gateStep["questBattleId"]=65;
-    var afterBattle=towerSteps.Single(row=>(int)row!["seq"]! == 6)!;
-    afterBattle["type"]="enter-area";
-    afterBattle["arrivalTerritory"]=130;
-    escapeRow["questBattles"]=new JsonArray(new JsonObject{["questBattleId"]=65});
-    escapeDoc["quests"]!.AsArray().Add(escapeRow);
-    var escapePath=Path.Combine(sandbox,"escape-catalog.json");
-    File.WriteAllText(escapePath,escapeDoc.ToJsonString());
-    var uniformTrial=QuestCatalog.LoadTrial(escapePath,original);
+    foreach(var gate65 in new[]{"OF_QB65","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_QUEST_EOBJ","OF_QUEST_EMOTE","OF_QUEST_ALLOW_HANDOVER"})
+    {
+        Environment.SetEnvironmentVariable(gate65,"0");
+        Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"escape-off"),[66057],Console.WriteLine)==original,"QB65 closed "+gate65);
+        Environment.SetEnvironmentVariable(gate65,"1");
+    }
+    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057],Console.WriteLine);
+    var uniformTrial=QuestCatalog.LoadTrial(uniformPath,original);
+    Need(plain.Find(66057)==null && uniformTrial.Find(66057)?.IsTrial==true,"QB65 trial");
     Need(plain.Find(66541)==null && uniformTrial.Find(66541)?.IsTrial==true,"QB64 trial");
     Need(plain.Find(66540)==null && uniformTrial.Find(66540)?.IsTrial==true,"QB63 trial");
     Need(uniformTrial.Find(66538)?.IsTrial==true && uniformTrial.Find(69407)?.IsTrial==true,"uniform trials");
@@ -4628,6 +4620,10 @@ try
         Need(workshop.WorkshopEntry(atGuard,255,manorMaps).Record is {PopRange:4321644,SameTerritory:true} &&
             workshop.WorkshopEntry(atGuard,255,manorMaps).Ok,"workshop confirmed");
         Need(!workshop.WorkshopEntry(atGuard,2,manorMaps).Ok,"workshop before battle");
+        var escapeGuard=atGuard with {CompletedQuests=new HashSet<int>{66541}};
+        Need(workshop.WorkshopEntry(escapeGuard,0,manorMaps,66057,3).Ok &&
+            !workshop.WorkshopEntry(atGuard,0,manorMaps,66057,3).Ok &&
+            !workshop.WorkshopEntry(escapeGuard,1,manorMaps,66057,3).Ok,"escape workshop");
         var nextGuard=atGuard with {CompletedQuests=new HashSet<int>{66540}};
         foreach(var (seq,scene) in new[]{(0,2),(1,4),(3,8),(255,51)})
         {

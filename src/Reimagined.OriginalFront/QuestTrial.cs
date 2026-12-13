@@ -108,6 +108,16 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66517 requires footprint objects and scenes");
                 continue;
             }
+            if (id==66057 && (new[]{"OF_SCENES_NEW","OF_QB65","OF_QUEST_EOBJ","OF_QUEST_EMOTE","OF_QUEST_VARS",
+                    "OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_QUEST_ALLOW_HANDOVER"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
+                Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" ||
+                QuestBattlePrompt.StrictBind || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66057.json"))))
+            {
+                say("QUEST TRIAL: 66057 needs workshop travel, key trade, tower and QB65");
+                continue;
+            }
             if (id==66541 && (new[]{"OF_SCENES_NEW","OF_QB64","OF_QUEST_RANGE","OF_QUEST_EMOTE","OF_QUEST_VARS",
                     "OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_QUEST_ALLOW_HANDOVER"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||

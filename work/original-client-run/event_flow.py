@@ -840,6 +840,11 @@ class EventFlow:
         if (s.ctx.get('sceneMode') == 'workshop-ride' and run.done and sst.outcome.get('rideConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type='workshop-ride', scene=run.it['headScene']))
+        if run.done and sst.outcome.get('towerReady') and not sst.rules and sst.finished:
+            step.rules.append(dict(type='escape-move'))
+        if (s.ctx.get('sceneMode') == 'escape-entry' and run.done and sst.outcome.get('escapeConfirmed')
+                and not sst.rules and sst.finished):
+            step.rules.append(dict(type='escape-move'))
         if (s.ctx.get('sceneMode') == 'workshop-entry' and run.done and sst.outcome.get('workshopConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type='workshop-entry', questId=s.ctx['quest'], scene=run.it['headScene']))
@@ -872,6 +877,9 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if (msg.get('questId') == 66057 and run.done and
+                (msg.get('op'),run.it['headScene']) == ('talk',8)):
+            step.rules.append(dict(type='escape-move'))
         if s.ctx['ruleQueue']:
             nxt = s.ctx['ruleQueue'].pop(0)
             self._rules(s, step, nxt)
@@ -1166,9 +1174,9 @@ class EventFlow:
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
-        if qid in (66540, 66541) and base == 1006530:
+        if qid in (66540, 66541, 66057) and base == 1006530:
             seq = act['seq'] if act is not None else 0
-            scene = {(66540,255):21, (66541,0):2, (66541,1):4, (66541,3):8, (66541,255):51}.get((qid,seq))
+            scene = {(66540,255):21, (66541,0):2, (66541,1):4, (66541,3):8, (66541,255):51, (66057,0):3}.get((qid,seq))
             it = self.scene_docs.interaction(qid, seq, actor_id=base) if self.scene_docs else None
             if (plan.get('trial') and scene and self.table.territory == 156 and
                     (act is not None or _available(self.plans, self.mirror, qid)) and
@@ -1201,6 +1209,16 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 66057 and base == 1007537 and act['seq'] in (2,3,4,5):
+            seq = act['seq']
+            it = self.scene_docs.interaction(qid, seq, actor_id=base) if self.scene_docs else None
+            if (plan.get('trial') and self.table.territory == 156 and (s.target & 0xffffffff) == 4298768
+                    and it and it['headScene'] == {2:14,3:26,4:31,5:36}[seq] and len(it['scenes']) == 1):
+                s.ctx.update(quest=qid, seq=seq)
+                self._scene_begin(s, step, dict(it, scenes=[dict(it['scenes'][0], role='escape-entry')]), 'escape-entry')
+            else:
+                self._finish(s, step)
+            return
         if qid == 66541 and base == 1006559 and act['seq'] in (4,5,6,7):
             seq = act['seq']
             scene = {4:9,5:17,6:23,7:30}[seq]
@@ -1555,6 +1573,9 @@ class EventFlow:
 
     def vigil_arrival(self):
         return self._trial_arrival(66488, 132, 4, 7)
+
+    def escape_arrival(self):
+        return self._trial_arrival(66057, 130, 6, 40)
 
     def _trial_arrival(self, qid, territory, seq, scene):
         active = self.mirror.active.get(qid)

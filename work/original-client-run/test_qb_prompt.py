@@ -949,6 +949,55 @@ for params,status,expected in [([],0,0),([0],0,0),([1,1],0,0),([1],53,0),([1],0,
     check('workshop decision %s/%d'%(params,status),len(moves)==expected and not ops(b) and not b.evflow.open,b.logs[-4:])
 env(**patrol63)
 
+escape65 = dict(TRIAL, QUEST_TRIAL='66057', QB65='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_EOBJ='1')
+env(**escape65)
+for selection in (0,1):
+    b=bridge(156,completed=[66541],level=46)
+    talk(b,obj(4264514),66057)
+    ret(b,66057,3,[selection,0,0])
+    moves=[m for m in b.link.msgs if m.get('type')=='workshop-entry']
+    check('QB65 workshop',plays(b)==[3] and moves==[dict(type='workshop-entry',questId=66057,scene=3)]*selection,b.logs[-4:])
+    b=bridge(335,active=[(66057,5)],level=46)
+    talk(b,obj(4305420),66057)
+    check('QB65 tower',plays(b)==[35],b.logs[-4:])
+    client_ct(b,ct(slot=0,kind=10,qb=65,p4=1))
+    req=qops(b,'battle-check')
+    check('QB65 check',len(req)==1 and (req[0]['seq'],req[0]['eobj'],req[0]['instance'])==(5,2002376,4305420) and not qops(b,'battle-enter'),b.logs[-4:])
+    if req:
+        check_answer(b,True)
+        ret(b,66057,35,[selection,0,0])
+        check('QB65 choice',[(x['eobj'],x['instance']) for x in qops(b,'battle-enter')]==[(2002376,4305420)]*selection and not qops(b,'interact'),b.logs[-4:])
+for status in (0,1):
+    b=bridge(130,active=[(66057,6)],level=46,keep_entry=True)
+    check('QB65 landing',plays(b)==[40] and not ops(b) and b.evflow.escape_arrival() is None,b.logs[-4:])
+    ret(b,66057,40,[0,0],status=status)
+    check('QB65 landing result',[(m['op'],m['questId']) for m in ops(b)]==([] if status else [('room-arrival',66057)]),b.logs[-4:])
+
+for seq,scene in [(2,14),(3,26),(4,31),(5,36)]:
+    for choice in (0,1):
+        b=bridge(156,active=[(66057,seq)],level=46)
+        talk(b,obj(4298768),66057)
+        ret(b,66057,scene,[choice,0,0])
+        check('QB65 reentry %d/%d'%(seq,choice),plays(b)==[scene] and not ops(b) and
+              len([m for m in b.link.msgs if m.get('type')=='escape-move'])==choice,b.logs[-4:])
+for choice in (0,1):
+    b=bridge(335,active=[(66057,4)],level=46)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66057,4,counters={'UI8BH':1})))
+    talk(b,obj(4273822),66057)
+    ret(b,66057,29,[choice,0,0])
+    check('QB65 key',plays(b)==[29] and [m['op'] for m in ops(b)]==['hand-over']*choice,b.logs[-4:])
+    if choice and ops(b):
+        answer(b,entry=entry(66057,5))
+        ret(b,66057,30,[0,0])
+        check('QB65 trade move',plays(b)==[29,30] and any(m.get('type')=='escape-move' for m in b.link.msgs),b.logs[-5:])
+b=bridge(156,active=[(66057,1)],level=46)
+talk(b,obj(4298768),66057)
+ret(b,66057,8,[0,0])
+check('QB65 entry',plays(b)==[8] and len(ops(b))==1,b.logs[-4:])
+if ops(b):
+    answer(b,entry=entry(66057,2))
+    check('QB65 entry move',any(m.get('type')=='escape-move' for m in b.link.msgs),b.logs[-4:])
+
 core64 = dict(TRIAL, QUEST_TRIAL='66541', QB64='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_RANGE='1')
 def core_bridge(seq,done=(66540,)):
     return bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)

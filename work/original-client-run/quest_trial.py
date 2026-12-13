@@ -83,6 +83,15 @@ def apply(plans, log=None, root=None):
         if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
             log('TRIAL 66517 requires footprint objects and scenes')
             continue
+        if qid == 66057:
+            import qb_prompt
+            if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB65','OF_QUEST_EOBJ','OF_QUEST_EMOTE',
+                    'OF_QUEST_VARS','OF_ROOM_WARP','OF_WORKSHOP_TRIAL','OF_QUEST_ALLOW_HANDOVER'))
+                    or os.environ.get('OF_QUEST_VARS_SEED') == 'off' or os.environ.get('OF_NO_TRAVEL') == '1'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66057.json'))):
+                log('TRIAL 66057 needs workshop travel, key trade, tower and QB65')
+                continue
         if qid == 66541:
             import qb_prompt
             if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB64','OF_QUEST_RANGE','OF_QUEST_EMOTE',
@@ -259,6 +268,8 @@ def apply(plans, log=None, root=None):
                 continue  # The footprint object supplies the scene.
             if qid == 66447 and st['seq'] == 3 and st['type'] == 'interact-eobj':
                 continue  # Three distinct objects, not an NPC scene.
+            if qid == 66057 and st['seq'] in (5,6):
+                continue  # Tower prompt and Ul'dah arrival.
             if qid == 66540 and st['seq'] == 2 and st.get('questBattleId') == 63:
                 continue  # Entry only via the designated object.
             if qid == 66503 and st['seq'] == 3 and st.get('questBattleId') == 86:

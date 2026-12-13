@@ -981,7 +981,7 @@ public sealed class Bridge : IDisposable
             case "workshop-entry" when roomWarps is not null:
             {
                 int guideQuest = (int?)m["questId"] ?? 0;
-                if (guideQuest is not (66540 or 66541) || quests?.Find(guideQuest)?.IsTrial != true) break;
+                if (guideQuest is not (66540 or 66541 or 66057) || quests?.Find(guideQuest)?.IsTrial != true) break;
                 var seq = Career().ClientQuests?.Active.TryGetValue(guideQuest, out var progress) == true ? progress.Seq : 0;
                 var decision = roomWarps.WorkshopEntry(RoomWarpNow(), seq, territories, guideQuest, (int?)m["scene"] ?? -1);
                 if (decision.Ok && decision.Record is { } entry) RoomWarpInside(entry);

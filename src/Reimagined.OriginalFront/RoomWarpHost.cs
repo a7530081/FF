@@ -103,7 +103,8 @@ public sealed class RoomWarpHost
     public RoomWarpDecision WorkshopEntry(RoomWarpState s, int sequence, TerritoryCatalog territories, int quest = 66540, int scene = 21)
     {
         if (!SwitchOn || Environment.GetEnvironmentVariable("OF_WORKSHOP_TRIAL") != "1" ||
-            (quest,sequence,scene) is not ((66540,255,21) or (66541,0,2) or (66541,1,4) or (66541,3,8) or (66541,255,51)) ||
+            (quest,sequence,scene) is not ((66540,255,21) or (66541,0,2) or (66541,1,4) or (66541,3,8) or (66541,255,51) or (66057,0,3)) ||
+            (quest == 66057 && (!s.CompletedQuests.Contains(66541) || s.CompletedQuests.Contains(66057))) ||
             (quest == 66541 && (!s.CompletedQuests.Contains(66540) || s.CompletedQuests.Contains(66541))))
             return new(false, "workshop-unavailable", null);
         if (Find(131137,4321649) is not { BaseId:2002502, Territory:156, DestTerritory:156, PopRange:4321669 } exit ||
