@@ -369,6 +369,28 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def meal_items(qid, lua, ev):
+    if qid != 66463:
+        return {}
+    choice = [s for s in lua['hooks']['GetEventItems']['steps'] if (s.get('condition') or '').endswith(' == SEQ_2')]
+    if len(choice)!=1 or choice[0]['args'] != [
+            {'select': {'if':'p1:GetQuestUI8AL(p0:GetQuestId()) < 1','then':{'define':'ITEM1'},'else':{'define':'ITEM2'}}},
+            {'expr':'p1:GetQuestUI8BH(p0:GetQuestId())'},False]:
+        raise ValueError('review raw meat to meal switch')
+    trades = [s for s in lua['hooks']['GetNpcTradeItemInfo']['steps'] if s['args']]
+    for row, (seq,actor,item) in zip(trades,[('2',0,1),('3',1,2),('3',2,2),('3',3,2),('FINISH',4,3)],strict=True):
+        if (not row['condition'].endswith(f'p2 == SEQ_{seq} and p3 == ACTOR{actor}') or
+                not row['args'][0]['expr'].startswith('{1={1=ITEM%d, 2=1,' % item)):
+            raise ValueError('review meal trades')
+    ev.setdefault(2,[dict(define='ITEM1',var='UI8BH',eventItemId=2000724)])
+    for seq,expected in [(1,[(2000724,'UI8BH'),(2000961,'UI8BL')]),(2,[(2000724,'UI8BH')]),
+                         (3,[(2000725,'UI8CH')]),(4,[(2000984,'UI8BH')]),(255,[(2000984,'UI8BH')])]:
+        if [(x['eventItemId'],x['var']) for x in ev[seq]] != expected:
+            raise ValueError('review meal variables')
+    # Keep rule 5c for the three individual trades (including each tradeCount).
+    return {(1,2000724):0,(1,2000961):1,(2,2000724):1,(4,2000984):0,(255,2000984):1}
+
+
 def rosary_items(qid, lua, ev):
     if qid != 66447:
         return {}
@@ -596,6 +618,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    meals = meal_items(qid, lua, ev)
     rosary = rosary_items(qid, lua, ev)
     letter = letter_items(qid, lua, ev)
     investigation = investigation_items(qid, lua, ev)
@@ -754,6 +777,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in meals:
+                r.update(seed=meals[seq,x['eventItemId']],
+                         seedBasis='GetEventItems and trades: softener, meat, then hospital delivery after the cook (timing INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in rosary:

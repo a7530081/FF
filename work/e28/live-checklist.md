@@ -272,3 +272,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ### QB60 拾取補充（取代上節的清敵直接勝利）
 
 原試驗開關不變。清完最後一波後，走近並點龍眼念鎖。工程端對照 QB60 rosary 4285063 和 accepted，再查勝利、回到 155 與第 255 段。若看不見或點不到，記第一個異常時間即可。
+
+
+### 66463 至 66474（已有進度才順路觀察）
+
+雙端 OF_QUEST_TRIAL 含 66463，OF_SCENES_NEW、OF_QUEST_EOBJ、OF_QUEST_EVENT_ENEMIES、OF_QUEST_VARS、OF_QUEST_REPORT_TRADE、OF_QUEST_ALLOW_HANDOVER 設 1，保留物品初值與完整計數。工程端核對泉水調查、單隻蠑螈、山果醋是否可用、三份肉排遞減、醫院另交一份。無須測練等。

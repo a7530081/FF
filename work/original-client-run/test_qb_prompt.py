@@ -759,6 +759,42 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+meals = dict(TRIAL, QUEST_TRIAL='66463', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+for key,value in [('QUEST_VARS_COMPLETE','first'),('QUEST_VARS_SEED','off'),('QUEST_EOBJ','0'),
+                  ('QUEST_EVENT_ENEMIES','0'),('QUEST_ALLOW_HANDOVER','0'),('QUEST_REPORT_TRADE','0')]:
+    env(**dict(meals, **{key:value}))
+    b = bridge(155,completed=[66460],level=39)
+    check('meals closed '+key,66463 not in b.evflow.plans.quests)
+env(**meals)
+for qid,level,prev in [(66463,39,66460),(69405,39,66463),(66474,40,69405)]:
+    b = bridge(155,completed=[prev],level=level)
+    check('meals offer %d'%qid,available(qid),b.build_logs[-4:])
+b = bridge(155,active=[(66463,1)],level=39)
+talk(b,obj(4293213),66463)
+check('meals spring',plays(b)==[3],b.logs[-4:])
+ret(b,66463,3,[0,0])
+check('meals search',[(m['op'],m.get('instance')) for m in ops(b)]==[('interact',4293213)],b.logs[-4:])
+for qid,seq,site,head,after in [(66463,2,4261551,4,3),(66463,3,4261554,6,3),(66463,3,4261555,8,3),
+                               (66463,3,4261556,10,4),(66463,255,4308372,13,255),(69405,255,4261600,2,255)]:
+    b = bridge(155,active=[(qid,seq)],level=39)
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[0,0,0])
+    check('meals cancel %d'%head,not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[1,0,0])
+    check('meals trade %d'%head,[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(qid,after))
+    check('meals continuation %d'%head,plays(b)==[head,head,head+1],b.logs[-4:])
+    ret(b,qid,head+1,([1,1,0,0] if qid==66463 else [1,0,0]) if seq==255 else [0,0])
+    check('meals finish %d'%head,[m['op'] for m in ops(b)]==(['hand-over','complete'] if seq==255 else ['hand-over']),b.logs[-4:])
+for qid,seq,site,scene in [(66463,4,4261551,12),(66474,1,4261609,2),(66474,1,4261590,3),
+                          (66474,1,4261551,4),(66474,1,4309817,5),(66474,255,4261630,6)]:
+    b = bridge(155,active=[(qid,seq)],level=40)
+    talk(b,obj(site),qid)
+    check('meals scene %d'%site,plays(b)==[scene],b.logs[-4:])
+    ret(b,qid,scene,[1,0,0] if seq==255 else [0,0])
+    check('meals op %d'%site,[m['op'] for m in ops(b)]==['complete' if seq==255 else 'talk'],b.logs[-4:])
+
 inquest = dict(TRIAL, QUEST_TRIAL='66448', QB60='1')
 for key,value in [('QB60','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt')]:
     env(**dict(inquest, **{key:value}))

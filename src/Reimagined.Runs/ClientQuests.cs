@@ -77,7 +77,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public IReadOnlyList<string> Capabilities { get; init; } = [];
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
-    public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346;
+    public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346 or 66463;
     public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
     public bool EggTrial => IsTrial && Id==69401;
     public readonly record struct BaitRoute(int Seq,int Site,int Placement,int Item,int Wait,int WaitPlacement,
@@ -815,11 +815,14 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     private static (int,int) SearchSite(int id) => id switch
     {
-        66054=>(2002105,4296977), 66345=>(2002033,4286266), 66346=>(2002034,4286899),
+        66463=>(2002158,4293213), 66054=>(2002105,4296977), 66345=>(2002033,4286266), 66346=>(2002034,4286899),
         _=>throw new ArgumentOutOfRangeException(nameof(id))
     };
     private static bool SearchGroup(int id, QuestStepDef st)
     {
+        if (id==66463)
+            return st is {Type:"kill",Seq:1,Kills:[{EventLevelRow:4293214,BNpcNameId:2060,
+                Placement:{TerritoryId:155,BNpcBaseId:2196}}]} && IsK1Step(st);
         if (id==66054)
             return st is {Type:"kill",Seq:1,Kills:[{EventLevelRow:4296987,BNpcNameId:1988,
                 Placement:{TerritoryId:145,BNpcBaseId:1902}}]} && IsK1Step(st);
@@ -970,6 +973,18 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==66463)
+        {
+            if (!ReportTrades || !QuestVars.On || !QuestVars.SeedOn) return (false,"meal-trades-disabled",null);
+            if (p.Seq==3)
+            {
+                if (QuestVars.Rule8(q,3) is not {Kind:"per-target",Targets.Count:3} meals ||
+                    meals.Target(npc) is not {TradeCount:1} || p.Counters.GetValueOrDefault("UI8CH")<=0)
+                    return (false,"meal-delivery-unavailable",null);
+            }
+            else if (p.Counters.GetValueOrDefault("UI8BH")!=1 || (p.Seq,npc) is not ((2,1006448) or (255,1007567))
+                     || (p.Seq==255 && st.ReportTradeNpc!=npc)) return (false,"wrong-meal-trade",null);
+        }
         if (q.IsTrial && q.Id==66447 && (!ReportTrades || !QuestVars.On || !QuestVars.SeedOn ||
             p.Counters.GetValueOrDefault("UI8BH")!=2 || (p.Seq,npc) is not ((4,1006413) or (255,1006384)) ||
             (p.Seq==255 && st.ReportTradeNpc!=npc))) return (false,"two-rosaries-required",null);
@@ -1041,7 +1056,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

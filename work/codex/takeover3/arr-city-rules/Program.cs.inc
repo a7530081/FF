@@ -976,6 +976,80 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
+// Offline characters only. Skip grinding when the next MSQ has a higher entry level.
+void RouteLevel(RunService service,string job,int target)
+{
+    int level=service.GetQuestSnapshot(Op()).Level;
+    if(level>=target) return;
+    service.GrantCareerExperience(Op(),job,Enumerable.Range(level,target-level).Sum(RunService.CareerExperienceToNext));
+    Need(service.GetQuestSnapshot(Op()).Level>=target,"synthetic route level");
+}
+
+void CheckMeals(string job,string order,QuestCatalog trial)
+{
+    const int id=66463,cook=1006448,hospital=1007567;
+    var s=Fresh(job,trial,oldTable,true);
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    Yes(s.QuestAccept(Op(),id,cook),"meals offer");
+    Need(Active().Counters["UI8BL"]==1 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"meals before search");
+    No(s.QuestInteract(Op(),id,2002158,4293214),"wrong spring");
+    No(s.QuestEventEnemyKill(Op(),id,4293214,2060),"early newt");
+    Yes(s.QuestInteract(Op(),id,2002158,4293213),"search spring");
+    No(s.QuestInteract(Op(),id,2002158,4293213),"duplicate spring");
+    s=Fresh(job,trial,oldTable,true);
+    var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155};
+    var mob=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id);
+    var key="q"+mob.Key+".1";
+    Need(mob is {LayoutInstanceId:4293214,BNpcBaseId:2196} && host.OnEnemyDefeated(2060,"ambient").Count==0 &&
+        host.OnEnemyDefeated(2059,"wrong",key).Count==0 && host.OnEnemyDefeated(2060,"newt",key).Count==1 &&
+        host.OnEnemyDefeated(2060,"again",key).Count==0,"one newt");
+    Need(Active().Seq==2 && Active().Counters["UI8BH"]==1 && Active().Counters.GetValueOrDefault("UI8AL")==0,"raw meat");
+    Yes(s.QuestHandOver(Op(),id,cook),"cook meat");
+    Need(Active().Seq==3 && Active().Counters["UI8CH"]==3,"three meals");
+    int n=0;
+    foreach(char ch in order)
+    {
+        int i="agm".IndexOf(ch),npc=1006449+i;
+        No(s.QuestTalk(Op(),id,cook),"meals not delivered");
+        Yes(s.QuestHandOver(Op(),id,npc),"feed trooper");
+        s=Fresh(job,trial,oldTable,true);
+        No(s.QuestHandOver(Op(),id,npc),"no second serving");
+        var a=Active();
+        if(++n<3) Need(a.Seq==3 && a.Counters["UI8CH"]==3-n && a.Counters["UI8AH"]==n &&
+            a.Counters[new[]{"UI8AL","UI8BH","UI8BL"}[i]]==1,"meals remaining");
+        else Need(a.Seq==4 && a.Counters.GetValueOrDefault("UI8BH")==0,"return to cook");
+    }
+    Yes(s.QuestTalk(Op(),id,cook),"last serving");
+    Need(Active().Seq==255 && Active().Counters["UI8BH"]==1,"hospital meal");
+    No(s.QuestComplete(Op(),id,hospital,0),"hospital before trade");
+    Yes(s.QuestHandOver(Op(),id,hospital),"hospital handover");
+    Yes(s.QuestComplete(Op(),id,hospital,order[0]=='a'?0:1),"hospital reward");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),69405,1006461),"Cid offer");
+    for(int i=1;i<=3;i++)
+    {
+        var e=s.QuestKill(Op(),114).Single(x=>x.Quest==69405);
+        Need(e.Seq==(i==3?255:1) && e.Counters["UI8BH"]==i,"ice sprite collection");
+    }
+    No(s.QuestComplete(Op(),69405,1006461,-1),"Cid before trade");
+    Yes(s.QuestHandOver(Op(),69405,1006461),"Cid trade");
+    Yes(s.QuestComplete(Op(),69405,1006461,-1),"Cid reward");
+    RouteLevel(s,job,40);
+    Yes(s.QuestAccept(Op(),66474,1006461),"inquisitor offer");
+    var targets=new[]{1006466,1006441,1006448,1007585};
+    var visits=order.Select(ch=>targets["agm".IndexOf(ch)]).ToList();
+    visits.Insert(job=="GLA"?0:job=="THM"?2:3,targets[3]);
+    foreach(int npc in visits)
+    {
+        No(s.QuestComplete(Op(),66474,1006467,-1),"inquisitor early report");
+        Yes(s.QuestTalk(Op(),66474,npc),"inquisitor talk");
+        s=Fresh(job,plain,oldTable,true);
+        No(s.QuestTalk(Op(),66474,npc),"inquisitor repeat");
+    }
+    Yes(s.QuestComplete(Op(),66474,1006467,-1),"inquisitor report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66474),"inquisitor persisted");
+}
+
 void CheckInquest(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=66448, knight=1006384, npc=1006416;
@@ -3523,6 +3597,9 @@ try
     foreach(var e in def60.Enemies)
         Need(Reimagined.Server.FieldTerritory.Stand(floor60,new((float)e.X,(float)e.Y,(float)e.Z),1.5f,6f)!=null,"QB60 enemy floor "+e.Param);
     Console.WriteLine($"PASS QB60 entry, {def60.Enemies.Count} enemy floors, pickup at {reach60}");
+    var mealsPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"meals"),[66463],Console.WriteLine);
+    var mealsTrial=QuestCatalog.LoadTrial(mealsPath,original);
+    Need(plain.Find(66463)==null && mealsTrial.Find(66463)?.IsTrial==true,"meals trial");
     var inquestPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"inquest"),[66448],Console.WriteLine);
     var inquestTrial=QuestCatalog.LoadTrial(inquestPath,original);
     Need(plain.Find(66448)==null && inquestTrial.Find(66448)?.IsTrial==true,"inquest trial");
@@ -3787,9 +3864,10 @@ try
             CheckSteelVigil(job,order,vigilTrial);
             CheckRosaries(job,order,clueTrial);
             CheckInquest(job,inquestTrial,bindings);
+            CheckMeals(job,order,mealsTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66460:0,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66474:0,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
