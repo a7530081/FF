@@ -1701,3 +1701,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70415 至 70416](dt-base/70415-service/STATUS.md)　93 項檢查，50／3／9，實際場景 22 仍 OPEN。
 
 [七件單槽交件](expansion-handoff/seven-reports/STATUS.md)　第 255 段共 13 路，606 項含 441 拒絕。
+
+[68043](sb-base/68043-service/STATUS.md)　五路 190 項含拒絕 95，模擬勝利與派送，實機 OPEN。

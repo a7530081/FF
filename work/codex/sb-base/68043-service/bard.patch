@@ -1,0 +1,70 @@
+diff --git a/src/Reimagined.Runs/BardJourney.cs b/src/Reimagined.Runs/BardJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/BardJourney.cs
+@@ -0,0 +1,65 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public QuestOutcome TakeBard(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        bool start=k?.Quest==68043;
++        SceneActor actor=start?new(1020679,6862819,622,null):new(1020682,6864849,622,null);
++        Appearance cast=start?new(1,[new(1020680,6862820,622,0),new(1020681,6862822,622,1)],[],[]):new(1,[],[],[]);
++        if(!enabled || !eligible || k is not {Quest:68043 or 68044} || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true} ||
++           first.Prompt!=(start?new P.Open(1,"LogMessageContentOpen",53,493):null) ||
++           !SeenAt(first.Visit,k,actor,cast) || QRules().Catalog.Find(k.Quest) is not {} q ||
++           q.IssuerNpc!=actor.Npc || q.IssuerTerritory!=622 || !q.Previous.SequenceEqual([k.Quest-1]) ||
++           q.NextSeq(0)!=(start?1:255))return Refuse("accept",k?.Quest??0,"bard-offer");
++        return QuestAccept(op,k.Quest,actor.Npc);
++    }
++
++    public S.Ack BardWon(Operation op,RouteKey k,P.Entry? at,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68043 || at?.Registered is not {Stage:1,Cfc:240} t ||
++           !SameRoute(op,k,1,t) || !P.SameVictory(t.Session,1,at,verdict,true) ||
++           P.MatchesDisplay(t.Session,1,display,true)!=true)return S.Refused("bard-admission");
++        return StoryDutyWon(op,t.Session,verdict!,true);
++    }
++
++    public S.Ack BardBack(Operation op,RouteKey k,S.Win win,S.Arrival arrival,int level,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68043 || level!=7005923 || arrival is not {Stage:2,Slot:6} ||
++           win?.Evidence?.Registered is not {} t || !SameRoute(op,k,2,t,win) || arrival.Session!=t.Session)
++            return S.Refused("bard-arrival");
++        return StoryDutyReturned(op,t.Session,win,arrival,true);
++    }
++
++    public QuestOutcome BardReport(Operation op,S.Win win,S.Arrival arrival,string back,RouteKey key,SceneVisit? visit,int choice,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        int id=key?.Quest??0;
++        if(!enabled || id!=68043 || key==null || string.IsNullOrWhiteSpace(back) || win?.Evidence?.Registered is not {} t || arrival?.Session!=t.Session || !SingleSlotRules.TryGetValue(id,out var rule) || !SameRoute(op,key,255,t,win,back) ||
++           visit==null || visit.SeqZero!=null ||
++           !SeenAt(visit,key,rule.Receiver,new(rule.Scene,[],id==68043?[1019571,1019571,1019544,1019710]:[],[])) ||
++           host?.Invoke(key,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:not null,Positions:not null} p ||
++           p.Key!=key || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=rule.Scene ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished ||
++           (id==69985?p.Reply!=true:p.Reply!=null) ||
++           (id==68043 ? p.Hidden is not [1045261,1045262] || p.Positions is not [6980376,6980404]
++                      : p.Hidden.Length!=0 || p.Positions.Length!=0))
++            return Refuse("complete",id,"single-slot-unconfirmed");
++        var picks=rule.Rewards.Optional;
++        if(choice!=p.Choice || (picks.Length==0 ? choice!=-1 || p.Item!=0 || p.High!=null
++           : choice<0 || choice>=picks.Length || p.Item!=picks[choice].Id || p.High!=picks[choice].Hq))
++            return Refuse("complete",id,"single-slot-selection");
++        return store.Mutate(op,new {kind="bard-report",win,arrival,back,op.CharacterId,key,visit,p,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,t.Session,back,win,arrival,255))return Refuse("complete",id,"bard-return");
++            return PayCheckedDuty(c,id,rule.Receiver.Npc,choice,rule.Rewards);
++        });
++    }
++}
