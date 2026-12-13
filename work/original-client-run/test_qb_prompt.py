@@ -979,6 +979,36 @@ for choice in (0,1):
         answer(b,entry=entry(66541,4))
         check('core trade continuation',plays(b)==[6,7],b.logs[-4:])
 
+env(**dict(workshop63, QUEST_RANGE='1', QUEST_RANGE_FALLBACK='1'))
+for seq,scene in [(4,9),(5,17),(6,23),(7,30)]:
+    b=core_bridge(seq)
+    talk(b,obj(4265704),66541)
+    ret(b,66541,scene,[0,0],53)
+    check('ride cancel %d'%seq,not ops(b) and not b.link.msgs,b.logs[-4:])
+    talk(b,obj(4265704),66541)
+    ret(b,66541,scene,[0,0])
+    check('ride request %d'%seq,plays(b)==[scene,scene] and not ops(b) and
+          [m for m in b.link.msgs if m['type']=='workshop-ride']==[dict(type='workshop-ride',scene=scene)],b.logs[-5:])
+for seq,centre in enumerate([(-169.747,14.219,-610.08),(-227.004,13.919,-669.496),(-66.03,3.734,-633.148)],5):
+    b=core_bridge(seq)
+    bf.rgf.on_pos(b,centre,0)
+    check('ride on foot %d'%seq,not ops(b))
+    b.r_travel_result(dict(type='travel-result',ctx=0,op='mount',accepted=True,mounted=14,seats=1,order=-1))
+    check('ride mount display %d'%seq,b.ride_mount==14 and 'Mount' in names(b),b.logs[-4:])
+    bf.rgf.on_pos(b,centre,1)
+    bf.rgf.on_pos(b,centre,2)
+    check('ride single checkpoint %d'%seq,[x.get('levelRow') for x in ops(b)]==[4322851+seq],b.logs[-5:])
+    if ops(b):
+        answer(b,accepted=False,reason='outside-workshop-range')
+        bf.rgf.on_pos(b,centre,3)
+        check('ride retry %d'%seq,len(ops(b))==2,b.logs[-4:])
+        answer(b,entry=entry(66541,seq+1))
+        bf.rgf.on_pos(b,centre,4)
+        check('ride advance %d'%seq,b.evmirror.active[66541]['seq']==seq+1 and len(ops(b))==2,b.logs[-4:])
+    b.r_travel_update(dict(type='travel-update',reason='workshop',mounted=0,released=[]))
+    check('ride end %d'%seq,b.ride_mount==0 and 'ActorControl' in names(b),b.logs[-4:])
+env(**patrol63)
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

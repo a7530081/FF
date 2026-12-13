@@ -913,9 +913,13 @@ public sealed class Bridge : IDisposable
             case "quest-op" or "shop-op" or "aetheryte-op":
             case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
                 if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
+                var wasWorkshopRide = type=="quest-op" && (int?)m["questId"]==66541 &&
+                    (string?)m["op"] is "range" or "abandon" && Career().ClientTravel?.Mounted==14;
                 if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer)
                 {
                     Emit(questAnswer);
+                    if (wasWorkshopRide && Career().ClientTravel?.Mounted==0)
+                        Emit(new {type="travel-update",reason="workshop",mounted=0,released=Array.Empty<string>()});
                     if (type == "quest-op" && e27Tribes?.AfterQuest(m, questAnswer, DateTimeOffset.UtcNow) is { } tribeResult) Emit(tribeResult);   // E27 c5-sys-beast-tribes: ledger after the quest host
                     // E26-opening: the quest-result goes out first (front: UpdateQuest and the event's EventFinish), then the zone change
                     if (openingOn && type == "quest-op" && (string?)m["op"] == "accept") OpeningExitOnAccept(m, questAnswer);
@@ -948,6 +952,19 @@ public sealed class Bridge : IDisposable
                 break;
             case TreasureHuntHost.MessageType when treasureHunt is not null: Emit(treasureHunt.Handle(m)); break;   // E27 c5-sys-treasure-hunt: dig (refusals are results)
             case GoldSaucerHost.MessageType when saucer is not null: Emit(saucer.Handle(m)); break;   // E27 wire-gold-saucer: triad-talk record / mgp-sync (refusals are results)
+            case "workshop-ride" when travelHost is not null && quests?.Find(66541)?.IsTrial == true:
+            {
+                if (!clientReady || InDuty || deathReturning || territory!=156 || !runs.RangeAttached ||
+                    StudyPlayerFeet() is not { } feet || RoomWarpNow().InCombat) break;
+                var seq = Career().ClientQuests?.Active.TryGetValue(66541, out var rideProgress) == true ? rideProgress.Seq : -1;
+                if ((seq,(int?)m["scene"]) is not ((4,9) or (5,17) or (6,23) or (7,30))) break;
+                var ride = runs.BoardWorkshopRide(Op("workshop-ride"),1006559,new TravelCtx(territory,false),feet);
+                if (!ride.Accepted) { Console.WriteLine($"WORKSHOP ride refused: {ride.Reason}"); break; }
+                Emit(TravelHost.Result(0,ride));
+                var updated = runs.GetQuestSnapshot(Op("workshop-sync")).Active.Single(x=>x.Quest==66541);
+                Emit(new { type="quest-update", entry=updated });
+                break;
+            }
             case "workshop-entry" when roomWarps is not null:
             {
                 int guideQuest = (int?)m["questId"] ?? 0;

@@ -837,6 +837,9 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if (s.ctx.get('sceneMode') == 'workshop-ride' and run.done and sst.outcome.get('rideConfirmed')
+                and not sst.rules and sst.finished):
+            step.rules.append(dict(type='workshop-ride', scene=run.it['headScene']))
         if (s.ctx.get('sceneMode') == 'workshop-entry' and run.done and sst.outcome.get('workshopConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type='workshop-entry', questId=s.ctx['quest'], scene=run.it['headScene']))
@@ -1198,6 +1201,18 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 66541 and base == 1006559 and act['seq'] in (4,5,6,7):
+            seq = act['seq']
+            scene = {4:9,5:17,6:23,7:30}[seq]
+            it = self.scene_docs.interaction(qid, seq, actor_id=base) if self.scene_docs else None
+            if (plan.get('trial') and self.table.territory == 156 and (s.target & 0xffffffff) == 4265704
+                    and os.environ.get('OF_QUEST_RANGE') == '1' and os.environ.get('OF_QUEST_RANGE_FALLBACK') != '0'
+                    and it and it['headScene'] == scene and len(it['scenes']) == 1):
+                s.ctx.update(quest=qid, seq=seq)
+                self._scene_begin(s, step, dict(it, completesStep=False), 'workshop-ride')
+            else:
+                self._finish(s, step)
+            return
         if qid == 66446 and self.plans.get(qid).get('trial') and (
                 (act['seq'] == 1 and base in (1006407, 1006408, 1006409, 1006410)) or
                 (act['seq'] == 2 and base == 1006407)):

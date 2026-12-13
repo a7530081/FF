@@ -240,6 +240,8 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
+        if k[0] == 66541:
+            return  # Workshop checks use the rider position after movement has been forwarded.
         tracker.client_seen.add(k)
         why = _why_not(flow, tracker, row)
         if why is not None:
@@ -294,6 +296,17 @@ def _evaluate(bridge, pos, now, table):
     table = table or RangeTable.load()
     territory = int(bridge.a.territory)
     rows = armed(table, flow.mirror, territory)
+    if (territory == 156 and getattr(bridge,'ride_mount',0) == 14 and not flow.open
+            and (flow.plans.get(66541) or {}).get('trial')):
+        for point in rows:
+            if (point['questId'] == 66541 and point['seq'] in (5,6,7) and point['levelRow'] == 4322851+point['seq']
+                    and point['eventType'] == TYPE_WITHIN and contains(point,pos)):
+                active = tracker_of(flow)
+                tag = key_of(point)
+                if tag not in active.sent:
+                    active.sent[tag] = 'workshop'
+                    _send(bridge,point,'workshop')
+    rows = [r for r in rows if r['questId'] != 66541]
     for qid, (site, counter) in AMBUSHES.items():
         if territory != (156 if qid == 66538 else 155) or qid not in flow.mirror.active or not (flow.plans.get(qid) or {}).get('trial'):
             continue

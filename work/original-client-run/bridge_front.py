@@ -1693,6 +1693,8 @@ class BridgeConn(e3.E3):
             self.L('TRAVEL home point %d -> ACS 507 (REFERENCE)' % home)
 
     def r_travel_update(self, m):
+        if m.get('mounted') == 0:
+            self.ride_mount = 0
         self.L('TRAVEL update %s' % m)
         steps = []
         seats = self.__dict__.get('pillion_seats') or {}
@@ -2581,6 +2583,12 @@ class BridgeConn(e3.E3):
     def r_quest_result(self, m):
         if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer
         self._events_rules(m)
+        if (rgf is not None and self.evflow is not None and m.get('questId') == 66541 and m.get('op') == 'range'
+                and not m.get('accepted')):
+            tracker = rgf.tracker_of(self.evflow)
+            for tag in list(tracker.sent):
+                if tag[0] == 66541:
+                    tracker.sent.pop(tag)
         if (rgf is not None and self.evflow is not None and m.get('questId') in rgf.AMBUSHES and m.get('op') == 'range'
                 and self.evflow.table.territory == (156 if m['questId']==66538 else 155) and (self.evflow.plans.get(m['questId']) or {}).get('trial')):
             tracker = rgf.tracker_of(self.evflow)

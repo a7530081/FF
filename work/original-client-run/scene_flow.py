@@ -208,6 +208,8 @@ class SceneRun:
         step.outcome = self.outcome
         stop = False
         declined = False
+        if self.q == 66541 and self.npc == 1006559 and scene in (9,17,23,30):
+            self.outcome['rideConfirmed'] = not params
         if role == 'workshop-entry':
             self.outcome['workshopConfirmed'] = params == [1]
         if role == 'select-event-item':
