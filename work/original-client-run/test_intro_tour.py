@@ -1,4 +1,4 @@
-"""E26-intro engineering checks for the front side of the seven 冒險者入門 quests (switch OF_QUEST_INTRO=1, default off).
+"""E26-intro engineering checks for the front side of the eight 冒險者入門 quests (switch OF_QUEST_INTRO=1, default off).
 No sockets, no client, no rules host: the rules answers come from a small Python model of the host ops (the real host is checked by
 tests/Reimagined.IntroTour.Checks and the OriginalFront self-test). Run: python -B test_intro_tour.py (the suite runner does).
 Nothing here proves client behaviour; work/e26/live/intro.md lists what the owner has to look at.
@@ -54,7 +54,7 @@ PLAYABLE_PATH = os.path.join(DATA, 'quests', 'playable.json')
 PLAYABLE = {q['questId']: q for q in jload('data', 'original-client', 'quests', 'playable.json')['quests']}
 TABLE_DOC = jload('data', 'original-client', 'quests', 'intro-tour.json')
 TABLE = {q['questId']: q for q in TABLE_DOC['quests']}
-SEVEN = [65621, 65644, 65659, 65660, 66104, 66105, 66106]
+EIGHT = [65621, 65644, 65645, 65659, 65660, 66104, 66105, 66106]
 DOCS = SF.SceneDocs(os.path.join(DATA, 'quests', 'scenes'))
 SHOPS = F.load_shops(os.path.join(DATA, 'items', 'shops.json'))
 NPCDOC = {}
@@ -81,8 +81,8 @@ gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
 with open(os.path.join(DATA, 'quests', 'intro-tour.json'), encoding='utf-8', newline='') as f:
     raw = f.read()
 check('intro-tour.json is exactly what work/e26/tools/build_intro_tour.py writes (CRLF)', raw == gen.text().replace('\n', '\r\n'))
-check('the table lists exactly the 7 quests of playable.json with capability attune (65645 is not listed there and not built)',
-      sorted(TABLE) == SEVEN == sorted(q for q, v in PLAYABLE.items() if 'attune' in (v.get('capabilities') or [])) and 65645 not in PLAYABLE)
+check('the table lists exactly the 8 quests of playable.json with capability attune',
+      sorted(TABLE) == EIGHT == sorted(q for q, v in PLAYABLE.items() if 'attune' in (v.get('capabilities') or [])) and 65645 in PLAYABLE)
 
 
 def independent(qid):
@@ -104,6 +104,17 @@ def independent(qid):
     aeth_i = next(i for i, t in text.items() if '乙太之光' in t)
     guild_i = next(i for i in (0, 1, 2) if i not in (merchant_i, aeth_i))
     guild = next(b for b in names if b != merchant)
+    if qid == 65645:
+        # ACN returns literals in GetTodoArgs. Independently verify the target-specific
+        # counter guards of IsAnnounce, without using the builder's IsAcceptEvent.
+        assert not todo_counter
+        by_target = {}
+        for st in story['hooks']['IsAnnounce']['steps']:
+            match = re.search(r'p3 == (\w+) and 1 <= p1:GetQuest(UI8[A-F][LH])', st.get('condition') or '')
+            if match and st['args'][0] is False:
+                by_target[story['defines'][match[1]]['value']] = match[2]
+        assert set(by_target) == {8, guild, merchant}
+        todo_counter = {aeth_i: by_target[8], guild_i: by_target[guild], merchant_i: by_target[merchant]}
     gi = story['hooks']['GetEventItems']['steps'][1]
     return dict(aetheryte=todo_counter[aeth_i], guild=(guild, todo_counter[guild_i]), merchant=(merchant, todo_counter[merchant_i]),
                 item=(story['defines']['ITEM0']['value'], re.search(r'GetQuest(UI8[A-F][LH])', gi['args'][1]['expr']).group(1)),
@@ -120,7 +131,7 @@ for qid, row in TABLE.items():
     if not same:
         ok = False; bad.append((qid, ind))
 check('MEASURED-static: per quest the ToDo counter of aetheryte / guild / merchant and the event item counter agree between IsAcceptEvent '
-      '(builder), GetTodoArgs + TC ToDo text (this file) and playable.json todos; four distinct counters each', ok, bad)
+      '(builder), GetTodoArgs (IsAnnounce for 65645) + TC ToDo text (this file) and playable.json todos; four distinct counters each', ok, bad)
 check('the counter of a target differs by city (Ul\'dah: aetheryte BL, guild AL, merchant BH; Gridania: AL, BH, BL; Limsa: BL, AL, BH)',
       {c: next((r['aetheryte']['counter'], r['guild']['counter'], r['merchant']['counter']) for r in TABLE.values() if r['city'] == c) for c in ('uldah', 'gridania', 'limsa')}
       == {'uldah': ('UI8BL', 'UI8AL', 'UI8BH'), 'gridania': ('UI8AL', 'UI8BH', 'UI8BL'), 'limsa': ('UI8BL', 'UI8AL', 'UI8BH')})
@@ -341,20 +352,20 @@ for m in (True, False):
           % ('OF_SCENES_NEW=1' if m else 'default', len(with_module[m])), with_module[m] == without_module[m] and len(with_module[m]) > 60,
           next(((a, b) for a, b in zip(with_module[m], without_module[m]) if a != b), None))
 off = with_module[True]
-check('switch OFF: the seven quests keep capability attune, seq 1 keeps scenesBlocked in OF_SCENES_NEW=1 mode and none is offered',
+check('switch OFF: the eight quests keep capability attune, seq 1 keeps scenesBlocked in OF_SCENES_NEW=1 mode and none is offered',
       all(x[2] == ('attune',) and x[3] for x in off if x[0] == 'caps') and not any(x[2] for x in off if x[0] == 'available')
-      and not any(F._available(World(completed=(66130, 65575, 65643)).plans, World(completed=(66130, 65575, 65643)).mirror, q) for q in SEVEN))
+      and not any(F._available(World(completed=(66130, 65575, 65643)).plans, World(completed=(66130, 65575, 65643)).mirror, q) for q in EIGHT))
 check('switch OFF: no intro note, no intro-todo op, the table file was never opened', not any('intro' in n for n in notes(off)) and
       not any('intro-todo' in x[1] for x in off if x[0] == 'rule') and IT._cache == {})
 
 # ============================================================================================== 4. switch on
 switch(True)
 w0 = World(completed=(66130, 65575, 65643))
-check('switch ON: install lifts attune and the seq-1 scenesBlocked of the 7 quests in memory only (literal, playable.json bytes unchanged) and the 7 are offered',
-      all(w0.flow(182).plans.get(q)['capabilities'] == [] and not next(s for s in w0.plans.get(q)['steps'] if s['seq'] == 1).get('scenesBlocked') for q in SEVEN)
-      and all(F._available(w0.plans, w0.mirror, q) for q in SEVEN) and F.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'}
-      and hashlib.sha256(open(PLAYABLE_PATH, 'rb').read()).hexdigest() == sha_before and w0.plans.intro_quests == set(SEVEN))
-check('switch ON: one log line per plans object names the switch and the quests', len([x for x in w0.logs if x.startswith('intro: OF_QUEST_INTRO=1 serves 7 quests') and 'OF_QUEST_INTRO_FADE_FLAGS=- OF_QUEST_INTRO_TRADE_AID=-' in x]) == 1 and
+check('switch ON: install lifts attune and the seq-1 scenesBlocked of the 8 quests in memory only (literal, playable.json bytes unchanged) and the 8 are offered',
+      all(w0.flow(182).plans.get(q)['capabilities'] == [] and not next(s for s in w0.plans.get(q)['steps'] if s['seq'] == 1).get('scenesBlocked') for q in EIGHT)
+      and all(F._available(w0.plans, w0.mirror, q) for q in EIGHT) and F.SUPPORTED_CAPABILITIES == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup'}
+      and hashlib.sha256(open(PLAYABLE_PATH, 'rb').read()).hexdigest() == sha_before and w0.plans.intro_quests == set(EIGHT))
+check('switch ON: one log line per plans object names the switch and the quests', len([x for x in w0.logs if x.startswith('intro: OF_QUEST_INTRO=1 serves 8 quests') and 'OF_QUEST_INTRO_FADE_FLAGS=- OF_QUEST_INTRO_TRADE_AID=-' in x]) == 1 and
       (w0.flow(130), len([x for x in w0.logs if x.startswith('intro: OF_QUEST_INTRO=1')]))[1] == 1, w0.logs)
 wq = World(completed=(66130, 65575)); wq.flow(182)
 check('switch ON: a quest whose prerequisite is not completed (65644 needs 65643, not listed) is still not offered',
@@ -458,14 +469,14 @@ check('gridania report NPC 繆恩 1000100 @132 is quest-gated: the front lists h
       gate['policy'] == 'quest-gated' and {65621, 65659, 65660, 65564} <= set(gate['questIds']) and (v0, v1, v2) == (True, True, True)
       and next(n for n in npcdoc(130)['npcs'] if n['enpcBaseId'] == 1001353)['spawn']['policy'] == 'standing', (v0, v1, v2))
 
-# every one of the seven, shortest walk (accept, three ToDos, report)
+# every one of the eight, shortest walk (accept, three ToDos, report)
 ok, info = True, []
-for qid in SEVEN:
+for qid in EIGHT:
     w = World(completed=(66130, 65575, 65643))
     w.npc(qid, 'issuer'); w.npc(qid, 'guild'); w.aetheryte(qid); w.npc(qid, 'merchant'); w.npc(qid, 'receiver')
     if qid not in w.mirror.completed or [o[1:] for o in w.rules.ops] != [('accept', None), ('intro-todo', 'guild'), ('attune', None), ('intro-todo', 'aetheryte'), ('intro-todo', 'merchant'), ('complete', None)]:
         ok = False; info.append((qid, w.rules.ops))
-check('all 7 quests: accept, guild, aetheryte, merchant, report complete the quest with exactly 6 rules ops each', ok, info)
+check('all 8 quests: accept, guild, aetheryte, merchant, report complete the quest with exactly 6 rules ops each', ok, info)
 
 # default scene mode (no OF_SCENES_NEW=1): the module does not depend on SceneRun
 w = World(scenes_new=False, completed=(66130,))
@@ -493,7 +504,7 @@ check('scene flags are 0 (INFERRED); OF_QUEST_INTRO_FADE_FLAGS=0xC02 changes onl
 # E27 talk stage: OF_QUEST_SCENE_FLAGS=3 gives the plain offer / guild-talk scenes OF_QUEST_TALK_FLAGS (default 0x800); fade scenes keep FADE_FLAGS
 ROLES_ALL = ('offer', 'accept', 'talk', 'trade', 'after', 'cancel', 'aetheryte', None)
 def all_flags():
-    return [IT._flags(TABLE[q], sc, role) for q in SEVEN for sc in sorted({x for v in TABLE[q]['scenes'].values() for x in (v if isinstance(v, list) else [v])})
+    return [IT._flags(TABLE[q], sc, role) for q in EIGHT for sc in sorted({x for v in TABLE[q]['scenes'].values() for x in (v if isinstance(v, list) else [v])})
             for role in ROLES_ALL]
 base_all = all_flags()
 same = []
@@ -524,12 +535,12 @@ flags3f = [ep.decode_event_play(bytes.fromhex(x[3]))['flags'] for x in log + log
 os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS')
 check('E27 OF_QUEST_SCENE_FLAGS=3: offer 0 and guild talk 3 send 0x800, accept 50 (fade) stays 0; with FADE_FLAGS=0xC02 accept 50 gets 0xC02 (compatible)',
       flags3 == [0x800, 0, 0x800] and flags3f == [0x800, 0xC02, 0x800], (flags3, flags3f))
-on3 = {(q, sc, role): IT._flags(TABLE[q], sc, role) for q in SEVEN for role in ROLES_ALL
+on3 = {(q, sc, role): IT._flags(TABLE[q], sc, role) for q in EIGHT for role in ROLES_ALL
        for sc in sorted({x for v in TABLE[q]['scenes'].values() for x in (v if isinstance(v, list) else [v])})}
 leak = sorted(k for k, v in on3.items() if v and (k[2] not in ('offer', 'talk') or k[1] in TABLE[k[0]]['lastFadeIsFadeOut']))
 hit = sorted({(q, sc) for (q, sc, role), v in on3.items() if v})
-check('E27 OF_QUEST_SCENE_FLAGS=3 on all seven intro quests: only offer / talk roles of non-fade scenes are flagged (trade, after, cancel, aetheryte, accept never)',
-      not leak and all(on3[(q, TABLE[q]['scenes']['offer'], 'offer')] == 0x800 for q in SEVEN), (leak, hit))
+check('E27 OF_QUEST_SCENE_FLAGS=3 on all eight intro quests: only offer / talk roles of non-fade scenes are flagged (trade, after, cancel, aetheryte, accept never)',
+      not leak and all(on3[(q, TABLE[q]['scenes']['offer'], 'offer')] == 0x800 for q in EIGHT), (leak, hit))
 os.environ['OF_QUEST_TALK_FLAGS'] = '0x2000'
 check('E27 OF_QUEST_TALK_FLAGS=0x2000 switches the intro talk value to HIDE_HOTBAR', IT._flags(TABLE[66104], 3, 'talk') == 0x2000)
 os.environ.pop('OF_QUEST_TALK_FLAGS'); os.environ.pop('OF_QUEST_SCENE_FLAGS')
@@ -579,9 +590,9 @@ check('stations 3 (66131 烏, 65564 格, 65998 利): level 4, no capability, pre
       all(PLAYABLE[q]['level'] == 4 and not PLAYABLE[q]['capabilities'] and tuple(PLAYABLE[q]['requirements']['previous']) == p and PLAYABLE[q]['requirements']['previousJoin'] == 'any'
           and PLAYABLE[q]['issuer']['enpcBaseId'] == TABLE[p[0]]['receiver']['enpcBaseId'] for q, p in st3.items()),
       {q: (PLAYABLE[q]['level'], PLAYABLE[q]['capabilities'], PLAYABLE[q]['requirements']) for q in st3})
-check('stations 4 (65737 格, 65999 利): level 4, no capability, previous = station 3, issuer = receiver; 66207 (烏 4) and 65643 / 65645 (利 1 / ACN 2) are not in playable.json',
+check('stations 4 (65737 格, 65999 利): level 4, no capability, previous = station 3, issuer = receiver; 66207 (烏 4) and 65643 (利 1 / ACN 2) are not in playable.json',
       all(PLAYABLE[q]['level'] == 4 and not PLAYABLE[q]['capabilities'] and PLAYABLE[q]['requirements']['previous'] == [p] and PLAYABLE[q]['issuer']['enpcBaseId'] == PLAYABLE[q]['receiver']['enpcBaseId']
-          for q, p in ((65737, 65564), (65999, 65998))) and not any(q in PLAYABLE for q in (66207, 65643, 65645)))
+          for q, p in ((65737, 65564), (65999, 65998))) and not any(q in PLAYABLE for q in (66207, 65643)))
 gear_check = {q: json.dumps(jload('data', 'story', 'scenes', '%d.json' % q)).count('checkEquippedItemLevel') for q in (65737, 65999, 66131, 65564, 65998)}
 check('stations 4 carry a client-side equipped-item-level check in their Lua (checkEquippedItemLevel); stations 3 do not',
       gear_check[65737] > 0 and gear_check[65999] > 0 and not any(gear_check[q] for q in (66131, 65564, 65998)), gear_check)
