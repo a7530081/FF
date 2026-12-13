@@ -60,10 +60,10 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build(*, limsa=False, captain=False):
-    if captain and limsa:
+def build(*, limsa=False, captain=False, shadow=False):
+    if sum((limsa,captain,shadow)) > 1:
         raise SystemExit('choose one trial')
-    selected = (39,) if captain else (35,) if limsa else BATTLES
+    selected = (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
@@ -78,7 +78,7 @@ def build(*, limsa=False, captain=False):
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in selected:
-        section = '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
+        section = '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -106,7 +106,12 @@ def build(*, limsa=False, captain=False):
         entry = d['entry']['actor']
         actors = [dict(kind=entry['listenerKind'], id=int(entry['id']), source='%s entry.actor (%s; confidence %s)' % (
             rel(os.path.join(QB_DIR, '%d.json' % qb)), d['entry'].get('label', ''), d['entry'].get('confidence')))]
-        for kind, aid in ([] if limsa or captain else PROMPT_CLUES[qb]):
+        if shadow:
+            if (quest_id, prompt['seq'], prompt['type'], battle['seq'], d['entry']['promptScene']) != (
+                    66087, 2, 'wait-at-location', 3, 8) or [(o['eobjId'], o['levelRow']) for o in prompt['targetEobj']] != [(2001427,3978247)]:
+                raise SystemExit('QB38: review location')
+            actors = [dict(kind='eobj', id=2001427, source='INFERRED: sequence 2 Level 3978247; original proximity mapping disputed')]
+        for kind, aid in ([] if limsa or captain or shadow else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -197,7 +202,17 @@ def main():
     limsa = '--limsa' in sys.argv
     target = os.path.join(QB_DIR, 'instance-qb35.json') if limsa else OUT
     captain = '--captain' in sys.argv
-    doc = build(limsa=limsa, captain=captain)
+    shadow = '--shadow' in sys.argv
+    doc = build(limsa=limsa, captain=captain, shadow=shadow)
+    if shadow:
+        target = os.path.join(ROOT, 'work', 'codex', 'takeover3', 'arr-city-rules', 'qb38-open.json')
+        doc['switch'] = 'Offline only. No live registration.'
+        b, = doc['battles']
+        b.update(waive=False, waiveReason='OPEN: unidentified placements and post-win cutscene 196', promptScene=8)
+        if (b['territoryTypeId'], b['cfc'], b['start']['levelRow'], len(b['enemies'])) != (271,336,4087657,34) or (
+                sum(e['status']=='bound' for e in b['enemies']) != 16 or
+                sum(e['status']=='open' and e['param'].startswith('INIT_NOTAR') for e in b['enemies']) != 18):
+            raise SystemExit('QB38: review bindings')
     if captain:
         target = os.path.join(QB_DIR, 'instance-qb39.json')
         doc['switch'] = 'OF_QB39=1 with matching instance mode and prompt switches'

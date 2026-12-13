@@ -137,7 +137,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// <summary>Called by StationTrial.BattleEnter after its shared checks (quest known and active, the step is the prompt step or the battle step,
     /// the battle is the step's). Refusals never change the quest.</summary>
     /// <summary>Every refusal of <see cref="Enter"/> before the world is entered; (refusal, null) or (null, def, enemies mode). No state changes.</summary>
-    private (string? Refused, QuestBattleInstanceDef? Def, string Enemies) Gate(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj)
+    private (string? Refused, QuestBattleInstanceDef? Def, string Enemies) Gate(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance)
     {
         var id = q.Id;
         if (!DutyOn()) return ("quest-battle-needs-duty", null, "");                       // the director code of the front is guarded by OF_DUTY=1
@@ -154,7 +154,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             return ("not-a-battle-prompt-step", null, "");
         if ((!atBattle || def.PromptSeq == def.BattleSeq) && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
         // E28 (E27 review S1): a prompt step the win could not pass is refused before the battle, not after it
-        if (!atBattle && !PromptPassable(step, npc, eobj)) return ("prompt-step-not-passable", null, "");
+        if (!atBattle && !PromptPassable(step, npc, eobj, instance)) return ("prompt-step-not-passable", null, "");
         if (def.TerritoryTypeId <= 0 || def.Cfc <= 0 || def.HostTerritoryId <= 0 || def.LevelSync <= 0 || def.TimeLimitMin <= 0) return ("quest-battle-data-incomplete", null, "");
         string enemies;
         if (tokens.Contains(TokenNoEnemies)) enemies = "none";      // E28 build-2: the measurement token wins over a bound table (zone-in without enemies)
@@ -166,22 +166,24 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     }
 
     /// <summary>E28 qb-entry-ct9003: quest-op battle-check in instance mode = every refusal of <see cref="Enter"/> without entering the world.</summary>
-    public QuestOutcome Check(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj)
+    public QuestOutcome Check(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance = 0)
     {
-        var (refused, _, _) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj);
+        var (refused, _, _) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj, instance);
         return new("battle-check", q.Id, refused is null, refused, null, false, false, null, []);
     }
 
     /// <summary>E28 (E27 review S1): the prompt step can be passed the way <see cref="PassPrompt"/> passes it, judged without calling the rules:
-    /// a talk step with an NPC or an object (PassPrompt tries the object, then the step's only target NPC), or an interact-eobj step with an object.
+    /// a talk step with an NPC or an object (PassPrompt tries the object, then the step's only target NPC), or an object interaction (wait-at-location also needs a verified placement in Gate).
     /// Anything else can never be passed and is refused before the battle.</summary>
-    public static bool PromptPassable(QuestStepDef step, int npc, int eobj) =>
-        (step.Type == "talk" && (npc > 0 || eobj > 0)) || (step.Type == "interact-eobj" && eobj > 0);
+    public static bool PromptPassable(QuestStepDef step, int npc, int eobj, int instance = 0) =>
+        (step.Type == "talk" && (npc > 0 || eobj > 0)) || (step.Type == "interact-eobj" && eobj > 0) ||
+        (step.Type == "wait-at-location" && npc == 0 && instance > 0 && step.Qty <= 1 && step.TargetEobjs.Contains(eobj) &&
+         step.TargetEobjPlacements.Contains((eobj, instance)));
 
     public QuestOutcome Enter(QuestDef q, QuestEntry entry, QuestStepDef step, bool atBattle, int questBattleId, int npc, int eobj, int instance)
     {
         var id = q.Id;
-        var (gateRefused, gateDef, enemies) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj);
+        var (gateRefused, gateDef, enemies) = Gate(q, entry, step, atBattle, questBattleId, npc, eobj, instance);
         if (gateRefused is not null) return No(id, gateRefused);
         var def = gateDef!;
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
@@ -274,7 +276,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// uses interact, and only when the rules refuse that, the step's single target NPC (INFERRED, logged).</summary>
     private QuestOutcome PassPrompt(QuestDef q, QuestStepDef step, int npc, int eobj, int instance)
     {
-        if (step.Type == "interact-eobj" && eobj > 0) return runs.QuestInteract(op("quest-interact"), q.Id, eobj, instance, 0);
+        if (step.Type is ("interact-eobj" or "wait-at-location") && eobj > 0) return runs.QuestInteract(op("quest-interact"), q.Id, eobj, instance, 0);
         if (step.Type == "talk" && npc > 0) return runs.QuestTalk(op("quest-talk"), q.Id, npc);
         if (step.Type == "talk" && eobj > 0)
         {

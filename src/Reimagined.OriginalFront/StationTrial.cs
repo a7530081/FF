@@ -96,7 +96,7 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
         var (refused, q, entry, step, atBattle) = Shared("battle-check", questId, questBattleId);
         if (refused is not null) return refused;
         if (mode == BattleInstance)
-            return Instance is { } host ? host.Check(q, entry, step, atBattle, questBattleId, npc, eobj) : N("quest-battle-data-incomplete");
+            return Instance is { } host ? host.Check(q, entry, step, atBattle, questBattleId, npc, eobj, instance) : N("quest-battle-data-incomplete");
         if (mode == BattlePrompt) return N(NotServed);
         if (!atBattle && !QuestBattleInstanceHost.PromptPassable(step, npc, eobj)) return N("prompt-step-not-passable");
         return new("battle-check", questId, true, null, null, false, false, null, []);

@@ -103,6 +103,71 @@ var baronTrial=QuestCatalog.LoadTrial(baronPath,original);
 Need(baronTrial.Quests.Keys.Except(plain.Quests.Keys).SequenceEqual([69389]) &&
      baronTrial.Find(69389)?.Step(1)?.Kills is [{EventLevelRow:4142933,BNpcNameId:328}],"baron trial identity");
 
+var shadowDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var shadowRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-cap-3/66087.json")))!["definition"]!.DeepClone();
+shadowDoc["quests"]!.AsArray().Add(shadowRow);
+var shadowPath=Path.Combine(sandbox,"shadow.json");
+File.WriteAllText(shadowPath,shadowDoc.ToJsonString());
+var shadowCat=QuestCatalog.LoadTrial(shadowPath,original);
+var shadowDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb38-open.json"))[66087];
+Need(!shadowDef.Waive && !shadowDef.AllBound && shadowDef.Enemies.Count==34 && plain.Find(66087)==null,"QB38 stays offline");
+
+void CheckShadow(string job)
+{
+    const int id=66087, site=2001427, placement=3978247;
+    var s=Fresh(job,shadowCat,oldTable,true);
+    Yes(s.QuestAccept(Op(),id,1001353),"shadow offer");
+    No(s.QuestHandOver(Op(),id,1004005),"letter wrong NPC");
+    Yes(s.QuestHandOver(Op(),id,1004002),"Owyne letter");
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+    Need(Seq()==2,"wait after letter");
+    No(s.QuestTalk(Op(),id,1004002),"reminder cannot advance");
+    var aid=new StationTrial(StationTrial.Parse(null,"aid-win",""),shadowCat,s,_=>Op(),_=>{});
+    No(aid.BattleCheck(id,38,0,site,placement),"no implicit aid check for location");
+    No(aid.BattleEnter(id,38,0,site,placement),"no implicit aid victory");
+    var table=new Dictionary<int,QuestBattleInstanceDef>{{id,shadowDef}};
+    QuestBattleInstanceHost Host(string tokens)=>new(table,shadowCat,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(tokens))
+    {
+        DutyOn=()=>true,
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==271 && def.Cfc==336 && !story.Enemies.Any(),"QB38 no-enemy measurement only");
+            return (null,new QuestBattleSpot(141,1,2,3,0.5));
+        }
+    };
+    var st=new StationTrial(StationTrial.Parse(null,"instance",""),shadowCat,s,_=>Op(),_=>{}) {Instance=Host("")};
+    Need(st.BattleCheck(id,38,0,site,placement).Reason=="quest-battle-disabled","disabled QB38");
+    table[id]=shadowDef with {Waive=true};
+    Need(st.BattleCheck(id,38,0,site,placement).Reason=="quest-battle-enemies-unbound","unknown helpers remain closed");
+    // In-memory measurement host only. Never make up names for the 18 unidentified placements.
+    var battle=Host("noenemies");
+    var stub=new StationTrial(StationTrial.Parse(null,"instance",""),shadowCat,s,_=>Op(),_=>{}) {Instance=battle};
+    No(stub.BattleEnter(id,38,1004002,0,0),"no prompt at letter");
+    No(stub.BattleCheck(id,38,0,site,0),"no missing placement");
+    No(stub.BattleEnter(id,38,0,site,placement+1),"no wrong placement");
+    Yes(stub.BattleCheck(id,38,0,site,placement),"QB38 location");
+    foreach(var outcome in new[]{"lost","won"})
+    {
+        Yes(stub.BattleEnter(id,38,0,site,placement),"QB38 synthetic enter");
+        Need(Seq()==2 && battle.TakePendingEnter()!=null,"QB38 no early credit");
+        var r=battle.Result(outcome)!.Value;
+        Need(r.Quest.Count==(outcome=="won"?2:0) && r.Quest.All(x=>x.Accepted),"QB38 simulated result");
+        Need(battle.Return()!=null && Seq()==(outcome=="won"?255:2),"QB38 retry");
+    }
+    // Only the rules path. No claim that the client has played scene 10.
+    Yes(s.QuestComplete(Op(),id,1004003,-1),"shadow report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66177,1004002),"dinner offer");
+    No(s.QuestTalk(Op(),66177,1004093),"wrong dinner order");
+    Yes(s.QuestTalk(Op(),66177,1001353),"dinner first");
+    Yes(s.QuestTalk(Op(),66177,1004093),"dinner second");
+    No(s.QuestComplete(Op(),66177,1001353,-1),"dinner needs handover");
+    Yes(s.QuestHandOver(Op(),66177,1001353),"dinner trade");
+    Yes(s.QuestComplete(Op(),66177,1001353,-1),"dinner report");
+    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(done.Active.Count==0 && done.Completed.Contains(id) && done.Completed.Contains(66177),"dinner reload");
+}
+
 void CheckCaptain(string job,QuestCatalog cat,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=65872, npc=1003816;
@@ -572,9 +637,10 @@ try
             CheckStone(job,order);
             CheckBaron(job);
             CheckCaptain(job,captainTrial,bindings);
+            CheckShadow(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66164:0,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66177:0,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");
