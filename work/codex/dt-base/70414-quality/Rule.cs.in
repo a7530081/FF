@@ -1,0 +1,69 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool routejoinproofEnabled;
+    public void AttachRouteJoinProof(bool enabled=false)=>routejoinproofEnabled=enabled;
+    private bool RouteJoinProofManaged(int id)=>routejoinproofEnabled && id is 70414 or 70417 or 70420;
+    public sealed record RouteJoinProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly RouteJoinProofRow[] RouteJoinProofRows=[
+__ROWS__
+    ];
+    public sealed record Meal70414(FixedQualityReview.Context Context,FixedQualityReview.Delta Inventory,
+        bool? Settled,bool? Cancelled,bool? Isolated);
+    public sealed record RouteJoinProofReceipt(RouteKey Key,string Event,RouteJoinProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,bool? Obtained=null,int? Source=null,int? Range=null,bool? Phase=null,string? Film=null,int? Choice=null,Meal70414? Quality=null);
+    public QuestOutcome VisitRouteJoinProof(Operation op,RouteJoinProofReceipt e,Func<RouteKey,RouteJoinProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("routejoinproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        if((claim && x.Id==70414)!=(e.Quality!=null))return No();
+        string? film=claim?x.Id switch {70417=>"3290",70420=>"3294,3295",_=>null}:null;
+        int? item=x.Id==70417 && x.Stage is 4 or 5?2003483:null;
+        if(e.Item!=item || (x.Id==70417 && x.Stage==4?e.Obtained!=true:e.Obtained!=null) ||
+           (x.Id==70414 && x.Stage==2?e.Range!=10654618:e.Range!=null) ||
+           (x.Id==70420 && x.Stage==2?e.Source!=1185:e.Source!=null) ||
+           ((x.Id,x.Stage) is (70414,1) or (70417,3)?e.Phase!=true:e.Phase!=null))return No();
+        if(!enabled || !RouteJoinProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !RouteJoinProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="routejoinproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                bool high=false;
+                if(x.Id==70414){
+                    if(e.Quality is not {} proof)return No();
+                    var key=new FixedQualityReview.Context(k.Quest,k.Attempt,k.Actor,op.Id,e.Choice!.Value);
+                    var obs=new FixedQualityReview.Observation(proof.Context,proof.Settled,proof.Cancelled,proof.Isolated,[proof.Inventory]);
+                    if(FixedQualityReview.Match(key,obs,true) is not [{Item:44074,Count:2,Quality:bool quality}])return No();
+                    high=quality;
+                }
+                return PayRouteJoinProof(c,k.Quest,x.Actor,e.Choice!.Value,high,true);
+            }
+            var group=RouteJoinProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("routejoinproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("routejoinproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
