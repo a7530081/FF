@@ -28,7 +28,14 @@ for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.js
     assert not unknown and required <= selected <= names, (path, required - selected, selected - names)
     assert all(why[name] == path for name in selected)
 assert {s.name for s in run.select_only('ThmRotation*,ThmRotation', every)} == {'ThmRotation', 'ThmRotation-enabled'}
-for value in ('RoleActions,typo', 'nonexistent*', 'RoleActions,', ' '):
+route = {s.name for s in run.select_only('@arr-route', every)}
+systems = {s.name for s in run.select_only('@arr-systems', every)}
+assert {'ArrCities', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
+assert {'ManualCraft', 'Gathering', 'Duty', 'solo-catalogs'} <= systems
+combined = run.select_only('@arr-systems,@arr-route,Quests', every)
+assert len(combined) == len(systems | route)
+assert all(not s.skip and s.tier == 'fast' and not s.group for s in combined)
+for value in ('@arr-missing', '@arr-route,typo', 'RoleActions,typo', 'nonexistent*', 'RoleActions,', ' '):
     try:
         run.select_only(value, every)
     except ValueError:

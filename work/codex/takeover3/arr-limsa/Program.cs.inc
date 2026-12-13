@@ -5,9 +5,27 @@ using Reimagined.OriginalFront;
 using System.Text.Json;
 
 var root = Path.GetFullPath(args[0]);
+#if ARR_SUITE
+var parent = Path.GetFullPath(args[1]);
+if (!parent.StartsWith(Path.Combine(root,"work","e27","suite","results")+Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+    || Path.GetFileName(parent)!="tmp") throw new ArgumentException("Expected suite scratch path");
+var sandbox = Directory.CreateDirectory(Path.Combine(parent, "limsa-" + Guid.NewGuid().ToString("N"))).FullName;
+var questFolder = "data/original-client/quests";
+var stageDir = Path.Combine(sandbox,questFolder);
+Directory.CreateDirectory(Path.Combine(stageDir,"trial"));
+File.Copy(Path.Combine(root,questFolder,"trial/65643.json"),Path.Combine(stageDir,"trial/65643.json"));
+var acn = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,questFolder,"e27-gap-data-2/65645.json")))!;
+var extra = acn["definition"]!.AsObject();
+extra["trial"] = new System.Text.Json.Nodes.JsonObject { ["status"]="OPEN synthetic only" };
+File.WriteAllText(Path.Combine(stageDir,"trial/65645.json"),extra.ToJsonString());
+var tour = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,questFolder,"intro-tour.json")))!;
+tour["quests"]!.AsArray().Add(acn["introTourRow"]!.DeepClone());
+File.WriteAllText(Path.Combine(stageDir,"intro-tour.json"),tour.ToJsonString());
+#else
 var sandbox = Path.GetFullPath(args[1]);
 if (!sandbox.StartsWith(Path.Combine(root, "work", "e27", "suite", "tmp", "arr-limsa-"), StringComparison.OrdinalIgnoreCase))
     throw new ArgumentException("Dedicated scratch required");
+#endif
 var itemsPath = Path.Combine(root, "data/original-client/items/items.json");
 var items = ItemCatalog.Load(itemsPath);
 var starter = StarterData.Load(root);
@@ -18,8 +36,8 @@ var original = Path.Combine(root, "data/original-client/quests/playable.json");
 var plain = QuestCatalog.Load(original);
 var oldTable = IntroTourTable.Load(root);
 var candidate = IntroTourTable.Load(sandbox);
-var trial = QuestCatalog.Load(QuestTrial.Resolve(original, root, Path.Combine(sandbox, "only43"), [65643], Console.WriteLine));
-var both = QuestCatalog.Load(QuestTrial.Resolve(original, sandbox, Path.Combine(sandbox, "both"), [65643,65645], Console.WriteLine));
+var trial = QuestCatalog.LoadTrial(QuestTrial.Resolve(original, root, Path.Combine(sandbox, "only43"), [65643], Console.WriteLine), original);
+var both = QuestCatalog.LoadTrial(QuestTrial.Resolve(original, sandbox, Path.Combine(sandbox, "both"), [65643,65645], Console.WriteLine), original);
 void Need(bool b, string why) { if (!b) throw new InvalidDataException(why); }
 Need(plain.Find(65643) == null && plain.Find(65645) == null && oldTable.Find(65645) == null, "base changed");
 Need(trial.Find(65643) != null && trial.Find(65645) == null && both.Find(65645) != null, "scratch trial failed");
@@ -33,13 +51,15 @@ foreach (var catalog in new[] {plain,trial,both})
 }
 int token = 0;
 Operation Op() => new("limsa-" + ++token,"test-owner","test-character");
-RunService Fresh(string job, QuestCatalog catalog, IntroTourTable? table)
+string? syntheticFile = null;
+RunService Fresh(string job, QuestCatalog catalog, IntroTourTable? table, bool reload = false)
 {
-    var s = new RunService(skills, Path.Combine(sandbox,"synthetic",Guid.NewGuid().ToString("N"),"synthetic.json"));
+    if (!reload) syntheticFile = Path.Combine(sandbox,"synthetic",Guid.NewGuid().ToString("N"),"synthetic.json");
+    var s = new RunService(skills, syntheticFile ?? throw new InvalidOperationException("no synthetic character"));
     s.AttachItems(items,starter);
     s.AttachQuests(catalog,shops);
     if (table != null) s.AttachIntroTour(table);
-    s.CreateCharacter(Op(),job);
+    if (!reload) s.CreateCharacter(Op(),job);
     return s;
 }
 void Yes(QuestOutcome action, string label) => Need(action.Accepted, $"{label}: {action.Reason}");
@@ -168,7 +188,16 @@ foreach (var job in new[]{"MRD","ACN"})
             No(s.QuestComplete(Op(),65998,1002626,0),"single reward");
             Yes(s.QuestAccept(Op(),65999,cat.Find(65999)!.IssuerNpc),"verify next");
         }
-        var done=s.GetQuestSnapshot(Op()).Completed;
+        var saved=s.GetQuestSnapshot(Op());
+        var done=saved.Completed;
+        var resumed=Fresh(job,cat,job=="MRD"?oldTable:candidate,true);
+        var after=resumed.GetQuestSnapshot(Op());
+        Need(after.Level==saved.Level && after.Completed.Order().SequenceEqual(done.Order())
+             && after.Active.Count==1 && after.Active.Single().Quest==65999
+             && after.Active.Single().Seq==saved.Active.Single().Seq,
+             $"reload drift {job}/{order} level {finalLevel}->{saved.Level}->{after.Level} active {saved.Active.Count}->{after.Active.Count}");
+        if(order=="agm") Console.WriteLine($"reload {job}: entry {finalLevel}, saved {saved.Level}, restored {after.Level}");
+        No(resumed.QuestComplete(Op(),65998,1002626,0),"duplicate reward after reload");
         Need(done.Contains(65643)&&done.Contains(intro)&&!done.Contains(job=="MRD"?65645:65644),"only one variant");
         var result=new {job,order,initial,firstLevel,firstExp=a.Reward?.Exp,intro,introLevel,introExp=b.Reward?.Exp,side,sideExp,classLevel,blockedAfterStarter,follow,followExp,finalLevel,
             next=next.Accepted?"accepted":next.Reason,complete65998=done.Contains(65998)};

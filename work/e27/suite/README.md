@@ -292,3 +292,13 @@ Geometry.Checks 只能用 `--only Geometry` 單獨跑。原因有三：
 | `tools/suite/tests/replay_host/` | 從 lane 取出的 stdio 主機與重放測試 |
 | `work/e27/suite/artifacts/` | 常駐建置輸出（不進 git） |
 | `work/e27/suite/results/` | 每次執行的結果 |
+
+## 2.0 開發中快速定位
+
+只查三城任務與戰鬥時選 `@arr-route`。改到商店、旅行、製作、採集與副本時選 `@arr-systems`。兩者可以合併，重疊項只跑一次。這兩組不選取桌面測試、連接埠群組或需要全量區域建圖的長測試。主機完整測試仍在 fast 與 full。
+
+```powershell
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py fast --parallel-offline --only '@arr-route,@arr-systems'
+```
+
+加上 `--list` 可先列清單。2026-12-13 的 192717-fast 首輪涵蓋 43 組，建置 12.7 秒、整輪 36.9 秒。套件會隨案例擴充，時間受機器負載影響。里程碑仍跑 full，另查 background_errors。

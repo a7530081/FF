@@ -200,6 +200,13 @@ def suites(args, rundir):
     out.append(Suite('arr-status', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/arr-status/recompute.py', '--check'],
                      protects='ARR status and three city station consistency'))
+    dotnet('ArrLimsa', 'Reimagined.ArrLimsa.Checks', 'fast', 'Limsa class routes with scratch-only ACN variant',
+           [ROOT, os.path.abspath(tmp)])
+    dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
+           [ROOT, os.path.abspath(tmp)])
+    out.append(Suite('arr-entry', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     'work/codex/takeover3/arr-gridania/entry_check.py'],
+                     protects='QB11 and QB35 native prerequisites and data gaps'))
     dotnet('KitHooks', 'Reimagined.E28KitHooks.Checks', 'fast', 'Detached failure and combined opt-in job checks',
            [ROOT, os.path.abspath(tmp)])
     dotnet('GeometrySynthetic', 'Reimagined.Geometry.Checks', 'fast', 'Wall-plane and flood selection checks',
@@ -581,10 +588,25 @@ def py_dependents(module):
     return sorted('py:%s.py' % m for m in users if m.startswith('test_'))
 
 
+# Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
+ARR_GROUPS = {
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+                   'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
+                   'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
+                   'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',
+                   'py:test_qb*', 'py:test_trade_multi.py', 'py:test_station_flow.py',
+                   'py:test_scene_flow.py', 'py:test_event_abort.py', 'suite-selection'),
+    '@arr-systems': ('Travel', 'travel-wire', 'Quests', 'ManualCraft', 'Crafting', 'craft-replay',
+                     'Gathering', 'solo-catalogs', 'check_travel_data', 'Duty', 'check_duty_data',
+                     'enc-arr-d*', 'suite-selection'),
+}
+
+
 def select_only(patterns, every):
     names = {s.name for s in every}
     chosen = set()
-    for p in (s.strip() for s in patterns.split(',')):
+    tokens = [token.strip() for token in patterns.split(',')]
+    for p in (item for token in tokens for item in ARR_GROUPS.get(token, (token,))):
         matches = {name for name in names if name == p or p.endswith('*') and name.startswith(p[:-1])}
         if not matches:
             raise ValueError('unknown suite or empty pattern: ' + repr(p))
@@ -712,7 +734,7 @@ def main():
     ap.add_argument('--desktop', action='store_true', help='also run the tests that open real desktop windows')
     ap.add_argument('--workers', type=int, default=0, help='parallel suites (default: logical CPUs / 2, at most 16)')
     ap.add_argument('--build-m', default='', help='msbuild -m value (default: msbuild decides)')
-    ap.add_argument('--only', default='', help='comma list of suite names (prefix* allowed) instead of the tier set')
+    ap.add_argument('--only', default='', help='comma list of names, prefix*, @arr-route or @arr-systems instead of the tier set')
     ap.add_argument('--no-build', action='store_true', help='reuse the artifacts as they are (the stale guard still applies)')
     ap.add_argument('--keep-tmp', action='store_true')
     ap.add_argument('--wait-idle', type=float, default=0, help='minutes to wait until no foreign suite process runs')
