@@ -1,0 +1,108 @@
+diff --git a/src/Reimagined.Runs/EventRequiem.cs b/src/Reimagined.Runs/EventRequiem.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRequiem.cs
+@@ -0,0 +1,103 @@
++#nullable enable
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool requiemEnabled;
++    public void AttachRequiemRoute(bool enabled=false)=>requiemEnabled=enabled;
++    private bool RequiemManaged(int quest)=>requiemEnabled && quest==68721;
++    public sealed record RequiemContact(RouteKey Key,string Id,int Slot,int Scene,int Actor,int Place,int Area,
++        bool? Yes,bool? Finished,bool? Cancelled,int Before,int After,long Instance,string Result,int? AL,string Previous);
++    public sealed record RequiemScene(RouteKey Key,string Id,string Previous,int Scene,bool? Dispatched,bool? Finished,
++        bool? Cancelled,string Films,int? Position0=null,int? Position1=null,int? Created=null);
++    public sealed record RequiemArrival(RouteKey Key,string Id,int Before,int After,long Instance,string Result,
++        bool? Arrived,bool? InOrder,bool? ObservedTransition,int Order,bool? ContactObserved,RequiemContact? Contact,
++        bool? GateObserved,RequiemContact? Gate,string Previous);
++    public sealed record RequiemVisit(RouteKey Key,string Id,int Stage,int Slot,int Actor,int Place,int Area,
++        int Scene,string Films,bool? Finished,bool? Cancelled,bool? Dispatched,
++        BattleTransition.Event? Win=null,RequiemArrival? Back=null,int? Arg0=null,int? Arg1=null,int? StaffRoll=null,bool? PaidScene=null,RequiemScene? Extra=null);
++    private static object RequiemRequest(Operation op,RequiemVisit[] visits)=>new {kind="requiem-route",op.CharacterId,visits};
++    private static string RequiemDigest(RequiemVisit[] trail)=>Convert.ToHexString(
++        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
++    public QuestOutcome RequiemRoute(Operation op,RequiemVisit[] visits,Func<RouteKey,RequiemVisit?>? host,bool enabled=false)
++    {
++        QuestOutcome No()=>Refuse("requiem-route",68721,"missing-proof");
++        if(!enabled || !requiemEnabled || visits is not {Length:>=1 and <=5} ||
++           visits[^1] is not {Key:{Quest:68721,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
++           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
++           visits.Any(x=>x?.Key!=k) || visits.Select(x=>x.Id).Distinct().Count()!=visits.Length || e.Stage!=(visits.Length==5?255:visits.Length-1) ||
++           (e.Stage==1)!=(e.Win!=null) || (e.Stage is 2 or 3)!=(e.Back!=null) ||
++           (e.Stage!=3 && e is not {Arg0:null,Arg1:null,StaffRoll:null}) ||
++           (e.Stage!=255 && e.PaidScene!=null) || (e.Stage is 2 or 3)!=(e.Extra!=null))return No();
++        var ids=new HashSet<string>();
++        foreach(var visit in visits){
++            if(!ids.Add(visit.Id))return No();
++            foreach(var id in new[]{visit.Win?.Confirmation,visit.Back?.Gate?.Id,visit.Back?.Contact?.Id,visit.Extra?.Id})
++                if(id!=null && (string.IsNullOrWhiteSpace(id)||!ids.Add(id)))return No();
++        }
++        if((e.Stage,e.Slot,e.Actor,e.Place,e.Area,e.Scene,e.Films) is not (
++            (0,-1,1026804,7722044,621,1,"") or (1,0,1026845,7739239,829,2,"") or
++            (2,3,5020000,9940107,418,6,"1889,1890,1891") or (3,6,5020000,7775332,351,10,"1892,1893") or
++            (255,14,1026990,7746829,351,18,"")))return No();
++        return store.Mutate(op,RequiemRequest(op,visits),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            var rules=QRules();
++            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:70} q ||
++               host?.Invoke(k)!=e)return No();
++            if(e.Stage==0){
++                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([68720]) || IsGuildJoin(q) ||
++                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
++                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
++                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
++                accepted.RequiemHistory=RequiemDigest(visits);
++                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
++            }
++            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
++               p.RequiemHistory!=RequiemDigest(visits[..^1]))return No();
++            switch(e.Stage){
++                case 1:
++                    if(e.Win is not {} win || win.Result!=e.Id ||
++                       BattleTransition.Apply(rules,log,k,win,_=>win,true)==null)return No();
++                    break;
++                case 2:
++                case 3:
++                    if(e.Back is not {Arrived:true,ObservedTransition:true,InOrder:true} b ||
++                       b.Key!=k || b.Id!=e.Id || b.Before!=e.Stage || b.After!=q.NextSeq(e.Stage) ||
++                       b.After!=(e.Stage==2?3:255) || b.Order!=e.Stage-1 || e.Extra is not {Dispatched:true,Finished:true,Cancelled:false} extra ||
++                       extra.Key!=k || string.IsNullOrWhiteSpace(extra.Id) || extra.Previous!=visits[^2].Id ||
++                       visits[1].Win is not {} w || b.Instance!=w.Instance || b.Result!=w.Result ||
++                       b.Id==w.Confirmation || b.ContactObserved!=(b.Contact!=null) || b.GateObserved!=(b.Gate!=null) ||
++                       q.Step(e.Stage) is not {Type:"unresolved",TargetEobjs.Count:0} step)return No();
++                    bool Valid(RequiemContact x)=>x is {AL:0,Yes:true,Finished:true,Cancelled:false,Before:2,After:2}
++                        && x.Key==k && x.Instance==w.Instance && x.Result==w.Result && !string.IsNullOrWhiteSpace(x.Id)
++                        && x.Id!=w.Confirmation && visits.All(prior=>prior.Id!=x.Id);
++                    if(e.Stage==2){
++                        if(extra is not {Scene:3,Films:"1887,2123",Position0:null,Position1:null,Created:null} ||
++                           b.Previous!=(b.Contact?.Id??extra.Id) || (b.Contact!=null && b.Contact.Previous!=(b.Gate?.Id??extra.Id)) ||
++                           (b.Gate!=null && b.Gate.Previous!=extra.Id))return No();
++                        if(!step.TargetNpcs.Order().SequenceEqual([1026804,1026845]))return No();
++                        if(b.Gate is {} gate && (!Valid(gate) || gate is not {Slot:5,Scene:4 or 9,Actor:1026804,Place:7722044,Area:621}
++                           || b.Contact==null || gate.Id==b.Contact.Id))return No();
++                        if(b.Contact is {} x && (!Valid(x) ||
++                           x is not {Slot:4,Scene:8,Actor:1026845,Place:7739239,Area:829}))return No();
++                    }else{
++                        if(extra is not {Scene:7,Films:"",Position0:7741252,Position1:7741251,Created:1017682} || b.Previous!=extra.Id ||
++                           b.Gate!=null || b.Contact!=null || step.TargetNpcs.Count!=0 ||
++                           visits[2].Back is not {} prior || prior.Contact?.Id==e.Id || prior.Gate?.Id==e.Id ||
++                           e.Arg0!=(log.Completed.Contains(66738)?1:0) || e.Arg1!=(log.Completed.Contains(66031)?1:0) ||
++                           e.StaffRoll!=5)return No();
++                    }
++                    QuestRules.Advance(q,p);
++                    break;
++                case 255:
++                    if(e.PaidScene!=true)return No();
++                    return PayRequiem(c,k.Quest,e.Actor,-1,true);
++                default:return No();
++            }
++            p.RequiemHistory=RequiemDigest(visits);
++            return new QuestOutcome("requiem-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
