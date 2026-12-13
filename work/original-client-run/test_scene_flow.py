@@ -161,23 +161,37 @@ for doc, qid in ((missing, missing['quest']['id']), (partial, qq), (bd, qq + 1))
     result = denied.on_result('win')
     check(not result.travel and not result.rules, 'no simulated victory after refused entry')
 
-# --- 7. every interaction of every quest plays through with all-1 returns and ends in exactly one finish
-n = 0
+# --- 7. Check close-once semantics on the shipped maps and every staged E27 alternative.
 import glob
-for f in glob.glob(os.path.join(LANE, 'quests', 'scenes', '[0-9]*.json')):
-    d = json.load(open(f, encoding='utf-8'))
+main_maps = sorted(glob.glob(os.path.join(LANE, 'quests', 'scenes', '[0-9]*.json')))
+alternates = sorted(glob.glob(os.path.join(LANE, 'quests', 'e27-gap-data-*', 'scenes', '[0-9]*.json')))
+check(len(main_maps) >= 521 and len(alternates) >= 6, 'missing scene fixtures')
+n = attempts = negative = 0
+for f in main_maps + alternates:
+    with open(f, encoding='utf-8') as file:
+        d = json.load(file)
     for m in d['interactions']:
-        r = sf.SceneRun(d['questId'], m, d['questId'], T)
-        st = [r.start()]
-        guard = 0
-        while not r.done and guard < 40:
-            st.append(r.on_return(r.cur, [1, 0, 0, 0]))
-            guard += 1
         n += 1
-        if not (r.done and starts(*st) == 1 and finishes(*st) == 1):
-            check(False, 'quest %s seq %s did not close once' % (d['questId'], m['sequence']))
-check(n > 1000, 'walked %d interactions' % n)
-check(True, 'ok')
+        for params in ([1, 0, 0, 0], [0], []):
+            r = sf.SceneRun(d['questId'], m, d['questId'], T)
+            st = [r.start()]
+            label = '%s seq %s scene %s answer %s' % (os.path.relpath(f, LANE), m['sequence'], r.cur, params)
+            for _ in range(40):
+                if r.done:
+                    break
+                current = r.cur
+                role = r.by_scene[current]['role']
+                action = r.on_return(current, params)
+                st.append(action)
+                if role in ('offer', 'item-hand-over', 'reward', 'quest-battle-prompt') and not params[:1] == [1]:
+                    negative += 1
+                    check(not action.rules, 'unexpected operation on decline ' + label)
+            check(r.done and starts(*st) == 1 and finishes(*st) == 1, 'did not close once ' + label)
+            stale = r.on_return(m['headScene'], [1])
+            check(not stale.rules and not stale.packets and not stale.travel, 'late return ' + label)
+            attempts += 1
+check(n > 1000 and negative > 0, 'walked %d interactions' % n)
+print('scene maps', len(main_maps), 'alternatives', len(alternates), 'attempts', attempts, 'declines', negative)
 
 # --- E19: guild dialogue 65719 (stepType guild-join-dialogue): [1] = join (E21 P4: boolean Yes; 7 was the call index) -> complete op (no reward); anything else -> finish, no rules
 gj = DOCS.interaction(65719, 0, actor_id=1002279)
