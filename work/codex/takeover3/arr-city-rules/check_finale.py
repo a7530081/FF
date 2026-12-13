@@ -113,6 +113,35 @@ assert enemy['position']==point['position'] and enemy['yaw']==point['rotationRad
 gap = math.dist(effect['position'],point['position'])
 assert gap < .05
 print('5061 legacy candidate only:',name,'4305720 vs SG88/9142217',round(gap,4),'m')
+# Two same-name actors. SG87 confirms the rooms, not the phase controller.
+assert ic[20082]['ContentDirectorManagedSG']==87
+offset = dict(struct.iter_unpack('>II',raw[32:32+index_size]))[87]
+size,n = struct.unpack_from('>IH',raw,offset)
+assert n==6
+ids = [struct.unpack_from('>HIB',raw,offset+6+i*10) for i in range(n)]
+trial830 = read('data/original-client/spawns/encounters/1048.json')
+assert trial830['territory']==dict(territoryType=1048,bg='w1d5')
+assert trial830['x_arr']['contentFinderCondition']['contentFinderConditionId']==830
+assert len(trial830['ambient'])==2
+for i,(site,base_id,sound,pop) in enumerate([(4305689,1974,9280280,4305699),(4305719,1975,9302224,4305700)]):
+    assert (4+i,sound,0) in ids
+    anchor, = [x for x in markers['sounds'] if f'/{sound}/' in x['id']]
+    g,p = placement[site]
+    t = trial830['ambient'][i]
+    pt, = t['points']
+    assert t['sourceGroup']==g['groupKey']==f'1044.ambient.2137.{base_id}'
+    assert t['groupKey']==f'1048.ambient.2137.{base_id}'
+    assert pt and all(p[k]==v for k,v in pt.items())
+    assert pt['instanceId']==site and pt['layer']==f'LVD_bnpc_boss_0{i+1}' and pt['level']==50
+    assert t['bnpcBase']==g['bnpcBase'] and t['bnpcBase']['value']==base_id
+    assert t['bnpcName']==g['bnpcName'] and t['bnpcName']['id']['value']==2137
+    assert t['bnpcName']['tcName']['value']==battle_row('BNpcName',2137)['Singular']
+    actor = battle_row('BNpcBase',base_id)
+    assert actor['ModelChara']==307 and actor['Rank']==t['x_arr']['bnpcBaseSheet']['value']['rank']==2
+    gap = math.dist(anchor['position'],pt['position'])
+    approach = math.dist(pops[pop]['position'],pt['position'])
+    assert gap<16 and 25<approach<35
+    print('IC20082 adapted',site,base_id,'SG87 distance',round(gap,2),'pop',pop,round(approach,2))
 # Guide and companion paths independently refer to the same CFC.
 dawn = C.S.read(C.EXD,'DawnContent')
 objects = C.S.read(C.EXD,'EObj',rows={2002710,2002711,2012614,2002544,2012580})
