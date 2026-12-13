@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65917, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -323,7 +323,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65981,69391):
+    for qid in (65711,65917,65981,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -434,7 +434,7 @@ FOOTPRINTS = [(1,2002196,4301694,2),(2,2002197,4301697,10),(3,2002198,4301701,16
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65981,69391):
+    if qid in (65711,65917,65981,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid==65981 and qid not in instance_quests()):
             return None
@@ -731,6 +731,12 @@ def route_quest_eobj(flow, s, step, entry):
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(148,1,2000010,1450121)
                 or [sc['scene'] for sc in scenes]!=[3] or int(act['vars'][0]) & 15):
             return stop('wrong or already collected nest')
+        it = dict(it, completesStep=True)
+    elif qid == 65917:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(148,1,2001006,3838947)
+                or [sc['scene'] for sc in scenes]!=[1]):
+            return stop('wrong raptor nest')
+        # Send the interaction only. The stage advances on two distinct field defeats.
         it = dict(it, completesStep=True)
     elif qid == 65711:
         if (seq!=1 or flow.table.territory!=148 or not encounter_entry(flow.plans,qid) or

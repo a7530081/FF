@@ -35,6 +35,33 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     /// set together with StationBattleEnter. Without it the op stays "unknown-op".</summary>
     public Func<int, int, int, int, int, QuestOutcome>? StationBattleCheck { get; set; }
     private bool EventEnemiesOn => EventEnemiesEnabled || StationEventEnemies;
+    private RunService.FieldStation? nest;
+    private long nestAttempt;
+    private Func<IEnumerable<string>>? nestActors;
+    public void AttachNest(string project,Func<IEnumerable<string>> actors)
+    {
+        runs.AttachStationField(Path.Combine(project,"data/original-client/quests/spawn-groups-e25d.json"),
+            (owner,character,id)=>nest is { } s && s.Owner==owner && s.Character==character && id==65917 &&
+                CurrentTerritory?.Invoke()==148 ? s : null,
+            s=>s==nest ? new(s,2001006,3838947,0,true,true,false,true) : null,
+            (s,row)=>s==nest ? actors().SingleOrDefault(id=>id.StartsWith($"qq65917.1.{row}.",StringComparison.Ordinal)) : null,true);
+        nestActors=actors;
+    }
+
+    private QuestOutcome InspectNest(int obj,int site)
+    {
+        QuestOutcome Deny(string reason)=>new("interact",65917,false,reason,null,false,false,null,[]);
+        if (!EventEnemiesOn || nestActors==null || CurrentTerritory?.Invoke()!=148 ||
+            (obj,site)!=(2001006,3838947) || FieldPosition?.Invoke() is not { } feet ||
+            !(System.Numerics.Vector3.DistanceSquared(feet,new(99.678f,-15.718f,193.019f))<=36))
+            return Deny("wrong-nest-site");
+        var request=op("quest-nest");
+        var entry=runs.GetQuestSnapshot(request).Active.SingleOrDefault(e=>e.Quest==65917);
+        if(entry is not {Seq:1}) return Deny("nest-inactive");
+        nest??=new(request.OwnerId,request.CharacterId,65917,++nestAttempt,1,148);
+        return new("interact",65917,true,null,entry,false,false,null,[],entry.Slot);
+    }
+
     public void RefreshSpawns()
     {
         if (!EventEnemiesOn || setQuestSpawns is null) return;
@@ -127,6 +154,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q is 66422 or 66425 or 66475 or 66538 && runs.RangeAttached && EventEnemiesOn =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
+                        "interact" when q==65917 => InspectNest(I("eobj"),I("instance")),
                         "interact" when q is 65711 or 65915 or 69391 && CurrentTerritory?.Invoke()!=148 =>
                             new QuestOutcome(name,q,false,"wrong-survey-zone",null,false,false,null,[]),
                         "interact" when q==65981 && (CurrentTerritory?.Invoke()!=148 || I("eobj")!=2001194 || I("instance")!=4202446) =>
@@ -166,6 +194,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ => new QuestOutcome(name, q, false, "unknown-op", null, false, false, null, [])
                     };
                     if (!o.Accepted) say($"quests: {name} {q} refused: {o.Reason}");
+                    if (o.Accepted && q==65917 && name is "accept" or "abandon" or "complete") nest=null;
                     if (o.Accepted && name != "battle-check") RefreshSpawns();
                     return QuestResult(ctx, o);
                 }
@@ -277,7 +306,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 var active = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == quest);
                 if (active is not null && active.Seq == seq)
                 {
-                    var outcome = runs.QuestEventEnemyKill(op("quest-event-enemy-kill"), quest, row, bnpcNameId);
+                    var outcome = quest==65917 && nest is { } session && monsterId!=null
+                        ? runs.StationFieldKill(op("quest-nest-kill"),new(session,row,12,bnpcNameId,monsterId,true,true,true,null,null))
+                        : runs.QuestEventEnemyKill(op("quest-event-enemy-kill"), quest, row, bnpcNameId);
                     if (outcome.Accepted && outcome.Entry is { } entry) res.Add(new { type = "quest-update", entry = Entry(entry) });
                 }
             }

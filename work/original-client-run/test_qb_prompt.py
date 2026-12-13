@@ -1589,6 +1589,31 @@ b=bridge(148,active=[(65916,255)],level=10)
 talk(b,obj(1317437),65916)
 check('65916 baseline unchanged',plays(b)==[96],b.logs[-4:])
 
+bird_env=dict(pouch_env,QUEST_TRIAL=pouch_env['QUEST_TRIAL']+',65917',QUEST_EVENT_ENEMIES='1')
+for gate in ('QUEST_EOBJ','QUEST_EOBJ_SPAWN','QUEST_EVENT_ENEMIES'):
+    env(**dict(bird_env,**{gate:'0'}))
+    b=bridge(148,completed=[65916],level=10)
+    check('65917 closed '+gate,65917 not in b.evflow.plans.quests)
+env(**bird_env)
+b=bridge(148,completed=[65916],level=10)
+talk(b,obj(1317437),65917)
+ret(b,65917,0,[1,0,0])
+check('65917 offer',plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-6:])
+b=bridge(148,active=[(65917,1)],level=10,keep_entry=True)
+stn.spawn_objects(b)
+egg202=b.evflow.table.entity_of.get(('eobj',3838947))
+check('65917 nest placement',egg202 and stn.spawn_objects(b)==0,b.logs[-5:])
+if egg202:
+    talk(b,egg202,65917)
+    ret(b,65917,1,[0,0])
+    check('65917 field trigger',plays(b)==[1] and
+          [(o['eobj'],o['instance']) for o in qops(b,'interact')]==[(2001006,3838947)],b.logs[-6:])
+for pick in (3539,3538,5824):
+    b=bridge(148,active=[(65917,255)],level=10)
+    talk(b,obj(1146409),65917)
+    ret(b,65917,2,[1,pick,0,0])
+    check('65917 reward %d'%pick,plays(b)==[2] and [o['choice'] for o in qops(b,'complete')]==[pick],b.logs[-5:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

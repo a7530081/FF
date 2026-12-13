@@ -80,6 +80,8 @@ def load(qid, root=None):
             return None
     p = (os.path.join(root or TRIAL_DIR, '..','..','quest-battles','instance-qb11.json') if qid==65981
          else os.path.join(root or TRIAL_DIR, '%d.json' % int(qid)))
+    if qid==65917:
+        p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-2','65917.json')
     if qid==65665:
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','65665.json')
     if not os.path.isfile(p):
@@ -87,6 +89,13 @@ def load(qid, root=None):
     try:
         with open(p, encoding='utf-8') as f:
             q = json.load(f)
+            if qid==65917 and isinstance(q,dict):
+                sites=[o for o in q.get('e27',{}).get('resolvedPlacements',[]) if
+                       (o.get('id'),o.get('seq'),o.get('levelRow'),o.get('territoryId'))==(2001006,1,3838947,148)]
+                if len(sites)!=1 or q['steps'][1]['targetEobj'][0]['eobjId']!=2001006:
+                    return None
+                q['steps'][1]['targetEobj'][0].update(territoryId=148,levelRow=3838947,position=sites[0]['position'],yaw=0)
+                q['trial']=dict(order='INFERRED',source='e27-gap-cap-2',unverified=['nest interaction and spawn timing'])
             if qid==65665 and isinstance(q,dict):
                 q['trial']=dict(order='INFERRED',source='e27-gap-order-4',unverified=['rescue dialogue and QB15 entry'])
             if qid==65981 and isinstance(q,dict): q = q.get("questTrial")
@@ -173,6 +182,10 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
                 continue
+        if qid==65917 and (any(os.environ.get(k)!='1' for k in ('OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES'))
+                or not all(os.path.isfile(os.path.join(root or TRIAL_DIR,'..',path)) for path in ('scenes/65917.json','spawn-groups-e25d.json'))):
+            log('TRIAL 65917 needs nest interaction and field enemy placements')
+            continue
         if qid==65665:
             import qb_prompt
             if (os.environ.get('OF_SCENES_NEW')!='1' or os.environ.get('OF_QUEST_VARS')!='1'
