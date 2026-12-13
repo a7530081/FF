@@ -837,6 +837,14 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('sceneMode') == 'finale-prompt' and sst.rules:
+            reply = s.ctx.get('qbPrompt') or {}
+            if (reply.get('phase')!='replied' or not reply.get('accepted') or reply.get('kind')!=11
+                    or reply.get('qb')!=5061 or reply.get('ctx') is None):
+                sst.rules.clear()
+            else:
+                for rule in sst.rules:
+                    rule['instance'] = s.ctx['finaleInstance']
         if (s.ctx.get('sceneMode') == 'workshop-ride' and run.done and sst.outcome.get('rideConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type='workshop-ride', scene=run.it['headScene']))
@@ -1192,6 +1200,24 @@ class EventFlow:
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            return
+        if qid == 70058 and act and act['seq'] == 6 and base == 1039201:
+            st = self.plans.step(qid,6)
+            if (plan.get('trial') and self.table.territory == 1053 and s.target == (9164247 | (1<<32))
+                    and st and st['type']=='quest-battle' and st.get('questBattleId')==5061
+                    and qbp is not None and qbp.capability_on() and self.scene_docs):
+                doc = self.scene_docs.get(qid) or {}
+                prompts = [sc for it in doc.get('interactions',[]) for sc in it['scenes']
+                           if sc['scene']==24 and sc.get('role')=='quest-battle-prompt'
+                           and (sc.get('startsQuestBattle') or {}).get('questBattleId')==5061]
+                if len(prompts)==1:
+                    it = dict(sequence=6,stepType='quest-battle',actor=dict(id=base),headScene=24,
+                              scenes=[dict(prompts[0],requestKind=11)],completesStep=False,
+                              playPlan=[dict(scene=24,playAfter=None,when=None)])
+                    s.ctx.update(quest=qid,seq=6,finaleInstance=9164247)
+                    self._scene_begin(s,step,it,'finale-prompt')
+                    return
+            self._finish(s,step)
             return
         if qid in (66540, 66541, 66057) and base == 1006530:
             seq = act['seq'] if act is not None else 0

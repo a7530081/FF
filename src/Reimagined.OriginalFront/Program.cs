@@ -2440,6 +2440,7 @@ public sealed class Bridge : IDisposable
             Busy = () => dutyHost?.Active is not null || fields.InQuestBattle(CharacterId),
             InOpening = () => IsOpeningTerritory(territory),
             Now = () => tick / (double)CombatWorld.TicksPerSecond,
+            SourceTerritory = () => territory,
             EnterWorld = QuestBattleWorldEnter,
             WavesOf = id => QuestBattleInstanceHost.FileWaves(dir, id),
             TimeLimitOverrideS = double.TryParse(Environment.GetEnvironmentVariable("OF_QB_TIME_LIMIT_S"), System.Globalization.NumberStyles.Float,

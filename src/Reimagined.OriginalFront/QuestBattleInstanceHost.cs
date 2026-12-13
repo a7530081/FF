@@ -119,6 +119,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// <summary>Another battle or an instanced duty is active (DutyHost.Active).</summary>
     public Func<bool> Busy { get; set; } = () => false;
     public Func<bool> InOpening { get; set; } = () => false;
+    public Func<int>? SourceTerritory { get; set; }
     public Func<double> Now { get; set; } = () => 0;
     /// <summary>Moves the rules world into the battle (launch saved first). Returns (refusal code or null, launch point).</summary>
     public Func<QuestBattleInstanceDef, StoryQuestBattle, bool, (string? Refused, QuestBattleSpot Launch)>? EnterWorld { get; set; }
@@ -148,6 +149,15 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
         if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");
         if (atBattle && entry.Seq != def.BattleSeq) return ("not-a-battle-prompt-step", null, "");
+        if (id==70058)
+        {
+            if (!q.IsTrial || !atBattle || entry.Seq!=6 || step.Type!="quest-battle" || step.QuestBattleId!=5061 ||
+                npc!=1039201 || instance!=9164247 || eobj!=0 || !step.TargetNpcs.Contains(npc) ||
+                SourceTerritory?.Invoke()!=1053) return ("wrong-finale-placement",null,"");
+            if (def is not {QuestId:70058,QuestBattleId:5061,PromptSeq:6,BattleSeq:6,PromptScene:24,
+                RequestKind:11,Cfc:867,TerritoryTypeId:1052}) return ("wrong-finale-content",null,"");
+            if (!def.AllBound || tokens.Contains(TokenNoEnemies)) return ("quest-battle-enemies-unbound",null,"");
+        }
         // spec 3.1: the actor that played the prompt must be one of the battle's candidates (entry actor or the Codex/R10 clue); logged for L-1
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
         // A battle sharing its prompt sequence has no separate entry stage to bypass the actor check.

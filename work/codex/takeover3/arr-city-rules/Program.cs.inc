@@ -2317,6 +2317,27 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(!(bool)JsonSerializer.SerializeToNode(soloHost.Handle(new JsonObject{["type"]="quest-op",
         ["op"]="battle-result",["questId"]=last,["questBattleId"]=5061,["won"]=true}))!["accepted"]!,"raw win refused");
     Need(Active(last).Seq==6,"must win");
+    var trial5061=new QuestBattleInstanceDef(5061,last,"solo",50,1052,"",867,1044,"w1d5",60,50,0,0,0,0,
+        6,6,[("npc",shadow)],[]){PromptScene=24,RequestKind=11};
+    var roster5061=new Dictionary<int,QuestBattleInstanceDef>{{last,trial5061}};
+    int source5061=1053;
+    var arena5061=new QuestBattleInstanceHost(roster5061,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true, SourceTerritory=()=>source5061,
+        EnterWorld=(_,_,_)=>throw new InvalidOperationException("no empty finale")
+    };
+    var entry5061=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=arena5061};
+    string? Probe5061(int npc,int instance)=>entry5061.BattleCheck(last,5061,npc,0,instance).Reason;
+    Need(Probe5061(1006669,9164247)=="wrong-finale-placement" && Probe5061(shadow,9164248)=="wrong-finale-placement","solo placement");
+    source5061=1052;
+    Need(Probe5061(shadow,9164247)=="wrong-finale-placement","solo wrong side");
+    source5061=1053;
+    roster5061[last]=trial5061 with {Cfc=830};
+    Need(Probe5061(shadow,9164247)=="wrong-finale-content","solo wrong duty");
+    roster5061[last]=trial5061;
+    Need(Probe5061(shadow,9164247)=="quest-battle-enemies-unbound" &&
+        entry5061.BattleEnter(last,5061,shadow,0,9164247).Reason=="quest-battle-enemies-unbound" &&
+        arena5061.TakePendingEnter()==null && Active(last).Seq==6,"no unbound entry");
     Yes(s.QuestBattleResult(Op(),last,5061,true),"synthetic solo win");
     No(s.QuestBattleResult(Op(),last,5061,true),"duplicate solo");
     s=Fresh(job,trial,oldTable,true);

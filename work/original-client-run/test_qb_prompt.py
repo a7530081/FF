@@ -1124,6 +1124,39 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
     check('guide single registration %d'%cfc,[(m.get('type'),m.get('op'),m.get('cfc')) for m in b.link.msgs]
           ==[('duty-op','register',cfc)] and not b.evflow.open,b.logs[-5:])
 
+env(**dict(TRIAL,DUTY='1',QUEST_BATTLE='instance',QB_PROMPT='1'))
+def final_prompt(zone=1053):
+    b=bridge(zone,active=[(70058,6)],level=50)
+    b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[
+        dict(type='quest-battle',seq=6,questBattleId=5061,targetEnpc=[dict(enpcBaseId=1039201)])])
+    return b
+
+for allowed,choice in [(False,1),(True,0),(True,1)]:
+    b=final_prompt()
+    talk(b,obj(9164247),70058)
+    check('finale prompt only',plays(b)==[24],b.logs[-4:])
+    client_ct(b,ct(slot=0,kind=11,qb=5061,p4=1))
+    req=qops(b,'battle-check')
+    check('finale request',[(m['npc'],m['instance'],m['seq'],m['kind']) for m in req]==[(1039201,9164247,6,11)],b.logs[-4:])
+    if req:
+        check_answer(b,allowed,None if allowed else 'quest-battle-enemies-unbound')
+        ret(b,70058,24,[choice,0,0])
+        enter=qops(b,'battle-enter')
+        check('finale gated %d/%d'%(allowed,choice),[(m['npc'],m['instance'],m['questBattleId']) for m in enter]
+              ==[(1039201,9164247,5061)]*int(allowed and choice),b.logs[-4:])
+        if enter:
+            answer(b,accepted=False,reason='quest-battle-busy')
+        check('finale retry ready',not b.evflow.open and b.evmirror.active[70058]['seq']==6,b.logs[-4:])
+        talk(b,obj(9164247),70058)
+        check('finale retry',plays(b)[-1:]==[24] and 70058 in b.evflow.open,b.logs[-4:])
+b=final_prompt()
+talk(b,obj(9164247),70058)
+ret(b,70058,24,[1,0,0])
+check('finale no unchecked entry',not ops(b) and not b.evflow.open,b.logs[-4:])
+b=final_prompt()
+talk(b,obj(1039201),70058)
+check('finale no base fallback',not plays(b) and not ops(b),b.logs[-4:])
+
 core64 = dict(TRIAL, QUEST_TRIAL='66541', QB64='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_RANGE='1')
 def core_bridge(seq,done=(66540,)):
     return bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)
