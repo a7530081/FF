@@ -1671,3 +1671,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [青魔首段](expansion-handoff/job-blue-first/STATUS.md)　68729 串至回報，44 項離線檢查。
 
 [青魔習得](expansion-handoff/job-blue-learning/STATUS.md)　新增五件，112 項含回歸。
+
+[青魔副本](expansion-handoff/job-blue-duty/STATUS.md)　四件門檻，164 項含回歸。

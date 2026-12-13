@@ -1,0 +1,38 @@
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -90,2 +90,12 @@
+     };
++    public sealed record BlueClear(string Owner,string Actor,int Cfc,int Content,bool Cleared);
++    public Func<string,string,int,BlueClear?>? ReadBlueClear { get; init; }
++    private static (int Cfc,int Content) BlueDuty(int quest) => quest switch
++    {
++        68735 => (635,35025),
++        69273 => (699,35030),
++        69530 => (754,35031),
++        70314 => (948,35032),
++        _ => (0,0)
++    };
+     public bool EnableBlueQuestProgress { get; init; }
+@@ -111,5 +121,14 @@
+         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
+-        if (EnableBlueQuestProgress && questId is >=68729 and <=68734)
++        if (EnableBlueQuestProgress && (questId is >=68729 and <=68734 || BlueDuty(questId).Cfc!=0))
+         {
+             if (!BlueSelected(career,operation,false)) return Refuse("accept",questId,"blue-selection");
++            var duty=BlueDuty(questId);
++            if (duty.Cfc!=0)
++            {
++                var proof=ReadBlueClear?.Invoke(operation.OwnerId,operation.CharacterId,duty.Cfc);
++                if (proof is not {Cleared:true} || proof.Owner!=operation.OwnerId || proof.Actor!=operation.CharacterId ||
++                    proof.Cfc!=duty.Cfc || proof.Content!=duty.Content ||
++                    q.InstanceCfcIds.Count!=1 || !q.InstanceCfcIds.Contains(duty.Cfc))
++                    return Refuse("accept",questId,"blue-duty");
++            }
+             var requirement=BlueRequirement(questId);
+@@ -249,4 +268,4 @@
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+-        bool blueTurn=(questId is >=68729 and <=68734) && log.Active[questId].AcceptJob==36;
+-        if ((questId is >=68729 and <=68734) && (blueTurn || EnableBlueQuestProgress) &&
++        bool blueTurn=((questId is >=68729 and <=68734 || BlueDuty(questId).Cfc!=0)) && log.Active[questId].AcceptJob==36;
++        if (((questId is >=68729 and <=68734 || BlueDuty(questId).Cfc!=0)) && (blueTurn || EnableBlueQuestProgress) &&
+             (!blueTurn || !BlueSelected(career,operation,false)))
