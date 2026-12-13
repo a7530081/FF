@@ -1745,3 +1745,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68872](shb-base/68872-statues/STATUS.md)　十二組範圍與石像已核，派送與重置 OPEN。
 
 [69151](shb-base/69151-active/STATUS.md)　兩種入圈前狀態已驗，實際啟用 OPEN。
+
+[69167](shb-base/69167-counter/STATUS.md)　六路已驗，寫入 AL 的來源 OPEN。

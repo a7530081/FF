@@ -1,0 +1,78 @@
+#nullable enable
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    private bool bubbleEnabled;
+    public void AttachBubbleRoute(bool enabled=false)=>bubbleEnabled=enabled;
+    private bool BubbleManaged(int quest)=>bubbleEnabled && quest==69167;
+    public sealed record BubbleContact(string Id,int Slot,int Area,int Place,int Actor,int AL,int After,
+        bool? Dispatched,bool? Active,bool? Todo,bool? Cancelled);
+    public sealed record BubblePass(RouteKey Key,string Token,long Instance,string Won,int Initial,
+        BubbleContact First,BubbleContact? Second,bool? Transition,int EndArea);
+    public sealed record BubbleVisit(RouteKey Key,string Id,int Stage,int Actor,int Place,int Area,
+        bool? Finished,bool? Cancelled,bool? Dispatched,int? Scene,BattleTransition.Event? Win=null,BubblePass? Proof=null);
+    private static bool ValidContact(BubbleContact? x,int al){
+        if(x is not {Dispatched:true,Active:true,Cancelled:false,After:>=0 and <=255} ||
+            string.IsNullOrWhiteSpace(x.Id) || x.AL!=al || x.Todo!=(x.After>=1))return false;
+        return (x.Slot,x.Area,x.Place,x.Actor) switch {
+            (31,820,7944334,5020000)=>true,
+            (32,814,7942275,1030179)=>x.AL<1,
+            _=>false
+        };
+    }
+    private static object BubbleRequest(Operation op,BubbleVisit[] visits)=>new {kind="bubble-route",op.CharacterId,visits};
+    private static string BubbleDigest(BubbleVisit[] trail)=>Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
+    public QuestOutcome BubbleRoute(Operation op,BubbleVisit[] visits,Func<RouteKey,BubbleVisit?>? host,Func<RouteKey,BubblePass?>? observe=null,bool enabled=false)
+    {
+        QuestOutcome No()=>Refuse("bubble-route",69167,"missing-proof");
+        if(!enabled || !bubbleEnabled || visits is not {Length:>=1 and <=4} ||
+           visits[^1] is not {Key:{Quest:69167,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
+           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
+           visits.Any(x=>x?.Key!=k) || visits.Select(x=>x.Id).Distinct().Count()!=visits.Length || e.Stage!=new[]{0,1,2,255}[visits.Length-1] ||
+           (e.Stage==2)!=(e.Proof!=null) || (e.Stage==1)!=(e.Win!=null))return No();
+        if((e.Stage,e.Actor,e.Place,e.Area,e.Scene) is not (
+            (0,1030172,7934836,814,null) or (1,1030179,7942275,814,14) or
+            (2,0,0,820,null) or (255,1030184,7942194,820,37)))return No();
+        return store.Mutate(op,BubbleRequest(op,visits),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            var rules=QRules();
+            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:77} q ||
+               host?.Invoke(k)!=e)return No();
+            if(e.Stage==0){
+                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([69166]) || IsGuildJoin(q) ||
+                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
+                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
+                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
+                accepted.BubbleHistory=BubbleDigest(visits);
+                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
+            }
+            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
+               p.BubbleHistory!=BubbleDigest(visits[..^1]))return No();
+            switch(e.Stage){
+                case 1:
+                    if(e.Win is not {} w || w.Key!=k || w.Result!=e.Id || visits.Any(v=>v.Id==w.Confirmation) ||
+                        BattleTransition.Apply(rules,log,k,w,_=>w,true)==null)return No();
+                    break;
+                case 2:
+                    if(e.Proof is not {Transition:true,EndArea:820,Initial:>=0 and <=255} proof ||
+                       proof.Key!=k || proof.Token!=e.Id || visits[1].Win is not {} win ||
+                       proof.Won!=win.Result || proof.Instance!=win.Instance || observe?.Invoke(k)!=proof ||
+                       !ValidContact(proof.First,proof.Initial) || q.NextSeq(2)!=255)return No();
+                    var a=proof.First;var b=proof.Second;
+                    if(visits.Any(v=>v.Id==a.Id || v.Id==b?.Id) || a.Id==win.Confirmation || b?.Id==win.Confirmation ||
+                       (b!=null && (!ValidContact(b,a.After) || b.Slot==a.Slot || b.Id==a.Id)) ||
+                       (b??a).After<1 || (b==null && a.Slot!=31))return No();
+                    QuestRules.Advance(q,p);break;
+                case 255:
+                    return PayBubble(c,k.Quest,e.Actor,-1,true);
+                default:return No();
+            }
+            p.BubbleHistory=BubbleDigest(visits);
+            return new QuestOutcome("bubble-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
