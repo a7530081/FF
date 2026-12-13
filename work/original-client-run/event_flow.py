@@ -1477,9 +1477,9 @@ class EventFlow:
             return unhandled_start_step(d, self.player_id, terr)
         return None
 
-    def rider_notice(self):
+    def ambush_notice(self, qid, site):
         step = Step()
-        s = Session('RiderRange', 66422, self.player_id, ev_type=ep.EVENT_TYPE['WithinRange'], arg=4289908)
+        s = Session('RiderRange', qid, self.player_id, ev_type=ep.EVENT_TYPE['WithinRange'], arg=site)
         self._start(s, step)
         s.scenes = [dict(scene=2)]
         self._play_next(s, step)

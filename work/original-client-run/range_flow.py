@@ -291,14 +291,16 @@ def _evaluate(bridge, pos, now, table):
     table = table or RangeTable.load()
     territory = int(bridge.a.territory)
     rows = armed(table, flow.mirror, territory)
-    if territory == 155 and 66422 in flow.mirror.active and (flow.plans.get(66422) or {}).get('trial'):
-        rider = next((r for r in rows if key_of(r) == (66422, 1, 4289908) and r['eventType'] == TYPE_WITHIN), None)
-        if rider and not flow.open and contains(rider, pos) and counter_value(flow.mirror, 66422, 'UI8AL') == 0:
+    for qid, site, counter in ((66422, 4289908, 'UI8AL'), (66425, 4290068, 'UI8BL')):
+        if territory != 155 or qid not in flow.mirror.active or not (flow.plans.get(qid) or {}).get('trial'):
+            continue
+        ambush = next((r for r in rows if key_of(r) == (qid, 1, site) and r['eventType'] == TYPE_WITHIN), None)
+        if ambush and not flow.open and contains(ambush, pos) and counter_value(flow.mirror, qid, counter) == 0:
             tracker = tracker_of(flow)
-            key = key_of(rider)
+            key = key_of(ambush)
             if key not in tracker.sent:
                 tracker.sent[key] = 'server-pos'
-                _send(bridge, rider, 'server-pos')
+                _send(bridge, ambush, 'server-pos')
     cand = [r for r in rows if int(r['eventType']) == TYPE_WITHIN and r.get('serverEffect') == 'set-counter']
     tracker = getattr(flow, ATTR, None)
     if not cand and tracker is None:

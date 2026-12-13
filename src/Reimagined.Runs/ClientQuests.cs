@@ -524,6 +524,21 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==66425)
+        {
+            if (st==null || !CargoAmbush(q,st) || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
+                !QuestVars.On || !QuestVars.SeedOn) return (false,"wrong-cargo-site",null);
+            if (eobj==2002261 && (!SearchReady(q,st,p) || !K1Done(st,p) || p.Counters.GetValueOrDefault("UI8BL")!=3))
+                return (false,"cargo-guarded",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-credited",null);
+            if (eobj!=2002261) p.Counters[eobj==2002111?"UI8AL":"UI8BH"]=1;
+            // Item order inferred from matching EOBJECT and ITEM suffixes.
+            p.Counters[eobj switch {2002261=>"UI8CH",2002111=>"UI8CL",_=>"UI8DH"}]=1;
+            p.Counters["UI8AH"]=st.TargetEobjs.Count(obj=>p.Credited.Contains(obj));
+            if (p.Counters["UI8AH"]==3) Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==66393)
         {
             if (p.Seq!=1 || st==null || (eobj,instance)!=(2002086,4293686) || !st.TargetEobjPlacements.Contains((eobj,instance)))
@@ -809,7 +824,15 @@ public sealed class QuestRules(QuestCatalog catalog)
         && st.Kills.Any(k=>k.EventLevelRow==4289901 && k.Placement?.BNpcBaseId==724)
         && st.Kills.Any(k=>k.EventLevelRow==4289905 && k.Placement?.BNpcBaseId==725);
 
+    internal static bool CargoAmbush(QuestDef q,QuestStepDef st) =>
+        q.IsTrial && q.Id==66425 && st is {Type:"kill",Seq:1,TodoCounter:"UI8AH",Qty:3,TargetNpcs:[]}
+        && st.TargetEobjPlacements.Count()==3 && st.TargetEobjPlacements.Contains((2002261,4291275))
+        && st.TargetEobjPlacements.Contains((2002111,4290066)) && st.TargetEobjPlacements.Contains((2002110,4290065))
+        && st.Kills.Count==3 && Enumerable.Range(0,3).All(i=>st.Kills.Any(k=>k.IsEventEnemy && k.BNpcNameId==1989
+            && k.EventLevelRow==4290078+i && k.Placement?.TerritoryId==155 && k.Placement.BNpcBaseId==724+i));
+
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.IsTrial && q.Id==66425 ? CargoAmbush(q,st) && p.Credited?.Contains(4290068)==true :
         q.IsTrial && q.Id==66422 ? RiderAmbush(q,st) && p.Credited?.Contains(4289908)==true :
         q.VineyardTrial ? q.Id==66386 && p.Seq==2 && p.Credited?.Contains(2002062)==true :
         q.EggTrial ? p.Seq==1 && p.Credited?.Contains(2002646)==true :
@@ -841,9 +864,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || (q.Id==66422 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
+        if (q.Id==66425 && q.IsTrial)
+        {
+            p.Counters["UI8BL"]=st.Kills.Count(k=>p.Credited.Contains(k.EventLevelRow));
+            return (true,null,View(q.Id,p));
+        }
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
         if (K1Done(st, p)) Advance(q, p);
         return (true, null, View(q.Id, p));

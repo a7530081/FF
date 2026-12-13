@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 69401):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -428,11 +428,15 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
             for zone, seq, base, site, _ in BANQUET[qid]])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 69401) or not on('eobj') or (qid != 66384 and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 69401) or not on('eobj') or (qid != 66384 and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 66425:
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=1, eobjBaseId=obj, placements=[dict(territoryId=155, instanceId=site)])
+            for obj,site in ((2002261,4291275),(2002111,4290066),(2002110,4290065))])
     if qid in (66384, 66386):
         sites = [(1,2002059,4293291),(1,2002060,4293292),(1,2002061,4293293)] if qid==66384 else [(2,2002062,4293296)]
         return dict(questId=qid, listed=False, eventObjects=[
@@ -624,6 +628,11 @@ def route_quest_eobj(flow, s, step, entry):
         if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (139, 1, 2002086, 4293686)
                 or [sc['scene'] for sc in scenes] != [2]):
             return stop('wrong Titan crystal')
+    if qid == 66425:
+        if (not encounter_entry(flow.plans, qid) or flow.table.territory != 155 or seq != 1 or len(scenes) != 1 or
+                (base, inst, scenes[0]['scene']) not in ((2002261,4291275,3),(2002111,4290066,5),(2002110,4290065,7))):
+            return stop('wrong cargo site')
+        it = dict(it, completesStep=base != 2002261 or (int(act['vars'][1]) & 15) == 3)
     if qid in BANQUET:
         if (not encounter_entry(flow.plans, qid) or len(scenes) != 1 or
                 (flow.table.territory, seq, base, inst, scenes[0]['scene']) not in BANQUET[qid]):

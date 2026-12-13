@@ -66,11 +66,11 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in want:
-        if qid == 66422 and (os.environ.get('OF_QUEST_RANGE') != '1' or os.environ.get('OF_QUEST_RANGE_FALLBACK') == '0'
+        if qid in (66422, 66425) and (os.environ.get('OF_QUEST_RANGE') != '1' or os.environ.get('OF_QUEST_RANGE_FALLBACK') == '0'
                 or os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1'
-                or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66422.json'))
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '%d.json' % qid))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
-            log('TRIAL 66422 requires range positions, event enemies and rider scenes')
+            log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
         if qid == 66412 and (any(os.environ.get(k) != '1' for k in ('OF_QUEST_VARS', 'OF_QUEST_ALLOW_HANDOVER'))
                 or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first' or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
@@ -82,8 +82,8 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes/66391.json' if qid == 66391 else '../scenes/66392.json'))):
             log('TRIAL %d needs separate target credit and scene map' % qid)
             continue
-        if qid == 66384 and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
-            log('TRIAL 66384 needs three separate object credits')
+        if qid in (66384, 66425) and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
+            log('TRIAL cargo needs three separate object credits')
             continue
         if qid == 66393 and (any(os.environ.get(k) != '1' for k in ('OF_DUTY', 'OF_DUTY_TITAN_TRIAL', 'OF_QUEST_EOBJ'))
                 or os.environ.get('OF_DUTY_COMBAT') == '0'
@@ -107,7 +107,7 @@ def apply(plans, log=None, root=None):
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
@@ -125,7 +125,7 @@ def apply(plans, log=None, root=None):
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
         q = copy.deepcopy(q)
-        if qid == 66422:
+        if qid in (66422, 66425):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
         if qid == 66393:
             # Sequence 2 is completed by the duty host only. Scene 3 ends faded.

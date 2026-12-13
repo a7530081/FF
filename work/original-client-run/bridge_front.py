@@ -2574,15 +2574,15 @@ class BridgeConn(e3.E3):
     def r_quest_result(self, m):
         if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer
         self._events_rules(m)
-        if (rgf is not None and self.evflow is not None and m.get('questId') == 66422 and m.get('op') == 'range'
-                and self.evflow.table.territory == 155 and (self.evflow.plans.get(66422) or {}).get('trial')):
+        if (rgf is not None and self.evflow is not None and m.get('questId') in (66422, 66425) and m.get('op') == 'range'
+                and self.evflow.table.territory == 155 and (self.evflow.plans.get(m['questId']) or {}).get('trial')):
             tracker = rgf.tracker_of(self.evflow)
-            key = (66422, 1, 4289908)
+            key = (m['questId'], 1, 4289908 if m['questId'] == 66422 else 4290068)
             if m.get('accepted') and tracker.sent.get(key) == 'server-pos':
                 tracker.sent[key] = 'confirmed'
                 if not self.evflow.open:
-                    self._events_apply(self.evflow.rider_notice())
-            elif m.get('reason') == 'outside-rider-range':
+                    self._events_apply(self.evflow.ambush_notice(key[0], key[2]))
+            elif m.get('reason') in ('outside-rider-range', 'outside-cargo-range'):
                 tracker.sent.pop(key, None)
         if qbp is not None: qbp.after_rules(self, m)           # E28: refusal line after a refused prompt Yes (OF_QB_PROMPT=1 only)
 

@@ -89,6 +89,18 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
+        if (questId==66425 && q.IsTrial)
+        {
+            // QST_GaiUsb607, planevent layer 92887, EventRange 4290068.
+            if (q.Step(p.Seq) is not {} cargo || !QuestRules.CargoAmbush(q,cargo) ||
+                atSeq is not [{LevelRow:4290068,Territory:155,EventType:QuestRangeTable.WithinRange}] ||
+                territory!=155 || feet is not {} pos || !(Math.Abs(pos.Y-206.3307)<=4.405188 &&
+                Math.Pow(pos.X-4.62256,2)+Math.Pow(pos.Z-465.748,2)<=6.430131*6.430131))
+                return Refuse(name,questId,"outside-cargo-range");
+            p.Credited ??= [];
+            if (!p.Credited.Add(levelRow)) return Refuse(name,questId,"already-credited");
+            return new QuestOutcome(name,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
+        }
         if (questId==66422 && q.IsTrial && q.Step(p.Seq) is {} stage && QuestRules.RiderAmbush(q,stage))
         {
             // QST_GaiUsb604 cylinder, baked scene/markers.json. The client cannot supply the host position.

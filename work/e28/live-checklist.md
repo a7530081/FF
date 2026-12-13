@@ -242,3 +242,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ### 66393 泰坦（自然推進到此時再看）
 
 只在試驗旗標 OF_DUTY_TITAN_TRIAL 與 66393 等條件就緒時觀察。調查蠻風乙太之光後能否選 CFC57、進場是否站穩、核心消失後是否仍在戰鬥、打完回程能否交件。工程端同步查 1046 同名擺位與 seq2→255。場景 3 尚未播放，缺淡出後恢復證據。
+
+
+### 66425（只在已有進度時順路觀察）
+
+雙端 OF_QUEST_TRIAL 含 66425，OF_SCENES_NEW、OF_QUEST_RANGE、OF_QUEST_EVENT_ENEMIES、OF_QUEST_EOBJ、OF_QUEST_VARS、OF_QUEST_ALLOW_HANDOVER、OF_QUEST_REPORT_TRADE 設 1，保留位置回退、完整收集與物品初值。工程端核對伏擊時機、拾取數與三件交付。不必特地改順序或重打。
