@@ -79,6 +79,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             66213 => a.Seq is 2 or 255,
             66196 => a.Seq is 3 or 4 or 5 or 255,
             66055 => a.Seq is 2 or 3 or 255,
+            70058 => a.Seq is 2 or 3 or 4 or 5 or 6 or 7 or 255,
             66393 or 69409 => a.Seq is 2 or 255,
             66368 or 66488 => a.Seq is 3 or 4 or 255,
             66337 => a.Seq is 2 or 3 or 4 or 255,
@@ -87,10 +88,14 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             _ => true
         }).Select(a => a.Quest));
 
+    public static bool UltimaUnlocked(QuestSnapshot snapshot) =>
+        snapshot.Completed.Contains(70058) || snapshot.Active.Any(a=>a.Quest==70058 && a.Seq is 4 or 5 or 6 or 7 or 255);
+
     public IEnumerable<int> Unlocked()
     {
         var w = who();
-        return catalog.Duties.Values.Where(d => (d.UnlockQuest == 0 || w.QuestsSeen.Contains(d.UnlockQuest)) && w.Level >= d.LevelRequired).Select(d => d.Cfc);
+        return catalog.Duties.Values.Where(d => (d.UnlockQuest == 0 || w.QuestsSeen.Contains(d.UnlockQuest)) && w.Level >= d.LevelRequired &&
+            (d.Cfc!=830 || UltimaUnlocked(runs.GetQuestSnapshot(op("quest-sync"))))).Select(d => d.Cfc);
     }
 
     public object Sync() => new

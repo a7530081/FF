@@ -2259,18 +2259,18 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     var fortSession=new DutySession(def15,51,party15,(147,-294.79,88,-225.148,0));
     var fortHost=new QuestHost(s,_=>Op(),_=>{});
     bool FortCredit()=> (bool)JsonSerializer.SerializeToNode(fortHost.OnDutyAward(15,fortSession))!["accepted"]!;
-    Need(!fortSession.CastrumCleared(51,1043,15) && !FortCredit(),"Castrum must enter");
+    Need(!fortSession.DirectorCleared(51,1043,15) && !FortCredit(),"Castrum must enter");
     Need(fortSession.Enter(1)==null && party15.Count==4 && party15.Count(x=>x.Player)==1,"Castrum party");
     Need(fortSession.BossDown(2118,4302710,1438)=="castrum-result-required" &&
         fortSession.BossDown(2118,4249676,2027)=="castrum-result-required" &&
         fortSession.BossDown(2118,4302710,14542)=="castrum-result-required" &&
         fortSession.BossesDown.Count==0 && !FortCredit(),"Castrum ambiguous deaths");
-    Need(!fortSession.CastrumCleared(52,1043,15) && !fortSession.CastrumCleared(51,1044,15) &&
-        !fortSession.CastrumCleared(51,1043,16) && !FortCredit(),"Castrum foreign result");
+    Need(!fortSession.DirectorCleared(52,1043,15) && !fortSession.DirectorCleared(51,1044,15) &&
+        !fortSession.DirectorCleared(51,1043,16) && !FortCredit(),"Castrum foreign result");
     Need(!(bool)JsonSerializer.SerializeToNode(fortHost.Handle(new JsonObject
         {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=15}))!["accepted"]!,"Castrum raw clear refused");
     No(s.QuestComplete(Op(),fort,raubahn,westChoice),"Castrum incomplete");
-    Need(fortSession.CastrumCleared(51,1043,15) && !fortSession.CastrumCleared(51,1043,15) &&
+    Need(fortSession.DirectorCleared(51,1043,15) && !fortSession.DirectorCleared(51,1043,15) &&
         FortCredit() && !FortCredit() && Active(fort).Seq==255,"Castrum synthetic clear once");
     Need(fortSession.Leave()==null && fortSession.Launch.Territory==147 && !FortCredit(),"Castrum exit");
     s=Fresh(job,trial,oldTable,true);
@@ -2279,6 +2279,57 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Yes(s.QuestComplete(Op(),fort,raubahn,westChoice),"Castrum report");
     No(s.QuestComplete(Op(),fort,raubahn,westChoice),"Castrum duplicate report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(fort),"Castrum persisted");
+    const int last=70058,pilot=1006668,shadow=1039201,finalLeader=1006692;
+    s=Fresh(job,trial,oldTable,true);
+    Yes(s.QuestAccept(Op(),last,raubahn),"final offer");
+    bool PraetoriumOpen()=>DutyHost.UnlockQuests(s.GetQuestSnapshot(Op())).Contains(last);
+    bool UltimaOpen()=>DutyHost.UltimaUnlocked(s.GetQuestSnapshot(Op()));
+    Need(!PraetoriumOpen() && !UltimaOpen(),"no early unlock");
+    No(s.QuestDutyCleared(Op(),16),"briefing first");
+    Yes(s.QuestTalk(Op(),last,pilot),"airship briefing");
+    Need(PraetoriumOpen() && !UltimaOpen(),"only Praetorium");
+    foreach(var (seq,cfc,zone,ic,minutes) in new[]{(2,16,1044,86,120),(4,830,1048,20082,60)})
+    {
+        var duty=new DutyDef(cfc,"isolated",zone,4,50,50,minutes,last,[],[],null,null,0);
+        var session=new DutySession(duty,seq,party15,(seq==2?147:1053,0,0,0,0));
+        var handler=new QuestHost(s,_=>Op(),_=>{});
+        bool Award(int id)=>(bool)JsonSerializer.SerializeToNode(handler.OnDutyAward(id,session))!["accepted"]!;
+        int other=cfc==16?830:16;
+        Need(Active(last).Seq==seq && session.Enter(1)==null && !Award(cfc),"entered without clear");
+        No(s.QuestDutyCleared(Op(),other),"wrong duty order");
+        No(s.QuestBattleResult(Op(),last,5061,true),"no solo skip");
+        No(s.QuestRoomArrival(Op(),last,1053),"no early return");
+        Need(!session.DirectorCleared(seq,zone,cfc) && !session.DirectorCleared(seq,zone+1,ic) &&
+            !session.DirectorCleared(seq+1,zone,ic) && session.BossDown(1)=="director-result-required","wrong result");
+        Need(session.DirectorCleared(seq,zone,ic) && !Award(other) && Award(cfc) && !Award(cfc),"distinct duty result");
+        Need(session.Leave()==null && !Award(cfc),"stale result");
+        s=Fresh(job,trial,oldTable,true);
+        Need(Active(last).Seq==seq+1 && UltimaOpen()==(seq==4),"return pending");
+        No(s.QuestRoomArrival(Op(),last,zone),"not at staging");
+        Yes(s.QuestRoomArrival(Op(),last,1053),"staging");
+        No(s.QuestRoomArrival(Op(),last,1053),"no duplicate staging");
+        Need(UltimaOpen(),"Ultima available after first return");
+    }
+    No(s.QuestTalk(Op(),last,shadow),"talk cannot win");
+    No(s.QuestBattleResult(Op(),last,5060,true),"wrong solo");
+    No(s.QuestBattleResult(Op(),last,5061,false),"solo retry");
+    var soloHost=new QuestHost(s,_=>Op(),_=>{});
+    Need(!(bool)JsonSerializer.SerializeToNode(soloHost.Handle(new JsonObject{["type"]="quest-op",
+        ["op"]="battle-result",["questId"]=last,["questBattleId"]=5061,["won"]=true}))!["accepted"]!,"raw win refused");
+    Need(Active(last).Seq==6,"must win");
+    Yes(s.QuestBattleResult(Op(),last,5061,true),"synthetic solo win");
+    No(s.QuestBattleResult(Op(),last,5061,true),"duplicate solo");
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestComplete(Op(),last,finalLeader,-1),"return first");
+    No(s.QuestRoomArrival(Op(),last,1053),"wrong last landing");
+    Yes(s.QuestRoomArrival(Op(),last,212),"Sands return");
+    int ItemCount(int id)=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==id).Sum(x=>x.Quantity);
+    int mountKeys=ItemCount(6008),fantasia=ItemCount(6221);
+    Yes(s.QuestComplete(Op(),last,finalLeader,-1),"final report");
+    No(s.QuestComplete(Op(),last,finalLeader,-1),"duplicate final report");
+    s=Fresh(job,plain,oldTable,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(last) && ItemCount(6008)==mountKeys+1 &&
+        ItemCount(6221)==fantasia+1,"both rewards once after reload");
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -4716,6 +4767,23 @@ try
         (int)fortRow["instances"]![0]!["territoryId"]! == 1043,"Castrum source");
     fortStep["dutyClearCfcId"]=15;
     westDoc["quests"]!.AsArray().Add(fortRow);
+    var ultimaRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 70058)!.DeepClone();
+    ultimaRow["trial"]=new JsonObject{["basis"]="isolated IC86, IC20082, IC5061 and territory triggers"};
+    JsonNode FinalStep(int seq)=>ultimaRow["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == seq)!;
+    foreach(var (seq,cfc) in new[]{(2,16),(4,830)})
+    {
+        FinalStep(seq)["type"]="instance-entry";
+        FinalStep(seq)["dutyClearCfcId"]=cfc;
+    }
+    foreach(var (seq,zone) in new[]{(3,1053),(5,1053),(7,212)})
+    {
+        FinalStep(seq)["type"]="enter-area";
+        FinalStep(seq)["arrivalTerritory"]=zone;
+    }
+    FinalStep(6)["type"]="quest-battle";
+    FinalStep(6)["questBattleId"]=5061;
+    westDoc["quests"]!.AsArray().Add(ultimaRow);
     var westPath=Path.Combine(sandbox,"west-865.json");
     File.WriteAllText(westPath,westDoc.ToJsonString());
     var uniformTrial=QuestCatalog.LoadTrial(westPath,original);
@@ -5183,7 +5251,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69409:0,syntheticCastrumResult=ul,syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,syntheticCastrumResult=ul,syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

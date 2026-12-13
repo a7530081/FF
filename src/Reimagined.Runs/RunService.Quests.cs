@@ -152,7 +152,7 @@ public sealed partial class RunService
         var log=LogOf(career);
         if (QRules().Catalog.Find(questId) is not {IsTrial:true} q ||
             !log.Active.TryGetValue(questId,out var p) ||
-            (questId,territory,p.Seq) is not ((66053,212,2) or (66488,132,4) or (66055,130,3) or (66057,130,6) or (70057,140,4)) ||
+            (questId,territory,p.Seq) is not ((66053,212,2) or (66488,132,4) or (66055,130,3) or (66057,130,6) or (70057,140,4) or (70058,1053,3 or 5) or (70058,212,7)) ||
             q.Step(p.Seq) is not {Type:"enter-area"} step || step.ArrivalTerritory!=territory)
             return Refuse("room-arrival",questId,"wrong-room-or-stage");
         QuestRules.Advance(q,p);

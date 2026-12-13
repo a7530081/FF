@@ -168,13 +168,14 @@ public sealed class DutySession
 
     public DutySession(DutyDef duty, int instance, List<DutySlot> party, (int, double, double, double, double) launch) { Duty = duty; Instance = instance; Party = party; Launch = launch; }
 
-    // IC15 has no established terminal actor. Only the server-side encounter
-    // controller may report a clear. No client operation invokes this method.
-    public bool CastrumCleared(int instance, int territory, int content)
+    // Only the server-side encounter controller may report a clear.
+    // ContentFinderCondition and InstanceContent IDs differ for both 70058 duties.
+    public bool DirectorCleared(int instance, int territory, int content)
     {
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
-            Duty is not {Cfc:15,Territory:1043,UnlockQuest:69409,TotalPlayers:4} ||
-            territory!=Duty.Territory || content!=15) return false;
+            Duty.TotalPlayers!=4 || territory!=Duty.Territory ||
+            (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
+            ((15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
         Phase=DutyPhase.Cleared;
         return true;
     }
@@ -190,6 +191,7 @@ public sealed class DutySession
     {
         if (Phase != DutyPhase.Entered) return "not-in-duty";
         if (Duty.Cfc==15) return "castrum-result-required";
+        if (Duty.Cfc is 16 or 830) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         if (Duty.Cfc==57 && (Duty.Territory!=1046 || Duty.Bosses is not [{RequiredSpawn:{} spawn}] ||
             spawn!=(placement,baseId) || placement<=0 || baseId<=0)) return "titan-placement-required";

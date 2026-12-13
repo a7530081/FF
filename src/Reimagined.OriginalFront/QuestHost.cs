@@ -118,7 +118,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
-                        "room-arrival" when q is 66053 or 66488 or 66055 or 66057 or 70057 && CurrentTerritory!=null =>
+                        "room-arrival" when q is 66053 or 66488 or 66055 or 66057 or 70057 or 70058 && CurrentTerritory!=null =>
                             runs.QuestRoomArrival(op("quest-room-arrival"),q,CurrentTerritory()),
                         "range" when q==66541 && runs.RangeAttached =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
@@ -127,7 +127,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
+                        "battle-result" when q is 70057 or 70058 =>
+                            new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
+                        "duty-cleared" when I("cfcId") is 16 or 830 &&
+                            (session is not {Phase:DutyPhase.Cleared,Duty.UnlockQuest:70058} || session.Duty.Cfc!=I("cfcId"))
+                            => new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==15 &&
                             session is not {Phase:DutyPhase.Cleared,Duty.Cfc:15,Duty.Territory:1043,Duty.UnlockQuest:69409}
                             => new QuestOutcome(name,q,false,"castrum-result-required",null,false,false,null,[]),
