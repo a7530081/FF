@@ -64,7 +64,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         // Three placements share the same name. Only the upper chamber is a trial clear.
         if (session.Duty.Cfc==8 && (territory!=1041 || nameId!=1279 || placement!=3977791 || baseId!=428)) return null;
         return HandleCore(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event",
-            ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick, false, true);
+            ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick, false, true, placement, baseId);
     }
 
     // LogMessageContentOpen occurs in the briefing scene, before the instance step.
@@ -75,6 +75,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             65781 => a.Seq is 4 or 255,
             66213 => a.Seq is 2 or 255,
             66196 => a.Seq is 3 or 4 or 5 or 255,
+            66393 => a.Seq is 2 or 255,
             66368 => a.Seq is 3 or 4 or 255,
             66337 => a.Seq is 2 or 3 or 4 or 255,
             66050 => a.Seq is 2 or 3 or 255,
@@ -120,7 +121,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     /// <summary>Handles duty-sync and duty-op (null for another type). Never throws.</summary>
     public object? Handle(JsonObject m, long tick, bool skipUnlock = false) => HandleCore(m,tick,skipUnlock,false);
 
-    private object? HandleCore(JsonObject m, long tick, bool skipUnlock, bool fieldDeath)
+    private object? HandleCore(JsonObject m, long tick, bool skipUnlock, bool fieldDeath, long placement=0, int baseId=0)
     {
         var type = (string?)m["type"] ?? "";
         if (type == "duty-sync") return Sync();
@@ -160,7 +161,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
                     if (s.Duty.Cfc==8 && !fieldDeath) return Result(ctx,name,false,"bray-placement-required");
                     if (s.Duty.Cfc==6 && !fieldDeath) return Result(ctx,name,false,"manor-placement-required");
-                    if (s.BossDown((int?)m["bnpcName"] ?? 0) is { } why) return Result(ctx, name, false, why);
+                    if (s.BossDown((int?)m["bnpcName"] ?? 0, placement, baseId) is { } why) return Result(ctx, name, false, why);
                     if (s.Phase != DutyPhase.Cleared) return Result(ctx, name, true, null, "state");
                     var first = Cleared.Add(s.Duty.Cfc);
                     StoreClear?.Invoke(s.Duty, first, $"{s.Duty.Cfc}-{s.Instance}");

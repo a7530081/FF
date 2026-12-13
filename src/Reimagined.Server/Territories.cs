@@ -285,7 +285,11 @@ public sealed class TerritoryCatalog
                 destination.TryGetProperty("returnInstanceId", out var ret) && ret.TryGetInt64(out var r) ? r : null));
         }
         var pops = new Dictionary<long, TerritoryPop>();
-        foreach (var pop in marks.GetProperty("popRanges").EnumerateArray())
+        // s1fa has no PopRange. Its trial uses the duty marker and returns via DutyHost.
+        // Keep the required property for every other map, and reject malformed arrays.
+        bool emptyArena = kind=="instance" && id==1046 && root.GetProperty("bg").GetString()=="bg/ffxiv/sea_s1/fld/s1fa"
+            && !marks.TryGetProperty("popRanges",out _);
+        foreach (var pop in emptyArena ? Enumerable.Empty<JsonElement>() : marks.GetProperty("popRanges").EnumerateArray())
         {
             var m = pop.GetProperty("matrix").EnumerateArray().Select(v => v.GetSingle()).ToArray();
             pops[pop.GetProperty("InstanceId").GetInt64()] = new TerritoryPop(pop.GetProperty("InstanceId").GetInt64(),

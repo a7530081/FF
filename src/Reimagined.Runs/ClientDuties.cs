@@ -11,7 +11,10 @@ namespace Reimagined.Runs;
 /// ContentMemberType totals (4: 1 tank / 1 healer / 2 damage; 8: 2/2/4); instance ids count from 1; coffers award one item of the observed
 /// pool (item ids only, no rates: the first id not yet given, deterministic); the clear pays the sheet's InstanceClearGil (column meaning INFERRED).
 /// </summary>
-public sealed record DutyBoss(string Role, int BNpcNameId, string Name);
+public sealed record DutyBoss(string Role, int BNpcNameId, string Name)
+{
+    public (long Instance,int Base)? RequiredSpawn { get; init; }
+}
 public sealed record DutyCoffer(int TreasureRow, double[] Position, IReadOnlyList<int> ItemIds);
 public sealed record DutyDef(int Cfc, string Name, int Territory, int TotalPlayers, int LevelRequired, int LevelSync, int TimeLimitMin, int UnlockQuest,
     IReadOnlyList<DutyBoss> Bosses, IReadOnlyList<DutyCoffer> Coffers, double[]? Entrance, double[]? Exit, long ClearGil);
@@ -23,12 +26,42 @@ public sealed class DutyCatalog
 
     public static DutyCatalog Load(string dir) => Load(dir,false);
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false)
+    // Trial only. The TC duty has no final-boss link. Require a unique ranked placement
+    // whose observed model matches the sheet. Never select by name or file order alone.
+    public static DutyBoss TitanCandidate(JsonElement data)
+    {
+        var zone=data.GetProperty("territory");
+        if(zone.GetProperty("territoryType").GetInt32()!=1046 || zone.GetProperty("bg").GetString()!="s1fa" ||
+            data.GetProperty("x_arr").GetProperty("contentFinderCondition").GetProperty("contentFinderConditionId").GetInt32()!=57)
+            throw new InvalidDataException("CFC 57 encounter mismatch");
+        var rows=data.GetProperty("ambient").EnumerateArray().ToArray();
+        var named=rows.Where(g=>g.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32()==1801).ToArray();
+        var ranked=named.Where(g=>g.GetProperty("x_arr").GetProperty("bnpcBaseSheet").GetProperty("value").GetProperty("rank").GetInt32()==2).ToArray();
+        if (named.Length!=2 || ranked.Length!=1) throw new InvalidDataException("Ambiguous Titan candidate");
+        var group=ranked[0];
+        var meta=group.GetProperty("x_arr");
+        int model=meta.GetProperty("bnpcBaseSheet").GetProperty("value").GetProperty("modelChara").GetInt32();
+        int id=group.GetProperty("bnpcBase").GetProperty("value").GetInt32();
+        var points=group.GetProperty("points");
+        var observations=meta.GetProperty("observedInAku").GetProperty("clusters");
+        if (points.GetArrayLength()!=1 || model<=0 || id<=0 || observations.GetArrayLength()==0 ||
+            !observations.EnumerateArray().All(o=>o.GetProperty("members").GetInt32()>0 &&
+                o.GetProperty("x_arr").GetProperty("modelCharaIdSeen").EnumerateArray().Select(x=>x.GetInt32()).SequenceEqual([model])))
+            throw new InvalidDataException("Unconfirmed Titan model or placement");
+        long instance=points[0].GetProperty("instanceId").GetInt64();
+        if(instance<=0 || rows.Sum(g=>g.GetProperty("points").EnumerateArray().Count(p=>p.GetProperty("instanceId").GetInt64()==instance))!=1)
+            throw new InvalidDataException("Duplicate Titan placement");
+        return new DutyBoss("final",1801,group.GetProperty("bnpcName").GetProperty("tcName").GetProperty("value").GetString()!)
+            { RequiredSpawn=(instance,id) };
+    }
+
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
         if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
+        if (titanTrial!=null && !files.Contains("cfc-57.json")) files.Add("cfc-57.json");
         if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
         foreach (var file in files)
         {
@@ -56,6 +89,14 @@ public sealed class DutyCatalog
             if (brayTrial && file=="cfc-8.json" && (def is not {Cfc:8,Territory:1041,UnlockQuest:66368,TotalPlayers:4,LevelRequired:32}
                 || def.Bosses is not [{Role:"final",BNpcNameId:1279}] || def.Entrance is not {Length:3}))
                 throw new InvalidDataException("CFC 8 trial data changed");
+            if (titanTrial!=null && file=="cfc-57.json")
+            {
+                if (def is not {Cfc:57,Territory:1046,UnlockQuest:66393,TotalPlayers:4,LevelRequired:34,LevelSync:36}
+                    || def.Bosses.Count!=0 || def.Entrance is not [0,0,24] || def.Exit is not [0,0,-10]
+                    || titanTrial is not {Role:"final",BNpcNameId:1801,RequiredSpawn:not null})
+                    throw new InvalidDataException("CFC 57 trial data changed");
+                def=def with { Bosses=[titanTrial] };
+            }
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);
@@ -110,10 +151,12 @@ public sealed class DutySession
     }
 
     /// <summary>A boss died (BNpcName). The final boss clears the duty. Unknown names are refused.</summary>
-    public string? BossDown(int bnpcNameId)
+    public string? BossDown(int bnpcNameId, long placement=0, int baseId=0)
     {
         if (Phase != DutyPhase.Entered) return "not-in-duty";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
+        if (Duty.Cfc==57 && (Duty.Territory!=1046 || Duty.Bosses is not [{RequiredSpawn:{} spawn}] ||
+            spawn!=(placement,baseId) || placement<=0 || baseId<=0)) return "titan-placement-required";
         BossesDown.Add(bnpcNameId);
         if (Duty.Bosses.Any(b => b.Role == "final" && b.BNpcNameId == bnpcNameId)
             && Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;

@@ -499,6 +499,35 @@ var manorCatalog=DutyCatalog.Load(dutyRoot,true);
 var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
 Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"manor collision");
 Need(manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"Bray collision");
+Need(manorMaps.RegisterInstance(1046,"s1fa","Titan") && manorMaps.FieldMaps[1046].Pops.Count==0,"Titan arena with no pop ranges");
+var titanPath=Path.Combine(root,"data/original-client/spawns/encounters/1046.json");
+var titanRows=JsonNode.Parse(File.ReadAllBytes(titanPath))!;
+DutyBoss Candidate()=>DutyCatalog.TitanCandidate(JsonSerializer.SerializeToElement(titanRows));
+var titanBoss=Candidate();
+var titanCatalog=DutyCatalog.Load(dutyRoot,false,false,titanBoss);
+var titanField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1046],root,[],datasetPath:titanPath);
+var titanTargets=titanField.Spawns.Where(x=>x.BNpcNameId==1801).OrderBy(x=>x.InstanceId).ToArray();
+Need(!dutyData.Duties.ContainsKey(57) && titanBoss.RequiredSpawn==(4039257L,246) &&
+    titanTargets.Select(t=>(t.InstanceId,t.BNpcBaseId)).SequenceEqual([(4039257L,246),(4145900L,434)]),"Titan candidates");
+var titanSession=new DutySession(titanCatalog.Duties[57],1,DutyParty.Plan(4,"tank")!,(139,0,0,0,0));
+Need(titanSession.Enter(1)==null && titanSession.BossDown(1801)!=null && titanSession.BossDown(1801,4145900,434)!=null &&
+    titanSession.BossDown(1801,4039257,434)!=null && titanSession.BossDown(1804,4249552,1444)!=null &&
+    titanSession.Phase==DutyPhase.Entered && titanSession.BossesDown.Count==0 &&
+    titanSession.BossDown(1801,4039257,246)==null && titanSession.Phase==DutyPhase.Cleared,"Titan identity gates");
+void RejectTitan(JsonNode row,string key,int replacement)
+{
+    var old=row[key]!.DeepClone();
+    row[key]=replacement;
+    try { Candidate(); throw new Exception("accepted uncertain Titan "+key); }
+    catch(InvalidDataException) { }
+    finally { row[key]=old; }
+}
+var titanGroups=titanRows["ambient"]!.AsArray().Where(x=>x!["bnpcName"]!["id"]!["value"]!.GetValue<int>()==1801)
+    .OrderBy(x=>x!["bnpcBase"]!["value"]!.GetValue<int>()).ToArray();
+RejectTitan(titanGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
+RejectTitan(titanGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
+RejectTitan(titanGroups[1]!["points"]![0]!,"instanceId",4039257);
+Console.WriteLine($"Titan arena spawns={titanField.Spawns.Count} candidate={titanBoss.RequiredSpawn}");
 var brayCatalog=DutyCatalog.Load(dutyRoot,false,true);
 var brayField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1041],root,[],
     datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1041.json"));
