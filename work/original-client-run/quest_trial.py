@@ -217,7 +217,7 @@ def apply(plans, log=None, root=None):
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d requires report trades, handovers and seeded quest variables' % qid)
             continue
-        if qid in (69399, 66476) and (os.environ.get('OF_QUEST_EMOTE') != '1' or
+        if qid in (69399, 66476, 69408) and (os.environ.get('OF_QUEST_EMOTE') != '1' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '%d.json' % qid))):
             log(f'TRIAL {qid} requires targeted emotes and the trial scene map')
             continue
@@ -272,6 +272,8 @@ def apply(plans, log=None, root=None):
                 continue  # The footprint object supplies the scene.
             if qid == 66447 and st['seq'] == 3 and st['type'] == 'interact-eobj':
                 continue  # Three distinct objects, not an NPC scene.
+            if qid == 69408 and st['seq'] == 2:
+                continue  # Targeted emote only.
             if qid == 66057 and st['seq'] in (5,6):
                 continue  # Tower prompt and Ul'dah arrival.
             if qid == 66540 and st['seq'] == 2 and st.get('questBattleId') == 63:

@@ -287,7 +287,7 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} requires report trades, handovers, new scenes and seeded quest variables");
                 continue;
             }
-            if (id is 69399 or 66476 && (Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")!="1" ||
+            if (id is 69399 or 66476 or 69408 && (Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")!="1" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json"))))
             {

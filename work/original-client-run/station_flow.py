@@ -235,6 +235,9 @@ def apply(plans, supported, log=None, path=None):
         if pilot:
             entries[qid] = pilot
     # Only the explicitly installed Medrod trial supports a targeted emote at report.
+    morale = plans.quests.get(69408)
+    if morale and morale.get('trial') and on('emote') and morale.get('capabilities') == ['emote']:
+        entries[69408] = dict(questId=69408, listed=False)
     medrod = plans.quests.get(69399)
     if medrod and medrod.get('trial') and on('emote') and medrod.get('capabilities') == ['emote']:
         entries[69399] = dict(questId=69399, listed=False)

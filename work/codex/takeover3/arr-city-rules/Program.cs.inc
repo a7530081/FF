@@ -2216,6 +2216,33 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Yes(s.QuestComplete(Op(),west,liaison,westChoice),"west report");
     No(s.QuestComplete(Op(),west,liaison,westChoice),"west duplicate reward");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(west),"west saved");
+    const int road=66573,morale=69408,contact=1006638,leader=1006647,reporter=1006646;
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestAccept(Op(),morale,contact),"road still pending");
+    Yes(s.QuestAccept(Op(),road,liaison),"road offer");
+    No(s.QuestComplete(Op(),road,liaison,-1),"road wrong contact");
+    Yes(s.QuestComplete(Op(),road,contact,-1),"road to northern Thanalan");
+    Yes(s.QuestAccept(Op(),morale,contact),"morale offer");
+    No(s.QuestEmote(Op(),morale,1006648,30),"no morale before orders");
+    Yes(s.QuestTalk(Op(),morale,leader),"morale briefing");
+    No(s.QuestEmote(Op(),morale,leader,30),"morale wrong target");
+    int encouraged=0;
+    foreach(char letter in order)
+    {
+        int soldier=1006648+"agm".IndexOf(letter);
+        No(s.QuestTalk(Op(),morale,soldier),"talk cannot encourage");
+        No(s.QuestEmote(Op(),morale,soldier,59),"salute cannot encourage");
+        Yes(s.QuestEmote(Op(),morale,soldier,30),"encourage");
+        s=Fresh(job,trial,oldTable,true);
+        No(s.QuestEmote(Op(),morale,soldier,30),"no repeated encouragement");
+        if (++encouraged<3)
+            Need(Active(morale).Seq==2 && Active(morale).Counters.GetValueOrDefault("UI8AL")==encouraged,"morale persisted count");
+    }
+    Need(Active(morale).Seq==255,"morale report ready");
+    No(s.QuestComplete(Op(),morale,reporter,-1),"morale reward required");
+    Yes(s.QuestComplete(Op(),morale,reporter,westChoice),"morale reward");
+    No(s.QuestComplete(Op(),morale,reporter,westChoice),"morale duplicate");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(morale),"morale saved");
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -4627,7 +4654,7 @@ try
         Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"escape-off"),[66057],Console.WriteLine)==original,"QB65 closed "+gate65);
         Environment.SetEnvironmentVariable(gate65,"1");
     }
-    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058],Console.WriteLine);
+    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058,69408],Console.WriteLine);
     // TC IsAcceptDirectorResult checks SEQ_3 despite the static result listener on 4.
     // No playable registration until the battle world and encounter are bound.
     var westDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
@@ -5112,7 +5139,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70057:0,syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69408:0,syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

@@ -60,4 +60,21 @@ for row in (33420,33421,33422):
     text = objectives[row]['Column0']
     assert (names[2160]['Singular'] in text) == (row != 33421)
     print(row, text)
+# Appearance cross-check only. Neither matching appearance nor nearby row IDs
+# prove which combat actor the instance director places.
+residents = sheet('ENpcResident')
+short_name = names[2160]['Singular'].split('・')[0]
+actors = {k for k, v in residents.items() if v.get('Singular') == short_name}
+assert actors == {1003833, 1042967}
+appearance = C.S.read(C.EXD, 'ENpcBase', Path('tools/engine_route/town_schemas/ENpcBase.yml'), rows=actors)
+assert {v['NpcEquip'] for v in appearance.values()} == {596}
+base = C.S.read(C.EXD, 'BNpcBase', Path('state/test-work/story-schemas/BNpcBase.yml'))
+candidates = {k for k, v in base.items() if v['NpcEquip'] == 596}
+assert candidates == {1439, 12051}
+for k in sorted(candidates):
+    row = base[k]
+    assert (row['ModelChara'], row['BNpcCustomize']) == (546, 294)
+    placements = [r for r,v in levels.items() if v['Type']==9 and v['Object']==k]
+    print('Appearance candidate only:', k, 'rank', row['Rank'], 'Level placements', placements)
+    assert not placements
 print('OPEN: encounter scripts, actors, spawn points, timing, live scene order. SG is not a spawn.')

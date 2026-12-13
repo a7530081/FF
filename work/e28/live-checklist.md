@@ -377,3 +377,8 @@ OF_QUEST_TRIAL 加入 66541。OF_SCENES_NEW、OF_QB64、OF_QUEST_RANGE、OF_QUES
 ### 66058（自然到站再驗）
 
 OF_QUEST_TRIAL 加入 66058，保留 OF_SCENES_NEW=1。飛艇坪敏菲利亞接取、御道巴薩羅繆引導至兩段過場、砂之家敏菲利亞回報。順序與轉場 OPEN。
+
+
+### 69408（自然到站再驗）
+
+需先正常完成 70057、66573。OF_QUEST_TRIAL 加入 69408，保留 OF_SCENES_NEW、OF_QUEST_EMOTE、OF_QUEST_VARS。觀察激勵三名士兵的進度和獎勵選項。士兵個別反應尚未接入。70057 尚無正式進場。
