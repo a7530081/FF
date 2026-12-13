@@ -159,6 +159,11 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 if (!q.IsTrial || entry.Seq!=3 || questBattleId!=86 || npc!=0 || eobj!=2002189 || instance!=4300218 ||
                     !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-campfire",null,"");
             }
+            else if (id == 66540)
+            {
+                if (!q.IsTrial || entry.Seq!=2 || questBattleId!=63 || npc!=0 || eobj!=2002329 || instance!=4302067 ||
+                    !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-patrol-site",null,"");
+            }
             else if (id == 65879 && questBattleId == 45)
             {
                 if (entry.Seq != 2 || npc != 0 || eobj != 2001592 || instance != 4092602 ||

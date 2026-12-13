@@ -1864,7 +1864,7 @@ void CheckCrystals(string job,string order,QuestCatalog trial)
     Need(new[]{66489,66491,66492,66495,66496,66497,66498,66499}.All(done.Contains),"crystal chain saved");
 }
 
-void CheckUniform(string job,string order,QuestCatalog trial)
+void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int salute=66538,uniform=69407,giver=1006552,smith=1006988;
     var s=Fresh(job,trial,oldTable,true);
@@ -1962,8 +1962,41 @@ void CheckUniform(string job,string order,QuestCatalog trial)
     Probe(2000771,2002328,4302067,"patrol-item-or-site");
     Probe(2000771,2002329,4302068,"patrol-item-or-site");
     Probe(2000771,2002329,4302067,"quest-battle-data-incomplete");
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true,
+        WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==308 && def.HostTerritoryId==156 && def.Cfc==357 && def.LevelSync==50 &&
+                def.PromptScene==12 && story.Enemies.Count()==9 &&
+                story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,3}),"QB63 adapted waves");
+            return (null,new QuestBattleSpot(156,-169.839,14.135,-609.446,0.5));
+        }
+    };
+    var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
+    No(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 early reward");
+    No(st.BattleCheck(patrol,63,1006553,2002329,4302067),"QB63 stray actor");
+    No(st.BattleEnter(patrol,63,0,2002329,4302067),"QB63 no item");
+    Yes(st.BattleCheck(patrol,63,0,2002329,4302067),"QB63 check");
+    Need(battle.TakePendingEnter()==null,"QB63 check only");
+    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
+    {
+        Yes(st.BattleEnter(patrol,63,0,2002329,4302067,2000771),"QB63 enter");
+        Need(Active(patrol).Seq==2 && battle.TakePendingEnter()!=null,"QB63 pending");
+        No(st.BattleEnter(patrol,63,0,2002329,4302067,2000771),"QB63 busy");
+        var battleResult=battle.Result(outcome)!.Value;
+        Need(battleResult.Quest.Count==(outcome=="won"?1:0) && battleResult.Quest.All(x=>x.Accepted),"QB63 outcome");
+        Need(battle.Result("won")==null && battle.Return()!=null && Active(patrol).Seq==(outcome=="won"?255:2),"QB63 retry");
+    }
+    s=Fresh(job,trial,oldTable,true);
+    Need(Active(patrol).Seq==255,"QB63 victory persisted");
+    No(s.QuestComplete(Op(),patrol,1006531,-1),"QB63 wrong report");
+    Yes(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 report");
+    No(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 duplicate report");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed;
-    Need(done.Contains(66537) && done.Contains(uniform),"both branches saved");
+    Need(done.Contains(66537) && done.Contains(uniform) && done.Contains(patrol),"patrol saved");
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -4309,7 +4342,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -4365,6 +4398,7 @@ try
     var baitStep=patrolRow["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == 2)!;
     baitStep["type"]="quest-battle";
     baitStep["questBattleId"]=63;
+    patrolRow["trial"]=new JsonObject{["basis"]="isolated patrol item and instance test"};
     patrolDoc["quests"]!.AsArray().Add(patrolRow);
     var patrolPath=Path.Combine(sandbox,"patrol-catalog.json");
     File.WriteAllText(patrolPath,patrolDoc.ToJsonString());
@@ -4382,6 +4416,18 @@ try
     var guardianPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"guardian"),[69406],Console.WriteLine);
     var guardianTrial=QuestCatalog.LoadTrial(guardianPath,original);
     Need(plain.Find(69406)==null && guardianTrial.Find(69406)?.IsTrial==true,"guardian trial");
+    var def63=bindings[66540];
+    var floor63=manorMaps.FieldMaps[def63.HostTerritoryId].Collision;
+    Need(Reimagined.Server.FieldTerritory.Stand(floor63,new((float)def63.StartX,(float)def63.StartY,(float)def63.StartZ))!=null,"QB63 entry ground");
+    foreach(var e in def63.Enemies)
+        Need(Reimagined.Server.FieldTerritory.Stand(floor63,new((float)e.X,(float)e.Y,(float)e.Z),1.5f,6f)!=null,"QB63 enemy floor "+e.Param);
+    Console.WriteLine($"PASS QB63 entry and {def63.Enemies.Count} enemy floors");
+    foreach(var flag in new[]{"OF_QB63","OF_QUEST_EOBJ"})
+    {
+        Environment.SetEnvironmentVariable(flag,"0");
+        Need(!QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json")).ContainsKey(66540),"QB63 disabled "+flag);
+        Environment.SetEnvironmentVariable(flag,"1");
+    }
     var def86=bindings[66503];
     var floor86=manorMaps.FieldMaps[def86.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor86,new((float)def86.StartX,(float)def86.StartY,(float)def86.StartZ))!=null,"QB86 entry ground");
@@ -4735,10 +4781,10 @@ try
             CheckRescue62Trial(job,rescue62Trial,bindings);
             CheckMarsh(job,order,marshTrial);
             CheckRelays(job,order,relayTrial);
-            CheckUniform(job,order,uniformTrial);
+            CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69407:0,isolatedPatrolSeq=ul?2:0,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66540:0,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
