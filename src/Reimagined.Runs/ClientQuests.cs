@@ -825,6 +825,19 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
         if (st.EmoteIds.Count == 0) return (false, "no-emote-data", null);
         if (!st.EmoteIds.Contains(emote)) return (false, "wrong-emote", null);
+        if (q.IsTrial && q.Id==66057)
+        {
+            if (emote!=59 || !QuestVars.On || !QuestVars.SeedOn)
+                return (false,"escape-salute-unavailable",null);
+            if (p.Seq==2 && npc is 1006567 or 1006568 or 1006569 &&
+                QuestVars.Rule8(q,2) is {Kind:"per-target",Targets.Count:3} guards && guards.Target(npc)!=null)
+                return Credit(q,p,st,npc,3);
+            if (p.Seq!=3 || npc!=1007611 || q.NextSeq(3)!=4) return (false,"wrong-patrol",null);
+            Advance(q,p);
+            // ITEM0 (2000773) uses UI8BH only after the third guard's flag has expired.
+            p.Counters["UI8BH"]=1;
+            return (true,null,View(q.Id,p));
+        }
         return Credit(q, p, st, npc, Math.Min(st.Qty, Math.Max(1, st.TargetNpcs.Count)));
     }
 
@@ -1131,6 +1144,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==66057)
+        {
+            if (p.Seq!=4 || npc!=1006562 || p.Counters.GetValueOrDefault("UI8BH")!=1)
+                return (false,"escape-key-required",null);
+            Advance(q,p);
+            p.Counters.Remove("UI8BH");
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==66463)
         {
             if (!ReportTrades || !QuestVars.On || !QuestVars.SeedOn) return (false,"meal-trades-disabled",null);

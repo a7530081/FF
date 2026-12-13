@@ -123,6 +123,11 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+        // 66057 IsQualified: ACTOR5 at SEQ_1 requires both RITEM0 and RITEM1.
+        if (questId==66057 && q.IsTrial && npc==1007537 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq==1 &&
+            (career.ClientInventory?.Get(InvContainers.Equipped,2)?.ItemId!=6223 ||
+             career.ClientInventory.Get(InvContainers.Equipped,3)?.ItemId!=6224))
+            return Refuse("talk",questId,"disguise-not-equipped");
         if (questId == 66110 && LogOf(career).Active.TryGetValue(questId,out var disguise))
         {
             if (!DisguiseReady(q)) return Refuse("talk",questId,"disguise-not-configured");
@@ -198,7 +203,8 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("emote", questId, "unknown-quest");
         // 66540 seq 1: EQUIP_CHECK_HEAD and EQUIP_CHECK_BODY apply at the moment of the salute.
-        if (questId == 66540 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1 &&
+        if (((questId == 66540 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1) ||
+             (questId == 66057 && q.IsTrial && LogOf(career).Active.GetValueOrDefault(questId)?.Seq is 2 or 3)) &&
             (career.ClientInventory?.Get(InvContainers.Equipped, 2)?.ItemId != 6223 ||
              career.ClientInventory.Get(InvContainers.Equipped, 3)?.ItemId != 6224))
             return Refuse("emote", questId, "disguise-not-equipped");
