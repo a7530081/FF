@@ -518,6 +518,17 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id is 66391 or 66392)
+        {
+            if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !QuestVars.On || !QuestVars.SeedOn)
+                return (false,"invalid-banquet-site",null);
+            if (q.Id==66391 && p.Seq==2 && (eobj,instance)==(2002598,4331560))
+                return Credit(q,p,st,eobj,1);
+            if (q.Id==66392 && p.Seq==1 && eobj is >=2002083 and <=2002085 && instance==4293527+(eobj-2002083)
+                && QuestVars.Rule8(q,1) is {Kind:"per-target",Targets.Count:3} whistle && whistle.Target(eobj)!=null)
+                return Credit(q,p,st,eobj,3);
+            return (false,"wrong-banquet-object",null);
+        }
         if (q.VineyardTrial)
         {
             if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)
@@ -841,6 +852,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is { Type: "attune-aetheryte" } && st.TargetNpcs.Contains(npc) && log.Attuned.Count == 0) return (false, "attune-first", null);
         if (st is null || st.Type is not ("talk" or "attune-aetheryte")) return (false, "not-a-talk-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==66391 && p.Seq==3)
+        {
+            if (QuestVars.Rule8(q,3) is not {Kind:"per-target",Targets.Count:5} guests || guests.Target(npc)==null)
+                return (false,"missing-guest-counters",null);
+            return Credit(q,p,st,npc,5);
+        }
         // E25-B IC-QSTEP-1: a talk step with ToDo qty > 1 (e.g. talk to three people) needs that many distinct NPCs, at most the number of targets
         return Credit(q, p, st, npc, st.Type == "talk" ? Math.Min(st.Qty, Math.Max(1, st.TargetNpcs.Count)) : 1);
     }

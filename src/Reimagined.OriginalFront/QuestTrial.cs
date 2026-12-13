@@ -81,6 +81,14 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id is 66391 or 66392 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
+                || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first" || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"
+                || (id==66391 && !File.Exists(Path.Combine(projectRoot,"data/original-client/npcs-additions/137.json")))
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,id==66391?"scenes/66391.json":"../scenes/66392.json"))))
+            {
+                say($"QUEST TRIAL: {id} needs separate target credit and scene map");
+                continue;
+            }
             if (id==66384 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first"))
             {

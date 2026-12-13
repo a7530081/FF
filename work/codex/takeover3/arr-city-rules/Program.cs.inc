@@ -833,6 +833,46 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckCoastFeast(string job,string order,QuestCatalog trial)
+{
+    var s=Fresh(job,trial,oldTable,true);
+    QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    Yes(s.QuestAccept(Op(),66391,1006676),"coastFeast");
+    No(s.QuestInteract(Op(),66391,2002598,4331560),"meal too early");
+    Yes(s.QuestTalk(Op(),66391,1006314),"dancer");
+    No(s.QuestInteract(Op(),66391,2002078,4331560),"incidental object");
+    No(s.QuestInteract(Op(),66391,2002598,4331561),"wrong table");
+    Yes(s.QuestInteract(Op(),66391,2002598,4331560),"meal");
+    No(s.QuestTalk(Op(),66391,1006313),"incidental guest");
+    int[] guests=[1006266,1006317,1006316,1006318,1006319];
+    var sequence=order.Select(x=>"agm".IndexOf(x)).ToArray();
+    var route=sequence.Select(i=>guests[i]).Concat(guests.Skip(3)).ToArray();
+    if(job=="THM") Array.Reverse(route);
+    for(int i=0;i<5;i++)
+    {
+        No(s.QuestComplete(Op(),66391,1006676,-1),"too soon");
+        Yes(s.QuestTalk(Op(),66391,route[i]),"guest "+route[i]);
+        s=Fresh(job,trial,oldTable,true);
+        if(i<4)
+        {
+            No(s.QuestTalk(Op(),66391,route[i]),"duplicate guest");
+            Need(Active(66391).Seq==3 && Active(66391).Counters["UI8AH"]==i+1,"guest count");
+        }
+    }
+    Yes(s.QuestComplete(Op(),66391,1006676,-1),"coastFeast report");
+    Yes(s.QuestAccept(Op(),66392,1006266),"whistle");
+    foreach(int i in sequence)
+    {
+        No(s.QuestComplete(Op(),66392,1006341,-1),"early whistle report");
+        No(s.QuestInteract(Op(),66392,2002083+i,4293527+(i+1)%3),"wrong whistle");
+        Yes(s.QuestInteract(Op(),66392,2002083+i,4293527+i),"whistle site");
+        s=Fresh(job,trial,oldTable,true);
+        No(s.QuestInteract(Op(),66392,2002083+i,4293527+i),"duplicate whistle");
+    }
+    Yes(s.QuestComplete(Op(),66392,1006341,-1),"Riol");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66392),"whistle persisted");
+}
+
 void CheckVineyard(string job,string order,QuestCatalog trial)
 {
     var s=Fresh(job,trial,oldTable,true);
@@ -2994,6 +3034,9 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"bray-off"),[66368],Console.WriteLine)==original,"Bray off");
     Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","1");
+    var coastFeastPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coastFeast"),[66391,66392],Console.WriteLine);
+    var coastFeastTrial=QuestCatalog.LoadTrial(coastFeastPath,original);
+    Need(new[]{66391,66392}.All(id=>plain.Find(id)==null && coastFeastTrial.Find(id)?.IsTrial==true),"coastFeast trial");
     var winePath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"vineyard"),[66384,66386],Console.WriteLine);
     var wineTrial=QuestCatalog.LoadTrial(winePath,original);
     Need(new[]{66384,66386}.All(id=>plain.Find(id)==null && wineTrial.Find(id)?.VineyardTrial==true),"vineyard trial");
@@ -3220,9 +3263,10 @@ try
             CheckDesert(job,order,desertTrial);
             CheckBray(job,brayTrial);
             CheckVineyard(job,order,wineTrial);
+            CheckCoastFeast(job,order,coastFeastTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66386:0,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66392:0,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

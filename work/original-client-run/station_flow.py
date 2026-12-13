@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*WINDMILL, *BAIT, 66384, 66386, 69401):
+    for qid in (*WINDMILL, *BAIT, *BANQUET, 66384, 66386, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -410,7 +410,19 @@ BAIT = {66348: (137, 1, 2000636, (2002035, 4291559), (2002639, 4334884)),
 WINDMILL = {66345: (2002033, 4286266), 66346: (2002034, 4286899)}
 
 
+# territory, sequence, base, placement, candidate scene
+BANQUET = {66391: [(137, 2, 2002598, 4331560, 27)],
+           66392: [(139, 1, 2002083+i, 4293527+i, head) for i, head in enumerate((2, 3, 7))]}
+
+
 def encounter_entry(plans, qid):
+    if qid in BANQUET:
+        q = plans.get(qid)
+        if not on('eobj') or not q or not q.get('trial'):
+            return None
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
+            for zone, seq, base, site, _ in BANQUET[qid]])
     if qid not in (*WINDMILL, *BAIT, 66384, 66386, 69401) or not on('eobj') or (qid != 66384 and not on('event-enemies')):
         return None
     q = plans.get(qid)
@@ -603,6 +615,11 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('unavailable instance prompt')
     if prompt and not (on('battle') and battle_quest(qid)):
         return stop('quest-battle prompt needs %s=prompt|aid-win and an allow-listed quest' % SWITCH['battle'])
+    if qid in BANQUET:
+        if (not encounter_entry(flow.plans, qid) or len(scenes) != 1 or
+                (flow.table.territory, seq, base, inst, scenes[0]['scene']) not in BANQUET[qid]):
+            return stop('wrong meal or whistle site')
+        it = dict(it, completesStep=True)
     if qid in (66384, 66386):
         if (not encounter_entry(flow.plans, qid) or flow.table.territory != 137 or len(scenes)!=1 or
                 (qid, seq, base, inst, scenes[0]['scene']) not in (

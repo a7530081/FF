@@ -894,7 +894,11 @@ class BridgeConn(e3.E3):
         docs = evf.sf.SceneDocs(os.path.join(DATA, 'quests', 'scenes')) if plans.scenes_new and getattr(evf, 'sf', None) is not None else None
         if docs is not None and qtr is not None and qtr.enabled():
             docs = qtr.scene_docs(docs)
-        flow = evf.EventFlow(evf.NpcTable.load(path), plans, self.evmirror, shops,
+        table = evf.NpcTable.load(path)
+        issuer = (plans.get(66391) or {}).get('banquetIssuer') if terr == 137 else None
+        if issuer and issuer['instanceId'] not in table.by_instance:
+            table = evf.NpcTable(dict(table.doc, npcs=table.npcs + [issuer]))
+        flow = evf.EventFlow(table, plans, self.evmirror, shops,
                              shop_reply=os.environ.get('OF_SHOP_REPLY', 'play'), log=self.L, scene_docs=docs)
         flow.player_id = getattr(self, 'player', 0) or 0
         # Query the current mirror on each conversation, including after an equipment update.
