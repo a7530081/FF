@@ -128,6 +128,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
+                        "duty-cleared" when I("cfcId")==15 &&
+                            session is not {Phase:DutyPhase.Cleared,Duty.Cfc:15,Duty.Territory:1043,Duty.UnlockQuest:69409}
+                            => new QuestOutcome(name,q,false,"castrum-result-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==58 &&
                             (session is not { Phase:DutyPhase.Cleared,Duty.Cfc:58,Duty.Territory:1047,Duty.Bosses:[{RequiredSpawn:(4246177,239)}] }
                              || !session.BossesDown.Contains(1644))

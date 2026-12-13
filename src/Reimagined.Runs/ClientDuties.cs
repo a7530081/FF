@@ -168,6 +168,17 @@ public sealed class DutySession
 
     public DutySession(DutyDef duty, int instance, List<DutySlot> party, (int, double, double, double, double) launch) { Duty = duty; Instance = instance; Party = party; Launch = launch; }
 
+    // IC15 has no established terminal actor. Only the server-side encounter
+    // controller may report a clear. No client operation invokes this method.
+    public bool CastrumCleared(int instance, int territory, int content)
+    {
+        if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
+            Duty is not {Cfc:15,Territory:1043,UnlockQuest:69409,TotalPlayers:4} ||
+            territory!=Duty.Territory || content!=15) return false;
+        Phase=DutyPhase.Cleared;
+        return true;
+    }
+
     public string? Enter(long tick)
     {
         if (Phase != DutyPhase.Registered) return "not-registered";
@@ -178,6 +189,7 @@ public sealed class DutySession
     public string? BossDown(int bnpcNameId, long placement=0, int baseId=0)
     {
         if (Phase != DutyPhase.Entered) return "not-in-duty";
+        if (Duty.Cfc==15) return "castrum-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         if (Duty.Cfc==57 && (Duty.Territory!=1046 || Duty.Bosses is not [{RequiredSpawn:{} spawn}] ||
             spawn!=(placement,baseId) || placement<=0 || baseId<=0)) return "titan-placement-required";
