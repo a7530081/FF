@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import _common  # noqa: E402
 import backup_save  # noqa: E402
 import find_hardcoded_paths  # noqa: E402
+import patch_audit  # noqa: E402
 import folder_sizes  # noqa: E402
 import precommit_report  # noqa: E402
 import run_codex  # noqa: E402
@@ -438,6 +439,76 @@ class UnlockRankTests(unittest.TestCase):
         here = os.path.dirname(os.path.abspath(unlock_rank.__file__))
         quests = unlock_rank.load(os.path.join(here, "examples", "unlock", "quests.example.json"))
         self.assertEqual(unlock_rank.analyse(quests, {})["totals"]["quests"], 8)
+
+
+class PatchAuditTests(unittest.TestCase):
+    """A throw-away repository with four patches: one applies alone, one is already in,
+    one needs the first, and one needs the first but is in no recorded order."""
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", self.repo] + list(args), check=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = self.tmp.name
+        self.git("init", "-q")
+        self.git("config", "user.email", "t@example.invalid")
+        self.git("config", "user.name", "t")
+        self.git("config", "core.autocrlf", "false")
+        write(os.path.join(self.repo, "src/a.txt"), "one\ntwo\nthree\n")
+        self.git("add", "src/a.txt")
+        self.git("commit", "-q", "-m", "base")
+
+        def make(new_text, name, keep=False):
+            write(os.path.join(self.repo, "src/a.txt"), new_text)
+            diff = self.git("diff")
+            write(os.path.join(self.repo, "props", name), diff.encode())
+            if not keep:
+                self.git("checkout", "-q", "--", "src/a.txt")
+
+        make("one\ntwo\nthree\nfour\n", "p0/done.patch", keep=True)      # committed below: already in
+        self.git("add", "src/a.txt")
+        self.git("commit", "-q", "-m", "four")
+        make("one\nTWO\nthree\nfour\n", "p1/first.patch", keep=True)      # applies alone
+        self.git("add", "src/a.txt")
+        base_two = "one\nTWO\nthree\nfour\n"
+        make("one\nTWO!\nthree\nfour\n", "p2/second.patch", keep=True)    # needs first (diff vs index)
+        write(os.path.join(self.repo, "src/a.txt"), base_two)
+        make("one\nTWO?\nthree\nfour\n", "p3/orphan.patch", keep=True)    # needs first, no recorded order
+        self.git("reset", "-q", "--hard")
+        write(os.path.join(self.repo, "props/p2/apply-order.md"),
+              "# order\n\n1. [first](../p1/first.patch)\n2. [second](second.patch)\n")
+        write(os.path.join(self.repo, "props/p2/verified.json"), json.dumps({"patches": ["p1/first.patch", "p2/second.patch"]}))
+        self.git("add", "props")
+        self.git("commit", "-q", "-m", "proposals")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_categories_orders_and_no_side_effects(self):
+        before = self.git("status", "--porcelain")
+        r = patch_audit.run(self.repo, "HEAD", "props")
+        cats = r["categories"]
+        self.assertEqual(cats["props/p0/done.patch"], "applied")
+        self.assertEqual(cats["props/p1/first.patch"], "direct")
+        self.assertEqual(cats["props/p2/second.patch"], "stacked")
+        self.assertEqual(cats["props/p3/orphan.patch"], "stacked")
+        self.assertEqual(r["counts"], {"direct": 1, "ws": 0, "applied": 1, "stacked": 2})
+        self.assertTrue(r["stacks"] and all(s["result"] == {"clean": 2} for s in r["stacks"]))
+        self.assertEqual(r["stackedCoverage"]["replayed"], ["props/p2/second.patch"])
+        self.assertEqual(r["stackedCoverage"]["no-recorded-order"], ["props/p3/orphan.patch"])
+        self.assertEqual(self.git("status", "--porcelain"), before)
+        self.assertIn("in no recorded order: 1", patch_audit.to_md(r))
+
+    def test_commit_order_keeps_what_stacks(self):
+        r = patch_audit.run(self.repo, "HEAD", "props", commit_order=["props/"])
+        f = r["commitOrder"][0]
+        self.assertEqual(f["candidates"], 3)
+        self.assertEqual(f["placed"], ["props/p1/first.patch", "props/p2/second.patch"])
+        self.assertEqual(f["left"], ["props/p3/orphan.patch"])
+        self.assertEqual(r["presence"]["props/p3/orphan.patch"]["targetFilesAbsent"], 0)
+        self.assertIn("Replay in commit order: props/", patch_audit.to_md(r))
 
 
 if __name__ == "__main__":
