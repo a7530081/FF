@@ -369,6 +369,31 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def rock_items(qid, lua, definition, event_vars, interactions):
+    """Distinguish the item used on the rock from the five pieces recovered."""
+    if qid != 66323:
+        return {}
+    first, second = (step_of(definition, n) for n in (1, 2))
+    if (any(s['type'] != 'interact-eobj' for s in (first, second))
+            or set(eobj_ids(first)) != {2001983}
+            or sorted(eobj_ids(second)) != list(range(2001984, 2001989))):
+        raise ValueError('review rock objectives')
+    usable = [(s.get('condition'), s['args']) for s in lua['hooks']['IsEventItemUsable']['steps'] if s['args']]
+    trade = [x for x in interactions if x.get('sequence') == 255 and x.get('handsOverItems')]
+    if (usable != [('p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and p3 == ITEM0', [True]), (None, [False])]
+            or len(trade) != 1 or trade[0]['actor']['id'] != 1006241
+            or finish_trade_count(lua, trade, dict(define='ITEM1', eventItemId=2000617)) != 5):
+        raise ValueError('review rock use and handover')
+    result = {}
+    for seq, slots in [(1, ['UI8BH']), (2, ['UI8DH', 'UI8DL']), (255, ['UI8BH', 'UI8BL'])]:
+        if {(x['define'], x['eventItemId'], x['var']) for x in event_vars[seq]} != {
+                ('ITEM%d' % i, 2000616 + i, slot) for i, slot in enumerate(slots)}:
+            raise ValueError('review rock variables')
+        for i in range(len(slots)):
+            result[seq, 2000616 + i] = int(seq == 1) + 5 * int(seq == 255 and i == 1)
+    return result
+
+
 def burial_item(qid, lua, definition, event_vars):
     """One carried item at the placement step, followed by a separate burial object."""
     if qid != 66156:
@@ -421,6 +446,7 @@ def build_quest(qid, srcs, trade, intro):
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
     milkroot = milkroot_items(qid, lua, defn, ev, inter)
+    rocks = rock_items(qid, lua, defn, ev, inter)
     burial = burial_item(qid, lua, defn, ev)
     exchange = exchange_pair(qid, lua, defn, ev, inter)
     trow = trade.get(qid)
@@ -567,6 +593,13 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in rocks:
+                r.update(seed=rocks[seq, x['eventItemId']],
+                         seedBasis='ITEM0 used at seq 1, only ITEM1 collected and traded x5 (held counts INFERRED)')
+                if seq == 2 and x['define'] == 'ITEM1':
+                    r['perCredit'] = 1
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in burial:

@@ -251,6 +251,14 @@ gen_check = subprocess.run([sys.executable, '-B', os.path.join(ROOT, 'tools', 's
 check('5 tools/story/build_quest_vars.py --check reproduces quest-vars.json byte for byte', gen_check.returncode == 0, gen_check.stdout + gen_check.stderr)
 spec = importlib.util.spec_from_file_location('build_quest_vars', os.path.join(ROOT, 'tools', 'story', 'build_quest_vars.py'))
 gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
+
+check('5 rock use item never increases with fragment collection',
+      [(s['seq'], i['eventItemId'], i['seed'], i.get('perCredit'))
+       for s in TABLE[66323]['seqs'] if s['seq'] for i in s.get('items', [])] == [
+          (1, 2000616, 1, None), (2, 2000616, 0, None), (2, 2000617, 0, 1),
+          (255, 2000616, 0, None), (255, 2000617, 5, None)])
+
+
 def report_items(qid):
     return [(i['eventItemId'], i['seed']) for s in TABLE[qid]['seqs'] if s['seq'] == 255 for i in s.get('items', [])]
 
