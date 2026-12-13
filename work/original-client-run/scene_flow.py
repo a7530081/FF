@@ -210,6 +210,9 @@ class SceneRun:
         declined = False
         if self.q == 66541 and self.npc == 1006559 and scene in (9,17,23,30):
             self.outcome['rideConfirmed'] = not params
+        if self.q == 66055 and self.npc == 1006492 and scene in (1,4):
+            self.outcome['flightConfirmed'] = (scene == 1 and self.outcome.get('offerAccepted') and not params
+                                               or scene == 4 and params == [1])
         if role == 'escape-entry':
             self.outcome['escapeConfirmed'] = params == [1]
         if self.q == 66057 and self.npc == 1006562 and scene == 30 and self.outcome.get('handOverConfirmed'):

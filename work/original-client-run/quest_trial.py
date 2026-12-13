@@ -383,7 +383,9 @@ def after_rules(front, msg):
         if not enabled() or msg.get('type') != 'quest-result' or not msg.get('accepted'):
             return False
         qid = int(msg.get('questId') or 0)
-        if qid not in ids():
+        # 66055 travels only on a confirmed scene return. A rules reply alone
+        # (including a late or duplicate one) must never move the character.
+        if qid == 66055 or qid not in ids():
             return False
         q = load(qid)
         entry = msg.get('entry') or {}

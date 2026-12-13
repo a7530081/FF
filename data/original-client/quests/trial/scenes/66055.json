@@ -65,12 +65,57 @@
      "reward": false,
      "completed": false,
      "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_SCENE_01",
+       "id": 104
+      },
+      {
+       "define": "CUT_SCENE_02",
+       "id": 105
+      },
+      {
+       "define": "CUT_SCENE_03",
+       "id": 106
+      },
+      {
+       "define": "CUT_SCENE_04_WOL",
+       "id": 107
+      },
+      {
+       "define": "CUT_SCENE_05",
+       "id": 372
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
     }
    ],
    "confidence": "structure",
    "basis": [
     "structure:offer",
-    "join:speaker-name"
+    "join:speaker-name",
+    "INFERRED: accepted flight from Gridania via airship to r1fa; CUT_SCENE_04_WOL is conditional"
    ],
    "alignCost": -1.5,
    "completesStep": true,
@@ -80,9 +125,18 @@
      "scene": 0,
      "playAfter": null,
      "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1
+     }
     }
    ],
-   "hasCutscene": false,
+   "hasCutscene": true,
    "needsFadeOrZoneMove": false,
    "handsOverItems": false,
    "tradeItems": [],
@@ -643,12 +697,7 @@
    "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
   }
  ],
- "unusedScenes": [
-  {
-   "scene": 1,
-   "role": "cutscene"
-  }
- ],
+ "unusedScenes": [],
  "readiness": {
   "stepsWithoutMapping": [],
   "stepsWithOrderDpOnly": [],

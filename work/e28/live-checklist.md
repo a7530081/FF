@@ -402,3 +402,8 @@ OF_QUEST_TRIAL 加入 69409，OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT、OF_DUTY
 ### 70058 終章離線試驗（暫不排入玩家必測）
 
 OF_QUEST_TRIAL 加入 70058，OF_QUEST_BATTLE=instance，OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT、OF_DUTY_PRAETORIUM_TRIAL、OF_DUTY_ULTIMA_TRIAL、OF_QB_PROMPT、OF_QB5061 設 1，使用專案生成資料並開啟移動，非 strict 綁定。兩場副本、單人戰和任務進度目前只有分段離線證據，究極武器兩階段為改編規則。
+
+
+### 66055 迦樓羅試驗更新（不增加下次必測）
+
+格里達尼亞希德接取成功後，預期場景 1 結束才去 331。若中途取消，留在第 1 段重談同一希德，場景 4 選是可再次出發。只驗過離線回傳，尚未確認實機旗標及過場銜接。

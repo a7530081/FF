@@ -2025,16 +2025,49 @@ for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):
 env(**wind58)
 b = bridge(132,completed=[66511],level=44)
 check('Garuda offer',available(66055),b.build_logs[-4:])
-for approved in (False,True):
+def flights(b):
+    return [m['name'] for m in b.link.msgs if m.get('type')=='command' and m.get('name','').startswith('trial move ')]
+
+for approved,seq,status in [(False,1,0),(True,2,0),(True,1,53),(True,1,0)]:
     b = bridge(132,completed=[66511],level=44)
     talk(b,obj(4265780),66055)
     check('Garuda Cid offer scene',plays(b)==[0],b.logs[-4:])
     ret(b,66055,0,[1,0,0])
-    check('Garuda Cid request',[m['op'] for m in ops(b)]==['accept'],b.logs[-4:])
-    answer(b,accepted=approved,entry=entry(66055,1) if approved else None)
-    check('Garuda departure after accept %s'%approved,not b.evflow.open and
-          [m['name'] for m in b.link.msgs if m.get('type')=='command' and m.get('name','').startswith('trial move ')]
-          ==(['trial move 66055'] if approved else []),b.logs[-5:])
+    check('Garuda Cid request',[m['op'] for m in ops(b)]==['accept'] and plays(b)==[0],b.logs[-4:])
+    answer(b,accepted=approved,entry=entry(66055,seq) if approved else None)
+    valid=approved and seq==1
+    check('Garuda flight gated',plays(b)==([0,1] if valid else [0]) and not flights(b),b.logs[-5:])
+    if valid:
+        ret(b,66055,1,[11,13],status=status)
+        ret(b,66055,1,[11,13])
+        answer(b,entry=entry(66055,1))
+    check('Garuda departure once',not b.evflow.open and flights(b)==(['trial move 66055'] if valid and not status else []),b.logs[-5:])
+for seq,choice,status in [(1,[],0),(1,[0],0),(1,[1],53),(1,[1,1],0),(1,[1],0),(2,[1],0)]:
+    b=bridge(132,active=[(66055,seq)],level=44)
+    talk(b,obj(4265780),66055)
+    check('Garuda retry scene',plays(b)==([4] if seq==1 else []),b.logs[-4:])
+    ret(b,66055,4,choice+[17,19],status=status)
+    ret(b,66055,4,[1,0,0])
+    check('Garuda retry once',not b.evflow.open and not ops(b) and b.evmirror.active[66055]['seq']==seq and
+          flights(b)==(['trial move 66055'] if seq==1 and not status and choice==[1] else []),b.logs[-5:])
+for status,tail in [(53,[0,0]),(0,[1,0,0])]:
+    b=bridge(132,completed=[66511],level=44)
+    talk(b,obj(4265780),66055)
+    ret(b,66055,0,[1,0,0])
+    answer(b,entry=entry(66055,1))
+    check('Garuda hold during departure',b.evflow.using_cutscene_hold() and plays(b)==[0,1])
+    ret(b,66055,1,tail,status=status)
+    check('Garuda interrupted flight releases',not flights(b) and not b.evflow.open and not b.evflow.using_cutscene_hold())
+    for choice in (0,1):
+        talk(b,obj(4265780),66055)
+        ret(b,66055,4,[choice,23,25])
+        check('Garuda same connection retry '+str(choice),not b.evflow.open and flights(b)==['trial move 66055']*choice)
+    check('Garuda no duplicate acceptance',plays(b)==[0,1,4,4] and [x['op'] for x in ops(b)]==['accept'] and
+          names(b).count('EventFinish')==3 and b.evmirror.active[66055]['seq']==1,b.logs[-6:])
+b=bridge(132,completed=[66511],level=44)
+talk(b,obj(4265780),66055)
+ret(b,66055,0,[0,17,19])
+check('Garuda decline stays in town',plays(b)==[0] and not flights(b) and not ops(b) and not b.evflow.open)
 for seq,site,scene in [(1,4332319,3),(2,4332319,6),(255,4277023,8)]:
     b = bridge(130 if seq==255 else 331,active=[(66055,seq)],level=44)
     talk(b,obj(site),66055)

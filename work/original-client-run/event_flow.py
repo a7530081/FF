@@ -845,6 +845,10 @@ class EventFlow:
             else:
                 for rule in sst.rules:
                     rule['instance'] = s.ctx['finaleInstance']
+        if (s.ctx.get('sceneMode') == 'garuda-flight' and run.done and sst.finished and not sst.rules
+                and sst.outcome.get('flightConfirmed') and self.table.territory == 132
+                and (self.mirror.active.get(66055) or {}).get('seq') == 1):
+            step.rules.append(dict(type='command',name='trial move 66055'))
         if (s.ctx.get('sceneMode') == 'workshop-ride' and run.done and sst.outcome.get('rideConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type='workshop-ride', scene=run.it['headScene']))
@@ -884,6 +888,10 @@ class EventFlow:
             s.ctx['deferred'] = None
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
+            return
+        if s.ctx.get('sceneMode') == 'garuda-flight' and (
+                (msg.get('questId'),msg.get('op'),(msg.get('entry') or {}).get('seq')) != (66055,'accept',1)):
+            self._finish(s,step,result=0)
             return
         if (msg.get('questId') == 66057 and run.done and
                 (msg.get('op'),run.it['headScene']) == ('talk',8)):
@@ -1200,6 +1208,17 @@ class EventFlow:
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            return
+        if qid == 66055 and plan.get('trial') and base == 1006492:
+            seq = act['seq'] if act else 0
+            if (seq in (0,1) and self.table.territory == 132 and s.target == (4265780 | (1<<32))
+                    and self.scene_docs and (seq == 1 or _available(self.plans,self.mirror,qid))):
+                it = self.scene_docs.interaction(qid,seq,actor_id=base)
+                if it and [x['scene'] for x in it['playPlan']] == ([0,1] if seq==0 else [4]):
+                    s.ctx.update(quest=qid,seq=seq)
+                    self._scene_begin(s,step,it,'garuda-flight')
+                    return
+            self._finish(s,step)
             return
         if qid == 70058 and act and act['seq'] == 6 and base == 1039201:
             st = self.plans.step(qid,6)
