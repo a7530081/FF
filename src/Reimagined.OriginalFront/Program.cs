@@ -1071,6 +1071,9 @@ public sealed class Bridge : IDisposable
     private string? roamLastId; private int roamRepeats;
     public bool Roaming => roam is not null;
 
+    private readonly bool questRoam = Environment.GetEnvironmentVariable("OF_ROAM_QUEST") == "1";
+    private bool QuestPullsOnly => a.Roam && questRoam;
+
     private void RoamStep()
     {
         // E22 (S152 review P16): out of combat every `untouched` entry is stale (ids are reused on respawn; e21 GLA: 7 of 7 drops in the
@@ -1102,8 +1105,15 @@ public sealed class Bridge : IDisposable
             // E12: the roam search allows RoamVerticalLimit (the walk is routed; the engage itself keeps its same-ground rule).
             // e12-r1: the owner's save stands on a rise at y 95.9; every Lv3+ monster within 300 m is 20-29 m lower, so the 6 m
             // engage limit found none for 200 s
+            var wanted = QuestRoam.Wanted(quests, c.ClientQuests, QuestPullsOnly);
+            if (wanted is { Count: 0 }) return;
             var found = fields.NearestIdleMonster(CharacterId, lv - 3, RoamRadius, RoamVerticalLimit,
-                id => roamSkip.TryGetValue(id, out var until) && until > tick);
+                id => roamSkip.TryGetValue(id, out var until) && until > tick, wanted);
+            if (found is null && wanted is not null)
+            {
+                if (tick % 600 == 0) Console.WriteLine($"ROAM no eligible objective nearby in {territory}: {string.Join(",", wanted.Order())}");
+                return;
+            }
             if (found is not { } pick) { if (tick % 600 == 0) Console.WriteLine($"ROAM tick {tick}: no idle monster of Lv{lv - 3}+ within {RoamRadius} m"); return; }
             var d = Math.Max(0.1, D(pick.X, pick.Z));
             var so = PlayerRange().Melee ? MeleeStandOff : RoamStandOff;
@@ -1133,6 +1143,11 @@ public sealed class Bridge : IDisposable
             roam = (gx, gz, pick.Id, tick); roamProgressAt = tick; roamLastD = D(gx, gz);
             Console.WriteLine($"TIMELINE roam-start to {pick.Id} '{pick.Name}' Lv{pick.Level} at {d:F1} m, stand point ({gx:F1},{gz:F1}) tick={tick} hostT={Now():F3}");
             Say($"roam: walking to {pick.Name} ({d:F0} m)");
+        }
+        else if (QuestPullsOnly && !fields.IsRoamTarget(CharacterId, roam.Value.Id, QuestRoam.Wanted(quests, c.ClientQuests, true)!))
+        {
+            StopRoam("objective no longer eligible");
+            return;
         }
         WalkStep(v, c);
     }
@@ -1944,8 +1959,14 @@ public sealed class Bridge : IDisposable
             nextEngageTick = tick + (inCombat ? CombatWorld.TicksPerSecond / 2 : 2 * CombatWorld.TicksPerSecond);
             try
             {
-                fields.Command(Career(), Op("engage"), "territory-engage", JsonSerializer.SerializeToElement(EngageChoice()), tick, out var r);
-                Console.WriteLine($"ENGAGE tick {tick}: {JsonSerializer.Serialize(r, json)}");
+                // An empty command selects the nearest monster in FieldWorlds.
+                // A null choice in quest mode must skip the command entirely.
+                var actor = Career();
+                if (EngageChoice() is { } choice)
+                {
+                    fields.Command(actor, Op("engage"), "territory-engage", JsonSerializer.SerializeToElement(choice), tick, out var r);
+                    Console.WriteLine($"ENGAGE tick {tick}: {JsonSerializer.Serialize(r, json)}");
+                }
             }
             catch (RuleException e) { if (tick % 600 < 120 || tick - combatEndedAt < 8 * CombatWorld.TicksPerSecond || inCombat) Console.WriteLine($"ENGAGE tick {tick}: {e.Code}{(inCombat ? " (in combat, no living target)" : "")}"); }
         }
@@ -1955,7 +1976,9 @@ public sealed class Bridge : IDisposable
             foreach (var id in testDrops) fields.WorldOf(CharacterId).DropIntent(CharacterId, id, "client:no-request-testaid");
             testDrops.Clear();
         }
-        ChainPull();
+        // In quest mode wait for credit before selecting another target.
+        // ChainPull is the sole caller of PrePull.
+        if (!QuestPullsOnly) ChainPull();
         RoamStep();
     }
 
@@ -1963,9 +1986,9 @@ public sealed class Bridge : IDisposable
     /// auto-engage takes the nearest living monster within 24 m (inside the client spell range) of level L-3 or higher, on the same ground (6 m height); only when
     /// there is none does the rules' own nearest-monster choice apply. No number is changed.</summary>
     public const double EngagePickRadius = 24;
-    private object EngageChoice()
+    private object? EngageChoice()
     {
-        if (fields.View(Career(), tick) is not { } v) return new { };
+        if (fields.View(Career(), tick) is not { } v) return QuestPullsOnly ? null : new { };
         if (playerChoice is not null)
         {
             if (v.Monsters.FirstOrDefault(m => m.Id == playerChoice && m.Health > 0 && m.State != "dead") is { } chosen &&
@@ -1975,7 +1998,8 @@ public sealed class Bridge : IDisposable
         }
         var c = Career(); var lv = c.Progress.TryGetValue(c.SelectedJobId, out var jp) ? jp.Level : 1;
         // E13: a monster just dropped as unreachable (roamSkip) is not picked again by auto-engage either
-        var pick = v.Monsters.Where(m => m.Health > 0 && m.Level >= lv - 3 && m.State != "dead" && m.State != "returning" && Math.Abs(m.Y - v.Self.Y) <= FieldWorlds.EngageVerticalLimit
+        var wanted = QuestRoam.Wanted(quests, c.ClientQuests, QuestPullsOnly);
+        var pick = v.Monsters.Where(m => (wanted is null || wanted.Contains(m.BNpcNameId)) && m.Health > 0 && m.Level >= lv - 3 && m.State != "dead" && m.State != "returning" && Math.Abs(m.Y - v.Self.Y) <= FieldWorlds.EngageVerticalLimit
                 && !(roamSkip.TryGetValue(m.Id, out var until) && until > tick))
             .Select(m => (m, d: Math.Sqrt((m.X - v.Self.X) * (m.X - v.Self.X) + (m.Z - v.Self.Z) * (m.Z - v.Self.Z))))
             // e7b: a 30 m pick (the rules' TargetRadius) left the monster beyond the client's spell range (「目標在射程之外。」,
@@ -1985,6 +2009,7 @@ public sealed class Bridge : IDisposable
             // rules' collision also sees at eye height (the client's own collision can still differ when the monster moves)
             .FirstOrDefault(m => fields.Territories.TryGetValue(territory, out var ft) && ft.Map.Collision.World.HasLineOfSight(
                 new Vector3((float)v.Self.X, (float)v.Self.Y + 1.6f, (float)v.Self.Z), new Vector3((float)m.X, (float)m.Y + 1.4f, (float)m.Z)));
+        if (pick is null && wanted is not null) return null;
         return pick is null ? new { } : new { targetId = pick.Id };
     }
 

@@ -188,6 +188,21 @@ internal static class FieldChecks
             Require(presence.View(Career(), tick) is null, "Town presence still exists while in the field.");
         });
 
+        Record("field_objective_roam_filters_live_placements", () =>
+        {
+            string? Pick(IReadOnlySet<int>? wanted = null, string? skip = null) =>
+                fields.NearestIdleMonster(characterId, 0, 10000, 10000, id => id == skip, wanted)?.Id;
+            var target = new HashSet<int> { 262 };
+            var empty = new HashSet<int>();
+            var id = Pick(target) ?? throw new InvalidOperationException("No 262 placement in 140.");
+            Require(field.Spawns.Any(x => x.Id == id && x.BNpcNameId == 262), "Picked an unrelated placement.");
+            Require(fields.IsRoamTarget(characterId, id, target) && !fields.IsRoamTarget(characterId, id, empty),
+                "The walk should end when the objective is complete.");
+            Require(Pick(target, id) != id && Pick(empty) is null && Pick(new HashSet<int> { -1 }) is null,
+                "Skipped, empty or missing objectives must not fall back to nearest.");
+            Require(Pick() is not null, "Legacy search should still see monsters.");
+        });
+
         Record("field_long_walk_on_real_collision_with_per_tick_territory_move", () =>
         {
             var start = Feet();

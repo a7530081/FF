@@ -330,6 +330,38 @@ Check("69393_all_orders_distinct_dances_then_single_report", () =>
     Eq(6, routes);
 });
 
+Check("quest_roam_follows_66069_counters_and_stops_at_report", () =>
+{
+    var log = new ClientQuestLog();
+    log.Active.Add(66069, new QuestProgress { Seq = 2 });
+    var rules = new QuestRules(plain);
+    var targets = new[] { 262, 632, 318 };
+    True(QuestRoam.Wanted(plain, log, false) is null, "off must not filter");
+    True(QuestRoam.Wanted(null, log, true)!.Count == 0, "missing catalog");
+    True(QuestRoam.Wanted(plain, null, true)!.Count == 0, "missing log");
+    for (var i = 0; i < targets.Length; i++)
+    {
+        for (var n = 0; n < 3; n++)
+        {
+            var wanted = QuestRoam.Wanted(plain, log, true)!;
+            True(wanted.SetEquals(targets.Skip(i)), "only unfilled objectives");
+            True(!wanted.Overlaps(new[] { 0, 999999 }), "no eligible local spawn");
+            Eq(1, rules.Kill(log, targets[i]).Count, "one actual credit");
+        }
+        Eq(0, rules.Kill(log, targets[i]).Count, "no overcredit");
+    }
+    Eq(255, log.Active[66069].Seq, "report");
+    Eq(0, QuestRoam.Wanted(plain, log, true)!.Count, "no fallback at report");
+    log.Active.Clear();
+    Eq(0, QuestRoam.Wanted(plain, log, true)!.Count, "no fallback after hand-in");
+    foreach (var seq in new[] { 1, 255 })
+    {
+        log.Active[69389] = new QuestProgress { Seq = seq };
+        True(merged.Find(69389)!.Step(seq) is not null, "missing event fixture");
+        Eq(0, QuestRoam.Wanted(merged, log, true)!.Count, "event enemy must not pull unrelated field monsters");
+    }
+});
+
 // E27 quest-battle (OF_QUEST_BATTLE=instance): QuestBattleInstanceChecks.cs
 var (qbPassed, qbTotal) = QuestBattleInstanceChecks.Run(project, tmpRoot); total += qbTotal; failed += qbTotal - qbPassed;
 

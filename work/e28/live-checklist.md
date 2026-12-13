@@ -66,3 +66,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 ## E28 live3 #7 職能
 
 - 開機前設 OF_ROLE_ACTIONS=1，核對啟動記錄 7542 → melee.bloodbath。格鬥士在野外 11 級確認未取得，升到 12 級再於野外使用「浴血」，記錄成功或拒絕原因、狀態 84、時間及回復量。另以未設定開關作對照。
+
+## E28 live3 #8 任務漫遊 OPEN
+
+對照 -Roam 下 OF_ROAM_QUEST=0 / 1。66069 每種目標打滿後觀察有無再拉同類，全部完成後靠近無關怪，確認沒有自動拉怪及殘留行走。另記已進戰、主動怪與手動選怪，勿混算。

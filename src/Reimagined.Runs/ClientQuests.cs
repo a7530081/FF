@@ -2,6 +2,27 @@ using System.Text.Json;
 
 namespace Reimagined.Runs;
 
+/// <summary>Opt-in selection for automatic field pulls. Null keeps the ordinary
+/// selection policy. An empty set must not fall through to a random field target.</summary>
+public static class QuestRoam
+{
+    public static IReadOnlySet<int>? Wanted(QuestCatalog? catalog, ClientQuestLog? log, bool enabled)
+    {
+        if (!enabled) return null;
+        var result = new HashSet<int>();
+        if (catalog is null || log is null) return result;
+        foreach (var (id, progress) in log.Active)
+        {
+            if (catalog.Find(id)?.Step(progress.Seq) is not { } step) continue;
+            foreach (var kill in step.Kills)
+                if (!kill.IsEventEnemy && kill.BNpcNameId > 0 && !string.IsNullOrEmpty(kill.Counter) &&
+                    progress.Counters.GetValueOrDefault(kill.Counter) < kill.Qty)
+                    result.Add(kill.BNpcNameId);
+        }
+        return result;
+    }
+}
+
 // Rules-side quest log of the original-client route (docs/original-client-event-packets.md section 5, work/lane-events/PATCH.md).
 // Data: data/original-client/quests/playable.json (work/lane-events/tools/build_playable.py from docs/original-client-quests.md records).
 // Everything here is an engineering model: no quest was played in the client. Evidence tiers: client-sheet = TC sheet, REFERENCE = emulator

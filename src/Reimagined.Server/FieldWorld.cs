@@ -1820,14 +1820,19 @@ public sealed partial class FieldWorlds
     /// <paramref name="radius"/> m (planar) and <paramref name="vertical"/> m height of the human, from the whole spawn table (not
     /// only the 70 m interest set), skipping <paramref name="skip"/>. Null when none.</summary>
     public (string Id, string Name, int Level, double X, double Y, double Z)? NearestIdleMonster(string characterId, int minLevel, double radius,
-        double vertical, Func<string, bool> skip)
+        double vertical, Func<string, bool> skip, IReadOnlySet<int>? wanted = null)
     {
         if (!sessions.TryGetValue(characterId, out var s)) return null;
-        var best = s.Monsters.Where(m => m.State == MonsterState.Idle && m.Health > 0 && m.Spawn.Level >= minLevel &&
+        var best = s.Monsters.Where(m => (wanted is null || wanted.Contains(m.Spawn.BNpcNameId)) &&
+                                         m.State == MonsterState.Idle && m.Health > 0 && m.Spawn.Level >= minLevel &&
                                          Math.Abs(m.Position.Y - s.Feet.Y) <= vertical && !skip(m.Spawn.Id))
             .Select(m => (m, d: Planar(m.Position, s.Feet))).Where(x => x.d <= radius).OrderBy(x => x.d).Select(x => x.m).FirstOrDefault();
         return best is null ? null : (best.Spawn.Id, best.Spawn.Name, best.Spawn.Level, best.Position.X, best.Position.Y, best.Position.Z);
     }
+
+    public bool IsRoamTarget(string characterId, string id, IReadOnlySet<int> wanted) =>
+        sessions.TryGetValue(characterId, out var session) && session.ById.TryGetValue(id, out var monster) &&
+        monster.State == MonsterState.Idle && monster.Health > 0 && wanted.Contains(monster.Spawn.BNpcNameId);
 
     /// <summary>E10 (original-front-chain-pull-v1): engage an idle placement at any distance (it runs to the party with the
     /// normal chase rule); the human's target is not changed. False when absent, not idle or the combat geometry rejects it.</summary>
