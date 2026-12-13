@@ -1667,3 +1667,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [戰鬥前段](expansion-handoff/job-battle-chains/STATUS.md)　新增 33 件，1432 項含回歸。
 
 [戰前多人](expansion-handoff/job-battle-contacts/STATUS.md)　新增兩件，1173 項含全排列。
+
+[青魔首段](expansion-handoff/job-blue-first/STATUS.md)　68729 串至回報，44 項離線檢查。

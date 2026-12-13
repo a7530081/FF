@@ -1,0 +1,11 @@
+    public sealed record BlueSelection(string Owner,string Actor,int Job,bool Equipped);
+    public bool EnableBlueQuestProgress { get; init; }
+    public Func<string,string,BlueSelection?>? ReadBlueSelection { get; init; }
+    private bool BlueSelected(Career career, Operation op, bool needAction)
+    {
+        if (!EnableBlueQuestProgress || !EnforceReviewedJobAcceptance || PaidBlueSpell(career,true)!=11385)
+            return false;
+        var state=ReadBlueSelection?.Invoke(op.OwnerId,op.CharacterId);
+        return state is {Job:36} && state.Owner==op.OwnerId && state.Actor==op.CharacterId &&
+            (!needAction || state.Equipped);
+    }

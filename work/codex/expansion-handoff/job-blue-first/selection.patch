@@ -1,0 +1,49 @@
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -79,2 +79,13 @@
+         70393 or 70394 or 70395;
++    public sealed record BlueSelection(string Owner,string Actor,int Job,bool Equipped);
++    public bool EnableBlueQuestProgress { get; init; }
++    public Func<string,string,BlueSelection?>? ReadBlueSelection { get; init; }
++    private bool BlueSelected(Career career, Operation op, bool needAction)
++    {
++        if (!EnableBlueQuestProgress || !EnforceReviewedJobAcceptance || PaidBlueSpell(career,true)!=11385)
++            return false;
++        var state=ReadBlueSelection?.Invoke(op.OwnerId,op.CharacterId);
++        return state is {Job:36} && state.Owner==op.OwnerId && state.Actor==op.CharacterId &&
++            (!needAction || state.Equipped);
++    }
+     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = UseReviewedJob(questId) ? "reviewed-job-accept" : "quest-accept", operation.CharacterId, questId, npc }, state =>
+@@ -90,2 +101,11 @@
+         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
++        if (EnableBlueQuestProgress && questId == 68729)
++        {
++            if (!BlueSelected(career,operation,false)) return Refuse("accept",questId,"blue-selection");
++            int blueLevel=career.Progress.GetValueOrDefault("BLU")?.Level??1;
++            var reason=rules.AcceptBlockForNativeJob(log,q,36,"BLU",blueLevel,OriginalClassJobId(career),true);
++            if (reason!=null) return Refuse("accept",questId,reason);
++            var (bp,be)=rules.Accept(log,q,36);
++            return new QuestOutcome("accept",questId,true,null,be,false,false,null,[],bp.Slot);
++        }
+         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+@@ -216,2 +236,6 @@
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
++        bool blueTurn=questId==68729 && log.Active[questId].AcceptJob==36;
++        if (questId==68729 && (blueTurn || EnableBlueQuestProgress) &&
++            (!blueTurn || !BlueSelected(career,operation,false)))
++            return Refuse("complete",questId,"blue-selection");
+         var optional = q.Rewards.OptionalItems;
+@@ -247,4 +271,4 @@
+         {
+-            var track = catalog.ProgressionTrack(career.SelectedJobId);
+-            var lvlNow = Level(career, career.SelectedJobId);
++            var track = blueTurn ? "BLU" : catalog.ProgressionTrack(career.SelectedJobId);
++            var lvlNow = blueTurn ? (career.Progress.GetValueOrDefault("BLU")?.Level ?? 1) : Level(career, career.SelectedJobId);
+             exp = rules.Catalog.QuestExp is { } qx && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0") != "1"
+--- a/src/Reimagined.Runs/JobPlacedAction.cs
++++ b/src/Reimagined.Runs/JobPlacedAction.cs
+@@ -49,2 +49,4 @@
+             var log=LogOf(c);
++            if (e.Quest==68729 && (EnableBlueQuestProgress || log.Active.GetValueOrDefault(68729)?.AcceptJob==36) &&
++                (log.Active.GetValueOrDefault(68729)?.AcceptJob!=36 || !BlueSelected(c,op,true)))return -1;
+             if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
