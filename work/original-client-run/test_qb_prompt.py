@@ -759,6 +759,40 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+snow = dict(TRIAL, QUEST_TRIAL='66475', QUEST_RANGE='1', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+for key in ('QUEST_RANGE','QUEST_RANGE_FALLBACK','QUEST_EOBJ','QUEST_VARS','QUEST_EVENT_ENEMIES','QUEST_REPORT_TRADE'):
+    env(**dict(snow, **{key:'0'}))
+    b = bridge(155,completed=[66474],level=40)
+    check('snow closed '+key,66475 not in b.evflow.plans.quests)
+env(**snow)
+b = bridge(155,completed=[66474],level=40)
+check('snow offer',available(66475),b.build_logs[-4:])
+b = bridge(155,active=[(66475,1)],level=40)
+centre = (-486.58,150.072,-315.876)
+bf.rgf.on_pos(b,centre,1)
+check('snow range',[m.get('levelRow') for m in ops(b)]==[4297079],b.logs[-4:])
+answer(b,accepted=False,reason='outside-snow-range')
+bf.rgf.on_pos(b,centre,2)
+check('snow retry',len(ops(b))==2 and not plays(b))
+answer(b,entry=entry(66475,1))
+check('snow notice',plays(b)==[2],b.logs[-4:])
+ret(b,66475,2,[0,0])
+for seq,n,site,scene in [(1,0,4297129,3),(1,2,4297129,3),(1,3,4297129,3),(2,0,4330878,6)]:
+    b = bridge(155,active=[(66475,seq)],level=40)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66475,seq,counters={'UI8AL':n})))
+    talk(b,obj(site),66475)
+    check('snow scene %d/%d'%(seq,n),plays(b)==[scene],b.logs[-4:])
+    ret(b,66475,scene,[0,0])
+    check('snow credit %d/%d'%(seq,n),[(m['op'],m.get('instance')) for m in ops(b)]==
+          ([('interact',site)] if seq==2 or n==3 else []),b.logs[-4:])
+b = bridge(155,active=[(66475,255)],level=40)
+talk(b,obj(4261630),66475)
+ret(b,66475,10,[1,0,0])
+check('snow trade',[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+answer(b,entry=entry(66475,255))
+ret(b,66475,11,[1,0,0])
+check('snow reward',plays(b)==[10,11] and [m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-4:])
+
 meals = dict(TRIAL, QUEST_TRIAL='66463', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QUEST_VARS_COMPLETE','first'),('QUEST_VARS_SEED','off'),('QUEST_EOBJ','0'),
                   ('QUEST_EVENT_ENEMIES','0'),('QUEST_ALLOW_HANDOVER','0'),('QUEST_REPORT_TRADE','0')]:

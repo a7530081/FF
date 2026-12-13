@@ -66,7 +66,7 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in want:
-        if qid in (66422, 66425) and (os.environ.get('OF_QUEST_RANGE') != '1' or os.environ.get('OF_QUEST_RANGE_FALLBACK') == '0'
+        if qid in (66422, 66425, 66475) and (os.environ.get('OF_QUEST_RANGE') != '1' or os.environ.get('OF_QUEST_RANGE_FALLBACK') == '0'
                 or os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1'
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '%d.json' % qid))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
@@ -102,7 +102,7 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes/66391.json' if qid == 66391 else '../scenes/66392.json'))):
             log('TRIAL %d needs separate target credit and scene map' % qid)
             continue
-        if qid in (66384, 66425) and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
+        if qid in (66384, 66425, 66475) and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
             log('TRIAL cargo needs three separate object credits')
             continue
         if qid == 66393 and (any(os.environ.get(k) != '1' for k in ('OF_DUTY', 'OF_DUTY_TITAN_TRIAL', 'OF_QUEST_EOBJ'))
@@ -130,7 +130,7 @@ def apply(plans, log=None, root=None):
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
@@ -148,7 +148,7 @@ def apply(plans, log=None, root=None):
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
         q = copy.deepcopy(q)
-        if qid in (66422, 66425, 66446):
+        if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
         if qid == 66393:
             # Sequence 2 is completed by the duty host only. Scene 3 ends faded.
@@ -175,6 +175,8 @@ def apply(plans, log=None, root=None):
                     and not any(i['completesStep'] for i in st['interactions'])):
                 # The enemy defeat advances this step. All four NPC scenes are warnings only.
                 continue
+            if qid == 66475 and st['seq'] == 1 and st['type'] == 'kill':
+                continue  # The snowdrift is an object, not an NPC.
             if qid == 66447 and st['seq'] == 3 and st['type'] == 'interact-eobj':
                 continue  # Three distinct objects, not an NPC scene.
             plans._scenes_from_interactions(st)

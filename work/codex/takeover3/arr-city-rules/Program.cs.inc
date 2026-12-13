@@ -985,6 +985,53 @@ void RouteLevel(RunService service,string job,int target)
     Need(service.GetQuestSnapshot(Op()).Level>=target,"synthetic route level");
 }
 
+void CheckSnow(string job,string order,QuestCatalog trial)
+{
+    const int id=66475,npc=1006467;
+    var s=Fresh(job,trial,oldTable,true);
+    s.AttachQuestRange(companyRanges);
+    var pos=new System.Numerics.Vector3(-486.58f,150.072f,-315.876f);
+    QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155,FieldPosition=()=>pos};
+    var host=Host();
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    Yes(s.QuestAccept(Op(),id,npc),"snow offer");
+    No(s.QuestRange(Op(),id,4297079,155,pos+new System.Numerics.Vector3(9,0,0)),"snow radius");
+    No(s.QuestRange(Op(),id,4297079,155,pos+new System.Numerics.Vector3(0,5,0)),"snow height");
+    No(s.QuestRange(Op(),id,4297079,154,pos),"snow wrong zone");
+    No(s.QuestEventEnemyKill(Op(),id,4297103,46),"snow before range");
+    Need(!s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"snow dormant");
+    Need((bool)JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="range",["questId"]=id,["levelRow"]=4297079}))!["accepted"]!,"snow range");
+    No(s.QuestRange(Op(),id,4297079,155,pos),"snow once");
+    var mobs=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).OrderBy(x=>x.LayoutInstanceId).ToArray();
+    Need(mobs.Length==3 && mobs[0].LayoutInstanceId==4297103 && mobs[1].LayoutInstanceId==4297104 &&
+        mobs[2].LayoutInstanceId==4297106 && mobs.All(x=>x.BNpcBaseId==46),"snow distinct spawns");
+    int count=0;
+    foreach(char ch in order)
+    {
+        No(s.QuestInteract(Op(),id,2002170,4297129),"snow guarded");
+        No(s.QuestInteract(Op(),id,2002322,4297099),"hidden body");
+        var key="q"+mobs["agm".IndexOf(ch)].Key+".1";
+        Need(host.OnEnemyDefeated(46,"ambient"+ch).Count==0 && host.OnEnemyDefeated(45,"wrong"+ch,key).Count==0 &&
+            host.OnEnemyDefeated(46,"snow"+ch,key).Count==1 && host.OnEnemyDefeated(46,"dup"+ch,key).Count==0,"snow credit");
+        s=Fresh(job,trial,oldTable,true);
+        host=Host();
+        count++;
+        Need(Active().Seq==1 && Active().Counters["UI8AL"]==count && s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==id)==3-count,"snow retained");
+    }
+    No(s.QuestInteract(Op(),id,2002590,4330878),"snow first");
+    Yes(s.QuestInteract(Op(),id,2002170,4297129),"clear snow");
+    Need(Active().Seq==2 && Active().Counters.GetValueOrDefault("UI8AL")==0,"reset snow count");
+    No(s.QuestInteract(Op(),id,2002590,4297099),"wrong corpse");
+    Yes(s.QuestInteract(Op(),id,2002590,4330878),"inspect corpse");
+    s=Fresh(job,trial,oldTable,true);
+    Need(Active().Seq==255 && Active().Counters["UI8BH"]==1,"snow evidence");
+    No(s.QuestComplete(Op(),id,npc,-1),"snow before trade");
+    Yes(s.QuestHandOver(Op(),id,npc),"snow trade");
+    Yes(s.QuestComplete(Op(),id,npc,-1),"snow report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"snow persisted");
+}
+
 void CheckMeals(string job,string order,QuestCatalog trial)
 {
     const int id=66463,cook=1006448,hospital=1007567;
@@ -3597,6 +3644,9 @@ try
     foreach(var e in def60.Enemies)
         Need(Reimagined.Server.FieldTerritory.Stand(floor60,new((float)e.X,(float)e.Y,(float)e.Z),1.5f,6f)!=null,"QB60 enemy floor "+e.Param);
     Console.WriteLine($"PASS QB60 entry, {def60.Enemies.Count} enemy floors, pickup at {reach60}");
+    var snowPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"snow"),[66475],Console.WriteLine);
+    var snowTrial=QuestCatalog.LoadTrial(snowPath,original);
+    Need(plain.Find(66475)==null && snowTrial.Find(66475)?.IsTrial==true,"snow trial");
     var mealsPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"meals"),[66463],Console.WriteLine);
     var mealsTrial=QuestCatalog.LoadTrial(mealsPath,original);
     Need(plain.Find(66463)==null && mealsTrial.Find(66463)?.IsTrial==true,"meals trial");
@@ -3865,9 +3915,10 @@ try
             CheckRosaries(job,order,clueTrial);
             CheckInquest(job,inquestTrial,bindings);
             CheckMeals(job,order,mealsTrial);
+            CheckSnow(job,order,snowTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66474:0,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66475:0,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

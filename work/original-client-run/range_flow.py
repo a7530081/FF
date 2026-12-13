@@ -255,6 +255,9 @@ def on_client(bridge, op, payload, table=None):
             pass
 
 
+AMBUSHES = {66422: (4289908, 'UI8AL'), 66425: (4290068, 'UI8BL'), 66475: (4297079, 'UI8AL')}
+
+
 def on_pos(bridge, pos, now, table=None):
     """Hook of bridge _forward_pos (after the position was forwarded). Position fallback; takes the bridge lock itself."""
     try:
@@ -291,7 +294,7 @@ def _evaluate(bridge, pos, now, table):
     table = table or RangeTable.load()
     territory = int(bridge.a.territory)
     rows = armed(table, flow.mirror, territory)
-    for qid, site, counter in ((66422, 4289908, 'UI8AL'), (66425, 4290068, 'UI8BL')):
+    for qid, (site, counter) in AMBUSHES.items():
         if territory != 155 or qid not in flow.mirror.active or not (flow.plans.get(qid) or {}).get('trial'):
             continue
         ambush = next((r for r in rows if key_of(r) == (qid, 1, site) and r['eventType'] == TYPE_WITHIN), None)
