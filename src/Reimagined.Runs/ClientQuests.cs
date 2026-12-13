@@ -526,6 +526,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         // The leaflet is bound by its quest layer's layout ID, with no sheet Level row.
         if (q.Id == 66158 && p.Seq == 2 && (eobj != 2001410 || instance != 3975264))
             return (false, "wrong-eobj-instance", null);
+        if (q.Id == 66337 && p.Seq == 1 && (eobj != 2001999 || instance != 4273865))
+            return (false, "wrong-eobj-instance", null);
         if (q.Id == 66323 && p.Seq == 2 && q.Step(1)?.Type=="station-proof" &&
             (!st.TargetEobjPlacements.Contains((eobj,instance)) || QuestVars.Rule8(q,2)?.Target(eobj) is null))
             return (false, "unverified-fragment", null);

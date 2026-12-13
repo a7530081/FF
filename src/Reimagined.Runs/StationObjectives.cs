@@ -152,11 +152,12 @@ public static class StationObjectives
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
             return default;
-        // Trial only. The host confirms the whole scene after returning from Toto-Rak.
-        if (stage.Quest == 66050)
+        // Trial only. The host confirms the whole scene after returning from Toto-Rak or Haukke Manor.
+        if (stage.Quest is 66050 or 66337)
         {
-            if (stage is not {Sequence:3,Zone:153} || log.Count!=1 ||
-                log[0]!=new Proof(stage,1,true,ActionKind.SceneFinished,4,5020000,1039)) return default;
+            bool manor=stage.Quest==66337;
+            if (stage.Sequence!=3 || stage.Zone!=(manor?148:153) || log.Count!=1 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.SceneFinished,4,5020000,manor?1040:1039)) return default;
             return new(true,true,0,0,0,1,false);
         }
         // A past range entry is insufficient: the host confirms the emote inside that range.

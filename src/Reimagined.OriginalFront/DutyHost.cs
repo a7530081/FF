@@ -71,6 +71,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             65781 => a.Seq is 4 or 255,
             66213 => a.Seq is 2 or 255,
             66196 => a.Seq is 3 or 4 or 5 or 255,
+            66337 => a.Seq is 2 or 3 or 4 or 255,
             66050 => a.Seq is 2 or 3 or 255,
             65879 => a.Seq is 4 or 5 or 255,
             _ => true

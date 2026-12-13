@@ -37,6 +37,7 @@ public sealed partial class RunService
         66323 => (1,154,1),
         66335 => (1,154,3),
         66050 => (3,153,1),
+        66337 => (3,148,1),
         66280 => (1,152,1),
         66282 => (2,212,2),
         _ => null
@@ -44,16 +45,25 @@ public sealed partial class RunService
 
     private static bool IsReceiptStation(QuestDef q)
     {
-        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311=>4,66314 or 66318 or 66323=>2,_=>255}) ||
+        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311 or 66337=>4,66314 or 66318 or 66323=>2,_=>255}) ||
             q.Step(route.Seq) is not { Type:"station-proof", Kills.Count:0 } step) return false;
         for(int i=1;i<route.Seq;i++)
-            if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=(q.Id==66050 && i==2?"instance-entry":"talk")) return false;
+            if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=((q.Id,i) switch
+                {
+                    (66337,1) => "interact-eobj",
+                    (66050 or 66337,2) => "instance-entry",
+                    _ => "talk"
+                })) return false;
         return q.Id switch
         {
             66280 => q.IssuerNpc==1000580 && q.ReceiverNpc==1000168 && q.Previous.SequenceEqual([66279]) &&
                 QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1000168 && step.EmoteIds.SequenceEqual([22]) && step.TargetEobjPlacements.SetEquals([(2001957,4269047)]),
             66282 => q.IssuerNpc==1000168 && q.ReceiverNpc==1006688 && q.Previous.SequenceEqual([66280]) &&
                 q.Step(1)!.TargetNpcs.SequenceEqual([1003785]),
+            66337 => q.IssuerNpc==1006263 && q.ReceiverNpc==1006688 && q.Previous.SequenceEqual([66336]) &&
+                q.Step(1)!.TargetEobjPlacements.SetEquals([(2001999,4273865)]) && q.InstanceCfcIds.SequenceEqual([6]) &&
+                q.Step(2)!.DutyClearCfcId==6 && step.DutyClearCfcId==0 && q.NextSeq(4)==255 &&
+                q.Step(4) is {Type:"talk"} manor && manor.TargetNpcs.SequenceEqual([1006263]),
             66050 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([69398]) &&
                 q.Step(1)!.TargetNpcs.SequenceEqual([1000393]) && q.InstanceCfcIds.SequenceEqual([1]) &&
                 q.Step(2)!.DutyClearCfcId==1 && step.DutyClearCfcId==0,
@@ -139,7 +149,7 @@ public sealed partial class RunService
 
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
-            if (questId is not (66157 or 66255 or 69398 or 66050 or 66282 or 66311 or 66314)) p.Counters["UI8AL"] = result.AL;
+            if (questId is not (66157 or 66255 or 69398 or 66050 or 66337 or 66282 or 66311 or 66314)) p.Counters["UI8AL"] = result.AL;
             if (questId is 66274 or 66318)
             {
                 p.Counters["UI8BH"] = result.BH;

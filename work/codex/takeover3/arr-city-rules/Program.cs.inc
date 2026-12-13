@@ -489,14 +489,38 @@ chaseRow["steps"]![4]!["type"]="quest-battle";
 chaseRow["steps"]![4]!["questBattleId"]=13;
 sylphDoc["quests"]!.AsArray().Add(chaseRow);
 var chaseDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb13-trial.json"))[69398];
+// Keep the unregistered CFC 6 candidate local to this test. No changes to the live index or enemy bases.
+var manorDir=Directory.CreateDirectory(Path.Combine(sandbox,"manor")).FullName;
+var dutyRoot=Path.Combine(root,"data/original-client/duties");
+var manorContract=JsonNode.Parse(File.ReadAllBytes(Path.Combine(dutyRoot,"result-contracts/6.json")))!;
+Need(!dutyData.Duties.ContainsKey(6) && manorContract["finalDeathBinding"]==null &&
+    (int)manorContract["clearSequence"]!.AsArray().Single()! ==2 &&
+    (int)manorContract["objectives"]![1]!["territories"]![0]! ==148,"unregistered manor, return listener");
+File.Copy(Path.Combine(dutyRoot,"cfc-6.json"),Path.Combine(manorDir,"cfc-6.json"),true);
+File.WriteAllText(Path.Combine(manorDir,"index.json"),"""{"duties":[{"file":"cfc-6.json"}]}""");
+var manorCatalog=DutyCatalog.Load(manorDir);
+Need(manorCatalog.Duties[6].UnlockQuest==66337 && manorCatalog.Duties[6].Bosses.Single() is {Role:"final",BNpcNameId:422},"candidate manor name");
+var manorRow=companyDefs.Single(x=>(int)x!["questId"]! ==66337)!.DeepClone();
+var manorSteps=manorRow["steps"]!;
+var manorListener=manorSteps[3]!["interactions"]!.AsArray().Single()!;
+Need((int)manorListener["actorId"]! ==5020000 && (int)manorListener["headScene"]! ==4 &&
+    (bool)manorListener["hasCutscene"]!,"manor listener");
+manorSteps[2]!["dutyClearCfcId"]=6;
+manorSteps[3]!["type"]="station-proof";
+manorSteps[3]!["dutyClearCfcId"]=0;
+sylphDoc["quests"]!.AsArray().Add(manorRow);
 var totoRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-order-3/66050.json")))!["definition"]!.DeepClone();
-foreach(var (quest,seq,npc,scene) in new[]{(65781,3,1004472,5),(66213,1,1004612,2),(66196,2,1002285,3),(66050,1,1000393,2)})
+foreach(var (quest,seq,npc,scene) in new[]{(65781,3,1004472,5),(66213,1,1004612,2),(66196,2,1002285,3),(66050,1,1000393,2),(66337,1,2001999,3)})
 {
-    var row=quest==66050?totoRow:dutyRows.Single(x=>(int)x!["questId"]! ==quest)!;
+    var row=quest==66050?totoRow:quest==66337?manorRow:dutyRows.Single(x=>(int)x!["questId"]! ==quest)!;
     var lua=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/story/scenes/{quest}.json")))!;
     Need(row["steps"]![seq]!["interactions"]!.AsArray().Any(x=>(int)x!["actorId"]! ==npc && (int)x["headScene"]! ==scene) &&
         lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==scene)!["steps"]!.AsArray()
             .Any(x=>(string?)x!["method"]=="LogMessageContentOpen"),"dungeon unlock evidence "+quest);
+    if(quest==66337)
+        Need(lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==4)!["steps"]!.AsArray()
+            .Where(x=>(string?)x!["method"]=="PlayCutScene").Select(x=>(int)x!["cutsceneIds"]![0]!).SequenceEqual([370]),
+            "manor post-duty cutscene");
     if(quest==66050)
         Need(lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==4)!["steps"]!.AsArray()
             .Where(x=>(string?)x!["method"]=="PlayCutScene").Select(x=>(int)x!["cutsceneIds"]![0]!).SequenceEqual([240,241,373]),
@@ -1230,9 +1254,10 @@ void CheckForestReturn(string job,string order)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66284),"bridge persisted");
 }
 
-void CheckToto(string job)
+void CheckForestDuty(string job,bool manor)
 {
-    const int id=66050,issuer=1000590;
+    int id=manor?66337:66050, issuer=manor?1006263:1000590, cfc=manor?6:1;
+    int territory=manor?1040:1039, finalName=manor?422:444, outside=manor?148:153;
     var s=Fresh(job,sylphTrial,oldTable,true);
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     RunService.StationReceipt? receipt=null;
@@ -1244,54 +1269,66 @@ void CheckToto(string job)
         return s.QuestStationReceipt(Op(),id);
     }
     long tick=0;
-    var host=new DutyHost(dutyData,s,_=>Op(),_=>{},()=>
+    var host=new DutyHost(manor?manorCatalog:dutyData,s,_=>Op(),_=>{},()=>
     {
         var snap=s.GetQuestSnapshot(Op());
         return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
-            (153,-89.464,3.305,-168.898,0.0));
+            manor?(148,-576.115,68.156,69.422,0.0):(153,-89.464,3.305,-168.898,0.0));
     });
     JsonNode Duty(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
-        {["type"]="duty-op",["op"]=name,["cfc"]=1,["answer"]=answer},++tick))!;
-    var scene=new Proof(new Stage(1,9,id,3,153),1,true,ActionKind.SceneFinished,4,5020000,1039);
+        {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer},++tick))!;
+    var scene=new Proof(new Stage(1,9,id,3,outside),1,true,ActionKind.SceneFinished,4,5020000,territory);
     No(s.QuestAccept(Op(),id,issuer),"no configured scene reader");
     Attach();
-    Yes(s.QuestAccept(accept,id,issuer),"Toto-Rak offer");
-    Need((string?)Duty("register")["reason"]=="duty-locked","Toto-Rak briefing needed");
-    No(s.QuestDutyCleared(Op(),1),"no early clear");
-    Yes(s.QuestTalk(Op(),id,1000393),"Toto-Rak unlock");
+    Yes(s.QuestAccept(accept,id,issuer),"forest duty offer");
+    Need((string?)Duty("register")["reason"]=="duty-locked","forest duty briefing needed");
+    No(s.QuestDutyCleared(Op(),cfc),"no early clear");
+    if(manor)
+    {
+        No(s.QuestInteract(Op(),id,2001999),"missing gate placement");
+        No(s.QuestInteract(Op(),id,2001999,4273866),"wrong gate");
+        Yes(s.QuestInteract(Op(),id,2001999,4273865),"manor gate");
+    }
+    else Yes(s.QuestTalk(Op(),id,1000393),"forest duty unlock");
     No(Send(scene),"no scene before clear");
     No(s.QuestDutyCleared(Op(),2),"wrong dungeon");
-    Need((string?)Duty("register")["action"]=="ready","Toto-Rak ready");
+    Need((string?)Duty("register")["action"]=="ready","forest duty ready");
     Need((bool)Duty("commence","withdraw")["accepted"]! && host.Active==null && Seq()==2,"withdraw");
-    Need((string?)Duty("register")["action"]=="ready","Toto-Rak requeue");
+    Need((string?)Duty("register")["action"]=="ready","forest duty requeue");
     var enter=Duty("commence");
-    Need((int)enter["territory"]! ==1039 && enter["party"]!.AsArray().Count==4,"Toto-Rak party");
-    Need(host.OnInstanceDefeat(1038,444,false,++tick)==null && host.OnInstanceDefeat(1039,444,true,++tick)==null &&
-        host.OnInstanceDefeat(1039,101,false,++tick)==null && Seq()==2,"invalid final");
-    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1039,444,false,++tick))!;
-    Need((string?)award["action"]=="award" && (int)award["cfc"]! ==1 && host.Active?.Phase==DutyPhase.Cleared,"Toto-Rak final");
+    Need((int)enter["territory"]! ==territory && enter["party"]!.AsArray().Count==4,"forest duty party");
+    Need(host.OnInstanceDefeat(1038,finalName,false,++tick)==null && host.OnInstanceDefeat(territory,finalName,true,++tick)==null &&
+        host.OnInstanceDefeat(territory,101,false,++tick)==null && Seq()==2,"invalid final");
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,finalName,false,++tick))!;
+    Need((string?)award["action"]=="award" && (int)award["cfc"]! ==cfc && host.Active?.Phase==DutyPhase.Cleared,"forest duty final");
     var quests=new QuestHost(s,_=>Op(),_=>{});
     JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
         {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
     Need((bool)Credit()["accepted"]! && Seq()==3 && !(bool)Credit()["accepted"]! &&
-        host.OnInstanceDefeat(1039,444,false,++tick)==null,"one Toto-Rak clear");
+        host.OnInstanceDefeat(territory,finalName,false,++tick)==null,"one forest duty clear");
     var exit=Duty("leave");
-    Need((string?)exit["action"]=="return" && (int)exit["returnTerritory"]! ==153 &&
-        (double)exit["x"]! ==-89.464 && host.Active==null,"South Shroud return");
+    Need((string?)exit["action"]=="return" && (int)exit["returnTerritory"]! ==outside &&
+        (double)exit["x"]! ==(manor?-576.115:-89.464) && host.Active==null,"Shroud return");
     s=Fresh(job,sylphTrial,oldTable,true);
     Attach();
-    Need(Seq()==3 && host.Unlocked().Contains(1),"awaiting post-duty scene");
-    No(s.QuestComplete(Op(),id,issuer,0),"cannot skip scene receipt");
+    Need(Seq()==3 && host.Unlocked().Contains(cfc),"awaiting post-duty scene");
+    No(s.QuestComplete(Op(),id,manor?1006688:issuer,manor?-1:0),"cannot skip scene receipt");
     No(Send(scene with {Confirmed=false}),"scene unfinished");
     No(Send(scene with {Slot=3}),"wrong scene");
     No(Send(scene with {Target=1000393}),"wrong listener");
     No(Send(scene with {Instance=1038}),"wrong instance");
     Yes(Send(scene),"confirmed scene");
     No(Send(scene),"duplicate scene");
-    Need(Seq()==255,"Toto-Rak report ready");
-    Yes(s.QuestComplete(Op(),id,issuer,0),"Toto-Rak report");
+    if(manor)
+    {
+        Need(Seq()==4,"manor debrief required");
+        No(s.QuestComplete(Op(),id,1006688,-1),"no early report");
+        Yes(s.QuestTalk(Op(),id,1006263),"manor debrief");
+    }
+    Need(Seq()==255,"forest duty report ready");
+    Yes(s.QuestComplete(Op(),id,manor?1006688:issuer,manor?-1:0),"forest duty report");
     s=Fresh(job,plain,oldTable,true);
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && host.Unlocked().Contains(1),"Toto-Rak persisted");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && host.Unlocked().Contains(cfc),"forest duty persisted");
 }
 
 void CheckPursuit(string job)
@@ -2794,7 +2831,7 @@ try
             CheckTavern(job);
             CheckSurvey(job,order);
             CheckPursuit(job);
-            CheckToto(job);
+            CheckForestDuty(job,false);
             CheckForestReturn(job,order);
             CheckBeacon(job,order);
             CheckAmbushes(job,order);
@@ -2802,9 +2839,10 @@ try
             CheckMedrod(job,medrodTrial);
             CheckFloating(job,order);
             CheckLily(job,lilyTrial);
+            CheckForestDuty(job,true);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66336:0,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66337:0,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
