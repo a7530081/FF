@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -129,6 +129,14 @@ public static class StationObjectives
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
             return default;
+        if (stage.Quest == 69398)
+        {
+            if (stage is not {Sequence:2,Zone:153} || log.Count>2 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.Talk,0,1006201,4250811)) return default;
+            if (log.Count==2 && (log[1].Life<=0 ||
+                log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,62,4293402,59,Life:log[1].Life))) return default;
+            return new(true,log.Count==2,0,0,0,1,false);
+        }
         if (stage.Quest == 66274) return ForestSurvey(stage,log);
         if (stage.Quest == 69395)
         {

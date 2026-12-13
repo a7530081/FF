@@ -28,17 +28,22 @@ public sealed partial class RunService
         66255 => (3,152,6),
         69395 => (1,153,1),
         66274 => (1,153,8),
+        69398 => (2,153,2),
         _ => null
     };
 
     private static bool IsReceiptStation(QuestDef q)
     {
-        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != 255 ||
+        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id==69398?3:255) ||
             q.Step(route.Seq) is not { Type:"station-proof", Kills.Count:0 } step) return false;
         for(int i=1;i<route.Seq;i++)
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!="talk") return false;
         return q.Id switch
         {
+            69398 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([66274]) &&
+                q.Step(1)!.TargetNpcs.SequenceEqual([1006199]) && step.TargetNpcs.SequenceEqual([1006201]) &&
+                q.NextSeq(3)==4 && q.Step(3) is {Type:"talk"} chase && chase.TargetNpcs.SequenceEqual([1006201]) &&
+                q.NextSeq(4)==255 && q.Step(4) is {Type:"quest-battle",QuestBattleId:13} qb && qb.TargetNpcs.SequenceEqual([1006203]),
             66274 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([66273]) &&
                 step.Qty==5 && step.TodoCounter=="UI8AH" && step.TargetEobjPlacements.SetEquals(
                     [(2001949,4268899),(2001950,4268900),(2001951,4268901),(2001952,4268902),(2001953,4268903)]),
@@ -89,7 +94,7 @@ public sealed partial class RunService
 
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
-            if (questId is not (66157 or 66255)) p.Counters["UI8AL"] = result.AL;
+            if (questId is not (66157 or 66255 or 69398)) p.Counters["UI8AL"] = result.AL;
             if (questId == 66274)
             {
                 p.Counters["UI8BH"] = result.BH;

@@ -478,6 +478,17 @@ surveyTodo["qty"]=5;
 surveyStep["type"]="station-proof";
 surveyStep["kills"]=new JsonArray();
 sylphDoc["quests"]!.AsArray().Add(surveyRow);
+var chaseRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-data-6/69398.json")))!["definition"]!.DeepClone();
+var pursuit=chaseRow["steps"]![2]!;
+var pursuitGuard=pursuit["kills"]!.AsArray().Single()!;
+Need((int)pursuitGuard["eventEnemy"]!["levelRow"]! ==4293402 && (int)pursuitGuard["bnpcBaseId"]! ==62 &&
+    (int)pursuitGuard["bnpcNameId"]! ==59 && (string)pursuit["type"]! =="kill","first pursuit enemy");
+pursuit["type"]="station-proof";
+pursuit["kills"]=new JsonArray();
+chaseRow["steps"]![4]!["type"]="quest-battle";
+chaseRow["steps"]![4]!["questBattleId"]=13;
+sylphDoc["quests"]!.AsArray().Add(chaseRow);
+var chaseDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb13-trial.json"))[69398];
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -609,6 +620,72 @@ void CheckSurvey(string job,string order)
     }
     Yes(s.QuestComplete(Op(),id,npc,0),"survey report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"survey reload");
+}
+
+void CheckPursuit(string job)
+{
+    const int id=69398,actor=1006201,finalNpc=1006203;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    var accept=Op();
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    Yes(s.QuestAccept(accept,id,1000590),"pursuit offer");
+    var talk=new Proof(new Stage(1,9,id,2,153),1,true,ActionKind.Talk,0,actor,4250811);
+    var kill=new Proof(talk.Context,2,true,ActionKind.Defeat,1,62,4293402,59,Life:71);
+    No(Send(talk),"before first sighting");
+    Yes(s.QuestTalk(Op(),id,1006199),"first sighting");
+    No(Send(kill with {Ordinal=1}),"no premature kill");
+    No(Send(talk with {Instance=4250774}),"wrong pursuit placement");
+    Yes(Send(talk),"call the guard");
+    Need(Seq()==2,"must defeat guard");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    No(s.QuestTalk(Op(),id,actor),"no guard bypass");
+    No(Send(kill with {Instance=4293092}),"QB13 enemy is not field enemy");
+    No(Send(kill with {Life=0}),"no defeat evidence");
+    Yes(Send(kill),"field defeat");
+    No(Send(kill),"no repeated defeat");
+    var table=new Dictionary<int,QuestBattleInstanceDef>{{id,chaseDef with {Waive=true}}};
+    QuestBattleInstanceHost Host()=>new(table,sylphTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true,
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==232 && def.Cfc==311 && def.HostTerritoryId==153 &&
+                story.Enemies.Count()==8,"QB13 instance");
+            return (null,new QuestBattleSpot(153,1,2,3,0));
+        }
+    };
+    StationTrial Trial(QuestBattleInstanceHost h)=>new(StationTrial.Parse(null,"instance",""),sylphTrial,s,_=>Op(),_=>{}) {Instance=h};
+    Need(Seq()==3,"pursuit interview");
+    No(Trial(Host()).BattleEnter(id,13,actor,0,4250811),"legacy seq3");
+    Yes(s.QuestTalk(Op(),id,actor),"pursuit continuation");
+    No(s.QuestTalk(Op(),id,finalNpc),"no QB13 bypass");
+    table[id]=chaseDef;
+    Need(Trial(Host()).BattleCheck(id,13,finalNpc,0,4250774).Reason=="quest-battle-disabled","QB13 closed");
+    table[id]=chaseDef with {Waive=true};
+    foreach(string outcome in new[]{"lost","won"})
+    {
+        var battle=Host();
+        var st=Trial(battle);
+        No(st.BattleEnter(id,13,actor,0,4250811),"previous actor");
+        Yes(st.BattleEnter(id,13,finalNpc,0,4250774),"QB13 enter");
+        Need(battle.TakePendingEnter()!=null && Seq()==4,"pending QB13");
+        var r=battle.Result(outcome)!.Value;
+        Need(r.Quest.Count==(outcome=="won"?1:0) && r.Quest.All(x=>x.Accepted),"QB13 result");
+        Need(battle.Result("won")==null && battle.Return()!=null,"QB13 return");
+        s=Fresh(job,sylphTrial,oldTable,true);
+        Need(Seq()==(outcome=="won"?255:4),"QB13 reload");
+    }
+    Yes(s.QuestComplete(Op(),id,1000590,-1),"pursuit report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"pursuit reload");
 }
 
 void CheckTavern(string job)
@@ -2028,9 +2105,10 @@ try
             CheckClaxio(job);
             CheckTavern(job);
             CheckSurvey(job,order);
+            CheckPursuit(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66274:0,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69398:0,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
