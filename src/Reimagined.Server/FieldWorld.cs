@@ -1350,7 +1350,7 @@ public sealed partial class FieldWorlds
             if (health <= 0) { Kill(s, m, tick); continue; }
             // E25 Sastasha: 麥迪森船長 of the first fight (BNpcBase 413) leaves the fight at 50 % HP (BossMod ends the module when he turns
             // allied, Sapphire has an empty "Run Away" phase at 50 %: INFERRED; exact behaviour OPEN). He is removed (no death) and the
-            // fight counts as won (boss-down, as the duty sequence advances on his departure: 改編 implementation_choice).
+            // director still sees the placement leave, without a boss defeat or any kill rewards.
             if (s.Territory.Map.Kind == "instance" && RetreatAtHalfBases.Contains(m.Spawn.BNpcBaseId) && health * 2 <= m.Spawn.Template.MaxHealth)
             { Console.WriteLine($"DUTY WORLD retreat {m.Spawn.Name} ({m.Spawn.BNpcNameId}/base {m.Spawn.BNpcBaseId}) at {health}/{m.Spawn.Template.MaxHealth} tick {tick}"); Kill(s, m, tick, "retreat"); continue; }
             // Leash: the monster was drawn beyond its territory range, or every party member left that range (outran it).
@@ -1550,12 +1550,19 @@ public sealed partial class FieldWorlds
 
     private void Kill(Session s, Monster m, long tick, string reason = "defeated")
     {
-        if (reason == "retreat") RetreatedIds.Add(m.Spawn.Id);
         s.World.RemoveEnemy(m.Spawn.Id, reason);
         s.Engaged.Remove(m);
         m.State = MonsterState.Dead; m.Health = 0; m.Moving = false;
         // E24 duty-instance-map-v1: nothing respawns inside a duty instance
         m.RespawnAt = s.Territory.Map.Kind == "instance" ? long.MaxValue : tick + m.Spawn.RespawnSeconds * (long)CombatWorld.TicksPerSecond;
+        // A retreat ends the placement for the director but is not a kill. Never publish
+        // it to the reward, recent kills, event or quest paths.
+        if (reason == "retreat")
+        {
+            RetreatedIds.Add(m.Spawn.Id);
+            return;
+        }
+        RetreatedIds.Remove(m.Spawn.Id);
         Reward(s, m);
         s.Kills.Add(new FieldKillView(tick, m.Spawn.Id, m.Spawn.BNpcNameId, m.Spawn.Name, m.Spawn.Level, s.Territory.Map.TerritoryId, m.Generation));
         if (s.Kills.Count > MaxRecentKills) s.Kills.RemoveAt(0);
@@ -1943,6 +1950,12 @@ public sealed partial class FieldWorlds
         var s = sessions[characterId];
         return (s.Feet, s.InCombat, s.Engaged.Count, s.RunId);
     }
+    internal void RetreatForCheck(string characterId, string monsterId, long tick)
+    {
+        var s = sessions[characterId];
+        Kill(s, s.ById[monsterId], tick, "retreat");
+    }
+
     internal CombatWorld WorldOf(string characterId) => sessions[characterId].World;
     internal string? MonsterState_(string characterId, string monsterId) =>
         sessions.TryGetValue(characterId, out var s) && s.ById.TryGetValue(monsterId, out var m) ? m.State.ToString() : null;

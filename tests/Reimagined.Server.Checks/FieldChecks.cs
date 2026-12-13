@@ -260,7 +260,15 @@ internal static class FieldChecks
             Require(View().Companions.Count == 0 && !Career().FieldCompanions, "Companions were not dismissed.");
             var before = Profile();
             var beforeCareer = before.Career.Progress[catalog.ProgressionTrack("THM")];
+            int notifications=0;
+            var previousListener=fields.KillListener;
+            fields.KillListener=(owner,id,key,record)=>
+            {
+                if(record.MonsterId==target.Id) notifications++;
+                previousListener?.Invoke(owner,id,key,record);
+            };
             var solo = Fight(target.Id);
+            Require(notifications==1,"A real defeat must publish one kill.");
             var after = View();
             var kill = after.RecentKills.LastOrDefault();
             Require(kill is not null && kill.MonsterId == target.Id && kill.BNpcNameId == 49 && kill.TerritoryId == 140 && kill.Name == target.Name,
@@ -281,6 +289,22 @@ internal static class FieldChecks
             Step(60 * 16);
             Require(fields.MonsterState_(characterId, target.Id) == "Idle" && View().Monsters.Any(m => m.Id == target.Id && m.Generation == 1),
                 "The monster did not respawn after its pop interval.");
+            // Exercise the same removal path as the first Madison departure, on a synthetic
+            // field session so the same placement can respawn for the next generation.
+            var recent=View().RecentKills.Count;
+            var published=fields.KillEvents.Count;
+            var beforeRetreat=Profile().Run!;
+            fields.RetreatForCheck(characterId,target.Id,tick);
+            fields.KillListener=previousListener;
+            Require(fields.RetreatedIds.Contains(target.Id) && fields.MonsterState_(characterId,target.Id)=="Dead",
+                "Retreat did not retire the placement.");
+            Require(notifications==1 && fields.KillEvents.Count==published && View().RecentKills.Count==recent,
+                "Retreat published a kill.");
+            var afterRetreat=Profile();
+            var still=afterRetreat.Career.Progress[catalog.ProgressionTrack("THM")];
+            Require(still.Level==again.Level && still.Experience==again.Experience &&
+                afterRetreat.Run!.Level==beforeRetreat.Level && afterRetreat.Run.Experience==beforeRetreat.Experience,
+                "Retreat paid experience.");
             // Companions back (remembered): they come with the same auto-casting and assist in the next fight.
             Command("territory-companions", new { enabled = true });
             Step(2);
