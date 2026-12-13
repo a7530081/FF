@@ -279,6 +279,53 @@ for mode in ('0', '1'):
                   [r[0] for r in b._status_entries('p')] == ([48] if mode == '1' else [sid, 48])
                   and '_weak_deadline' not in rows[0])
 
+with patch.dict(os.environ, OF_ZONE_LEVEL='1', OF_ZONE_RESCUE_GUARD='1', OF_TRAIT_QUESTS='0'):
+    b = bridge(level=7)
+    b.rules_player = 'one'
+    b.zoning, b.in_world = True, False
+    b._zoneline_arm((2377064, (88, 4, -102)))
+    check('late exit cannot arm a second rescue', not getattr(b, 'zj_timer', None))
+    def level(old, new, xp=0):
+        b.on_rules(dict(type='level', oldLevel=old, level=new, exp=xp, expToNext=100))
+    level(7, 10)
+    check('before spawn: level updated, no outbound message', b.c.zs.chara['level'] == 10 and not b.c.sent)
+    b._finish_zone_level()
+    n = len(b.c.sent)
+    b._finish_zone_level()
+    check('one flush on spawn even when repeated', n > 0 and len(b.c.sent) == n and b.client_exp[0] == 10)
+    level(10, 21)
+    check('normal delivery remains immediate', b.c.zs.chara['level'] == 21 and len(b.c.sent) > n)
+    b.zoning = True
+    level(21, 21, 23)
+    b._finish_zone_level()
+    check('same-level experience retained', b.client_exp[1] > 0)
+    b.zoning = True
+    level(21, 22)
+    b.rules_player = 'two'
+    n = len(b.c.sent)
+    b._finish_zone_level()
+    check('no held packets cross characters', len(b.c.sent) == n)
+
+import chara_lobby as cl
+def fresh():
+    store = object.__new__(cl.CharaStore)
+    store.lock = threading.RLock()
+    store.d = dict(nextContentId=hex(cl.FIRST_CONTENT_ID), nextActorId=hex(cl.FIRST_ACTOR_ID),
+                   characters=[], deleted=[dict(contentId=hex(cl.FIRST_CONTENT_ID + 1))])
+    store.save = lambda: None
+    return store
+
+def make(store):
+    mk = dict(race=1, tribe=1, gender=0, customize=[], voice=1, birth_month=1, birth_day=1, guardian=1, class_job=1)
+    return int(store.create('test', 1, 'local', mk, '')['contentId'], 16)
+
+with patch.dict(os.environ, OF_UNIQUE_CONTENT_ID='1'), patch('secrets.randbits', side_effect=[3, 7, 7, 8, 9]):
+    s = fresh()
+    check('avoid deleted, active and independent store reuse in fixture',
+          [make(s), make(s), make(fresh())] == [cl.FIRST_CONTENT_ID + i for i in (5, 6, 7)])
+with patch.dict(os.environ, OF_UNIQUE_CONTENT_ID='0'):
+    check('off uses historical first id', make(fresh()) == cl.FIRST_CONTENT_ID)
+
 wf.clock = time.time
 print('\n%d/%d passed' % (sum(1 for _, c in res if c), len(res)))
 sys.exit(0 if all(c for _, c in res) else 1)

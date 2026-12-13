@@ -259,7 +259,20 @@ class CharaStore:
             if slot is None:
                 raise ValueError('all %d slots used' % MAX_CHARACTERS)
             cid = int(self.d['nextContentId'], 16); aid = int(self.d['nextActorId'], 16)
-            self.d['nextContentId'] = '0x%016x' % (cid + 1); self.d['nextActorId'] = '0x%08x' % (aid + 1)
+            if os.environ.get('OF_UNIQUE_CONTENT_ID') == '1':
+                from secrets import randbits
+                used = {int(r['contentId'], 16) for r in self.d['characters'] + self.d.get('deleted', [])}
+                for _ in range(32):
+                    cid = (FIRST_CONTENT_ID & ~0xffffffffffff) | randbits(48)
+                    if cid >= FIRST_CONTENT_ID and cid not in used:
+                        break
+                else:
+                    raise ValueError('content id allocation failed')
+            else:
+                while any(int(r['contentId'], 16) == cid for r in self.d['characters'] + self.d.get('deleted', [])):
+                    cid += 1
+                self.d['nextContentId'] = '0x%016x' % (cid + 1)
+            self.d['nextActorId'] = '0x%08x' % (aid + 1)
             rec = {'contentId': '0x%016x' % cid, 'actorId': '0x%08x' % aid, 'slot': slot, 'name': name,
                    'worldId': world_id, 'worldName': world_name,
                    'race': mk['race'], 'tribe': mk['tribe'], 'gender': mk['gender'], 'customize': mk['customize'],

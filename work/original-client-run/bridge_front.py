@@ -597,7 +597,7 @@ class BridgeConn(e3.E3):
     def after_spawn(self):
         self.quest_states = 0             # E19 world task 4: quest-state answers since this zone-in (the first one, asked below, is the zone-in sync)
         super().after_spawn()
-        self.in_world = True; self.zoning = False
+        self._finish_zone_level()
         if dwr is not None and self.__dict__.get('duty_init_pending') is not None: dwr.after_spawn(self)   # E26-duty acs-late
         if self.inv_mirror is not None:      # items lane: the real item level wins over the E3 --e3-load itemlevel placeholder (ACS 521 p1 1)
             self._inv_send(flow.item_level_packets({'itemLevel': self.inv_mirror.item_level}))
@@ -2397,6 +2397,13 @@ class BridgeConn(e3.E3):
         return a['id'] if a else INVALID
 
     # ---- rules -> client
+    def _finish_zone_level(self):
+        with self.lock:
+            self.in_world = True; self.zoning = False
+            held = self.__dict__.pop('_held_level', None)
+            if held and held[0] == self.rules_player:
+                self.r_level(held[1])
+
     def on_rules(self, m):
         t = m.get('type')
         if t in ('entered', 'zone'):
@@ -2410,6 +2417,14 @@ class BridgeConn(e3.E3):
             self.L('RULES %s' % m.get('text')); return
         if t == 'mode':
             self.L('RULES mode auto=%s allies=%s' % (m.get('auto'), m.get('allies'))); return
+        if t == 'level' and os.environ.get('OF_ZONE_LEVEL') == '1':
+            with self.lock:
+                if not self.in_world or self.zoning:
+                    self.c.zs.chara['level'] = int(m['level'])
+                    self._held_level = (self.rules_player, dict(m))
+                else:
+                    self.r_level(m)
+            return
         if t == 'stats' and (not self.in_world or self.zoning):
             with self.lock:      # E21: stats sent before the world/zone is up are kept for FinishZoning (were dropped, MEASURED e21-ecc batch 5)
                 self.r_stats(m)
@@ -4496,6 +4511,9 @@ class BridgeConn(e3.E3):
 
     def _zoneline_arm(self, zj):
         with self.lock:
+            if os.environ.get('OF_ZONE_RESCUE_GUARD') == '1' and (self.zoning or not self.in_world):
+                self.L('ZONELINE late exit %d during transition: no rescue timer' % zj[0])
+                return
             self._zoneline_cancel(None)
             try:
                 secs = max(0.0, float(os.environ.get('OF_ZONELINE_RESCUE_S', '3')))
@@ -4670,6 +4688,10 @@ class BridgeConn(e3.E3):
             self._events_reset()
             z = self.c.zs.chara
             z['pos'] = (m['x'], m['y'], m['z']); z['rot'] = m['rot']; self.pos = z['pos']; self.rot = m['rot']
+            if os.environ.get('OF_ZONE_LEVEL') == '1' and m.get('level'):
+                z['level'] = int(m['level'])
+                if self.__dict__.get('client_exp') and self.client_exp[0] != z['level']:
+                    self.client_exp = None
             if dwr is not None: dwr.zone_chara(self, m)   # E26-duty: director handler in the spawn data for this zone only; finder cleanup
             if m.get('hpMax'):       # E21: the spawn shows the rules' level max HP in towns too (was the 100 placeholder)
                 z['hp'] = int(m['hpMax']); self.player_hp = int(m.get('hp') or m['hpMax'])

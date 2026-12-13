@@ -82,3 +82,7 @@ OF_WEAKNESS_CLOCK=1。記錄復活時刻、狀態 43 秒數、換區前後秒數
 ## E28 live3 #11 建角與裝備 OPEN
 
 新角開 OF_STARTER_APPEARANCE=1 比對大廳、進場及背包衣服。OF_INVENTORY_RECEIPT=1 並保留 OF_CLASS_CHANGE=1，移動身體裝備到空衣櫃格，確認無無效收據錯誤、無錯誤轉職，換回並重登檢查。
+
+## E28 live3 #12 建角、換區 OPEN
+
+獨立新測試角色開 OF_UNIQUE_CONTENT_ID=1，觀察快捷列是否沿用。開 OF_ZONE_LEVEL=1，分別在換區中及抵達後改等級，對照進場與經驗條。OF_ZONELINE_RESCUE=1 與 OF_ZONE_RESCUE_GUARD=1，比對 130→131、131→141 的 527、進場完成與二次讀取時序。refusezone 不能保證拒絕位置觸發。
