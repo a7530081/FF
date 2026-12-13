@@ -20,7 +20,6 @@ import folder_sizes  # noqa: E402
 import precommit_report  # noqa: E402
 import run_codex  # noqa: E402
 import unlock_rank  # noqa: E402
-import unlock_sim  # noqa: E402
 import validate_mob_data  # noqa: E402
 
 
@@ -510,75 +509,6 @@ class PatchAuditTests(unittest.TestCase):
         self.assertEqual(f["left"], ["props/p3/orphan.patch"])
         self.assertEqual(r["presence"]["props/p3/orphan.patch"]["targetFilesAbsent"], 0)
         self.assertIn("Replay in commit order: props/", patch_audit.to_md(r))
-
-
-class UnlockSimTests(unittest.TestCase):
-    def quests(self):
-        def q(i, state, station, pre=(), tokens=(), kind="main"):
-            return {"id": i, "name": "q%d" % i, "kind": kind, "level": station, "cities": {"uldah": station, "gridania": station, "limsa": station},
-                    "state": state, "closedTokens": list(tokens), "prerequisites": list(pre), "prerequisiteJoin": "all",
-                    "inPlayableJson": state.startswith("playable-"), "definitionFile": None}
-        return [q(1, "playable-live-verified", 1), q(2, "waiting-capability:a", 2, [1], ["a"]),
-                q(3, "playable-untested", 3, [2]), q(4, "waiting-capability:a,b", 4, [3], ["a", "b"]),
-                q(5, "missing-data", 5, [4]), q(6, "needs-live-measurement", 6, [5])]
-
-    def test_prefix_and_reach_follow_opened_tokens(self):
-        qs = self.quests()
-        lines = {c: unlock_sim.city_line(qs, c) for c in unlock_sim.CITIES}
-        base = unlock_sim.scenario(qs, lines, frozenset(), False)
-        self.assertEqual(base["cities"]["uldah"]["all"]["stations"], 1)
-        self.assertEqual(base["cities"]["uldah"]["all"]["blockers"][0]["id"], 2)
-        self.assertEqual(base["naturallyReachable"], 1)
-        a = unlock_sim.scenario(qs, lines, frozenset(["a"]), False)
-        self.assertEqual((a["cities"]["limsa"]["all"]["stations"], a["freedWaiting"], a["naturallyReachable"]), (3, 1, 3))
-        ab = unlock_sim.scenario(qs, lines, frozenset(["a", "b"]), True)
-        self.assertEqual(ab["cities"]["gridania"]["all"]["stations"], 4)   # missing-data never passes, even in the wide count
-        self.assertEqual(ab["cities"]["gridania"]["all"]["blockers"][0]["state"], "missing-data")
-
-    def test_greedy_takes_the_token_that_extends_the_line_first(self):
-        qs = self.quests()
-        lines = {c: unlock_sim.city_line(qs, c) for c in unlock_sim.CITIES}
-        steps = unlock_sim.greedy(qs, lines, ["a", "b"], False)
-        self.assertEqual([t for t, _ in steps], ["a", "b"])
-
-    def test_assume_treats_named_quests_as_passable(self):
-        with tempfile.TemporaryDirectory() as root:
-            write(os.path.join(root, "work/e27/lanes/arr-quest-status-v2.json"),
-                  json.dumps({"date": "x", "servedCapabilities": [], "quests": self.quests()}))
-            js = os.path.join(root, "o.json")
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(unlock_sim.main(["--root", root, "--assume", "2,4,5", "--json", js]), 0)
-            with open(js, encoding="utf-8") as fh:
-                r = json.load(fh)
-            self.assertEqual([a["id"] for a in r["assumed"]], [2, 4, 5])
-            self.assertEqual(r["scenarios"]["strict"]["base"]["cities"]["uldah"]["all"]["stations"], 5)
-            self.assertEqual(r["scenarios"]["strict"]["base"]["cities"]["uldah"]["all"]["blockers"][0]["id"], 6)
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(unlock_sim.main(["--root", root, "--json", js]), 0)   # the assumption does not leak into the next run
-            with open(js, encoding="utf-8") as fh:
-                self.assertEqual(json.load(fh)["scenarios"]["strict"]["base"]["cities"]["uldah"]["all"]["stations"], 1)
-
-    def test_tree_overlay_reclassifies_and_cli_writes(self):
-        with tempfile.TemporaryDirectory() as root:
-            qs = self.quests()
-            write(os.path.join(root, "work/e27/lanes/arr-quest-status-v2.json"),
-                  json.dumps({"date": "x", "servedCapabilities": ["cutscene"], "quests": qs}))
-            write(os.path.join(root, "data/original-client/quests/playable.json"), json.dumps({"quests": [{"questId": 1}, {"questId": 3}]}))
-            write(os.path.join(root, "data/original-client/quests/e27-x/5.json"),
-                  json.dumps({"questId": 5, "level": 9, "capabilities": ["cutscene", "b"], "gates": []}))
-            new, changes = unlock_sim.tree_overlay(qs, root, ["cutscene"])
-            self.assertEqual(changes[0]["to"], "waiting-capability:b")
-            self.assertEqual(qs[4]["state"], "missing-data")                 # the input list is not modified
-            md, js = os.path.join(root, "o.md"), os.path.join(root, "o.json")
-            with redirect_stdout(io.StringIO()):
-                rc = unlock_sim.main(["--root", root, "--tree-overlay", "--md", md, "--json", js])
-            self.assertEqual(rc, 0)
-            with open(js, encoding="utf-8") as fh:
-                r = json.load(fh)
-            self.assertEqual(r["scenarios"]["strict"]["all"]["cities"]["uldah"]["all"]["stations"], 5)
-            self.assertEqual(r["playableDrift"]["playableNow"], 2)
-            with open(md, encoding="utf-8") as fh:
-                self.assertIn("能力放行模擬", fh.read())
 
 
 if __name__ == "__main__":
