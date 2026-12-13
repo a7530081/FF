@@ -1,0 +1,19 @@
+{
+ "schema": "e27-sys-chocobo-companion/register/1",
+ "enabled": false,
+ "lane": "c5-sys-chocobo-companion",
+ "switch": "OF_E27_CHOCOBO_COMPANION",
+ "note": "Inert. Nothing here edits playable.json, item-actions.json, QuestCatalog or any shared list. With the switch on, the summon item is still refused (spawn packets OPEN).",
+ "dataFiles": [
+  {"path": "data/original-client/e27-sys-chocobo-companion/companion-rules.json", "kind": "chocobo-companion-rules", "use": "ChocoboCompanion.Load"},
+  {"path": "data/original-client/e27-sys-chocobo-companion/replay-item-use.json", "kind": "offline-replay-fixture", "use": "e27_chocobo_companion_replay.py and the scratch C# harness"}
+ ],
+ "host": ["src/Reimagined.OriginalFront/E27/ChocoboCompanion.cs"],
+ "front": ["work/original-client-run/e27_chocobo_companion_replay.py", "work/original-client-run/e27_chocobo_companion_check.py"],
+ "dependsOn": {"lane": "open-chocobo", "why": "quest route 66236-66238 / 66698 data and the raw Buddy* dump; required by the offline checker, no runtime activation"},
+ "blocked": [
+  "companion spawn + owner binding + timer + party row packets (Kawari reference only: ACS 253 / NpcSpawn subkind 3 / ACS 264), not in docs/original-client-*-packets.md",
+  "BuddyAction command request packet from the client (ActionRequest type for BuddyAction not documented)",
+  "quest 66698 not playable (data/original-client/e27-open-chocobo/register.json)"
+ ]
+}

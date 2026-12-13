@@ -98,7 +98,9 @@ public sealed class Bridge : IDisposable
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
+    private E27.ChocoboCompanion? e27Chocobo;   // E27 c5-sys-chocobo-companion (OF_E27_CHOCOBO_COMPANION=1 only), work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md
     private TravelHost? travelHost;     // travel lane (E14 merge): teleport / zone line / mounts (RunService.Travel.cs), see work/lane-travel/PATCH.md
+    private E27.TeleportWire? e27Teleport;   // E27 wire-teleport (OF_E27_TELEPORT=1 only): aethernet source-territory guard, work/e27/lanes/wire-teleport/HOOKS.md
     // E26-opening (OF_OPENING=1, default off; read once per host instance): the opening territories 181 / 182 / 183 are served as their own maps,
     // a NEW career starts there, exits are refused there and accepting the next main quest moves the character to the city. Off: nothing below runs.
     private readonly bool openingOn = OpeningData.SwitchOn;
@@ -232,6 +234,7 @@ public sealed class Bridge : IDisposable
             Console.WriteLine($"STORE attached (OF_STORE=1): {runs.StoreCatalogue!.Items.Count} products, {runs.StoreCatalogue.UnlockItems.Count} unlock items; code only, never run live");
         }
         if (Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0") inventory.ClassChange = ChangeClassByWeapon;   // E21 scope E
+        e27Chocobo = E27.ChocoboCompanion.Attach(project, Console.WriteLine);   // E27 chocobo companion: null unless OF_E27_CHOCOBO_COMPANION=1
         // travel lane (E14 merge): data/original-client/travel (aetherytes, zone lines, mounts, territories, flight). OF_NO_TRAVEL=1 leaves it out.
         var travelData = Path.Combine(project, "data/original-client/travel");
         if (Environment.GetEnvironmentVariable("OF_NO_TRAVEL") != "1" && File.Exists(Path.Combine(travelData, "zone-lines.json")))
@@ -249,6 +252,7 @@ public sealed class Bridge : IDisposable
             runs.AttachTravel(travelCatalog);
             travelHost = new TravelHost(runs, Op, Say, () => (territory, !deathReturning && fields.Present(CharacterId) && fields.InCombat(CharacterId), false), () => InDuty,
                 openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null);   // E26-opening: no way out of an opening territory but the quest move
+            e27Teleport = E27.TeleportWire.Attach(travelCatalog, Console.WriteLine);   // E27 wire-teleport: null unless OF_E27_TELEPORT=1
         }
         // E16 (lane-duty merge, opt-in OF_DUTY=1): instanced duties (data/original-client/duties). Not attached by default.
         var dutyData = Path.Combine(project, "data/original-client/duties");
@@ -839,6 +843,7 @@ public sealed class Bridge : IDisposable
                 // travel lane (E14 merge): every request gets a travel-state / travel-result; a result that moved the character is followed
                 // by the arrival (FieldWorlds.ArriveByClient or the town presence) and the normal `zone` message (front: PrepareZoning + InitZone)
                 if (travelHost is null) { Emit(TravelHost.NotAttached(m)); break; }
+                if (e27Teleport?.Before(m, territory) is { } e27Refused) { Emit(e27Refused); Console.WriteLine($"TRAVEL {type} {(string?)m["op"]} -> {JsonSerializer.Serialize(e27Refused, json)} (E27 wire-teleport guard)"); break; }
                 var travelBefore = Career().TownLocation;      // E16: restored with the fee if the arrival is refused
                 if (travelHost.Handle(m) is { } travelAnswer)
                 {
@@ -892,6 +897,7 @@ public sealed class Bridge : IDisposable
                 PlayerTarget((string?)m["target"]);
                 break;
             case "item-use":
+                if (e27Chocobo?.ItemUse(m, () => { try { return runs.GetQuestSnapshot(Op("e27-chocobo-unlock")).Completed; } catch (RuleException) { return System.Array.Empty<int>(); } }, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN; a failed snapshot = not unlocked)
                 if (storeHost?.ItemUse(m) is { } storeUse) { Console.WriteLine($"TIMELINE item-use store {JsonSerializer.Serialize(storeUse, json)}"); Emit(storeUse); break; }
                 ItemUse(m);
                 break;

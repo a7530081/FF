@@ -1,0 +1,90 @@
+{
+ "schema": "e27-open-guildhest-register/1",
+ "enabled": false,
+ "register": [],
+ "quests": [],
+ "duties": [],
+ "capabilities": [],
+ "servedCapabilitiesAtBuild": [
+  "guild-join",
+  "scene-zone-move",
+  "hand-over",
+  "cutscene",
+  "quest-var-sync",
+  "quest-battle",
+  "event-abort-cleanup"
+ ],
+ "blocked": [
+  {
+   "id": "G1",
+   "area": "unlock path",
+   "what": "Quest.InstanceContentUnlock: 65594 / 65595 / 65596 (one per city, any one suffices) unlock CFC 42 only",
+   "missing": "DutyDef.UnlockQuest is a single int taken from duty.unlock.msqQuest (ClientDuties.cs); DutyHost.Unlocked() tests QuestsSeen.Contains(UnlockQuest) && Level >= LevelRequired. No any-of / reward-unlock path exists.",
+   "label": "MEASURED (source text); fix is a code change, not data"
+  },
+  {
+   "id": "G2",
+   "area": "unlock rule for CFC 43-55",
+   "what": "no quest in data/story (5262 records) lists CFC 43-55 as InstanceContentUnlock; CFC.UnlockQuest = 0 and InstanceContent.ReqInstance = 0 for all 14",
+   "missing": "the real availability rule of the later guildhests is not in any local sheet read (level only? after the first unlock?). Kept OPEN; no value invented.",
+   "label": "OPEN"
+  },
+  {
+   "id": "G3",
+   "area": "merge hazard",
+   "what": "if these 14 duties were added to data/original-client/duties/index.json as ordinary duty files, UnlockQuest would be 0 and all 14 would open by level alone (DutyHost.Unlocked)",
+   "missing": "do not merge as-is; wait for G1/G2",
+   "label": "MEASURED (source text)"
+  },
+  {
+   "id": "G4",
+   "area": "duty list / finder packets",
+   "what": "Duty Finder window, register request, unlock bitmask (PlayerSetup or per duty), CFNotify payload",
+   "missing": "TC client opcodes and payloads unrecorded (docs/original-client-features.md U8/U12; work/e26/specs/duty-packets.md section 0: C2S 330/635/797/929 unhandled)",
+   "label": "OPEN"
+  },
+  {
+   "id": "G5",
+   "area": "captain event handlers",
+   "what": "field captains (ENpcBase Column2 = 0x17xxxx GuildOrderGuide rows 1-5) and instance captains (0x18xxxx GuildOrderOfficer rows 1-5)",
+   "missing": "event_packets.HANDLER_TYPE has no 0x17 / 0x18: a talk starts and finishes without a scene (event_flow.on_talk route None). No scene/menu contents known; GuildOrderGuide / GuildOrderOfficer columns unnamed; no luab for these handlers read.",
+   "label": "MEASURED (HANDLER_TYPE) + OPEN (contents)"
+  },
+  {
+   "id": "G6",
+   "area": "instance zones",
+   "what": "territories 190 191 192 214 215 216 219 220 221 222 223 298 299 300 (go001-go014)",
+   "missing": "no data/original-client/{npcs,spawns,spawns/encounters}/<territory>.json; TerritoryType.Bg points at field backgrounds (190=219 f1f1, 192=220 f1f3, 223=298 r1f1, 299=300 l1f1 share a bg) so the instance layers (BNpc layout, captain placement, gimmick objects, boundaries) are not extracted or indexed locally",
+   "label": "MEASURED (file existence)"
+  },
+  {
+   "id": "G7",
+   "area": "enemies and mechanics",
+   "what": "monsters named only in GuildOrder prose (e.g. 古卜, 波克曼, 金幣龜, 布拉奇希奧, 暗影魔爪, 炸彈女王) and waves, links, timers, win conditions",
+   "missing": "no BNpcName binding or placement evidence; docs/gap-ledger.md Q07 (instance mechanics are server-side, blocked external). Names in prose are NOT bindings.",
+   "label": "OPEN"
+  },
+  {
+   "id": "G8",
+   "area": "rewards",
+   "what": "GuildOrder.Column5-8 (e.g. 1640 / 330 / 1120 / 50 on row 1), InstanceContent reward columns are 0 for all 14",
+   "missing": "meaning of the four numbers (INFERRED: reward amounts incl. first-clear bonus); project currency rule 'guildhest base 20' (ClientStore.cs) is a project rule, not a source",
+   "label": "INFERRED / OPEN"
+  },
+  {
+   "id": "G9",
+   "area": "prerequisite chain of the unlock quests",
+   "what": "65594-65596 need 挑戰理符任務 (66223 / 66229 / 65756), which embed a battle leve, which need a story quest battle (65856 / 66005 / 65665)",
+   "missing": "Both capability lists include quest-battle. The battle leve prerequisite, three city unlock chains and reward delivery still need verification.",
+   "label": "OPEN"
+  },
+  {
+   "id": "G10",
+   "area": "unlock quest scene steps",
+   "what": "scene 2 of each 行會特令 uses QuestReward, ScreenImage x2 (21, 91), LogMessage, SystemTalk x2, HowTo (134 blank name, 71 行會令), systemReward 7 (天書奇談)",
+   "missing": "served status of these scene kinds and the grant of system reward 7 are unmeasured",
+   "label": "OPEN"
+  }
+ ],
+ "note": "Nothing is registerable: the unlock chain is closed and the 14 instance zones have no layout data. The integrator should merge nothing from this folder until G1/G6/G9 change."
+}

@@ -156,11 +156,15 @@ def suites(args, rundir):
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
     out.append(Suite('suite-selection', 'fast', [PY, '-B', os.path.join(HERE, 'check_selection.py')],
                      protects='Changed-path coverage and explicit suite selection'))
+    dotnet('travel-wire', 'Reimagined.TravelChecks', 'fast', 'Teleport and companion opt-in guards', [ROOT])
+    out.append(Suite('glamour-wire', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     os.path.join(FRONT, 'e27_glamour_test.py'), '--applied'], protects='Installed glamour hooks and default parity'))
     dotnet('journals', 'Reimagined.JournalChecks', 'fast', 'Isolated leve and FATE catalog replay', [ROOT])
     out.append(Suite('fate-overlap', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'data/original-client/e27-sys-fates/check_overlap.py'], protects='Regional FATE overlaps and refusal tests'))
     for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check',
-                   'e27_fates_replay_test', 'e27_leves_replay'):
+                   'e27_fates_replay_test', 'e27_leves_replay', 'e27_chocobo_companion_check',
+                   'e27_chocobo_companion_replay'):
         out.append(Suite(script, 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')],
                          protects='Offline replay and local data consistency: ' + script))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],

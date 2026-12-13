@@ -1,0 +1,19 @@
+{
+ "schema": "e27-open-glamour-register/1",
+ "lane": "open-glamour",
+ "status": "INERT. Nothing reads this file. The integrator merges the entries below into the quest / unlock registries when the listed capabilities exist; until then every quest stays closed.",
+ "dossier": "data/original-client/e27-open-glamour/glamour-dossier.json",
+ "quests": [
+  {"questId": 66957, "name": "身著幻影的男人", "offer": false, "closedBy": ["not-in-typed-definitions", "territory-156-npcs-not-served", "unlock-link-15-grant"]},
+  {"questId": 68553, "name": "華麗的投影世界", "offer": false, "closedBy": ["not-in-typed-definitions", "unlock-link-15-grant", "event-item-from-second-npc-unverified"]},
+  {"questId": 66958, "name": "出售幻影的男人", "offer": false, "closedBy": ["not-in-typed-definitions", "territory-156-npcs-not-served", "crafter-category-quest-gate"]},
+  {"questId": 68554, "name": "美與幻影的秘笈", "offer": false, "closedBy": ["not-in-typed-definitions", "crafter-category-quest-gate", "two-step-trade-scenes-4-7"]}
+ ],
+ "unlockLinkGrant": {
+  "link": 15, "viaAcs": 41,
+  "triggerQuests": [66957, 68553],
+  "evidence": "GeneralAction 22 and 25 column 4 = 15 (TC sheet) = CustomTalk 721347 define REWARD_PROJECTION 15; ACS 41 {link,1} sets an UnlockLink bit (bridge_front.py:1246, MEASURED-STATIC per its comment). INFERRED: GeneralAction column 4 is UnlockLink (same column holds 4 for 傳送 and 1 for 返回, which equal Action 5 / 6 UnlockLink in the open-aetheryte lane).",
+  "defaultOn": false
+ },
+ "prismBoxEobj": {"eobj": 2009439, "name": "投影台", "customTalk": 721347, "placed": false, "note": "no placement of EObj 2009439 exists in data/original-client/npcs/*.json eobjs; the box cannot be spawned or started."}
+}

@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import inventory_packets as ip  # noqa: E402  (same directory in the live tree)
+import e27_glamour_wire as e27g  # noqa: E402  (E27 c5-sys-glamour, inert unless OF_E27_GLAMOUR=1)
 
 # ---------------------------------------------------------------- constants
 HQ_OFFSET = 1_000_000          # ItemInfo +0x10: HQ items carry item id + 1,000,000 (REFERENCE ClientStructs; INFERRED for TC)
@@ -91,6 +92,7 @@ def _wire(slot):
         kw['flags'] = FLAG_HQ
     if slot.get('cond') not in (None, 0):
         kw['condition'] = int(slot['cond'])
+    kw = e27g.slot_kwargs(slot, kw)   # E27 c5-sys-glamour (returns kw unchanged when off)
     return int(slot['item']) + (HQ_OFFSET if hq else 0), kw
 
 
@@ -151,6 +153,7 @@ def spawn_models(equipped):
     """(main u64, off u64, [10 gear u32]) for the CommonSpawn equipment fields (bridge_front.dress) and ModelEquip 420.
     implementation_choice: the sub weapon is the equipped off hand item's ModelMain, else the main hand item's ModelSub (the same rule the
     charamake record uses: chara_lobby gear_off = starter weapon ModelSub)."""
+    if e27g.on(): return e27g.spawn_models(equipped)   # E27 c5-sys-glamour
     by = _by_slot(equipped)
     main = int(by[0]['main']) if 0 in by else 0
     if 1 in by:
@@ -162,6 +165,7 @@ def spawn_models(equipped):
 
 def model_equip_payload(equipped, class_job, level):
     """ModelEquip 420, 72 B (inventory_packets.model_equip). Send with segment source = the player actor."""
+    if e27g.on(): return e27g.model_equip_payload(equipped, class_job, level)   # E27 c5-sys-glamour
     main, off, gear = spawn_models(equipped)
     return ip.model_equip(main, off, class_job, level, gear)
 

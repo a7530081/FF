@@ -77,6 +77,12 @@ except ImportError:   # pragma: no cover
 
 import e27_leves_talk as e27lv  # opt-in journal diagnostics only
 
+try:
+    import e27_teleport_wire as e27tp
+except ImportError:
+    e27tp = None
+import e27_grand_company_wire as e27gc   # noqa: E402  (E27 c5-sys-grand-company: every hook tests e27gc.on() = OF_E27_GC=1 first)
+
 # ---------------------------------------------------------------- constants
 INVALID = ep.INVALID_ACTOR
 EV_TALK = ep.EVENT_TYPE['Talk']
@@ -1036,6 +1042,7 @@ class EventFlow:
             q = int(msg['questId'])
             step.packets.append(pk('QuestCompleteFlag', ep.quest_complete_flag(q, True, 1)))
             self.mirror.completed.add(q)
+            if e27gc.on(): step.notes.extend(e27gc.on_quest_complete(self, q, step.packets))   # E27 c5-sys-grand-company (enlist 66219-66221)
         rw = msg.get('reward') or {}
         if rw.get('loot'):
             if inv_flow is None:
@@ -1316,6 +1323,7 @@ class EventFlow:
         if len(params) >= 2 and params[0] == 4 and params[1]:
             self._finish(s, step)
             step.travel.append({'op': 'aethernet', 'from': aid, 'to': int(params[1])})
+            if e27tp is not None and e27tp.on(): step.notes.append(e27tp.aethernet_note(self, aid, int(params[1])))
             step.notes.append('aethernet %d -> %d requested (menu return %s)' % (aid, params[1], params))
             return
         if len(params) == 1 and params[0] == 1:

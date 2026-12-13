@@ -1,0 +1,38 @@
+{
+ "schema": "e27-register/1",
+ "lane": "open-aetheryte",
+ "enabled": false,
+ "status": "inert: no code reads these files until the integrator wires them; data only, nothing run in the client",
+ "data": [
+  {
+   "path": "data/original-client/e27-open-aetheryte/attunement-table.json",
+   "use": "per-Aetheryte-row join of travel/aetherytes.json and npcs/*.json (handler 0x50000+id, instance, position) plus gap list"
+  }
+ ],
+ "tools": [
+  "tools/e27_open_aetheryte/build_attunement_table.py",
+  "tools/e27_open_aetheryte/check_open_aetheryte.py",
+  "tools/e27_open_aetheryte/test_open_aetheryte.py"
+ ],
+ "checks": [
+  {
+   "cmd": "python -I -B -X utf8 tools/e27_open_aetheryte/check_open_aetheryte.py",
+   "expect": "0 error(s)"
+  },
+  {
+   "cmd": "python -I -B -X utf8 tools/e27_open_aetheryte/test_open_aetheryte.py",
+   "expect": "OK"
+  }
+ ],
+ "sharedListsNotEdited": [
+  "playable.json",
+  "data/original-client/travel/aetherytes.json",
+  "ClientTravel.cs"
+ ],
+ "open": [
+  "UnlockLink 4 (Teleport) / 1 (Return) grant in the original: project grants both at login (zone_c.py)",
+  "teleport fee formula (client GetTeleportCost untraced); teleport-fee-v1 stays a labelled project rule",
+  "whether attuning a main aetheryte also attunes its shards",
+  "23 gaps in main tables: 16 missing placements, 10 missing arrivals (55, 62-69, 89), 3 missing both (55, 69, 89). Territory 144 now supplies placements 62-68. Supplementary arrivals remain unmerged. Placement and attuneByTalk are static data only, not client acceptance."
+ ]
+}

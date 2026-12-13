@@ -1,0 +1,295 @@
+{
+ "schema": "e27-sys-chocobo-companion/rules/1",
+ "enabled": false,
+ "lane": "c5-sys-chocobo-companion",
+ "note": "Rules subset for the chocobo companion (搭檔). Every value is copied from the local TC sheets by the checker's read (e27_chocobo_companion_check.py re-reads and compares). Raw sheet dump lives in the open-chocobo lane (buddy-sheets.json); this file is the ONE rule set.",
+ "source": "TC named_tables/exd (read-only) via tools/job_audit/local_excel.py; Item/ItemAction field names from tools/territory/npcs/schemas_expanded",
+ "summonItem": {
+  "item": 4868,
+  "name": "基沙爾野菜",
+  "description": "原產於近東地區的球形野菜，是陸行鳥的主要飼料。召喚搭檔持續時間：30分持續時間最多可疊加延長2倍",
+  "itemAction": 309,
+  "itemActionType": 851,
+  "itemActionData0": 1,
+  "castTimeSeconds": 1,
+  "label": "MEASURED Item 4868 Name/Description/ItemAction/CastTimeSeconds, ItemAction 309 Column0/Column1"
+ },
+ "duration": {
+  "baseSeconds": 1800,
+  "capFactor": 2,
+  "label": "INFERRED numbers from the MEASURED description text of Item 4868 (「召喚搭檔持續時間：30分」「最多可疊加延長2倍」); stacking formula INFERRED = same as the front's food rule (bridge_front.py r_item_result, 844)"
+ },
+ "unlockQuest": {
+  "quest": 66698,
+  "name": "可靠的搭檔",
+  "label": "MEASURED Quest 66698 Column0; that completing it unlocks summoning is INFERRED from its HOWTO_BUDDY_SUMMON script variable (work/e27/lanes/open-chocobo/STATUS.md)"
+ },
+ "commands": [
+  {
+   "row": 2,
+   "name": "離開",
+   "description": "讓搭檔離開",
+   "commandId": 901,
+   "icon": 214001,
+   "order": 1
+  },
+  {
+   "row": 3,
+   "name": "跟隨",
+   "description": "讓搭檔跟隨自己",
+   "commandId": 902,
+   "icon": 214002,
+   "order": 2
+  },
+  {
+   "row": 4,
+   "name": "自由戰術",
+   "description": "讓搭檔使用所有技能進行戰鬥",
+   "commandId": 906,
+   "icon": 214006,
+   "order": 3
+  },
+  {
+   "row": 5,
+   "name": "防護戰術",
+   "description": "讓搭檔使用「防護」分類下已學會的技能進行攻擊",
+   "commandId": 903,
+   "icon": 214003,
+   "order": 4
+  },
+  {
+   "row": 6,
+   "name": "進攻戰術",
+   "description": "讓搭檔使用「進攻」分類下已學會的技能進行攻擊",
+   "commandId": 904,
+   "icon": 214004,
+   "order": 6
+  },
+  {
+   "row": 7,
+   "name": "治療戰術",
+   "description": "讓搭檔使用「治療」分類下已學會的技能進行治療",
+   "commandId": 905,
+   "icon": 214005,
+   "order": 5
+  }
+ ],
+ "commandsLabel": "MEASURED BuddyAction rows 2-7 Column0/1/2/3/5; column meanings (command id, icon, order) INFERRED; the client packet that carries a command is OPEN",
+ "rankExp": [
+  100,
+  4000,
+  38000,
+  82000,
+  158000,
+  294000,
+  490000,
+  700000,
+  940000,
+  1200000,
+  1458000,
+  1714000,
+  1967000,
+  2217000,
+  2463000,
+  2705000,
+  2942000,
+  3174000,
+  3400000,
+  3620000,
+  0
+ ],
+ "rankExpLabel": "MEASURED BuddyRank rows 0-20 Column0; meaning 'exp to the next rank at rank = row' INFERRED; exp gain per kill OPEN",
+ "skills": [
+  {
+   "row": 1,
+   "actions": [
+    {
+     "action": 820,
+     "name": "陸行鳥後撞"
+    },
+    {
+     "action": 824,
+     "name": "陸行鳥裂斬"
+    },
+    {
+     "action": 828,
+     "name": "陸行鳥再生"
+    }
+   ],
+   "column3": 1,
+   "column4": true
+  },
+  {
+   "row": 2,
+   "actions": [
+    {
+     "action": 71,
+     "name": "羅剎衝"
+    },
+    {
+     "action": 77,
+     "name": "敏銳"
+    },
+    {
+     "action": 83,
+     "name": "龍劍"
+    }
+   ],
+   "column3": 2,
+   "column4": false
+  },
+  {
+   "row": 3,
+   "actions": [
+    {
+     "action": 72,
+     "name": "短勁"
+    },
+    {
+     "action": 78,
+     "name": "貫通刺"
+    },
+    {
+     "action": 84,
+     "name": "直刺"
+    }
+   ],
+   "column3": 3,
+   "column4": false
+  },
+  {
+   "row": 4,
+   "actions": [
+    {
+     "action": 819,
+     "name": "陸行鳥踢擊"
+    },
+    {
+     "action": 823,
+     "name": "陸行鳥猛啄"
+    },
+    {
+     "action": 827,
+     "name": "陸行鳥療傷"
+    }
+   ],
+   "column3": 4,
+   "column4": true
+  },
+  {
+   "row": 5,
+   "actions": [
+    {
+     "action": 73,
+     "name": "疾風體勢"
+    },
+    {
+     "action": 79,
+     "name": "重刺"
+    },
+    {
+     "action": 85,
+     "name": "猛槍"
+    }
+   ],
+   "column3": 5,
+   "column4": false
+  },
+  {
+   "row": 6,
+   "actions": [
+    {
+     "action": 74,
+     "name": "雙龍腳"
+    },
+    {
+     "action": 80,
+     "name": "運氣"
+    },
+    {
+     "action": 86,
+     "name": "死天槍"
+    }
+   ],
+   "column3": 6,
+   "column4": false
+  },
+  {
+   "row": 7,
+   "actions": [
+    {
+     "action": 818,
+     "name": "陸行鳥防禦"
+    },
+    {
+     "action": 822,
+     "name": "陸行鳥衝刺"
+    },
+    {
+     "action": 826,
+     "name": "陸行鳥波濤"
+    }
+   ],
+   "column3": 7,
+   "column4": true
+  },
+  {
+   "row": 8,
+   "actions": [
+    {
+     "action": 75,
+     "name": "精準刺"
+    },
+    {
+     "action": 81,
+     "name": "脈衝槍"
+    },
+    {
+     "action": 87,
+     "name": "開膛槍"
+    }
+   ],
+   "column3": 8,
+   "column4": false
+  },
+  {
+   "row": 9,
+   "actions": [
+    {
+     "action": 76,
+     "name": "虛槍"
+    },
+    {
+     "action": 82,
+     "name": "掃堂腿"
+    },
+    {
+     "action": 88,
+     "name": "櫻花怒放"
+    }
+   ],
+   "column3": 9,
+   "column4": false
+  },
+  {
+   "row": 10,
+   "actions": [
+    {
+     "action": 817,
+     "name": "陸行鳥強擊"
+    },
+    {
+     "action": 821,
+     "name": "陸行鳥爆發"
+    },
+    {
+     "action": 825,
+     "name": "陸行鳥醫治"
+    }
+   ],
+   "column3": 10,
+   "column4": true
+  }
+ ],
+ "skillsLabel": "MEASURED BuddySkill rows 1-10 Column0-4 and Action names; which column is which branch (防護/進攻/治療) and what rows with Column4=false mean are OPEN; no skill is used by the rules"
+}

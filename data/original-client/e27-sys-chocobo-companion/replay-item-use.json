@@ -1,0 +1,14 @@
+{
+ "schema": "e27-sys-chocobo-companion/replay/1",
+ "enabled": false,
+ "note": "Offline replay fixture. Frame layout = ActionRequest 473 (docs/original-client-inventory-packets.md section 3.2; decoder e3_exp.decode_action, MEASURED builder 0xa709c0). Refusal = ACS 700 {0, 2, item, 0, 0, seq} as bridge_front.py r_item_result sends it. No packet outside our docs is used.",
+ "frame": {"op": 473, "exec": 1, "type": 2, "item": 4868, "seq": 7, "target": 3758096384, "container": 0, "slot": 5},
+ "message": {"type": "item-use", "seq": 7, "item": 4868, "hq": false, "c": 0, "s": 5},
+ "refusalAcs": {"category": 700, "params": [0, 2, 4868, 0, 0, 7]},
+ "hostCases": [
+  {"name": "unlocked, field, solo", "completed": [66698], "inDuty": false, "recruited": false, "decision": "ok", "reason": "e27-chocobo-spawn-open", "wouldSeconds": 1800},
+  {"name": "quest not done", "completed": [], "inDuty": false, "recruited": false, "decision": "companion-locked", "reason": "companion-locked", "wouldSeconds": 0},
+  {"name": "in duty", "completed": [66698], "inDuty": true, "recruited": false, "decision": "in-duty", "reason": "in-duty", "wouldSeconds": 0},
+  {"name": "recruited party", "completed": [66698], "inDuty": false, "recruited": true, "decision": "party-recruited", "reason": "party-recruited", "wouldSeconds": 0}
+ ]
+}

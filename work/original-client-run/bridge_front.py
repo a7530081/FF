@@ -32,12 +32,17 @@ try:   # events lane (work/lane-events/PATCH.md): NPC spawns and quest/shop/aeth
 except ImportError:
     evf = None
 import inventory_flow as flow      # items lane (work/lane-items/PATCH.md)
+import e27_glamour_wire as e27g   # noqa: E402  (E27 c5-sys-glamour, inert unless OF_E27_GLAMOUR=1)
 import inventory_packets as ip
 try:   # travel lane (work/lane-travel/PATCH.md, merged E14): zone lines, teleport, mount; the front runs without it
     import travel_flow as tfl
     import travel_packets as tpk
 except ImportError:
     tfl = tpk = None
+try:
+    import e27_teleport_wire as e27tp
+except ImportError:
+    e27tp = None
 try:   # E16 duty lane merge (work/lane-duty): instanced InitZone builder; used only with OF_DUTY=1
     import duty_flow as dfl
 except ImportError:   # pragma: no cover
@@ -800,6 +805,7 @@ class BridgeConn(e3.E3):
     def set_inventory(self, inv):
         """Called by zone_c.burst_a with the `inv` message sent in the login batches."""
         self.inv_mirror = flow.InventoryMirror(inv)
+        if e27g.on(): e27g.remember(inv)   # E27 c5-sys-glamour (TEST AID overlay reset at login)
         self.inv_pending.clear()
 
     def _inv_send(self, seq):
@@ -1070,6 +1076,7 @@ class BridgeConn(e3.E3):
             w = cmd.split()
             self.evflow.buyback = [dict(shopId=0, item=int(w[2]), qty=int(w[3]), price=int(w[4]), hq=False, cond=30000)]
             self.L('SHOP TESTAID buy-back list %s' % self.evflow.buyback); return
+        if cmd.split()[0] == 'glamtest' and e27g.on(): self._inv_send(e27g.testaid_packets(cmd, self.inv_mirror.slots if self.inv_mirror else {}, self.a.char_class, self.L)); return   # E27 c5-sys-glamour TEST AID
         if cmd.split()[0] == 'invtest':
             return self._inv_test(cmd)
         if cmd.split()[:2] == ['event', 'unstick']:     # E28 event-abort-cleanup `cmd` (control file): finish all + the L5 recovery
@@ -1554,6 +1561,7 @@ class BridgeConn(e3.E3):
             if meta.get('commit_after') and m.get('accepted'):
                 self._travel_op('teleport-commit', 'TESTAID server-side commit (no client cast)', {}, startedCast=False)
                 return
+            if meta.get('reply') and not meta.get('testaid') and e27tp is not None and e27tp.on(): self._tsteps(e27tp.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203, E27 code guard)'); return
             if meta.get('reply'):
                 self._tsteps(tfl.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203)')
             if meta.get('testaid') and m.get('accepted'):
