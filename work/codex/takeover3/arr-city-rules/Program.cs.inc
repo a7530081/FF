@@ -143,6 +143,85 @@ var envoyPath=Path.Combine(sandbox,"envoy.json");
 File.WriteAllText(envoyPath,envoyDoc.ToJsonString());
 var envoyCat=QuestCatalog.LoadTrial(envoyPath,original);
 
+var dutyData=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
+var dutyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var dutyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 65781 or 66213 or 66196).ToArray();
+Need(dutyRows.Length==3,"three opening duties");
+foreach(var row in dutyRows) dutyDoc["quests"]!.AsArray().Add(row!.DeepClone());
+var dutyPath=Path.Combine(sandbox,"opening-duties.json");
+File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
+var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
+
+void CheckDuties(string job)
+{
+    var s=Fresh(job,dutyTrial,oldTable,true);
+    s.GrantCareerExperience(Op(),job,Enumerable.Range(1,16).Sum(RunService.CareerExperienceToNext));
+    long tick=0;
+    foreach(var (id,cfc,issuer,steps,zone,territory,boss,next) in new[]{
+        (65781,4,1000972,new[]{1003621,1017075,1004472},138,1036,1206,255),
+        (66213,2,1000100,new[]{1004612},148,1037,73,255),
+        (66196,3,1001353,new[]{1004621,1002285},140,1038,101,4)})
+    {
+        var host=new DutyHost(dutyData,s,_=>Op(),_=>{},()=>
+        {
+            var snap=s.GetQuestSnapshot(Op());
+            return (job,job=="GLA"?"tank":"damage",snap.Level,snap.Completed.Concat(snap.Active.Select(x=>x.Quest)).ToList(),
+                    (zone,2.5,3.5,-4.5,1.5));
+        });
+        JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+            {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer},++tick))!;
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+        Need((string?)Send("register")["reason"]=="duty-locked","not unlocked before quest");
+        Yes(s.QuestAccept(Op(),id,issuer),"duty offer "+id);
+        No(s.QuestDutyCleared(Op(),cfc),"premature duty credit");
+        foreach(var npc in steps) Yes(s.QuestTalk(Op(),id,npc),"duty briefing "+npc);
+        int waiting=steps.Length+1;
+        Need(Seq()==waiting,"duty stage");
+        No(s.QuestComplete(Op(),id,issuer,-1),"report before clear");
+        Need((string?)Send("register")["action"]=="ready","first registration");
+        Need((bool)Send("commence","withdraw")["accepted"]! && host.Active==null && Seq()==waiting,"withdrawal");
+        Need((string?)Send("register")["action"]=="ready","second registration");
+        var enter=Send("commence");
+        Need((string?)enter["action"]=="enter" && (int)enter["territory"]! == territory &&
+            enter["party"]!.AsArray().Count==4,"duty entry");
+        Need(host.OnInstanceDefeat(territory+1,boss,false,++tick)==null &&
+            host.OnInstanceDefeat(territory,boss,true,++tick)==null,"wrong territory and retreat");
+        foreach(var mid in dutyData.Duties[cfc].Bosses.Where(b=>b.Role=="mid"))
+        {
+            var status=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,mid.BNpcNameId,false,++tick));
+            Need((string?)status?["action"]=="state" && Seq()==waiting,"mid boss");
+        }
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,boss,false,++tick))!;
+        Need((string?)award["action"]=="award" && (string?)award["op"]=="event" &&
+             (int)award["cfc"]! == cfc && host.Active?.Phase==DutyPhase.Cleared,"boss award");
+        var quests=new QuestHost(s,_=>Op(),_=>{});
+        JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
+            {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
+        var credit=Credit();
+        Need((bool)credit["accepted"]! && credit["updated"]!.AsArray().Count==1 && Seq()==next,"award advances "+id);
+        Need(host.OnInstanceDefeat(territory,boss,false,++tick)==null && !(bool)Credit()["accepted"]!,"one clear");
+        var exit=Send("leave");
+        Need((string?)exit["action"]=="return" && (int)exit["returnTerritory"]! == zone &&
+             (double)exit["x"]! == 2.5 && host.Active==null,"return to origin");
+        s=Fresh(job,dutyTrial,oldTable,true);
+        Need(Seq()==next,"duty progress persisted");
+        if(id==66196)
+        {
+            No(s.QuestComplete(Op(),id,issuer,-1),"copperbell needs follow-up");
+            Yes(s.QuestTalk(Op(),id,1004621),"copperbell briefing");
+            Need(Seq()==5,"QB44 required");
+            No(s.QuestDutyCleared(Op(),cfc),"duty cannot finish QB44");
+            No(s.QuestComplete(Op(),id,issuer,-1),"no QB44 skip");
+            continue;
+        }
+        Yes(s.QuestComplete(Op(),id,issuer,-1),"duty report");
+        int link=id==65781?66212:66214;
+        Yes(s.QuestAccept(Op(),link,issuer),"next city");
+        Yes(s.QuestComplete(Op(),link,id==65781?1000100:1001353,-1),"next city report");
+    }
+}
+
 void CheckEnvoy(string job)
 {
     const int id=66064;
@@ -769,9 +848,10 @@ try
             CheckShadow(job);
             CheckBanquet(job,banquetTrial);
             CheckEnvoy(job);
+            CheckDuties(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66209:0,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66214:0,waitingForQB44=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");
