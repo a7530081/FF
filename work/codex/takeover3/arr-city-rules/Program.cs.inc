@@ -496,7 +496,8 @@ var manorContract=JsonNode.Parse(File.ReadAllBytes(Path.Combine(dutyRoot,"result
 Need(!dutyData.Duties.ContainsKey(6) && manorContract["finalDeathBinding"]==null &&
     (int)manorContract["clearSequence"]!.AsArray().Single()! ==2 &&
     (int)manorContract["objectives"]![1]!["territories"]![0]! ==148,"unregistered manor, return listener");
-var praetorium=DutyCatalog.Load(dutyRoot,false,praetoriumTrial:true);
+var praetorium=DutyCatalog.Load(dutyRoot,false,praetoriumTrial:true,ultimaTrial:true);
+Need(!dutyData.Duties.ContainsKey(830),"Ultima opt-in only");
 Need(!dutyData.Duties.ContainsKey(16) && !praetorium.Duties.ContainsKey(15),"Praetorium opt-in only");
 var castrumCatalog=DutyCatalog.Load(dutyRoot,false,castrumTrial:true);
 var manorCatalog=DutyCatalog.Load(dutyRoot,true);
@@ -2426,9 +2427,10 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(PraetoriumOpen() && !UltimaOpen(),"only Praetorium");
     foreach(var (seq,cfc,zone,ic,minutes) in new[]{(2,16,1044,86,120),(4,830,1048,20082,60)})
     {
-        var duty=cfc==16 ? praetorium.Duties[cfc] : new DutyDef(cfc,"isolated",zone,4,50,50,minutes,last,[],[],null,null,0);
+        var duty=praetorium.Duties[cfc];
+        int launch=cfc==16?147:1053;
         var finaleHost=new DutyHost(praetorium,s,_=>Op(),_=>{},()=>
-            (job,job=="GLA"?"tank":"damage",50,DutyHost.UnlockQuests(s.GetQuestSnapshot(Op())).ToList(),(147,-115.185,47.372,28.674,0.0)));
+            (job,job=="GLA"?"tank":"damage",50,DutyHost.UnlockQuests(s.GetQuestSnapshot(Op())).ToList(),(launch,-115.185,47.372,28.674,0.0)));
         finaleHost.FinaleLanding=(stage,code,src)=>{
             if(manorMaps.FinaleReturn(stage,code,src) is not {} landing) return null;
             var p=landing.Pop.Position;
@@ -2437,15 +2439,10 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         long clock16=0;
         JsonNode Op16(string op)=>JsonSerializer.SerializeToNode(finaleHost.Handle(new JsonObject
             {["type"]="duty-op",["op"]=op,["cfc"]=cfc},++clock16))!;
-        var session=new DutySession(duty,seq,party15,(seq==2?147:1053,0,0,0,0));
-        if(cfc==16)
-        {
-            Need((string?)Op16("register")["action"]=="ready" && (int)Op16("commence")["territory"]! ==1044 &&
-                (int)Op16("abandon")["returnTerritory"]! ==147 && Active(last).Seq==2,"Praetorium abandon");
-            Need((string?)Op16("register")["action"]=="ready" && (string?)Op16("commence")["action"]=="enter","Praetorium retry");
-            session=finaleHost.Active!;
-        }
-        else Need(session.Enter(1)==null,"Ultima trial entry");
+        Need((string?)Op16("register")["action"]=="ready" && (int)Op16("commence")["territory"]! ==zone &&
+            (int)Op16("abandon")["returnTerritory"]! ==launch && Active(last).Seq==seq,"finale abandon "+cfc);
+        Need((string?)Op16("register")["action"]=="ready" && (string?)Op16("commence")["action"]=="enter","finale retry "+cfc);
+        var session=finaleHost.Active!;
         var handler=new QuestHost(s,_=>Op(),_=>{});
         bool Award(int id)=>(bool)JsonSerializer.SerializeToNode(handler.OnDutyAward(id,session))!["accepted"]!;
         int other=cfc==16?830:16;
@@ -2478,10 +2475,21 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
                 Record16(loc.Instance,boss16.BNpcNameId,loc.Base);
             }
         }
-        else Need(session.DirectorCleared(seq,zone,ic),"synthetic Ultima result");
+        else
+        {
+            object? Hit(long site,int basis)=>finaleHost.OnInstanceDefeat(zone,2137,false,++clock16,site,basis);
+            Need(!session.DirectorCleared(session.Instance,zone,ic) && Hit(4305719,1975)==null &&
+                Hit(4305689,1975)==null && Hit(4305689,14592)==null &&
+                finaleHost.OnInstanceDefeat(zone,2137,true,clock16,4305689,1974)==null &&
+                finaleHost.OnInstanceDefeat(1044,2137,false,clock16,4305689,1974)==null,"Ultima wrong order");
+            Need((string?)JsonSerializer.SerializeToNode(Hit(4305689,1974))!["action"]=="state" &&
+                session.UltimaSecondPhase && session.BossesDown.Count==0 && Hit(4305689,1974)==null &&
+                !session.DirectorCleared(session.Instance,zone,ic) && !Award(cfc),"Ultima no early award");
+            Need((string?)JsonSerializer.SerializeToNode(Hit(4305719,1975))!["action"]=="award" &&
+                session.BossesDown.SetEquals([2137]) && Hit(4305719,1975)==null,"Ultima final award once");
+        }
         Need(!Award(other) && Award(cfc) && !Award(cfc),"distinct duty result");
-        if(cfc==16) Need((int)Op16("leave")["returnTerritory"]! ==1053,"Praetorium return");
-        else Need(session.Leave()==null,"Ultima exit");
+        Need((int)Op16("leave")["returnTerritory"]! ==1053,"finale return "+cfc);
         Need(!Award(cfc),"stale result");
         s=Fresh(job,trial,oldTable,true);
         Need(Active(last).Seq==seq+1 && UltimaOpen()==(seq==4),"return pending");

@@ -93,6 +93,9 @@ public sealed class DutyCatalog
                 throw new InvalidDataException($"CFC {cfc} placement changed: {site}");
             return new DutyBoss(role,nameId,text){RequiredSpawn=(site,baseId)};
         }
+        if(cfc==830)
+            return [Target(4305689,1974,2137,2,"LVD_bnpc_boss_01","phase"),
+                    Target(4305719,1975,2137,2,"LVD_bnpc_boss_02","final")];
         if(cfc==16)
         {
             const string layer="LVD_bnpc_mboss_01";
@@ -108,11 +111,12 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
+        if (ultimaTrial && !files.Contains("cfc-830.json")) files.Add("cfc-830.json");
         if (praetoriumTrial && !files.Contains("cfc-16.json")) files.Add("cfc-16.json");
         if (castrumTrial && !files.Contains("cfc-15.json")) files.Add("cfc-15.json");
         if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
@@ -179,6 +183,13 @@ public sealed class DutyCatalog
                     throw new InvalidDataException("CFC 16 trial data changed");
                 def=def with {Bosses=TrialTargets(dir,16,1044,"w1d5")};
             }
+            if (ultimaTrial && file=="cfc-830.json")
+            {
+                if (def is not {Cfc:830,Territory:1048,UnlockQuest:70058,TotalPlayers:4,LevelRequired:50,LevelSync:50,TimeLimitMin:60}
+                    || I(duty,"instanceContentRow")!=20082 || def.Bosses.Count!=0 || def.Entrance!=null)
+                    throw new InvalidDataException("CFC 830 trial data changed");
+                def=def with {Bosses=TrialTargets(dir,830,1048,"w1d5"),Entrance=[-753.5865,-400.1316,-600.0217]};
+            }
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);
@@ -234,14 +245,30 @@ public sealed class DutySession
             Duty.TotalPlayers!=4 || territory!=Duty.Territory ||
             (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
             ((15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
+        if (Duty.Cfc==830 && Duty.Bosses.Count>0 && (!UltimaSecondPhase || !BossesDown.Contains(2137))) return false;
         Phase=DutyPhase.Cleared;
         return true;
     }
+
+    // Both rooms use name 2137. Keep the first death out of the award set.
+    public bool UltimaSecondPhase { get; private set; }
+    public bool ExpectedUltima(int nameId,long site,int baseId) =>
+        Phase==DutyPhase.Entered && Instance>0 && nameId==2137 &&
+        Duty is {Cfc:830,Territory:1048,UnlockQuest:70058,TotalPlayers:4,Bosses.Count:2} &&
+        (site,baseId)==(UltimaSecondPhase ? (4305719L,1975) : (4305689L,1974)) &&
+        Duty.Bosses[UltimaSecondPhase?1:0].RequiredSpawn==(site,baseId);
 
     // Field events only. Defeated instance actors do not respawn. Count the set in any
     // order so defeating the last-room actor early cannot strand a party.
     public string? TrialDefeat(int nameId,long site,int baseId)
     {
+        if (Duty.Cfc==830)
+        {
+            if (!ExpectedUltima(nameId,site,baseId)) return "ultima-phase-required";
+            if (!UltimaSecondPhase) { UltimaSecondPhase=true; return null; }
+            if (!BossesDown.Add(nameId) || !DirectorCleared(Instance,1048,20082)) return "ultima-result-required";
+            return null;
+        }
         if (Phase!=DutyPhase.Entered || Instance<=0 ||
             Duty is not {TotalPlayers:4,Bosses.Count:3} ||
             (Duty.Cfc,Duty.Territory,Duty.UnlockQuest) is not ((15,1043,69409) or (16,1044,70058)) ||
