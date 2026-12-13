@@ -1,0 +1,77 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool desertitemsproofEnabled;
+    public void AttachDesertItemsProof(bool enabled=false)=>desertitemsproofEnabled=enabled;
+    private bool DesertItemsProofManaged(int id)=>desertitemsproofEnabled && id is 70448 or 70449 or 70450;
+    public sealed record DesertItemsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly DesertItemsProofRow[] DesertItemsProofRows=[
+__ROWS__
+    ];
+    public sealed record Meal70448(FixedQualityReview.Context Context,FixedQualityReview.Delta Inventory,
+        bool? Settled,bool? Cancelled,bool? Isolated);
+    public sealed record DesertItemsProofReceipt(RouteKey Key,string Event,DesertItemsProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,bool? Phase=null,int? Kills=null,bool? Defeated=null,int? Item=null,int? Quantity=null,int? AnswerA=null,int? AnswerB=null,string? Film=null,int? Choice=null,Meal70448? Quality=null);
+    public QuestOutcome VisitDesertItemsProof(Operation op,DesertItemsProofReceipt e,Func<RouteKey,DesertItemsProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("desertitemsproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        if((claim && x.Id==70448)!=(e.Quality!=null))return No();
+        string? film=claim?x.Id switch {70448=>"3327,3328,3329",70449=>"3330",_=>null}:null;
+        bool fight=x.Id==70449 && x.Stage==5;
+        bool traded=x.Id==70450 && x.Stage==6;
+        if((x.Id==70448 && x.Stage==2?e.Source!=1185:e.Source!=null) ||
+           (x.Id==70449 && x.Stage==3?e.Phase!=true:e.Phase!=null) ||
+           (traded?e.Item!=2003506 || e.Quantity!=1:e.Item!=null || e.Quantity!=null) ||
+           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
+           (fight?e.Kills!=Math.Max(0,e.Count-1) || (x.Kind==5)!=(e.Count>0):e.Kills!=null))return No();
+        if(claim){
+            if(e.AnswerA is not (1 or 2 or 3) || (x.Id==70449 && e.AnswerA==3) ||
+               (x.Id==70450?e.AnswerB is not (1 or 2):e.AnswerB!=null))return No();
+        }else if(e.AnswerA!=null || e.AnswerB!=null)return No();
+        if(!enabled || !DesertItemsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !DesertItemsProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="desertitemsproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                bool high=false;
+                if(x.Id==70448){
+                    if(e.Quality is not {} proof)return No();
+                    var key=new FixedQualityReview.Context(k.Quest,k.Attempt,k.Actor,op.Id,e.Choice!.Value);
+                    var obs=new FixedQualityReview.Observation(proof.Context,proof.Settled,proof.Cancelled,proof.Isolated,[proof.Inventory]);
+                    if(FixedQualityReview.Match(key,obs,true) is not [{Item:44085,Count:2,Quality:bool quality}])return No();
+                    high=quality;
+                }
+                return PayDesertItemsProof(c,k.Quest,x.Actor,e.Choice!.Value,high,true);
+            }
+            var group=DesertItemsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                if(x.Id==70450 && x.Stage==5)
+                    p.Counters[x.Bit switch {1=>"UI8BL",2=>"UI8AL",_=>"UI8BH"}]=1;
+                else p.Counters["UI8AL"]=fight?e.Count:e.Count+1;
+                return new QuestOutcome("desertitemsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("desertitemsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
