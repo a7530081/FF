@@ -139,7 +139,9 @@ trial/scenes/66043.json 依 envoy_scenes.project 和 data/story/scenes/66043.jso
 
 第 22 站。森林使節 66043 或海都使節 66082 任一完成即可，單有 66064 不可。131 的巴薩羅繆 2621121 場景 0，128 的巴德龍 1673081 場景 1。前端分區重播，規則測試從森林使節交件後重載，核對錯誤接收者、缺選項、重複交件與四種獎勵。兩者均未模擬角色連續走到櫃檯。
 
-交通 OPEN。data/original-client/travel/warps.json 的 131102 是 130 艾麗艾諾拉 1004433（4077455，-23.591 / 83.2 / -2.275）至 128 的 4103399。條件 9 列三城使節，completeParam 2，120 Gil。tests/Reimagined.Server.Checks/TerritoryChecks.cs 的 airshipFare 測的是 TownPresence。原版前端還要驗櫃檯選項、取消不扣款、餘額不足、成功只扣一次、換區失敗退費與返場位置。不可直接沿用使節免費航班。
+交通規則已接，原版選單 OPEN。data/original-client/travel/warps.json 的 131102 是 130 艾麗艾諾拉 1004433（4077455，-23.591 / 83.2 / -2.275）至 128 的 4103399。條件 9 列三城使節，completeParam 2，120 Gil。tests/Reimagined.Server.Checks/TerritoryChecks.cs 的 airshipFare 測的是 TownPresence。原版主機以 OF_CITY_FLIGHT=1 開啟 city-flight，預設關閉。報價不扣款，確認時重新查角色、位置與餘額。距離暫定三維 4 公尺。失敗沿用 ArriveIfMoved 退款。131101–131106 六條均驗未完成使節拒絕。森林路線用合成櫃檯位置驗 131102 扣款、重載與交件，另驗 119 Gil 拒絕、同操作重送及模擬失敗手動呼叫退款。未走實際主機換區拒絕，未驗其他五條成功搭乘。
+
+原版櫃檯選目的地與確認回傳尚未接線。禁止把單次點擊當同意付款。使節任務中的免費航班仍走獨立流程。
 
 ## 早期觀察範圍
 

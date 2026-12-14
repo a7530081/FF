@@ -163,6 +163,35 @@ public sealed partial class RunService
         return Fill("travel-refund", career, TravelOf(career), cat, fee, 0, null, notes);
     });
 
+    // Paid desks only. The host supplies current feet, never coordinates or prices from the request.
+    public TravelOutcome CityFlight(Operation operation, int row, int instance, TownLocation here, bool commit) =>
+        store.Mutate(operation, new { kind="city-flight", operation.CharacterId, row, instance, here, commit }, state =>
+    {
+        var name=commit?"city-flight":"city-fare";
+        var c=Own(state,operation); var cat=TCat();
+        TravelOutcome Reject(string why)=>TravelOutcome.No(name,why,2,c.Gil);
+        if (!cat.CityFlights.TryGetValue(row,out var f) || instance!=f.Instance || here.TerritoryId!=f.Territory)
+            return Reject("wrong-desk");
+        double dx=here.X-f.Feet[0],dy=here.Y-f.Feet[1],dz=here.Z-f.Feet[2];
+        // Four metres is an interaction tolerance, not a measured client limit.
+        if (!(dx*dx+dy*dy+dz*dz<=16)) return Reject("out-of-range");
+        if (RunBlock(state,c) is { } block) return Reject(block);
+        if (c.ClientQuests is not { } log || !f.Required.Any(log.Completed.Contains)) return Reject("no-airship-pass");
+        var st=TravelOf(c);
+        if (st.Mounted!=0 || st.Diving || st.Swimming || st.Flying) return Reject("not-on-foot");
+        if (c.Gil<f.Fee) return Reject("not-enough-gil");
+        if (!commit) return Fill(name,c,st,cat,f.Fee);
+        var notes=new List<string>();
+        var rules=ItemRules(); var inv=InventoryOf(c,rules,notes).Clone();
+        var paid=rules.ChangeGil(inv,-f.Fee);
+        if (!paid.Accepted) return Reject(paid.Reason??"not-enough-gil");
+        c.ClientInventory=inv; c.Gil=inv.Gil;
+        pendingTeleports.Remove(c.CharacterId);
+        Place(c,f.Destination,f.Arrival,f.Facing);
+        var released=ArriveRules(cat,st,f.Destination,notes);
+        return Fill(name,c,st,cat,f.Fee,0,released,notes);
+    });
+
     public TravelOutcome TeleportCancel(Operation operation) => store.Mutate(operation, new { kind = "teleport-cancel", operation.CharacterId }, state =>
     {
         var career = Own(state, operation);

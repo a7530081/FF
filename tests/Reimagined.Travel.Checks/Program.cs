@@ -46,6 +46,25 @@ TravelAether Aeth(int id) => travel.Aetherytes[id];
 const int Uldah = 9, Gridania = 2;
 
 // ------------------------------------------------------------------------------------------------------ data
+Check("city_flights_all_six_desks_require_completed_envoy", () =>
+{
+    var s=Fresh("city-flight",130);
+    s.ChangeGil(Op(),500);
+    var wallet=s.TravelSync(Op()).Gil;
+    foreach (var (row,instance,feet) in new (int,int,TownLocation)[]{
+        (131101,4077455,new(130,-23.591,83.2,-2.275,0)),
+        (131103,1141020,new(132,29.038,-19.028,105.486,0)),
+        (131105,4081477,new(128,-25.925,92.002,-3.677,0))})
+    {
+        foreach(int route in new[]{row,row+1})
+        foreach(bool commit in new[]{false,true})
+            Eq("no-airship-pass",s.CityFlight(Op(),route,instance,feet,commit).Reason,"locked "+route);
+        Eq("wrong-desk",s.CityFlight(Op(),row,instance,feet with {TerritoryId=131},true).Reason);
+    }
+    Eq(wallet,s.TravelSync(Op()).Gil);
+    Eq(130,s.TravelSync(Op()).Territory);
+});
+
 Check("catalog_loads_aetherytes_zone_lines_mounts_territories", () =>
 {
     True(travel.Aetherytes.Count >= 60, "aetherytes " + travel.Aetherytes.Count);

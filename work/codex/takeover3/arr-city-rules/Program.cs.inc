@@ -6301,6 +6301,36 @@ try
             // Isolated quest rules only. The paid route from 130 to 128 is a separate front check.
             var sea212=Fresh(job,prison,oldTable,true);
             Yes(sea212.QuestAccept(Op(),66210,1001821),"sea work after forest envoy");
+            sea212.AttachTravel(rideCatalog);
+            var desk213=new TownLocation(130,-23.591,83.2,-2.275,0);
+            long wallet213=sea212.TravelSync(Op()).Gil;
+            Need(wallet213>=120,"earned travel funds");
+            TravelOutcome Fly213(bool commit)=>sea212.CityFlight(Op(),131102,4077455,desk213,commit);
+            Need(!sea212.CityFlight(Op(),131102,4077455,desk213 with {Y=72},true).Accepted &&
+                !sea212.CityFlight(Op(),131102,1141020,desk213,true).Accepted,"desk range and placement");
+            Need(Fly213(false) is {Accepted:true,Fee:120} && sea212.TravelSync(Op()).Gil==wallet213,"cancel after quote");
+            if (order=="agm")
+            {
+                sea212.ChangeGil(Op(),119-wallet213);
+                Need(Fly213(true).Reason=="not-enough-gil" && sea212.TravelSync(Op()).Gil==119,"recheck balance");
+                sea212.ChangeGil(Op(),wallet213-119);
+                var refused213=Fly213(true);
+                Need(refused213.Accepted,"charge before arrival refusal");
+                var refund213=Op();
+                for(int retry=0;retry<2;retry++)
+                    Need(sea212.TravelRefund(refund213,refused213.Fee,desk213,"test refusal").Accepted,"refund receipt");
+                Need(sea212.TravelSync(Op()).Gil==wallet213 &&
+                    sea212.GetCharacter("test-owner","test-character").Career.TownLocation==desk213,"restore desk and gil");
+            }
+            var buy213=Op();
+            for(int retry=0;retry<2;retry++)
+                Need(sea212.CityFlight(buy213,131102,4077455,desk213,true) is
+                    {Accepted:true,Fee:120,Territory:128,X:-12.692,Y:91.5,Z:-7.603,Facing:2.759},"paid arrival");
+            sea212=Fresh(job,prison,oldTable,true);
+            sea212.AttachTravel(rideCatalog);
+            var arrived213=sea212.TravelSync(Op());
+            Need(arrived213.Gil==wallet213-120 && arrived213.Territory==128,"single charge on reload");
+            Console.WriteLine($"PASS 131102 {job} {order}");
             No(sea212.QuestComplete(Op(),66210,1001821,0),"wrong port receiver");
             No(sea212.QuestComplete(Op(),66210,1000972,-1),"sea work needs choice");
             int pick212=Array.IndexOf(orders,order)%4;

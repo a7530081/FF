@@ -15,6 +15,8 @@ public sealed record TravelTerritory(int Id, string Name, bool MountAllowed, boo
 /// <summary>Loaded travel data (no state).</summary>
 public sealed class TravelCatalog
 {
+    internal sealed record FlightDesk(int Territory,int Instance,double[] Feet,int Destination,double[] Arrival,double Facing,int Fee,int[] Required);
+    internal IReadOnlyDictionary<int,FlightDesk> CityFlights { get; private init; } = new Dictionary<int,FlightDesk>();
     public const string FeeRule = "teleport-fee-v1: clamp(100 + round(0.25 x TerritoryTypeTelepo distance), 100, 999) gil (implementation_choice; the client formula is untraced)";
     public const int NoFlightQuest = 65536;      // MountFlyingCondition sentinel (client-sheet value; meaning 'none' is INFERRED)
     public IReadOnlyDictionary<int, TravelAether> Aetherytes { get; private init; } = new Dictionary<int, TravelAether>();
@@ -36,7 +38,7 @@ public sealed class TravelCatalog
         var mounts = Mounts.ToDictionary(kv => kv.Key, kv => f.Mounts.TryGetValue(kv.Key, out var o)
             ? kv.Value with { CanFly = o.CanFly, FlyQuest = o.FlyQuest ?? NoFlightQuest }
             : kv.Value with { CanFly = false });
-        return new TravelCatalog { Aetherytes = Aetherytes, ZoneLines = ZoneLines, Mounts = mounts, Territories = Territories, Telepo = Telepo, Flight = f };
+        return new TravelCatalog { Aetherytes = Aetherytes, ZoneLines = ZoneLines, Mounts = mounts, Territories = Territories, Telepo = Telepo, CityFlights = CityFlights, Flight = f };
     }
 
     public static TravelCatalog Load(string dir)
@@ -74,7 +76,24 @@ public sealed class TravelCatalog
         var t2 = Doc(Path.Combine(dir, "territories.json"));
         var terr = t2.GetProperty("territories").EnumerateArray().ToDictionary(r => I(r, "territory"), r => new TravelTerritory(I(r, "territory"), S(r, "name") ?? "",
             B(r, "mountAllowed"), B(r, "enableRidePillion"), B(r, "enableReturn"), I(r, "aetherCurrentCompFlgSet")));
-        return new TravelCatalog { Aetherytes = aeth, ZoneLines = lines, Mounts = mounts, Territories = terr, Telepo = telepo };
+        var flights = new Dictionary<int,FlightDesk>();
+        var warpFile = Path.Combine(dir,"warps.json");
+        if (File.Exists(warpFile))
+        foreach (var w in Doc(warpFile).GetProperty("warps").EnumerateArray())
+        {
+            int row=I(w,"warpRow"), dest=I(w,"destTerritory");
+            if (row is <131101 or >131106 || I(w,"warpCondition")!=9 || dest is not (128 or 130 or 132)) continue;
+            var h=w.GetProperty("holders").EnumerateArray().Single();
+            var p=h.GetProperty("placements").EnumerateArray().Single();
+            int city=I(h,"territory");
+            var required=h.GetProperty("requiredQuests").EnumerateArray().Select(q=>q.GetInt32()).ToArray();
+            if (city is not (128 or 130 or 132) || city==dest || S(h,"subtype")!="fare-transport" ||
+                I(h,"completeParam")!=2 || I(h,"gil")!=120 || I(h,"classLevel")!=0 || B(p,"festival") ||
+                !required.Order().SequenceEqual(new[]{66043,66064,66082}) || I(p,"instanceId")<=0 ||
+                Vec(p.GetProperty("position")) is not { } feet || Vec(h.GetProperty("destPosition")) is not { } arrival) continue;
+            flights.Add(row,new FlightDesk(city,I(p,"instanceId"),feet,dest,arrival,h.GetProperty("destYaw").GetDouble(),I(h,"gil"),required));
+        }
+        return new TravelCatalog { CityFlights = flights, Aetherytes = aeth, ZoneLines = lines, Mounts = mounts, Territories = terr, Telepo = telepo };
     }
 
     /// <summary>teleport-fee-v1 (implementation_choice).</summary>

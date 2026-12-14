@@ -968,6 +968,19 @@ public sealed class Bridge : IDisposable
                     try { var qp = runs.GetCharacter(Owner, CharacterId); EmitLevelIfChanged(Career(), qp, "quest"); }
                     catch (RuleException error) { Say("quest EXP display refused: " + error.Code); }
                 break;
+            case "city-flight" when travelHost is not null && Environment.GetEnvironmentVariable("OF_CITY_FLIGHT")=="1":
+            {
+                var desk=RoomWarpNow();
+                bool buy=(bool?)m["commit"]==true;
+                var here=new TownLocation(desk.Territory,desk.Feet.X,desk.Feet.Y,desk.Feet.Z,townFacing);
+                var result=desk.InDuty || desk.ZonePending || desk.InCombat || desk.DeathReturning || desk.Mounted
+                    ? TravelOutcome.No(buy?"city-flight":"city-fare","busy")
+                    : runs.CityFlight(Op("city-flight"),(int?)m["row"]??0,(int?)m["instance"]??0,here,buy);
+                var ticket=TravelHost.Result((long?)m["ctx"]??0,result);
+                Emit(ticket);
+                ArriveIfMoved(ticket,"city flight",before:here);
+                break;
+            }
             case "travel-sync" or "travel-op" or "teleport" or "flight-sync":      // E17: flight-sync only from an OF_FLIGHT=1 front
                 // travel lane (E14 merge): every request gets a travel-state / travel-result; a result that moved the character is followed
                 // by the arrival (FieldWorlds.ArriveByClient or the town presence) and the normal `zone` message (front: PrepareZoning + InitZone)
@@ -2282,7 +2295,7 @@ public sealed class Bridge : IDisposable
     }
 
     // ------------------------------------------------------------------------------------------------ travel lane (E14 merge)
-    private static readonly HashSet<string> MovingTravelOps = new(StringComparer.Ordinal) { "zone-line", "teleport-commit", "aethernet", "return" };
+    private static readonly HashSet<string> MovingTravelOps = new(StringComparer.Ordinal) { "zone-line", "teleport-commit", "aethernet", "return", "city-flight" };
 
     /// <summary>After an accepted travel-result that moved the character (zone line, teleport commit, aethernet, return commit): arrive there.</summary>
     private void ArriveIfMoved(object answer, string why, bool returnCommit = true, TownLocation? before = null)
