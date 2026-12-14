@@ -1843,6 +1843,44 @@ for confirm,take in [(0,0),(1,0),(1,1)]:
     check('65984 box %d/%d'%(confirm,take),plays(b)==[5]+[6]*confirm and len(trades)==confirm and
           (not trades or trades[0]['items'][0]['eventItemId']==2000250) and len(qops(b,'complete'))==take,b.logs[-6:])
 
+festival_env=dict(guardian_env,QUEST_TRIAL=guardian_env['QUEST_TRIAL']+',65985')
+env(**dict(festival_env,ROOM_WARP='0'))
+b=bridge(132,completed=[65984],level=14)
+check('65985 needs guide',not available(65985))
+env(**festival_env)
+b=bridge(132,completed=[65984],level=14)
+talk(b,obj(1140490),65985)
+ret(b,65985,0,[1,0,0])
+if qops(b,'accept'):
+    answer(b,entry=entry(65985,1))
+    ret(b,65985,1,[0,0])
+check('65985 offer',plays(b)==[0,1] and len(qops(b,'accept'))==1,b.logs[-6:])
+b=bridge(133,active=[(65985,1)],level=14)
+b.inv_mirror=bf.flow.InventoryMirror(dict(slots=[dict(c=0,s=2,item=2651)]))
+for item in (0,2650,2651):
+    b.inv_mirror.apply([dict(c=1000,s=2,item=item)])
+    talk(b,obj(1354953),65985)
+    ret(b,65985,2,[0,0])
+    if item!=2651:
+        ret(b,65985,5,[0,0])
+        check('65985 denied %d'%item,plays(b)[-2:]==[2,5] and not b.evflow.open and not ops(b),b.logs[-5:])
+    else:
+        ret(b,65985,3,[0,0])
+        check('65985 ceremony',plays(b)[-3:]==[2,3,4] and not ops(b),b.logs[-5:])
+        ret(b,65985,4,[0,0])
+        check('65985 after ceremony',[m['op'] for m in ops(b)]==['talk'],b.logs[-5:])
+for choice in (0,1):
+    b=bridge(133,active=[(65985,255)],level=14)
+    talk(b,obj(3854439),65985)
+    ret(b,65985,8,[choice,0,0])
+    moves=[m for m in b.link.msgs if m.get('type')=='command-room-entry']
+    check('65985 lotus %d'%choice,plays(b)==[8] and not ops(b) and not b.evflow.open and
+          moves==[dict(type='command-room-entry',questId=65985,scene=8)]*choice,b.logs[-5:])
+    b=bridge(205,active=[(65985,255)],level=14)
+    talk(b,obj(3877984),65985)
+    ret(b,65985,7,[choice,0,0])
+    check('65985 report %d'%choice,plays(b)==[7] and len(qops(b,'complete'))==choice,b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

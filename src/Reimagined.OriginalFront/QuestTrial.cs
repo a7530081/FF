@@ -387,6 +387,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65923 needs two cargo sites, event enemy and report trade");
                 continue;
             }
+            if (id==65985 && (Environment.GetEnvironmentVariable("OF_ROOM_WARP")!="1" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65985.json"))))
+            {
+                say("QUEST TRIAL: 65985 needs festival scenes and Lotus Stand guide");
+                continue;
+            }
             if (id==65983 && Environment.GetEnvironmentVariable("OF_QB12")=="1" &&
                 (Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" || Environment.GetEnvironmentVariable("OF_QUEST_VARS")!="1" || QuestBattlePrompt.StrictBind ||
                 QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||

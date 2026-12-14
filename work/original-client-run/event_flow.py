@@ -1245,6 +1245,17 @@ class EventFlow:
                     return
             self._finish(s,step)
             return
+        if qid==65985 and base==1000460:
+            it=self.scene_docs.interaction(qid,255,actor_id=base) if self.scene_docs else None
+            if (act and act['seq']==255 and plan.get('trial') and self.table.territory==133 and
+                    (s.target & 0xffffffff)==3854439 and os.environ.get('OF_ROOM_WARP')=='1' and
+                    it and it['headScene']==8 and len(it['scenes'])==1 and not it.get('completesStep')):
+                it=dict(it,scenes=[dict(it['scenes'][0],role='command-room-entry')])
+                s.ctx.update(quest=qid,seq=255)
+                self._scene_begin(s,step,it,'command-room-entry')
+            else:
+                self._finish(s,step)
+            return
         if qid in (65983,65984) and base == 1000423:
             seq = act['seq'] if act else 0
             scene = {(65983,1):5,(65983,255):22,(65984,0):2}.get((qid,seq))
@@ -1362,6 +1373,26 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid, seq=255)
             self._scene_begin(s, step, matches[0], 'report' if ready else 'talk')
+            return
+        if qid==65985 and act['seq']==1 and base==1000286:
+            src=self.scene_docs.interaction(qid,1,actor_id=base) if self.scene_docs else None
+            if (not plan.get('trial') or self.table.territory!=133 or (s.target & 0xffffffff)!=1354953
+                    or not src or src['headScene']!=5 or len(src['scenes'])!=1):
+                self._finish(s,step)
+                return
+            # ManFst009: 5 asks for the mask. Never let that reminder grant admission.
+            wearing=getattr(self,'equipped_item',lambda slot:0)(2)==2651
+            line=src['scenes'][0]
+            scenes=[dict(line,scene=2,talkLines=1),dict(line,scene=3 if wearing else 5)]
+            if wearing:
+                scenes.append(dict(scene=4,role='cutscene',isCutscene=True,handsOverItems=False,
+                                   cutscenes=[dict(id=i) for i in (62,63,68)]))
+            it=dict(src,headScene=2,scenes=scenes,hasCutscene=wearing,completesStep=wearing,
+                    nextSequenceOnComplete=255 if wearing else None,
+                    playPlan=[dict(scene=v['scene'],playAfter=scenes[i-1]['scene'] if i else None,when=None)
+                              for i,v in enumerate(scenes)])
+            s.ctx.update(quest=qid,seq=1)
+            self._scene_begin(s,step,it,'talk')
             return
         if qid == 66088 and act['seq'] == 1 and base == 1001821:
             source = self.scene_docs.interaction(qid, 1, actor_id=base) if self.scene_docs else None

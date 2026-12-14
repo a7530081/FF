@@ -1008,17 +1008,19 @@ public sealed class Bridge : IDisposable
             case "command-room-entry" when roomWarps is not null:
             {
                 int guideQuest=(int?)m["questId"] ?? 0;
-                if (guideQuest is not (65983 or 65984) || quests?.Find(guideQuest) is not { } guideDef ||
-                    (guideQuest==65983 && !guideDef.IsTrial) || Career().ClientQuests is not { } guideLog) break;
+                if (guideQuest is not (65983 or 65984 or 65985) || quests?.Find(guideQuest) is not { } guideDef ||
+                    (guideQuest!=65984 && !guideDef.IsTrial) || Career().ClientQuests is not { } guideLog) break;
                 bool active=guideLog.Active.TryGetValue(guideQuest,out var activeGuide);
-                if (active!=(guideQuest==65983)) break;
-                var decision = roomWarps.CommandRoomEntry(RoomWarpNow(),activeGuide?.Seq ?? 0,(int?)m["scene"] ?? -1,territories,guideQuest);
+                if (active!=(guideQuest!=65984)) break;
+                int sequence=activeGuide?.Seq ?? 0, scene=(int?)m["scene"] ?? -1;
+                var decision = guideQuest==65985 ? roomWarps.LotusEntry(RoomWarpNow(),sequence,scene,territories)
+                    : roomWarps.CommandRoomEntry(RoomWarpNow(),sequence,scene,territories,guideQuest);
                 if (decision.Ok && decision.Record is { } entry)
                 {
-                    if (!ArriveTravel(entry.DestTerritory,entry.Dest.X,entry.Dest.Y,entry.Dest.Z,entry.DestFacing,$"{guideQuest} command room"))
-                        Console.WriteLine($"{guideQuest} command room arrival refused");
+                    if (!ArriveTravel(entry.DestTerritory,entry.Dest.X,entry.Dest.Y,entry.Dest.Z,entry.DestFacing,$"{guideQuest} guide to {entry.DestTerritory}"))
+                        Console.WriteLine($"{guideQuest} guide arrival refused");
                 }
-                else Console.WriteLine($"{guideQuest} command room refused: {decision.Reason}");
+                else Console.WriteLine($"{guideQuest} guide refused: {decision.Reason}");
                 break;
             }
             case "workshop-entry" when roomWarps is not null:

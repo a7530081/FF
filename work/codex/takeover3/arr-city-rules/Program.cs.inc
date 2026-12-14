@@ -5263,6 +5263,13 @@ try
         Need(workshop.Resolve(guard204 with {Territory=204,Feet=exit204.Position},131075,3891797,manorMaps).Ok &&
             !workshop.CommandRoomEntry(guard204,2,5,manorMaps).Ok && workshop.Find(131074,3861082)==null,"65983 return");
         Console.WriteLine("PASS 65983 command room");
+        var lotus210=guard204 with {Territory=133,Feet=new(-159.3866f,4.03f,-4.0936f)};
+        var enter210=workshop.LotusEntry(lotus210,255,8,manorMaps);
+        Need(enter210.Ok && enter210.Record is {DestTerritory:205,PopRange:3877982},"lotus entry "+enter210.Reason);
+        var exit210=workshop.Find(131076,3891798)!;
+        Need(!workshop.LotusEntry(lotus210,1,8,manorMaps).Ok && !workshop.LotusEntry(lotus210,255,7,manorMaps).Ok &&
+            !workshop.LotusEntry(guard204,255,8,manorMaps).Ok && !workshop.LotusEntry(lotus210 with {Feet=default},255,8,manorMaps).Ok &&
+            workshop.Resolve(lotus210 with {Territory=205,Feet=exit210.Position},131076,3891798,manorMaps).Ok,"lotus exit");
         var return209=guard204 with {CompletedQuests=new HashSet<int>{65983}};
         var retry209=workshop.CommandRoomEntry(return209,0,2,manorMaps,65984);
         Need(retry209.Ok && retry209.Record is {DestTerritory:204,PopRange:3884000} &&
@@ -5406,7 +5413,7 @@ try
     Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
     var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711,69391],Console.WriteLine),original);
     Need(surveyTrial.Find(65711)?.IsTrial==true && plain.Find(65711)==null,"survey trial");
-    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665,65913,65915,65917,65923,65697,65983],Console.WriteLine),original);
+    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665,65913,65915,65917,65923,65697,65983,65985],Console.WriteLine),original);
     Need(prison.Find(65665)?.IsTrial==true && plain.Find(65665)==null,"prison trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
@@ -6211,6 +6218,32 @@ try
                 Fresh(job,prison,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(65984),"festival payout");
             No(box209.QuestComplete(Op(),65984,1000100,-1),"duplicate festival payment");
             Console.WriteLine($"PASS 65984 mask {job} {order}");
+            var ceremony=Fresh(job,prison,oldTable,true);
+            Need(prison.Find(65985)?.IsTrial==true && plain.Find(65985)==null,"65985 trial");
+            Yes(ceremony.QuestAccept(Op(),65985,1000100),"festival invitation");
+            SlotChange Mask210()=>ceremony.GetInventorySnapshot(Op()).Slots.Single(x=>x.ItemId==2651);
+            var maskBag=Mask210();
+            Need(maskBag.Container!=1000 && ceremony.QuestTalk(Op(),65985,1000286).Reason=="festival-mask-not-equipped","mask in bag");
+            void MoveMask(int container,int slot)
+            {
+                var src=Mask210();
+                var move=ceremony.InventoryOperate(Op(),new InventoryRequest("move",src.Container,src.Slot,
+                    SrcItem:2651,DstContainer:container,DstSlot:slot));
+                Need(move.Result.Accepted,"mask move "+move.Result.Reason);
+            }
+            MoveMask(1000,2);
+            MoveMask(maskBag.Container,maskBag.Slot);
+            No(ceremony.QuestTalk(Op(),65985,1000286),"removed mask");
+            MoveMask(1000,2);
+            ceremony=Fresh(job,prison,oldTable,true);
+            No(ceremony.QuestTalk(Op(),65985,1000153),"mask recovery is not admission");
+            Yes(ceremony.QuestTalk(Op(),65985,1000286),"mask worn");
+            ceremony=Fresh(job,prison,oldTable,true);
+            No(ceremony.QuestComplete(Op(),65985,1000460,-1),"guide is not receiver");
+            var sent210=ceremony.QuestComplete(Op(),65985,1003027,-1);
+            Yes(sent210,"ceremony report");
+            Need(sent210.Reward?.Gil==319 && Fresh(job,prison,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(65985),"ceremony paid");
+            Console.WriteLine($"PASS 65985 festival {job} {order}");
         }
         if (ul)
         {
@@ -6344,7 +6377,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:65984,isolatedQB12Combat=!ul && (order is "agm" or "amg"),isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:65985,isolatedQB12Combat=!ul && (order is "agm" or "amg"),isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:forestOnly?18:12),"case count");

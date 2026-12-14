@@ -135,6 +135,10 @@ public sealed partial class RunService
                 career.ClientInventory.Get(InvContainers.Equipped,6)?.ItemId != 3306))
                 return Refuse("talk",questId,"disguise-not-equipped");
         }
+        // ManFst009_00449 IsQualified checks RITEM0 on ACTOR1 at SEQ_1.
+        if (questId==65985 && q.IsTrial && npc==1000286 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq==1 &&
+            career.ClientInventory?.Get(InvContainers.Equipped,2)?.ItemId!=2651)
+            return Refuse("talk",questId,"festival-mask-not-equipped");
         // ManWil009_00552 IsQualified: ACTOR1 at SEQ_1 requires RITEM0 equipped, not merely owned.
         if (questId == 66088 && npc == 1001821 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1 &&
             career.ClientInventory?.Get(InvContainers.Equipped, 8)?.ItemId != 4196)

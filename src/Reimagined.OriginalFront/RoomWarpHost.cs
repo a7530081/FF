@@ -140,6 +140,21 @@ public sealed class RoomWarpHost
             $"{quest} scene {scene} POPRANGE0",false,"entry",[],[]),territories);
     }
 
+    public RoomWarpDecision LotusEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories)
+    {
+        if (!SwitchOn || sequence!=255 || scene!=8 || s.CompletedQuests.Contains(65985))
+            return new(false,"lotus-unavailable",null);
+        if (Find(131076,3891798) is not { BaseId:2001216,Territory:205,DestTerritory:133,PopRange:3878860 } exit ||
+            !territories.Maps.ContainsKey(133) || !territories.Maps.TryGetValue(205,out var room) ||
+            !room.Pops.TryGetValue(3877982,out var inside) ||
+            Vector3.Distance(inside.Position,new Vector3(42.652f,5.816f,39.552f))>0.01f ||
+            Vector3.Distance(exit.Dest,new Vector3(-157.534f,4f,-7.022f))>0.01f)
+            return new(false,"lotus-route-missing",null);
+        return Validate(s,new RoomWarpRecord(131121,"ENpc",1000460,"Lotus Stand",133,3854439,
+            new Vector3(-159.3866f,4.03f,-4.0936f),[65985],205,3877982,inside.Position,inside.Facing,
+            "65985 scene 8 POPRANGE1",false,"entry",[],[]),territories);
+    }
+
     public RoomWarpDecision Resolve(RoomWarpState s, int warpRow, long instance, TerritoryCatalog territories)
     {
         if (Find(warpRow, instance) is not { } r) return new(false, "unknown-door", null);

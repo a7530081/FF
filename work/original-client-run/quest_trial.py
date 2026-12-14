@@ -205,6 +205,10 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
                 continue
+        if qid==65985 and (os.environ.get('OF_ROOM_WARP')!='1' or
+                not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65985.json'))):
+            log('TRIAL 65985 needs Lotus Stand guide and festival scenes')
+            continue
         if qid==65983 and os.environ.get('OF_QB12')=='1':
             import qb_prompt
             if (os.environ.get('OF_QUEST_VARS')!='1' or os.environ.get('OF_QUEST_VARS_SEED')=='off'
