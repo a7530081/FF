@@ -119,9 +119,15 @@ public sealed class RoomWarpHost
     }
 
     // Quest guide, not a generic Warp holder. ManFst007 scenes 5 and 22 share POPRANGE0.
-    public RoomWarpDecision CommandRoomEntry(RoomWarpState s, int sequence, int scene, TerritoryCatalog territories)
+    public RoomWarpDecision CommandRoomEntry(RoomWarpState s, int sequence, int scene, TerritoryCatalog territories, int quest = 65983)
     {
-        if (!SwitchOn || (sequence,scene) is not ((1,5) or (255,22)) || s.CompletedQuests.Contains(65983))
+        bool eligible = quest switch
+        {
+            65983 => (sequence,scene) is (1,5) or (255,22) && !s.CompletedQuests.Contains(65983),
+            65984 => sequence==0 && scene==2 && s.CompletedQuests.Contains(65983) && !s.CompletedQuests.Contains(65984),
+            _ => false
+        };
+        if (!SwitchOn || !eligible)
             return new(false,"command-room-unavailable",null);
         if (Find(131075,3891797) is not { BaseId:2001215, Territory:204, DestTerritory:132, PopRange:3884182 } exit ||
             !territories.Maps.TryGetValue(204,out var room) || !room.Pops.TryGetValue(3884000,out var inside) ||
@@ -130,8 +136,8 @@ public sealed class RoomWarpHost
             Vector3.Distance(exit.Dest,new Vector3(229.371f,2f,43.97f))>0.01f)
             return new(false,"command-room-route-missing",null);
         return Validate(s,new RoomWarpRecord(0,"ENpc",1000423,"Command room",132,3861082,
-            new Vector3(232.0706f,1.9999f,45.6078f),[65983],204,3884000,inside.Position,inside.Facing,
-            $"65983 scene {scene} POPRANGE0",false,"entry",[],[]),territories);
+            new Vector3(232.0706f,1.9999f,45.6078f),[quest],204,3884000,inside.Position,inside.Facing,
+            $"{quest} scene {scene} POPRANGE0",false,"entry",[],[]),territories);
     }
 
     public RoomWarpDecision Resolve(RoomWarpState s, int warpRow, long instance, TerritoryCatalog territories)

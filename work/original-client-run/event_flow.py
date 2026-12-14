@@ -1245,12 +1245,14 @@ class EventFlow:
                     return
             self._finish(s,step)
             return
-        if qid == 65983 and base == 1000423:
+        if qid in (65983,65984) and base == 1000423:
             seq = act['seq'] if act else 0
-            scene = {1:5,255:22}.get(seq)
-            if (plan.get('trial') and scene and self.table.territory == 132 and
+            scene = {(65983,1):5,(65983,255):22,(65984,0):2}.get((qid,seq))
+            eligible = (plan.get('trial') if qid==65983 else
+                        act is None and 65983 in self.mirror.completed and _available(self.plans,self.mirror,qid))
+            if (eligible and scene and self.table.territory == 132 and
                     (s.target & 0xffffffff) == 3861082 and os.environ.get('OF_ROOM_WARP') == '1'):
-                # Both TC scenes ask the doorman's YesNo. Scene 4 is an empty return.
+                # The guard can also take the player back before accepting 65984.
                 it = dict(sequence=seq,actor=dict(id=base),headScene=scene,completesStep=False,
                           scenes=[dict(scene=scene,role='command-room-entry',isCutscene=False,handsOverItems=False)],
                           playPlan=[dict(scene=scene,playAfter=None,when=None)])

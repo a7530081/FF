@@ -1803,6 +1803,46 @@ for selection in (0,1):
     ret(b,65983,21,[selection,0,0])
     check('QB12 reward %d'%selection,plays(b)==[21] and len(qops(b,'complete'))==selection,b.logs[-4:])
 
+for params,status,move in [([],0,0),([0],0,0),([1,1],0,0),([1],53,0),([1],0,1)]:
+    b=bridge(132,completed=[65983],level=14)
+    talk(b,obj(3861082),65984)
+    ret(b,65984,2,params+[0,0],status)
+    ret(b,65984,2,[1,0,0])
+    moves=[m for m in b.link.msgs if m.get('type')=='command-room-entry']
+    check('65984 guard %s/%d'%(params,status),plays(b)==[2] and not ops(b) and not b.evflow.open and
+          moves==[dict(type='command-room-entry',questId=65984,scene=2)]*move,b.logs[-5:])
+for done,active,on in [([],[],'1'),([65983],[(65984,1)],'1'),([65983,65984],[],'1'),([65983],[],'0')]:
+    env(**dict(guardian_env,ROOM_WARP=on))
+    b=bridge(132,active=active,completed=done,level=14)
+    talk(b,obj(3861082),65984)
+    check('65984 guard closed',not plays(b) and not ops(b) and not b.evflow.open,b.logs[-4:])
+env(**guardian_env)
+for take in (0,1):
+    b=bridge(204,completed=[65983],level=14)
+    talk(b,obj(3883960),65984)
+    ret(b,65984,0,[take,0,0])
+    if qops(b,'accept'):
+        answer(b,entry=entry(65984,1))
+        ret(b,65984,1,[0,0])
+    check('65984 offer %d'%take,plays(b)==[0]+[1]*take and len(qops(b,'accept'))==take,b.logs[-5:])
+for seq,site,scene,npc in [(1,1140490,3,1000100),(2,1141132,4,1000153)]:
+    b=bridge(132,active=[(65984,seq)],level=14)
+    talk(b,obj(site),65984)
+    ret(b,65984,scene,[0,0])
+    check('65984 talk %d'%scene,plays(b)==[scene] and [m['npc'] for m in qops(b,'talk')]==[npc],b.logs[-5:])
+for confirm,take in [(0,0),(1,0),(1,1)]:
+    b=bridge(132,active=[(65984,255)],level=14)
+    box=entry(65984,255,counters={'UI8BH':1})
+    b.evmirror.active[65984]=box
+    talk(b,obj(1140490),65984)
+    ret(b,65984,5,[confirm,0,0])
+    trades=qops(b,'hand-over')
+    if trades:
+        answer(b,entry=box)
+        ret(b,65984,6,[take,0,0])
+    check('65984 box %d/%d'%(confirm,take),plays(b)==[5]+[6]*confirm and len(trades)==confirm and
+          (not trades or trades[0]['items'][0]['eventItemId']==2000250) and len(qops(b,'complete'))==take,b.logs[-6:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
