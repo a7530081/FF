@@ -852,6 +852,11 @@ class EventFlow:
             else:
                 for rule in sst.rules:
                     rule['instance'] = s.ctx['finaleInstance']
+        if (s.ctx.get('sceneMode')=='envoy-flight' and s.ctx.get('quest')==66043 and run.done and sst.finished
+                and not sst.rules and sst.outcome.get('envoyArrival') and
+                (self.mirror.active.get(66043) or {}).get('seq')==s.ctx['seq']):
+            step.rules.append(dict(type='envoy-flight',questId=66043,instance=s.ctx['eobjInstance'],
+                                   scene=sst.outcome['envoyArrival']))
         if (s.ctx.get('sceneMode') == 'garuda-flight' and run.done and sst.finished and not sst.rules
                 and sst.outcome.get('flightConfirmed') and self.table.territory == 132
                 and (self.mirror.active.get(66055) or {}).get('seq') == 1):
@@ -1245,13 +1250,15 @@ class EventFlow:
                     return
             self._finish(s,step)
             return
-        if qid==65985 and base==1000460:
-            it=self.scene_docs.interaction(qid,255,actor_id=base) if self.scene_docs else None
-            if (act and act['seq']==255 and plan.get('trial') and self.table.territory==133 and
+        if qid in (65985,66043) and base==1000460:
+            seq,scene=(255,8) if qid==65985 else (0,2)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs else None
+            eligible=(act and act['seq']==255) if qid==65985 else (act is None and _available(self.plans,self.mirror,qid))
+            if (eligible and plan.get('trial') and self.table.territory==133 and
                     (s.target & 0xffffffff)==3854439 and os.environ.get('OF_ROOM_WARP')=='1' and
-                    it and it['headScene']==8 and len(it['scenes'])==1 and not it.get('completesStep')):
+                    it and it['headScene']==scene and len(it['scenes'])==1 and not it.get('completesStep')):
                 it=dict(it,scenes=[dict(it['scenes'][0],role='command-room-entry')])
-                s.ctx.update(quest=qid,seq=255)
+                s.ctx.update(quest=qid,seq=seq)
                 self._scene_begin(s,step,it,'command-room-entry')
             else:
                 self._finish(s,step)

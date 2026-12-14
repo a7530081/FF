@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Reimagined.Server;
+using Reimagined.Runs;
 
 namespace Reimagined.OriginalFront;
 
@@ -140,9 +141,11 @@ public sealed class RoomWarpHost
             $"{quest} scene {scene} POPRANGE0",false,"entry",[],[]),territories);
     }
 
-    public RoomWarpDecision LotusEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories)
+    public RoomWarpDecision LotusEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int quest=65985)
     {
-        if (!SwitchOn || sequence!=255 || scene!=8 || s.CompletedQuests.Contains(65985))
+        if (!SwitchOn || s.CompletedQuests.Contains(quest) ||
+            !((quest==65985 && sequence==255 && scene==8) ||
+              (quest==66043 && sequence==0 && scene==2 && s.CompletedQuests.Contains(65985))))
             return new(false,"lotus-unavailable",null);
         if (Find(131076,3891798) is not { BaseId:2001216,Territory:205,DestTerritory:133,PopRange:3878860 } exit ||
             !territories.Maps.ContainsKey(133) || !territories.Maps.TryGetValue(205,out var room) ||
@@ -151,8 +154,38 @@ public sealed class RoomWarpHost
             Vector3.Distance(exit.Dest,new Vector3(-157.534f,4f,-7.022f))>0.01f)
             return new(false,"lotus-route-missing",null);
         return Validate(s,new RoomWarpRecord(131121,"ENpc",1000460,"Lotus Stand",133,3854439,
-            new Vector3(-159.3866f,4.03f,-4.0936f),[65985],205,3877982,inside.Position,inside.Facing,
-            "65985 scene 8 POPRANGE1",false,"entry",[],[]),territories);
+            new Vector3(-159.3866f,4.03f,-4.0936f),[quest],205,3877982,inside.Position,inside.Facing,
+            $"{quest} scene {scene} PopRange 3877982",false,"entry",[],[]),territories);
+    }
+
+    private RunService.EnvoyArrival? arrived;
+    public void AttachEnvoy(RunService runs) => runs.AttachEnvoyArrivals((_,qid)=>qid==66043 ? arrived : null,true);
+
+    // The front supplies only the clicked placement. The current log and city determine the leg.
+    public QuestOutcome? FlyEnvoy(RunService runs,Operation op,QuestProgress progress,int site,int scene,
+        TerritoryCatalog territories,RoomWarpPorts ports)
+    {
+        if (!SwitchOn || arrived!=null || string.IsNullOrEmpty(progress.EnvoyAcceptance) ||
+            RunService.EnvoyLeg(66043,progress.Seq) is not {} leg || site!=leg.Placement ||
+            scene!=(leg.Seq==3 ? 8 : 30)) return null;
+        var first=leg.Seq==3;
+        // TC Level 4103399 is absent from s1t1 markers. Both landing points are next to the receiving guard.
+        var record=new RoomWarpRecord(0,"EObj",leg.Object,"Envoy boarding",leg.From,site,
+            first?new(7.179f,-21.938f,124.101f):new(-11.105f,92.043f,17.185f),[66043],leg.To,
+            first?4103399:4103339,first?new(-12.692f,91.5f,-7.603f):new(-17.537f,83f,3.712f),
+            first?2.75875:1.71808,"TC Level, landing INFERRED",false,"envoy",[],[]);
+        var state=ports.State();
+        var check=Validate(state,record,territories);
+        if (!check.Ok || !float.IsFinite(Vector3.Distance(state.Feet,record.Position)) || !territories.Maps.ContainsKey(leg.To))
+        {
+            ports.Log($"66043 boarding refused {check.Reason}");
+            return null;
+        }
+        if (!ports.Arrive(leg.To,record.Dest.X,record.Dest.Y,record.Dest.Z,record.DestFacing,$"66043 leg {leg.Seq}")) return null;
+        // Scope this receipt to the synchronous server transfer. RunService checks persisted location and acceptance.
+        arrived=new(op.OwnerId,op.CharacterId,progress.EnvoyAcceptance,leg,true);
+        try { return runs.QuestEnvoyArrival(op,66043); }
+        finally { arrived=null; }
     }
 
     public RoomWarpDecision Resolve(RoomWarpState s, int warpRow, long instance, TerritoryCatalog territories)

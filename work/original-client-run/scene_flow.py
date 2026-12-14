@@ -245,6 +245,12 @@ class SceneRun:
                 self._finish(step, FINISH_OK)
                 return step
             self.outcome['selectedEventItem'] = params[0]
+        if self.q==66043 and self.it.get('pendingArrival'):
+            if role=='confirm' and params!=[1]:
+                self._finish(step, FINISH_OK)
+                return step
+            if role=='cutscene' and scene in (8,30):
+                self.outcome['envoyArrival']=scene
         if role == 'confirm' and params[:1] != [1]:
             # Explicit opt-in confirmation. A missing answer is not a successful check-in.
             self._finish(step, FINISH_OK)

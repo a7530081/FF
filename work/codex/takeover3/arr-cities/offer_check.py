@@ -14,7 +14,7 @@ def probe():
     live=dict(re.findall(r'(?im)^\s+set "(OF_\w+)=(.*)"$',cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (')[1].split(')')[0]))
     base['OF_DUTY_WIRE']=re.search(r'if not defined OF_DUTY_WIRE set OF_DUTY_WIRE=(.*)',cmd)[1]
     configs={'default':{},'uldah':live,'limsa':{'OF_QUEST_TRIAL':'65643','OF_QB35':'1','OF_QUEST_EOBJ':'1'}}
-    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665,65913,65915,65917,65923,65697,65983,65985', OF_QB12='1', OF_ROOM_WARP='1', OF_QB14='1', OF_QUEST_EVENT_ENEMIES='1', OF_QB11='1', OF_QUEST_EOBJ='1',
+    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665,65913,65915,65917,65923,65697,65983,65985,66043', OF_QB12='1', OF_ROOM_WARP='1', OF_QB14='1', OF_QUEST_EVENT_ENEMIES='1', OF_QB11='1', OF_QUEST_EOBJ='1',
                                       OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_REPORT_TRADE='1')
     configs['limsa-acn'] = dict(configs['limsa'], OF_QUEST_TRIAL='65645,65643')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
@@ -35,7 +35,7 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,23 if profile=='gridania-forest' else 13)]
+                route=[seq[1],intro]+[seq[x] for x in range(3,24 if profile=='gridania-forest' else 13)]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -46,8 +46,8 @@ def probe():
                         break
                     done.append(qid)
                 else:
-                    assert profile=='gridania-forest' and len(done)==22 and done[-13:]==[65712,65912,65913,65915,65916,65917,65920,65923,65697,65982,65983,65984,65985]
-                    print(profile,city,job,done,'all twenty post-intro stations offered')
+                    assert profile=='gridania-forest' and len(done)==23 and done[-14:]==[65712,65912,65913,65915,65916,65917,65920,65923,65697,65982,65983,65984,65985,66043]
+                    print(profile,city,job,done,'all twenty-one post-intro stations offered')
                     checked+=1
                     continue
                 print(profile,city,job,done,'stop',qid,reason)

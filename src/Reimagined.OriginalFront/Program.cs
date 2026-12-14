@@ -273,6 +273,7 @@ public sealed class Bridge : IDisposable
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+            if (quests.Find(66043)?.IsTrial==true) roomWarps?.AttachEnvoy(runs);
             questHost.CurrentTerritory = () => territory;
             questHost.FieldPosition = StudyPlayerFeet;
             if (quests.Find(65917)?.IsTrial==true)
@@ -1005,15 +1006,25 @@ public sealed class Bridge : IDisposable
                 ArriveTravel(move.Territory,pos.X,pos.Y,pos.Z,move.Pop.Facing,"escape staging");
                 break;
             }
+            case "envoy-flight" when roomWarps is not null && questHost is not null:
+            {
+                if ((int?)m["questId"]!=66043 || quests?.Find(66043)?.IsTrial!=true ||
+                    Career().ClientQuests?.Active.GetValueOrDefault(66043) is not {} envoy) break;
+                var result=roomWarps.FlyEnvoy(runs,Op("envoy-arrival"),envoy,(int?)m["instance"] ?? 0,
+                    (int?)m["scene"] ?? -1,territories,new RoomWarpPorts(RoomWarpNow,ArriveTravel,RoomWarpInside,Say,Console.WriteLine));
+                if (result?.Accepted!=true) Say($"66043 boarding refused: {result?.Reason ?? "check the gangplank"}");
+                else Emit(questHost.Sync());
+                break;
+            }
             case "command-room-entry" when roomWarps is not null:
             {
                 int guideQuest=(int?)m["questId"] ?? 0;
-                if (guideQuest is not (65983 or 65984 or 65985) || quests?.Find(guideQuest) is not { } guideDef ||
+                if (guideQuest is not (65983 or 65984 or 65985 or 66043) || quests?.Find(guideQuest) is not { } guideDef ||
                     (guideQuest!=65984 && !guideDef.IsTrial) || Career().ClientQuests is not { } guideLog) break;
                 bool active=guideLog.Active.TryGetValue(guideQuest,out var activeGuide);
-                if (active!=(guideQuest!=65984)) break;
+                if (active!=(guideQuest is 65983 or 65985)) break;
                 int sequence=activeGuide?.Seq ?? 0, scene=(int?)m["scene"] ?? -1;
-                var decision = guideQuest==65985 ? roomWarps.LotusEntry(RoomWarpNow(),sequence,scene,territories)
+                var decision = guideQuest is 65985 or 66043 ? roomWarps.LotusEntry(RoomWarpNow(),sequence,scene,territories,guideQuest)
                     : roomWarps.CommandRoomEntry(RoomWarpNow(),sequence,scene,territories,guideQuest);
                 if (decision.Ok && decision.Record is { } entry)
                 {

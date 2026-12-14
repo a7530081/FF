@@ -205,6 +205,12 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
                 continue
+        if qid==66043 and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_QUEST_ALLOW_HANDOVER',
+                'OF_QUEST_REPORT_TRADE','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_VARS')) or
+                os.environ.get('OF_QUEST_VARS_SEED')=='off' or
+                not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66043.json'))):
+            log('TRIAL 66043 needs boarding sites, guide, letters and scenes')
+            continue
         if qid==65985 and (os.environ.get('OF_ROOM_WARP')!='1' or
                 not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65985.json'))):
             log('TRIAL 65985 needs Lotus Stand guide and festival scenes')
@@ -413,6 +419,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid==66043 and st['type']=='envoy-flight':
+                continue  # Only the host confirms arrival after the boarding scene.
             if qid == 69391 and st['seq']==1:
                 continue  # Object plus ambient kills, not an NPC interaction.
             if qid == 65981 and st['seq']==2:

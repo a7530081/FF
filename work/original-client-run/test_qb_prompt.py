@@ -1881,6 +1881,61 @@ for choice in (0,1):
     ret(b,65985,7,[choice,0,0])
     check('65985 report %d'%choice,plays(b)==[7] and len(qops(b,'complete'))==choice,b.logs[-4:])
 
+air_env=dict(festival_env,QUEST_TRIAL=festival_env['QUEST_TRIAL']+',66043')
+for key in ('ROOM_WARP','QUEST_EOBJ_SPAWN','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(air_env,**{key:'0'}))
+    b=bridge(205,completed=[65985],level=14)
+    check('66043 closed '+key,not available(66043))
+env(**air_env)
+b=bridge(133,completed=[65985],level=14)
+talk(b,obj(3854439),66043)
+ret(b,66043,2,[1,0,0])
+check('66043 guide',plays(b)==[2] and not ops(b) and any(m.get('type')=='command-room-entry' for m in b.link.msgs),b.logs[-5:])
+b=bridge(205,completed=[65985],level=14)
+talk(b,obj(3877984),66043)
+ret(b,66043,0,[1,0,0])
+if qops(b,'accept'):
+    answer(b,entry=entry(66043,1))
+    ret(b,66043,1,[0,0])
+check('66043 offer',plays(b)==[0,1] and len(qops(b,'accept'))==1,b.logs[-6:])
+for seq,area,site,scene in [(1,132,1140490,3),(2,132,1141020,4),(4,128,4081264,11),(6,128,4081477,24),(8,130,4087565,35)]:
+    for yes in ((0,1) if seq in (2,6) else (1,)):
+        b=bridge(area,active=[(66043,seq)],level=14)
+        talk(b,obj(site),66043)
+        ret(b,66043,scene,([yes] if seq in (2,6) else [])+[0,0])
+        check('66043 talk %d/%d'%(seq,yes),plays(b)==[scene] and len(qops(b,'talk'))==yes,b.logs[-6:])
+for seq,area,site,head in [(3,132,4103568,7),(7,128,4103502,29)]:
+    for reply,status,go in [([],0,0),([0],0,0),([1,1],0,0),([1],53,0),([1],0,1)]:
+        b=bridge(area,active=[(66043,seq)],level=14)
+        stn.spawn_objects(b)
+        aid=b.evflow.table.entity_of.get(('eobj',site))
+        check('66043 plank %d'%seq,aid and stn.spawn_objects(b)==0,b.logs[-5:])
+        if not aid: continue
+        talk(b,aid,66043)
+        ret(b,66043,head,reply+[0,0])
+        flights=lambda:[m for m in b.link.msgs if m.get('type')=='envoy-flight']
+        check('66043 not yet boarded',not flights() and not ops(b),b.logs[-4:])
+        if reply==[1]:
+            ret(b,66043,head+1,[0,0],status)
+            ret(b,66043,head+1,[0,0])
+        check('66043 fly %d %s/%d'%(seq,reply,status),plays(b)==[head]+[head+1]*(reply==[1]) and
+              flights()==[dict(type='envoy-flight',questId=66043,instance=site,scene=head+1)]*go and
+              not ops(b) and not b.evflow.open,b.logs[-6:])
+for seq,area,site,head,letter in [(5,129,4054953,16,2000456),(255,131,2621121,42,2000457)]:
+    for show in (0,1):
+        b=bridge(area,active=[(66043,seq)],level=14)
+        talk(b,obj(site),66043)
+        ret(b,66043,head,[show,0,0])
+        trades=qops(b,'hand-over')
+        if trades:
+            answer(b,entry=entry(66043,6 if seq==5 else 255))
+            ret(b,66043,head+1,[0,0])
+            ret(b,66043,head+2,[0,0])
+            if seq==255: ret(b,66043,45,[1,0,0])
+        check('66043 letter %d/%d'%(seq,show),len(trades)==show and
+              (not trades or trades[0]['items'][0]['eventItemId']==letter) and len(qops(b,'complete'))==(show and seq==255)
+              and plays(b)==[head]+list(range(head+1,head+(4 if seq==255 else 3)))*show,b.logs[-6:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

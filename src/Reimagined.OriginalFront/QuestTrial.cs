@@ -387,6 +387,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65923 needs two cargo sites, event enemy and report trade");
                 continue;
             }
+            if (id==66043 && (new[]{"OF_ROOM_WARP","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE",
+                "OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
+                Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes/66043.json"))))
+            {
+                say("QUEST TRIAL: 66043 needs boarding sites, scene overlay, letters and room guide");
+                continue;
+            }
             if (id==65985 && (Environment.GetEnvironmentVariable("OF_ROOM_WARP")!="1" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65985.json"))))
