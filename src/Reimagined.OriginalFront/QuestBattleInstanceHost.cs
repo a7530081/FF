@@ -27,6 +27,8 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
     public int? PromptScene { get; init; }
     public int RequestKind { get; init; } = 10;
     public bool Waive { get; init; } = true;
+    public IReadOnlyList<StoryBattleAlly> ScriptAllies { get; init; } = [];
+    public IReadOnlyList<IReadOnlyList<string>> ScriptWaves { get; init; } = [];
 
     /// <summary>Every enemy is bound (AGENTS.md: a BNpcName row with placement evidence). E28 build-2: the four battles are bound at data level
     /// (blk-qb-enemies; nameplate check OPEN); OF_QB_BIND=strict counts those rows as unbound (read per call).</summary>
@@ -55,6 +57,15 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
                 S(b, "territoryName") ?? "", N(b, "cfc"), N(b, "hostTerritoryId"), S(b, "hostBg") ?? "", N(b, "timeLimitMin"), N(b, "levelSync"),
                 sp[0].GetDouble(), sp[1].GetDouble(), sp[2].GetDouble(), st.GetProperty("yaw").GetDouble(), N(b, "promptSeq"), N(b, "battleSeq"), actors, enemies)
             {
+                ScriptAllies = N(b,"questBattleId")==12 && b.TryGetProperty("scriptAllies",out var party)
+                    ? party.EnumerateArray().Select(a=>{
+                        var p=a.GetProperty("position");
+                        return new StoryBattleAlly(S(a,"param")!,N(a,"levelRow"),N(a,"bnpcBaseId"),S(a,"name")!,
+                            "TC Level and bound name, client OPEN",p[0].GetDouble(),p[1].GetDouble(),p[2].GetDouble(),
+                            a.GetProperty("yaw").GetDouble(),S(a,"role")!,"damage","adapted party",N(a,"wave"),N(a,"bnpcNameId"),"data");
+                    }).ToArray() : [],
+                ScriptWaves = N(b,"questBattleId")==12 && b.TryGetProperty("scriptWaves",out var packs)
+                    ? packs.EnumerateArray().Select(w=>(IReadOnlyList<string>)w.EnumerateArray().Select(p=>p.GetString()!).ToArray()).ToArray() : [],
                 PromptScene = b.TryGetProperty("promptScene", out var ps) && ps.ValueKind == JsonValueKind.Number ? ps.GetInt32() : null,
                 RequestKind = b.TryGetProperty("requestKind", out var rk) && rk.ValueKind == JsonValueKind.Number ? rk.GetInt32() : 10,
                 Waive = !(b.TryGetProperty("waive", out var wv) && wv.ValueKind == JsonValueKind.False)
@@ -149,6 +160,13 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
         if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");
         if (atBattle && entry.Seq != def.BattleSeq) return ("not-a-battle-prompt-step", null, "");
+        if (id==65983 && (!q.IsTrial || entry.Seq!=2 || atBattle || questBattleId!=12 || npc!=1000456 ||
+            eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc) || !def.AllBound ||
+            def.ScriptAllies.Count!=6 || !def.ScriptWaves.Select(w=>w.Count).SequenceEqual(new[]{6,6,2,2}) ||
+            !def.ScriptWaves.SelectMany(w=>w).Order().SequenceEqual(def.Enemies.Select(e=>e.Param).Order()) ||
+            def.Enemies.Count!=16 || def.Enemies.Any(e=>!e.Param.StartsWith("INIT_POP_",StringComparison.Ordinal)) ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
+            return ("wrong-guardian-prompt",null,"");
         if (id==65697 && (!q.IsTrial || entry.Seq!=3 || !atBattle || questBattleId!=14 ||
             npc!=1003002 || eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc)))
             return ("wrong-relic-prompt",null,"");
@@ -245,7 +263,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
         var story = Story(def, enemies, WavesOf?.Invoke(def.QuestBattleId));
         // Keep 5061 solo even when earlier adapted battles used the companion option.
-        bool companions=tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061);
+        bool companions=story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061);
         var (refused, launch) = EnterWorld!(def, story, companions);
         if (refused is not null) return No(id, refused);
         var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies, StartedAt = Now(), Nonce = (++nonce).ToString() };
@@ -348,24 +366,29 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
 
     /// <summary>The battle for the field world's existing quest-battle machinery (FieldWorlds.StartQuestBattle, qb-adapt-v1 waves): the adapted
     /// waves of data/original-client/quest-battles/&lt;id&gt;.json (改編: waves then boss) over the placements of the binding file. No enemy for
-    /// `none`; candidate names only under the test token. No party NPC (the scripted ally of QB37 is not bound) and no talk.</summary>
+    /// `none`; candidate names only under the test token. QB12 uses its validated story allies and waves. No battle dialogue.</summary>
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
         bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
-        var source=legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
+        var source=def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
             enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies == "bound" && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
             enemies == "bound" ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", source,
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
+        if (def.QuestBattleId==12 && def.QuestId==65983)
+        {
+            waves=def.ScriptWaves;
+        }
         var groups = enemies == "none" ? [] : (waves ?? DefaultWaves(def)).Select(w => w.Where(p => list.Any(e => e.Param == p)).ToArray()).Where(w => w.Length > 0).ToList();
         var waveOf = groups.SelectMany((w, i) => w.Select(p => (p, i + 1))).ToDictionary(x => x.p, x => x.Item2, StringComparer.Ordinal);
         list = list.Select(e => e with { Wave = waveOf.GetValueOrDefault(e.Param) }).Where(e => e.Wave > 0).ToList();
-        var label = $"{Rule}: solo instanced quest battle QB{def.QuestBattleId} ({def.QuestName}); waves 改編 (project proposal: waves then boss); enemies {enemies}";
+        var label = def.QuestBattleId==12 ? $"{Rule}: QB12 adapted waves with story allies, enemies {enemies}" :
+            $"{Rule}: solo instanced quest battle QB{def.QuestBattleId} ({def.QuestName}); waves 改編 (project proposal: waves then boss); enemies {enemies}";
         return new StoryQuestBattle(def.QuestId, def.QuestName, def.QuestBattleId, def.TerritoryTypeId, def.TerritoryName, def.HostBg, 0, 0, 0, null,
             def.QuestLevel, "quest level (adapted stats rule)", label, def.StartX, def.StartY, def.StartZ, def.StartYaw, legacy ? "1053 PopRange 9163577 (INFERRED)" : "first PopRange of the battle territory (INFERRED)",
             groups.Select((w, i) => new StoryBattleWave(i + 1, i == 0 ? "battle-start" : "previous-wave-defeated", w, "改編")).ToArray(),
             list, groups.Count > 0 ? groups[^1] : [], def.QuestBattleId==60 ? "defeat the guards and pick up the rosary" : "defeat the last wave", "改編", "player-ko; retry: talk to the prompt actor again",
-            $"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED), enforced by the host", [], [], [], [], [source]);
+            $"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED), enforced by the host", def.ScriptAllies, [], [], [], [source]);
     }
 
     /// <summary>Waves without a battle file: numbered waves of the binding file are not kept there, so one wave of the non-boss placements and the boss last.</summary>

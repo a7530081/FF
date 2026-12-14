@@ -86,6 +86,9 @@ def load(qid, root=None):
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-3','65923.json')
     if qid in (65917,65983):
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-2',f'{qid}.json')
+    guardian=qid==65983 and os.environ.get('OF_QB12')=='1'
+    if guardian:
+        p=os.path.join(root or TRIAL_DIR,'..','..','quest-battles','instance-qb12.json')
     if qid==65665:
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','65665.json')
     if not os.path.isfile(p):
@@ -105,7 +108,9 @@ def load(qid, root=None):
                 q['steps'][-1]['targetEobj']=[]
                 q['capabilities']=['eobj-interact','event-enemies']
                 q['trial']=dict(order='INFERRED',source='e27-gap-cap-3',unverified=['cargo scene order and toad timing'])
-            if qid==65983 and isinstance(q,dict):
+            if guardian and isinstance(q,dict):
+                q=q.get('questTrial')
+            elif qid==65983 and isinstance(q,dict):
                 q['trial']=dict(order='INFERRED',source='e27-gap-cap-2',unverified=['guide and QB12'])
             if qid==65917 and isinstance(q,dict):
                 sites=[o for o in q.get('e27',{}).get('resolvedPlacements',[]) if
@@ -199,6 +204,14 @@ def apply(plans, log=None, root=None):
                     or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
+                continue
+        if qid==65983 and os.environ.get('OF_QB12')=='1':
+            import qb_prompt
+            if (os.environ.get('OF_QUEST_VARS')!='1' or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower()=='strict'
+                    or {'noenemies','seq=early'}.intersection(v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(','))
+                    or not qb_prompt.quest_served(qid)):
+                log('TRIAL 65983 needs bound QB12, counters and victory-only progress')
                 continue
         if qid==65983 and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_SCENES_NEW','OF_QUEST_ALLOW_HANDOVER'))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65983.json'))):
@@ -455,6 +468,16 @@ def scene_docs(base_docs, root=None):
                     with open(p, encoding='utf-8') as f:
                         self._cache[quest_id] = json.load(f)
             doc = cls.get(self, quest_id)
+            if quest_id==65983 and doc and quest_id in ids() and os.environ.get('OF_QB12')=='1':
+                # Scene 5 belongs to the doorman. Keep the TC battle prompt alone, on ACTOR3.
+                rows=[row for row in doc['interactions'] if row['sequence']==2 and row['actor']['id']==1000456]
+                if len(rows)!=1:
+                    return None
+                prompts=[sc for sc in rows[0]['scenes'] if sc['scene']==6 and (sc.get('startsQuestBattle') or {}).get('questBattleId')==12]
+                if len(prompts)!=1:
+                    return None
+                prompt=dict(rows[0],headScene=6,scenes=prompts,playPlan=[dict(scene=6,playAfter=None,when=None)])
+                return dict(doc,interactions=[row for row in doc['interactions'] if row['sequence']!=2]+[prompt])
             if quest_id==65923 and doc and quest_id in ids():
                 for row in doc['interactions']:
                     if row['sequence']==255 and row['actor']['id']==1000470 and row['headScene']==23:

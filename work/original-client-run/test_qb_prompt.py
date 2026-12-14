@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1776,6 +1776,32 @@ for seq,on in [(1,'0'),(2,'1'),(3,'1')]:
     b=bridge(132,active=[(65983,seq)],level=14)
     talk(b,obj(3861082),65983)
     check('65983 closed %d'%seq,not plays(b) and not ops(b) and not b.evflow.open,b.logs[-4:])
+
+guardian_env=dict(command_env,QB12='1')
+for change in (dict(ROOM_WARP='0'),dict(QB_BIND='strict'),dict(QB_WIRE='seq=early'),dict(QB_WIRE='noenemies')):
+    env(**dict(guardian_env,**change))
+    b=bridge(132,completed=[65982],level=14)
+    check('QB12 closed '+str(change),not available(65983))
+env(**guardian_env)
+b=bridge(132,completed=[65982],level=14)
+talk(b,obj(1140490),65983)
+ret(b,65983,0,[1,0,0])
+if qops(b,'accept'):
+    answer(b,entry=entry(65983,1,counters={'UI8BH':1}))
+check('QB12 offer',plays(b)==[0,1] and len(qops(b,'accept'))==1,b.logs[-6:])
+for selection in (0,1):
+    b=bridge(148,active=[(65983,2)],level=14)
+    talk(b,obj(3803248),65983)
+    check('QB12 commander',plays(b)==[6],b.logs[-5:])
+    client_ct(b,ct(qb=12))
+    check('QB12 precheck',len(qops(b,'battle-check'))==1 and not qops(b,'battle-enter'),b.logs[-4:])
+    if qops(b,'battle-check'): check_answer(b,True)
+    ret(b,65983,6,[selection,0,0])
+    check('QB12 answer %d'%selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'),b.logs[-4:])
+    b=bridge(204,active=[(65983,255)],level=14)
+    talk(b,obj(3883960),65983)
+    ret(b,65983,21,[selection,0,0])
+    check('QB12 reward %d'%selection,plays(b)==[21] and len(qops(b,'complete'))==selection,b.logs[-4:])
 
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),

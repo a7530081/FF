@@ -387,6 +387,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65923 needs two cargo sites, event enemy and report trade");
                 continue;
             }
+            if (id==65983 && Environment.GetEnvironmentVariable("OF_QB12")=="1" &&
+                (Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" || Environment.GetEnvironmentVariable("OF_QUEST_VARS")!="1" || QuestBattlePrompt.StrictBind ||
+                QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id)))
+            {
+                say("QUEST TRIAL: 65983 needs bound QB12, counters and victory-only progress");
+                continue;
+            }
             if (id==65983 && (new[]{"OF_ROOM_WARP","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65983.json"))))
             {
@@ -394,6 +402,7 @@ public static class QuestTrial
                 continue;
             }
             var file = id == 65923 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-3/65923.json")
+                : id==65983 && Environment.GetEnvironmentVariable("OF_QB12")=="1" ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb12.json")
                 : id is 65917 or 65983 ? Path.Combine(projectRoot,$"data/original-client/quests/e27-gap-cap-2/{id}.json")
                 : id == 65665 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/65665.json")
                 : id == 65697 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb14.json")
@@ -410,7 +419,8 @@ public static class QuestTrial
                     q=q["definition"]!.AsObject();
                     q["trial"]=new JsonObject { ["status"]="INFERRED cargo search and toad timing" };
                 }
-                if (id == 65983) q["trial"] = new JsonObject { ["status"]="INFERRED guide, QB12 OPEN" };
+                if (id==65983 && Environment.GetEnvironmentVariable("OF_QB12")=="1") q=q["questTrial"]!.AsObject();
+                else if (id == 65983) q["trial"] = new JsonObject { ["status"]="INFERRED guide, QB12 OPEN" };
                 if (id == 65917) q["trial"] = new JsonObject { ["status"]="INFERRED nest trigger" };
                 if (id == 65665) q["trial"] = new JsonObject { ["status"]="INFERRED rescue scenes" };
                 if (id is 65981 or 65697) q = q["questTrial"]!.AsObject();

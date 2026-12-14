@@ -92,11 +92,18 @@ OF_SCENES_NEW、OF_QUEST_REPORT_TRADE、OF_QUEST_ALLOW_HANDOVER 開啟時先交�
 
 ## 65983 神勇隊司令室
 
-沿用森林設定，另列 OF_QUEST_TRIAL 的 65983 及 OF_ROOM_WARP=1。這一輪只重播已接任務。QB12 未接通之前，前端仍拒絕新接。不要把 204 當作自由出入的傳送點。
+沿用森林設定，另列 OF_QUEST_TRIAL 的 65983 及 OF_ROOM_WARP=1。新接另需 OF_QB12=1、OF_QUEST_BATTLE=instance、OF_QB_PROMPT=1、OF_DUTY=1，並保留場景、交件、計數預填。關閉 QB12 時只重播已接任務。不要把 204 當作自由出入的傳送點。
 
-- data/original-client/quests/e27-gap-cap-2/65983.json 的 questListeners 第 1、17 列指向 ACTOR2 神勇隊隊員 1000423，data/original-client/npcs/132.json 的實例為 3861082。data/story/scenes/65983.json 的場景 4 只有空回傳，場景 5 與 22 均為 DOORMANSINYU 詢問進入司令室，分別提繆恩與戰後回報。依此推定階段 1 和 255。原場景表把 5 配給階段 2 的 1000456，不沿用此判定，後續 QB12 仍須處理。
+- data/original-client/quests/e27-gap-cap-2/65983.json 的 questListeners 第 1、17 列指向 ACTOR2 神勇隊隊員 1000423，data/original-client/npcs/132.json 的實例為 3861082。data/story/scenes/65983.json 的場景 4 只有空回傳，場景 5 與 22 均為 DOORMANSINYU 詢問進入司令室，分別提繆恩與戰後回報。依此推定階段 1 和 255。原場景表把 5 配給階段 2 的 1000456，試驗版把這段從戰鬥提示中移除。
 - 兩次都要求確認、實例、正確區域與主機距離檢查。沿用任務 TERRITORYTYPE0 204、POPRANGE0 3884000，房內出口 2001215 實例 3891797 經 Warp 131075 回 132。3884182 的座標取自 room-warps.json 的 Level 資料，f1t1 markers 沒有該點。通用 Warp 131074 沒有已知持有者，維持 OPEN。
 - 規則重播由 65982 完成後接取，UI8BH 一件 2000249，拒絕交給守衛，交給盧因 1003061 後重載為階段 2。前端獨立重播 204 的實例 3883960，場景 2 取消不推進，確認後接 3。主機驗證雙向目的地，未實測畫面、換區或確認回傳格式。
+
+### 長老樹 QB12 試驗
+
+- 用 work/e26/tools/build_qb_bindings.py --guardian --check 核對 instance-qb12.json。區域 226 借用 148 地形，CFC 298、同步 18、到達點 3803262。ACTOR3 神勇隊師團長 1000456 在 148 的 3803248，NPC 表有對應的任務生成與外觀。採用第 2 階段對話與場景 6，確認勝利才通過對話與第 3 階段戰鬥。回 204 後盧因場景 21 領取 4428。直接回報戰果或送對話進度均不得代替主機結算。
+- 原生 IsAcceptEvent、IsAnnounce 同時指向 EVENTRANGE0 3854369 與 ACTOR3。兩者相隔約 41 公尺，範圍半徑 28。場景 6、7 都能詢問 QB12。試驗僅走師團長，走入範圍自動詢問、ACTOR4 與場景 7 的關係、物件 2001836 和場景 20 的時機均 OPEN。
+- 29 個擺放點中保留 13 個 INIT_NOTAR 為背景候選，包含 5 個友方候選，不計通關。其餘 16 個敵人依 data/story/msq/quest-battle-adaptations.json 分 6、6、2、2 四波。該表友軍名稱用的是 750 佔位，依 blk-qb-enemies、TC Level 和 BNpcName 重新核對 6 個位置。首波 4 名、末波再加 2 名，沿用既有傷害職 AI，兩種一般隊友設定均只帶劇情友軍。波次、職能、戰鬥數值屬改編，頭頂名牌、演出、客戶端進出待實測。
+- 未接入劇情友軍時，槍術士在兩種編排均敗北。接入後驗證三職搭配兩種一般隊友設定，逐波核對友軍及 16 個擊倒，使用 14 級測試裝備及自動移動到敵人附近。其餘路線重播戰果，敗北、逾時或放棄均維持第 2 階段。未使用玩家存檔。
 
 ## 早期觀察範圍
 

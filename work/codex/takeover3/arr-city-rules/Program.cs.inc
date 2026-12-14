@@ -1280,6 +1280,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
                     && !world.TakeInquestPickup(who,2002279,4285063,tick),"rosary once");
                 continue;
             }
+            if(def.QuestBattleId==12)
+                Need(field.Companions.Count==(view.Wave==4?6:4),"QB12 party "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(seen.Add(view.Wave))
                 Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
@@ -5119,7 +5121,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB11","OF_QB14","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB11","OF_QB12","OF_QB14","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -6142,6 +6144,45 @@ try
             Need(order207.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65983).Seq==2,"65983 delivery saved");
             No(order207.QuestHandOver(Op(),65983,1003061),"65983 no second delivery");
             Console.WriteLine($"PASS 65983 delivery {job} {order}");
+            int GuardianSeq()=>order207.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65983).Seq;
+            No(order207.QuestComplete(Op(),65983,1003061,-1),"guardian still active");
+            bool fight208=false;
+            Func<string>? finish208=null;
+            var host208=new QuestBattleInstanceHost(bindings,prison,order207,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
+            {
+                DutyOn=()=>true,SourceTerritory=()=>148,
+                WavesOf=qb=>QuestBattleInstanceHost.FileWaves(Path.Combine(root,"data/original-client/quest-battles"),qb),
+                EnterWorld=(def,story,comp)=>{
+                    Need(def.TerritoryTypeId==226 && def.HostTerritoryId==148 && def.Cfc==298 && def.LevelSync==18 &&
+                        def.PromptScene==6 && story.Enemies.Count()==16 && !comp && story.Allies.Select(a=>a.BNpcNameId).SequenceEqual(new[]{948,517,621,622,619,620}) &&
+                        story.Enemies.GroupBy(e=>e.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,6,2,2}) && def.AllBound,"QB12 binding");
+                    if(fight208) finish208=StageWaves(order207,job,def,story,comp);
+                    return (null,new QuestBattleSpot(148,-303.517,21.866,127.489,0));
+                }
+            };
+            var station208=new StationTrial(StationTrial.Parse(null,"instance",""),prison,order207,_=>Op(),_=>{}) {Instance=host208};
+            No(station208.BattleEnter(65983,12,1000457,0,0),"unconfirmed actor");
+            foreach(var phase208 in new[]{"lost","timeout","abandoned","won"})
+            {
+                fight208=(order is "agm" or "amg") && phase208=="won";
+                Yes(station208.BattleCheck(65983,12,1000456,0,0),"QB12 check");
+                Need(GuardianSeq()==2 && host208.TakePendingEnter()==null,"QB12 check only");
+                Yes(station208.BattleEnter(65983,12,1000456,0,0),"QB12 enter");
+                Need(host208.TakePendingEnter()!=null && GuardianSeq()==2,"QB12 pending");
+                var observed208=fight208 ? finish208!() : phase208;
+                Need(observed208==phase208,"QB12 field outcome "+observed208);
+                var result208=host208.Result(observed208)!.Value;
+                Need(result208.Quest.Count==(phase208=="won"?2:0) && result208.Quest.All(x=>x.Accepted) &&
+                    host208.Result("won")==null && host208.Return()!=null && GuardianSeq()==(phase208=="won"?255:2),"QB12 result");
+            }
+            order207=Fresh(job,prison,oldTable,true);
+            Need(GuardianSeq()==255,"guardian victory saved");
+            No(order207.QuestComplete(Op(),65983,1000423,-1),"doorman cannot reward");
+            var paid208=order207.QuestComplete(Op(),65983,1003061,-1);
+            Yes(paid208,"guardian reward");
+            Need(paid208.Reward!.Items.Any(i=>i.ItemId==4428) &&
+                Fresh(job,prison,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(65983),"guardian ring saved");
+            Console.WriteLine($"PASS 65983 QB12 {job} {order}");
         }
         if (ul)
         {

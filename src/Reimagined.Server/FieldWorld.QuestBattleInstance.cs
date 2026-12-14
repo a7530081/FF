@@ -46,7 +46,8 @@ public sealed partial class FieldWorlds
         PrepareBattleRoutes(field, def, feet);
         var battle = new QuestBattleRun { Def = def, TodoIndex = 0, Launch = launch, StartedAt = tick, Instance = true };
         if (def is {QuestBattleId:60,QuestId:66448,TerritoryTypeId:301}) battle.Pickup=new InquestPickup();
-        Start(career, field, feet, def.StartYaw, tick, null, null, companions: companions, battle: battle);
+        Start(career, field, feet, def.StartYaw, tick, null, null, companions: companions && def.Allies.Count==0, battle: battle);
+        foreach (var ally in def.Allies.Where(a=>a.Wave<=1)) AddBattleAlly(sessions[career.CharacterId],def,ally,tick);
     }
 
     /// <summary>The outcome of the character's quest battle (won / lost / stalemate / timeout / abandoned), or null while it runs or when none.</summary>
