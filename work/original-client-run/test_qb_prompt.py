@@ -1936,6 +1936,22 @@ for seq,area,site,head,letter in [(5,129,4054953,16,2000456),(255,131,2621121,42
               (not trades or trades[0]['items'][0]['eventItemId']==letter) and len(qops(b,'complete'))==(show and seq==255)
               and plays(b)==[head]+list(range(head+1,head+(4 if seq==255 else 3)))*show,b.logs[-6:])
 
+for prior in ([],[66064],[66043],[66082]):
+    b=bridge(131,completed=prior,level=14)
+    check('66210 prerequisites '+str(prior),bool(available(66210))==(prior in ([66043],[66082])))
+for prior in (66043,66082):
+    for take in (0,1):
+        b=bridge(131,completed=[prior],level=14)
+        talk(b,obj(2621121),66210)
+        ret(b,66210,0,[take,0,0])
+        check('66210 offer %d/%d'%(prior,take),plays(b)==[0] and len(qops(b,'accept'))==take,b.logs[-5:])
+for pick in (0,3026,3022,3024,5824):
+    b=bridge(128,active=[(66210,255)],level=14)
+    talk(b,obj(1673081),66210)
+    ret(b,66210,1,[int(bool(pick)),pick,0,0])
+    check('66210 reward %d'%pick,plays(b)==[1] and
+          [o['choice'] for o in qops(b,'complete')]==([pick] if pick else []),b.logs[-5:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
