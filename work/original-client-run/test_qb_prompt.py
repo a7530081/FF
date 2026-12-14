@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1951,6 +1951,33 @@ for pick in (0,3026,3022,3024,5824):
     ret(b,66210,1,[int(bool(pick)),pick,0,0])
     check('66210 reward %d'%pick,plays(b)==[1] and
           [o['choice'] for o in qops(b,'complete')]==([pick] if pick else []),b.logs[-5:])
+
+# Client-sheet Warp handlers. Scene 0 / [1] is a probe hypothesis, not a recorded exchange.
+for area,desk,row in [(130,4077455,131101),(132,1141020,131103),(128,4081477,131105)]:
+    for flight in (row,row+1):
+        for switch,confirm,passed,status,scene,reply in [
+                (0,1,1,0,0,[1]),(1,1,0,0,0,[1]),(1,0,1,0,0,[1]),(1,1,1,0,0,[1]),
+                (1,1,1,0,0,[]),(1,1,1,0,0,[0]),(1,1,1,0,0,[1,0]),(1,1,1,53,0,[1]),(1,1,1,0,2,[1])]:
+            env(**dict(air_env,CITY_FLIGHT=switch,CITY_FLIGHT_CONFIRM=confirm))
+            b=bridge(area,completed=[66043] if passed else [],level=14)
+            talk(b,obj(desk),flight)
+            def desk_msgs():
+                return [m for m in b.link.msgs if m.get('type')=='city-flight']
+            check('desk click %d'%flight,not desk_msgs() and plays(b)==([0] if switch and passed else []),b.logs[-4:])
+            ret(b,flight,scene,reply,status)
+            ret(b,flight,scene,[1])
+            expected=(switch and passed and not status and scene==0 and reply==[1])
+            check('desk return %d %s/%s/%s'%(flight,status,scene,reply),
+                  desk_msgs()==([dict(type='city-flight',row=flight,instance=desk,commit=bool(confirm))] if expected else [])
+                  and names(b).count('EventFinish')==1 and not b.evflow.open,b.logs[-5:])
+    b=bridge(area,completed=[66043],level=14)
+    talk(b,obj(desk),131101 if area!=130 else 131104)
+    check('wrong desk %d'%area,not plays(b) and not b.evflow.open and not desk_msgs(),b.logs[-4:])
+    b.travel_kind='aethernet'
+    for kind in ('city-fare','city-flight'):
+        b.r_travel_result(dict(op=kind,accepted=kind=='city-fare',fee=120,mounted=0))
+        check('desk no movement '+kind,b.travel_kind=='aethernet')
+env(**air_env)
 
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),

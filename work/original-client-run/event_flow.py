@@ -1005,6 +1005,8 @@ class EventFlow:
         s.ctx['npc'] = resolved[1] if resolved and resolved[0] == 'npc' else None
         self._start(s, step)
         route = {'Quest': self._route_Quest, 'GilShop': self._route_GilShop, 'Aetheryte': self._route_Aetheryte}.get(kind)
+        if kind == 'Warp' and 131101 <= handler <= 131106 and os.environ.get('OF_CITY_FLIGHT') == '1':
+            route = self._route_city_desk
         if kind == 'SwitchTalk' and switchtalk_nest_on() and 'SwitchTalk' in self.default_scene_kinds:
             route = self._route_SwitchTalk
         if route is None and kind in self.default_scene_kinds:
@@ -1176,6 +1178,22 @@ class EventFlow:
             step.packets.append(pk('QuestTracker', ep.quest_tracker(msg.get('tracker') or self.mirror.tracker())))
 
     # ---- routes (one per handler kind)
+    def _route_city_desk(self, s, step):
+        # TC NPC table: one Warp handler per destination. Do not guess a destination from the NPC alone.
+        zone, site = ((130,4077455),(132,1141020),(128,4081477))[(s.handler-131101)//2]
+        npc = s.ctx.get('npc') or {}
+        if (self.table.territory != zone or npc.get('instanceId') != site or len(self.open) != 1
+                or not any(h['kind']=='Warp' and h['handlerId']==s.handler for h in npc.get('handlers', ()))
+                or not any(q in self.mirror.completed for q in (66043,66064,66082))
+                or os.environ.get('OF_NO_TRAVEL')=='1' or os.environ.get('OF_TRAVEL')=='0'):
+            self._finish(s,step,result=0)
+            return
+        # INFERRED Warp question scene. Probe mode cannot commit even with an affirmative return.
+        s.ctx['flightDesk'] = (site, os.environ.get('OF_CITY_FLIGHT_CONFIRM')=='1')
+        step.notes.append('city desk %d row %d question candidate scene 0' % (site,s.handler))
+        s.scenes = [dict(scene=0,flags=0,params=[])]
+        self._play_next(s,step)
+
     def _route_DefaultTalk(self, s, step):
         s.scenes = [dict(scene=self.talk_scene, flags=0, params=[])]
         self._play_next(s, step)
@@ -1473,6 +1491,17 @@ class EventFlow:
 
     def _on_return(self, s, step, cur, params):
         k = s.kind
+        if k == 'Warp' and 'flightDesk' in s.ctx:
+            site, enabled = s.ctx['flightDesk']
+            ok = (params == [1] and len(self.open)==1 and os.environ.get('OF_CITY_FLIGHT')=='1'
+                  and os.environ.get('OF_TRAVEL')!='0' and os.environ.get('OF_NO_TRAVEL')!='1')
+            commit = ok and enabled and os.environ.get('OF_CITY_FLIGHT_CONFIRM')=='1'
+            step.notes.append('city desk %d row %d return count=%d first=%s commit=%s' %
+                              (site,s.handler,len(params),params[:1],commit))
+            self._finish(s,step,result=int(ok))
+            if ok:
+                step.rules.append(dict(type='city-flight',row=s.handler,instance=site,commit=commit))
+            return
         if k == 'Quest':
             mode = s.ctx['mode']
             if intro is not None and mode == intro.MODE:   # E26-intro

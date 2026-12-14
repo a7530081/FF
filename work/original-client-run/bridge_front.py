@@ -1603,6 +1603,11 @@ class BridgeConn(e3.E3):
         return {rid: a['id'] for rid, a in self.actors.items()}
 
     def r_travel_result(self, m):
+        if m.get('op') == 'city-fare' or (m.get('op') == 'city-flight' and not m.get('accepted')):
+            # A quote or refusal carries no movement and must not reset the mount/arrival context.
+            self.L('TRAVEL city desk %s accepted=%s fee=%s reason=%s' %
+                   (m.get('op'),m.get('accepted'),m.get('fee'),m.get('reason')))
+            return
         meta = self.__dict__.setdefault('travel_ctx', {}).pop(m.get('ctx'), {})
         op = m.get('op')
         if op == 'set-home' and m.get('accepted') and os.environ.get('OF_HOMEPOINT_ACS', '1') != '0':

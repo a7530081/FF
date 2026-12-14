@@ -971,7 +971,7 @@ public sealed class Bridge : IDisposable
             case "city-flight" when travelHost is not null && Environment.GetEnvironmentVariable("OF_CITY_FLIGHT")=="1":
             {
                 var desk=RoomWarpNow();
-                bool buy=(bool?)m["commit"]==true;
+                bool buy=(bool?)m["commit"]==true && Environment.GetEnvironmentVariable("OF_CITY_FLIGHT_CONFIRM")=="1";
                 var here=new TownLocation(desk.Territory,desk.Feet.X,desk.Feet.Y,desk.Feet.Z,townFacing);
                 var result=desk.InDuty || desk.ZonePending || desk.InCombat || desk.DeathReturning || desk.Mounted
                     ? TravelOutcome.No(buy?"city-flight":"city-fare","busy")
