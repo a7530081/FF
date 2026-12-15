@@ -90,9 +90,9 @@ def step_key(step):
 
 # ============================================================================================== 1. switch parsing, no side effects
 check('import reads nothing: the table cache is empty', T._cache == {})
-check('switch parsing: unset, 0, empty, 4, text, 0x1 are off; 1, 2 and 3 (E27 talk stage) are the modes (never raises)',
+check('switch parsing: unset, 0, empty, text, 0x1 are off; 1 through 4 are the modes (never raises)',
       [T.mode({}), T.mode({T.SWITCH: '0'}), T.mode({T.SWITCH: ''}), T.mode({T.SWITCH: '4'}), T.mode({T.SWITCH: 'on'}), T.mode({T.SWITCH: '0x1'}),
-       T.mode({T.SWITCH: '1'}), T.mode({T.SWITCH: ' 2 '}), T.mode({T.SWITCH: '3'})] == [0, 0, 0, 0, 0, 0, 1, 2, 3])
+       T.mode({T.SWITCH: '1'}), T.mode({T.SWITCH: ' 2 '}), T.mode({T.SWITCH: '3'})] == [0, 0, 0, 4, 0, 0, 1, 2, 3])
 
 # ============================================================================================== 2. off = module absent, byte for byte
 ALL = []        # (quest, interaction) of every interaction a SceneRun can play today (the front's own rule), plus every cutscene interaction
@@ -138,7 +138,7 @@ for gf in (None, '0xC01'):
           % (gf or 'unset', len(CUT_KEYS), want), not bad and len(CUT_KEYS) == len(CUT), bad)
 global_flag(None)
 check('off: still nothing read from the data file after the walks', T._cache == {})
-for junk in ('0', '4', 'yes'):
+for junk in ('0', '5', 'yes'):
     switch(junk)
     check('switch value %r is off: no table flags and no file read' % junk, all(T.for_interaction(q, it) is None for q, it in ALL[:40]) and T._cache == {})
 
@@ -339,6 +339,25 @@ check('talk_flag_intro: offer / talk roles only, fade scenes and scenes missing 
        T.talk_flag_intro(66104, 8, 'talk', [])] == [0x800, 0x800, None, None, None, None, None])
 switch(2)
 check('talk_flag_intro is None outside mode 3', T.talk_flag_intro(66104, 0, 'offer', []) is None)
+switch(None)
+
+with open(os.path.join(ROOT, 'data/original-client/quests/trial/scenes/65643.json'), encoding='utf-8') as fp:
+    limsa = next(it for it in json.load(fp)['interactions'] if it['sequence'] == 255 and it['headScene'] == 11)
+os.environ.pop(T.DEFAULT_SWITCH, None)
+switch(3)
+check('legacy report has no cutscene flag', not (T.for_interaction(65643, limsa) or {}).get(11))
+switch(4)
+notes = []
+check('Limsa report hides HUD for 202 only, reward 12 unaffected', T.for_interaction(65643, limsa, notes=notes) == {11: 0xc02}
+      and 'runtime cutscene default' in notes[0] and 'OF_QUEST_SCENE_FLAGS=4' in T.describe(), notes)
+check('65643 SceneRun cutscene and reward flags', [play_flags(65643, limsa, i) for i in (11, 12)] == [0xc02, 0])
+check('intro keeps measured talk handling', T.talk_flag_intro(66104, 0, 'offer', []) == 0x800)
+for raw, want in [('0', 0), ('0xc01', 0xc01), ('0x2c02', 0x2c02), ('invalid', 0xc02)]:
+    os.environ[T.DEFAULT_SWITCH] = raw
+    check('cinematic override ' + raw, T.for_interaction(65643, limsa) == {11: want})
+os.environ.pop(T.DEFAULT_SWITCH, None)
+for key in ('reward', 'empty', 'handsOverItems', 'startsQuestBattle', 'promptEvidence', 'fadeOutWithoutFadeIn'):
+    check('protected ' + key, T.for_interaction(65643, {'scenes':[{'scene':11, 'isCutscene':True, key:True}]}) is None)
 switch(None)
 
 print('SCENE FLAG TABLE CHECKS %d/%d' % (sum(R), len(R)))

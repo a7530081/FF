@@ -5,6 +5,7 @@
   1                           rows of class `cutscene` (the TC scene plays a cutscene)
   2                           also rows of class `other` with source ref-sapphire-3.3 (plain scenes where the 3.3 script uses
                               CONDITION_CUTSCENE; several are reward scenes: whether the reward window shows under HIDE_UI is OPEN)
+  4                           Mode 3 plus missing cutscene flags on the actual interaction (opt-in, inferred).
   3                           E27 talk stage (the safer subset): the mode-1 rows (class `other` rows are NOT applied: several are
                               reward scenes) plus the talk rule: every scene without an applied row whose role is offer / talk /
                               accepted and that is no cutscene, no fade, no empty handler, no reward window, no item hand-over (NpcTrade)
@@ -45,9 +46,9 @@ _cache = {}      # path -> {(quest, scene): row}; data only, the switch itself i
 
 
 def mode(env=None):
-    """0 (off), 1 or 2. Any other text is off (never raises)."""
+    """0 (off), 1 through 4. Any other text is off (never raises)."""
     v = (os.environ if env is None else env).get(SWITCH)
-    return {'1': 1, '2': 2, '3': 3}.get((v or '').strip(), 0)
+    return {'1': 1, '2': 2, '3': 3, '4': 4}.get((v or '').strip(), 0)
 
 
 def talk_value(env=None):
@@ -83,9 +84,24 @@ def _load(path=None):
     return _cache[path]
 
 
-def applies(row, m):
+DEFAULT_SWITCH = 'OF_QUEST_CUTSCENE_DEFAULT'
+
+
+def cutscene_default():
+    raw = os.environ.get(DEFAULT_SWITCH, '').strip()
+    try:
+        n = int(raw or '0xc02', 0)
+    except ValueError:
+        n = None
+    if n in (0, 0xc01, 0xc02, 0x2c02):
+        return n, ''
+    return 0xc02, ' (invalid %s, using 0xc02)' % DEFAULT_SWITCH
+
+
+def applies(row, m, playing=False):
     """True when `row` is sent in switch mode `m`."""
-    if m <= 0 or not row.get('reachable') or not isinstance(row.get('value'), int) or isinstance(row.get('value'), bool):
+    reachable = row.get('reachable') or (m == 4 and (playing or row.get('reachableVia')))
+    if m <= 0 or not reachable or not isinstance(row.get('value'), int) or isinstance(row.get('value'), bool):
         return False
     if row.get('source') not in APPLIED_SOURCES:
         return False
@@ -94,7 +110,7 @@ def applies(row, m):
     return m == 2 and row.get('class') == 'other' and row.get('source') == 'ref-sapphire-3.3'
 
 
-def for_interaction(quest_id, interaction, path=None):
+def for_interaction(quest_id, interaction, path=None, notes=None):
     """{scene: flags} for the scenes of `interaction` that have an applied row, or None (switch off, file missing / unreadable, no row)."""
     m = mode()
     if m == 0:
@@ -104,9 +120,17 @@ def for_interaction(quest_id, interaction, path=None):
         out = {}
         for sd in interaction.get('scenes', []):
             row = table.get((int(quest_id), int(sd['scene'])))
-            if row is not None and applies(row, m):
+            if m == 4 and any(sd.get(k) for k in ('empty', 'reward', 'handsOverItems', 'startsQuestBattle', 'promptEvidence', 'fadeOutWithoutFadeIn')):
+                continue
+            if row is not None and applies(row, m, playing=True):
                 out[int(sd['scene'])] = int(row['value'])
-            elif m == 3 and talk_scene(sd):
+            elif m == 4 and sd.get('isCutscene') is True:
+                value, note = cutscene_default()
+                out[int(sd['scene'])] = value
+                if notes is not None:
+                    notes.append('sceneflags: quest %d scene %d runtime cutscene default %#x (%s)%s' % (
+                        int(quest_id), int(sd['scene']), value, 'no table row' if row is None else 'unapplied row', note))
+            elif m >= 3 and talk_scene(sd):
                 out[int(sd['scene'])] = talk_value()[0]
         return out or None
     except (KeyError, TypeError, ValueError, AttributeError):
@@ -130,7 +154,7 @@ def _scene_doc(quest_id):
 def talk_flag_intro(quest_id, scene, role, fade_scenes=()):
     """Mode-3 talk flags for an intro_tour scene, or None (mode is not 3, the intro role is not offer / talk, the scene is in
     lastFadeIsFadeOut (OF_QUEST_INTRO_FADE_FLAGS owns those), the TC scene doc lacks the scene, or the doc scene fails talk_scene())."""
-    if mode() != 3 or role not in INTRO_TALK_ROLES:
+    if mode() < 3 or role not in INTRO_TALK_ROLES:
         return None
     try:
         if int(scene) in [int(x) for x in fade_scenes]:
@@ -147,8 +171,10 @@ def describe():
     table = _load()
     n = sum(1 for r in table.values() if applies(r, m))
     line = ('sceneflags: %s=%d applies %d of %d table rows on the SceneRun path (values INFERRED from 3.3 reference scripts; a row wins over '
-            'OF_QUEST_CUTSCENE_FLAGS); code only, never run live' % (SWITCH, m, n, len(table)))
-    if m == 3:
+            'OF_QUEST_CUTSCENE_FLAGS); check HUD and return in client' % (SWITCH, m, n, len(table)))
+    if m == 4:
+        line += '; runtime cutscene default %#x%s' % cutscene_default()
+    if m >= 3:
         v, note = talk_value()
         line += ('; talk rule %s=%#x on roles %s without cutscene/fade/empty/reward/hand-over/battle prompt (INFERRED from the 3.3 '
                  'reference; reward windows, NpcTrade, prompts and shops excluded)%s' % (TALK_SWITCH, v, '/'.join(TALK_ROLES),

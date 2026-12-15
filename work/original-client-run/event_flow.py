@@ -1570,7 +1570,7 @@ class EventFlow:
     def _scene_begin(self, s, step, it, mode):
         """Play interaction `it` through scene_flow.SceneRun inside session `s`. EventFlow already sent the EventStart (_start), so the run's
         start() is not used: its first scene is played directly and the run is marked started. Exactly one EventFinish closes the session."""
-        table_flags = sft.for_interaction(s.ctx['quest'], it) if sft is not None else None   # E26-cutflags: None = today's flags
+        table_flags = sft.for_interaction(s.ctx['quest'], it, notes=step.notes) if sft is not None else None   # E26-cutflags: None = today's flags
         run = sf.SceneRun(s.ctx['quest'], it, s.handler, s.target, ev_type=s.ev_type, arg=s.arg, npc=s.ctx.get('base'), cutscene_flags=cutscene_flags(),
                           scene_flags=table_flags)
         run.started = True
