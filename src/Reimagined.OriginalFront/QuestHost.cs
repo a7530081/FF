@@ -810,6 +810,41 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
     }
 
+    internal bool UniformsTrial { get; init; }
+    private static readonly System.Numerics.Vector3[] UniformSites =
+    [
+        new(22.184f,32.412f,-711.421f), new(22.396f,29.024f,-735.445f),
+        new(86.809f,28.348f,-625.935f), new(20.63f,28.621f,-688.358f),
+        new(55.85f,25.575f,-703.65f), new(47.817f,31.164f,-744.968f),
+        new(41.159f,20.495f,-650.439f), new(71.12f,33.067f,-698.332f)
+    ];
+
+    private bool UniformsSite(string action,JsonObject m)
+    {
+        if (!UniformsTrial || !QuestRules.UniformsEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq"), index=I("npc")-1009141;
+        if (zone!=(seq is 0 or 2 ? 156 : 351) || (seq!=2 && I("eventItem")!=0) ||
+            (seq!=0 && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66996 && e.Seq==seq)))
+            return false;
+        var feet=zone==351 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke();
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006530,4264514,0)=>new(21.927f,20.747f,-682.063f),
+            ("talk",1,1008997,4725669,2)=>new(-5.844f,.503f,-9.608f),
+            ("hand-over",2,_,var row,var scene) when index is >=0 and <8 && row==4867622+index && scene==4+3*index &&
+                I("eventItem")==2001315 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2001315 &&
+                (int?)items[0]?["count"]==1=>UniformSites[index],
+            ("talk",3,1009021,4853161,29)=>new(2.918f,-1.999f,-42.13f),
+            ("complete",255,1008969,4725177,40) when (int?)m["choice"] is >=0 and <=3=>new(.992f,-1.996f,-45.701f),
+            _=>null
+        };
+        return feet is {} player && site is {} target && System.Numerics.Vector3.DistanceSquared(player,target)<=36;
+    }
+
     internal bool RecruitmentTrial { get; init; }
     private bool RecruitmentSite(string action,JsonObject m)
     {
@@ -1360,6 +1395,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
                         "hand-over" when q==66898 && QuestRules.UndergroundOn =>
                             runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
+                        _ when q==66996 && name!="abandon" && !UniformsSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-uniforms-site",null,false,false,null,[]),
+                        "hand-over" when q==66996 => runs.QuestHandOver(op("uniform-trade"),q,npc,I("eventItem")),
                         _ when q==66993 && name!="abandon" && !RecruitmentSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-recruitment-site",null,false,false,null,[]),
                         _ when q==66979 && name!="abandon" && !UnrestSite(name,m) =>

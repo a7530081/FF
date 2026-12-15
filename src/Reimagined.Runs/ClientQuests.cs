@@ -686,6 +686,26 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool UniformsEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_UNIFORMS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER")=="1" && QuestBattlePrompt.TrialSelected("66996");
+
+    // This sheet-counted row shares AL across all eight recipients. The UI counter alone
+    // cannot identify which recipients already received a uniform.
+    private static bool UniformsReady(QuestDef q) => q.Id==66996 && q.IsTrial && UniformsEnabled &&
+        q.Previous.SequenceEqual([66995]) && q.IssuerNpc==1006530 && q.ReceiverNpc==1008969 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1008997]} && q.Step(3) is {Type:"talk",TargetNpcs:[1009021]} &&
+        q.Step(255) is {Type:"report",TargetNpcs:[1008969]} &&
+        q.Step(2) is {Type:"deliver-item",TodoCounter:"UI8AL",Qty:8} trade &&
+        trade.TargetNpcs.SequenceEqual(Enumerable.Range(1009141,8)) &&
+        QuestVars.Row(q)?.At(2) is {Kind:"shared",Status:"sheet-counted",Todo:[{Var:"UI8AL",Max:8}],
+            Items:[{EventItemId:2001315,Var:"UI8BH",Seed:8}]} row &&
+        row.Targets.Select(t=>t.Id).SequenceEqual(trade.TargetNpcs) &&
+        row.Targets.All(t=>t is {Var:"UI8AL",Threshold:8,TradeCount:1}) &&
+        q.Rewards is {Gil:7000,Items:[],OptionalItems:[{ItemId:7320,Count:1},{ItemId:7330,Count:1},
+            {ItemId:7340,Count:1},{ItemId:5825,Count:2}]};
+
     public static bool RecruitmentEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_RECRUITMENT")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         QuestBattlePrompt.TrialSelected("66993");
@@ -795,6 +815,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             counters["trailStarted"]=trail.History.Any(h=>h.Context.Sequence==p.Seq) ? 1 : 0;
             counters["trailKills"]=trail.History.Count(h=>h.Context.Sequence==p.Seq && h.Kind==StationObjectives.ActionKind.Defeat);
+        }
+        if (questId==66996 && UniformsEnabled && p.Seq==2)
+        {
+            int mask=0;
+            for (int i=0;i<8;i++)
+                if (p.Credited?.Contains(1009141+i)==true) mask|=1<<i;
+            counters["uniformMask"]=mask;
         }
         if (questId==66993 && RecruitmentEnabled && p.Seq is 2 or 5 or 8)
         {
@@ -920,6 +947,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
+        if (q.Id==66996 && !UniformsReady(q)) return "uniforms-unavailable";
         if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
         if (q.Id==66979 && !UnrestReady(q)) return "unrest-unavailable";
         if (q.Id==66895 && q.IsTrial && !RunService.GatesReady(q)) return "gates-unavailable";
@@ -1897,6 +1925,14 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66996)
+        {
+            if (!UniformsReady(q) || (p.Seq,npc) is not ((1,1008997) or (3,1009021)))
+                return (false,"invalid-uniforms-talk",null);
+            Advance(q,p);
+            if (p.Seq!=2) p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66894 && q.IsTrial) return (false,"scout-action-required",null);
         if (q.Id==66995)
         {
@@ -2090,6 +2126,24 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,int eventItem=0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66996)
+        {
+            if (!UniformsReady(q) || p.Seq!=2 || eventItem!=2001315 || npc is <1009141 or >1009148)
+                return (false,"invalid-uniform-delivery",null);
+            int delivered=p.Credited?.Count ?? 0;
+            if (p.Credited?.Any(id=>id is <1009141 or >1009148)==true ||
+                p.Counters.GetValueOrDefault("UI8AL")!=delivered || p.Counters.GetValueOrDefault("UI8BH")!=8-delivered)
+                return (false,"invalid-uniform-count",null);
+            if (!(p.Credited??=[]).Add(npc)) return (false,"already-credited",null);
+            p.Counters["UI8BH"]--;
+            p.Counters["UI8AL"]=delivered+1;
+            if (p.Credited.Count==8)
+            {
+                Advance(q,p);
+                p.Counters.Clear();
+            }
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66894 && q.IsTrial) return (false,"scout-delivery-required",null);
         if (q.Id==66883 && q.IsTrial)
         {
@@ -2614,6 +2668,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if (q.Id==66996 && (!UniformsReady(q) || p.Seq!=255 || npc!=1008969)) return "uniforms-incomplete";
         if (q.Id==66993 && (!RecruitmentReady(q) || p.Seq!=255 || npc!=1009021)) return "recruitment-incomplete";
         if (q.Id==66979 && (!UnrestReady(q) || p.Seq!=255 || npc!=1009049 ||
             !p.ReportEmoteConfirmed || p.Counters.GetValueOrDefault("UI8AL")!=1)) return "soothe-first";

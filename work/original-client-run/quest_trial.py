@@ -696,6 +696,18 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66996:
+            if (any(os.environ.get(k)!='1' for k in ('OF_UNIFORMS','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_ALLOW_HANDOVER'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66996.json'))
+                    or q['requirements']['previous']!=[66995] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,3,255]
+                    or q['steps'][2]['type']!='deliver-item'
+                    or [(n['enpcBaseId'],n['levelRow'],n['territoryId']) for n in q['steps'][2]['targetEnpc']]
+                       !=[(1009141+i,4867622+i,156) for i in range(8)]):
+                log('TRIAL 66996 requires eight uniform recipients, inventory and handover')
+                continue
         if qid==66995:
             required=('OF_FROST','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS','OF_QUEST_RANGE',
                       'OF_QUEST_RANGE_FALLBACK')
@@ -949,6 +961,8 @@ def apply(plans, log=None, root=None):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
             if qid==69419 and st['seq']==1:
                 continue  # Opening talk only starts the battle.
+            if qid==66996 and st['seq']==2:
+                continue  # Each volunteer has a separate conditional trade.
             if qid==66995 and st['seq']==3:
                 continue  # The cylinder, not an NPC or object, triggers the fight.
             if qid in (66894,66895) and st['seq'] in (1,2,3):

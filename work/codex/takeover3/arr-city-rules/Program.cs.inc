@@ -457,7 +457,11 @@ if(limsaBattleOnly && args[2]=="--frost")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     int variant=0;
-    foreach(var pair in copperJobs) FrostRun(pair.Item1,variant++);
+    foreach(var pair in copperJobs)
+    {
+        FrostRun(pair.Item1,variant);
+        UniformsRun(pair.Item1,variant++);
+    }
     return;
 }
 if(limsaBattleOnly && args[2]=="--uprising")
@@ -6448,6 +6452,130 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void UniformsRun(string job,int index)
+{
+    const int id=66996,item=2001315;
+    string[] keys=["OF_UNIFORMS","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66996");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"uniforms-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe uniforms "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"uniforms opt-in");
+        if(index==0)
+        {
+            var rules=new QuestRules(cat);
+            var def=cat.Find(id)!;
+            // Every subset of the eight deliveries, then every possible next recipient.
+            for(int given=0;given<255;given++)
+            for(int target=0;target<8;target++)
+            {
+                var log=new ClientQuestLog();
+                log.Completed.Add(66995);
+                rules.Accept(log,def,3);
+                Need(rules.Talk(log,def,1008997).Ok,"uniform setup");
+                for(int i=0;i<8;i++)
+                    if((given&(1<<i))!=0) Need(rules.HandOver(log,def,1009141+i,item).Ok,"subset setup");
+                var p=log.Active[id];
+                int before=QuestRules.View(id,p).Counters["uniformMask"];
+                Need(before==given,"subset mismatch");
+                bool fresh=(given&(1<<target))==0;
+                var result=rules.HandOver(log,def,1009141+target,item);
+                Need(result.Ok==fresh,"unique volunteer");
+                int after=given|(1<<target);
+                int n=System.Numerics.BitOperations.PopCount((uint)after);
+                var entry=QuestRules.View(id,p);
+                Need(n==8 ? entry.Seq==3 && entry.Vars[1]==0 :
+                    entry.Seq==2 && entry.Counters["uniformMask"]==after &&
+                    entry.Vars[0]==n && entry.Vars[1]==(8-n)*16,"delivery balance");
+            }
+            Console.WriteLine("PASS Uniforms 2040 partial-set transitions");
+        }
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66995),"missing frost report");
+        int zone=156;
+        var feet=new System.Numerics.Vector3(21.927f,20.747f,-682.063f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){UniformsTrial=true,CurrentTerritory=()=>zone,
+            TownPosition=()=>zone==351?feet:null,FieldPosition=()=>zone==156?feet:null};
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+        JsonNode? reward=null;
+        bool Send(int seq,int npc,int site,int scene,int choice=-1,int count=1,int eventItem=item,int raw=1,bool cancel=false)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch {0=>"accept",2=>"hand-over",255=>"complete",_=>"talk"},
+                ["questId"]=id,["seq"]=seq,["npc"]=npc,["instance"]=site,["scene"]=scene,
+                ["result"]=1,["choice"]=choice,["cancelled"]=cancel};
+            if(seq==2)
+            {
+                req["eventItem"]=eventItem;
+                req["items"]=new JsonArray(new JsonObject{["eventItemId"]=eventItem,["count"]=count});
+                req["raw"]=new JsonArray(raw);
+            }
+            var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        Need(Send(0,1006530,4264514,0),"uniforms accept");
+        Reload();
+        Need(Entry().Seq==1 && Entry().Vars[1]==0,"no uniforms before briefing");
+        zone=351;
+        feet=new(-5.844f,.503f,-9.608f);
+        Need(Send(1,1008997,4725669,2),"issue uniforms");
+        Reload();
+        System.Numerics.Vector3[] positions=[new(22.184f,32.412f,-711.421f),new(22.396f,29.024f,-735.445f),
+            new(86.809f,28.348f,-625.935f),new(20.63f,28.621f,-688.358f),new(55.85f,25.575f,-703.65f),
+            new(47.817f,31.164f,-744.968f),new(41.159f,20.495f,-650.439f),new(71.12f,33.067f,-698.332f)];
+        int mask=0;
+        for(int n=0;n<8;n++)
+        {
+            int i=(index+(index%2==0?n:7*n))%8;
+            int npc=1009141+i,site=4867622+i,scene=4+3*i;
+            var e=Entry();
+            Need(e.Seq==2 && e.Counters["uniformMask"]==mask && e.Vars[0]==n && e.Vars[1]==(8-n)*16,"uniform ledger "+n);
+            feet=positions[i];
+            zone=351;
+            Need(!Send(2,npc,site,scene),"wrong territory");
+            zone=156;
+            Need(!Send(2,npc,site,scene,count:2) && !Send(2,npc,site,scene,eventItem:item+1) &&
+                !Send(2,npc,site,scene,raw:0) && !Send(2,npc,site,scene+2) &&
+                !Send(2,npc,site,scene,cancel:true) && !Send(2,npc,site+1,scene),"invalid handover");
+            Need(Send(2,npc,site,scene),"handover "+i);
+            mask|=1<<i;
+            Reload();
+            Need(!Send(2,npc,site,scene),"already delivered");
+        }
+        Need(Entry().Seq==3 && !Entry().Counters.ContainsKey("uniformMask") && Entry().Vars[1]==0,"issued all");
+        zone=351;
+        feet=new(2.918f,-1.999f,-42.13f);
+        Need(Send(3,1009021,4853161,29),"uniform report");
+        Reload();
+        feet=new(.992f,-1.996f,-45.701f);
+        int pick=index%4;
+        int[] prizes=[7320,7330,7340,5825];
+        bool Finish(int choice)=>Send(255,1008969,4725177,40,choice);
+        Need(!Finish(-1) && !Finish(4) && Finish(pick),"uniform reward");
+        Need((long?)reward?["gil"]==7000 && (int?)reward?["items"]?[0]?["item"]==prizes[pick] &&
+            (int?)reward?["items"]?[0]?["qty"]==(pick==3?2:1),"uniform award "+reward);
+        Reload();
+        Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"uniform duplicate");
+        Console.WriteLine($"PASS Uniforms {job} through 66996 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void FrostRun(string job,int index)

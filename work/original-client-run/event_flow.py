@@ -321,6 +321,8 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66996 and os.environ.get('OF_UNIFORMS')=='1':
+            self.active[q]['uniformMask']=(e.get('counters') or {}).get('uniformMask')
         if q==66995 and os.environ.get('OF_FROST')=='1':
             for key in ('frostStarted','frostKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1275,12 +1277,56 @@ _FROST_NPCS={
     7:(155,1006384,4261335,[49]),
     255:(156,1006530,4264514,[51]),
 }
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS}
+_UNIFORM_NPCS={
+    0:(156,1006530,4264514,[0,1]),
+    1:(351,1008997,4725669,[2]),
+    3:(351,1009021,4853161,[29]),
+    255:(351,1008969,4725177,[40]),
+}
+
+
+def _uniform_vars(mask):
+    paid=mask.bit_count()
+    return [paid,(8-paid)*16]  # UI8AL delivered, UI8BH uniforms held
+
+
+def _uniform_receipt(flow,s,msg):
+    # Validate before applying the mirror update. A late receipt may not restore a previous stack.
+    if (not s or s.handler!=66996 or s.waiting!='rules' or 'uniformBefore' not in s.ctx
+            or (msg.get('questId'),msg.get('op'))!=(66996,'hand-over') or msg.get('accepted') is not True
+            or msg.get('cleared') or msg.get('completeFlag')):
+        return False
+    old=s.ctx['uniformBefore']
+    active=flow.mirror.active.get(66996) or {}
+    if active.get('seq')!=2 or active.get('uniformMask')!=old or active['vars'][:2]!=_uniform_vars(old):
+        return False
+    new=old | (1<<(s.ctx['base']-1009141))
+    e=msg.get('entry') or {}
+    v=e.get('vars') or []
+    if isinstance(v,dict):
+        v=quest_vars(v)
+    if e.get('quest')!=66996 or e.get('slot')!=active.get('slot'):
+        return False
+    if new==255:
+        return e.get('seq')==3 and list(v[:2])==[0,0]
+    return (e.get('seq')==2 and (e.get('counters') or {}).get('uniformMask')==new
+            and list(v[:2])==_uniform_vars(new))
+
+
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid==66996 and seq==2:
+        active=flow.mirror.active.get(qid) or {}
+        mask=active.get('uniformMask')
+        i=(s.ctx.get('base') or 0)-1009141
+        if (not 0<=i<8 or type(mask) is not int or not 0<=mask<255 or mask & (1<<i)
+                or active['vars'][:2]!=_uniform_vars(mask)):
+            return None
+        row=(156,1009141+i,4867622+i,[4+3*i,5+3*i])
     if qid==66993 and seq in _RECRUITMENT_GROUPS:
         row=_recruitment_site(flow,s,seq)
     if qid==69419 and seq==1:
@@ -2052,14 +2098,21 @@ class EventFlow:
             seq=s.ctx['seq']
             row=_trial_dialogue_site(self,s,seq)
             op=sst.rules[0]
-            delivery=s.handler==66883 and seq==6
+            uniforms=s.handler==66996 and seq==2
+            delivery=uniforms or (s.handler==66883 and seq==6)
             action='hand-over' if delivery else {0:'accept',255:'complete'}.get(seq,'talk')
             if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(s.handler,action,row[1])
                     or (s.handler==66979 and (row[3][0] in (5,7,15,17) or row[3][0]!=s.ctx['run'].it['headScene']))):
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
-            if delivery:
+            if uniforms:
+                if (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2001315,count=1)]
+                        or self.mirror.active[66996].get('uniformMask')!=s.ctx.get('uniformBefore')):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(eventItem=2001315)
+            elif delivery:
                 item=_INQUIRY_DELIVERIES[row[1]][1]
                 cur=tuple(self.mirror.active[66883]['vars'][:3])
                 if (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=item,count=1)]
@@ -2672,7 +2725,7 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
-        if handler==66894 and handler in self.open and self.open[handler].waiting=='rules':
+        if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
         if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
             step.notes.append('talk on open handler %#x: previous session closed' % handler)
@@ -2797,7 +2850,8 @@ class EventFlow:
                     if handler==66979 and s.ctx['sceneMode']=='unrest-hint':
                         self._finish(s,step,result=0 if params else 1)
                         return step
-                    if scene==0 or (handler==66883 and scene in (20,22)):
+                    if scene==0 or (handler==66883 and scene in (20,22)) or (
+                            handler==66996 and s.ctx['seq']==2 and scene==s.ctx['run'].it['headScene']):
                         valid=list(params)==[1]
                     elif s.ctx['seq']==255:
                         options=self.plans.get(handler)['rewards'].get('optionalItems') or []
@@ -2961,6 +3015,13 @@ class EventFlow:
                 _contact_feedback(self,step,5,11)
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
+        if (t=='quest-result' and (self.plans.get(66996) or {}).get('trial') and
+                ((msg.get('questId')==66996 and msg.get('op')=='hand-over') or (s and 'uniformBefore' in s.ctx))
+                and not _uniform_receipt(self,s,msg)):
+            if s and 'uniformBefore' in s.ctx and s.waiting=='rules':
+                self._finish(s,step,result=0)
+            step.notes.append('66996 uniform receipt refused, stale or inconsistent')
+            return step
         if t == 'quest-result':
             self._apply_quest_msg(msg, step)
         if s is None:
@@ -3313,6 +3374,13 @@ class EventFlow:
                     or any([p['scene'] for p in it[k]]!=row[3] for k in ('scenes','playPlan'))):
                 self._finish(s,step,result=0)
                 return
+            if qid==66996 and seq==2:
+                if (not it.get('handsOverItems') or it['headScene']!=row[3][0]
+                        or [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(2001315,1)]):
+                    self._finish(s,step,result=0)
+                    return
+                it=dict(it,tradeItems=[dict(eventItemId=2001315,count=1)])
+                s.ctx['uniformBefore']=act['uniformMask']
             if qid==66883 and seq==6:
                 item=_INQUIRY_DELIVERIES[base][1]
                 if not it.get('handsOverItems') or [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(item,1)]:
