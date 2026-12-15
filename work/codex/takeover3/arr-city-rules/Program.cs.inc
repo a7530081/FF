@@ -460,7 +460,8 @@ if(limsaBattleOnly && args[2]=="--frost")
     foreach(var pair in copperJobs)
     {
         FrostRun(pair.Item1,variant);
-        UniformsRun(pair.Item1,variant++);
+        UniformsRun(pair.Item1,variant);
+        ScribeRun(pair.Item1,variant++);
     }
     return;
 }
@@ -6452,6 +6453,74 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void ScribeRun(string job,int index)
+{
+    const int id=65588;
+    string[] keys=["OF_SCRIBE","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65588");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"scribe-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe scribe "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"scribe opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66996),"missing 2.3 completion");
+        int zone=351;
+        var feet=new System.Numerics.Vector3(.992f,-1.996f,-45.701f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){ScribeTrial=true,CurrentTerritory=()=>zone,
+            TownPosition=()=>feet};
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,int choice=-1,bool cancel=false)
+        {
+            var m=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",255=>"complete",_=>"talk"},
+                ["questId"]=id,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,["choice"]=choice,
+                ["result"]=1,["cancelled"]=cancel};
+            reply=JsonSerializer.SerializeToNode(host.Handle(m));
+            return (bool?)reply?["accepted"]==true;
+        }
+        var rules=new QuestRules(cat);
+        Need(rules.AcceptBlock(new ClientQuestLog(),cat.Find(id)!,job,50,0)=="prerequisite","2.3 required");
+        Need(!Send(0,1008969,4725177,0,cancel:true) && Send(0,1008969,4725177,0),"scribe accept "+reply);
+        Reload();
+        feet=new(31.547f,-1.022f,-.805f);
+        Need(!Send(1,1010078,5033980,3) && Send(1,1010078,5033980,2),"first briefing "+reply);
+        Reload();
+        Need(!Send(2,1009959,5041518,6),"distant contact");
+        feet=new(3.525f,-.015f,-4.427f);
+        Need(!Send(2,1009959,5041518,4) && !Send(2,1009959,5041518,6,cancel:true) &&
+            !Send(2,1009959,5041519,6) && Send(2,1009959,5041518,6),"scene 6 "+reply);
+        Reload();
+        feet=new(-132.516f,4.074f,-111.922f);
+        bool Finish(int choice)=>Send(255,1008700,4620906,9,choice);
+        int pick=index%4;
+        int[] prizes=[7296,7306,7312,5825];
+        Need(!Finish(pick),"wrong city");
+        zone=130;
+        Need(!Finish(-1) && !Finish(4) && Finish(pick),"scribe reward "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==901 && (int?)reward?["items"]?[0]?["item"]==prizes[pick] &&
+            (int?)reward?["items"]?[0]?["qty"]==(pick==3?2:1),"scribe award "+reward);
+        Reload();
+        Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"scribe duplicate");
+        Console.WriteLine($"PASS Scribe {job} through 65588 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void UniformsRun(string job,int index)

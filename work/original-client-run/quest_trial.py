@@ -696,6 +696,16 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65588:
+            if (any(os.environ.get(k)!='1' for k in ('OF_SCRIBE','OF_SCENES_NEW','OF_QUEST_VARS'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65588.json'))
+                    or q['requirements']['previous']!=[66996] or q['level']!=50
+                    or [(s['seq'],s['type'],[n['enpcBaseId'] for n in s['targetEnpc']]) for s in q['steps']]!=[
+                        (0,'accept',[1008969]),(1,'talk',[1010078]),(2,'talk',[1009959]),(255,'report',[1008700])]):
+                log('TRIAL 65588 requires the four verified target rows and new scenes')
+                continue
         if qid==66996:
             if (any(os.environ.get(k)!='1' for k in ('OF_UNIFORMS','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_ALLOW_HANDOVER'))
                     or os.environ.get('OF_QUEST_VARS_SEED')=='off'

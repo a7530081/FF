@@ -810,6 +810,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
     }
 
+    internal bool ScribeTrial { get; init; }
+
+    private bool ScribeSite(string action,JsonObject m)
+    {
+        if (!ScribeTrial || !QuestRules.ScribeEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (TownPosition?.Invoke() ?? FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1008969,4725177,0)=>new(.992f,-1.996f,-45.701f),
+            ("talk",351,1,1010078,5033980,2)=>new(31.547f,-1.022f,-.805f),
+            ("talk",351,2,1009959,5041518,6)=>new(3.525f,-.015f,-4.427f),
+            ("complete",130,255,1008700,4620906,9) when (int?)m["choice"] is >=0 and <=3=>new(-132.516f,4.074f,-111.922f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36 &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65588 && e.Seq==seq));
+    }
+
     internal bool UniformsTrial { get; init; }
     private static readonly System.Numerics.Vector3[] UniformSites =
     [
@@ -1395,6 +1417,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
                         "hand-over" when q==66898 && QuestRules.UndergroundOn =>
                             runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
+                        _ when q==65588 && name!="abandon" && !ScribeSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-scribe-site",null,false,false,null,[]),
                         _ when q==66996 && name!="abandon" && !UniformsSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-uniforms-site",null,false,false,null,[]),
                         "hand-over" when q==66996 => runs.QuestHandOver(op("uniform-trade"),q,npc,I("eventItem")),

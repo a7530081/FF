@@ -1159,7 +1159,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1313,7 +1313,13 @@ def _uniform_receipt(flow,s,msg):
             and list(v[:2])==_uniform_vars(new))
 
 
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS}
+_SCRIBE_NPCS={
+    0:(351,1008969,4725177,[0,1]),
+    1:(351,1010078,5033980,[2]),
+    2:(351,1009959,5041518,[6]),
+    255:(130,1008700,4620906,[9]),
+}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -3358,6 +3364,11 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==65588 and seq in (2,255) and it:
+                # The original scene map put cutscene 606 on a bystander. Only use the corrected binding.
+                if [c.get('id') for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[606 if seq==2 else 607]:
+                    self._finish(s,step,result=0)
+                    return
             if qid==69419 and row and seq==1:
                 # Scene 2 requests talk once. Only host-confirmed kills can advance the stage.
                 opening=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs else None

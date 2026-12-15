@@ -210,7 +210,7 @@ def suites(args, rundir):
     terrain_group = 'arr-terrain' if getattr(args, 'parallel_offline', False) else None
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []), group=terrain_group)
-    dotnet('ArrFrost', 'Reimagined.ArrCities.Checks', 'fast', '66989 through 66996 including two same-name field enemies and eight deliveries',
+    dotnet('ArrFrost', 'Reimagined.ArrCities.Checks', 'fast', '66989 through 65588 including frost ambush, uniform handovers and 2.4 transition',
            [ROOT, os.path.abspath(tmp), '--frost'])
     dotnet('ArrUprising', 'Reimagined.ArrCities.Checks', 'fast', '69419 seven field enemies and follow-up',
            [ROOT, os.path.abspath(tmp), '--uprising'])

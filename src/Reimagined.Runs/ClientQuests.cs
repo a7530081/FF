@@ -686,6 +686,17 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool ScribeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_SCRIBE")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        QuestBattlePrompt.TrialSelected("65588");
+
+    private static bool ScribeReady(QuestDef q) => q.Id==65588 && q.IsTrial && ScribeEnabled &&
+        q.Previous.SequenceEqual([66996]) && q.IssuerNpc==1008969 && q.ReceiverNpc==1008700 && q.Trade==null &&
+        q.Steps is [{Seq:0,Type:"accept",TargetNpcs:[1008969]}, {Seq:1,Type:"talk",TargetNpcs:[1010078]},
+            {Seq:2,Type:"talk",TargetNpcs:[1009959]}, {Seq:255,Type:"report",TargetNpcs:[1008700]}] &&
+        q.Rewards is {Gil:901,Items:[],OptionalItems:[{ItemId:7296,Count:1},{ItemId:7306,Count:1},
+            {ItemId:7312,Count:1},{ItemId:5825,Count:2}]};
+
     public static bool UniformsEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_UNIFORMS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER")=="1" && QuestBattlePrompt.TrialSelected("66996");
@@ -947,6 +958,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
+        if (q.Id==65588 && !ScribeReady(q)) return "scribe-unavailable";
         if (q.Id==66996 && !UniformsReady(q)) return "uniforms-unavailable";
         if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
         if (q.Id==66979 && !UnrestReady(q)) return "unrest-unavailable";
@@ -1925,6 +1937,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==65588 && (!ScribeReady(q) || (p.Seq,npc) is not ((1,1010078) or (2,1009959))))
+            return (false,"invalid-scribe-talk",null);
         if (q.Id==66996)
         {
             if (!UniformsReady(q) || (p.Seq,npc) is not ((1,1008997) or (3,1009021)))
@@ -2668,6 +2682,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if (q.Id==65588 && (!ScribeReady(q) || p.Seq!=255 || npc!=1008700)) return "scribe-incomplete";
         if (q.Id==66996 && (!UniformsReady(q) || p.Seq!=255 || npc!=1008969)) return "uniforms-incomplete";
         if (q.Id==66993 && (!RecruitmentReady(q) || p.Seq!=255 || npc!=1009021)) return "recruitment-incomplete";
         if (q.Id==66979 && (!UnrestReady(q) || p.Seq!=255 || npc!=1009049 ||
