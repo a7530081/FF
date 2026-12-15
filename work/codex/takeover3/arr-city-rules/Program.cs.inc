@@ -27,9 +27,23 @@ if(args.Length==3 && args[2]=="--limsa-ship")
 // Each pair runs in its own process: the test changes environment switches and uses a private synthetic store.
 string[][] jobPairs=[["GLA","LNC"],["PGL","ARC"],["THM","CNJ"]];
 string[] orders=["agm","amg","gam","gma","mag","mga"];
-if(args.Length==3 && args[2]=="--parallel-cities")
+var copperJobs=new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)};
+bool parallelCopper=args.Length==3 && args[2]=="--parallel-copperbell";
+int copperWorker=0,copperWorkers=1;
+if(args.Length==5 && args[2]=="--copperbell-worker")
 {
-    var workers=Enumerable.Range(0,jobPairs.Length).Select(async index=>
+    copperWorker=int.Parse(args[3]);
+    copperWorkers=int.Parse(args[4]);
+    if(copperWorkers is <1 or >4 || copperWorker<0 || copperWorker>=copperWorkers)
+        throw new ArgumentException("invalid copperbell partition");
+    args=[args[0],args[1],"--copperbell"];
+}
+if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
+{
+    // Each field worker owns its terrain and synthetic saves. Limit concurrency on smaller hosts.
+    var count=parallelCopper ? (int)Math.Clamp(Math.Min(Environment.ProcessorCount/4,
+        GC.GetGCMemoryInfo().TotalAvailableMemoryBytes/(7L<<30)),1,4) : jobPairs.Length;
+    var workers=Enumerable.Range(0,count).Select(async index=>
     {
         var exe=Environment.ProcessPath ?? throw new InvalidOperationException("missing host");
         var start=new System.Diagnostics.ProcessStartInfo(exe)
@@ -40,13 +54,25 @@ if(args.Length==3 && args[2]=="--parallel-cities")
             start.ArgumentList.Add(typeof(Program).Assembly.Location);
         start.ArgumentList.Add(args[0]);
         start.ArgumentList.Add(args[1]);
+        if(parallelCopper) start.ArgumentList.Add("--copperbell-worker");
         start.ArgumentList.Add(index.ToString());
+        if(parallelCopper) start.ArgumentList.Add(count.ToString());
         using var child=System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("city worker");
         var output=child.StandardOutput.ReadToEndAsync();
         await child.WaitForExitAsync();
         return (child.ExitCode,Log:await output);
     }).ToArray();
     var results=Task.WhenAll(workers).GetAwaiter().GetResult();
+    if(parallelCopper)
+    {
+        foreach(var result in results) Console.Write(result.Log);
+        string[] seen=results.SelectMany(r=>r.Log.Split('\n')).Where(line=>line.StartsWith("PASS route-end ",StringComparison.Ordinal))
+            .Select(line=>line.Trim().Split(' ')[2]).ToArray();
+        if(results.Any(r=>r.ExitCode!=0) || !seen.Order().SequenceEqual(copperJobs.Select(pair=>pair.Item1).Order()))
+            throw new InvalidDataException("missing or duplicate Copperbell route");
+        Console.WriteLine($"PASS {seen.Length} full routes in {count} isolated workers");
+        return;
+    }
     var actual=new HashSet<(string,string)>();
     foreach(var result in results)
     {
@@ -638,9 +664,10 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
     var extension=copper?MushroomCatalog(true):null;
-    int permutation=0;
-    foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
+    for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
+        // Preserve the serial route index for speech order, company, dance and gathering.
+        var (job4,prior)=copperJobs[routeIndex];
         var run4=Fresh(job4,cat4,null);
         RouteLevel(run4,job4,18);
         No(run4.QuestAccept(Op(),65781,1000972),"missing sea work");
@@ -652,17 +679,18 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
         if(copper)
         {
             CheckFirstDungeon(job4,cat4,3);
-            RecoveryRun(job4,extension!,permutation++);
+            RecoveryRun(job4,extension!,routeIndex);
             IfritRun(job4,extension!);
-            SpeechRun(job4,extension!,SpeechOrders()[(permutation-1)%6]);
-            CompanyRun(job4,extension!,(permutation-1)%3);
-            CheckHawthorne(job4,SpeechOrders()[(permutation-1)%6]);
+            SpeechRun(job4,extension!,SpeechOrders()[routeIndex%6]);
+            CompanyRun(job4,extension!,routeIndex%3);
+            CheckHawthorne(job4,SpeechOrders()[routeIndex%6]);
             MilkrootRun(job4,extension!);
-            ContactRun(job4,extension!,(permutation-1)%6);
-            MushroomRun(job4,extension!,permutation-1);
+            ContactRun(job4,extension!,routeIndex%6);
+            MushroomRun(job4,extension!,routeIndex);
+            Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
-    if(chain)
+    if(chain && copperWorker==0)
     {
         Environment.SetEnvironmentVariable("OF_QB44","1");
         var (legacy,_)=OpeningFixture();

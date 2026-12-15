@@ -5,6 +5,11 @@ import run
 every = run.suites(SimpleNamespace(desktop=False), run.RESULTS)
 names = {s.name for s in every}
 assert len(names) == len(every)
+parallel = run.suites(SimpleNamespace(desktop=False, parallel_offline=True), run.RESULTS)
+for group, flag in ((every, '--copperbell'), (parallel, '--parallel-copperbell')):
+    assert next(s for s in group if s.name == 'ArrCopperbell').argv[-1] == flag
+    assert next(s for s in group if s.name == 'ArrMushrooms').argv[-1] == '--mushrooms'
+
 fast = {s.name for s in every if s.tier == 'fast'}
 for prefix, suite in [('work/codex/takeover3/arr-cities/', 'arr-status'),
                       ('data/original-client/quests/playable.json', 'arr-status'),

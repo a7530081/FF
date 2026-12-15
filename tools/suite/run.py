@@ -233,7 +233,7 @@ def suites(args, rundir):
     dotnet('ArrRecovery', 'Reimagined.ArrCities.Checks', 'fast', '66154 site orders, encounter deaths, trade and 66155',
            [ROOT, os.path.abspath(tmp), '--recovery'])
     dotnet('ArrCopperbell', 'Reimagined.ArrCities.Checks', 'fast', 'Three dungeons, camp, QB45, Ifrit, speeches, membership, milkroot, sylph dances and forest objectives',
-           [ROOT, os.path.abspath(tmp), '--copperbell'])
+           [ROOT, os.path.abspath(tmp), '--parallel-copperbell' if getattr(args, 'parallel_offline', False) else '--copperbell'])
     dotnet('ArrTamTara', 'Reimagined.ArrCities.Checks', 'fast', 'Carry Sastasha party through 66213, field credit and 66214',
            [ROOT, os.path.abspath(tmp), '--tam-tara'])
     dotnet('ArrSastasha', 'Reimagined.ArrCities.Checks', 'fast', 'Trial 65781, entrance follow, field boss and quest award',
@@ -800,7 +800,7 @@ def main():
     ap.add_argument('--force', action='store_true', help='ignore a lock held by a live run.py')
     ap.add_argument('--list', action='store_true', help='print the selected suites and exit')
     ap.add_argument('--parallel-offline', action='store_true',
-                    help='isolate Combat timing first, then parallelize Server checks and selftest regional walk graphs')
+                    help='isolate Combat timing first, then parallelize city and Copperbell routes, Server checks and selftest regional walk graphs')
     args = ap.parse_args()
     if args.parallel_offline:
         if args.desktop or args.tier == 'legacy':
