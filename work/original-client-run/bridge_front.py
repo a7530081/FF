@@ -2211,6 +2211,11 @@ class BridgeConn(e3.E3):
         if op != e3.C_ACTION or not self.link:
             return False
         d = e3.decode_action(op, p)
+        if (d and d['action']==2001214 and os.environ.get('OF_SCOUTS')=='1'
+                and getattr(self,'evflow',None) and (self.evflow.plans.get(66894) or {}).get('trial')):
+            self.L('SCOUTS 473 type=%d event item observed' % d['type'])
+            if d['type']==2:
+                return True  # Never treat quest medicine as an HQ stack of 1214.
         if d and d['action']==2003006 and os.environ.get('OF_TAVERN')=='1':
             # Observe without interpreting the event item as an HQ stack of 3006.
             self.L('TAVERN 473 type=%d event item observed' % d['type'])
@@ -2637,6 +2642,20 @@ class BridgeConn(e3.E3):
                             self._events_apply(self.evflow.ambush_notice(66728,site,scene))
                     else:
                         tracker.sent.pop(key,None)
+        if (rgf is not None and self.evflow is not None and m.get('questId')==66894
+                and m.get('op')=='range' and self.evflow.table.territory==138
+                and (self.evflow.plans.get(66894) or {}).get('trial')):
+            tracker=rgf.tracker_of(self.evflow)
+            key=(66894,2,4628585)
+            active=self.evflow.mirror.active.get(66894) or {}
+            if (m.get('accepted') and (m.get('entry') or {}).get('quest')==66894
+                    and active.get('seq')==2 and active.get('scoutsStarted')==1):
+                if tracker.sent.get(key)=='server-pos':
+                    tracker.sent[key]='confirmed'
+                    if not self.evflow.open:
+                        self._events_apply(self.evflow.ambush_notice(66894,4628585,5))
+            else:
+                tracker.sent.pop(key,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==69410
                 and m.get('op')=='range' and self.evflow.table.territory==137
                 and (self.evflow.plans.get(69410) or {}).get('trial')):

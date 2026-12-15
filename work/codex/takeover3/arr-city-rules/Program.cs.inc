@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,12 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--scouts")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    for(int i=0;i<4;i++) ScoutsRun("PGL",i,true);
+    return;
 }
 if(limsaBattleOnly && args[2]=="--caravan")
 {
@@ -5908,22 +5914,21 @@ void WhiteTrailBatch()
         WhiteTrailRun(job,cat,index++);
 }
 
-Reimagined.Server.FieldWorlds WesternWorld(RunService s,string job)
+Reimagined.Server.FieldWorlds WesternWorld(RunService s,string job,int territory=140)
 {
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
         Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
     return new(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
-        area=>area==140?Path.Combine(root,"data/original-client/spawns/140.json"):null)
+        area=>area==territory?Path.Combine(root,$"data/original-client/spawns/{territory}.json"):null)
         {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
          NonceSource=()=>"western-"+job+"-"+Op().Id};
 }
 
 string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, QuestHost host,
-    string job, System.Numerics.Vector3 feet, int q, int seq, int row, int name)
+    string job, System.Numerics.Vector3 feet, int q, int seq, int row, int name, int zone=140)
 {
     const string actor="test-character";
-    const int zone=140;
     long tick=1;
     var career=s.GetCharacter("test-owner",actor).Career;
     field.EnterAt(career,zone,feet,0,tick);
@@ -6098,6 +6103,147 @@ void InquiryRun(string job,int index,bool isolated)
         Yes(s.QuestComplete(Op(),69417,1008639,index%3),"children report");
         Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(69417),"children persisted");
         Console.WriteLine($"PASS Inquiry {job} order={index%2} reward={pick} children through 69417 isolated={isolated}");
+    }
+    finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
+}
+
+void ScoutsRun(string job,int index,bool isolated)
+{
+    const int q=66894,leader=1006614;
+    const string actor="test-character";
+    string[] gates=["OF_SCOUTS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66894");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"scouts-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(isolated && index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe scouts "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read("on");
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"scouts opt-in");
+        var rules=new QuestRules(cat);
+        var prior=new ClientQuestLog();
+        prior.Completed.Add(66892);
+        prior.Active.Add(66893,new QuestProgress{Seq=1});
+        Need(rules.AcceptBlock(prior,cat.Find(q)!,job,50,2)!=null,"active 66893");
+        prior.Active.Clear();
+        prior.Completed.Add(66893);
+        Need(rules.AcceptBlock(prior,cat.Find(q)!,job,50,2)==null,"finished 66893");
+        var s=Fresh(job,cat,null,!isolated);
+        if(isolated)
+        {
+            RouteLevel(s,job,50);
+            EquipTrialKit(s,job,50);
+            No(s.QuestAccept(Op(),q,leader),"scouts without leaders");
+            s.QuestGrant(Op(),[66892]);
+        }
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66892),"scouts requires leaders");
+        int zone=138;
+        var start=new System.Numerics.Vector3(65.9025f,-3.1251f,61.447f);
+        var feet=start;
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            ScoutsTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            ScoutsCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reward=null;
+        bool Send(string op,int stage,int npc,int site,int scene,int item=0,int count=2,int choice=-1,bool cancel=false,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=stage,["npc"]=npc,
+                ["instance"]=site,["scene"]=scene,["eventItem"]=item,["result"]=result,["choice"]=choice,["cancelled"]=cancel};
+            if(op=="range"){req["listener"]=5000000;req["levelRow"]=site;}
+            if(op=="hand-over")
+            {
+                req["raw"]=new JsonArray(result);
+                req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+            }
+            var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        bool Medicine(int item=2001214,int site=4628572,int result=1)=>Send("interact",1,1008683,site,3,item,result:result);
+        bool Reach(int site=4628585,bool cancel=false)=>Send("range",2,0,site,5,cancel:cancel);
+        bool Recover(int n,int scene=-1)=>Send("talk",3,1008684+n,4628578+n,scene);
+        bool Trade(int item=2001215,int count=2,bool cancel=false)=>Send("hand-over",255,leader,4266613,16,item,count,cancel:cancel);
+        bool Pay(int pick)=>Send("complete",255,leader,4266613,17,choice:pick);
+        Need(!Send("accept",0,leader,4266613,0,cancel:true) && Send("accept",0,leader,4266613,0),"scouts offer");
+        Reload();
+        Need(Entry().Vars[1]==16 && !Medicine(),"one dose, wrong position");
+        No(s.QuestTalk(Op(),q,1008683),"talk cannot heal");
+        feet=new(-208.4368f,-38.9905f,-113.2972f);
+        Need(!Medicine(2001215) && !Medicine(site:4628595) && !Medicine(result:0) && Medicine() && !Medicine(),"medicine once");
+        Reload();
+        Need(Entry().Seq==2 && Entry().Vars[1]==0 && Entry().Counters["scoutsStarted"]==0 && !Reach(),"range dormant");
+        feet=new(-450.853f,-41.902f,-238.767f);
+        zone=140;
+        Need(!Reach(),"scouts wrong zone");
+        zone=138;
+        Need(!Reach(4628601) && !Reach(cancel:true) && !s.QuestFieldSpawns(Op()).Any() && Reach() && !Reach(),"scouts range");
+        Reload();
+        var pending=new List<int>{4628586,4628587,4628588};
+        if(index%2==1) pending.Reverse();
+        if(index%4>=2) (pending[0],pending[1])=(pending[1],pending[0]);
+        while(pending.Count>0)
+        {
+            Need(Entry().Seq==2 && Entry().Counters["scoutsStarted"]==1 &&
+                Entry().Counters["scoutsKills"]==3-pending.Count && Entry().Vars[0]==0,"scout battle counters");
+            feet=new(-451.753f,-41.982f,-237.718f);
+            Need(!Recover(0) && !Send("talk",2,1008684,4628578,10),"no early recovery");
+            var desired=s.QuestFieldSpawns(Op());
+            Need(desired.Select(d=>(int)d.LayoutInstanceId).Order().SequenceEqual(pending.Order()) &&
+                desired.All(d=>d.BNpcNameId==2677 && d.BNpcBaseId==2861+d.LayoutInstanceId-4628586),"scout pending");
+            int row=pending[0];
+            var spawn=desired.Single(d=>d.LayoutInstanceId==row);
+            feet=new((float)spawn.X,(float)spawn.Y,(float)spawn.Z);
+            field=WesternWorld(s,job,138);
+            string dead=ConfirmFieldDeath(s,field,host,job,feet,q,2,row,2677,138);
+            field=null;
+            pending.RemoveAt(0);
+            Reload();
+            Need(!host.OnEnemyDefeated(2677,"stale",dead).Any(),"stale scout death");
+        }
+        Need(Entry().Seq==3 && Entry().Counters["scoutsMask"]==0 && !s.QuestFieldSpawns(Op()).Any(),"scouts clear");
+        int first=index%2;
+        foreach(int n in new[]{first,1-first})
+        {
+            feet=n==0 ? new(-451.7528f,-41.9822f,-237.7178f) : new(-450.3203f,-41.8309f,-240.1302f);
+            No(s.QuestTalk(Op(),q,1008684+n),"raw recovery");
+            Need(!Recover(n,10+n) && !Send("talk",3,1008684+n,4628579-n,-1) && Recover(n),"unique recovery "+n);
+            Reload();
+            Need(!Recover(n),"no duplicate recovery");
+            if(n==first) Need(Entry().Seq==3 && Entry().Counters["scoutsMask"]==(1<<n) &&
+                Entry().Vars.Take(2).SequenceEqual([1,16]),"first recovery persisted");
+        }
+        Need(Entry().Seq==255 && Entry().Vars[1]==32 && !Trade(),"two bodies, wrong site");
+        feet=start;
+        No(s.QuestHandOver(Op(),q,leader),"raw scout trade");
+        int option=index%4;
+        Need(!Pay(option) && !Trade(count:1) && !Trade(2001214) && !Trade(cancel:true) && Trade(),"trade pair");
+        Reload();
+        Need(Entry().ReportTradeConfirmed==leader && Entry().Vars[1]==0 && !Trade(),"trade once");
+        Need(!Pay(-1) && !Pay(4) && Pay(option),"scouts choice");
+        int chosen=new[]{6247,6248,6249,5825}[option];
+        Need((long?)reward?["gil"]==1502 && reward?["items"] is JsonArray {Count:2} loot &&
+            loot.Any(x=>(int?)x?["item"]==7059 && (int?)x?["qty"]==5) &&
+            loot.Any(x=>(int?)x?["item"]==chosen && (int?)x?["qty"]==(option==3?2:1)) &&
+            (bool?)reward?["loot"]?["accepted"]==true,"scouts rewards "+reward);
+        Reload();
+        Need(!Pay(option) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"scouts paid once");
+        Console.WriteLine($"PASS Scouts {job} through 66894 option={option} isolated={isolated}");
     }
     finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
 }
@@ -6382,6 +6528,7 @@ void WhiteTrailRun(string job,QuestCatalog cat,int index)
     WatchRun(job,index,false,false);
     InquiryRun(job,index,false);
     WatchRun(job,index,false,true);
+    ScoutsRun(job,index,false);
     Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66728");
 }
 

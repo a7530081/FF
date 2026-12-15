@@ -34,6 +34,9 @@ public sealed partial class RunService
         if (log.Active.GetValueOrDefault(66888) is {Seq:2} caravan &&
             rules.Catalog.Find(66888) is {} caravanQuest && CaravanReady(caravanQuest))
             AddTrailEnemies(CaravanRoute,caravan,result);
+        if (log.Active.GetValueOrDefault(66894) is {Seq:2} scouts &&
+            rules.Catalog.Find(66894) is {} scoutsQuest && ScoutsReady(scoutsQuest))
+            AddTrailEnemies(ScoutRoute,scouts,result);
         if (log.Active.GetValueOrDefault(69410) is {Seq:5,Station.History:[var enteredChase]} && enteredChase==ChaseRange &&
             rules.Catalog.Find(69410) is {} chaseQuest && ChaseReady(chaseQuest))
             result.Add(new(69410,5,4500980,687,"\u7070\u767d\u53e4\u535c",320,50,137,
@@ -239,7 +242,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !ScoutsReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

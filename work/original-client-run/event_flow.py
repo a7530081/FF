@@ -319,6 +319,10 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66894 and os.environ.get('OF_SCOUTS')=='1':
+            self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
+            for key in ('scoutsStarted','scoutsKills','scoutsMask'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66888 and self.active[q]['seq']==2 and os.environ.get('OF_CARAVAN')=='1':
             self.active[q]['caravanStarted']=(e.get('counters') or {}).get('caravanStarted')
         if q==66882 and self.active[q]['seq']==2 and os.environ.get('OF_CRYSTAL_THEFT')=='1':
@@ -582,6 +586,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==66894 and q.get('trial') and 66893 in mirror.active:
+        return False
     if qid==66888 and q.get('trial') and 66887 in mirror.active:
         return False
     if qid==69415 and q.get('trial') and 66881 in mirror.active:
@@ -1017,6 +1023,38 @@ def _tavern_ready(plans):
     return (os.environ.get('OF_TAVERN')=='1' and os.environ.get('OF_SCENES_NEW')=='1'
             and os.environ.get('OF_QUEST_VARS')=='1' and os.environ.get('OF_QUEST_VARS_SEED')!='off'
             and docs is not None and docs.get(69395) is not None)
+
+
+_SCOUT_SITES={1006614:4266613,1008683:4628572,1008684:4628578,1008685:4628579}
+
+
+def _scout_site(flow,s,seq):
+    base=s.ctx.get('base')
+    site=_SCOUT_SITES.get(base)
+    active=flow.mirror.active.get(66894) or {}
+    if (not site or flow.table.territory!=138 or not (flow.plans.get(66894) or {}).get('trial')
+            or active.get('seq',0)!=seq or 66894 in flow.mirror.completed
+            or s.target not in ((1<<32)|site,flow.table.entity_of.get(('npc',site)))):
+        return False
+    if seq==0:
+        return base==1006614 and _available(flow.plans,flow.mirror,66894)
+    if seq==1:
+        return base==1008683 and active['vars'][1]==16
+    if seq==3:
+        mask=active.get('scoutsMask')
+        return (base in (1008684,1008685) and mask in (0,1,2) and not mask & (1<<(base-1008684))
+                and active['vars'][:2]==([1,16] if mask else [0,0]))
+    return seq==255 and base==1006614 and (active['vars'][1],active.get('reportTradeConfirmed')) in ((32,0),(0,1006614))
+
+
+def _scout_item(flow,s,scene):
+    if not _scout_site(flow,s,1) or not flow.scene_docs:
+        return None
+    # Opening Inventory, even with a successful return, cannot credit the treatment.
+    for it in flow.scene_docs.get(66894)['interactions']:
+        if (it['sequence']==1 and it['actor']['id']==1008683 and it['headScene']==scene
+                and all([p['scene'] for p in it[k]]==[scene] for k in ('playPlan','scenes'))):
+            return dict(it,completesStep=False)
 
 
 def _tavern_interaction(flow,s,seq,use=False):
@@ -1830,6 +1868,19 @@ class EventFlow:
             op.update(seq=seq,instance=row[1],scene=9 if paid else row[2][0])
             if action=='hand-over':
                 op.update(result=1,eventItem=row[3])
+        if s.ctx.get('quest')==66894 and sst.rules:
+            seq=s.ctx['seq']
+            paid=(self.mirror.active.get(66894) or {}).get('reportTradeConfirmed')==1006614
+            action='accept' if not seq else 'complete' if paid else 'hand-over'
+            op=sst.rules[0]
+            if (seq not in (0,255) or not _scout_site(self,s,seq) or len(sst.rules)!=1
+                    or (op.get('questId'),op.get('op'),op.get('npc'))!=(66894,action,1006614)
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2001215,count=2)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=4266613,scene=0 if not seq else 17 if paid else 16,result=1)
+            if action=='hand-over':
+                op.update(eventItem=2001215)
         if s.ctx.get('tavern') and sst.rules:
             seq=s.ctx['seq']
             op=sst.rules[0]
@@ -2266,6 +2317,13 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('quest')==66894 and s.ctx['seq']==255 and not run.done:
+            active=self.mirror.active.get(66894) or {}
+            e=msg.get('entry') or {}
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(66894,'hand-over',66894,255)
+                    or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1006614)):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66883 and s.ctx['seq']==6 and not run.done:
             e=msg.get('entry') or {}
             active=self.mirror.active.get(66883) or {}
@@ -2455,6 +2513,8 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
+        if handler==66894 and handler in self.open and self.open[handler].waiting=='rules':
+            return step  # Keep the pending context until the host confirms or times out.
         if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
             step.notes.append('talk on open handler %#x: previous session closed' % handler)
             self._finish(self.open[handler], step)
@@ -2554,6 +2614,11 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='keepsake' and (
                         (scene in (0,3,8) and list(params)!=[1]) or
                         (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
+                    self._finish(s,step,result=0)
+                    return step
+                if handler==66894 and s.ctx.get('quest')==handler and (
+                        (scene in (0,16) and list(params)!=[1]) or (scene in (1,3) and params)
+                        or (scene==17 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
                     self._finish(s,step,result=0)
                     return step
                 if s.ctx.get('tavern'):
@@ -2750,6 +2815,15 @@ class EventFlow:
                     self._scene_begin(s, step, notice, 'ship-ambush')
                 else:
                     self._finish(s, step, result=int(bool(msg.get('accepted'))))
+            elif 'scoutTreatment' in s.ctx:
+                it=s.ctx.pop('scoutTreatment')
+                e=msg.get('entry') or {}
+                if (t=='quest-result' and msg.get('accepted') and msg.get('op')=='interact'
+                        and msg.get('questId')==e.get('quest')==66894 and self.table.territory==138
+                        and e.get('seq')==2 and self.mirror.active[66894]['vars'][1]==0):
+                    self._scene_begin(s,step,it,'scout-treatment')
+                else:
+                    self._finish(s,step,result=0)
             elif 'tavernNotice' in s.ctx:
                 it=s.ctx.pop('tavernNotice')
                 e=msg.get('entry') or {}
@@ -2986,6 +3060,35 @@ class EventFlow:
                     it.update(headScene=9,scenes=it['scenes'][1:],playPlan=[dict(scene=9,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'keepsake')
+            return
+        if qid==66894 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            if not _scout_site(self,s,seq):
+                self._finish(s,step,result=0)
+                return
+            s.ctx.update(quest=qid,seq=seq)
+            if seq==3:
+                # Two area targets have no mapped scene. Do not turn the warnings 10/11 into proof.
+                self._rules(s,step,dict(type='quest-op',op='talk',questId=qid,seq=3,npc=base,
+                                        scene=-1,instance=_SCOUT_SITES[base],result=1))
+                return
+            if seq==1:
+                it=_scout_item(self,s,2)
+            else:
+                it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs else None
+                chain=[0,1] if not seq else [16,17]
+                if (not it or any([p['scene'] for p in it[k]]!=chain for k in ('scenes','playPlan'))
+                        or (seq and [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(2001215,2)])):
+                    self._finish(s,step,result=0)
+                    return
+                if seq:
+                    it=dict(it,tradeItems=[dict(eventItemId=2001215,count=2)])
+                    if act.get('reportTradeConfirmed')==base:
+                        it.update(headScene=17,scenes=it['scenes'][1:],playPlan=[dict(scene=17,playAfter=None,when=None)])
+            if not it:
+                self._finish(s,step,result=0)
+                return
+            self._scene_begin(s,step,it,'scouts')
             return
         if qid==69395 and os.environ.get('OF_TAVERN')=='1':
             seq=act['seq'] if act else 0
@@ -4301,6 +4404,28 @@ class EventFlow:
         terr = int(getattr(self.table, 'territory', 0) or 0)
         if k == 'EnterTerritory?' and (d.get('handler', 0) >> 16) == 0x13 and opening_enter_mode() in ('scene40', 'scene0'):
             return self._opening_enter(d, opening_enter_mode(), terr)     # E26-enter F2 (TEST switch OF_OPENING_ENTER, default off)
+        if k=='ActionResult?' and d.get('handler')==66894 and (self.plans.get(66894) or {}).get('trial'):
+            # Same inferred carrier as the tavern trial. Neither a generic 473 nor Inventory proves use.
+            step=Step()
+            s=Session('Quest',66894,d['target'],ev_type=ep.EVENT_TYPE['ActionResult'],arg=d['arg'],
+                      quest=66894,seq=1,base=1008683)
+            it=_scout_item(self,s,3)
+            valid=len(payload)==24 and d['arg']==2001214 and d['value']==1
+            note='SCOUTS inferred 953 route=%s item=%s success=%s busy=%s' % (
+                bool(it),d['arg']==2001214,d['value']==1,bool(self.open))
+            if 66894 in self.open:
+                step.notes.append(note)
+                return step
+            if not valid or not it or self.open:
+                step=unhandled_start_step(d,self.player_id,terr)
+                step.notes.append(note)
+                return step
+            step.notes.append(note)
+            s.ctx['scoutTreatment']=it
+            self._start(s,step)
+            self._rules(s,step,dict(type='quest-op',op='interact',questId=66894,seq=1,scene=3,
+                                    npc=1008683,instance=4628572,eventItem=2001214,result=1))
+            return step
         if k=='ActionResult?' and d.get('handler')==69395 and os.environ.get('OF_TAVERN')=='1':
             # INFERRED 953 carrier. No item use on a Talk, Inventory return or generic item request.
             step=Step()

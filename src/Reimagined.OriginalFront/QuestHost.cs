@@ -228,6 +228,39 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
     }
 
+    internal bool ScoutsTrial { get; init; }
+    internal Func<IEnumerable<string>>? ScoutsCorpses { get; init; }
+
+    private bool ScoutsSite(string action,JsonObject m)
+    {
+        if (!ScoutsTrial || !RunService.ScoutsEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=138 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true ||
+            (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eobj")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66894 && e.Seq==seq)))
+            return false;
+        if (action=="range")
+            return seq==2 && I("scene")==5 && I("listener")==5000000 && I("npc")==0 && I("eventItem")==0 &&
+                I("levelRow")==4628585 && I("instance")==4628585 &&
+                Math.Abs(feet.Y+41.90187)<=1.784049 && Math.Pow(feet.X+450.8527,2)+Math.Pow(feet.Z+238.7669,2)<=3.684802*3.684802;
+        if (action=="hand-over" && !(m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2001215 &&
+            (int?)items[0]?["count"]==2)) return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",0,1006614,4266613,0,0)=>new(65.9025f,-3.1251f,61.447f),
+            ("interact",1,1008683,4628572,3,2001214)=>new(-208.4368f,-38.9905f,-113.2972f),
+            ("talk",3,1008684,4628578,-1,0)=>new(-451.7528f,-41.9822f,-237.7178f),
+            ("talk",3,1008685,4628579,-1,0)=>new(-450.3203f,-41.8309f,-240.1302f),
+            ("hand-over",255,1006614,4266613,16,2001215)=>new(65.9025f,-3.1251f,61.447f),
+            ("complete",255,1006614,4266613,17,0) when (int?)m["choice"] is >=0 and <4=>new(65.9025f,-3.1251f,61.447f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool CaravanTrial { get; init; }
     internal Func<IEnumerable<string>>? CaravanCorpses { get; init; }
 
@@ -1087,7 +1120,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==66335 && RunService.JoinEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest==66894 && RunService.ScoutsEnabled ||
+        e.Quest==66335 && RunService.JoinEnabled ||
         e.Quest==66336 && RunService.ManorEnabled || e.Quest==66323 && RunService.FloatingEnabled ||
         e.Quest==66312 && RunService.AmbushEnabled ||
         e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
@@ -1169,6 +1203,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66883 => runs.QuestRange(op("inquiry-range"),q,I("levelRow"),
                             CurrentTerritory?.Invoke() ?? 0,InquiryFeet(131)),
                         "hand-over" when q==66883 => runs.QuestHandOver(op("inquiry-trade"),q,npc,I("eventItem")),
+                        _ when q==66894 && name!="abandon" && !ScoutsSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-scouts-site",null,false,false,null,[]),
+                        "range" when q==66894 => runs.Scouts(op("scouts-range"),name,I("instance")),
+                        "talk" or "interact" or "hand-over" when q==66894 =>
+                            runs.ScoutAction(op("scout-action"),name,npc,I("instance"),I("eventItem")),
                         _ when q==66888 && name!="abandon" && !CaravanSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-caravan-site",null,false,false,null,[]),
                         "interact" when q==66888 => runs.Caravan(op("caravan-interact"),name,I("instance")),
@@ -1609,6 +1648,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest==66894 && (!ScoutsTrial || CurrentTerritory?.Invoke()!=138 || seq!=2 ||
+                        monsterId==null || ScoutsCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq66894.{seq}.{row}.{life}")) return res;
                     if (quest==66888 && (!CaravanTrial || CurrentTerritory?.Invoke()!=140 || seq!=2 ||
                         monsterId==null || CaravanCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -1638,7 +1681,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66888 ? runs.Caravan(op("caravan-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    var outcome = quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66888 ? runs.Caravan(op("caravan-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66728 ? runs.WhiteTrail(op("trail-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69410 ? runs.Chase(op("chase-kill"),"event-enemy-kill",row,life)

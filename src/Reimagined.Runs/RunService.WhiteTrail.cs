@@ -34,6 +34,24 @@ public sealed partial class RunService
         TrailPoint(6,4502932,2481,697,"\u7121\u5f71\u5492\u8853\u58eb",-327.9777,14.8581,-790.8214)
     ];
 
+    public static bool ScoutsEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRules.ReportTrades && QuestRangeTable.SwitchOn &&
+        Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        Environment.GetEnvironmentVariable("OF_SCOUTS")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66894");
+
+    internal static bool ScoutsReady(QuestDef q) => q.Id==66894 && q.IsTrial && ScoutsEnabled &&
+        q.Previous.SequenceEqual([66892]) && q.IssuerNpc==1006614 && q.ReceiverNpc==1006614 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,255]) &&
+        q.Steps.Where(s=>s.Seq is >=1 and <=3).All(s=>s.Type=="station-proof" && s.Kills.Count==0) &&
+        q.Step(1)?.TargetNpcs.Contains(1008683)==true && q.Step(3) is {} recovery &&
+        recovery.TargetNpcs.Order().SequenceEqual([1008684,1008685]) &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1006614} && q.Trade==null &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2001215,Var:"UI8BH",Seed:2}] &&
+        q.Rewards is {Gil:1502,Items:[{ItemId:7059,Count:5}],OptionalItems:[{ItemId:6247,Count:1},
+            {ItemId:6248,Count:1},{ItemId:6249,Count:1},{ItemId:5825,Count:2}]};
+
     public static bool CaravanEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         new[]{"OF_CARAVAN","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
             .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
@@ -81,6 +99,17 @@ public sealed partial class RunService
             "TC Level 4622373, QST_GaiUse208 candidate name")],
         "interact",CaravanReady,(seq,n)=>new(new Stage(1,1,66888,seq,140),n,true,ActionKind.Search,0,2003573,4622363));
 
+    private static StoryQuestSpawn ScoutPoint(int row,int baseId,double x,double y,double z,double yaw) =>
+        new(66894,2,row,2677,"\u6d77\u86c7\u63a0\u596a\u8005",baseId,50,138,x,y,z,yaw,null,"TC Level, QST_GaiUse214 candidate name");
+    private static readonly FieldTrail ScoutRoute = new(66894,2,
+        [
+            ScoutPoint(4628586,2861,-443.122,-40.829,-239.459,-1.3856),
+            ScoutPoint(4628587,2862,-440.833,-40.951,-236.402,-2.0706),
+            ScoutPoint(4628588,2863,-439.019,-40.425,-242.432,-1.4398)
+        ],"range",ScoutsReady,(seq,n)=>new(new Stage(1,1,66894,seq,138),n,true,ActionKind.EnterRange,0,5000000,4628585));
+    private static readonly Proof ScoutMedicine =
+        new(new Stage(1,1,66894,1,138),1,true,ActionKind.UseOnNpc,0,1008683,4628572,Item:2001214);
+
     private static readonly FieldTrail WhiteRoute = new(66728,6,TrailEnemies,"range",WhiteTrailReady,
         (seq,n)=>new(new Stage(1,1,66728,seq,140),n,true,ActionKind.EnterRange,0,5000000,
             seq==2 ? 4502916 : 4502915+seq));
@@ -94,7 +123,13 @@ public sealed partial class RunService
         started=false;
         kills=[];
         int stage=2;
-        for (int i=0;i<history.Length;i++)
+        int first=0;
+        if (route==ScoutRoute)
+        {
+            if (history.Length==0 || history[0]!=ScoutMedicine) return false;
+            first=1;
+        }
+        for (int i=first;i<history.Length;i++)
         {
             if (stage>route.LastStage) return false;
             var proof=history[i];
@@ -132,6 +167,67 @@ public sealed partial class RunService
         if (p.Station is {History:{} log} && TrailProgress(route,log,p.Seq,out bool started,out var kills) && started)
             result.AddRange(route.Enemies.Where(e=>e.TodoIndex==p.Seq && !kills.Contains((int)e.LayoutInstanceId)));
     }
+
+    public QuestOutcome Scouts(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(ScoutRoute,op,kind,row,name,life);
+
+    // Keep the full range/kill prefix and append each distinct recovery. Neither
+    // a projected UI count nor the report seed alone authorizes the trade.
+    private static Proof ScoutRecovery(int npc,int ordinal) =>
+        new(new Stage(1,1,66894,3,138),ordinal,true,ActionKind.Recover,npc-1008684,npc,
+            npc==1008684 ? 4628578 : 4628579,Item:2001215);
+
+    internal static int ScoutMask(Proof[] history)
+    {
+        if (history.Length is <5 or >7 || !TrailProgress(ScoutRoute,history[..5],3,out _,out _)) return -1;
+        int mask=0;
+        for (int i=5;i<history.Length;i++)
+        {
+            int npc=history[i].Target;
+            if (npc is not (1008684 or 1008685) || history[i]!=ScoutRecovery(npc,i+1)) return -1;
+            int bit=1<<(npc-1008684);
+            if ((mask & bit)!=0) return -1;
+            mask|=bit;
+        }
+        return mask;
+    }
+
+    public QuestOutcome ScoutAction(Operation op,string kind,int npc,int instance,int eventItem) =>
+        store.Mutate(op,new {kind="scout-action",op.CharacterId,action=kind,npc,instance,eventItem},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66894) is not {} q || !ScoutsReady(q) ||
+                !log.Active.TryGetValue(66894,out var p) || log.Completed.Contains(66894) ||
+                p.Station is not {History:{} history} journal || p.ReportTradeConfirmed!=0)
+                return Refuse(kind,66894,"scouts-not-current");
+            int held=p.Counters.GetValueOrDefault("UI8BH");
+            switch (p.Seq,kind,npc,instance,eventItem)
+            {
+                case (1,"interact",1008683,4628572,2001214) when held==1 && history.Length==0:
+                    p.Station=journal with {History=[ScoutMedicine]};
+                    QuestRules.Advance(q,p);
+                    p.Counters.Clear();
+                    break;
+                case (3,"talk",1008684,4628578,0):
+                case (3,"talk",1008685,4628579,0):
+                    int mask=ScoutMask(history);
+                    if (mask is <0 or >2 || (mask & (1<<(npc-1008684)))!=0 ||
+                        held!=history.Length-5 || p.Counters.GetValueOrDefault("UI8AL")!=held)
+                        return Refuse(kind,66894,"invalid-scout-recovery");
+                    p.Station=journal with {History=[..history,ScoutRecovery(npc,history.Length+1)]};
+                    if (held==1) QuestRules.Advance(q,p);
+                    else p.Counters["UI8AL"]=p.Counters["UI8BH"]=1;
+                    break;
+                case (255,"hand-over",1006614,4266613,2001215) when held==2 && ScoutMask(history)==3:
+                    p.Counters["UI8BH"]=0;
+                    p.ReportTradeConfirmed=npc;
+                    break;
+                default: return Refuse(kind,66894,"invalid-scout-action");
+            }
+            return new QuestOutcome(kind,66894,true,null,QuestRules.View(66894,p),false,false,null,[],p.Slot);
+        });
 
     public QuestOutcome WhiteTrail(Operation op,string kind,int row,int name=0,long life=0) =>
         FieldTrailEvent(WhiteRoute,op,kind,row,name,life);

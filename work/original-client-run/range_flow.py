@@ -245,7 +245,7 @@ def on_client(bridge, op, payload, table=None):
             return
         if k[0] in (66728,66883) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
-        if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399)):
+        if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399),(66894,2,4628585)):
             # This is a server-position encounter, never a client range credit.
             return
         if k[0] == 66541:
@@ -375,6 +375,14 @@ def _evaluate(bridge, pos, now, table):
         _white_trail(bridge,rows,pos)
         # The generic seq2 set-counter record must not bypass the scene or the typed range op.
         rows=[r for r in rows if r['questId']!=66728]
+    if (territory==138 and not flow.open and (flow.plans.get(66894) or {}).get('trial')
+            and (flow.mirror.active.get(66894) or {}).get('scoutsStarted')==0):
+        key=(66894,2,4628585)
+        point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+        if point and point.get('_inv') and contains(point,pos) and key not in tracker_of(flow).sent:
+            tracker_of(flow).sent[key]='server-pos'
+            bridge.link.send(type='quest-op',op='range',questId=66894,seq=2,levelRow=4628585,listener=5000000,
+                             instance=4628585,scene=5,npc=0,result=1,source='server-pos',ctx=0)
     if (territory==137 and not flow.open and (flow.plans.get(69410) or {}).get('trial')
             and (flow.mirror.active.get(69410) or {}).get('chaseStarted')==0):
         key=(69410,5,8308399)

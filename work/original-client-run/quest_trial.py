@@ -696,6 +696,20 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66894:
+            required=('OF_SCOUTS','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK',
+                      'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE','OF_QUEST_EVENT_ENEMIES')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66894.json'))
+                    or q['requirements']['previous']!=[66892] or q['level']!=50
+                    or [s['seq'] for s in q['steps'] if s['type']=='station-proof']!=[1,2,3]
+                    or q['steps'][2].get('eventRange',{}).get('levelRow')!=4628585
+                    or [(e.get('bnpcBaseId'),e.get('bnpcNameId'),e.get('eventEnemy',{}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=[
+                            (2861,2677,4628586),(2862,2677,4628587),(2863,2677,4628588)]):
+                log('TRIAL 66894 requires medicine, range, three enemies and two distinct recoveries')
+                continue
         if qid==66883:
             required=('OF_INQUIRY','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE',
                       'OF_QUEST_RANGE_FALLBACK','OF_QUEST_ALLOW_HANDOVER')
@@ -863,6 +877,8 @@ def apply(plans, log=None, root=None):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if (qid,st['seq']) in ((66280,1),(66282,2)):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
+            if qid==66894 and st['seq'] in (1,2,3):
+                continue  # Targeted use, field ambush and no-scene recoveries.
             if qid==66883 and st['seq'] in (2,6):
                 continue  # Area and two individually routed deliveries.
             if qid in (66882,66888) and st['seq']==2:
