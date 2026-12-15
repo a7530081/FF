@@ -281,7 +281,8 @@ public sealed class Bridge : IDisposable
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(CompanyRescue.For(id) is not {} rescue ||
+                    territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -293,6 +294,7 @@ public sealed class Bridge : IDisposable
                 OreTrial = quests.Find(65843)?.IsTrial == true,
                 StoneTrial = quests.Find(66039)?.IsTrial == true,
                 RecoveryTrial = quests.Find(66154)?.IsTrial == true,
+                CompanyTrial = new[]{66216,66217,66218}.Any(id=>quests.Find(id)?.IsTrial==true),
                 SpeechTrial = quests.Find(66047)?.IsTrial==true,
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,

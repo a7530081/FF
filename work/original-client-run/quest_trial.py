@@ -555,6 +555,14 @@ def apply(plans, log=None, root=None):
                     [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(5,44)]):
                 log('TRIAL 66196 needs post-duty QB44 and prompt support')
                 continue
+        if qid in (66216,66217,66218):
+            import qb_prompt
+            if (not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',f'{qid}.json'))
+                    or [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']
+                       !=[(2,qb_prompt.COMPANY_BATTLES[qid][0])]):
+                log(f'TRIAL {qid} needs the crash site, crew prompt and matching company battle')
+                continue
         if qid==65879:
             import qb_prompt
             entrance=q['trial'].get('dutyEntrance') or {}
@@ -619,6 +627,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid in (66216,66217,66218) and st['seq']==2:
+                continue  # The crew prompt waits for the range; only battle victory can advance it.
             if qid==66047 and st['seq']==2:
                 continue  # Two waiting sites plus the Limsa NPC, not a single mandatory NPC.
             if qid==66158 and st['seq']==2 and st['type']=='interact-eobj':

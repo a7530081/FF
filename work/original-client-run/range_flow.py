@@ -191,7 +191,8 @@ def _counter_done(mirror, row):
 
 def _send(bridge, row, source, arg=None):
     msg = dict(type='quest-op', op='range', questId=int(row['questId']), levelRow=int(row['levelRow']), source=source, ctx=0)
-    if msg['questId']==66157:
+    if msg['questId']==66157 or (msg['questId'] in (66216,66217,66218)
+            and (bridge.evflow.plans.get(msg['questId']) or {}).get('trial')):
         msg['seq']=row['seq']
     if arg is not None:
         msg['arg'] = int(arg)
@@ -244,6 +245,9 @@ def on_client(bridge, op, payload, table=None):
             return
         if k[0] == 66541:
             return  # Workshop checks use the rider position after movement has been forwarded.
+        if k[0] in (66216,66217,66218) and (flow.plans.get(k[0]) or {}).get('trial'):
+            if not contains(row,d.get('pos')) or _why_not(flow,tracker,row) is not None:
+                return  # Do not suppress fallback on a rejected or premature client event.
         tracker.client_seen.add(k)
         why = _why_not(flow, tracker, row)
         if why is not None:

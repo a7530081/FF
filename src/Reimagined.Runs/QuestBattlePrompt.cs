@@ -47,7 +47,7 @@ public static class QuestBattlePrompt
         var rows = doc.RootElement.GetProperty("battles");
         foreach (var row in rows.EnumerateArray()) yield return row;
         if (Path.GetFileName(path) != "instance-bindings.json") yield break;
-        foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
+        foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (46,66216), (47,66218), (48,66217), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
         {
             if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
                 (qb is 11 or 35 or 38 or 45 or 63 or 65 or 86 && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1") ||
@@ -57,7 +57,8 @@ public static class QuestBattlePrompt
             using var trial = JsonDocument.Parse(File.ReadAllBytes(extra));
             var entries = trial.RootElement.GetProperty("battles");
             if (entries.GetArrayLength() == 1 && entries[0].GetProperty("questId").GetInt32() == quest &&
-                entries[0].GetProperty("questBattleId").GetInt32() == qb && (qb!=45 || IfritData(entries[0])))
+                entries[0].GetProperty("questBattleId").GetInt32() == qb && (qb!=45 || IfritData(entries[0])) &&
+                (CompanyRescue.For(quest) is not {} route || route.Binding(entries[0])))
                 yield return entries[0];
         }
     }
@@ -228,6 +229,7 @@ public static class QuestBattlePrompt
         private bool CookieReady { get; init; }
         public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
             (questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
+             CompanyRescue.For(questId) is {} route ? route.Enabled && g.Waive && g.QuestBattleId==route.Battle && g.AllBound :
              questId==65879 ? IfritTrial && g.Waive && g.QuestBattleId==45 && g.AllBound :
              questId==66087 ? ShadowTrial && g.Waive && g.QuestBattleId==38 && g.AllBound :
              questId==65872 ? CaptainTrial && g.Waive && g.QuestBattleId==39 && g.AllBound :

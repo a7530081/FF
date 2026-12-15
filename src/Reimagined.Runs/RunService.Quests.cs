@@ -121,6 +121,10 @@ public sealed partial class RunService
         if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+        if (q.IsTrial && CompanyRescue.For(questId) is {} route && (!route.Matches(q) || !rules.Catalog.Battles.Served(q.Id) ||
+            questRanges==null || !questRanges.Find(questId,route.Range).Any(r=>r is {Seq:2,EventType:QuestRangeTable.WithinRange,
+                Counter:"UI8BH",Threshold:1,ServerEffect:"set-counter"} && r.Territory==route.Zone)))
+            return Refuse("accept",questId,"company-rescue-unavailable");
         if (q.Id==65939 && q.IsTrial && (stationField==null || log.Active.ContainsKey(65940)))
             return Refuse("accept",questId,"lighthouse-unavailable");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("accept",questId,"severin-not-configured");
@@ -280,6 +284,19 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("emote", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("emote", questId, reason ?? "refused");
     });
 
+    public QuestOutcome CompanyVictory(Operation operation,int id,int battle,int launch,int territory,int npc,int site) =>
+        store.Mutate(operation,new {kind="company-victory",operation.CharacterId,id,battle,launch,territory,npc,site},state =>
+    {
+        var career=Own(state,operation);
+        var rules=QRules();
+        if (CompanyRescue.For(id) is not {} route || (battle,launch,territory,npc,site)!=(route.Battle,route.Zone,route.Arena,route.Crew,route.Site) ||
+            rules.Catalog.Find(id) is not {} q || !route.Matches(q) || !rules.Catalog.Battles.Served(id))
+            return Refuse("battle-result",id,"wrong-company-instance");
+        var (ok,reason,entry)=rules.BattleResult(LogOf(career),q,battle,true);
+        return ok ? new QuestOutcome("battle-result",id,true,null,entry,false,false,null,[],entry!.Slot)
+                  : Refuse("battle-result",id,reason ?? "refused");
+    });
+
     public QuestOutcome IfritVictory(Operation operation,int battle,int launch,int territory,int eobj,int site) =>
         store.Mutate(operation,new {kind="ifrit-victory",operation.CharacterId,battle,launch,territory,eobj,site},state =>
     {
@@ -315,7 +332,7 @@ public sealed partial class RunService
         var career = Own(state, operation);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
-        if (questId is 66196 or 65879 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
+        if (questId is 66196 or 65879 or 66216 or 66217 or 66218 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
                   : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);

@@ -418,6 +418,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66154 requires recovery actors, event enemies and report trade");
                 continue;
             }
+            if (CompanyRescue.For(id) is {} rescue && (!rescue.Enabled ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say($"QUEST TRIAL: {id} requires matching company battle, crash range and scenes");
+                continue;
+            }
             if (id==66047 && (!QuestRules.SpeechEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66047.json"))))
             {

@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,21 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--companies")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=CompanyCatalog(false);
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+        for(int i=0;i<3;i++)
+        {
+            var start=Fresh(job,cat,null);
+            RouteLevel(start,job,20);
+            No(start.QuestAccept(Op(),66216,1004884),"missing speeches");
+            start.QuestGrant(Op(),[66047]);
+            CompanyRun(job,cat,i);
+        }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--speeches")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -569,7 +584,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?SpeechCatalog(true):null;
+    var extension=copper?CompanyCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -587,6 +602,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             RecoveryRun(job4,extension!,permutation++);
             IfritRun(job4,extension!);
             SpeechRun(job4,extension!,SpeechOrders()[(permutation-1)%6]);
+            CompanyRun(job4,extension!,(permutation-1)%3);
         }
     }
     if(chain)
@@ -2277,6 +2293,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
                     && !world.TakeInquestPickup(who,2002279,4285063,tick),"rosary once");
                 continue;
             }
+            if(def.QuestBattleId is 46 or 47 or 48 && tick==2)
+                Need(!companions && field.Companions.Count==3 && story.Allies.Count==3,"three scripted rescue allies");
             if(def.QuestBattleId==45 && tick==2)
                 Need(!companions && field.Companions.Count==4 && story.Allies.Count==4,"QB45 four scripted allies");
             if(def.QuestBattleId==38)
@@ -5285,6 +5303,145 @@ void CheckSpeeches(string job,string order)
     No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
     Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
+QuestCatalog CompanyCatalog(bool chain)
+{
+    if(chain) SpeechCatalog(true);
+    string[] switches=["OF_SCENES_NEW","OF_ROOM_WARP","OF_QUEST_VARS","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK",
+        "OF_QB46","OF_QB47","OF_QB48","OF_QB_PROMPT","OF_DUTY","OF_E27_GC"];
+    foreach(var k in switches) Environment.SetEnvironmentVariable(k,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66216,66217,66218");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"company-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+    {
+        foreach(var (k,v) in new[]{("OF_QUEST_RANGE","0"),("OF_QUEST_RANGE_FALLBACK","0"),("OF_QB_BIND","strict"),
+            ("OF_QB_WIRE","noenemies"),("OF_QB_WIRE","seq=early"),("OF_QB46","0"),("OF_QB47","0"),("OF_QB48","0")})
+        {
+            var old=Environment.GetEnvironmentVariable(k);
+            Environment.SetEnvironmentVariable(k,v);
+            var denied=Read(k+v);
+            foreach(int id in new[]{66216,66217,66218})
+                if(!CompanyRescue.For(id)!.Enabled) Need(denied.Find(id)==null,"unsafe binding "+k);
+            Environment.SetEnvironmentVariable(k,old);
+        }
+    }
+    var cat=Read("on");
+    foreach(int id in new[]{66216,66217,66218})
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true} && cat.Battles.Served(id),"company trial "+id);
+    return cat;
+}
+
+void CompanyRun(string job,QuestCatalog cat,int index)
+{
+    var choices=new[]{
+    (Id:66216,Battle:46,Issuer:1004884,Officer:1002394,Crew:1004886,Site:4126725,Range:4126642,Zone:152,Territory:277),
+    (Id:66217,Battle:48,Issuer:1004885,Officer:1002388,Crew:1004888,Site:4126875,Range:4126868,Zone:135,Territory:279),
+    (Id:66218,Battle:47,Issuer:1004883,Officer:1002391,Crew:1004887,Site:4126792,Range:4126799,Zone:140,Territory:278)};
+    var b=choices[index];
+    int id=b.Id,zone=212;
+    int[] issuers=[4148860,4148862,4148861],cities=[132,128,130],officers=[3975025,4058244,3643460],
+        reports=[19,20,18],dyes=[5765,5738,5734],companies=[2,1,3];
+    System.Numerics.Vector3[] desks=[new(38.91f,1.2f,3.489f),new(36.463f,1.2f,4.693f),new(37.891f,1.2f,4.165f)],
+        offices=[new(-69.523f,-.501f,-9.976f),new(95.701f,40.25f,74.561f),new(-144.382f,4.1f,-107.22f)],
+        crews=[new(30.329f,8.42f,475.322f),new(389.242f,78.355f,-349.05f),new(160.79f,54.854f,-45.59f)],
+        centers=[new(51.829f,14.508f,479.192f),new(367.593f,81.198f,-366.941f),new(188.847f,52.593f,-44.046f)];
+    var feet=desks[index];
+    var ranges=QuestRangeTable.Load(root);
+    var s=Fresh(job,cat,null,true);
+    QuestHost Bind()
+    {
+        s.AttachQuestRange(ranges);
+        return new(s,_=>Op(),Console.WriteLine){CompanyTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    }
+    var bridge=Bind();
+    void Reload()
+    {
+        s=Fresh(job,cat,null,true);
+        bridge=Bind();
+        foreach(var other in choices.Where(o=>o.Id!=id))
+        {
+            No(s.QuestAccept(Op(),other.Id,other.Issuer),"other company");
+            No(s.QuestAccept(Op(),other.Id+3,other.Officer),"other oath");
+        }
+    }
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int site,int scene,bool cancel=false,int battle=0,int row=0)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["seq"]=seq,["op"]=op,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["cancelled"]=cancel,["questBattleId"]=battle,["levelRow"]=row,["choice"]=-1};
+        var r=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=r?["reward"];
+        return (bool?)r?["accepted"]==true;
+    }
+    bool Accept(bool cancel=false)=>Send("accept",0,b.Issuer,issuers[index],0,cancel);
+    Need(!Accept(true) && !Send("accept",0,b.Issuer,issuers[(index+1)%3],0) && Accept() && !Accept(),"recruitment");
+    Reload();
+    feet=offices[index];
+    bool Brief()=>Send("talk",1,b.Officer,officers[index],1);
+    Need(!Brief(),"officer zone");
+    zone=cities[index];
+    Need(Brief() && !Brief() && Active().Seq==2,"briefing");
+    zone=b.Zone;
+    feet=crews[index];
+    bool Visit()=>Send("range",2,0,0,0,row:b.Range);
+    Need(!Visit(),"crew outside crash cylinder");
+    feet=Reimagined.Server.FieldTerritory.Stand(manorMaps.Map(zone)!.Collision,centers[index],1.5f,8f)
+        ?? throw new InvalidDataException("crash floor "+id);
+    Need(!Send("range",2,0,0,0,row:choices[(index+1)%3].Range) && Visit() && !Visit(),"one crash visit");
+    Reload();
+    Need(Active().Counters["UI8BH"]==1 && Active().Seq==2,"crash persistence");
+    feet=crews[index];
+    int prompt=index==2?13:6;
+    var launch=new TownLocation(zone,feet.X,feet.Y,feet.Z,0);
+    var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    foreach(var result in new[]{"lost","timeout","abandoned","fight"})
+    {
+        Func<string>? finish=null;
+        var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,SourceTerritory=()=>zone,WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==b.Territory && def.QuestBattleId==b.Battle && story.Enemies.Count==9,"rescue arena");
+                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
+            }
+        };
+        var station=new StationTrial(new(false,StationTrial.BattleInstance),cat,s,_=>Op(),Console.WriteLine){Instance=battle};
+        bridge.StationBattleCheck=station.BattleCheck;
+        bridge.StationBattleEnter=station.BattleEnter;
+        Need(!Send("talk",2,b.Crew,b.Site,prompt) && !Send("battle-check",2,b.Crew,b.Site,5,battle:b.Battle)
+            && !Send("battle-enter",2,b.Crew,b.Range,prompt,battle:b.Battle)
+            && Send("battle-check",2,b.Crew,b.Site,prompt,battle:b.Battle) && battle.TakePendingEnter()==null,"crew prompt");
+        Need(Send("battle-enter",2,b.Crew,b.Site,prompt,battle:b.Battle) && battle.TakePendingEnter()!=null,"crew entry");
+        bool win=result=="fight";
+        var outcome=win?finish!():result;
+        Need(!win || outcome=="won","rescue outcome "+outcome+" "+job);
+        var answer=battle.Result(outcome)!.Value;
+        Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"single result");
+        var ret=JsonSerializer.SerializeToNode(battle.Return())!;
+        Need(battle.Return()==null && (int)ret["returnTerritory"]! ==zone && Math.Abs((double)ret["x"]!-launch.X)<.01,"crew return");
+        Reload();
+        Need(Active().Seq==(win?255:2),"rescue reload");
+    }
+    zone=cities[index];
+    feet=offices[index];
+    bool Report(bool cancel=false)=>Send("complete",255,b.Officer,officers[index],reports[index],cancel);
+    Need(!Report(true) && Report() && (int?)reward?["items"]?[0]?["item"]==dyes[index] &&
+        (int?)reward?["items"]?[0]?["qty"]==3 && !Report(),"dye once");
+    Reload();
+    Need(QuestRules.InitialCompany(s.GetQuestSnapshot(Op()).Completed)==0,"premature membership");
+    Yes(s.QuestAccept(Op(),id+3,b.Officer),"oath");
+    Reload();
+    Yes(s.QuestComplete(Op(),id+3,1005012,-1),"oath report");
+    Reload();
+    Need(QuestRules.InitialCompany(s.GetQuestSnapshot(Op()).Completed)==companies[index],"company persisted");
+    Console.WriteLine($"PASS company {job} {id} QB{b.Battle} and {id+3}");
 }
 
 static string[] SpeechOrders()=>["agm","amg","gam","gma","mag","mga"];

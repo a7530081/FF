@@ -55,6 +55,42 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool CompanyTrial { get; init; }
+
+    private bool CompanySite(CompanyRescue route,string action,JsonObject m)
+    {
+        if (!CompanyTrial || !route.Enabled || CurrentTerritory?.Invoke() is not {} zone ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null ||
+            (int?)m["eventItem"] is not (null or 0) || (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        if (action=="range") return seq==2 && I("levelRow")==route.Range && zone==route.Zone;
+        if (m["scene"]==null || action=="complete" && (int?)m["choice"]!=-1) return false;
+        int npc=I("npc"), site=I("instance"), scene=I("scene");
+        System.Numerics.Vector3? point=(route.Quest,zone,action,seq,npc,site,scene) switch
+        {
+            (66216,212,"accept",0,1004884,4148860,0)=>new(38.91f,1.2f,3.489f),
+            (66217,212,"accept",0,1004885,4148862,0)=>new(36.463f,1.2f,4.693f),
+            (66218,212,"accept",0,1004883,4148861,0)=>new(37.891f,1.2f,4.165f),
+            (66216,132,"talk",1,1002394,3975025,1) or (66216,132,"complete",255,1002394,3975025,19)
+                =>new(-69.523f,-.501f,-9.976f),
+            (66217,128,"talk",1,1002388,4058244,1) or (66217,128,"complete",255,1002388,4058244,20)
+                =>new(95.701f,40.25f,74.561f),
+            (66218,130,"talk",1,1002391,3643460,1) or (66218,130,"complete",255,1002391,3643460,18)
+                =>new(-144.382f,4.1f,-107.22f),
+            (_,_, "battle-check" or "battle-enter",2,_,_,_) when (zone,npc,site,scene,I("questBattleId"))==
+                (route.Zone,route.Crew,route.Site,route.Prompt,route.Battle)=>route.Quest switch
+                {
+                    66216=>new(30.329f,8.42f,475.322f),
+                    66217=>new(389.242f,78.355f,-349.05f),
+                    _=>new(160.79f,54.854f,-45.59f)
+                },
+            _=>null
+        };
+        return point.HasValue && System.Numerics.Vector3.DistanceSquared(feet,point.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==route.Quest && e.Seq==seq));
+    }
+
     internal bool SpeechTrial { get; init; }
 
     private bool SpeechSite(string action,JsonObject m)
@@ -438,6 +474,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
                         _ when q==65808 && QuestRules.ExchangeOn && name!="abandon" && !ExchangeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-exchange-site-or-item",null,false,false,null,[]),
+                        _ when CompanyRescue.For(q) is {} company && name!="abandon" && !CompanySite(company,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-company-site",null,false,false,null,[]),
+                        "range" when q is 66216 or 66217 or 66218 =>
+                            runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
                         _ when q==66047 && name!="abandon" && !SpeechSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-speech-site",null,false,false,null,[]),
                         _ when q==65879 && name!="abandon" && !IfritSite(name,m) =>

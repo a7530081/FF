@@ -867,6 +867,35 @@ def speech_ready(flow,s,seq,actor,site,head):
     return seq!=2 or (qv is not None and qv.target_done(active,66047,actor) is False)
 
 
+# Issuer in the Sands, recruiting officer in the city, then that officer's report.
+_COMPANY_NPCS={
+    66216:(1004884,4148860,132,1002394,3975025,19),
+    66217:(1004885,4148862,128,1002388,4058244,20),
+    66218:(1004883,4148861,130,1002391,3643460,18)}
+
+
+def _company_route(flow,s,qid,seq):
+    active=flow.mirror.active.get(qid) or {}
+    if (active.get('seq',0)!=seq or not (flow.plans.get(qid) or {}).get('trial')
+            or (not seq and not _available(flow.plans,flow.mirror,qid))):
+        return None
+    issuer,origin,city,officer,office,report=_COMPANY_NPCS[qid]
+    if seq==2:
+        if (active['vars'][1]>>4!=1 or qbp is None or not qbp.quest_served(qid)):
+            return None
+        battle,zone,npc,site,scene,_,_=qbp.COMPANY_BATTLES[qid]
+    elif seq in (1,255):
+        zone,npc,site,scene=city,officer,office,1 if seq==1 else report
+    elif seq==0:
+        zone,npc,site,scene=212,issuer,origin,0
+    else:
+        return None
+    if (flow.table.territory!=zone or s.ctx.get('base')!=npc
+            or (s.target!=((1<<32)|site) and flow.table.entity_of.get(('npc',site))!=s.target)):
+        return None
+    return site,scene
+
+
 def _disguise_route(flow,session,seq):
     route=_DISGUISE.get((seq,session.ctx['base']))
     active=flow.mirror.active.get(66110) or {}
@@ -1080,6 +1109,23 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest') in _COMPANY_NPCS and sst.rules:
+            qid,seq=s.ctx['quest'],s.ctx['seq']
+            route=_company_route(self,s,qid,seq)
+            action={0:'accept',1:'talk',2:'battle-enter',255:'complete'}[seq]
+            op=sst.rules[0]
+            reply=s.ctx.get('qbPrompt') or {}
+            if (not route or len(sst.rules)!=1 or route[1]!=run.it['headScene']
+                    or (op.get('questId'),op.get('op'),op.get('npc'))!=(qid,action,s.ctx['base'])
+                    or (seq==2 and (reply.get('phase')!='replied' or not reply.get('accepted')
+                        or reply.get('ctx') is None or reply.get('kind')!=10 or reply.get('scene')!=route[1]
+                        or reply.get('qb')!=qbp.COMPANY_BATTLES[qid][0] or reply.get('qb')!=op.get('questBattleId')
+                        or s.ctx.get('promptInstance')!=route[0]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[0],scene=route[1])
+            if seq==255:
+                op.update(choice=-1)
         if s.ctx.get('quest')==66047 and sst.rules:
             seq=s.ctx['seq']
             actor=s.ctx.get('eobj') or s.ctx['base']
@@ -1502,6 +1548,11 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
+                if (handler in _COMPANY_NPCS and s.ctx.get('quest')==handler
+                        and ((s.ctx['seq'] in (0,2) and list(params)!=[1])
+                             or (s.ctx['seq']==255 and list(params) not in ([1],[1,0],[1,0xffffffff])))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66047 and s.ctx.get('quest')==66047:
                     if ((scene==10 and list(params)!=[1]) or (scene in (7,9,11) and params)
                             or (scene==33 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
@@ -1744,6 +1795,19 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid in _COMPANY_NPCS and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_company_route(self,s,qid,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or it.get('completesStep')!=(seq!=2)
+                    or [x['scene'] for x in it['playPlan']]!=[route[1]]
+                    or [x['scene'] for x in it['scenes']]!=[route[1]]
+                    or (seq==2 and (stn is None or not stn.instance_prompt(qid,self.plans.step(qid,seq),it)))):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq,promptInstance=route[0])
+            self._scene_begin(s,step,it,'company-rescue' if seq==2 else it['stepType'])
             return
         if qid==66047 and plan.get('trial'):
             seq=act['seq'] if act else 0

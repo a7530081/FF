@@ -71,10 +71,13 @@ def probe():
             OF_QB_PROMPT='1',OF_QUEST_BATTLE='instance',OF_DUTY='1',OF_DUTY_COMBAT='1')
         ifrit=configs[city+'-ifrit']
         configs[city+'-speeches']=dict(ifrit,OF_QUEST_TRIAL=ifrit['OF_QUEST_TRIAL']+',66047')
+        speech=configs[city+'-speeches']
+        configs[city+'-companies']=dict(speech,OF_QUEST_TRIAL=speech['OF_QUEST_TRIAL']+',66216,66217,66218',
+            OF_QB46='1',OF_QB47='1',OF_QB48='1',OF_E27_GC='1',OF_QUEST_RANGE='1',OF_QUEST_RANGE_FALLBACK='1')
     # First unsupported station to probe, including both introductory entries.
     # At the company fork keep every alternative instead of overwriting by position.
     shared_end={'sastasha':28,'tamtara':30,'copperbell':33,'recovery':35,'burial':36,
-                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42}
+                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41}
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -110,6 +113,17 @@ def probe():
                         break
                     done.append(qid)
                 else:
+                    if suffix=='companies':
+                        assert done[-1]==66047
+                        def offered(extra):
+                            mirror.apply_sync(dict(active=[],completed=done+extra,attuned=[],level=50,jobId=job))
+                            return [i for i in range(66216,66222) if ev._available(plans,mirror,i)]
+                        assert offered([])==[66216,66217,66218],offered([])
+                        for i in range(66216,66219):
+                            assert offered([i])==[i+3],offered([i])
+                            assert not offered([i,i+3])
+                        checked+=1
+                        continue
                     assert len(done)==24
                     if profile=='limsa-envoy':
                         assert done[17:]==[65950,66225,66080,66226,66081,66082,66210], done
@@ -189,7 +203,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==132
-    print('PASS 132 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==140
+    print('PASS 140 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

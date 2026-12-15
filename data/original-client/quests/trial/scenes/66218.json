@@ -1,0 +1,435 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66218,
+ "nativeId": "ManWil302_00682",
+ "name": "前行之路（不滅隊）",
+ "level": 20,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1004883,
+    "define": "ACTOR0",
+    "name": "不滅隊軍官",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#6 == true and ret#10",
+       "args": "[1]"
+      },
+      {
+       "cond": "ret#6 == true and not (ret#10)",
+       "args": "[0]"
+      },
+      {
+       "cond": "not (ret#6 == true)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "FLAMEOFFICER",
+      "Q1"
+     ],
+     "talkLines": 6,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 212,
+    "levelRow": 4148861
+   }
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1002391,
+    "define": "ACTOR1",
+    "name": "不滅隊人事負責人",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 1,
+   "scenes": [
+    {
+     "scene": 1,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "FLAMEPERSONNEL",
+      "FLAMEPRIVATE",
+      "Q2"
+     ],
+     "talkLines": 12,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 1,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 130,
+    "levelRow": 3643460
+   }
+  },
+  {
+   "trigger": "talk",
+   "headScene": 13,
+   "confidence": "inferred-objective",
+   "playPlan": [
+    {
+     "scene": 13,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": {
+    "define": "QUESTBATTLE0",
+    "questBattleId": 47,
+    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+   },
+   "completesStep": false,
+   "sequence": 2,
+   "actor": {
+    "id": 1004887,
+    "define": "ACTOR4",
+    "name": "飛空艇乘務員",
+    "listenerKind": "npc"
+   },
+   "stepType": "quest-battle",
+   "scenes": [
+    {
+     "scene": 13,
+     "role": "quest-battle-prompt",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 0}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": true,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 47,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "needsFadeOrZoneMove": true,
+   "nextSequenceOnComplete": null,
+   "alignCost": null,
+   "label": "INFERRED, live OPEN",
+   "basis": [
+    "ACTOR4 at ToDo Level after EVENTRANGE0. Only battle victory advances."
+   ],
+   "placement": {
+    "territoryId": 140,
+    "levelRow": 4126792
+   }
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1002391,
+    "define": "ACTOR1",
+    "name": "不滅隊人事負責人",
+    "listenerKind": "npc",
+    "listenerRow": 15,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 18,
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 10}, {\"expr\": \"ret#10[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "FLAMEPERSONNEL"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 18,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 130,
+    "levelRow": 3643460
+   }
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 2,
+   "role": "outside trial"
+  },
+  {
+   "scene": 3,
+   "role": "outside trial"
+  },
+  {
+   "scene": 4,
+   "role": "outside trial"
+  },
+  {
+   "scene": 5,
+   "role": "outside trial"
+  },
+  {
+   "scene": 6,
+   "role": "outside trial"
+  },
+  {
+   "scene": 7,
+   "role": "outside trial"
+  },
+  {
+   "scene": 8,
+   "role": "outside trial"
+  },
+  {
+   "scene": 9,
+   "role": "outside trial"
+  },
+  {
+   "scene": 10,
+   "role": "outside trial"
+  },
+  {
+   "scene": 11,
+   "role": "outside trial"
+  },
+  {
+   "scene": 12,
+   "role": "outside trial"
+  },
+  {
+   "scene": 14,
+   "role": "outside trial"
+  },
+  {
+   "scene": 15,
+   "role": "outside trial"
+  },
+  {
+   "scene": 16,
+   "role": "outside trial"
+  },
+  {
+   "scene": 17,
+   "role": "outside trial"
+  },
+  {
+   "scene": 19,
+   "role": "outside trial"
+  },
+  {
+   "scene": 20,
+   "role": "outside trial"
+  },
+  {
+   "scene": 21,
+   "role": "outside trial"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": null,
+ "previousBuildDisagreements": [],
+ "override": "Trial only. Scene 5 identical to second battle prompt, trigger OPEN.",
+ "sapphireReferenceChain": null,
+ "questBattleIds": [
+  47
+ ],
+ "eventItemVars": [],
+ "e25cStaticRefinement": {
+  "tool": "work/e25c/tools/scene_event_order.py",
+  "refined": 4,
+  "created": 0,
+  "completesStepByAreaTarget": 0,
+  "readinessBefore": {
+   "stepsWithoutMapping": [
+    2
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "rules": [
+   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
+   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
+   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
+   "completesStep also for role area-target"
+  ],
+  "note": "see e25cPrevious / e25cCreated per interaction"
+ }
+}

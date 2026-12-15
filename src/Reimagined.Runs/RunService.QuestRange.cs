@@ -2,6 +2,65 @@ using System.Text.Json;
 
 namespace Reimagined.Runs;
 
+// Quest ids do not follow battle order. Keep each crew, crash cylinder and combat
+// binding together. Prompt scene 13 on the Flames crew is an inferred reassignment.
+public sealed record CompanyRescue(int Quest,int Battle,int Zone,int Arena,int Cfc,int Issuer,int Officer,int Crew,
+    int Site,int Prompt,int Range,double X,double Y,double Z,double Radius,double HalfHeight)
+{
+    public static CompanyRescue? For(int id) => id switch
+    {
+        66216=>new(id,46,152,277,340,1004884,1002394,1004886,4126725,6,4126642,51.8288,14.50813,479.1917,13.65084,8.351384),
+        66217=>new(id,48,135,279,342,1004885,1002388,1004888,4126875,6,4126868,367.5927,81.19747,-366.9415,16.96821,13.75731),
+        66218=>new(id,47,140,278,341,1004883,1002391,1004887,4126792,13,4126799,188.8474,52.59262,-44.04595,14.177,14.94599),
+        _=>null
+    };
+
+    public bool Enabled => QuestBattlePrompt.On && !QuestBattlePrompt.StrictBind && QuestRangeTable.SwitchOn &&
+        new[]{$"OF_QB{Battle}","OF_QUEST_RANGE_FALLBACK","OF_ROOM_WARP","OF_QUEST_VARS","OF_SCENES_NEW"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        !QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    public bool Matches(QuestDef q) => q.Id==Quest && q.IsTrial && q.Previous.SequenceEqual([66047]) &&
+        q.IssuerNpc==Issuer && q.ReceiverNpc==Officer && q.Rewards.OptionalItems.Count==0 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,255]) &&
+        q.Step(1) is {Type:"talk"} brief && brief.TargetNpcs.SequenceEqual([Officer]) &&
+        q.Step(2) is {Type:"quest-battle"} stage && stage.QuestBattleId==Battle && stage.TargetNpcs.SequenceEqual([Crew]) &&
+        q.Step(255) is {Type:"report"} report && report.TargetNpcs.SequenceEqual([Officer]);
+
+    public bool Binding(JsonElement b)
+    {
+        try
+        {
+            static int N(JsonElement e,string key)=>e.GetProperty(key).GetInt32();
+            if ((N(b,"questBattleId"),N(b,"hostTerritoryId"),N(b,"territoryTypeId"),N(b,"cfc"),N(b,"levelSync"))!=(Battle,Zone,Arena,Cfc,24) ||
+                (N(b,"promptSeq"),N(b,"battleSeq"),N(b,"promptScene"),N(b,"requestKind"),N(b,"resultSequence"))!=(2,2,Prompt,10,255)) return false;
+            var actor=b.GetProperty("promptActors").EnumerateArray().Single();
+            if (actor.GetProperty("kind").GetString()!="npc" || N(actor,"id")!=Crew || N(actor,"levelRow")!=Site) return false;
+            var allies=b.GetProperty("scriptAllies").EnumerateArray().ToArray();
+            (int,int,int)[] expected=Battle switch
+            {
+                46=>[(4103768,1017,1001),(4103769,1018,1176),(4103770,1019,999)],
+                47=>[(4105366,1024,994),(4105365,1025,1006),(4105364,1026,1005)],
+                _=>[(4105799,1030,1003),(4105800,1031,1002),(4105801,1032,1004)]
+            };
+            var enemies=b.GetProperty("enemies").EnumerateArray().ToArray();
+            var waves=b.GetProperty("scriptWaves").EnumerateArray().ToArray();
+            if (!waves.Select(w=>w.GetArrayLength()).SequenceEqual([2,2,4,1]) ||
+                !waves.SelectMany(w=>w.EnumerateArray()).Select(p=>p.GetString()).Order()
+                    .SequenceEqual(enemies.Select(e=>e.GetProperty("param").GetString()).Order())) return false;
+            return allies.Select(a=>(N(a,"levelRow"),N(a,"bnpcBaseId"),N(a,"bnpcNameId"))).SequenceEqual(expected) &&
+                allies.Select(a=>a.GetProperty("role").GetString()).SequenceEqual(["tank","healer","damage"]) &&
+                allies.All(a=>N(a,"wave")==1 && !string.IsNullOrWhiteSpace(a.GetProperty("name").GetString()) &&
+                    !string.IsNullOrWhiteSpace(a.GetProperty("param").GetString()) && double.IsFinite(a.GetProperty("yaw").GetDouble()) &&
+                    a.GetProperty("position").GetArrayLength()==3 && a.GetProperty("position").EnumerateArray().All(n=>double.IsFinite(n.GetDouble()))) &&
+                enemies.Length==9 && enemies.Select(e=>N(e,"levelRow")).Distinct().Count()==9 &&
+                enemies.Select(e=>e.GetProperty("param").GetString()).Distinct().Count()==9;
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or FormatException)
+        { return false; }
+    }
+}
+
 /// <summary>
 /// E26-ranges part A (switch OF_QUEST_RANGE=1, default off): one row of data/original-client/quests/range-triggers.json
 /// (tools/original-client/quests/build_range_triggers.py): a quest range listener (listener 5000000, TC Level row of Type 49).
@@ -89,6 +148,14 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
+        if (q.IsTrial && CompanyRescue.For(questId) is {} route)
+        {
+            if (!route.Enabled || !route.Matches(q) || p.Seq!=2 || levelRow!=route.Range || territory!=route.Zone ||
+                atSeq is not [{EventType:QuestRangeTable.WithinRange,Counter:"UI8BH",Threshold:1,ServerEffect:"set-counter"}] ||
+                atSeq[0].Territory!=territory || feet is not {} spot || !(Math.Abs(spot.Y-route.Y)<=route.HalfHeight &&
+                    Math.Pow(spot.X-route.X,2)+Math.Pow(spot.Z-route.Z,2)<=route.Radius*route.Radius))
+                return Refuse(name,questId,"outside-company-range");
+        }
         if (questId==66541)
         {
             if (!q.IsTrial || p.Seq is <5 or >7 || levelRow!=4322856+p.Seq-5 ||

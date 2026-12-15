@@ -102,11 +102,55 @@ def cookie_binding(b, env=None):
                  for x in b.get('enemies',[])] == [(3872242,549,30,'bound')])
 
 
+# Trial crash sites: quest -> QB, zone, actor, placement, scene, instance territory, CFC.
+COMPANY_BATTLES={
+    66216:(46,152,1004886,4126725,6,277,340),
+    66217:(48,135,1004888,4126875,6,279,342),
+    66218:(47,140,1004887,4126792,13,278,341)}
+
+
+_COMPANY_ALLIES={
+    46:[(4103768,1017,1001,'tank'),(4103769,1018,1176,'healer'),(4103770,1019,999,'damage')],
+    47:[(4105366,1024,994,'tank'),(4105365,1025,1006,'healer'),(4105364,1026,1005,'damage')],
+    48:[(4105799,1030,1003,'tank'),(4105800,1031,1002,'healer'),(4105801,1032,1004,'damage')]}
+
+
+def _company_binding(b,env):
+    qid=b['questId']
+    qb,zone,npc,site,scene,inst,cfc=COMPANY_BATTLES[qid]
+    if not (capability_on(env) and all(env.get(k)=='1' for k in (
+            f'OF_QB{qb}','OF_SCENES_NEW','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK','OF_ROOM_WARP','OF_QUEST_VARS'))
+            and str(qid) in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+            and (env.get('OF_QB_BIND') or '').strip().lower()!='strict'
+            and not {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))):
+        return False
+    try:
+        enemies=b['enemies']
+        party=b['scriptAllies']
+        waves=b['scriptWaves']
+        return ((b['questBattleId'],b['hostTerritoryId'],b['territoryTypeId'],b['cfc'],
+                 b['levelSync'],b['promptSeq'],b['battleSeq'],b['promptScene'],b['requestKind'],b['resultSequence'])
+                ==(qb,zone,inst,cfc,24,2,2,scene,10,255)
+                and [(a['kind'],a['id'],a['levelRow']) for a in b['promptActors']]==[('npc',npc,site)]
+                and len(enemies)==len({e['levelRow'] for e in enemies})==9
+                and all(e['status']=='bound' and e['bnpcNameId']>0 for e in enemies)
+                and [len(w) for w in waves]==[2,2,4,1]
+                and sorted(p for wave in waves for p in wave)==sorted(e['param'] for e in enemies)
+                and len({e['param'] for e in enemies})==9
+                and _script_allies(party,_COMPANY_ALLIES[qb]))
+    except (TypeError,AttributeError,KeyError,OverflowError):
+        return False
+
+
 def _ifrit_allies(party):
     # Keep in sync with QuestBattlePrompt.IfritData. The four roles are ordered.
-    import math
     expected=[(4098743,964,994,'tank'),(4098744,965,1007,'damage'),
               (4098745,966,1005,'damage'),(4098749,963,993,'healer')]
+    return _script_allies(party,expected)
+
+
+def _script_allies(party,expected):
+    import math
     if not isinstance(party,list) or len(party)!=len(expected):
         return False
     for ally,row in zip(party,expected):
@@ -184,6 +228,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId') in COMPANY_BATTLES:
+        return _company_binding(b,env)
     if b.get('questId')==65879:
         if not (capability_on(env) and all(env.get(k)=='1' for k in (
                 'OF_QB45','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_ROOM_WARP','OF_QUEST_VARS'))
@@ -360,6 +406,14 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.ctx.get('sceneMode')=='company-rescue':
+            battle,zone,npc,site,scene,_,_=COMPANY_BATTLES[run.q]
+            active=flow.mirror.active.get(run.q) or {}
+            if (kind!=10 or qb!=battle or run.cur!=scene or t['check']=='none' or active.get('seq')!=2
+                    or active['vars'][1]>>4!=1 or flow.table.territory!=zone or run.npc!=npc
+                    or s.ctx.get('promptInstance')!=site):
+                unlock(b,s,'wrong company rescue prompt or inactive crash site')
+                return True
         if s.ctx.get('sceneMode')=='ifrit-qb45' and (kind!=10 or qb!=45 or run.cur!=8 or t['check']=='none'):
             unlock(b, s, 'wrong Ifrit ambush prompt or missing check')
             return True
@@ -388,6 +442,8 @@ def on_client_trigger(b, p):
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
         if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
+        if s.ctx.get('sceneMode')=='company-rescue':
+            msg.update(instance=s.ctx['promptInstance'],scene=run.cur)
         if s.ctx.get('sceneMode')=='ifrit-qb45':
             msg['scene']=8
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s

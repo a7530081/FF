@@ -2606,6 +2606,15 @@ class BridgeConn(e3.E3):
             for tag in list(tracker.sent):
                 if tag[0] == 66541:
                     tracker.sent.pop(tag)
+        if (rgf is not None and self.evflow is not None and m.get('questId') in (66216,66217,66218)
+                and m.get('op')=='range' and m.get('accepted') is False
+                and (self.evflow.plans.get(m['questId']) or {}).get('trial')):
+            tracker=rgf.tracker_of(self.evflow)
+            for tag in list(tracker.sent):
+                if tag[0]==m['questId']:
+                    tracker.sent.pop(tag)
+                    tracker.client_seen.discard(tag)
+                    tracker.inside_since.pop(tag,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==66157
                 and m.get('op')=='range' and m.get('accepted') is False
                 and (self.evflow.plans.get(66157) or {}).get('trial')):
