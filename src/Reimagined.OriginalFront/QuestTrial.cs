@@ -446,6 +446,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65901 requires crate, single-item handover, object, scenes and seeds");
                 continue;
             }
+            if (id==65904 && (!RunService.InterceptEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65904.json"))))
+            {
+                say("QUEST TRIAL: 65904 requires intercept scenes, ranges and event enemies");
+                continue;
+            }
             if (id==65900 && (!RunService.MarketEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65900.json"))))
             {
@@ -885,6 +891,12 @@ public static class QuestTrial
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
                 // Qty in QuestStepDef only counts HUD-backed objectives. Validate the raw group here.
+                if (id==65904 && !new[]{3,4}.All(i=>q["steps"]?[i]?["todos"] is JsonArray {Count:1} objective &&
+                    (int?)objective[0]?["qty"]==3 && objective[0]?["counter"]==null))
+                {
+                    say("QUEST TRIAL: 65904 expects two groups of three without HUD counters");
+                    continue;
+                }
                 if (id==65900 && (q["steps"]?[2]?["todos"] is not JsonArray {Count:1} market ||
                     (int?)market[0]?["qty"]!=4 || market[0]?["counter"]!=null))
                 {

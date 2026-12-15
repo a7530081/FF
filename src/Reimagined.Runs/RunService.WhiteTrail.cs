@@ -147,6 +147,45 @@ public sealed partial class RunService
     internal static bool StrikeRecovered(QuestProgress p) => p.Station is {History:{Length:7} history} &&
         history[^1]==StrikeSearch && TrailProgress(StrikeRoute,history[..6],2,out _,out _);
 
+    public static bool InterceptEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        Environment.GetEnvironmentVariable("OF_INTERCEPT")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" && QuestBattlePrompt.TrialSelected("65904");
+
+    internal static bool InterceptReady(QuestDef q) => InterceptEnabled &&
+        q is {Id:65904,IsTrial:true,Level:50,Previous:[69424],IssuerNpc:1006646,ReceiverNpc:1006646,Trade:null,
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1006646]}, {Seq:1,Type:"talk",TargetNpcs:[1010924]},
+                {Seq:2,Type:"talk",TargetNpcs:[1010867]},
+                {Seq:3,Type:"station-proof",Kills:[],Qty:0,TodoCounter:null},
+                {Seq:4,Type:"station-proof",Kills:[],Qty:0,TodoCounter:null},
+                {Seq:5,Type:"talk",TargetNpcs:[1010876]}, {Seq:255,Type:"report",TargetNpcs:[1006646]}],
+            Rewards:{Gil:758,ExpFactor:20,Items:[],OptionalItems:[]}};
+
+    // ENEMY1 and ENEMY4 share base 3566. The two listeners use distinct Level rows.
+    private static readonly FieldTrail InterceptRoute = new(65904,4,
+        [
+            new(65904,3,5589314,53,"第三大隊劍鬥士",55,50,147,-255.662,60.3265,-63.7458,1.43625,null,"QST_GaiUse506 candidate"),
+            new(65904,3,5589315,3118,"第七大隊魔導先鋒",3566,50,147,-258.106,60.3189,-65.6291,1.64551,null,"QST_GaiUse506 inferred name"),
+            new(65904,3,5589318,61,"第三大隊旗手",64,50,147,-255.682,60.228,-67.0479,1.28121,null,"QST_GaiUse506 candidate"),
+            new(65904,4,5589325,59,"第三大隊騎士",62,50,147,-270.1,82.4444,-176.745,.721934,null,"QST_GaiUse506 candidate"),
+            new(65904,4,5589332,3118,"第七大隊魔導先鋒",3566,50,147,-265.858,82.2918,-178.668,1.22246,null,"QST_GaiUse506 inferred name"),
+            new(65904,4,5654263,3335,"第七大隊魔導死神",3657,50,147,-266.957,82.9632,-182.94,.336051,null,"QST_GaiUse506 candidate")
+        ],"range",InterceptReady,(seq,n)=>new(new Stage(1,1,65904,seq,147),n,true,ActionKind.EnterRange,0,5000000,
+            seq==3 ? 5584274 : 5584276),FirstStage:3);
+
+    public QuestOutcome Intercept(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(InterceptRoute,op,kind,row,name,life);
+
+    internal static bool InterceptComplete(QuestProgress p) =>
+        p.Station is {History:{} history} && TrailProgress(InterceptRoute,history,5,out _,out _);
+
+    internal static void InterceptCounters(QuestProgress p,SortedDictionary<string,int> counters)
+    {
+        if (p.Station is not {History:{} log} || !TrailProgress(InterceptRoute,log,p.Seq,out var started,out var kills)) return;
+        counters["interceptStarted"]=started?1:0;
+        counters["interceptKills"]=kills.Count;
+    }
+
     public static bool MarketEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_MARKET")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&

@@ -502,6 +502,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         MarketRun(pair.Item1,variant);
         CrateRun(pair.Item1,variant);
         TowerRun(pair.Item1,variant);
+        InterceptRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6990,6 +6991,126 @@ void CrateRun(string job,int index)
         Reload();
         Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"crate repeated award");
         Console.WriteLine($"PASS Crate {job} through 65901 pickup=1 delivery=1");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void InterceptRun(string job,int index)
+{
+    const int q=65904;
+    const string actor="test-character";
+    string[] gates=["OF_INTERCEPT","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65904");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"intercept-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe intercept "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"intercept opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(69424),"69424 required");
+        int zone=147;
+        var feet=new System.Numerics.Vector3(-29.937f,46.965f,32.56f);
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            InterceptTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            InterceptCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        var ops=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/codex/takeover3/arr-city-rules/intercept-ops.json")))!;
+        JsonNode? reply=null;
+        bool Send(int seq,Action<JsonObject>? alter=null)
+        {
+            var req=ops[seq.ToString()]!.DeepClone().AsObject();
+            alter?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            zone=146;
+            Need(!Send(seq),"intercept wrong territory "+seq);
+            zone=147;
+            Need(!Send(seq,r=>r["instance"]=0) && !Send(seq,r=>r["cancelled"]=true) &&
+                !Send(seq,r=>r["scene"]=8) && !Send(seq,r=>r["result"]=0),"intercept invalid site "+seq);
+            Need(Send(seq),"intercept stage "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq),"intercept duplicate "+seq);
+        }
+        Need(!Send(0,r=>r["raw"]=new JsonArray(0)) && !Send(0,r=>r.Remove("previousScene")),"intercept offer");
+        var leader=feet;
+        Visit(0,leader);
+        Visit(1,new(-72.124f,47,-8.849f));
+        feet=new(-133.928f,59.647f,-94.225f);
+        Need(!Send(2,r=>r["scene"]=16) && !Send(2,r=>r["scene"]=20),"intercept ambient");
+        Visit(2,feet);
+        int[][] rows=[[5589314,5589315,5589318],[5589325,5589332,5654263]];
+        int[][] bases=[[55,3566,64],[62,3566,3657]];
+        int[][] names=[[53,3118,61],[59,3118,3335]];
+        System.Numerics.Vector3[] triggers=[new(-257.42f,61.712f,-65.808f),new(-265.662f,84.268f,-178.491f)];
+        string? oldDeath=null;
+        for(int phase=0;phase<2;phase++)
+        {
+            int seq=phase+3;
+            var order=Enumerable.Range(0,3).Select(i=>(index+phase+(index%6<3?i:3-i))%3).ToArray();
+            feet=triggers[1-phase];
+            Need(Entry().Seq==seq && !s.QuestFieldSpawns(Op()).Any() && !Send(seq),"intercept distant trigger");
+            feet=triggers[phase];
+            Need(!Send(seq,r=>r["listener"]=5010000) && !Send(seq,r=>r["scene"]=phase==0?21:27) &&
+                !Send(seq,r=>r["levelRow"]=phase==0?5584276:5584274),"intercept invalid trigger");
+            feet=triggers[phase]+new System.Numerics.Vector3(6.2f,0,0);
+            Need(!Send(seq),"intercept outside radius "+seq);
+            feet=triggers[phase]+new System.Numerics.Vector3(0,3.6f,0);
+            Need(!Send(seq),"intercept other elevation "+seq);
+            Visit(seq,triggers[phase]);
+            if(phase==1)
+                Need(oldDeath!=null && !host.OnEnemyDefeated(3118,"previous",oldDeath).Any(),"intercept previous squad");
+            for(int i=0;i<3;i++)
+            {
+                feet=new(-110.363f,64.86f,-127.259f);
+                Need(!Send(5),"intercept early report");
+                var e=Entry();
+                Need(e.Seq==seq && e.Counters["interceptStarted"]==1 && e.Counters["interceptKills"]==i,
+                    $"intercept progress {seq} {i}");
+                var pending=s.QuestFieldSpawns(Op());
+                Need(pending.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(order.Skip(i).Select(k=>rows[phase][k]).Order()),
+                    $"intercept pending {seq} {i}");
+                int k=order[i],row=rows[phase][k],name=names[phase][k];
+                var mob=pending.Single(m=>m.LayoutInstanceId==row);
+                Need(mob.BNpcBaseId==bases[phase][k] && mob.BNpcNameId==name,"intercept identity "+row);
+                feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+                field=WesternWorld(s,job,147);
+                string dead=ConfirmFieldDeath(s,field,host,job,feet,q,seq,row,name,147);
+                if(phase==0 && k==1) oldDeath=dead;
+                field=null;
+                Reload();
+                Need(!host.OnEnemyDefeated(name,"stale",dead).Any(),"intercept replayed defeat");
+            }
+            Need(Entry().Seq==seq+1 && !s.QuestFieldSpawns(Op()).Any(),"intercept clear "+seq);
+        }
+        Visit(5,new(-110.363f,64.86f,-127.259f));
+        feet=leader;
+        Need(Entry().Seq==255 && !Send(255,r=>r["choice"]=0) && !Send(255,r=>r["raw"]=new JsonArray(0,0)) &&
+            Send(255),"intercept report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==758 && reply?["reward"]?["items"] is JsonArray {Count:0},"intercept reward "+reply);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"intercept duplicate reward");
+        Console.WriteLine($"PASS Intercept {job} through 65904 3+3 distinct rows order={index%6}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
