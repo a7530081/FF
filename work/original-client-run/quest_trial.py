@@ -300,6 +300,11 @@ def apply(plans, log=None, root=None):
                            or os.environ.get('OF_QUEST_VARS_SEED')=='off'):
             log('TRIAL 65697 needs QB14 and seeded handover')
             continue
+        if qid==65872:
+            import qb_prompt
+            if not qb_prompt.quest_served(qid):
+                log('TRIAL 65872 needs QB39 with the bound four waves, ally, scenes and late result')
+                continue
         if qid == 66080:
             import qb_prompt, station_flow
             battle = station_flow.instance_quests().get(qid) or {}

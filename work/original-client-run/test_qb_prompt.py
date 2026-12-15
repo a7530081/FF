@@ -497,20 +497,82 @@ for selection in (0,1):
     ret(b,66196,10,[selection])
     check('QB44 selection %d' % selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'))
     check('QB44 preserves original guard binding', b.evflow.scene_docs.interaction(66196,3,actor_id=1002285)['headScene']==9)
-for switches in ({}, dict(QB_BIND='strict', QB39='1'), dict(QB39='1', DUTY=None)):
-    env(**dict(TRIAL, **switches))
-    check('captain closed %s' % switches, 65872 not in qbp.served_quests())
-for selection in (0, 1):
-    env(**dict(TRIAL, QB39='1', QUEST_TRIAL='65872'))
-    b = bridge(140, active=[(65872, 1)], completed=[65870], level=14)
-    talk(b, obj(3931797), 65872)
-    check('captain prompt', 65872 in qbp.served_quests() and plays(b) == [2], b.logs[-4:])
-    client_ct(b, ct(slot=0, kind=10, qb=39, p4=1))
-    captain_checks = qops(b, 'battle-check')
-    check('captain check', len(captain_checks) == 1 and captain_checks[0]['npc'] == 1003816 and not qops(b, 'battle-enter'), captain_checks)
-    check_answer(b, True)
-    ret(b, 65872, 2, [selection])
-    check('captain choice %d' % selection, len(qops(b, 'battle-enter')) == selection and not qops(b, 'talk'))
+captain39 = dict(TRIAL, QB39='1', QUEST_TRIAL='65872', QUEST_REPORT_TRADE='1')
+for change in ([{k:None} for k in ('QUEST_TRIAL','QB39','DUTY','QB_PROMPT','QUEST_BATTLE','SCENES_NEW')]
+               + [dict(QB_BIND='strict'),dict(QB_WIRE='seq=early'),dict(QB_WIRE='noenemies')]):
+    env(**dict(captain39,**change))
+    check('captain closed %s' % change, 65872 not in qbp.served_quests())
+env(**captain39)
+binding39=stn.instance_quests()[65872]
+for key in ('scriptAllies','scriptWaves','enemies','promptActors','promptScene','requestKind','levelSync'):
+    check('captain needs '+key,not qbp.battle_entry_served({k:v for k,v in binding39.items() if k!=key}))
+b=bridge(140,completed=[65870],level=14)
+talk(b,obj(3629901),65872)
+check('captain offer',plays(b)==[0],b.logs[-4:])
+ret(b,65872,0,[1])
+check('captain accept', [o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+answer(b,entry=entry(65872,1))
+check('captain introduction',plays(b)==[0,1],b.logs[-4:])
+ret(b,65872,1,[0])
+check('captain closed introduction',not b.evflow.open)
+for incorrect in (obj(3931798),obj(3629823)):
+    b.c.sent.clear()
+    talk(b,incorrect,65872)
+    check('captain wrong site %s'%incorrect,not plays(b) and not b.evflow.open and not qops(b,'talk'))
+b.evmirror.active[65872]['vars'][0]=1
+talk(b,obj(3931797),65872)
+check('captain AL prevents repeat',not plays(b) and not b.evflow.open)
+b.evmirror.active[65872]['vars'][0]=0
+for accepted,selection in ((False,1),(True,0),(True,1)):
+    b.c.sent.clear()
+    talk(b,obj(3931797),65872)
+    check('captain prompt',65872 in qbp.served_quests() and plays(b)==[2],b.logs[-4:])
+    client_ct(b,ct(qb=39))
+    query=qops(b,'battle-check')[-1]
+    check('captain check',(query['questId'],query['seq'],query['npc'],query['instance'],query['questBattleId'])==
+          (65872,1,1003816,3931797,39) and not qops(b,'battle-enter'),query)
+    check_answer(b,accepted)
+    ret(b,65872,2,[selection])
+    check('captain %s choice %d'%(accepted,selection),len(qops(b,'battle-enter'))==int(accepted and selection)
+          and not qops(b,'talk') and b.evmirror.active[65872]['seq']==1)
+enter39,=qops(b,'battle-enter')
+check('captain entry location',(enter39['instance'],enter39['npc'],enter39['questBattleId'])==(3931797,1003816,39))
+# A successful battle is simulated by the host snapshot. The scene choice alone never completes the quest.
+b=bridge(140,active=[(65872,255)],completed=[65870],level=14)
+talk(b,obj(3629823),65872)
+check('captain reward',plays(b)==[9],b.logs[-4:])
+ret(b,65872,9,[1,0,0])
+check('captain complete', [o['op'] for o in ops(b)]==['complete'])
+answer(b,cleared=True,completeFlag=True)
+b.c.sent.clear()
+talk(b,obj(3629823),66164)
+check('sunset offer',plays(b)==[0],b.logs[-4:])
+ret(b,66164,0,[1])
+check('sunset accept',ops(b)[-1]['op']=='accept' and ops(b)[-1]['questId']==66164)
+answer(b,entry=entry(66164,255,counters={'UI8BH':1}))
+b=bridge(130,active=[(66164,255)],completed=[65872],level=14)
+b.evmirror.active[66164]['vars'][1]=16
+talk(b,obj(3146810),66164)
+check('sunset trade',plays(b)==[1],b.logs[-4:])
+ret(b,66164,1,[0])
+check('sunset cancel',not b.evflow.open and not ops(b))
+for accepted,left in ((False,1),(True,1),(True,0)):
+    b.c.sent.clear()
+    talk(b,obj(3146810),66164)
+    ret(b,66164,1,[1,0,0])
+    gift=ops(b)[-1]
+    check('sunset one letter', gift['op']=='hand-over' and gift['items']==[dict(eventItemId=2000396,count=1)] and
+          (gift['seq'],gift['instance'],gift['npc'],gift['scene'],gift['raw'])==(255,3146810,1001353,1,[1]))
+    answer(b,accepted=accepted,entry=entry(66164,255,counters={'UI8BH':left}) if accepted else None)
+    check('sunset confirmed %s BH%d'%(accepted,left),plays(b)==([1,2] if accepted and not left else [1]),b.logs[-4:])
+ret(b,66164,2,[0])
+b.c.sent.clear()
+talk(b,obj(3146810),66164)
+check('sunset resume reward without trade',plays(b)==[2],b.logs[-4:])
+ret(b,66164,2,[1,0,0])
+check('sunset complete once',len(qops(b,'complete'))==1 and len(qops(b,'hand-over'))==3)
+answer(b,cleared=True,completeFlag=True)
+check('sunset reported',66164 in b.evmirror.completed and not b.evflow.open)
 for overrides in ({}, dict(QB11='1'), dict(QUEST_EOBJ='1'), dict(QB11='1',QUEST_EOBJ='1',QB_BIND='strict')):
     env(**dict(TRIAL, **overrides))
     check('QB11 disabled %s' % overrides, 65981 not in qbp.served_quests())

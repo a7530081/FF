@@ -323,6 +323,43 @@ def build(*, guardian=False, relic=False, gridania=False, limsa=False, captain=F
             **(dict(waive=False, waiveReason=NO_WAIVE[qb]) if qb in NO_WAIVE else {}),
             sources=['TC TerritoryType %d, QuestBattle %d, ContentFinderCondition %d, Level, BNpcName (MEASURED-local)' % (t, qb, cfc),
                      rel(os.path.join(QB_DIR, '%d.json' % qb)), rel(DEFS), '%s "%s"' % (PLAN, section), SPEC]))
+    if captain:
+        b, = out
+        source = files[39]
+        lua_path = 'data/story/scenes/65872.json'
+        lua = load(os.path.join(ROOT, lua_path))
+        prompt_scene, = [s for s in lua['scenes'] if s['scene'] == source['entry']['promptScene']]
+        if (lua['defines']['QUESTBATTLE0']['value'] != 39 or
+                [a['args'] for a in prompt_scene['steps'] if a['method'] == 'YesNoQuestBattle'] != [[dict(define='QUESTBATTLE0')]] or
+                (levels[3931797]['Object'], levels[3931797]['Territory']) != (1003816, 140)):
+            raise SystemExit('QB39: review single-argument prompt and captain placement')
+        waves = source['adaptedProposal']['waves']
+        if ([(w['wave'], w['members'], w['trigger']) for w in waves] != [
+                (n, ['INIT_POP_%02d' % n], 'battle-start' if n == 1 else 'previous-wave-defeated') for n in range(1, 5)] or
+                [e['param'] for e in b['enemies']] != [w['members'][0] for w in waves] or
+                any(e['status'] != 'bound' for e in b['enemies']) or
+                any(max(abs(x-y) for x,y in zip(e['position'], point['position'], strict=True)) > .001
+                    for e,point in zip(b['enemies'], source['enemies']['layout'], strict=True))):
+            raise SystemExit('QB39: review four adapted waves and positions')
+        ally, = source['allies']['layout']
+        observed, = [r for r in load(OVERLAY)['rows'] if r['questBattleId'] == 39 and r['role'] == 'ally']
+        level = levels[ally['levelRow']]
+        if ((ally['param'], ally['levelRow'], ally['bnpcBaseId'], ally['levelType'], ally['territoryTypeId']) !=
+                ('INIT_P_POP_01', 4093947, 953, 9, 273) or
+                (level['Object'], level['Territory'], level['Type']) != (953, 273, 9) or
+                (observed['param'], observed['levelRow'], observed['bnpcBaseId'], observed['levelTerritory']) !=
+                ('INIT_P_POP_01', 4093947, 953, 273) or
+                (observed['status'], observed['matchLevel'], observed['bnpcNameId']) != ('bound', 'position', 1378) or
+                observed['name'] != names[1378]['Column0'] or observed['position'] != ally['position'] or
+                any(abs(level[k]-v) > .001 for k,v in zip('XYZ', ally['position'], strict=True)) or
+                abs(level['Yaw']-ally['yaw']) > .001):
+            raise SystemExit('QB39: review ally binding')
+        member = {k: ally[k] for k in ('param','levelRow','bnpcBaseId','position','yaw')}
+        member.update(bnpcNameId=observed['bnpcNameId'], name=observed['name'], wave=1, role='damage',
+                      nameplateCheck='OPEN', evidence='INFERRED name from position match. Role and arrival wave adapted.')
+        b.update(promptScene=prompt_scene['scene'], requestKind=10, scriptWaves=[w['members'] for w in waves],
+                 scriptAllies=[member], waveBasis='Adapted proposal in 39.json. Spawn order and timing not verified live.')
+        b['sources'].extend([lua_path, rel(OVERLAY)])
     if guardian:
         b, = out
         background = [e for e in b['enemies'] if e['param'].startswith('INIT_NOTAR_')]

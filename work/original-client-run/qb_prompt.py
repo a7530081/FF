@@ -102,6 +102,25 @@ def cookie_binding(b, env=None):
                  for x in b.get('enemies',[])] == [(3872242,549,30,'bound')])
 
 
+def captain_binding(b, env):
+    """SubWil088: exactly four scripted waves, with the captain's ally present."""
+    return (capability_on(env) and env.get('OF_QB39')=='1' and env.get('OF_SCENES_NEW')=='1'
+            and b.get('requestKind')==10 and b.get('levelSync')==18 and b.get('waive') is not False
+            and '65872' in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+            and (env.get('OF_QB_BIND') or '').strip().lower()!='strict'
+            and not {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))
+            and (b.get('questBattleId'),b.get('promptSeq'),b.get('battleSeq'),b.get('promptScene'),
+                 b.get('hostTerritoryId'),b.get('territoryTypeId'),b.get('cfc'))==(39,1,1,2,140,273,337)
+            and [(a.get('kind'),a.get('id')) for a in b.get('promptActors',[])]==[('npc',1003816)]
+            and [(a.get('param'),a.get('levelRow'),a.get('bnpcBaseId'),a.get('bnpcNameId'),a.get('wave'))
+                 for a in b.get('scriptAllies',[])]==[('INIT_P_POP_01',4093947,953,1378,1)]
+            and b.get('scriptWaves')==[['INIT_POP_%02d'%n] for n in range(1,5)]
+            and [(e.get('param'),e.get('levelRow'),e.get('bnpcBaseId'),e.get('bnpcNameId'),e.get('status'))
+                 for e in b.get('enemies',[])]==[
+                    ('INIT_POP_01',4093955,954,1381,'bound'),('INIT_POP_02',4093957,955,1380,'bound'),
+                    ('INIT_POP_03',4093961,956,1277,'bound'),('INIT_POP_04',4093962,956,1277,'bound')])
+
+
 def battle_entry_served(b, env=None):
     """Enemy gate of one instance-bindings.json battle entry, the same rule as QuestBattleInstanceHost.Enter: every enemy bound (status bound
     and a BNpcName id; with OF_QB_BIND=strict a data-level row (bindingLevel data, nameplate check OPEN) does not count), or names=candidate in OF_QB_WIRE and every enemy has a candidate id and name. Only the gated cookie trial can serve a closed binding.
@@ -109,6 +128,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId')==65872:
+        return captain_binding(b, env)
     en = b.get('enemies') or []
     if not en:
         return False
@@ -283,7 +304,7 @@ def on_client_trigger(b, p):
         # the same fields as the battle-enter the run sends after Yes (scene_flow.SceneRun.on_return + station_flow.rewrite_rules)
         msg = dict(type='quest-op', ctx=st['ctx'], op='battle-check', questId=run.q, questBattleId=qb, seq=run.it.get('sequence'), npc=run.npc or 0,
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18'):
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39'):
             msg['instance'] = s.ctx['promptInstance']
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
         if getattr(b, 'link', None) is not None:

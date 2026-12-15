@@ -954,10 +954,11 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18') and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             qid, seq, battle, scene, zone = {
                 'uldah-qb18': (65856, 4, 18, 17, 141),
+                'uldah-qb39': (65872, 1, 39, 2, 140),
                 'limsa-qb24': (65950, 3, 24, 4, 135),
                 'limsa-qb29': (66005, 4, 29, 19, 134),
                 'limsa-qb36': (66080, 2, 36, 4, 138),
@@ -965,7 +966,7 @@ class EventFlow:
             active = self.mirror.active.get(qid) or {}
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
                     or reply.get('qb') != battle or reply.get('scene') != scene or self.table.territory != zone
-                    or active.get('seq') != seq or (qid in (65856,65950,66080) and active['vars'][0] & 15)
+                    or active.get('seq') != seq or (qid in (65856,65872,65950,66080) and active['vars'][0] & 15)
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
                 sst.rules.clear()
             else:
@@ -1419,20 +1420,22 @@ class EventFlow:
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'ship-trade' if seq==3 else st['type'])
             return
-        if (qid in (65866,65868) and act and act['seq']==255 and handover_allowed()
+        if (qid in (65866,65868,66164) and act and act['seq']==255 and handover_allowed()
                 and all(os.environ.get(k)=='1' for k in ('OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_REPORT_TRADE'))
                 and os.environ.get('OF_QUEST_VARS_SEED')!='off'):
-            zone,npc,site,scene,item = (141,1001605,3955852,3,2000377) if qid==65866 else (140,1002058,3629823,1,2000381)
+            zone,npc,site,scene,item = {65866:(141,1001605,3955852,3,2000377),
+                                        65868:(140,1002058,3629823,1,2000381),
+                                        66164:(130,1001353,3146810,1,2000396)}[qid]
             it=scene_interaction(self.scene_docs,qid,self.plans.step(qid,255),base)
             amount=act['vars'][1]>>4
             items=[(x.get('eventItemId'),x.get('count',1)) for x in (it or {}).get('tradeItems',[])]
             if (not it or amount not in (0,1) or self.table.territory!=zone or base!=npc or s.target!=((1<<32)|site)
                     or [p['scene'] for p in it['playPlan']]!=[scene,scene+1]
                     or [(x['scene'],x['role']) for x in it['scenes']]!=[(scene,'item-hand-over'),(scene+1,'reward')]
-                    or not (items==[(item,1)] or (qid==65868 and items==[(item,1)]*2))):
+                    or not (items==[(item,1)] or (qid in (65868,66164) and items==[(item,1)]*2))):
                 self._finish(s,step)
                 return
-            # 65868 has two identical scene-map references, but NpcTrade requests ITEM0 x1.
+            # 65868 and 66164 have two identical scene-map references, but NpcTrade requests ITEM0 x1.
             it=dict(it,tradeItems=[dict(eventItemId=item,count=1)])
             if not amount:
                 it.update(headScene=scene+1,scenes=it['scenes'][1:],playPlan=[dict(scene=scene+1,playAfter=None,when=None)])
@@ -1527,6 +1530,28 @@ class EventFlow:
                 it=dict(it,scenes=[dict(it['scenes'][0],role=mode)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,mode)
+            return
+        if qid==65872 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route={0:(1002071,3629901,[0,1]),1:(1003816,3931797,[2]),255:(1002058,3629823,[9])}.get(seq)
+            st=self.plans.step(qid,seq)
+            if (not route or not st or self.table.territory!=140 or base!=route[0] or s.target!=((1<<32)|route[1])
+                    or (seq==0 and not _available(self.plans,self.mirror,qid))
+                    or (seq==1 and act['vars'][0]&15)):
+                self._finish(s,step)
+                return
+            it=scene_interaction(self.scene_docs,qid,st,base)
+            if (not it or [x['scene'] for x in it['playPlan']]!=route[2]
+                    or [x['scene'] for x in it['scenes']]!=route[2]
+                    or (seq==1 and (it['scenes'][0]['role']!='quest-battle-prompt'
+                        or (it['scenes'][0].get('startsQuestBattle') or {}).get('questBattleId')!=39))
+                    or (seq!=1 and any(x.get('startsQuestBattle') for x in it['scenes']))):
+                self._finish(s,step)
+                return
+            if seq==1:
+                s.ctx['promptInstance']=route[1]
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'uldah-qb39' if seq==1 else st['type'])
             return
         if qid == 65856 and plan.get('trial') and act and act['seq'] == 4:
             # Only ACTOR6 at the ruins asks about QB18. AL is the battle flag in this phase.

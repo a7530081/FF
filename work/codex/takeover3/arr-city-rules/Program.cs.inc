@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -409,6 +409,12 @@ if(limsaEnvoyOnly)
     return;
 }
 
+if(limsaBattleOnly && args[2]=="--uldah-captain")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    CaptainFieldCheck.Run(root,tmp,StageWaves);
+    return;
+}
 if(limsaBattleOnly && args[2]=="--uldah-cookie")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -1953,6 +1959,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
                     && !world.TakeInquestPickup(who,2002279,4285063,tick),"rosary once");
                 continue;
             }
+            if(def.QuestBattleId==39)
+                Need(field.Companions.Count==1,"QB39 party "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(def.QuestBattleId==12)
                 Need(field.Companions.Count==(view.Wave==4?6:4),"QB12 party "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(seen.Add(view.Wave))
@@ -5284,7 +5292,7 @@ void CheckCaptain(string job,QuestCatalog cat,IReadOnlyDictionary<int,QuestBattl
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
     var battle=new QuestBattleInstanceHost(table,cat,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
     {
-        DutyOn=()=>true,
+        DutyOn=()=>true, SourceTerritory=()=>140,
         EnterWorld=(def,story,comp)=>
         {
             Need(def.TerritoryTypeId==273 && def.Cfc==337 && story.Enemies.Count()==4,"QB39 instance");
@@ -5293,13 +5301,13 @@ void CheckCaptain(string job,QuestCatalog cat,IReadOnlyDictionary<int,QuestBattl
     };
     var st=new StationTrial(StationTrial.Parse(null,"instance",""),cat,s,_=>Op(),_=>{}) {Instance=battle};
     No(st.BattleCheck(id,37,npc,0,0),"foreign battle");
-    No(st.BattleEnter(id,39,1004307,0,0),"foreign actor");
+    No(st.BattleEnter(id,39,1004307,0,3931797),"foreign actor");
     No(st.BattleEnter(id,39,0,2001852,0),"object is not captain");
-    Yes(st.BattleCheck(id,39,npc,0,0),"captain check");
+    Yes(st.BattleCheck(id,39,npc,0,3931797),"captain check");
     Need(Seq()==1 && battle.TakePendingEnter()==null,"check is read-only");
     foreach(var outcome in new[]{"lost","won"})
     {
-        Yes(st.BattleEnter(id,39,npc,0,0),"captain enter");
+        Yes(st.BattleEnter(id,39,npc,0,3931797),"captain enter");
         Need(Seq()==1 && battle.TakePendingEnter()!=null,"captain stays at prompt");
         var r=battle.Result(outcome)!.Value;
         Need(r.Quest.Count==(outcome=="won"?1:0) && r.Quest.All(x=>x.Accepted),"captain result");
@@ -5808,7 +5816,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB11","OF_QB12","OF_QB14","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_TRIAL","OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB11","OF_QB12","OF_QB14","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -5816,6 +5824,7 @@ try
 {
     foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,flag switch
     {
+        "OF_QUEST_TRIAL" => "65872",
         "OF_QUEST_BATTLE" => "instance",
         "OF_QB_WIRE" or "OF_QB_BIND" or "OF_NO_TRAVEL" => null,
         _ => "1"

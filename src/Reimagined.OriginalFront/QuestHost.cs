@@ -240,7 +240,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             m["items"] is not JsonArray {Count:1} cookies || cookies[0] is not JsonObject cookie ||
                             (int?)cookie["eventItemId"]!=2000239 || ((int?)cookie["count"]??1)!=1) =>
                             new QuestOutcome(name,q,false,"invalid-cookie-delivery",null,false,false,null,[]),
-                        "hand-over" when q is 65866 or 65868 && Reimagined.Runs.QuestVars.On && Reimagined.Runs.QuestVars.SeedOn &&
+                        "hand-over" when q is 65866 or 65868 or 66164 && Reimagined.Runs.QuestVars.On && Reimagined.Runs.QuestVars.SeedOn &&
                             Environment.GetEnvironmentVariable("OF_QUEST_REPORT_TRADE")=="1" &&
                             Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
                             (I("seq")!=255 || (bool?)m["cancelled"]==true ||
@@ -248,7 +248,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             m["items"] is not JsonArray {Count:1} delivery || delivery[0] is not JsonObject parcel ||
                             (int?)parcel["count"]!=1 ||
                             (q,CurrentTerritory?.Invoke(),npc,I("instance"),I("scene"),(int?)parcel["eventItemId"]) is not
-                                ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381))) =>
+                                ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381) or
+                                 (66164,130,1001353,3146810,1,2000396))) =>
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
                         _ when q==66039 && name is "accept" or "complete" or "interact" or "hand-over" &&
                             (!StoneTrial || !EventEnemiesOn || CurrentTerritory?.Invoke()!=140 || (bool?)m["cancelled"]==true) =>
@@ -333,7 +334,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"wrong-qb11-phase",null,false,false,null,[]),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
-                        "battle-result" when q is 65856 or 66080 or 65950 or 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
+                        "battle-result" when q is 65856 or 65872 or 66080 or 65950 or 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" when I("cfcId") is 16 or 830 &&

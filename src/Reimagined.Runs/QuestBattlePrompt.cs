@@ -75,6 +75,36 @@ public static class QuestBattlePrompt
         ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("65856") &&
         !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
 
+    private static bool CaptainTrial => !StrictBind && Environment.GetEnvironmentVariable("OF_QB39")=="1" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("65872") &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    private static bool CaptainData(JsonElement b)
+    {
+        try
+        {
+            int N(string key)=>b.GetProperty(key).GetInt32();
+            if ((N("questBattleId"),N("hostTerritoryId"),N("territoryTypeId"),N("cfc"),N("levelSync"))!=(39,140,273,337,18) ||
+                (N("promptSeq"),N("battleSeq"),N("promptScene"),N("requestKind"))!=(1,1,2,10) ||
+                b.GetProperty("promptActors").GetArrayLength()!=1 ||
+                b.GetProperty("promptActors")[0].GetProperty("kind").GetString()!="npc" ||
+                b.GetProperty("promptActors")[0].GetProperty("id").GetInt32()!=1003816) return false;
+            var ally=b.GetProperty("scriptAllies").EnumerateArray().Single();
+            if (ally.GetProperty("param").GetString()!="INIT_P_POP_01" || ally.GetProperty("levelRow").GetInt32()!=4093947 || ally.GetProperty("bnpcBaseId").GetInt32()!=953 ||
+                ally.GetProperty("bnpcNameId").GetInt32()!=1378 || ally.GetProperty("wave").GetInt32()!=1) return false;
+            string[] order=["INIT_POP_01","INIT_POP_02","INIT_POP_03","INIT_POP_04"];
+            var actors=b.GetProperty("enemies").EnumerateArray().ToDictionary(e=>e.GetProperty("param").GetString()!);
+            return actors.Keys.SequenceEqual(order) && b.GetProperty("scriptWaves").EnumerateArray()
+                .Select(w=>w.EnumerateArray().Single().GetString()).SequenceEqual(order) &&
+                order.Select(k=>actors[k]).Select(e=>(e.GetProperty("levelRow").GetInt32(),
+                    e.GetProperty("bnpcBaseId").GetInt32(),e.GetProperty("bnpcNameId").GetInt32()))
+                    .SequenceEqual([(4093955,954,1381),(4093957,955,1380),(4093961,956,1277),(4093962,956,1277)]);
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or FormatException)
+        { return false; }
+    }
+
     private static bool CookieData(string path)
     {
         var folder=Path.Combine(Path.GetDirectoryName(path)??"", "..","quests","trial");
@@ -129,6 +159,7 @@ public static class QuestBattlePrompt
         private bool CookieReady { get; init; }
         public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
             (questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
+             questId==65872 ? CaptainTrial && g.Waive && g.QuestBattleId==39 && g.AllBound :
              g.Waive && (g.AllBound || (CandidateNames && g.AllCandidate)));
 
         public IReadOnlyList<int> ServedQuests() => byQuest.Keys.Where(Served).Order().ToArray();
@@ -146,6 +177,7 @@ public static class QuestBattlePrompt
                 var cand = enemies.Length > 0 && enemies.All(e => e.TryGetProperty("candidate", out var c) && c.ValueKind == JsonValueKind.Object && N(c, "bnpcNameId") > 0
                     && c.TryGetProperty("name", out var nm) && nm.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(nm.GetString()));
                 var waive = !(b.TryGetProperty("waive", out var w) && w.ValueKind == JsonValueKind.False);
+                if (N(b,"questId")==65872) bound &= CaptainData(b);
                 d[N(b, "questId")] = new BattleGate(N(b, "questId"), N(b, "questBattleId"), waive, bound, strict, cand);
             }
             return new BattleTable(d) { CookieReady=CookieTrial && CookieData(path) };

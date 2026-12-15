@@ -503,6 +503,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
             q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
             q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
+        if (q.Id==65872 && (!q.IsTrial || !Catalog.Battles.Served(q.Id) ||
+            q.Step(1) is not {Type:"quest-battle",QuestBattleId:39,TargetNpcs:[1003816]} || q.NextSeq(1)!=255))
+            return "captain-route-unavailable";
         if (StoneRoute(q) && !StoneReady(q)) return "stone-route-unavailable";
         if (q.Id==65843 && q.IsTrial && q.Step(1) is {Type:"kill"} ore && !OreStep(ore)) return "ore-invalid-placement";
         if (q.Id==65697 && q.IsTrial && log.Active.ContainsKey(65692)) return "relic-conflict";
@@ -984,6 +987,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "quest-battle") return (false, "not-a-battle-step", null);
         var known = st.QuestBattleId != 0 ? [st.QuestBattleId] : q.QuestBattleIds;
         if (questBattleId <= 0 || !known.Contains(questBattleId)) return (false, "wrong-battle", null);
+        if (q.Id==65872 && (!q.IsTrial || !Catalog.Battles.Served(q.Id) || questBattleId!=39 ||
+            p.Seq!=1 || p.Counters.GetValueOrDefault("UI8AL")!=0)) return (false,"captain-battle-unavailable",null);
         if (q.Id is 66216 or 66217 or 66218 && (p.Seq != 2 || p.Counters.GetValueOrDefault("UI8BH") != 1 ||
             (q.Id,questBattleId) is not ((66216,46) or (66217,48) or (66218,47))))
             return (false, "company-range-required", null);
@@ -1344,7 +1349,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.ReportTradeConfirmed=npc;
             return (true,null,View(q.Id,p));
         }
-        if (q.Id is 65866 or 65868 && ReportTrades && QuestVars.On && QuestVars.SeedOn)
+        if (q.Id is 65866 or 65868 or 66164 && ReportTrades && QuestVars.On && QuestVars.SeedOn)
         {
             if (p.Seq!=255 || npc!=q.ReceiverNpc || q.Step(255)?.ReportTradeNpc!=npc ||
                 p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"courier-item-required",null);
