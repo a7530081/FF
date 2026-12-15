@@ -386,6 +386,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==66156 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || !Reimagined.Runs.QuestVars.SeedOn ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66156.json"))))
+            {
+                say("QUEST TRIAL: 66156 requires burial scenes, both object placements and item counters");
+                continue;
+            }
             if (id==66154 && (new[]{"OF_QUEST_EVENT_ENEMIES","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66154.json"))))

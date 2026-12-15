@@ -287,6 +287,7 @@ public sealed class Bridge : IDisposable
                 OreTrial = quests.Find(65843)?.IsTrial == true,
                 StoneTrial = quests.Find(66039)?.IsTrial == true,
                 RecoveryTrial = quests.Find(66154)?.IsTrial == true,
+                BurialTrial = quests.Find(66156)?.IsTrial == true,
                 OreActors = ()=>fields.QuestMonsters(CharacterId).Select(m=>m.Id),
                 ShipPartsTrial = quests.Find(65951)?.ShipParts == true,
                 ShipPartActors = ()=>fields.QuestMonsters(CharacterId).Select(m=>m.Id),

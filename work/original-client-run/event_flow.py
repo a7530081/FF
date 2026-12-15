@@ -967,6 +967,26 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==66156 and sst.rules:
+            seq=s.ctx['seq']
+            active=self.mirror.active.get(66156) or {}
+            op=sst.rules[0]
+            route={0:('accept',1003929,3967311,0),1:('talk',1005136,4175947,1),
+                   2:('interact',2001657,4101645,2),3:('interact',2001658,4101646,5),
+                   4:('talk',1005136,4175947,9),5:('talk',1003969,4101683,12),
+                   255:('complete',1003929,3967311,16)}.get(seq)
+            if (not route or len(sst.rules)!=1 or self.table.territory!=145 or active.get('seq',0)!=seq
+                    or (not seq and not _available(self.plans,self.mirror,66156))
+                    or (op.get('questId'),op.get('op'),op.get('eobj') or op.get('npc'))!=(66156,*route[:2])
+                    or (seq in (2,3) and (op.get('instance')!=route[2] or active['vars'][1]>>4!=int(seq==2)
+                        or op.get('eventItem')!=(2000517 if seq==2 else None)))
+                    or (s.target!=((1<<32)|route[2]) and self.table.entity_of.get(
+                        ('eobj' if seq in (2,3) else 'npc',route[2]))!=s.target)):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[2],scene=route[3])
+            if seq in (2,3):
+                op.update(result=1)
         if s.ctx.get('quest')==66154 and sst.rules:
             seq=s.ctx['seq']
             active=self.mirror.active.get(66154) or {}
@@ -1291,6 +1311,10 @@ class EventFlow:
                 step.notes.append('return while waiting for the rules host ignored')
                 return step
             if s.ctx.get('run') is not None:
+                # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if handler==66156 and ((scene==5 and params) or (scene==16 and len(params)!=2)):
+                    self._finish(s,step,result=0)
+                    return step
                 self._scene_apply(s, step, s.ctx['run'].on_return(scene, list(params)))
                 return step
             if s.cur is None or scene != s.cur['scene']:
@@ -1597,6 +1621,24 @@ class EventFlow:
                 it.update(headScene=scene+1,scenes=it['scenes'][1:],playPlan=[dict(scene=scene+1,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=255,baronTrade=(zone,npc,site,scene))
             self._scene_begin(s,step,it,'report')
+            return
+        if qid==66156 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            site={1003929:3967311,1005136:4175947,1003969:4101683}.get(base)
+            scene={(0,1003929):0,(1,1005136):1,(2,1005136):4,(4,1005136):9,
+                   (5,1003969):12,(5,1005136):13,(255,1003929):16,(255,1005136):17,
+                   (255,1003969):18}.get((seq,base))
+            st=self.plans.step(qid,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and st else None
+            if (not it or not site or scene is None or self.table.territory!=145
+                    or (s.target!=((1<<32)|site) and self.table.entity_of.get(('npc',site))!=s.target)
+                    or (not seq and not _available(self.plans,self.mirror,qid))
+                    or [p['scene'] for p in it['playPlan']]!=[scene] or [p['scene'] for p in it['scenes']]!=[scene]
+                    or bool(it['completesStep'])!=(scene in (0,1,9,12,16))):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid==66154 and plan.get('trial'):
             seq=act['seq'] if act else 0

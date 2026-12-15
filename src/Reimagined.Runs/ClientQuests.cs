@@ -169,6 +169,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="eobj-interact" && q is {Id:66156,IsTrial:true} ? BurialReady(q) :
         capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
             ? Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
               (q.Id==66196
@@ -177,6 +178,18 @@ public sealed class QuestCatalog
                   ? q.Step(2) is {Type:"instance-entry",DutyClearCfcId:2} && q.InstanceCfcIds.SequenceEqual([2])
                   : q.Step(4) is {Type:"instance-entry",DutyClearCfcId:4} && q.InstanceCfcIds.SequenceEqual([4]))
             : Served(capability) && (capability != QuestBattlePrompt.Capability || Battles.Served(q.Id));
+
+    internal static bool BurialReady(QuestDef q) =>
+        QuestVars.On && QuestVars.SeedOn && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        q.Previous.SequenceEqual([66155]) && q.IssuerNpc==1003929 && q.ReceiverNpc==1003929 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1005136]} &&
+        q.Step(2) is {Type:"interact-eobj"} place && place.TargetEobjPlacements.SetEquals([(2001657,4101645)]) &&
+        q.Step(3) is {Type:"interact-eobj"} bury && bury.TargetEobjPlacements.SetEquals([(2001658,4101646)]) &&
+        q.Step(4) is {Type:"talk",TargetNpcs:[1005136]} && q.Step(5) is {Type:"talk",TargetNpcs:[1003969]} &&
+        q.Vars?.At(2)?.Items is [{EventItemId:2000517,Var:"UI8BH",Seed:1}] &&
+        q.Vars?.At(3)?.Items is [{EventItemId:2000517,Var:"UI8BH",Seed:0}];
 
     /// <summary>E24 (IC-QGEN-1): a quest a new player can actually finish on this route: listed, every capability served by the front, and its
     /// previous quests (join all/any, aliases count) reachable the same way. Used by the interim skill-lock rule, so listing a quest whose chain
@@ -527,6 +540,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65872 && (!q.IsTrial || !Catalog.Battles.Served(q.Id) ||
             q.Step(1) is not {Type:"quest-battle",QuestBattleId:39,TargetNpcs:[1003816]} || q.NextSeq(1)!=255))
             return "captain-route-unavailable";
+        if (q.Id==66156 && q.IsTrial && !QuestCatalog.BurialReady(q)) return "burial-route-unavailable";
         if (StoneRoute(q) && !StoneReady(q)) return "stone-route-unavailable";
         if (q.Id==65843 && q.IsTrial && q.Step(1) is {Type:"kill"} ore && !OreStep(ore)) return "ore-invalid-placement";
         if (q.Id==65697 && q.IsTrial && log.Active.ContainsKey(65692)) return "relic-conflict";
@@ -857,6 +871,10 @@ public sealed class QuestRules(QuestCatalog catalog)
             (!st.TargetEobjPlacements.Contains((eobj,instance)) || QuestVars.Rule8(q,2)?.Target(eobj) is null))
             return (false, "unverified-fragment", null);
         // Two overlapping burial objects represent different stages. Require the matching placement.
+        if (q.Id==66156 && q.IsTrial && (!QuestCatalog.BurialReady(q) ||
+            (p.Seq,eobj,instance,eventItem,p.Counters.GetValueOrDefault("UI8BH")) is not
+            ((2,2001657,4101645,2000517,1) or (3,2001658,4101646,0,0))))
+            return (false,"wrong-burial-item",null);
         if (q.Id == 66156 && p.Seq is 2 or 3 && !st.TargetEobjPlacements.Contains((eobj, instance)))
             return (false, "wrong-eobj-instance", null);
         // When the request names a placement, reject a Level row explicitly bound to a different target.

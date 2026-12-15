@@ -33,6 +33,29 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    internal bool BurialTrial { get; init; }
+    // Two objects occupy the same patch of ground. The keeper also speaks twice.
+    // Bind the requested scene to the active stage as well as the actor and position.
+    private bool BurialSite(string action,JsonObject m)
+    {
+        if (!BurialTrial || CurrentTerritory?.Invoke()!=145 || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        if (action=="interact" && I("result")!=1 || action=="complete" && m["choice"]==null) return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",0,1003929,0,3967311,0,0) or ("complete",255,1003929,0,3967311,16,0)=>new(-378.653f,-55.772f,106.798f),
+            ("talk",1,1005136,0,4175947,1,0) or ("talk",4,1005136,0,4175947,9,0)=>new(-522.209f,-17.075f,18.997f),
+            ("interact",2,0,2001657,4101645,2,2000517)=>new(-541.161f,-5.257f,46.112f),
+            ("interact",3,0,2001658,4101646,5,0)=>new(-541.174f,-5.154f,46.063f),
+            ("talk",5,1003969,0,4101683,12,0)=>new(-504.936f,-16.22f,-3.689f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(x=>x.Quest==66156 && x.Seq==seq));
+    }
+
     internal bool RecoveryTrial { get; init; }
     private bool RecoverySite(string action,int seq,int npc,int instance,int scene)
     {
@@ -276,6 +299,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                                 ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381) or
                                  (66164,130,1001353,3146810,1,2000396))) =>
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
+                        _ when q==66156 && name is "accept" or "talk" or "complete" or "interact" or "hand-over" &&
+                            !BurialSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-burial-site",null,false,false,null,[]),
                         _ when q==66154 && name is "accept" or "talk" or "complete" or "interact" or "hand-over" &&
                             ((bool?)m["cancelled"]==true || I("eobj")!=0 ||
                                 !RecoverySite(name,I("seq"),npc,I("instance"),I("scene"))) =>

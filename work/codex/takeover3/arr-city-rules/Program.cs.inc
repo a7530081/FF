@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,10 +421,25 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--burial")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var pilot=RecoveryCatalog(false);
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,pilot,null);
+        RouteLevel(start,job,18);
+        No(start.QuestAccept(Op(),66156,1003929),"missing interviews");
+        start.QuestGrant(Op(),[66155]);
+        BurialRun(job,pilot,n++);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--recovery")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
-    var rec=RecoveryCatalog();
+    var rec=RecoveryCatalog(false);
     int n=0;
     foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
     {
@@ -477,7 +492,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?RecoveryCatalog():null;
+    var extension=copper?RecoveryCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -6066,6 +6081,124 @@ void CheckRescue(string job,string order)
     Need(saved.Completed.Contains(id) && saved.Completed.Contains(next) && saved.Active.Count==0,"rescue persisted");
 }
 
+void BurialRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66156, giver=1003929, keeper=1005136, orson=1003969, item=2000517;
+    const int desk=3967311, grave=4175947, first=4101645, second=4101646;
+    var s=Fresh(job,cat,null,true);
+    int zone=145;
+    var terrain=manorMaps.FieldMaps[145].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"burial floor missing {x},{y},{z}");
+    var start=Ground(-378.653f,-55.772f,106.798f);
+    var keep=Ground(-522.209f,-17.075f,18.997f);
+    var site=Ground(-541.161f,-5.257f,46.112f);
+    var other=Ground(-504.936f,-16.220f,-3.689f);
+    if(index==0 && args[2]=="--burial")
+    {
+        var graph=Reimagined.Geometry.PcbDerivedWalkGraph.Flood(terrain.Mover,
+            new[]{keep,site,other}.Select(p=>p+System.Numerics.Vector3.UnitY*.5f).ToArray(),out var anchors,
+            maxRadius:32,workers:4);
+        var stops=new[]{keep,site,other};
+        var current=keep;
+        foreach(var (from,to) in new[]{(0,1),(1,0),(0,2)})
+        {
+            var path=new List<int>();
+            Need(anchors[from]>=0 && anchors[to]>=0 &&
+                graph.TryFindPath(anchors[from],anchors[to],new(),path,graph.NodeCount),"burial path "+from+" to "+to);
+            foreach(var node in path)
+            {
+                var target=graph.NodePosition(node);
+                for(int step=0;step<30;step++)
+                {
+                    var delta=target-current;
+                    delta.Y=0;
+                    float distance=delta.Length();
+                    if(distance<.005f) break;
+                    current=terrain.Mover.Move(current,delta*(Math.Min(distance,.05f)/distance)).Position;
+                }
+                for(int k=0;k<30 && current.Y>target.Y+.01f;k++)
+                    current=terrain.Mover.Settle(current,.05f).Position;
+                Need(System.Numerics.Vector3.Distance(current,target)<.15f,$"burial walk stopped at {current} before {target}");
+            }
+            Need(System.Numerics.Vector3.Distance(current,stops[to])<1,"burial walk destination");
+            Console.WriteLine($"PASS burial walk {from}->{to} nodes={path.Count} end={current}");
+        }
+    }
+    var feet=start;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine)
+        {BurialTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void At(int seq,int qty)
+    {
+        var entry=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        Need(entry.Seq==seq && entry.Counters.GetValueOrDefault("UI8BH")==qty,
+            $"burial expected {seq}/{qty} found {entry.Seq}/{entry.Counters.GetValueOrDefault("UI8BH")}");
+    }
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int instance,int scene,int obj=0,int used=0,int result=1,bool cancel=false,int choice=-1)
+    {
+        var m=new JsonObject {["type"]="quest-op",["op"]=op,["questId"]=id,["seq"]=seq,["npc"]=npc,
+            ["instance"]=instance,["scene"]=scene,["eobj"]=obj,["eventItem"]=used,["result"]=result,
+            ["cancelled"]=cancel,["choice"]=choice};
+        if(result<0) m.Remove("result");
+        var reply=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Place(int at=first,int used=item,int result=1,bool cancel=false,int scene=2)=>
+        Send("interact",2,0,at,scene,2001657,used,result,cancel);
+    bool Search(int at=second,int used=0,int result=1,bool cancel=false)=>
+        Send("interact",3,0,at,5,2001658,used,result,cancel);
+    bool Report(int choice,bool cancel=false)=>Send("complete",255,giver,desk,16,cancel:cancel,choice:choice);
+    Need(!Send("accept",0,giver,desk,0,cancel:true) && Send("accept",0,giver,desk,0),"burial offer");
+    feet=site;
+    Need(!Place() && !Search(),"need keeper first");
+    feet=keep;
+    Need(!Send("talk",1,keeper,grave,4) && Send("talk",1,keeper,grave,1),"keeper gives item");
+    Reload();
+    At(2,1);
+    Need(!Place(),"too far from first object");
+    feet=site;
+    zone=140;
+    Need(!Place(),"wrong burial area");
+    zone=145;
+    Need(!Place(second) && !Place(used:0) && !Place(used:item+1) && !Place(result:0) && !Place(result:-1) &&
+        !Place(cancel:true) && !Place(scene:3) && !Search(),"no early or stale placement");
+    At(2,1);
+    Need(Place(),"place item");
+    Reload();
+    At(3,0);
+    Need(!Place() && !Search(first) && !Search(used:item) && !Search(result:0) && !Search(result:-1) && !Search(cancel:true),
+        "old object or cancelled search");
+    At(3,0);
+    Need(Search(),"second object search");
+    Reload();
+    At(4,0);
+    Need(!Search(),"second object already handled");
+    feet=other;
+    Need(!Send("talk",5,orson,4101683,12),"cannot skip debrief");
+    feet=keep;
+    Need(!Send("talk",1,keeper,grave,1),"stale keeper scene");
+    At(4,0);
+    Need(Send("talk",4,keeper,grave,9),"debrief");
+    feet=other;
+    Need(Send("talk",5,orson,4101683,12),"Orson");
+    feet=start;
+    int pick=index%3;
+    Need(!Report(-1) && !Report(pick,true),"reward choice required");
+    Reload();
+    At(255,0);
+    var expected=new[]{3039,27666,5825}[pick];
+    Need(Report(pick) && reward?["items"]?.AsArray() is {Count:1} drops &&
+        (int?)drops[0]?["item"]==expected && (int?)drops[0]?["qty"]==(pick==2?5:1),"burial reward "+expected);
+    Reload();
+    Need(!Report(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"one burial reward after reload");
+    Console.WriteLine($"PASS burial {job} 4101645 -> 4101646 item consumed once reward={expected}");
+}
+
 void CheckBurial(string job)
 {
     const int id=66156, giver=1003929, keeper=1005136;
@@ -6095,18 +6228,24 @@ void CheckBurial(string job)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"burial persisted");
 }
 
-QuestCatalog RecoveryCatalog()
+QuestCatalog RecoveryCatalog(bool includeDungeons)
 {
     foreach(var key in new[]{"OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_TRADE_MULTI","OF_QUEST_VARS"})
         Environment.SetEnvironmentVariable(key,"1");
-    var previous=Environment.GetEnvironmentVariable("OF_QUEST_TRIAL");
-    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",previous is "65781,66213,66196"?previous+",66154":"66154");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(includeDungeons?"65781,66213,66196,":"")+"66154,66156");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_SEED","1");
     QuestCatalog ReadRecovery(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
         Path.Combine(sandbox,label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
     Need(plain.Find(66154)==null && ReadRecovery("recovery-off").Find(66154)==null,"recovery disabled");
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","0");
+    Need(plain.Find(66156)==null && ReadRecovery("burial-off").Find(66156)==null,"objects required");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","1");
     var catalog=ReadRecovery("recovery-on");
+    Need(catalog.Find(66156) is {IsTrial:true,Vars:not null},"burial enabled");
     Need(catalog.Find(66154) is {IsTrial:true} def && def.Step(1) is {Type:"station-proof",Kills.Count:0},"recovery enabled");
     return catalog;
 }
@@ -6231,6 +6370,7 @@ void RecoveryRun(string job,QuestCatalog cat,int permutation)
     Reload();
     Need(new[]{66046,66154,66155}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"letters saved");
     Console.WriteLine($"PASS recovery {job} order={order} combat={permutation<6} through 66155");
+    BurialRun(job,cat,permutation);
 }
 
 void CheckRecovery(string job,string order)

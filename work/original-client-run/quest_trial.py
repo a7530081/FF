@@ -172,6 +172,12 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
             log('TRIAL 65951 needs all ship part gates and scenes')
             continue
+        if qid==66156 and (any(os.environ.get(key)!='1' for key in
+                ('OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))
+                or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66156.json'))):
+            log('TRIAL 66156 requires both burial sites, inventory and scenes')
+            continue
         if qid == 66154 and (any(os.environ.get(key)!='1' for key in
                 ('OF_QUEST_EVENT_ENEMIES','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66154.json'))):
@@ -581,6 +587,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==66156 and st['seq'] in (2,3) and st['type']=='interact-eobj':
+                continue  # Only the two consecutive object interactions advance these stages.
             if qid==66154 and st['seq']==1 and st['type']=='station-proof':
                 continue  # The three body placements have no client dialogue.
             if qid==66039 and st['seq']==1:
