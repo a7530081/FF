@@ -319,6 +319,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66882 and self.active[q]['seq']==2 and os.environ.get('OF_CRYSTAL_THEFT')=='1':
+            for key in ('theftStarted','theftKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66728 and 3<=self.active[q]['seq']<=6 and os.environ.get('OF_WHITE_TRAIL')=='1':
             for key in ('trailStarted','trailKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1085,7 +1088,16 @@ _WHITE_TRAIL_NPCS={
 }
 
 
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS}
+_THEFT_NPCS={
+    0:(140,1008597,4620221,[0,1]),
+    1:(140,1002058,3629823,[3]),
+    3:(140,1008598,4620226,[11]),
+    255:(140,1002058,3629823,[14]),
+}
+# Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
+# No runtime switch. Only the isolated replay may substitute an empty set.
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14)))
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -1815,7 +1827,15 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
-        if s.ctx.get('quest') in _TRIAL_DIALOGUES and sst.rules:
+        if s.ctx.get('quest')==66882 and s.ctx.get('seq')==2 and sst.rules:
+            op=sst.rules[0]
+            if (not stn.theft_ready(self) or len(sst.rules)!=1
+                    or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
+                    !=(66882,'interact',2003561,4620227,2) or op.get('eventItem')):
+                self._finish(s,step,result=0)
+                return
+            op.update(npc=0,scene=7,result=1)
+        elif s.ctx.get('quest') in _TRIAL_DIALOGUES and sst.rules:
             seq=s.ctx['seq']
             row=_trial_dialogue_site(self,s,seq)
             op=sst.rules[0]
@@ -2942,6 +2962,10 @@ class EventFlow:
         if qid in _TRIAL_DIALOGUES and plan.get('trial'):
             seq=act['seq'] if act else 0
             row=_trial_dialogue_site(self,s,seq)
+            if row and any((qid,n) in _UNVERIFIED_TERMINAL_FADE for n in row[3]):
+                step.notes.append('quest %d scene %d: terminal FadeOut recovery OPEN, offline only' % (qid,row[3][0]))
+                self._finish(s,step,result=0)
+                return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
             # Exact chains only. In particular, 69415 has no verified transition to scenes 5 or 6.

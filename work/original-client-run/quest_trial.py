@@ -696,6 +696,21 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66882:
+            required=('OF_CRYSTAL_THEFT','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS',
+                      'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66882.json'))
+                    or q['requirements']['previous']!=[69415] or q['level']!=50
+                    or [(e.get('bnpcBaseId'),e.get('bnpcNameId'),e.get('eventEnemy',{}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=[
+                            (2853,2670,4620255),(2853,2670,4620256),(2877,2670,4620257),(2877,2670,4620258)]
+                    or [(o['eobjId'],o['levelRow'],o['territoryId']) for s in q['steps']
+                        if s['seq']==2 and s['type']=='station-proof' for o in s.get('targetEobj',[])
+                        if o['eobjId']==2003561]!=[(2003561,4620227,140)]):
+                log('TRIAL 66882 requires observation post and four distinct host event enemies')
+                continue
         if qid==66728:
             required=('OF_WHITE_TRAIL','OF_QUEST_RANGE','OF_QUEST_EVENT_ENEMIES','OF_SCENES_NEW','OF_QUEST_VARS')
             if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -819,6 +834,8 @@ def apply(plans, log=None, root=None):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if (qid,st['seq']) in ((66280,1),(66282,2)):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
+            if qid==66882 and st['seq']==2:
+                continue  # One lookout starts the ambush. Only the host counts its four defeats.
             if qid==66728 and 2<=st['seq']<=6:
                 continue  # Armed cylinders, never a talk or map-object credit.
             if qid==69410 and st['seq']==5:

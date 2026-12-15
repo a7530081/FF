@@ -193,6 +193,31 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return target is {} site && feet is {} player && System.Numerics.Vector3.DistanceSquared(player,site)<=36;
     }
 
+    internal bool CrystalTheftTrial { get; init; }
+    internal Func<IEnumerable<string>>? CrystalTheftCorpses { get; init; }
+
+    private bool CrystalTheftSite(string action,JsonObject m)
+    {
+        if (!CrystalTheftTrial || !RunService.CrystalTheftEnabled || !EventEnemiesOn ||
+            CurrentTerritory?.Invoke()!=140 || QuestFeet(140) is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eventItem")!=0 || (action is "talk" or "interact" && I("result")!=1) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66882 && e.Seq==seq)))
+            return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1008597,0,4620221,0)=>new(57.6933f,44.9988f,-220.9181f),
+            ("talk",1,1002058,0,3629823,3)=>new(59.617f,45.1453f,-215.8999f),
+            ("interact",2,0,2003561,4620227,7)=>new(175.0793f,52.658f,-51.6441f),
+            ("talk",3,1008598,0,4620226,11)=>new(140.4714f,55.3233f,-33.0435f),
+            ("complete",255,1002058,0,3629823,14) when (int?)m["choice"] is >=0 and <3=>new(59.617f,45.1453f,-215.8999f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
+
     internal bool WhiteTrailTrial { get; init; }
     internal Func<IEnumerable<string>>? WhiteTrailCorpses { get; init; }
 
@@ -1079,6 +1104,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "scene-finished" when q==66282 => runs.SylphObjective(op("sylph-scene"),name),
                         _ when q==69415 && name!="abandon" && !MissionSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-mission-site",null,false,false,null,[]),
+                        _ when q==66882 && name!="abandon" && !CrystalTheftSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-theft-site",null,false,false,null,[]),
+                        "interact" when q==66882 => runs.CrystalTheft(op("theft-interact"),name,I("instance")),
                         _ when q==66728 && name!="abandon" && !WhiteTrailSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-trail-site",null,false,false,null,[]),
                         "range" when q==66728 => runs.WhiteTrail(op("trail-range"),name,I("instance")),
@@ -1513,6 +1541,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest==66882 && (!CrystalTheftTrial || CurrentTerritory?.Invoke()!=140 || seq!=2 ||
+                        monsterId==null || CrystalTheftCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq66882.{seq}.{row}.{life}")) return res;
                     if (quest==66728 && (!WhiteTrailTrial || CurrentTerritory?.Invoke()!=140 || seq is <3 or >6 ||
                         monsterId==null || WhiteTrailCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -1534,7 +1566,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66728 ? runs.WhiteTrail(op("trail-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    var outcome = quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66728 ? runs.WhiteTrail(op("trail-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69410 ? runs.Chase(op("chase-kill"),"event-enemy-kill",row,life)
                         : quest==66335 ? runs.JoinEvidence(op("join-kill"),"event-enemy-kill",row,life)
                         : quest==66322 ? runs.Floating(op("floating-kill"),quest,"event-enemy-kill",row,life:life)

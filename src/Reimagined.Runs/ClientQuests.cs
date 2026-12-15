@@ -691,6 +691,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66882 && RunService.CrystalTheftEnabled && p.Seq==2 && p.Station is {} theft)
+        {
+            counters["theftStarted"]=theft.History.Length>0 ? 1 : 0;
+            counters["theftKills"]=theft.History.Count(h=>h.Kind==StationObjectives.ActionKind.Defeat);
+        }
         if (questId==66728 && RunService.WhiteTrailEnabled && p.Seq is >=2 and <=6 && p.Station is {} trail)
         {
             counters["trailStarted"]=trail.History.Any(h=>h.Context.Sequence==p.Seq) ? 1 : 0;
@@ -798,6 +803,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
+        if (q.Id==66882 && !RunService.CrystalTheftReady(q)) return "theft-unavailable";
         if (q.Id==66728 && !RunService.WhiteTrailReady(q)) return "trail-unavailable";
         // The scene checks 66712. The second define (66713) alone is not a rejection.
         if (q.Id==69410 && q.IsTrial && (!RunService.ChaseReady(q) || log.Active.ContainsKey(66712)))
@@ -1244,7 +1250,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1732,6 +1738,18 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id is 66280 or 66282 && q.IsTrial && (!RunService.SylphLetterReady(q) ||
             (q.Id,p.Seq,npc)!=(66282,1,1003785))) return (false,"wrong-sylph-talk",null);
+        if (q.Id==66882)
+        {
+            if (!RunService.CrystalTheftReady(q) || (p.Seq,npc) switch
+                {
+                    (1,1002058)=>p.Station is not {History.Length:0},
+                    (3,1008598)=>!RunService.TheftComplete(p),
+                    _=>true
+                }) return (false,"invalid-theft-talk",null);
+            Advance(q,p);
+            p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66728)
         {
             if (!RunService.WhiteTrailReady(q) || (p.Seq,npc) switch
@@ -2277,6 +2295,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
+        if (q.Id==66882 && (!RunService.CrystalTheftReady(q) || !RunService.TheftComplete(p) ||
+            npc!=1002058)) return "theft-incomplete";
         if (q.Id==66728 && (!RunService.WhiteTrailReady(q) || !RunService.TrailComplete(p) ||
             npc!=1006693)) return "trail-incomplete";
         if (q.Id==69410 && q.IsTrial && (!RunService.ChaseReady(q) || !RunService.ChaseCleared(p) ||

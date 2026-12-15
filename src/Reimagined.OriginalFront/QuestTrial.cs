@@ -421,6 +421,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69415 requires the mission dialogue map");
                 continue;
             }
+            if (id==66882 && (!RunService.CrystalTheftEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66882.json"))))
+            {
+                say("QUEST TRIAL: 66882 requires the crystal theft trial, scenes, event objects and enemies");
+                continue;
+            }
             if (id==66728 && (!RunService.WhiteTrailEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66728.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))

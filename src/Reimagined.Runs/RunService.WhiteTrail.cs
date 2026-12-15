@@ -34,34 +34,62 @@ public sealed partial class RunService
         TrailPoint(6,4502932,2481,697,"\u7121\u5f71\u5492\u8853\u58eb",-327.9777,14.8581,-790.8214)
     ];
 
-    private static Proof TrailRange(int seq,int ordinal) =>
-        new(new Stage(1,1,66728,seq,140),ordinal,true,ActionKind.EnterRange,0,5000000,
-            seq==2 ? 4502916 : 4502915+seq);
+    public static bool CrystalTheftEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        new[]{"OF_CRYSTAL_THEFT","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66882");
+
+    internal static bool CrystalTheftReady(QuestDef q) => q.Id==66882 && q.IsTrial && CrystalTheftEnabled &&
+        q.Previous.SequenceEqual([69415]) && q.IssuerNpc==1008597 && q.ReceiverNpc==1002058 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,255]) &&
+        q.Step(1)?.TargetNpcs.Contains(1002058)==true && q.Step(3)?.TargetNpcs.Contains(1008598)==true &&
+        q.Step(2) is {Type:"station-proof",Kills:[],TargetEobjs:[2003561]} watch &&
+        watch.TargetEobjPlacements.Contains((2003561,4620227)) && q.Trade==null &&
+        q.Rewards is {Gil:939,Items:[],OptionalItems:[{ItemId:6240,Count:1},{ItemId:6241,Count:1},{ItemId:5825,Count:2}]};
+
+    private static StoryQuestSpawn TheftPoint(int row,int baseId,double x,double y,double z) =>
+        new(66882,2,row,2670,"\u4e0d\u660e\u8eab\u4efd\u7684\u63a0\u596a\u8005",baseId,50,140,x,y,z,0,null,"QST_GaiUse202 legacyQuest candidate");
+    private static readonly StoryQuestSpawn[] TheftEnemies =
+    [
+        TheftPoint(4620255,2853,158.402,53.8708,-56.9123),
+        TheftPoint(4620256,2853,149.7518,54.2852,-54.2997),
+        TheftPoint(4620257,2877,141.707,54.3388,-54.1501),
+        TheftPoint(4620258,2877,141.8428,56.2598,-58.8751)
+    ];
+
+    private sealed record FieldTrail(int Quest,int LastStage,StoryQuestSpawn[] Enemies,string Trigger,
+        Func<QuestDef,bool> Ready,Func<int,int,Proof> Start);
+
+    private static readonly FieldTrail WhiteRoute = new(66728,6,TrailEnemies,"range",WhiteTrailReady,
+        (seq,n)=>new(new Stage(1,1,66728,seq,140),n,true,ActionKind.EnterRange,0,5000000,
+            seq==2 ? 4502916 : 4502915+seq));
+    private static readonly FieldTrail TheftRoute = new(66882,2,TheftEnemies,"interact",CrystalTheftReady,
+        (seq,n)=>new(new Stage(1,1,66882,seq,140),n,true,ActionKind.Search,0,2003561,4620227));
 
     // A complete prefix must reconstruct exactly the stored sequence. A new
     // field process can reuse a numeric life suffix for a different placement.
-    private static bool TrailProgress(Proof[] history,int seq,out bool started,out HashSet<int> kills)
+    private static bool TrailProgress(FieldTrail route,Proof[] history,int seq,out bool started,out HashSet<int> kills)
     {
         started=false;
         kills=[];
         int stage=2;
         for (int i=0;i<history.Length;i++)
         {
-            if (stage>6) return false;
+            if (stage>route.LastStage) return false;
             var proof=history[i];
-            var range=TrailRange(stage,i+1);
+            var range=route.Start(stage,i+1);
             if (!started)
             {
                 if (proof!=range) return false;
-                if (stage==2) stage++;
+                if (!route.Enemies.Any(e=>e.TodoIndex==stage)) stage++;
                 else started=true;
                 continue;
             }
-            var enemy=TrailEnemies.FirstOrDefault(e=>e.TodoIndex==stage && e.LayoutInstanceId==proof.Instance);
+            var enemy=route.Enemies.FirstOrDefault(e=>e.TodoIndex==stage && e.LayoutInstanceId==proof.Instance);
             if (enemy==null || proof.Life<=0 || !kills.Add(proof.Instance) ||
                 proof!=new Proof(range.Context,i+1,true,ActionKind.Defeat,1,enemy.BNpcBaseId,proof.Instance,enemy.BNpcNameId,Life:proof.Life))
                 return false;
-            if (kills.Count==TrailEnemies.Count(e=>e.TodoIndex==stage))
+            if (kills.Count==route.Enemies.Count(e=>e.TodoIndex==stage))
             {
                 stage++;
                 started=false;
@@ -72,46 +100,54 @@ public sealed partial class RunService
     }
 
     internal static bool TrailComplete(QuestProgress p) =>
-        p.Station is {History:{} log} && TrailProgress(log,7,out _,out _);
+        p.Station is {History:{} log} && TrailProgress(WhiteRoute,log,7,out _,out _);
+    internal static bool TheftComplete(QuestProgress p) =>
+        p.Station is {History:{} log} && TrailProgress(TheftRoute,log,3,out _,out _);
 
-    private static void AddTrailEnemies(QuestProgress p,List<StoryQuestSpawn> result)
+    private static void AddTrailEnemies(FieldTrail route,QuestProgress p,List<StoryQuestSpawn> result)
     {
-        if (p.Station is {History:{} log} && TrailProgress(log,p.Seq,out bool started,out var kills) && started)
-            result.AddRange(TrailEnemies.Where(e=>e.TodoIndex==p.Seq && !kills.Contains((int)e.LayoutInstanceId)));
+        if (p.Station is {History:{} log} && TrailProgress(route,log,p.Seq,out bool started,out var kills) && started)
+            result.AddRange(route.Enemies.Where(e=>e.TodoIndex==p.Seq && !kills.Contains((int)e.LayoutInstanceId)));
     }
 
     public QuestOutcome WhiteTrail(Operation op,string kind,int row,int name=0,long life=0) =>
-        store.Mutate(op,new {kind="white-trail",op.CharacterId,action=kind,row,name,life},state =>
+        FieldTrailEvent(WhiteRoute,op,kind,row,name,life);
+    public QuestOutcome CrystalTheft(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(TheftRoute,op,kind,row,name,life);
+
+    private QuestOutcome FieldTrailEvent(FieldTrail route,Operation op,string kind,int row,int name,long life) =>
+        store.Mutate(op,new {kind="field-trail",route.Quest,op.CharacterId,action=kind,row,name,life},state =>
         {
             var career=Own(state,op);
             RequireOutsideRunOrField(state,career);
             var log=LogOf(career);
-            if (QRules().Catalog.Find(66728) is not {} q || !WhiteTrailReady(q) ||
-                !log.Active.TryGetValue(66728,out var p) || p.Seq is <2 or >6 || log.Completed.Contains(66728) ||
+            if (QRules().Catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
+                !log.Active.TryGetValue(route.Quest,out var p) || p.Seq<2 || p.Seq>route.LastStage || log.Completed.Contains(route.Quest) ||
                 p.Station is not {History:{} history} journal ||
-                !TrailProgress(history,p.Seq,out var started,out var kills))
-                return Refuse(kind,66728,"trail-not-current");
-            var proof=TrailRange(p.Seq,history.Length+1);
+                !TrailProgress(route,history,p.Seq,out var started,out var kills))
+                return Refuse(kind,route.Quest,"trail-not-current");
+            var proof=route.Start(p.Seq,history.Length+1);
             if (!started)
             {
-                if (kind!="range" || row!=proof.Instance || name!=0 || life!=0)
-                    return Refuse(kind,66728,"invalid-trail-range");
+                if (kind!=route.Trigger || row!=proof.Instance || name!=0 || life!=0)
+                    return Refuse(kind,route.Quest,"invalid-trail-trigger");
             }
             else
             {
                 if (kind!="event-enemy-kill" || life<=0 || kills.Contains(row) ||
-                    TrailEnemies.FirstOrDefault(e=>e.TodoIndex==p.Seq && e.LayoutInstanceId==row && e.BNpcNameId==name) is not {} enemy)
-                    return Refuse(kind,66728,"invalid-trail-kill");
+                    route.Enemies.FirstOrDefault(e=>e.TodoIndex==p.Seq && e.LayoutInstanceId==row && e.BNpcNameId==name) is not {} enemy)
+                    return Refuse(kind,route.Quest,"invalid-trail-kill");
                 proof=new Proof(proof.Context,proof.Ordinal,true,ActionKind.Defeat,1,enemy.BNpcBaseId,row,name,Life:life);
                 kills.Add(row);
             }
             p.Station=journal with {History=[..history,proof]};
-            if (kills.Count==TrailEnemies.Count(e=>e.TodoIndex==p.Seq))
+            if (kills.Count==route.Enemies.Count(e=>e.TodoIndex==p.Seq))
             {
                 QuestRules.Advance(q,p);
                 p.Counters.Clear();
             }
-            else p.Counters["UI8AL"]=kills.Count;
-            return new QuestOutcome(kind,66728,true,null,QuestRules.View(66728,p),false,false,null,[],p.Slot);
+            // 66882 todo index 1 returns [0,0]. Keep its kill count in the journal only.
+            else if (route==WhiteRoute) p.Counters["UI8AL"]=kills.Count;
+            return new QuestOutcome(kind,route.Quest,true,null,QuestRules.View(route.Quest,p),false,false,null,[],p.Slot);
         });
 }
