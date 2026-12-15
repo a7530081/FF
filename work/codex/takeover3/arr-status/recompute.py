@@ -50,11 +50,12 @@ def write(path, obj, check):
 def verify_stations(rows, listed):
     guide = text(HERE.parent / 'arr-cities/live-checklist.md')
     lines = [line.split('|') for line in guide.splitlines() if re.match(r'^\|\d+', line)]
-    ensure(len(lines) == 30, 'expected ten stations for each city')
-    for j, fields in enumerate(lines):
-        city = ('uldah', 'gridania', 'limsa')[j // 10]
+    layout = [(city, pos) for city, count in [('uldah',18),('gridania',10),('limsa',10)]
+              for pos in range(1, count+1)]
+    ensure(len(lines) == len(layout), 'station checklist length changed')
+    for (city, number), fields in zip(layout, lines, strict=True):
         pos, qid, label = int(fields[1]), int(fields[2].split()[0]), fields[4]
-        ensure(pos == j % 10 + 1 and rows[qid]['cities'].get(city) == pos + 2,
+        ensure(pos == number and rows[qid]['cities'].get(city) == pos + 2,
                f'{city} station {pos}: {qid} out of order')
         trial = (ROOT / QUESTS / 'trial' / f'{qid}.json').is_file()
         if qid == 65981:
@@ -194,7 +195,13 @@ def main():
         66003:'live3 B:43–61 前置使用 questgrant，有物件與交付證據。',
         66207:'live3 B:64–75 試驗名單下三名守衛與回報均完成，標記未清。',
         66079:'live3 B:77–88 舊提示模式卡住，非目前 instance 路徑實測。',
-        69389:'live3 B:89–99 試驗事件敵人生成、擊殺與回報。',
+        66039:'三職試驗離線搜尋三處、擊殺、自動取石與交易。待核對名牌與取石時機。',
+        65865:'三職離線在 140 擊倒四群光蚊，合成接敵位置。',
+        65866:'三職離線送信一次，確認消耗後重載完成。換區待實機。',
+        65868:'三職離線護身刀交付一件，重載領獎，實機數量待核。',
+        65869:'三職離線接取、回報與重載，未驗走路。',
+        65870:'三職離線接取、回報與重載，未驗走路。',
+        69389:'live3 B:89–99 試驗事件敵人生成、擊殺與回報。三職離線接續 65866 擊殺男爵。',
         69393:'live3 B:105–111 計數完成，回報被阻擋。第四場已交件，未計為同場完整通過。'}
     no_switch = set()
     for i, r in rows.items():

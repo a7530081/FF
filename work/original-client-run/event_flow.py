@@ -891,6 +891,42 @@ class EventFlow:
                 return
             op.update(scene=21, instance=3781814, result=1,
                       items=[dict(eventItemId=x['eventItemId'],count=1) for x in op['items']])
+        if s.ctx.get('baronTrade') and sst.rules:
+            zone,npc,site,scene=s.ctx['baronTrade']
+            active=self.mirror.active.get(s.ctx['quest']) or {}
+            op=sst.rules[0]
+            trade=op.get('op')=='hand-over'
+            if (len(sst.rules)!=1 or self.table.territory!=zone or active.get('seq')!=255
+                    or op.get('questId')!=s.ctx['quest'] or op.get('npc')!=npc
+                    or active['vars'][1]>>4!=int(trade) or op.get('op') not in ('hand-over','complete')
+                    or (trade and (op.get('seq')!=255 or (op.get('raw') or [])[:1]!=[1]))):
+                self._finish(s,step,result=0)
+                return
+            if trade:
+                op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==66039 and sst.rules:
+            seq=s.ctx['seq']
+            active=self.mirror.active.get(66039) or {}
+            op=sst.rules[0]
+            valid=(len(sst.rules)==1 and op.get('questId')==66039 and self.table.territory==140
+                   and active.get('seq',0)==seq)
+            if seq==1:
+                site=stn.STONE_SITES.get(op.get('eobj'))
+                valid=(valid and op.get('op')=='interact' and op.get('seq')==1
+                       and site==(op.get('instance'),run.it['headScene']))
+                op.update(scene=run.it['headScene'])
+            elif seq==255 and op.get('op')=='hand-over':
+                valid=(valid and op.get('seq')==255 and op.get('npc')==1002061 and active['vars'][1]>>4==3
+                       and (op.get('raw') or [])[:1]==[1]
+                       and [(x.get('eventItemId'),x.get('count')) for x in op.get('items',[])]==[(2000369,3)])
+                op.update(scene=10,instance=3629834,result=1)
+            elif seq==255:
+                valid=(valid and op.get('op')=='complete' and op.get('npc')==1002061 and active['vars'][1]>>4==0)
+            else:
+                valid=(valid and seq==0 and op.get('op')=='accept' and op.get('npc')==1002061)
+            if not valid:
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==65843 and s.ctx.get('seq')==1 and sst.rules:
             active=self.mirror.active.get(65843) or {}
             op=sst.rules[0]
@@ -991,6 +1027,11 @@ class EventFlow:
             s.ctx['deferred'] = None
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
+            return
+        if ((s.ctx.get('baronTrade') or s.ctx.get('quest')==66039) and s.ctx.get('seq')==255 and not run.done and
+                (msg.get('questId')!=s.ctx['quest'] or msg.get('op')!='hand-over' or
+                 (msg.get('entry') or {}).get('seq')!=255 or self.mirror.active[s.ctx['quest']]['vars'][1]>>4!=0)):
+            self._finish(s,step,result=0)
             return
         if s.ctx.get('sceneMode') == 'garuda-flight' and (
                 (msg.get('questId'),msg.get('op'),(msg.get('entry') or {}).get('seq')) != (66055,'accept',1)):
@@ -1377,6 +1418,49 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'ship-trade' if seq==3 else st['type'])
+            return
+        if (qid in (65866,65868) and act and act['seq']==255 and handover_allowed()
+                and all(os.environ.get(k)=='1' for k in ('OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_REPORT_TRADE'))
+                and os.environ.get('OF_QUEST_VARS_SEED')!='off'):
+            zone,npc,site,scene,item = (141,1001605,3955852,3,2000377) if qid==65866 else (140,1002058,3629823,1,2000381)
+            it=scene_interaction(self.scene_docs,qid,self.plans.step(qid,255),base)
+            amount=act['vars'][1]>>4
+            items=[(x.get('eventItemId'),x.get('count',1)) for x in (it or {}).get('tradeItems',[])]
+            if (not it or amount not in (0,1) or self.table.territory!=zone or base!=npc or s.target!=((1<<32)|site)
+                    or [p['scene'] for p in it['playPlan']]!=[scene,scene+1]
+                    or [(x['scene'],x['role']) for x in it['scenes']]!=[(scene,'item-hand-over'),(scene+1,'reward')]
+                    or not (items==[(item,1)] or (qid==65868 and items==[(item,1)]*2))):
+                self._finish(s,step)
+                return
+            # 65868 has two identical scene-map references, but NpcTrade requests ITEM0 x1.
+            it=dict(it,tradeItems=[dict(eventItemId=item,count=1)])
+            if not amount:
+                it.update(headScene=scene+1,scenes=it['scenes'][1:],playPlan=[dict(scene=scene+1,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=255,baronTrade=(zone,npc,site,scene))
+            self._scene_begin(s,step,it,'report')
+            return
+        if qid==66039 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            st=self.plans.step(qid,seq)
+            it=scene_interaction(self.scene_docs,qid,st,base)
+            expected={0:[0],255:[10,11]}.get(seq)
+            if (not expected or not it or self.table.territory!=140 or base!=1002061
+                    or s.target!=((1<<32)|3629834) or (not seq and not _available(self.plans,self.mirror,qid))
+                    or plan['trial'].get('stoneItem')!=2000369
+                    or [x['scene'] for x in it['playPlan']]!=expected
+                    or [x['scene'] for x in it['scenes']]!=expected):
+                self._finish(s,step)
+                return
+            if seq==255:
+                amount=act['vars'][1]>>4
+                if (amount not in (0,3) or [x['role'] for x in it['scenes']]!=['item-hand-over','reward']
+                        or [(x.get('eventItemId'),x.get('count')) for x in it.get('tradeItems',[])]!=[(2000369,3)]):
+                    self._finish(s,step)
+                    return
+                if amount==0:  # Confirmed handover survived a reward cancellation.
+                    it=dict(it,headScene=11,scenes=it['scenes'][1:],playPlan=[dict(scene=11,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid==65843 and plan.get('trial'):
             seq=act['seq'] if act else 0

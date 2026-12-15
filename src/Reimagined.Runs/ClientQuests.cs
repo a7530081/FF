@@ -503,6 +503,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
             q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
             q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
+        if (StoneRoute(q) && !StoneReady(q)) return "stone-route-unavailable";
         if (q.Id==65843 && q.IsTrial && q.Step(1) is {Type:"kill"} ore && !OreStep(ore)) return "ore-invalid-placement";
         if (q.Id==65697 && q.IsTrial && log.Active.ContainsKey(65692)) return "relic-conflict";
         if (q.Id==65923 && q.IsTrial && log.Active.ContainsKey(65695)) return "cargo-conflict";
@@ -545,6 +546,14 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (StoneRoute(q))
+        {
+            if (!StoneReady(q) || p.Seq!=1 || action!=0 || eventItem!=0 ||
+                !StoneSites.Any(s=>s.Object==eobj && s.Site==instance)) return (false,"wrong-stone-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(instance)) return (false,"stone-already-searched",null);
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65843 && q.IsTrial && st?.Type=="kill")
         {
             if (!OreStep(st) || !QuestVars.On || !QuestVars.SeedOn ||
@@ -1131,6 +1140,23 @@ public sealed class QuestRules(QuestCatalog catalog)
             BNpcNameId:1982,Placement:{TerritoryId:148,BNpcBaseId:1894}}]} &&
         st.TargetEobjPlacements.Contains((2002195,4300667));
 
+    // SubWil095. Three distinct EOBJECT/ENEMY pairs. Keep the older receipt replay separate.
+    private static readonly (int Object,int Site,int Enemy)[] StoneSites =
+        [(2001368,3951891,3952090),(2001369,3951893,3952281),(2001735,4161181,3952286)];
+
+    private static bool StoneRoute(QuestDef q) => q.Id==66039 && q.IsTrial && q.Step(1)?.Type!="station-proof";
+    private static bool StoneReady(QuestDef q) =>
+        ReportTrades && QuestVars.On && QuestVars.SeedOn && q.IssuerNpc==1002061 && q.ReceiverNpc==1002061 &&
+        q.Previous.SequenceEqual([65864]) && q.NextSeq(0)==1 && q.NextSeq(1)==255 &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1002061} &&
+        q.Step(1) is {Type:"kill",TargetNpcs:[],Qty:3,TodoCounter:"UI8AH",Kills.Count:3} st &&
+        st.TargetEobjPlacements.SetEquals(StoneSites.Select(s=>(s.Object,s.Site))) &&
+        st.Kills.All(k=>k.IsEventEnemy && k is {BNpcNameId:901,Placement:{BNpcBaseId:187,TerritoryId:140}}) &&
+        st.Kills.Select(k=>k.EventLevelRow).Order().SequenceEqual(StoneSites.Select(s=>s.Enemy));
+
+    private static bool StonePending(QuestProgress p,int row) => p.Seq==1 && p.Credited is {} done &&
+        !done.Contains(row) && StoneSites.Any(s=>s.Enemy==row && done.Contains(s.Site));
+
     private static bool OreStep(QuestStepDef st) =>
         st is {Seq:1,Type:"kill",TargetNpcs:[],Qty:3,TodoCounter:"UI8AL",Kills.Count:3} &&
         st.TargetEobjPlacements.SetEquals([(2000268,3505674)]) &&
@@ -1170,6 +1196,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p) || q.Step(p.Seq) is not { } st) return [];
         if (q.ShipParts || p.ShipParts!=null)
             return q.ShipParts && p.Seq==2 ? st.Kills.Where(k=>ShipPartsRoute.Pending(p.ShipParts,k.EventLevelRow)).ToList() : [];
+        if (StoneRoute(q))
+            return p.Seq==1 && StoneReady(q) ? st.Kills.Where(k=>StonePending(p,k.EventLevelRow)).ToList() : [];
         if (q.Id==65843 && q.IsTrial)
             return OreStep(st) ? st.Kills.Where(k=>OrePending(p,k.EventLevelRow)).ToList() : [];
         if (!SearchReady(q,st,p)) return [];
@@ -1189,6 +1217,22 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (q.ShipParts || p.ShipParts!=null)
             return q.ShipParts ? ShipPartsRoute.Defeat(p,levelRow,bnpcNameId) : (false,"ship-route-disabled",null);
+        if (StoneRoute(q))
+        {
+            if (bnpcNameId!=901 || !StoneReady(q) || !StonePending(p,levelRow))
+                return (false,"wrong-stone-ambush",null);
+            // Trial assumption: the matching enemy drops the stone directly. The script requires three at report.
+            p.Credited!.Add(levelRow);
+            var collected=StoneSites.Count(s=>p.Credited.Contains(s.Enemy));
+            p.Counters["UI8AH"]=p.Counters["UI8CH"]=collected;
+            if (collected==3)
+            {
+                Advance(q,p);
+                p.Counters.Remove("UI8CH");
+                p.Counters["UI8BH"]=collected;
+            }
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65843 && q.IsTrial && (!OreStep(st) || !OrePending(p,levelRow) || bnpcNameId!=575))
             return (false,"wrong-ore-ambush",null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
@@ -1292,6 +1336,22 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if(q.ShipParts || p.ShipParts!=null) return (false,"ship-receipt-required",null);
+        if (StoneRoute(q))
+        {
+            if (!StoneReady(q) || p.Seq!=255 || npc!=1002061 || p.ReportTradeConfirmed!=0 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=3) return (false,"three-stones-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id is 65866 or 65868 && ReportTrades && QuestVars.On && QuestVars.SeedOn)
+        {
+            if (p.Seq!=255 || npc!=q.ReceiverNpc || q.Step(255)?.ReportTradeNpc!=npc ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"courier-item-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         if(q.IsTrial && q.Id==66080)
         {
             if (!QuestVars.On || !QuestVars.SeedOn || p.Seq!=1 || npc!=1003282 ||
@@ -1438,6 +1498,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (StoneRoute(q) && (!StoneReady(q) || p.ReportTradeConfirmed!=1002061 ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if(q.ShipParts && p.ShipParts is not {Delivered:true}) return "ship-receipt-required";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first

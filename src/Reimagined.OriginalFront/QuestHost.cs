@@ -32,6 +32,19 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public bool StationEventEnemies { get; set; }
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
+    internal bool StoneTrial { get; init; }
+    private bool StoneSite(int obj,int instance,int scene)
+    {
+        if (FieldPosition?.Invoke() is not {} feet) return false;
+        System.Numerics.Vector3? site=(obj,instance,scene) switch
+        {
+            (2001368,3951891,2)=>new(297.566f,62.547f,-194.049f),
+            (2001369,3951893,5)=>new(293.019f,63.493f,-236.133f),
+            (2001735,4161181,8)=>new(318.346f,63.545f,-200.930f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
     internal Func<IEnumerable<string>>? OreActors { get; init; }
     internal bool ShipPartsTrial { get; init; }
     internal Func<IEnumerable<string>>? ShipPartActors { get; init; }
@@ -227,6 +240,26 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             m["items"] is not JsonArray {Count:1} cookies || cookies[0] is not JsonObject cookie ||
                             (int?)cookie["eventItemId"]!=2000239 || ((int?)cookie["count"]??1)!=1) =>
                             new QuestOutcome(name,q,false,"invalid-cookie-delivery",null,false,false,null,[]),
+                        "hand-over" when q is 65866 or 65868 && Reimagined.Runs.QuestVars.On && Reimagined.Runs.QuestVars.SeedOn &&
+                            Environment.GetEnvironmentVariable("OF_QUEST_REPORT_TRADE")=="1" &&
+                            Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+                            (I("seq")!=255 || (bool?)m["cancelled"]==true ||
+                            m["raw"] is not JsonArray {Count:>0} ack || (int?)ack[0]!=1 ||
+                            m["items"] is not JsonArray {Count:1} delivery || delivery[0] is not JsonObject parcel ||
+                            (int?)parcel["count"]!=1 ||
+                            (q,CurrentTerritory?.Invoke(),npc,I("instance"),I("scene"),(int?)parcel["eventItemId"]) is not
+                                ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381))) =>
+                            new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
+                        _ when q==66039 && name is "accept" or "complete" or "interact" or "hand-over" &&
+                            (!StoneTrial || !EventEnemiesOn || CurrentTerritory?.Invoke()!=140 || (bool?)m["cancelled"]==true) =>
+                            new QuestOutcome(name,q,false,"stone-route-unavailable",null,false,false,null,[]),
+                        "interact" when q==66039 && (npc!=0 || I("seq")!=1 || !StoneSite(I("eobj"),I("instance"),I("scene"))) =>
+                            new QuestOutcome(name,q,false,"invalid-stone-site",null,false,false,null,[]),
+                        "hand-over" when q==66039 && (I("seq")!=255 || npc!=1002061 || I("instance")!=3629834 ||
+                            I("scene")!=10 || m["raw"] is not JsonArray {Count:>0} receipt || (int?)receipt[0]!=1 ||
+                            m["items"] is not JsonArray {Count:1} stones || stones[0] is not JsonObject stone ||
+                            (int?)stone["eventItemId"]!=2000369 || (int?)stone["count"]!=3) =>
+                            new QuestOutcome(name,q,false,"invalid-stone-trade",null,false,false,null,[]),
                         _ when q==65843 && OreTrial && name is "accept" or "complete" or "interact" &&
                             CurrentTerritory?.Invoke()!=141 =>
                             new QuestOutcome(name,q,false,"wrong-ore-zone",null,false,false,null,[]),
@@ -451,6 +484,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 var active = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == quest);
                 if (active is not null && active.Seq == seq)
                 {
+                    if (quest==66039 && (!StoneTrial || CurrentTerritory?.Invoke()!=140 ||
+                        monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==65843 && OreTrial && (CurrentTerritory?.Invoke()!=141 ||
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==65951 && ShipPartsTrial && (CurrentTerritory?.Invoke()!=135 ||

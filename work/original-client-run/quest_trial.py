@@ -172,6 +172,12 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
             log('TRIAL 65951 needs all ship part gates and scenes')
             continue
+        if qid == 66039 and (any(os.environ.get(key)!='1' for key in ('OF_SCENES_NEW','OF_QUEST_VARS',
+                'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))
+                or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66039.json'))):
+            log('TRIAL 66039 requires three stone sites, field enemies, scenes and report trade')
+            continue
         if qid == 65843 and (any(os.environ.get(key)!='1' for key in ('OF_SCENES_NEW','OF_QUEST_VARS',
                 'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES'))
                 or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -543,6 +549,8 @@ def apply(plans, log=None, root=None):
         for st in q['steps']:
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==66039 and st['seq']==1:
+                continue  # Site searches start ambushes. Field deaths grant stones.
             if qid==65843 and st['seq']==1:
                 continue  # Inventory confirmation triggers the ambush. The popup grants nothing.
             if qid==65939 and st['seq'] in (2,3):

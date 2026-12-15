@@ -210,6 +210,8 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
     dotnet('ArrUldahCookie', 'Reimagined.ArrCities.Checks', 'fast', 'Uldah deliveries and trial golem battle',
            [ROOT, os.path.abspath(tmp), '--uldah-cookie'])
+    dotnet('ArrUldahStone', 'Reimagined.ArrCities.Checks', 'fast', 'Three malachite sites, field ambushes and report',
+           [ROOT, os.path.abspath(tmp), '--uldah-stone'])
     dotnet('ArrUldahOre', 'Reimagined.ArrCities.Checks', 'fast', 'Uldah ore placement and three quest enemies',
            [ROOT, os.path.abspath(tmp), '--uldah-ore'])
     dotnet('ArrLimsaEnvoy', 'Reimagined.ArrCities.Checks', 'fast', 'Envoy boarding, letters and convergence',
@@ -613,7 +615,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',

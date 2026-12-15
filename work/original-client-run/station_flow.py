@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -328,7 +328,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,65917,65923,65939,65951,65981,66002,66043,66082,69391):
+    for qid in (65711,65843,66039,65917,65923,65939,65951,65981,66002,66043,66082,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -456,14 +456,17 @@ def ship_trial(plan):
             [[obj,*row[:3]] for obj,row in SHIP_PARTS.items()])
 
 
+STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
+
+
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,65917,65923,65939,65951,65981,66002,66043,66082,69391):
+    if qid in (65711,65843,66039,65917,65923,65939,65951,65981,66002,66043,66082,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid==65981 and qid not in instance_quests()):
             return None
         if qid == 65951 and not (ship_trial(q) and on('event-enemies')):
             return None
-        if qid in (65843,65939) and not on('event-enemies'):
+        if qid in (65843,65939,66039) and not on('event-enemies'):
             return None
         if qid == 66002 and not on('emote'):
             return None
@@ -767,7 +770,14 @@ def route_quest_eobj(flow, s, step, entry):
         s.ctx.update(quest=qid, seq=seq, shipNotice=(it,row), base=None)
         flow._rules(s, step, dict(type='quest-op', op='interact', questId=qid, seq=seq, eobj=base, instance=inst))
         return
-    if qid == 65843:
+    if qid == 66039:
+        site = STONE_SITES.get(base)
+        if (not site or not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,inst)!=(140,1,site[0])
+                or flow.plans.get(qid)['trial'].get('stoneItem')!=2000369 or prompt or it.get('handsOverItems')
+                or [sc['scene'] for sc in scenes]!=[site[1]] or [p['scene'] for p in it['playPlan']]!=[site[1]]):
+            return stop('wrong malachite search')
+        it = dict(it, completesStep=True)
+    elif qid == 65843:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(141,1,2000268,3505674)
                 or act['vars'][1] >> 4 != 1 or act['vars'][0] & 15 or prompt or it.get('handsOverItems')
                 or flow.plans.get(qid)['trial'].get('oreItem')!=2000212):

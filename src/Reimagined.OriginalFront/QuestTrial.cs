@@ -532,6 +532,14 @@ public static class QuestTrial
                     say($"QUEST TRIAL: {id} rejected: {problem}; not added, the other trial quests still load (E27-eobj load isolation)");
                     continue;
                 }
+                if (id==66039 && ((int?)q["trial"]?["stoneItem"]!=2000369 ||
+                    new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES",
+                        "OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
+                    !Reimagined.Runs.QuestVars.SeedOn || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66039.json"))))
+                {
+                    say("QUEST TRIAL: 66039 requires three malachite sites, event enemies and a report trade");
+                    continue;
+                }
                 list.Add(q.DeepClone());
                 listed.Add(id);
                 added.Add(id);

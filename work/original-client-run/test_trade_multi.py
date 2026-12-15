@@ -163,9 +163,9 @@ check('trade-multi.json, trial/66207.json and trial/65856.json are exactly what 
       len(built) == 4 and all(os.path.isfile(p) and open(p, encoding='utf-8', newline='').read() == gen.text(o) for p, o in built.items()))
 check('the generator writes only the table, two trials and the paired QB18 scene document',
       sorted(os.path.relpath(p, QDIR).replace('\\', '/') for p in built) == ['trade-multi.json', 'trial/65856.json', 'trial/66207.json', 'trial/scenes/65856.json'])
-check('66039 produces no row and no trial file (QuestCatalog.Load would throw); it is listed as blocked',
+check('66039 stays outside trade-multi and uses its own trial',
       66039 not in TABLE and [b['questId'] for b in evf.load_json(TABLE_PATH)['blocked']] == [66039]
-      and not os.path.isfile(os.path.join(QDIR, 'trial', '66039.json')))
+      and evf.load_json(os.path.join(QDIR, 'trial', '66039.json'))['trial']['stoneItem']==2000369)
 DEFS = {q['questId']: q for q in evf.load_json(os.path.join(QDIR, 'definitions-e25d.json'))['quests']}
 check('rows: 66207 / 65856 per-npc with every target NPC once (names verbatim from the definitions); 66003 / 65938 single report trades',
       [TABLE[q]['trades'][0]['mode'] for q in (66207, 65856, 66003, 65938)] == ['per-npc', 'per-npc', 'single', 'single']
