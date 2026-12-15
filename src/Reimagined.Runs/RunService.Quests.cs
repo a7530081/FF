@@ -25,6 +25,9 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (log.Active.GetValueOrDefault(66728) is {Seq:>=3 and <=6} trail &&
+            rules.Catalog.Find(66728) is {} trailQuest && WhiteTrailReady(trailQuest))
+            AddTrailEnemies(trail,result);
         if (log.Active.GetValueOrDefault(69410) is {Seq:5,Station.History:[var enteredChase]} && enteredChase==ChaseRange &&
             rules.Catalog.Find(69410) is {} chaseQuest && ChaseReady(chaseQuest))
             result.Add(new(69410,5,4500980,687,"\u7070\u767d\u53e4\u535c",320,50,137,
@@ -227,7 +230,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !WhiteTrailReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

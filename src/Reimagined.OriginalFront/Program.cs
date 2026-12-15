@@ -310,6 +310,8 @@ public sealed class Bridge : IDisposable
                 DisguiseTrial = disguiseTrial,
                 SylphLetterTrial = quests.Find(66280)?.IsTrial==true && quests.Find(66282)?.IsTrial==true,
                 TownPosition = ()=>!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null,
+                WhiteTrailTrial = quests.Find(66728)?.IsTrial==true,
+                WhiteTrailCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 ChaseTrial = quests.Find(69410)?.IsTrial==true,
                 ChaseCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==687).Select(m=>m.Id),
                 JoinTrial = quests.Find(66335)?.IsTrial==true,

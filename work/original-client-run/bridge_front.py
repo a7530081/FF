@@ -2620,6 +2620,23 @@ class BridgeConn(e3.E3):
                     tracker.sent.pop(tag)
                     tracker.client_seen.discard(tag)
                     tracker.inside_since.pop(tag,None)
+        if (rgf is not None and self.evflow is not None and m.get('questId')==66728
+                and m.get('op')=='range' and self.evflow.table.territory==140
+                and (self.evflow.plans.get(66728) or {}).get('trial')):
+            tracker=rgf.tracker_of(self.evflow)
+            active=self.evflow.mirror.active.get(66728) or {}
+            seq=active.get('seq')
+            if seq in (3,4,5,6):
+                site,scene=rgf.WHITE_TRAIL[seq]
+                key=(66728,seq,site)
+                if tracker.sent.get(key)=='server-pos':
+                    if (m.get('accepted') and (m.get('entry') or {}).get('quest')==66728
+                            and active.get('trailStarted')==1):
+                        tracker.sent[key]='confirmed'
+                        if not self.evflow.open:
+                            self._events_apply(self.evflow.ambush_notice(66728,site,scene))
+                    else:
+                        tracker.sent.pop(key,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==69410
                 and m.get('op')=='range' and self.evflow.table.territory==137
                 and (self.evflow.plans.get(69410) or {}).get('trial')):

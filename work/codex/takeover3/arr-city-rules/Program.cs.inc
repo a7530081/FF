@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,12 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--white-trail")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    WhiteTrailBatch();
+    return;
 }
 if(limsaBattleOnly && args[2]=="--chase")
 {
@@ -5784,6 +5790,167 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+void WhiteTrailBatch()
+{
+    string[] gates=["OF_WHITE_TRAIL","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66728");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"trail-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+    {
+        var old=Environment.GetEnvironmentVariable(key);
+        Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+        Need(Read(key).Find(66728)==null,"unsafe WhiteTrail "+key);
+        Environment.SetEnvironmentVariable(key,old);
+    }
+    var cat=Read("on");
+    Need(plain.Find(66728)==null && cat.Find(66728) is {IsTrial:true},"WhiteTrail opt-in");
+    int index=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+        WhiteTrailRun(job,cat,index++);
+}
+
+void WhiteTrailRun(string job,QuestCatalog cat,int index)
+{
+    const int q=66728;
+    const string actor="test-character";
+    var s=Fresh(job,cat,null);
+    RouteLevel(s,job,50);
+    EquipTrialKit(s,job,50);
+    No(s.QuestAccept(Op(),66727,1006751),"needs 66726");
+    s.QuestGrant(Op(),[66726]); // Isolated start, not a live escort or an actual King clear.
+    Yes(s.QuestAccept(Op(),66727,1006751),"accept 66727");
+    No(s.QuestComplete(Op(),66727,1006693,-1),"missing report");
+    Yes(s.QuestTalk(Op(),66727,1003027),"council");
+    s=Fresh(job,cat,null,true);
+    Yes(s.QuestComplete(Op(),66727,1006693,-1),"return 66727");
+    No(s.QuestComplete(Op(),66727,1006693,-1),"duplicate 66727");
+    No(s.QuestAccept(Op(),69414,1006693),"no skipping 66728");
+    int zone=212;
+    var start=new System.Numerics.Vector3(39.315f,1.215f,.823f);
+    var feet=start;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        WhiteTrailTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,
+        FieldPosition=()=>zone==140?feet:null,TownPosition=()=>zone==212?feet:null,
+        WhiteTrailCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int place,int scene,bool cancel=false,int result=1)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=q,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=place,["scene"]=scene,["result"]=result,["choice"]=-1,["cancelled"]=cancel};
+        if(op=="range"){req["listener"]=5000000;req["levelRow"]=place;}
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Report()=>Send("complete",255,1006693,4497337,34);
+    bool Stranger()=>Send("talk",7,1007751,4504923,30);
+    Need(!Send("accept",0,1006693,4497337,0,true) && Send("accept",0,1006693,4497337,0),"trail offer");
+    feet=new(-2.823f,-3,-56.225f);
+    Need(!Send("talk",1,1007478,4330030,3) && Send("talk",1,1007478,4330030,2),"Urianger");
+    zone=140;
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==140?Path.Combine(root,"data/original-client/spawns/140.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"trail-"+job+"-"+Op().Id};
+    int total=0;
+    foreach(var (seq,range,scene,centre,rows) in new (int,int,int,System.Numerics.Vector3,(int row,int name)[])[]{
+        (2,4502916,4,new(-459.174f,24.43f,-371.367f),[]),
+        (3,4502918,9,new(-470.731f,22.712f,-439.574f),[(4502922,692),(4502923,692),(4502924,692)]),
+        (4,4502919,14,new(-386.752f,30.223f,-500.925f),[(4502925,693)]),
+        (5,4502920,19,new(-367.219f,16.521f,-628.392f),[(4502927,694),(4502928,694)]),
+        (6,4502921,24,new(-327.528f,14.765f,-782.975f),[(4502929,695),(4502930,695),(4502931,697),(4502932,697)])})
+    {
+        bool Reach(int offset=0,bool cancel=false)=>Send("range",seq,0,range+offset,scene,cancel);
+        Reload();
+        Need(Entry().Seq==seq && !s.QuestFieldSpawns(Op()).Any(),"dormant "+seq);
+        feet=centre+new System.Numerics.Vector3(10,0,0);
+        Need(!Reach(),"far "+seq);
+        feet=centre;
+        Need(!Reach(1) && !Reach(cancel:true) && !Stranger() && Reach() && !Reach(),"one trigger "+seq);
+        Reload();
+        if(seq==2){Need(Entry().Seq==3,"opening");continue;}
+        var pending=rows.ToList();
+        if(index%2==1) pending.Reverse();
+        while(pending.Count>0)
+        {
+            Need(Entry().Counters.GetValueOrDefault("UI8AL")==rows.Length-pending.Count &&
+                Entry().Vars[0]==rows.Length-pending.Count,"trail counter "+seq);
+            var desired=s.QuestFieldSpawns(Op());
+            Need(Entry().Seq==seq && desired.Select(d=>((int)d.LayoutInstanceId,d.BNpcNameId)).Order()
+                .SequenceEqual(pending.Order()),"pending "+seq+" "+pending.Count);
+            var (row,name)=pending[0];
+            var spawn=desired.Single(d=>d.LayoutInstanceId==row);
+            feet=new((float)spawn.X,(float)spawn.Y,(float)spawn.Z);
+            field=World();
+            long tick=1;
+            var career=s.GetCharacter("test-owner",actor).Career;
+            field.EnterAt(career,zone,feet,0,tick);
+            host.RefreshSpawns();
+            Need(field.QuestSpawnIssues.Count==0,string.Join(",",field.QuestSpawnIssues));
+            var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
+                && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
+            No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
+            Need(!host.OnEnemyDefeated(name,"ambient").Any() && !host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
+            bool killed=false;
+            int seen=0;
+            while(tick<60*180 && !killed)
+            {
+                field.Tick(++tick);
+                if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+                    field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+                foreach(var death in field.KillEvents.Skip(seen).ToArray())
+                {
+                    seen++;
+                    if(death.MonsterId!=mob.Id) continue;
+                    var key=death.MonsterId+"-"+death.Generation;
+                    Need(!host.OnEnemyDefeated(999,key+"-bad",death.MonsterId).Any() &&
+                        host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                        !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat "+row);
+                    killed=true;
+                }
+            }
+            Need(killed,"trail field death "+job+" "+row);
+            field.Leave(actor,"trail-return",tick);
+            field=null;
+            pending.RemoveAt(0);
+            total++;
+            Reload();
+            Need(!host.OnEnemyDefeated(name,"stale",mob.Id).Any() &&
+                Entry().Seq==(pending.Count==0?seq+1:seq),"single progress "+row);
+        }
+    }
+    feet=new(-325.185f,14.694f,-784.359f);
+    Need(total==10 && Stranger() && !Stranger() && !Report(),"stranger");
+    zone=212;
+    feet=start;
+    Need(Report() && (long?)reward?["gil"]==2642 && !Report(),"trail paid once");
+    s=Fresh(job,plain,null,true);
+    Yes(s.QuestAccept(Op(),69414,1006693),"69414 accept");
+    No(s.QuestHandOver(Op(),69414,1010954),"wrong manual recipient");
+    Yes(s.QuestHandOver(Op(),69414,1007478),"manual");
+    s=Fresh(job,plain,null,true);
+    No(s.QuestHandOver(Op(),69414,1007478),"manual once");
+    Yes(s.QuestTalk(Op(),69414,1010954),"Tataru");
+    Yes(s.QuestComplete(Op(),69414,1007724,-1),"Rising Stones");
+    No(s.QuestComplete(Op(),69414,1007724,-1),"69414 once");
+    Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(69414),"69414 persisted");
+    Console.WriteLine($"PASS WhiteTrail {job} after synthetic 66726, 66727 -> 10 field kills -> 69414");
 }
 
 void ChaseBatch(string? continuing=null,int routeIndex=0)

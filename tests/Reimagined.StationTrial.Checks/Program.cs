@@ -113,6 +113,46 @@ Check("duty result contracts isolate shared CFC and quest keys", () =>
     }
 });
 
+Check("66726 guard loss, retry, stale arrivals and reconnect cannot award progress", () =>
+{
+    var log=new ClientQuestLog();
+    var q=new QuestProgress {Seq=4};
+    log.Active.Add(66726,q);
+    var station=new RunService.FieldStation("owner","character",66726,1,4,152);
+    var escort=new MoogleEscort();
+    MoogleEscort.Attempt? Begin(bool confirmed=true,int npc=1008276)=>
+        escort.Begin(station,log,npc,4491855,4515258,"guard",confirmed);
+    MoogleEscort.Contact Touch(MoogleEscort.Attempt? a,bool? alive=true,int obj=2003347,int row=4550125)=>
+        escort.Inspect(station,log,obj,row,a,alive);
+    True(Begin(false)==null && Begin(npc:1008277)==null);
+    var first=Begin()!;
+    True(first!=null && Begin()==null);
+    Eq(MoogleEscort.Contact.Waiting,Touch(first));
+    foreach(var other in new[]{station with {Character="other"},station with {Owner="other"},
+        station with {Attempt=2},station with {Territory=140},station with {Stage=5}})
+        True(!escort.ObserveArrival(first!,other,log));
+    Eq(MoogleEscort.Contact.Ignore,Touch(first,null));
+    Eq(MoogleEscort.Contact.Lost,Touch(first,false));
+    True(!escort.ObserveArrival(first!,station,log));
+    var retry=Begin()!;
+    True(retry!=first && !escort.Revoke(first!));
+    Eq(MoogleEscort.Contact.Ignore,Touch(first,false));
+    True(escort.ObserveArrival(retry,station,log) && !escort.ObserveArrival(retry,station,log));
+    Eq(MoogleEscort.Contact.Ignore,Touch(retry,true,2003057,4517325));
+    Eq(MoogleEscort.Contact.Ignore,Touch(retry,true,2003046,4516242));
+    Eq(MoogleEscort.Contact.ArrivalCandidate,Touch(retry));
+    q.Counters["UI8AL"]=1;
+    Eq(MoogleEscort.Contact.Ignore,Touch(retry));
+    q.Counters.Clear();
+    escort=new MoogleEscort();
+    True(!escort.ObserveArrival(retry,station,log));
+    Eq(MoogleEscort.Contact.Ignore,Touch(retry));
+    Eq(MoogleEscort.Contact.Lost,Touch(null,false));
+    Eq(MoogleEscort.Contact.Waiting,Touch(Begin()));
+    Eq(4,q.Seq);
+    True(!log.Completed.Contains(66726));
+});
+
 Check("66726 CFC 66 needs a cleared contract and advances only 7 to 8", () =>
 {
     const int id = 66726, cfc = 66, territory = 1067;

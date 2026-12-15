@@ -319,6 +319,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66728 and 3<=self.active[q]['seq']<=6 and os.environ.get('OF_WHITE_TRAIL')=='1':
+            for key in ('trailStarted','trailKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69410 and self.active[q]['seq'] in (3,5) and os.environ.get('OF_CHASE')=='1':
             key='chaseMask' if self.active[q]['seq']==3 else 'chaseStarted'
             self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1066,6 +1069,25 @@ def _mushroom_route(flow,s,seq):
 
 # Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
 # report scene mentions ITEM0 too, but accepts only the single ITEM1.
+_WHITE_TRAIL_NPCS={
+    0:(212,1006693,4497337,[0,1]),
+    1:(212,1007478,4330030,[2]),
+    7:(140,1007751,4504923,[30]),
+    255:(212,1006693,4497337,[34]),
+}
+
+
+def _white_trail_npc(flow,s,seq):
+    row=_WHITE_TRAIL_NPCS.get(seq)
+    if (not row or (flow.mirror.active.get(66728) or {}).get('seq',0)!=seq
+            or not (flow.plans.get(66728) or {}).get('trial')
+            or (flow.table.territory,s.ctx.get('base'))!=row[:2]
+            or s.target not in ((1<<32)|row[2],flow.table.entity_of.get(('npc',row[2])))
+            or (not seq and not _available(flow.plans,flow.mirror,66728))):
+        return None
+    return row
+
+
 _CHASE_NPCS={
     (0,1006693):(4497337,[0,1]),
     (1,1007722):(4497327,[2]),
@@ -1779,6 +1801,17 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
+        if s.ctx.get('quest')==66728 and sst.rules:
+            seq=s.ctx['seq']
+            row=_white_trail_npc(self,s,seq)
+            op=sst.rules[0]
+            action={0:'accept',255:'complete'}.get(seq,'talk')
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(66728,action,row[1])):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if seq==255:
+                op.update(choice=-1)
         if s.ctx.get('quest')==69410 and sst.rules:
             seq=s.ctx['seq']
             row=_chase_npc(self,s,seq)
@@ -2446,6 +2479,12 @@ class EventFlow:
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
                     self._finish(s,step,result=0)
                     return step
+                if handler==66728 and s.ctx.get('quest')==66728 and (
+                        (scene==0 and list(params)!=[1])
+                        or (scene==34 and list(params) not in ([1],[1,0],[1,0xffffffff]))
+                        or (scene not in (0,34) and params)):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==69410 and s.ctx.get('quest')==69410 and (
                         (scene==0 and list(params)!=[1])
                         or (scene==14 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))
@@ -2877,6 +2916,17 @@ class EventFlow:
                 it=dict(it,tradeItems=[dict(eventItemId=2000578,count=1)])
                 if act.get('reportTradeConfirmed')==1000580:
                     it.update(headScene=13,scenes=it['scenes'][1:],playPlan=[dict(scene=13,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid==66728 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            row=_white_trail_npc(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row and self.scene_docs else None
+            if (not it or not it.get('completesStep')
+                    or any([p['scene'] for p in it[k]]!=row[3] for k in ('scenes','playPlan'))):
+                self._finish(s,step,result=0)
+                return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
             return
@@ -3909,6 +3959,13 @@ class EventFlow:
                     step.notes.append('offer declined (return %s)' % (params,))
                     s.scenes = []
                 self._play_next(s, step)
+            elif mode=='white-trail-replay' and s.handler==66728:
+                if (cur['scene']!=4 or params or self.table.territory!=140
+                        or (self.mirror.active.get(66728) or {}).get('seq')!=2):
+                    self._finish(s,step,result=0)
+                    return
+                self._rules(s,step,dict(type='quest-op',op='range',questId=66728,seq=2,scene=4,npc=0,
+                                        listener=5000000,levelRow=4502916,instance=4502916,result=1,source='server-pos'))
             elif mode=='trial-arrival' and s.handler==66282:
                 if (cur['scene']!=3 or params or self.table.territory!=212 or os.environ.get('OF_SYLPH_LETTER')!='1'
                         or (self.mirror.active.get(66282) or {}).get('seq')!=2):
@@ -4178,11 +4235,21 @@ class EventFlow:
             return unhandled_start_step(d, self.player_id, terr)
         return None
 
-    def ambush_notice(self, qid, site):
+    def white_trail_replay(self):
+        # Offline only. Lua ends in FadeOut even though the scene map also sees an earlier FadeIn.
+        step=Step()
+        s=Session('Quest',66728,self.player_id,ev_type=ep.EVENT_TYPE['WithinRange'],arg=4502916)
+        s.ctx.update(mode='white-trail-replay',quest=66728,seq=2)
+        self._start(s,step)
+        s.scenes=[dict(scene=4)]
+        self._play_next(s,step)
+        return step
+
+    def ambush_notice(self, qid, site, scene=None):
         step = Step()
         s = Session('RiderRange', qid, self.player_id, ev_type=ep.EVENT_TYPE['WithinRange'], arg=site)
         self._start(s, step)
-        s.scenes = [dict(scene={66255:7,69410:8}.get(qid,2))]
+        s.scenes = [dict(scene=scene if scene is not None else {66255:7,69410:8}.get(qid,2))]
         self._play_next(s, step)
         return step
 

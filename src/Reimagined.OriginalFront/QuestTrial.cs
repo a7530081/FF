@@ -415,6 +415,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69398 requires a field guard, QB13, scenes and bound enemies");
                 continue;
             }
+            if (id==66728 && (!RunService.WhiteTrailEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66728.json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say("QUEST TRIAL: 66728 requires the white trail trial, scenes, ranges and event enemies");
+                continue;
+            }
             if (id==69410 && (!RunService.ChaseEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69410.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))

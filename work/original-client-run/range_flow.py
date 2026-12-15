@@ -243,6 +243,8 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
+        if k[0]==66728 and (flow.plans.get(66728) or {}).get('trial'):
+            return  # Only server-position entries may request the trail.
         if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399)):
             # This is a server-position encounter, never a client range credit.
             return
@@ -298,6 +300,38 @@ def recheck(bridge, now=None, table=None):
             pass
 
 
+WHITE_TRAIL={2:(4502916,4),3:(4502918,9),4:(4502919,14),5:(4502920,19),6:(4502921,24)}
+
+
+def _white_trail(bridge,rows,pos,*,offline=False):
+    flow=bridge.evflow
+    act=flow.mirror.active.get(66728) or {}
+    seq=act.get('seq')
+    if (seq not in WHITE_TRAIL or flow.open or flow.table.territory!=140 or int(bridge.a.territory)!=140
+            or not (flow.plans.get(66728) or {}).get('trial')):
+        return
+    site,scene=WHITE_TRAIL[seq]
+    key=(66728,seq,site)
+    point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+    if not point or point.get('shape')!='cylinder' or not point.get('_inv') or not contains(point,pos):
+        return
+    tracker=tracker_of(flow)
+    if seq==2:
+        if act['vars'][0]&15:
+            return
+        if offline:
+            return flow.white_trail_replay()
+        if key not in tracker.sent:
+            tracker.sent[key]='fade-open'
+            bridge.L('WHITE TRAIL 66728 scene 4 ends with FadeOut; offline only, no progress sent')
+        return
+    if act.get('trailStarted')!=0 or act.get('trailKills')!=0 or key in tracker.sent:
+        return
+    tracker.sent[key]='server-pos'
+    bridge.link.send(type='quest-op',op='range',questId=66728,seq=seq,levelRow=site,listener=5000000,
+                     instance=site,scene=scene,npc=0,result=1,source='server-pos',ctx=0)
+
+
 def _evaluate(bridge, pos, now, table):
     flow = getattr(bridge, 'evflow', None)
     if flow is None or pos is None or getattr(bridge, 'zoning', False) or not getattr(bridge, 'in_world', False) or bridge.link is None:
@@ -316,6 +350,10 @@ def _evaluate(bridge, pos, now, table):
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
     rows = [r for r in rows if r['questId'] != 66541]
+    if territory==140 and (flow.plans.get(66728) or {}).get('trial'):
+        _white_trail(bridge,rows,pos)
+        # The generic seq2 set-counter record must not bypass the scene or the typed range op.
+        rows=[r for r in rows if r['questId']!=66728]
     if (territory==137 and not flow.open and (flow.plans.get(69410) or {}).get('trial')
             and (flow.mirror.active.get(69410) or {}).get('chaseStarted')==0):
         key=(69410,5,8308399)
