@@ -415,6 +415,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69398 requires a field guard, QB13, scenes and bound enemies");
                 continue;
             }
+            if (id is 66322 or 66323 && (!RunService.FloatingEnabled || new[]{"66322.json","66323.json"}.Any(file=>
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,file)) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",file)))))
+            {
+                say($"QUEST TRIAL: {id} requires both Floating Village quests, search, item and trade switches");
+                continue;
+            }
             if (id==66318 && (!QuestBattlePrompt.WilredTrial ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66318.json"))))

@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,21 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--floating")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=FloatingCatalog(false);
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,28);
+        No(start.QuestAccept(Op(),69399,1006688),"return required");
+        start.QuestGrant(Op(),[66319]);
+        FloatingRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--wilred")
 {
@@ -885,7 +900,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?WilredCatalog(true):null;
+    var extension=copper?FloatingCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -921,6 +936,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             BeaconRun(job4,extension!,routeIndex);
             AmbushRun(job4,extension!,routeIndex);
             WilredRun(job4,extension!,routeIndex);
+            FloatingRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5736,6 +5752,184 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog FloatingCatalog(bool chain)
+{
+    if(chain) WilredCatalog(true);
+    string[] gates=["OF_FLOATING","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+        "OF_QUEST_EVENT_ENEMIES","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var key in gates.Append("OF_QUEST_VARS_SEED").Append("OF_QUEST_EMOTE")) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+    var prior=chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"";
+    QuestCatalog Read(string label,string ids="66322,66323")
+    {
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",prior+"69399,"+ids);
+        return QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"floating-"+label),
+            QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    }
+    if(!chain)
+    {
+        void Disabled(QuestCatalog c,string why)=>Need(c.Find(66322)==null && c.Find(66323)==null,"floating requires "+why);
+        foreach(var flag in gates.Append("OF_QUEST_VARS_SEED").Append("OF_QUEST_VARS_COMPLETE"))
+        {
+            var old=Environment.GetEnvironmentVariable(flag);
+            Environment.SetEnvironmentVariable(flag,flag=="OF_QUEST_VARS_COMPLETE"?"first":"off");
+            Disabled(Read(flag),flag);
+            Environment.SetEnvironmentVariable(flag,old);
+        }
+        Disabled(Read("only22","66322"),"both 22");
+        Disabled(Read("only23","66323"),"both 23");
+    }
+    var cat=Read("on");
+    Need(plain.Find(66322)==null && plain.Find(66323)==null && cat.Find(66322) is {IsTrial:true} &&
+        cat.Find(66323) is {IsTrial:true} && cat.Find(69399)!=null && cat.Find(69400)!=null,"village catalog");
+    return cat;
+}
+
+void FloatingRun(string job,QuestCatalog cat,int index)
+{
+    const int search=66322,rock=66323,medrod=1006240;
+    const string actor="test-character";
+    int zone=154;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,28);
+    EquipTrialKit(s,job,28);
+    var left=new System.Numerics.Vector3(16.41f,-44.866f,264.572f);
+    var right=new System.Numerics.Vector3(17.369f,-44.866f,262.75f);
+    var feet=left;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        FloatingTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        FloatingCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    bool Send(int id,string op,int seq,int target,int site,int scene,int item=0,int count=1,bool cancel=false,int result=1)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=op=="interact"?0:target,
+            ["eobj"]=op=="interact"?target:0,["instance"]=site,["scene"]=scene,["result"]=result,["choice"]=-1,["cancelled"]=cancel};
+        if(item!=0) req["eventItem"]=item;
+        if(op=="hand-over")
+        {
+            req["raw"]=new JsonArray(1);
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+        }
+        return (bool?)JsonSerializer.SerializeToNode(host.Handle(req))?["accepted"]==true;
+    }
+    bool Offer(int id)=>id==search?Send(id,"accept",0,1006242,4256814,0):Send(id,"accept",0,1006241,4256813,0);
+    bool Report(int id)=>id==search?Send(id,"complete",255,1006242,4256814,4):Send(id,"complete",255,1006241,4256813,15);
+    bool Trade(int item=2000617,int count=5,bool cancel=false)=>Send(rock,"hand-over",255,1006241,4256813,14,item,count,cancel);
+    Yes(s.QuestAccept(Op(),69399,1006688),"mystery after 66319");
+    Yes(s.QuestTalk(Op(),69399,1007417),"Noraxia");
+    Yes(s.QuestTalk(Op(),69399,medrod),"Medrod");
+    No(s.QuestComplete(Op(),69399,medrod,-1),"soothe needed");
+    Need(host.OnEmote(35,"1007417")==null && host.OnEmote(11,"1006240")==null &&
+        host.OnEmote(35,"1006240")!=null && host.OnEmote(35,"1006240")==null,"soothe once");
+    Reload();
+    Yes(s.QuestComplete(Op(),69399,medrod,-1),"mystery report");
+    Yes(s.QuestAccept(Op(),69400,1006241),"Ziz");
+    for(int k=0;k<3;k++)
+    {
+        Need(!Offer(search) && !Offer(rock),"no early fork");
+        ForestFight(s,job,179,224,(_,where)=>{feet=where;return host;},false,zone,k);
+        Reload();
+        Need(Entry(69400).Seq==(k==2?255:1),"Ziz count");
+        feet=left;
+    }
+    Need(!Offer(search) && !Offer(rock),"report before fork");
+    Yes(s.QuestComplete(Op(),69400,1006241,-1),"Ziz report");
+    foreach(int id in index%2==0?new[]{search,rock}:new[]{rock,search})
+    {
+        feet=id==search?left:right;
+        Need(Offer(id) && !Offer(id),"both offers "+id);
+    }
+    Reload();
+    bool Search(int site=4273283,bool cancel=false)=>Send(search,"interact",1,2001982,site,3,cancel:cancel);
+    bool Use(int item=2000616,bool cancel=false)=>Send(rock,"interact",1,2001983,4273290,2,item,cancel:cancel);
+    Need(!Search() && !Use(),"remote denial");
+    feet=new(-260.087f,-56.362f,307.612f);
+    zone=153;
+    Need(!Search(),"wrong zone");
+    zone=154;
+    Need(!Search(4273290) && !Search(cancel:true) && Search() && !Search(),"search once");
+    Reload();
+    Need(Entry(search).Counters["floatingStarted"]==1 && s.QuestFieldSpawns(Op()).Count==1,"surviving enemy");
+    feet=new(-264.121f,-54.659f,316.463f);
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==154?Path.Combine(root,"data/original-client/spawns/154.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"floating-"+job+"-"+Op().Id};
+    field=World();
+    long tick=1;
+    var career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    host.RefreshSpawns();
+    Need(field.QuestSpawnIssues.Count==0 && !Search(),string.Join(",",field.QuestSpawnIssues));
+    var mob=field.QuestMonsters(actor).Single();
+    Need(QuestHost.TryEventIdentity(mob.Id,out var q,out var step,out var row) &&
+        (q,step,row,mob.BNpcNameId)==(search,1,4285321,1985),"enemy identity");
+    No(s.QuestEventEnemyKill(Op(),search,row,1985),"direct kill");
+    Need(!host.OnEnemyDefeated(1985,"ambient").Any() && !host.OnEnemyDefeated(1985,"wrong",mob.Id+"0").Any() &&
+        !host.OnEnemyDefeated(1985,"live",mob.Id).Any() && !host.OnEnemyDefeated(34,"wrong-name",mob.Id).Any() && Entry(search).Seq==1,"no unrelated kills");
+    bool killed=false;
+    int seen=0;
+    while(tick<60*180 && !killed)
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+        foreach(var death in field.KillEvents.Skip(seen).ToArray())
+        {
+            seen++;
+            if(death.MonsterId!=mob.Id) continue;
+            var key=death.MonsterId+"-"+death.Generation;
+            Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+            killed=true;
+        }
+    }
+    Need(killed && field.QuestMonsters(actor).Count==0 && Entry(search).Seq==255,"event death "+job);
+    field.Leave(actor,"floating-return",tick);
+    field=null;
+    Reload();
+    feet=new(-222.713f,-65.899f,396.869f);
+    Need(!Use(2000617) && !Use(cancel:true) && Use() && !Use(),"rock activation");
+    Reload();
+    int[] rows=[4273291,4273292,4273293,4273294,4273296], scenes=[4,5,6,12,13];
+    System.Numerics.Vector3[] points=[new(-230.325f,-66.797f,388.95f),new(-233.001f,-66.451f,378.973f),
+        new(-219.715f,-65.904f,383.352f),new(-217.951f,-65.179f,376.332f),new(-217.956f,-66.062f,389.942f)];
+    int mask=0;
+    for(int n=0;n<5;n++)
+    {
+        int i=(index+n*(index%2==0?1:4))%5;
+        feet=points[i];
+        bool Pick(int delta=0)=>Send(rock,"interact",2,2001984+i,rows[i]+delta,scenes[i]);
+        Need(!Pick(20) && Pick() && !Pick(),"crystal "+i);
+        mask|=1<<i;
+        Reload();
+        var e=Entry(rock);
+        Need(n==4?e.Seq==255 && e.Vars[1]==5:e.Seq==2 && e.Vars[3]==n+1 && e.Counters["crystalMask"]==mask &&
+            !Pick(),"crystal persistence "+n);
+    }
+    feet=right;
+    Need(!Report(rock) && !Trade(2000616) && !Trade(count:4) && !Trade(cancel:true) && Entry(rock).Vars[1]==5 &&
+        Trade() && !Trade(),"trade five once");
+    Reload();
+    Need(Entry(rock).ReportTradeConfirmed==1006241 && Entry(rock).Vars[1]==0 && !Trade(),"no repeat trade");
+    foreach(int id in index%4<2?new[]{rock,search}:new[]{search,rock})
+    {
+        feet=id==search?left:right;
+        Need(Report(id) && !Report(id),"village report "+id);
+        Reload();
+    }
+    Need(new[]{69399,69400,search,rock}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"both reports");
+    Console.WriteLine($"PASS Floating {job} Medrod, Ziz, search and five crystals");
 }
 
 QuestCatalog WilredCatalog(bool chain)

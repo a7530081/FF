@@ -305,6 +305,7 @@ class QuestMirror:
                 (q==66255 and os.environ.get('OF_SUPPLY')=='1') or
                 (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
                 (q==66251 and os.environ.get('OF_CONTACT')=='1') or
+                (q==66323 and os.environ.get('OF_FLOATING')=='1') or
                 (q in (66292,66310) and os.environ.get('OF_BEACON')=='1') or
                 (q==66246 and os.environ.get('OF_MILKROOT')=='1')):
             self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
@@ -316,6 +317,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if (q,self.active[q]['seq']) in ((66322,1),(66323,2)) and os.environ.get('OF_FLOATING')=='1':
+            key='floatingStarted' if q==66322 else 'crystalMask'
+            self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66318 and self.active[q]['seq']==1 and os.environ.get('OF_QB58')=='1':
             self.active[q]['wilredMask']=(e.get('counters') or {}).get('wilredMask')
         if q==66274 and self.active[q]['seq']==1 and os.environ.get('OF_SURVEY')=='1':
@@ -1053,6 +1057,23 @@ def _mushroom_route(flow,s,seq):
 
 # Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
 # report scene mentions ITEM0 too, but accepts only the single ITEM1.
+def _floating_npc(flow,s,seq):
+    qid=s.handler
+    npc,site,end=(1006242,4256814,[4]) if qid==66322 else (1006241,4256813,[14,15])
+    act=flow.mirror.active.get(qid) or {}
+    if (seq not in (0,255) or act.get('seq',0)!=seq or flow.table.territory!=154
+            or os.environ.get('OF_FLOATING')!='1' or not (flow.plans.get(qid) or {}).get('trial')
+            or s.ctx.get('base')!=npc or s.target not in ((1<<32)|site,flow.table.entity_of.get(('npc',site)))
+            or (not seq and not _available(flow.plans,flow.mirror,qid))):
+        return None
+    if seq and qid==66323:
+        if (act['vars'][1],act.get('reportTradeConfirmed')) not in ((5,0),(0,npc)):
+            return None
+        if act.get('reportTradeConfirmed')==npc:
+            end=[15]
+    return npc,site,end if seq else [0,1]
+
+
 _BEACON_ROUTES={
     (66292,0):(145,1006196,4250571,[0,1],0,0,0),
     (66292,1):(145,2001965,4269998,[2],2000604,1,16),
@@ -1681,6 +1702,29 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
+        if s.ctx.get('quest') in (66322,66323) and sst.rules:
+            qid,seq=s.handler,s.ctx['seq']
+            op=sst.rules[0]
+            if seq in (1,2):
+                base=s.ctx.get('eobj')
+                if (not stn.floating_ready(self,qid,base) or len(sst.rules)!=1
+                        or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'),op.get('eventItem'))
+                        !=(qid,'interact',base,stn.FLOATING[base][2],seq,2000616 if base==2001983 else None)):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(scene=stn.FLOATING[base][3],npc=0,result=1)
+            else:
+                row=_floating_npc(self,s,seq)
+                action='accept' if not seq else 'hand-over' if row and row[2]==[14,15] else 'complete'
+                if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(qid,action,row[0])
+                        or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2000617,count=5)]))):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(seq=seq,scene=row[2][0],instance=row[1])
+                if action=='hand-over':
+                    op.update(eventItem=2000617,result=1)
+                elif action=='complete':
+                    op.update(choice=-1)
         if s.ctx.get('quest')==66274 and sst.rules:
             seq=s.ctx['seq']
             op=sst.rules[0]
@@ -2034,6 +2078,13 @@ class EventFlow:
                     or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000580)):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('quest')==66323 and s.ctx['seq']==255 and not run.done:
+            active=self.mirror.active.get(66323) or {}
+            e=msg.get('entry') or {}
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(66323,'hand-over',66323,255)
+                    or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1006241)):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('beacon') and s.ctx['seq'] and not run.done:
             qid,seq=s.handler,s.ctx['seq']
             active=self.mirror.active.get(qid) or {}
@@ -2274,6 +2325,12 @@ class EventFlow:
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
                     self._finish(s,step,result=0)
                     return step
+                if handler in (66322,66323) and s.ctx.get('quest')==handler and (
+                        (scene in (0,14) and list(params)!=[1])
+                        or ((handler,scene) in ((66322,4),(66323,15)) and list(params) not in ([1],[1,0],[1,0xffffffff]))
+                        or (scene==3 and params) or (handler==66323 and scene in (4,5,6,12,13) and params)):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66274 and s.ctx.get('quest')==66274 and (
                         (scene==0 and list(params)!=[1]) or (scene in (3,5,6,10,11) and params)
                         or (scene==12 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
@@ -2430,6 +2487,16 @@ class EventFlow:
                         and msg.get('questId')==e.get('quest')==69395 and self.table.territory==153
                         and e.get('seq')==255 and self.mirror.active[69395]['vars'][1]==0):
                     self._scene_begin(s,step,it,'tavern-walk')
+                else:
+                    self._finish(s,step,result=0)
+            elif 'floatingNotice' in s.ctx:
+                notice=s.ctx.pop('floatingNotice')
+                e=msg.get('entry') or {}
+                if (t=='quest-result' and msg.get('accepted') and msg.get('op')=='interact'
+                        and msg.get('questId')==e.get('quest')==66323 and self.table.territory==154
+                        and e.get('seq')==2 and stn.floating_ready(self,66323,2001984)
+                        and self.mirror.active[66323]['crystalMask']==0):
+                    self._scene_begin(s,step,notice,'floating-reaction')
                 else:
                     self._finish(s,step,result=0)
             elif 'beaconNotice' in s.ctx:
@@ -2673,6 +2740,22 @@ class EventFlow:
                 it=dict(it,tradeItems=[dict(eventItemId=2000578,count=1)])
                 if act.get('reportTradeConfirmed')==1000580:
                     it.update(headScene=13,scenes=it['scenes'][1:],playPlan=[dict(scene=13,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid in (66322,66323) and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            row=_floating_npc(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row and self.scene_docs else None
+            chain=[14,15] if seq and qid==66323 else (row and row[2])
+            if (not it or any([p['scene'] for p in it[k]]!=chain for k in ('scenes','playPlan'))
+                    or (chain==[14,15] and [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(2000617,5)])):
+                self._finish(s,step,result=0)
+                return
+            if chain==[14,15]:
+                it=dict(it,tradeItems=[dict(eventItemId=2000617,count=5)])
+            if row[2]==[15]:
+                it=dict(it,headScene=15,scenes=it['scenes'][1:],playPlan=[dict(scene=15,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
             return

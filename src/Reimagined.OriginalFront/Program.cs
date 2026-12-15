@@ -312,6 +312,8 @@ public sealed class Bridge : IDisposable
                 AmbushCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId is 2001 or 1984).Select(m=>m.Id),
                 PursuitTrial = quests.Find(69398)?.IsTrial == true,
                 PursuitCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==59).Select(m=>m.Id),
+                FloatingTrial = quests.Find(66322)?.IsTrial==true && quests.Find(66323)?.IsTrial==true,
+                FloatingCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==1985).Select(m=>m.Id),
                 WilredTrial = quests.Find(66318)?.IsTrial==true,
                 ClaxioTrial = quests.Find(66260)?.IsTrial == true,
                 SurveyTrial = quests.Find(66274)?.IsTrial == true,

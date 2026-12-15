@@ -263,6 +263,42 @@ public sealed partial class RunService
             return result;
         });
 
+    public static bool FloatingEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        new[]{"OF_FLOATING","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).IsSupersetOf(["66322","66323"]);
+
+    internal static bool FloatingReady(QuestDef q) => FloatingEnabled && q.IsTrial && q.Id is 66322 or 66323 &&
+        IsReceiptStation(q) && q.Trade==null && q.Rewards is {Gil:1320,OptionalItems.Count:0} &&
+        (q.Id==66322 || q.Vars?.At(1)?.Items is [{EventItemId:2000616,Var:"UI8BH",Seed:1}] &&
+            q.Vars?.At(2)?.Items is [{EventItemId:2000616,Var:"UI8DH",Seed:0},{EventItemId:2000617,Var:"UI8DL",Seed:0,PerCredit:1}] &&
+            q.Vars?.At(255)?.Items is [{EventItemId:2000616,Var:"UI8BH",Seed:0},{EventItemId:2000617,Var:"UI8BL",Seed:5}]);
+
+    private static readonly Proof FloatingSearch=new(new Stage(1,31,66322,1,154),1,true,ActionKind.Search,0,2001982,4273283);
+    internal static readonly Proof FloatingRock=new(new Stage(1,31,66323,1,154),1,true,ActionKind.UseOnObject,0,2001983,4273290,Item:2000616);
+    internal static bool FloatingCleared(int id,QuestProgress p) => p.Station is {} journal &&
+        Project(id==66322 ? FloatingSearch.Context : FloatingRock.Context,journal.History,true) is {Supported:true,ThresholdReached:true};
+
+    public QuestOutcome Floating(Operation op,int id,string kind,int row,int item=0,long life=0) =>
+        store.Mutate(op,new {kind="floating",op.CharacterId,id,action=kind,row,item,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(id) is not {} q || !FloatingReady(q) ||
+                !log.Active.TryGetValue(id,out var p) || p.Seq!=1 || log.Completed.Contains(id) || p.Station is not {} journal)
+                return Refuse(kind,id,"floating-not-current");
+            Proof? proof=(id,kind,row,item,journal.History.Length) switch
+            {
+                (66322,"interact",4273283,0,0) when life==0=>FloatingSearch,
+                (66323,"interact",4273290,2000616,0) when life==0 && p.Counters.GetValueOrDefault("UI8BH")==1=>FloatingRock,
+                (66322,"event-enemy-kill",4285321,0,1) when life>0 && journal.History[0]==FloatingSearch=>
+                    new Proof(FloatingSearch.Context,2,true,ActionKind.Defeat,1,1899,4285321,1985,Life:life),
+                _=>null
+            };
+            return proof is {} action ? ApplyStationProof(q,p,journal,action,kind) : Refuse(kind,id,"invalid-floating-proof");
+        });
+
     internal static bool WilredReady(QuestDef q) => q.Id==66318 && q.IsTrial && QuestBattlePrompt.WilredTrial &&
         IsReceiptStation(q) && q.Trade==null && q.NextSeq(3)==255 && q.Step(255) is {Type:"report",TargetNpcs:[1006215]} &&
         q.Rewards.OptionalItems.Count==4;
@@ -587,7 +623,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 66322 or 66323 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||

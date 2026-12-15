@@ -25,6 +25,10 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (log.Active.GetValueOrDefault(66322) is {Seq:1,Station.History:[var searchSite]} && searchSite==FloatingSearch &&
+            rules.Catalog.Find(66322) is {} searchTrial && FloatingReady(searchTrial))
+            result.Add(new(66322,1,4285321,1985,"\u52a0\u91cd\u798d\u8718\u880d",1899,29,154,
+                -264.121,-54.659,316.463,2.8398,null,"TC Level 4285321; legacyQuest candidate name and level, search timing inferred"));
         if (log.Active.GetValueOrDefault(66311) is {Seq:3} rescue && rules.Catalog.Find(66311) is {} goblin &&
             AmbushReady(goblin) && AmbushRemaining(66311,rescue.Station)==1)
             result.Add(new(66311,3,4278416,2001,"\u54e5\u5e03\u6797\u4f0f\u5175",1909,27,153,
@@ -196,6 +200,8 @@ public sealed partial class RunService
         if (sylphLetter && !SylphLetterReady(q)) return Refuse("accept",questId,"sylph-not-configured");
         bool toto=q.Id==66050 && q.IsTrial;
         if (toto && !TotoReady(q)) return Refuse("accept",questId,"toto-not-configured");
+        bool floating=q.Id is 66322 or 66323 && q.IsTrial;
+        if (floating && !FloatingReady(q)) return Refuse("accept",questId,"floating-not-configured");
         bool wilred=q.Id==66318 && q.IsTrial;
         if (wilred && (!WilredReady(q) || !rules.Catalog.Battles.Served(q.Id))) return Refuse("accept",questId,"wilred-not-configured");
         bool ambush=q.Id is 66311 or 66314 && q.IsTrial;
@@ -207,7 +213,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -232,7 +238,7 @@ public sealed partial class RunService
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
         // The first reply must expose the same zero masks as a subsequent sync.
-        if (station && questId is 66274 or 66314 or 66318 && q.IsTrial) entry=QuestRules.View(questId,p);
+        if (station && questId is 66274 or 66314 or 66318 or 66322 && q.IsTrial) entry=QuestRules.View(questId,p);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 

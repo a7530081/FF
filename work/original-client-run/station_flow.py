@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -383,6 +383,28 @@ def wilred_ready(flow,base):
     # Flags CH/CL are map/dagger, item amounts DH/DL are dagger/map.
     a,b,c,d,e=[(mask>>i)&1 for i in range(5)]
     return act['vars'][:4]==[16*mask.bit_count()+a,16*b+c,16*d+e,16*e+d]
+
+
+FLOATING={2001982:(66322,1,4273283,3),2001983:(66323,1,4273290,2),
+          **{2001984+i:(66323,2,site,scene) for i,(site,scene) in enumerate(
+              zip((4273291,4273292,4273293,4273294,4273296),(4,5,6,12,13)))}}
+
+
+def floating_ready(flow,qid,base):
+    row=FLOATING.get(base)
+    act=flow.mirror.active.get(qid) or {}
+    if (not row or row[:2]!=(qid,act.get('seq')) or flow.table.territory!=154
+            or os.environ.get('OF_FLOATING')!='1' or not encounter_entry(flow.plans,qid)):
+        return False
+    if qid==66322:
+        return act.get('floatingStarted')==0
+    if row[1]==1:
+        return act['vars'][1]==16
+    mask=act.get('crystalMask')
+    if type(mask)!=int or not 0<=mask<31 or mask & (1<<(base-2001984)):
+        return False
+    n=bin(mask).count('1')
+    return act['vars'][:4]==[16*n+(mask&1),8*(mask&2)+((mask>>2)&1),2*(mask&8)+(mask>>4),n]
 
 
 SURVEY={2001949+i:(4268899+i,scene,1<<i) for i,scene in enumerate((3,5,6,10,11))}
@@ -454,6 +476,10 @@ def spawn_objects(front):
             if terr!=146 or not wilred_ready(flow,base):
                 retire(*allocation)
                 del table.wilred_spawns[base]
+        for base,allocation in list(getattr(table,'floating_spawns',{}).items()):
+            if terr!=154 or not floating_ready(flow,FLOATING[base][0],base):
+                retire(*allocation)
+                del table.floating_spawns[base]
         for base,allocation in list(getattr(table,'survey_spawns',{}).items()):
             if terr!=153 or not survey_ready(flow,base):
                 retire(*allocation)
@@ -474,6 +500,8 @@ def spawn_objects(front):
                 if o['seq'] != act['seq']:
                     continue
                 if qid==66318 and not wilred_ready(flow,o['eobjBaseId']):
+                    continue
+                if qid in (66322,66323) and not floating_ready(flow,qid,o['eobjBaseId']):
                     continue
                 if qid==66274 and not survey_ready(flow,o['eobjBaseId']):
                     continue
@@ -511,6 +539,8 @@ def spawn_objects(front):
                         table.supply_spawn=(inst,aid,idx)
                     if qid==66318:
                         table.__dict__.setdefault('wilred_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
+                    if qid in (66322,66323):
+                        table.__dict__.setdefault('floating_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==66274:
                         table.__dict__.setdefault('survey_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==69394:
@@ -564,7 +594,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -914,6 +944,17 @@ def route_quest_eobj(flow, s, step, entry):
                 or [p['scene'] for p in scenes]!=[WILRED_CLUES[base][1]]):
             return stop('invalid or already recovered Wilred clue')
         it=dict(it,completesStep=True)
+    elif qid in (66322,66323):
+        if (not floating_ready(flow,qid,base) or inst!=FLOATING[base][2] or prompt or it.get('handsOverItems')
+                or any([p['scene'] for p in it[k]]!=[FLOATING[base][3]] for k in ('scenes','playPlan'))):
+            return stop('wrong or already resolved floating village placement')
+        it=dict(it,completesStep=True)
+        if base==2001983:
+            rows=[r for r in flow.scene_docs.get(qid)['interactions'] if r['sequence']==1 and r['actor']['id']==base]
+            if len(rows)!=2 or any([p['scene'] for p in rows[1][k]]!=[3] for k in ('scenes','playPlan')):
+                return stop('missing rock reaction')
+            it['scenes']=[dict(it['scenes'][0],role='select-event-item',requiredItem=2000616)]
+            s.ctx['floatingNotice']=dict(rows[1],completesStep=False)
     elif qid==66274:
         if (not survey_ready(flow,base) or not encounter_entry(flow.plans,qid)
                 or inst!=SURVEY[base][0] or prompt or it.get('handsOverItems')

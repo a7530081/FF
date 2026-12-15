@@ -601,7 +601,10 @@ def rock_items(qid, lua, definition, event_vars, interactions):
     if qid != 66323:
         return {}
     first, second = (step_of(definition, n) for n in (1, 2))
-    if (any(s['type'] != 'interact-eobj' for s in (first, second))
+    # Only the trial replaces the first rock interaction with an item-use receipt.
+    receipt = definition.get('trial', {}).get('switch') == 'OF_FLOATING'
+    if (first['type'] != ('station-proof' if receipt else 'interact-eobj')
+            or second['type'] != 'interact-eobj'
             or set(eobj_ids(first)) != {2001983}
             or sorted(eobj_ids(second)) != list(range(2001984, 2001989))):
         raise ValueError('review rock objectives')

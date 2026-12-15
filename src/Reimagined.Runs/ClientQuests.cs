@@ -682,6 +682,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66322 && p.Seq==1 && RunService.FloatingEnabled && p.Station is {} search)
+            counters["floatingStarted"]=search.History.Length==1 ? 1 : 0;
+        if (questId==66323 && p.Seq==2 && RunService.FloatingEnabled && p.Station!=null)
+            counters["crystalMask"]=Enumerable.Range(0,5).Where(i=>p.Credited?.Contains(2001984+i)==true)
+                .Aggregate(0,(mask,i)=>mask|(1<<i));
         if (questId==66318 && p.Seq==1 && QuestBattlePrompt.WilredTrial && p.Station is {} clues)
             counters["wilredMask"]=clues.History.Aggregate(0,(mask,h)=>mask|(1<<h.Slot));
         if ((questId,p.Seq) is (66311,3) or (66314,1) && RunService.AmbushEnabled && p.Station is {} ambush)
@@ -734,7 +739,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = (questId is 66292 or 66310 && RunService.BeaconEnabled ||
-                questId==66280 && RunService.SylphLetterEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+                questId==66280 && RunService.SylphLetterEnabled || questId==66323 && RunService.FloatingEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
@@ -761,6 +766,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             return "beacon-unavailable";
         if (q.Id==66310 && HornRoute && !HornReady(q)) return "horns-unavailable";
         if (q.Id is 66280 or 66282 && q.IsTrial && !RunService.SylphLetterReady(q)) return "sylph-unavailable";
+        if (q.Id is 66322 or 66323 && q.IsTrial && (!RunService.FloatingReady(q) ||
+            Catalog.Find(q.Id==66322 ? 66323 : 66322) is not {IsTrial:true})) return "floating-unavailable";
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !Catalog.Battles.Served(q.Id))) return "wilred-unavailable";
         if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
         if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
@@ -1131,6 +1138,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             return (false, "wrong-eobj-instance", null);
         if (q.Id == 66337 && p.Seq == 1 && (eobj != 2001999 || instance != 4273865))
             return (false, "wrong-eobj-instance", null);
+        if (q.Id==66323 && q.IsTrial && (p.Seq!=2 || eventItem!=0 || !RunService.FloatingReady(q) ||
+            !RunService.FloatingCleared(66323,p) || p.Counters.GetValueOrDefault("UI8DH")!=0 ||
+            p.Counters.GetValueOrDefault("UI8DL")!=(p.Credited?.Count??0))) return (false,"crystal-not-ready",null);
         if (q.Id == 66323 && p.Seq == 2 && q.Step(1)?.Type=="station-proof" &&
             (!st.TargetEobjPlacements.Contains((eobj,instance)) || QuestVars.Rule8(q,2)?.Target(eobj) is null))
             return (false, "unverified-fragment", null);
@@ -1199,7 +1209,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1867,6 +1877,15 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.ReportTradeConfirmed=npc;
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66323 && q.IsTrial)
+        {
+            if (!RunService.FloatingReady(q) || !RunService.FloatingCleared(66323,p) || p.Seq!=255 ||
+                npc!=1006241 || p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BL")!=5 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=0) return (false,"five-crystals-required",null);
+            p.Counters["UI8BL"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66318 && q.IsTrial)
         {
             if (!RunService.WilredReady(q) || p.Seq!=2 || npc!=1006215 || !RunService.WilredClues(p) ||
@@ -2152,6 +2171,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             cutscene!=RunService.SandsScene)) return "sands-scene-required";
         if (q.Id is 66311 or 66314 && q.IsTrial && (!RunService.AmbushReady(q) ||
             !RunService.AmbushCleared(q.Id,p.Station))) return "ambush-incomplete";
+        if (q.Id is 66322 or 66323 && q.IsTrial && (!RunService.FloatingReady(q) || !RunService.FloatingCleared(q.Id,p) ||
+            (q.Id==66323 && (npc!=1006241 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BL")!=0))))
+            return "floating-incomplete";
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
             !Catalog.Battles.Served(q.Id))) return "wilred-incomplete";
         if (q.Id==66312 && (p.AmbushLetter || AmbushRoute) && (!p.AmbushLetter || !AmbushLetterReady(q) ||

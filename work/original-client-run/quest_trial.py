@@ -582,6 +582,21 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66251.json'))):
                 log('TRIAL 66251 needs the dance, inventory, trade and contact scenes')
                 continue
+        if qid in (66322,66323):
+            required=('OF_FLOATING','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_EVENT_ENEMIES',
+                      'OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
+            sites=[(1,2001982,4273283)] if qid==66322 else [(1,2001983,4273290)]+[
+                (2,2001984+i,row) for i,row in enumerate((4273291,4273292,4273293,4273294,4273296))]
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not {66322,66323}.issubset(ids())
+                    or any(not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',f'{i}.json')) for i in (66322,66323))
+                    or [(e.get('bnpcBaseId'),e.get('bnpcNameId'),(e.get('eventEnemy') or {}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=([(1899,1985,4285321)] if qid==66322 else [])
+                    or [(s['seq'],o['eobjId'],o['levelRow']) for s in q['steps'] for o in s.get('targetEobj',[])
+                        if o.get('territoryId')==154 and o.get('layoutInstanceId')==o['levelRow']]!=sites):
+                log('TRIAL floating requires search, rock, five crystal sites, inventory and trade')
+                continue
         if qid in (66311,66314):
             required=('OF_AMBUSH','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS','OF_SCENES_NEW',
                       'OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')
@@ -772,6 +787,10 @@ def apply(plans, log=None, root=None):
                 continue  # Talk is only a reminder. The host confirms the targeted dance.
             if (qid,st['seq']) in ((66311,3),(66314,1)) and st['type']=='station-proof':
                 continue  # NPC triggers the ambush. Only host defeats can clear it.
+            if qid==66323 and st['seq']==2 and st['type']=='interact-eobj':
+                continue  # Five host-credited sites, no NPC dialogue.
+            if qid in (66322,66323) and st['seq']==1 and st['type']=='station-proof':
+                continue
             if qid==66292 and st['seq']==1 and st['type']=='station-proof':
                 continue  # Ignition and enemy defeat belong to the field host.
             if qid==66246 and st['seq']==2 and st['type']=='station-proof':
