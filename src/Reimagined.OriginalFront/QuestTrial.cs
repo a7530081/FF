@@ -96,6 +96,14 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids.OrderBy(id => id == 65645))
         {
+            if (id==65939 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"}
+                    .Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65939.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/spawn-groups-e25d.json"))))
+            {
+                say("QUEST TRIAL: 65939 requires cage placement, dedicated spawn, variables and handover");
+                continue;
+            }
             if (id==66002 && (new[]{"OF_SCENES_NEW","OF_QUEST_EMOTE","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE","OF_QUEST_VARS"}
                     .Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66002.json"))))

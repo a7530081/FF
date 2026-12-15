@@ -46,10 +46,11 @@ if(args.Length==3 && args[2]=="--parallel-cities")
     return;
 }
 bool forestOnly=args.Length==3 && args[2]=="--forest";
+bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
 bool limsaBattleOnly=args.Length==3 && args[2]=="--limsa-qb29";
-var selectedJobs=args.Length==2 || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
+var selectedJobs=args.Length==2 || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
-if (!limsaBattleOnly) OreCheck.Run(root);
+if (!limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
 if (!tmp.StartsWith(Path.Combine(root, "work", "e27", "suite", "results") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
     || Path.GetFileName(tmp) != "tmp") throw new ArgumentException("Expected suite scratch path.");
@@ -95,6 +96,145 @@ QuestOutcome ClassQuest(RunService s, string job)
 }
 
 Reimagined.Server.TerritoryCatalog manorMaps;
+if(limsaLightOnly)
+{
+    // Synthetic previous quest, level, kit and approach. The quest spawn, combat and kill event are real field rules.
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    string[] lightKeys=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+        "OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"];
+    var oldLight=lightKeys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in lightKeys) Environment.SetEnvironmentVariable(k,"1");
+        const int qLight=65939;
+        const string whoLight="test-character";
+        var lightCatalog=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"light"),[qLight],Console.WriteLine),original);
+        Need(lightCatalog.Find(qLight)?.IsTrial==true && plain.Find(qLight)==null,"lighthouse trial only");
+        foreach(string lightJob in new[]{"MRD","ACN"})
+        {
+            var light=Fresh(lightJob,lightCatalog,null);
+            RouteLevel(light,lightJob,10);
+            var lightKit=skills.NativeItems.Where(x=>x.Slot is not null and not "soul" && x.RequiredLevel<=10 &&
+                x.ItemLevel<=10 && x.AllowedJobs.Contains(lightJob) && (x.OccupiedSlots.Count==0 || x.Slot=="weapon"))
+                .GroupBy(x=>x.Slot).Select(g=>g.OrderByDescending(x=>x.ItemLevel).ThenBy(x=>x.SourceItemId).First()).ToArray();
+            var lightMain=lightKit.Single(x=>x.Slot=="weapon");
+            foreach(var gear in lightKit.Where(x=>!lightMain.OccupiedSlots.Contains(x.Slot!)))
+            {
+                light.GrantEquipment(Op(),gear.Id);
+                light.Equip(Op(),gear.AsEquipment());
+            }
+            int lightZone=138;
+            var lightTravel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+                Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+            var lightWorld=new Reimagined.Server.FieldWorlds(manorMaps,light,skills,lightTravel,
+                skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+                id=>id==138?Path.Combine(root,"data/original-client/spawns/138.json"):null)
+                { ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+                  NonceSource=()=>"light-"+lightJob };
+            var cageSpot=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[138].Collision,
+                new(602.5024f,28.9768f,361.0436f),1.5f,6f) ?? throw new InvalidDataException("missing lighthouse ground");
+            var lightFeet=System.Numerics.Vector3.Zero;
+            var lightHost=new QuestHost(light,_=>Op(),Console.WriteLine,spawns=>{
+                lightWorld.SetQuestSpawns(whoLight,spawns,true);
+                Need(!lightWorld.QuestSpawnIssues.Any(),string.Join(",",lightWorld.QuestSpawnIssues));
+            }) {StationEventEnemies=true,CurrentTerritory=()=>lightZone,FieldPosition=()=>lightFeet};
+            lightHost.AttachNest(root,()=>lightWorld.QuestMonsters(whoLight).Select(m=>m.Id),lighthouse:true);
+            QuestEntry ProgressLight()=>light.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==qLight);
+            JsonNode RequestLight(string op,int npc=0,int stage=0,int obj=0,int site=0,int scene=0,int item=0,
+                int result=1,bool cancelled=false,int count=1,int choice=0)
+            {
+                var message=new JsonObject { ["type"]="quest-op",["questId"]=qLight,["op"]=op,["npc"]=npc,["seq"]=stage,
+                    ["eobj"]=obj,["instance"]=site,["scene"]=scene,["result"]=result,["cancelled"]=cancelled,["choice"]=choice };
+                if(op=="hand-over")
+                    message["items"]=new JsonArray(new JsonObject { ["eventItemId"]=item,["count"]=count });
+                else if(item!=0) message["eventItem"]=item;
+                return JsonSerializer.SerializeToNode(lightHost.Handle(message))!;
+            }
+            bool OkayLight(JsonNode r)=>(bool?)r["accepted"]==true;
+            bool CageLight(int site=3929792,int item=2000343,int result=1,bool cancelled=false)=>
+                OkayLight(RequestLight("interact",0,2,2001260,site,2,item,result,cancelled));
+            bool FireLight(int site=3929797,int result=1,bool cancelled=false)=>
+                OkayLight(RequestLight("interact",0,3,2001261,site,9,0,result,cancelled));
+            bool TradeLight(int result=1,int count=1,bool cancelled=false,int item=2000344)=>
+                OkayLight(RequestLight("hand-over",1003246,4,0,3921240,11,item,result,cancelled,count));
+            Need(!OkayLight(RequestLight("accept",1003245)),"lighthouse requires 65938");
+            light.QuestGrant(Op(),[65938]);
+            Need(OkayLight(RequestLight("accept",1003245)) && OkayLight(RequestLight("talk",1003246,1)) &&
+                ProgressLight().Seq==2 && ProgressLight().Counters.GetValueOrDefault("UI8BH")==1,"cage granted");
+            Need(!CageLight(),"cage too distant");
+            lightFeet=cageSpot;
+            lightZone=128;
+            Need(!CageLight(),"cage outside 138");
+            lightZone=138;
+            Need(!CageLight(item:0) && !CageLight(item:2000344) && !CageLight(site:3929797) &&
+                 !CageLight(result:0) && !CageLight(cancelled:true) && !FireLight() && ProgressLight().Seq==2,
+                 "no credit for incorrect, early or cancelled cage");
+            var lightFighter=light.GetCharacter("test-owner",whoLight).Career;
+            long lightTick=1;
+            lightWorld.EnterAt(lightFighter,138,cageSpot,0,lightTick);
+            Need(CageLight() && !CageLight() && ProgressLight().Seq==3 &&
+                 ProgressLight().Counters.GetValueOrDefault("UI8BH")==0,"place cage once");
+            Need(!FireLight(site:3929792) && !FireLight(result:0) && !FireLight(cancelled:true) &&
+                lightWorld.QuestMonsters(whoLight).Count==0,"no spawn before valid interaction");
+            Need(FireLight() && !FireLight(),"lighthouse activation only once");
+            var bomb=lightWorld.QuestMonsters(whoLight).Single();
+            Need(QuestHost.TryEventIdentity(bomb.Id,out var bq,out var bs,out var br) &&
+                (bq,bs,br,bomb.BNpcNameId)==(qLight,3,3929855,963),"lighthouse bomb identity");
+            lightHost.RefreshSpawns();
+            Need(lightWorld.QuestMonsters(whoLight).Single().Id==bomb.Id &&
+                !lightHost.OnEnemyDefeated(963,"ambient").Any() &&
+                !lightHost.OnEnemyDefeated(963,"stale",bomb.Id+"0").Any() && ProgressLight().Seq==3,"no ambient or stale credit");
+            int lightSeen=0;
+            bool lightCredited=false;
+            while(lightTick<60*180 && !lightCredited)
+            {
+                lightWorld.Tick(++lightTick);
+                if(lightTick%30==2 && lightWorld.View(lightFighter,lightTick)!.Monsters.Any(m=>m.Id==bomb.Id))
+                    lightWorld.Command(lightFighter,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=bomb.Id}),lightTick,out _);
+                foreach(var death in lightWorld.KillEvents.Skip(lightSeen).ToArray())
+                {
+                    lightSeen++;
+                    if(death.MonsterId!=bomb.Id) continue;
+                    string key=death.MonsterId+"-"+death.Generation;
+                    Need(lightHost.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                        lightHost.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==0,"lighthouse kill once");
+                    lightCredited=true;
+                }
+            }
+            Need(ProgressLight().Seq==4 && ProgressLight().Counters.GetValueOrDefault("UI8BL")==1 &&
+                lightWorld.QuestMonsters(whoLight).Count==0,"defeat yields the lighthouse event item "+lightJob);
+            lightWorld.Leave(whoLight,"finished",lightTick);
+            Need(!TradeLight(),"handover too distant");
+            lightFeet=new(443.2539f,14.6452f,452.8686f);
+            Need(!TradeLight(count:2) && !TradeLight(item:2000343) && !TradeLight(result:0) &&
+                !TradeLight(cancelled:true) && ProgressLight().Seq==4 &&
+                ProgressLight().Counters.GetValueOrDefault("UI8BL")==1,"cancelled or invalid handover keeps item");
+            Need(TradeLight() && !TradeLight() && ProgressLight().Seq==5 && ProgressLight().Counters.GetValueOrDefault("UI8BL")==0 && OkayLight(RequestLight("talk",1003245,5)) &&
+                ProgressLight().Seq==255,"lighthouse delivery and debrief");
+            Need(!OkayLight(RequestLight("complete",1001000,255)),"return to Limsa required");
+            lightZone=128;
+            var paidLight=RequestLight("complete",1001000,255,choice:lightJob=="MRD"?0:1);
+            Need(OkayLight(paidLight) && (long?)paidLight["reward"]?["gil"]==101 && (long?)paidLight["reward"]?["exp"]>0 &&
+                !OkayLight(RequestLight("complete",1001000,255)),"lighthouse one reward");
+            var ship=Fresh(lightJob,plain,null,true);
+            Need(ship.GetQuestSnapshot(Op()).Completed.Contains(qLight),"lighthouse persisted");
+            No(ship.QuestAccept(Op(),65948,1002238),"shipyard previous");
+            Yes(ship.QuestAccept(Op(),65942,1001000),"shipyard departure");
+            No(ship.QuestComplete(Op(),65942,1002274,0),"wrong shipyard receiver");
+            var choice=lightJob=="MRD"?0:1;
+            Yes(ship.QuestComplete(Op(),65942,1002238,choice),"shipyard arrival");
+            Yes(ship.QuestAccept(Op(),65948,1002238),"shipwright offer");
+            Yes(ship.QuestComplete(Op(),65948,1002274,choice),"shipwright report");
+            var afterShip=Fresh(lightJob,plain,null,true).GetQuestSnapshot(Op());
+            Need(new[]{65939,65942,65948}.All(id=>afterShip.Completed.Contains(id)),"shipyard persisted");
+            Console.WriteLine($"PASS {lightJob} 65939 -> 65942 -> 65948 rules and reload");
+            Console.WriteLine($"PASS 65939 {lightJob} field bomb={bomb.Id} tick={lightTick} delivery gil=101 reload");
+        }
+    }
+    finally { foreach(var (k,v) in oldLight) Environment.SetEnvironmentVariable(k,v); }
+    return;
+}
+
 if(limsaBattleOnly)
 {
     // Only the prerequisite, route level, equipment and approach positions are synthetic.

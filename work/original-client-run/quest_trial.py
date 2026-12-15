@@ -138,6 +138,11 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in sorted(want, key=lambda x: x == 65645):
+        if qid == 65939 and (any(os.environ.get(key) != '1' for key in ("OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"))
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '65939.json'))
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'spawn-groups-e25d.json'))):
+            log('TRIAL 65939 requires cage placement, dedicated spawn, variables and handover')
+            continue
         if qid == 66002 and (any(os.environ.get(key) != '1' for key in ("OF_SCENES_NEW","OF_QUEST_EMOTE","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE","OF_QUEST_VARS"))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66002.json'))):
             log('TRIAL 66002 requires rescue scenes, emote, variables, bag placement and both trades')
@@ -434,6 +439,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid==65939 and st['seq'] in (2,3):
+                continue  # Object selection and ignition have separate, non-dialogue receipts.
             if qid==66043 and st['type']=='envoy-flight':
                 continue  # Only the host confirms arrival after the boarding scene.
             if qid == 69391 and st['seq']==1:

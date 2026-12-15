@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65917, 65923, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65917, 65923, 65939, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -323,7 +323,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65917,65923,65981,66002,66043,69391):
+    for qid in (65711,65917,65923,65939,65981,66002,66043,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -434,9 +434,11 @@ FOOTPRINTS = [(1,2002196,4301694,2),(2,2002197,4301697,10),(3,2002198,4301701,16
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65917,65923,65981,66002,66043,69391):
+    if qid in (65711,65917,65923,65939,65981,66002,66043,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid==65981 and qid not in instance_quests()):
+            return None
+        if qid == 65939 and not on('event-enemies'):
             return None
         if qid == 66002 and not on('emote'):
             return None
@@ -729,7 +731,23 @@ def route_quest_eobj(flow, s, step, entry):
         scenes = [dict(pair[0],role='select-event-item',requiredItem=2000766),pair[1]]
         it = dict(it, completesStep=True, headScene=first, scenes=scenes, playPlan=[
             dict(scene=first,playAfter=None,when=None),dict(scene=first+1,playAfter=first,when=None)])
-    if qid == 66002:
+    if qid == 65939:
+        # SubSea106. Selecting the item, activating the installed cage and killing the bound
+        # enemy are separate operations. Neither an empty inventory return nor a popup is credit.
+        expected = {2: (2001260,3929792,2,16), 3: (2001261,3929797,9,0)}.get(seq)
+        if (not expected or not encounter_entry(flow.plans, qid) or flow.table.territory != 138
+                or len(scenes) != 1 or [p['scene'] for p in it.get('playPlan', [])] != [expected[2]]
+                or (base,inst,scenes[0]['scene'],act['vars'][1]) != expected or act['vars'][0] & 15
+                or prompt or it.get('handsOverItems')):
+            return stop('wrong lighthouse site, stage, item or scene')
+        if seq == 3:
+            # Ask the rules host to activate this exact cage first. Scene 9 only announces a spawn.
+            s.ctx.update(quest=qid, seq=seq, lighthouseNotice=dict(it, completesStep=False), base=None)
+            flow._rules(s, step, dict(type='quest-op', op='interact', questId=qid, seq=seq,
+                                      eobj=base, instance=inst, scene=9, result=1))
+            return
+        it = dict(it, completesStep=True, scenes=[dict(scenes[0],role='select-event-item',requiredItem=2000343)])
+    elif qid == 66002:
         # EOBJECT0 is visible earlier but cannot be collected before Sevrin returns it.
         if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (134, 4, 2001279, 3929264)
                 or [sc['scene'] for sc in scenes] != [31] or not it.get('completesStep')):

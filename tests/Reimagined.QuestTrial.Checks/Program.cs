@@ -301,6 +301,30 @@ foreach (var set in new[] { "S1", "S2" })
         True(a.QuestLockInterimList().Select(x => x.QuestId).SequenceEqual(b.QuestLockInterimList().Select(x => x.QuestId)), "interim skill lock list unchanged");
     });
 
+Check("65939_lighthouse_off_unless_all_receipts_and_flags_are_available", () =>
+{
+    string[] gates=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+                    "OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"];
+    var old=gates.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        True(plain.Find(65939)==null);
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        foreach(var key in gates)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            True(QuestCatalog.LoadTrial(Merged("light-off-"+key,[],65939),playable).Find(65939)==null,"missing "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+        var merged=QuestCatalog.LoadTrial(Merged("light-combined",[],65939,65917),playable);
+        var q=merged.Find(65939);
+        True(merged.Find(65917)?.IsTrial==true && q?.IsTrial==true,"both field routes registered");
+        True(q!.Previous.SequenceEqual([65938]) && q.Step(2)!.TargetEobjPlacements.SetEquals([(2001260,3929792)]) &&
+             q.Step(3)!.TargetEobjPlacements.SetEquals([(2001261,3929797)]) && q.Step(4)!.Type=="deliver-item");
+    }
+    finally {foreach(var (k,v) in old) Environment.SetEnvironmentVariable(k,v);}
+});
+
 Check("66005_betrayal_trial_requires_the_bound_instance_and_exact_quest_steps", () =>
 {
     var flags=new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND","OF_QB_WIRE"};

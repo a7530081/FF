@@ -44,14 +44,69 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private RunService.FieldStation? nest;
     private long nestAttempt;
     private Func<IEnumerable<string>>? nestActors;
-    public void AttachNest(string project,Func<IEnumerable<string>> actors)
+    private bool lighthouseTrial;
+    private RunService.FieldStation? lighthouseStation;
+    private RunService.FieldTrigger? ignition;
+    private long lightAttempt;
+    public void AttachNest(string project,Func<IEnumerable<string>> actors,bool lighthouse=false)
     {
+        RunService.FieldStation? Current(string owner,string character,int id)
+        {
+            var s=id switch {65917=>nest,65939 when lighthouse=>lighthouseStation,_=>null};
+            return s!=null && s.Owner==owner && s.Character==character && CurrentTerritory?.Invoke()==s.Territory ? s : null;
+        }
         runs.AttachStationField(Path.Combine(project,"data/original-client/quests/spawn-groups-e25d.json"),
-            (owner,character,id)=>nest is { } s && s.Owner==owner && s.Character==character && id==65917 &&
-                CurrentTerritory?.Invoke()==148 ? s : null,
-            s=>s==nest ? new(s,2001006,3838947,0,true,true,false,true) : null,
-            (s,row)=>s==nest ? actors().SingleOrDefault(id=>id.StartsWith($"qq65917.1.{row}.",StringComparison.Ordinal)) : null,true);
+            Current,
+            s=>s==nest ? new(s,2001006,3838947,0,true,true,false,true) : s==lighthouseStation ? ignition : null,
+            (s,row)=>s==Current(s.Owner,s.Character,s.Quest)
+                ? actors().SingleOrDefault(id=>id.StartsWith($"qq{s.Quest}.{s.Stage}.{row}.",StringComparison.Ordinal)) : null,true);
         nestActors=actors;
+        lighthouseTrial=lighthouse;
+    }
+
+    // SubSea106. The cage and fuse overlap; only their distinct placements and the stage identify the action.
+    private QuestOutcome LighthouseAction(JsonObject m,string name)
+    {
+        QuestOutcome Deny(string reason)=>new(name,65939,false,reason,null,false,false,null,[]);
+        int I(string k)=>(int?)m[k]??0;
+        int stage=I("seq");
+        if (!EventEnemiesOn || CurrentTerritory?.Invoke()!=138 || FieldPosition?.Invoke() is not { } feet ||
+            I("result")!=1 || (bool?)m["cancelled"]==true) return Deny("lighthouse-unconfirmed");
+        var request=op("quest-lighthouse");
+        var entry=runs.GetQuestSnapshot(request).Active.SingleOrDefault(e=>e.Quest==65939);
+        if(entry==null || stage!=entry.Seq) return Deny("wrong-lighthouse-stage");
+        bool Near(System.Numerics.Vector3 site)=>System.Numerics.Vector3.DistanceSquared(feet,site)<=36;
+        RunService.FieldStation Next()=>new(request.OwnerId,request.CharacterId,65939,++lightAttempt,stage,138);
+        if (name=="interact" && stage==2 && I("scene")==2 && I("eobj")==2001260 && I("instance")==3929792 &&
+            I("eventItem")==2000343 && I("npc")==0 && Near(new(602.5024f,28.9768f,361.0436f)) &&
+            entry.Counters.GetValueOrDefault("UI8BH")==1)
+        {
+            lighthouseStation=Next();
+            ignition=null;
+            return runs.StationPlaceCage(op("quest-cage"),new(lighthouseStation,2001260,3929792,2000343,1,true,true,true,false));
+        }
+        if (name=="interact" && stage==3 && I("scene")==9 && I("eobj")==2001261 && I("instance")==3929797 &&
+            I("eventItem")==0 && I("npc")==0 && Near(new(602.5206f,28.997f,361.0662f)) &&
+            entry.Counters.GetValueOrDefault("UI8AL")==0 && entry.Counters.GetValueOrDefault("UI8BH")==0 &&
+            entry.Counters.GetValueOrDefault("UI8BL")==0)
+        {
+            if (ignition!=null) return Deny("fuse-already-lit");
+            lighthouseStation=Next();
+            ignition=new(lighthouseStation,2001261,3929797,3,true,true,false,true);
+            return new(name,65939,true,null,entry,false,false,null,[],entry.Slot);
+        }
+        if (name=="hand-over" && stage==4 && I("scene")==11 && I("npc")==1003246 && I("instance")==3921240 &&
+            I("eobj")==0 && Near(new(443.2539f,14.6452f,452.8686f)) &&
+            Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER")=="1" &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+            (int?)item["eventItemId"]==2000344 && (int?)item["count"]==1 &&
+            entry.Counters.GetValueOrDefault("UI8BL")==1)
+        {
+            lighthouseStation=Next();
+            return runs.StationTradeItem(op("quest-lighthouse-trade"),
+                new(lighthouseStation,1003246,3921240,5,11,2000344,1,1,false,true,1,false,true));
+        }
+        return Deny("wrong-lighthouse-action");
     }
 
     private QuestOutcome InspectNest(int obj,int site)
@@ -139,6 +194,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==65939 && lighthouseTrial && name is "accept" or "talk" or "complete" &&
+                            CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
+                            new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
+                        "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
                         _ when LimsaBetrayalTrial && q==66005 && name is "accept" or "talk" or "battle-enter" or "battle-check" or "complete"
                             && CurrentTerritory?.Invoke() != (name=="complete" ? 128 : 134) =>
                             new QuestOutcome(name,q,false,"wrong-betrayal-zone",null,false,false,null,[]),
@@ -206,6 +265,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     };
                     if (!o.Accepted) say($"quests: {name} {q} refused: {o.Reason}");
                     if (o.Accepted && q==65917 && name is "accept" or "abandon" or "complete") nest=null;
+                    if (o.Accepted && q==65939 && name is "accept" or "abandon" or "complete")
+                    {
+                        lighthouseStation=null;
+                        ignition=null;
+                    }
                     if (o.Accepted && name != "battle-check") RefreshSpawns();
                     return QuestResult(ctx, o);
                 }
@@ -320,6 +384,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 {
                     var outcome = quest==65917 && nest is { } session && monsterId!=null
                         ? runs.StationFieldKill(op("quest-nest-kill"),new(session,row,12,bnpcNameId,monsterId,true,true,true,null,null))
+                        : quest==65939 && lighthouseTrial && ignition is { } fuse && monsterId!=null
+                        ? runs.StationFieldKill(op("quest-lighthouse-kill"),new(fuse.Session,row,17,bnpcNameId,monsterId,true,true,true,2000344,1))
                         : runs.QuestEventEnemyKill(op("quest-event-enemy-kill"), quest, row, bnpcNameId);
                     if (outcome.Accepted && outcome.Entry is { } entry) res.Add(new { type = "quest-update", entry = Entry(entry) });
                 }

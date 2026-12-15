@@ -127,7 +127,11 @@ public sealed partial class RunService
             var updated=rules.Kill(one,d.Name);
             if(updated.Count!=1)throw new InvalidOperationException("unexpected station kill");
             if(!updated[0].Advanced)(prog.Credited??=[]).Add(d.Level);
-            if(s.Quest==65939)prog.Counters["UI8BL"]=1;
+            if(s.Quest==65939)
+            {
+                if(q.IsTrial) prog.Counters.Remove("UI8BH"); // The cage has already been placed.
+                prog.Counters["UI8BL"]=1;
+            }
             return new QuestOutcome("kill",s.Quest,true,null,QuestRules.View(s.Quest,prog),false,false,null,[],prog.Slot);
         });
     }
@@ -147,9 +151,17 @@ public sealed partial class RunService
             if(!log.Active.TryGetValue(65939,out var prog) || prog.Seq!=2 ||
                rules.Catalog.Find(65939) is not { } q || q.NextSeq(2)!=3 ||
                q.Step(2) is not {Type:"interact-eobj",Qty:1} st ||
+               (q.IsTrial && prog.Counters.GetValueOrDefault("UI8BH")!=1) ||
                !st.TargetEobjPlacements.SetEquals([(e.Object,e.Level)]))
                 return Refuse("interact",65939,"wrong-placement");
             var (ok,why,entry)=rules.Interact(log,q,e.Object,e.Level);
+            if(ok && q.IsTrial)
+            {
+                // The generic seed table infers that scene 2 collected ITEM0. It actually consumed it.
+                prog.Counters.Remove("UI8BH");
+                prog.Counters.Remove("UI8BL");
+                entry=QuestRules.View(65939,prog);
+            }
             return ok?new QuestOutcome("interact",65939,true,null,entry,false,false,null,[],entry!.Slot)
                      :Refuse("interact",65939,why??"not-completed");
         });
@@ -170,6 +182,12 @@ public sealed partial class RunService
                prog.Counters.GetValueOrDefault("UI8BL")!=1 || rules.Catalog.Find(65939) is not { } q ||
                q.NextSeq(4)!=5 || q.Step(4)?.Type!="deliver-item")return Refuse("hand-over",65939,"no-event-item");
             var (ok,why,entry)=rules.HandOver(log,q,e.Npc);
+            if(ok && q.IsTrial)
+            {
+                // The confirmed trade spends ITEM1 even when the optional keep-counters mode is on.
+                prog.Counters.Remove("UI8BL");
+                entry=QuestRules.View(65939,prog);
+            }
             return ok?new QuestOutcome("hand-over",65939,true,null,entry,false,false,null,[],entry!.Slot)
                      :Refuse("hand-over",65939,why??"not-delivered");
         });

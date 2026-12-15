@@ -100,6 +100,8 @@ public sealed partial class RunService
         if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+        if (q.Id==65939 && q.IsTrial && (stationField==null || log.Active.ContainsKey(65940)))
+            return Refuse("accept",questId,"lighthouse-unavailable");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("accept",questId,"severin-not-configured");
         bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
         if (envoy && (envoyRead is null || !EnvoyDefinition(q))) return Refuse("accept",questId,"envoy-not-configured");
@@ -159,6 +161,12 @@ public sealed partial class RunService
             return Refuse("talk",questId,"quest-earring-not-equipped");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("talk",questId,"severin-not-configured");
         var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
+        if(ok && q.IsTrial && q.Id==65939 && npc==1003246 && entry?.Seq==2)
+        {
+            var p=LogOf(career).Active[questId];
+            p.Counters["UI8BH"]=1;
+            entry=QuestRules.View(questId,p);
+        }
         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
     });
 

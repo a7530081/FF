@@ -513,6 +513,8 @@ def _available(plans, mirror, qid):
             return False
     if qid==65697 and q.get('trial') and 65692 in mirror.active:
         return False
+    if qid == 65939 and q.get('trial') and 65940 in mirror.active:
+        return False
     if qid==65923 and q.get('trial') and 65695 in mirror.active:
         return False
     if qid == 69407 and q.get('trial') and 66539 in mirror.active:
@@ -844,6 +846,23 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('quest') == 65939 and s.ctx.get('seq') in (2,4) and sst.rules:
+            seq = s.ctx['seq']
+            active = self.mirror.active.get(65939) or {}
+            op = sst.rules[0]
+            valid = (self.table.territory == 138 and active.get('seq') == seq and len(sst.rules) == 1
+                     and op.get('seq') == seq and op.get('questId') == 65939)
+            if seq == 2:
+                valid = (valid and op.get('op') == 'interact' and op.get('eventItem') == 2000343
+                         and active['vars'][1] == 16)
+                op.update(scene=2, result=1)
+            else:
+                valid = (valid and op.get('op') == 'hand-over' and op.get('raw') == [1]
+                         and active['vars'][1] == 1)
+                op.update(scene=11, instance=3921240, result=1)
+            if not valid:
+                self._finish(s, step, result=0)
+                return
         if s.ctx.get('sceneMode') == 'limsa-qb29' and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
@@ -1109,6 +1128,14 @@ class EventFlow:
         try:
             if intro is not None and s.ctx.get('mode') == intro.MODE:   # E26-intro: exclusive branch
                 intro.on_rules(self, s, step, msg)
+            elif 'lighthouseNotice' in s.ctx:
+                notice = s.ctx.pop('lighthouseNotice')
+                if (t == 'quest-result' and msg.get('accepted') and msg.get('op') == 'interact'
+                        and msg.get('questId') == 65939 and self.table.territory == 138
+                        and (self.mirror.active.get(65939) or {}).get('seq') == 3):
+                    self._scene_begin(s, step, notice, 'lighthouse-notice')
+                else:
+                    self._finish(s, step, result=0)
             elif t == 'quest-result' and s.ctx.get('run') is not None:
                 self._scene_rules_answer(s, step, msg)
             elif t == 'quest-result':
@@ -1247,6 +1274,26 @@ class EventFlow:
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            return
+        if qid == 65939 and plan.get('trial'):
+            seq = act['seq'] if act else 0
+            route = {0:(1003245,4137926,[0]), 1:(1003246,3921240,[1]), 4:(1003246,3921240,[11,12]),
+                     5:(1003245,4137926,[17]), 255:(1001000,1673111,[18])}.get(seq)
+            st = self.plans.step(qid, seq)
+            if (not st or not self.scene_docs or not route or self.table.territory != (128 if seq == 255 else 138)
+                    or base != route[0] or s.target != ((1 << 32) | route[1])
+                    or (not seq and not _available(self.plans, self.mirror, qid))):
+                self._finish(s, step)
+                return
+            it = scene_interaction(self.scene_docs, qid, st, base)
+            if (not it or [p['scene'] for p in it.get('playPlan', [])] != route[2]
+                    or [sc['scene'] for sc in it['scenes']] != route[2]
+                    or (seq == 4 and (act['vars'][1] != 1 or it['scenes'][0]['role'] != 'item-hand-over'
+                        or [(i.get('eventItemId'), i.get('count')) for i in it.get('tradeItems', [])] != [(2000344,1)]))):
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, st['type'])
             return
         if qid == 66005 and plan.get('trial'):
             # SubSea057: reject stale targets and the displaced seq 3 prompt in the original map.
