@@ -503,6 +503,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         CrateRun(pair.Item1,variant);
         TowerRun(pair.Item1,variant);
         InterceptRun(pair.Item1,variant);
+        RiftRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -7478,6 +7479,109 @@ void IceRun(string job,int index)
         Reload();
         Finish(65623,1008969,760);
         Console.WriteLine($"PASS Ice {job} through 65623 simulated director, eight slots");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void RiftRun(string job,int index)
+{
+    const int q=65905;
+    string[] keys=["OF_RIFT","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_DUTY","OF_DUTY_COMBAT"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65905");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"rift-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe rift "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        var dir=Path.Combine(root,"data/original-client/duties");
+        var contracts=new DutyQuestResults(Path.Combine(dir,"result-contracts"));
+        Need(!DutyCatalog.Load(dir).Duties.ContainsKey(84) && plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"rift opt-in");
+        var duty=DutyCatalog.Load(dir,false,riftTrial:true).Duties[84];
+        Need(duty.Entrance is [-.0646,0,21.7049],"rift entrance candidate changed");
+        var s=Fresh(job,cat,null,true);
+        s.AttachRiftResults(contracts);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65904),"intercept required");
+        int zone=147;
+        bool outside=true;
+        var feet=new System.Numerics.Vector3(-29.937f,46.965f,32.56f);
+        var receiver=new System.Numerics.Vector3(-.046f,-1.999f,-42.252f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            RiftTrial=true,RiftOutsideDuty=()=>outside,CurrentTerritory=()=>zone,FieldPosition=()=>zone==147?feet:null,
+            TownPosition=()=>zone==351?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);s.AttachRiftResults(contracts);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,bool cancel=false,int pick=-1,int? raw=null)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",2 or 4=>"scene-finished",255=>"complete",_=>"talk"},
+                ["questId"]=q,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,
+                ["choice"]=pick,["result"]=1,["cancelled"]=cancel};
+            if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+            if(seq==255) req["raw"]=new JsonArray(1,raw??pick);
+            if(seq is 2 or 4) req["listener"]=5020000;
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        DutySession Attempt(int id)=>new(duty,id,DutyParty.Plan(8,job switch{"GLA" or "MRD"=>"tank","CNJ"=>"healer",_=>"damage"})!,
+            (351,-.046,-1.999,-42.252,0));
+        bool Back()=>Send(4,0,426,-1);
+        bool First()=>Send(2,0,351,-1);
+        int pick=index%3;
+        int[] choices=[5667,5672,5677];
+        bool Report()=>Send(255,1011000,5580856,18,pick:pick);
+        Need(!Send(0,1006646,4269938,1,true) && !Send(0,1006646,4269938,0) &&
+            Send(0,1006646,4269938,1),"rift offer "+reply);
+        Reload();
+        Need(!Send(1,1010879,5579267,2),"rift distant");
+        feet=new(136.37f,31.995f,16.098f);
+        Need(Seq()==1 && !Send(1,1010879,5579267,3) && Send(1,1010879,5579267,2),"rift first talk "+reply);
+        Reload();
+        Need(Seq()==2 && !First() && !s.RegisterRift(Op(),Attempt(101)),"rift before arrival");
+        No(s.RiftArrival(Op(),147),"rift wrong destination");
+        No(s.RiftScene(Op(),351),"rift return before first arrival");
+        zone=351;
+        feet=receiver;
+        Need(!Back() && !Report() && !Send(2,0,426,-1) && !Send(2,0,351,7) &&
+            !Send(2,0,351,-1,true) && First(),"rift first arrival "+reply);
+        Reload();
+        Need(Seq()==3 && !First() && !Report(),"rift duplicate arrival");
+        var wrongStart=new DutySession(duty,109,DutyParty.Plan(8,"damage")!,(147,-.046,-1.999,-42.252,0));
+        Need(!s.RegisterRift(Op(),wrongStart),"rift wrong departure zone");
+        CheckRegisteredResult(s,84,426,20029,3287,Seq,Back,Attempt,Reload,
+            run=>s.RegisterRift(Op(),run),(run,t,n)=>s.RiftClear(Op(),run,t,n),
+            ()=>{outside=false;zone=duty.Territory;},clearSeq:3);
+        Need(!Back(),"rift inside");
+        zone=351;
+        Need(!Back(),"rift still in duty");
+        outside=true;
+        No(s.RiftArrival(Op(),351),"rift first arrival reused");
+        No(s.RiftScene(Op(),147),"rift wrong return");
+        Need(!First() && !Report() && !Send(4,0,351,-1) && !Send(4,0,426,7) &&
+            !Send(4,0,426,-1,true) && Back(),"rift return "+reply);
+        Reload();
+        Need(Seq()==255 && !Back() && !First() && !Send(255,1011000,5580856,18) &&
+            !Send(255,1011000,5580856,18,pick:3) && !Send(255,1011000,5580856,18,pick:pick,raw:(pick+1)%3) &&
+            Report(),"rift award "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==2064 && reward?["items"] is JsonArray {Count:1} items &&
+            (int?)items[0]?["item"]==choices[pick] && (int?)items[0]?["qty"]==1,"rift reward "+reward);
+        Reload();
+        Need(!Report() && s.GetQuestSnapshot(Op()).Completed.Contains(q),"rift duplicate award");
+        Console.WriteLine($"PASS Rift {job} through 65905 first 351 simulated CFC 84 return 351 reward={choices[pick]}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

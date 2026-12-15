@@ -51,6 +51,15 @@ public sealed class DutyQuestResults
             {
                 var objectives = row.GetProperty("objectives").EnumerateArray().ToArray();
                 var returns = objectives.Where(o => o.GetProperty("seq").GetInt32()==route.Clear+1).ToArray();
+                // 65905 has two 5020000 rows. Only the second can consume a duty receipt.
+                if (quest==65905)
+                {
+                    var first=objectives.Where(o=>o.GetProperty("seq").GetInt32()==2).ToArray();
+                    if (objectives.Length!=3 || first.Length!=1 || first[0].GetProperty("result").GetInt32()!=5020000 ||
+                        first[0].GetProperty("acceptsClear").GetBoolean() ||
+                        !first[0].GetProperty("territories").EnumerateArray().Select(t=>t.GetInt32()).SequenceEqual([351]))
+                        throw new InvalidDataException($"Invalid pre-duty arrival {file}");
+                }
                 if (route.Cfc!=cfc || route.Zone!=territory || !sequences.SequenceEqual([route.Clear])
                     || row.GetProperty("partySize").GetInt32()!=route.PartySize
                     || !objectives.Single(o=>o.GetProperty("seq").GetInt32()==route.Clear).GetProperty("acceptsClear").GetBoolean()
@@ -91,6 +100,10 @@ public sealed class DutyQuestResults
                 || (id == 66897 && (source.Type != "instance-entry" || duty.TotalPlayers != 8))
                 || (match.ReturnTo!=0 && (source.Type!="instance-entry" || duty.TotalPlayers!=match.PartySize))
                 || (match.ReturnTo!=0 && !ValidReturn(quest,progress.Seq+1,duty.Cfc))) continue;
+            if (quest is {Id:65905,IsTrial:true} && (!QuestRules.RiftReady(quest) || !progress.RiftArrived ||
+                session.RiftRegistration==null || progress.RiftRegistration!=session.RiftRegistration ||
+                progress.RiftInstance!=observedInstance || progress.RiftReturned || progress.PendingDutyReturn!=null ||
+                duty.UnlockQuest!=id || session.Launch.Territory!=351 || !session.HasFullParty())) continue;
             if (quest is {Id:65902,IsTrial:true} && (!QuestRules.TowerReady(quest) ||
                 session.TowerRegistration==null || progress.TowerRegistration!=session.TowerRegistration ||
                 progress.TowerInstance!=observedInstance || progress.TowerReturned || progress.PendingDutyReturn!=null ||
@@ -127,6 +140,8 @@ public sealed class DutyQuestResults
             match.ReturnTo!=observedTerritory || match.Territory!=r.Territory ||
             !match.Sequences.Contains(p.Seq-1) || catalog.Find(questId) is not {} q ||
             !ValidReturn(q,p.Seq,r.Cfc)) return null;
+        if (q is {Id:65905,IsTrial:true} && (!QuestRules.RiftReady(q) || !p.RiftArrived ||
+            p.RiftRegistration==null || p.RiftInstance!=departedInstance || p.RiftReturned)) return null;
         if (q is {Id:65902,IsTrial:true} && (!QuestRules.TowerReady(q) || p.TowerRegistration==null ||
             p.TowerInstance!=departedInstance || p.TowerReturned)) return null;
         QuestRules.Advance(q,p);

@@ -79,7 +79,26 @@ public sealed partial class RunService
 
     // Offline only. Never accept a client-originated clear. Keep Snow operation
     // keys and serialized progress fields stable across reloads.
-    private DutyQuestResults? snowResults, iceResults, towerResults;
+    private DutyQuestResults? snowResults, iceResults, towerResults, riftResults;
+    public void AttachRiftResults(DutyQuestResults results) => riftResults=results;
+
+    // First arrival at 351 is independent of the later return from 426.
+    public QuestOutcome RiftArrival(Operation op,int observedTerritory) =>
+        store.Mutate(op,new {kind="rift-arrival",op.CharacterId,observedTerritory},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (observedTerritory!=351 || !RiftDuty.Configured(riftResults) ||
+                QRules().Catalog.Find(65905) is not {} q || !QuestRules.RiftReady(q) ||
+                log.Completed.Contains(65905) || log.Active.GetValueOrDefault(65905) is not
+                    {Seq:2,RiftArrived:false,RiftRegistration:null,RiftInstance:0,RiftReturned:false,PendingDutyReturn:null} p)
+                return Refuse("scene-finished",65905,"invalid-rift-arrival");
+            p.RiftArrived=true;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome("scene-finished",65905,true,null,QuestRules.View(65905,p),false,false,null,[],p.Slot);
+        });
+
     public void AttachTowerResults(DutyQuestResults results) => towerResults=results;
     public void AttachSnowResults(DutyQuestResults results) => snowResults=results;
     public void AttachIceResults(DutyQuestResults results) => iceResults=results;
@@ -104,16 +123,19 @@ public sealed partial class RunService
             results?.HasOfflineRoute(Quest,Cfc,Zone,ClearSeq,Size)==true;
         public bool Matches(DutySession session) =>
             session.Instance>0 && session.Duty.Cfc==Cfc && session.Duty.Territory==Zone &&
+            (Quest!=65905 || session.Launch.Territory==351) &&
             session.Duty.TotalPlayers==Size && session.Duty.UnlockQuest==Quest && session.Duty.Bosses.Count==0 && session.HasFullParty();
-        public string? Registration(DutySession s) => Quest switch {65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,_=>throw new InvalidOperationException()};
-        public string? Registration(QuestProgress p) => Quest switch {65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,_=>throw new InvalidOperationException()};
-        public int Instance(QuestProgress p) => Quest switch {65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,_=>throw new InvalidOperationException()};
-        public bool Returned(QuestProgress p) => Quest switch {65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,_=>throw new InvalidOperationException()};
+        public string? Registration(DutySession s) => Quest switch {65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,65905=>s.RiftRegistration,_=>throw new InvalidOperationException()};
+        public string? Registration(QuestProgress p) => Quest switch {65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,65905=>p.RiftRegistration,_=>throw new InvalidOperationException()};
+        public int Instance(QuestProgress p) => Quest switch {65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,65905=>p.RiftInstance,_=>throw new InvalidOperationException()};
+        public bool Returned(QuestProgress p) => Quest switch {65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,65905=>p.RiftReturned,_=>throw new InvalidOperationException()};
     }
     private static readonly OfflineRoute SnowDuty=new(65611,"snow",27,1062,4,4,QuestRules.SnowReady);
     private static readonly OfflineRoute IceDuty=new(65620,"ice",79,377,8,4,QuestRules.IceReady);
+    private static readonly OfflineRoute RiftDuty=new(65905,"rift",84,426,8,3,QuestRules.RiftReady);
     private static readonly OfflineRoute TowerDuty=new(65902,"tower",32,1063,4,3,QuestRules.TowerReady);
 
+    public bool RegisterRift(Operation op,DutySession session) => RegisterOffline(op,session,RiftDuty,riftResults);
     public bool RegisterTower(Operation op,DutySession session) => RegisterOffline(op,session,TowerDuty,towerResults);
 
     public bool RegisterSnow(Operation op,DutySession session) => RegisterOffline(op,session,SnowDuty,snowResults);
@@ -130,7 +152,9 @@ public sealed partial class RunService
             if (QRules().Catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
                 log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not
                     {PendingDutyReturn:null} p || p.Seq!=route.ClearSeq || route.Returned(p)) return false;
+            if (route==RiftDuty && !p.RiftArrived) return false;
             if (route==SnowDuty) (p.SnowInstance,p.SnowRegistration)=(session.Instance,op.Id);
+            else if (route==RiftDuty) (p.RiftInstance,p.RiftRegistration)=(session.Instance,op.Id);
             else if (route==TowerDuty) (p.TowerInstance,p.TowerRegistration)=(session.Instance,op.Id);
             else (p.IceInstance,p.IceRegistration)=(session.Instance,op.Id);
             return true;
@@ -138,12 +162,15 @@ public sealed partial class RunService
         if (bound)
         {
             if (route==SnowDuty) session.SnowRegistration=op.Id;
+            else if (route==RiftDuty) session.RiftRegistration=op.Id;
             else if (route==TowerDuty) session.TowerRegistration=op.Id;
             else session.IceRegistration=op.Id;
         }
         return bound;
     }
 
+    public QuestOutcome RiftClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
+        ClearOffline(op,session,observedTerritory,observedInstance,RiftDuty,riftResults);
     public QuestOutcome TowerClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
         ClearOffline(op,session,observedTerritory,observedInstance,TowerDuty,towerResults);
     public QuestOutcome SnowClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
@@ -156,6 +183,8 @@ public sealed partial class RunService
     {
         object receipt=route==SnowDuty
             ? new {kind="snow-clear",op.CharacterId,session.Instance,session.SnowRegistration,observedTerritory,observedInstance}
+            : route==RiftDuty
+            ? new {kind="rift-clear",op.CharacterId,session.Instance,session.RiftRegistration,observedTerritory,observedInstance}
             : route==TowerDuty
             ? new {kind="tower-clear",op.CharacterId,session.Instance,session.TowerRegistration,observedTerritory,observedInstance}
             : new {kind="ice-clear",op.CharacterId,session.Instance,session.IceRegistration,observedTerritory,observedInstance};
@@ -177,6 +206,7 @@ public sealed partial class RunService
         });
     }
 
+    public QuestOutcome RiftScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,RiftDuty,riftResults);
     public QuestOutcome TowerScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,TowerDuty,towerResults);
     public QuestOutcome SnowScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,SnowDuty,snowResults);
     public QuestOutcome IceScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,IceDuty,iceResults);
@@ -194,6 +224,7 @@ public sealed partial class RunService
                 results.ArrivedAfterDuty(catalog,log,route.Quest,route.Instance(p),observedTerritory) is not {} entry)
                 return Refuse("scene-finished",route.Quest,route.Key+"-return-required");
             if (route==SnowDuty) p.SnowReturned=true;
+            else if (route==RiftDuty) p.RiftReturned=true;
             else if (route==TowerDuty) p.TowerReturned=true;
             else p.IceReturned=true;
             return new QuestOutcome("scene-finished",route.Quest,true,null,entry,false,false,null,[]);
@@ -423,6 +454,7 @@ public sealed partial class RunService
         if(recovery && (!station || !QuestRules.ReportTrades || q.Step(255)?.ReportTradeNpc!=1003929 ||
             Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")!="1"))
             return Refuse("accept",questId,"recovery-not-configured");
+        if (q.Id==65905 && q.IsTrial && !RiftDuty.Configured(riftResults)) return Refuse("accept",questId,"rift-not-configured");
         if (q.Id==65902 && q.IsTrial && !TowerDuty.Configured(towerResults)) return Refuse("accept",questId,"tower-not-configured");
         if (q.Id==65620 && q.IsTrial && iceResults==null) return Refuse("accept",questId,"ice-not-configured");
         if (q.Id==65611 && snowResults==null) return Refuse("accept",questId,"snow-not-configured");

@@ -478,6 +478,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65620 requires offline ice scenes and CFC 79 result contract");
                 continue;
             }
+            if (id==65905 && (!QuestRules.RiftEnabled ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-84.json")) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65905.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/result-contracts/84.json"))))
+            {
+                say("QUEST TRIAL: 65905 requires offline rift scenes and CFC 84 result contract");
+                continue;
+            }
             if (id==65902 && (!QuestRules.TowerEnabled ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-32.json")) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65902.json")) ||

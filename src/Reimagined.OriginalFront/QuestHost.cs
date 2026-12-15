@@ -1144,6 +1144,38 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65620 && e.Seq==seq));
     }
 
+    internal bool RiftTrial { get; init; }
+    internal Func<bool>? RiftOutsideDuty { get; init; }
+
+    private bool RiftSite(string action,JsonObject m)
+    {
+        if (!RiftTrial || !QuestRules.RiftEnabled || RiftOutsideDuty?.Invoke()!=true ||
+            CurrentTerritory?.Invoke() is not {} zone || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null || (int?)m["eobj"] is not (null or 0) ||
+            (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        // Both arrivals have the same native listener. Neither the unlock scene
+        // nor the earlier visit to 351 is a receipt for the duty return.
+        if (action=="scene-finished")
+            return zone==351 && empty && I("scene")==-1 && I("listener")==5020000 && I("npc")==0 &&
+                (seq,I("instance")) is (2,351) or (4,426);
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",147,0,1006646,4269938,1) when (int?)m["previousScene"]==0 &&
+                m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1=>new(-29.937f,46.965f,32.56f),
+            ("talk",147,1,1010879,5579267,2) when empty=>new(136.37f,31.995f,16.098f),
+            ("complete",351,255,1011000,5580856,18) when (int?)m["choice"] is int choice && choice is >=0 and <=2 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==choice
+                =>new(-.046f,-1.999f,-42.252f),
+            _=>null
+        };
+        return site is {} target && (zone==351 ? TownPosition?.Invoke() : FieldPosition?.Invoke()) is {} feet &&
+            System.Numerics.Vector3.DistanceSquared(feet,target)<=36 &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65905 && e.Seq==seq));
+    }
+
     internal bool TowerTrial { get; init; }
     internal Func<bool>? TowerOutsideDuty { get; init; }
 
@@ -1854,6 +1886,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-ice-site",null,false,false,null,[]),
                         "talk" when q==65620 && I("seq")==1 => runs.IceTalk(op("ice-talk"),npc,I("previousScene"),I("scene")),
                         "scene-finished" when q==65620 => runs.IceScene(op("ice-scene"),155),
+                        _ when q==65905 && name!="abandon" && !RiftSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-rift-site",null,false,false,null,[]),
+                        "scene-finished" when q==65905 && I("seq")==2 => runs.RiftArrival(op("rift-arrival"),351),
+                        "scene-finished" when q==65905 => runs.RiftScene(op("rift-return"),351),
                         _ when q==65902 && name!="abandon" && !TowerSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-tower-site",null,false,false,null,[]),
                         "scene-finished" when q==65902 => runs.TowerScene(op("tower-scene"),156),
