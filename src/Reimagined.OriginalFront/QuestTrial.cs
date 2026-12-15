@@ -415,6 +415,20 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69398 requires a field guard, QB13, scenes and bound enemies");
                 continue;
             }
+            if (id==66335 && (!RunService.JoinEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66335.json"))))
+            {
+                say("QUEST TRIAL: 66335 needs the floating pair, scenes and the Level range fallback");
+                continue;
+            }
+            if (id==66337 && (!RunService.ManorEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66337.json")) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"66336.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/66336.json"))))
+            {
+                say("QUEST TRIAL: 66337 needs the four button trades, manor director and scenes");
+                continue;
+            }
             if (id is 66322 or 66323 && (!RunService.FloatingEnabled || new[]{"66322.json","66323.json"}.Any(file=>
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,file)) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",file)))))

@@ -25,6 +25,10 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (log.Active.GetValueOrDefault(66335) is {Seq:1,Station.History:[var enteredJoin]} && enteredJoin==JoinRange &&
+            rules.Catalog.Find(66335) is {} joinQuest && JoinReady(joinQuest))
+            result.Add(new(66335,1,4299601,207,"\u6d6e\u6e38\u4e4b\u773c",182,29,154,
+                -302.16,-49.999,330.56,-.5891,null,"TC Level 4299601; legacyQuest name and level, trigger shape inferred"));
         if (log.Active.GetValueOrDefault(66322) is {Seq:1,Station.History:[var searchSite]} && searchSite==FloatingSearch &&
             rules.Catalog.Find(66322) is {} searchTrial && FloatingReady(searchTrial))
             result.Add(new(66322,1,4285321,1985,"\u52a0\u91cd\u798d\u8718\u880d",1899,29,154,
@@ -198,6 +202,10 @@ public sealed partial class RunService
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
         bool sylphLetter=q.Id is 66280 or 66282 && q.IsTrial;
         if (sylphLetter && !SylphLetterReady(q)) return Refuse("accept",questId,"sylph-not-configured");
+        bool joined=q.Id==66335 && q.IsTrial;
+        if (joined && !JoinReady(q)) return Refuse("accept",questId,"join-not-configured");
+        bool manor=q.Id==66337 && q.IsTrial;
+        if (manor && !ManorReady(q)) return Refuse("accept",questId,"manor-not-configured");
         bool toto=q.Id==66050 && q.IsTrial;
         if (toto && !TotoReady(q)) return Refuse("accept",questId,"toto-not-configured");
         bool floating=q.Id is 66322 or 66323 && q.IsTrial;
@@ -213,7 +221,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -238,7 +246,7 @@ public sealed partial class RunService
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
         // The first reply must expose the same zero masks as a subsequent sync.
-        if (station && questId is 66274 or 66314 or 66318 or 66322 && q.IsTrial) entry=QuestRules.View(questId,p);
+        if (station && questId is 66274 or 66314 or 66318 or 66322 or 66335 && q.IsTrial) entry=QuestRules.View(questId,p);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 
@@ -460,6 +468,10 @@ public sealed partial class RunService
     public QuestOutcome QuestDutyCleared(Operation operation, int cfcId, DutySession? session=null) => store.Mutate(operation, new { kind = "quest-duty-cleared", operation.CharacterId, cfcId }, state =>
     {
         var career = Own(state, operation);
+        if (cfcId==6 && QRules().Catalog.Find(66337) is {IsTrial:true} manor &&
+            (!ManorReady(manor) || LogOf(career).Active.GetValueOrDefault(66337) is not {Seq:2} manorWaiting ||
+             !ManorClear(manorWaiting,session)))
+            return Refuse("duty-cleared",66337,"manor-clear-required");
         if (cfcId==1 && QRules().Catalog.Find(66050) is {IsTrial:true} toto &&
             (!TotoReady(toto) || LogOf(career).Active.GetValueOrDefault(66050) is not {Seq:2} waiting ||
              !TotoClear(waiting,session)))
@@ -471,6 +483,9 @@ public sealed partial class RunService
         var moved = QRules().DutyCleared(LogOf(career), cfcId);
         // Only the placement-checked, registered session above can leave this
         // receipt. Persist it atomically with the transition from 2 to 3.
+        if (cfcId==6 && QRules().Catalog.Find(66337)?.IsTrial==true &&
+            moved.Any(m=>m.QuestId==66337 && m.Entry.Seq==3))
+            LogOf(career).Active[66337].ManorCleared=true;
         if (cfcId==1 && QRules().Catalog.Find(66050)?.IsTrial==true &&
             moved.Any(m=>m.QuestId==66050 && m.Entry.Seq==3))
             LogOf(career).Active[66050].TotoCleared=true;

@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -476,6 +476,9 @@ def spawn_objects(front):
             if terr!=146 or not wilred_ready(flow,base):
                 retire(*allocation)
                 del table.wilred_spawns[base]
+        if getattr(table,'manor_gate',None) and (terr!=148 or (flow.mirror.active.get(66337) or {}).get('seq')!=1):
+            retire(*table.manor_gate)
+            table.manor_gate=None
         for base,allocation in list(getattr(table,'floating_spawns',{}).items()):
             if terr!=154 or not floating_ready(flow,FLOATING[base][0],base):
                 retire(*allocation)
@@ -539,6 +542,8 @@ def spawn_objects(front):
                         table.supply_spawn=(inst,aid,idx)
                     if qid==66318:
                         table.__dict__.setdefault('wilred_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
+                    if qid==66337:
+                        table.manor_gate=(inst,aid,idx)
                     if qid in (66322,66323):
                         table.__dict__.setdefault('floating_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==66274:
@@ -594,7 +599,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -944,6 +949,11 @@ def route_quest_eobj(flow, s, step, entry):
                 or [p['scene'] for p in scenes]!=[WILRED_CLUES[base][1]]):
             return stop('invalid or already recovered Wilred clue')
         it=dict(it,completesStep=True)
+    elif qid==66337:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(148,1,2001999,4273865)
+                or prompt or it.get('handsOverItems') or not it.get('completesStep')
+                or any([p['scene'] for p in it[k]]!=[3] for k in ('scenes','playPlan'))):
+            return stop('wrong manor gate or scene')
     elif qid in (66322,66323):
         if (not floating_ready(flow,qid,base) or inst!=FLOATING[base][2] or prompt or it.get('handsOverItems')
                 or any([p['scene'] for p in it[k]]!=[FLOATING[base][3]] for k in ('scenes','playPlan'))):

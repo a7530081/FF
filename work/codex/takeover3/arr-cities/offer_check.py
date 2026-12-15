@@ -105,10 +105,11 @@ def probe():
         configs[city+'-ambush']=dict(beacon,OF_AMBUSH='1',OF_QUEST_TRIAL=beacon['OF_QUEST_TRIAL']+',66311,66314')
         configs[city+'-wilred']=dict(configs[city+'-ambush'],OF_QB58='1',OF_QB58_NAMES='candidate',OF_QUEST_TRIAL=beacon['OF_QUEST_TRIAL']+',66311,66314,66318')
         configs[city+'-floating']=dict(configs[city+'-wilred'],OF_FLOATING='1',OF_QUEST_TRIAL=configs[city+'-wilred']['OF_QUEST_TRIAL']+',69399,66322,66323')
+        configs[city+'-join']=dict(configs[city+'-floating'],OF_DUTY_MANOR_TRIAL='1',OF_QUEST_TRIAL=configs[city+'-floating']['OF_QUEST_TRIAL']+',66335,66336,66337')
     # First unsupported station to probe, including both introductory entries.
     # At the company fork keep every alternative instead of overwriting by position.
     shared_end={'sastasha':28,'tamtara':30,'copperbell':33,'recovery':35,'burial':36,
-                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41,'milkroot':41,'contact':41,'mushrooms':41,'supply':41,'claxio':41,'tavern':41,'keepsake':41,'wine':41,'survey':41,'pursuit':41,'toto':41,'letter':41,'beacon':41,'ambush':41,'wilred':41,'floating':41}
+                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41,'milkroot':41,'contact':41,'mushrooms':41,'supply':41,'claxio':41,'tavern':41,'keepsake':41,'wine':41,'survey':41,'pursuit':41,'toto':41,'letter':41,'beacon':41,'ambush':41,'wilred':41,'floating':41,'join':41}
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -144,13 +145,13 @@ def probe():
                         break
                     done.append(qid)
                 else:
-                    if suffix in ('milkroot','contact','mushrooms','supply','claxio','tavern','keepsake','wine','survey','pursuit','toto','letter','beacon','ambush','wilred','floating'):
+                    if suffix in ('milkroot','contact','mushrooms','supply','claxio','tavern','keepsake','wine','survey','pursuit','toto','letter','beacon','ambush','wilred','floating','join'):
                         assert done[-1]==66047
                         for branch in range(66216,66219):
                             completed=done+[branch,branch+3]
                             stations=(66251,69393,69394,66255,66260,66261,69395,69396,69397,66273,66274,69398,66050,66279,66280,66282,66283,66284,66292,66293,66297,66298,66299,66301,66310,66311,66312,66313,66314,66318,66319,69399,69400)
                             end={'milkroot':0,'contact':2,'mushrooms':3,'supply':4,'claxio':6,
-                                 'tavern':7,'keepsake':8,'wine':10,'survey':11,'pursuit':12,'toto':14,'letter':18,'beacon':25,'ambush':29,'wilred':31,'floating':33}
+                                 'tavern':7,'keepsake':8,'wine':10,'survey':11,'pursuit':12,'toto':14,'letter':18,'beacon':25,'ambush':29,'wilred':31,'floating':33,'join':33}
                             tail=stations[:end[suffix]]
                             for station in (66049,69392,66245,66246)+tail:
                                 mirror.apply_sync(dict(active=[],completed=completed,attuned=[],level=50,jobId=job))
@@ -184,6 +185,15 @@ def probe():
                                 assert not any(ev._available(plans,mirror,q) for q in (66280,66282,66283,66284))
                             if suffix=='beacon':
                                 assert not any(ev._available(plans,mirror,q) for q in tail[-7:])
+                            if suffix=='join':
+                                for first,other in ((66322,66323),(66323,66322)):
+                                    chain=completed+[first]
+                                    mirror.apply_sync(dict(active=[],completed=chain,attuned=[],level=50,jobId=job))
+                                    assert not ev._available(plans,mirror,66335)
+                                    for station in (other,66335,66336,66337,66052):
+                                        mirror.apply_sync(dict(active=[],completed=chain,attuned=[],level=50,jobId=job))
+                                        assert ev._available(plans,mirror,station),(profile,station)
+                                        chain=chain+[station]
                             if suffix=='floating':
                                 for first,other in ((66322,66323),(66323,66322)):
                                     mirror.apply_sync(dict(active=[],completed=completed,attuned=[],level=50,jobId=job))
@@ -286,7 +296,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==268
-    print('PASS 268 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==276
+    print('PASS 276 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

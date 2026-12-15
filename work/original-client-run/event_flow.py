@@ -305,6 +305,8 @@ class QuestMirror:
                 (q==66255 and os.environ.get('OF_SUPPLY')=='1') or
                 (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
                 (q==66251 and os.environ.get('OF_CONTACT')=='1') or
+                (q==66335 and os.environ.get('OF_FLOATING')=='1') or
+                (q==66336 and os.environ.get('OF_DUTY_MANOR_TRIAL')=='1') or
                 (q==66323 and os.environ.get('OF_FLOATING')=='1') or
                 (q in (66292,66310) and os.environ.get('OF_BEACON')=='1') or
                 (q==66246 and os.environ.get('OF_MILKROOT')=='1')):
@@ -317,6 +319,8 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66335 and self.active[q]['seq']==1 and os.environ.get('OF_FLOATING')=='1':
+            self.active[q]['joinStarted']=(e.get('counters') or {}).get('joinStarted')
         if (q,self.active[q]['seq']) in ((66322,1),(66323,2)) and os.environ.get('OF_FLOATING')=='1':
             key='floatingStarted' if q==66322 else 'crystalMask'
             self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1057,6 +1061,39 @@ def _mushroom_route(flow,s,seq):
 
 # Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
 # report scene mentions ITEM0 too, but accepts only the single ITEM1.
+_JOIN_NPCS={
+    (66335,0):(154,1006240,4256812,[0,1],0),
+    (66335,1):(154,1007541,4300021,[3],0),
+    (66335,255):(154,1002780,3656535,[7,8],2000861),
+    (66336,0):(154,1002780,3656535,[0,1],0),
+    (66336,1):(132,1000100,1140490,[2,3],2000630),
+    (66336,2):(132,1000146,1141124,[4,5],2000630),
+    (66336,3):(133,1000248,1141267,[6,7],2000630),
+    (66336,255):(133,1006263,4258824,[8,9],2000630),
+    (66337,0):(133,1006263,4258824,[0,1],0),
+    (66337,4):(133,1006263,4258824,[5],0),
+    (66337,255):(212,1006688,4259223,[6],0),
+}
+
+
+def _join_npc(flow,s,seq):
+    qid=s.handler
+    row=_JOIN_NPCS.get((qid,seq))
+    act=flow.mirror.active.get(qid) or {}
+    if (not row or act.get('seq',0)!=seq or flow.table.territory!=row[0]
+            or not (flow.plans.get(qid) or {}).get('trial') or s.ctx.get('base')!=row[1]
+            or s.target not in ((1<<32)|row[2],flow.table.entity_of.get(('npc',row[2])))
+            or (not seq and not _available(flow.plans,flow.mirror,qid))):
+        return None
+    if qid==66335 and seq==1 and (act.get('joinStarted')!=1 or act['vars'][0] not in (0,1)):
+        return None
+    if row[4]:
+        state=act['vars'][1],act.get('reportTradeConfirmed',0)
+        if state!=(16,0) and not (seq==255 and state==(0,row[1])):
+            return None
+    return row
+
+
 def _floating_npc(flow,s,seq):
     qid=s.handler
     npc,site,end=(1006242,4256814,[4]) if qid==66322 else (1006241,4256813,[14,15])
@@ -1702,6 +1739,31 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
+        if s.ctx.get('quest')==66337 and s.ctx.get('seq')==1 and sst.rules:
+            op=sst.rules[0]
+            if (len(sst.rules)!=1 or self.table.territory!=148 or (self.mirror.active.get(66337) or {}).get('seq')!=1
+                    or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
+                    !=(66337,'interact',2001999,4273865,1)):
+                self._finish(s,step,result=0)
+                return
+            op.update(npc=0,scene=3,result=1)
+        if s.ctx.get('joinNpc') and sst.rules:
+            qid,seq=s.handler,s.ctx['seq']
+            row=_join_npc(self,s,seq)
+            op=sst.rules[0]
+            active=self.mirror.active.get(qid) or {}
+            paid=seq==255 and bool(active.get('reportTradeConfirmed'))
+            action='accept' if not seq else 'hand-over' if row and row[4] and not paid else 'complete' if seq==255 else 'talk'
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(qid,action,row[1])
+                    or (qid==66335 and seq==1 and active['vars'][0]!=1)
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=row[4],count=1)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,scene=row[3][-1 if paid else 0],instance=row[2],result=1)
+            if action=='hand-over':
+                op.update(eventItem=row[4])
+            elif action=='complete':
+                op.update(choice=-1)
         if s.ctx.get('quest') in (66322,66323) and sst.rules:
             qid,seq=s.handler,s.ctx['seq']
             op=sst.rules[0]
@@ -2078,6 +2140,15 @@ class EventFlow:
                     or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000580)):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('joinNpc') and s.ctx['seq'] and not run.done:
+            qid,seq=s.handler,s.ctx['seq']
+            active=self.mirror.active.get(qid) or {}
+            e=msg.get('entry') or {}
+            expected=(255,0,_JOIN_NPCS[qid,seq][1]) if seq==255 else ({1:2,2:3,3:255}.get(seq),16,0)
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'))!=(qid,'hand-over',qid)
+                    or not active or (e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expected):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66323 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66323) or {}
             e=msg.get('entry') or {}
@@ -2325,6 +2396,16 @@ class EventFlow:
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
                     self._finish(s,step,result=0)
                     return step
+                if s.ctx.get('joinNpc') or (handler==66337 and s.ctx.get('seq')==1):
+                    if (scene==0 or (handler==66335 and scene==7) or (handler==66336 and scene in (2,4,6,8))):
+                        valid=list(params)==[1]
+                    elif (handler,scene) in ((66335,8),(66336,9),(66337,6)):
+                        valid=list(params) in ([1],[1,0],[1,0xffffffff])
+                    else:
+                        valid=not params
+                    if not valid:
+                        self._finish(s,step,result=0)
+                        return step
                 if handler in (66322,66323) and s.ctx.get('quest')==handler and (
                         (scene in (0,14) and list(params)!=[1])
                         or ((handler,scene) in ((66322,4),(66323,15)) and list(params) not in ([1],[1,0],[1,0xffffffff]))
@@ -2741,6 +2822,23 @@ class EventFlow:
                 if act.get('reportTradeConfirmed')==1000580:
                     it.update(headScene=13,scenes=it['scenes'][1:],playPlan=[dict(scene=13,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
+            return
+        if plan.get('trial') and (qid in (66335,66337) or (qid==66336 and (self.plans.get(66337) or {}).get('trial'))):
+            seq=act['seq'] if act else 0
+            row=_join_npc(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row and self.scene_docs else None
+            if (not it or any([p['scene'] for p in it[k]]!=row[3] for k in ('scenes','playPlan'))
+                    or (row[4] and [(x.get('eventItemId'),x.get('count',1)) for x in it['tradeItems']]!=[(row[4],1)])):
+                self._finish(s,step,result=0)
+                return
+            if qid==66335 and seq==1:
+                it=dict(it,completesStep=act['vars'][0]==1)  # Snapshot before the warning, never grant on a late kill.
+            if row[4]:
+                it=dict(it,tradeItems=[dict(eventItemId=row[4],count=1)])
+                if seq==255 and act.get('reportTradeConfirmed')==base:
+                    it.update(headScene=row[3][1],scenes=it['scenes'][1:],playPlan=[dict(scene=row[3][1],playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq,joinNpc=True)
             self._scene_begin(s,step,it,it['stepType'])
             return
         if qid in (66322,66323) and plan.get('trial'):
@@ -3751,6 +3849,13 @@ class EventFlow:
                     return
                 self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66282,seq=2,
                                         scene=3,npc=0,listener=5020000,instance=96,result=1))
+            elif mode=='trial-arrival' and s.handler==66337:
+                if (cur['scene']!=4 or params or self.table.territory!=148
+                        or (self.mirror.active.get(66337) or {}).get('seq')!=3):
+                    self._finish(s,step,result=0)
+                    return
+                self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66337,seq=3,
+                                        scene=4,npc=0,listener=5020000,instance=1040,result=1))
             elif mode=='trial-arrival' and s.handler==66050:
                 if cur['scene']!=4 or params or not _toto_ready(self,3):
                     self._finish(s,step,result=0)
@@ -4017,6 +4122,10 @@ class EventFlow:
     def letter_arrival(self):
         if os.environ.get('OF_SYLPH_LETTER')=='1':
             return self._trial_arrival(66282,212,2,3)
+
+    def manor_arrival(self):
+        if os.environ.get('OF_DUTY_MANOR_TRIAL')=='1':
+            return self._trial_arrival(66337,148,3,4)
 
     def toto_arrival(self):
         if _toto_ready(self,3):

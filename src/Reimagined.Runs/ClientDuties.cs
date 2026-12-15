@@ -295,6 +295,9 @@ public sealed class DutySession
 {
     public DutyDef Duty { get; }
     public int Instance { get; }
+    internal string? ManorRegistration { get; set; }
+    public bool ManorBound => Duty is {Cfc:6,Territory:1040,UnlockQuest:66337,
+        Bosses:[{Role:"final",BNpcNameId:422,RequiredSpawn:(3632938,255)}]};
     internal string? TotoRegistration { get; set; }
     public bool TotoBound => Duty is {Cfc:1,Territory:1039,UnlockQuest:66050,
         Bosses:[{Role:"final",BNpcNameId:444,RequiredSpawn:(3446839,259)}]};

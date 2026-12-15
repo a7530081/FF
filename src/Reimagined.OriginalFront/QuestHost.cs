@@ -61,7 +61,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     // from the quest operation as an alternative to server-owned town feet.
     internal Func<System.Numerics.Vector3?>? TownPosition { get; init; }
     private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
-        (zone is 129 or 132 or 212 ? TownPosition?.Invoke() : null);
+        (zone is 129 or 132 or 133 or 212 ? TownPosition?.Invoke() : null);
 
     private bool KeepsakeSite(string action,JsonObject m)
     {
@@ -158,6 +158,63 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
             m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
             (int?)item["count"]==1 && (int?)item["eventItemId"]==2000596;
+    }
+
+    internal bool ManorTrial { get; init; }
+    internal Func<bool>? ManorOutsideDuty { get; init; }
+    private string? manorClearedAtLogin;
+
+    // Called only after character selection. A normal quest sync, teleport or
+    // area change cannot stand in for a login after an interrupted duty exit.
+    internal void OnManorLogin(QuestProgress? saved)
+    {
+        manorClearedAtLogin = ManorTrial && ManorOutsideDuty?.Invoke()==true &&
+            saved is {Seq:3,ManorCleared:true,ManorReturned:false,Station.History.Length:0} ? saved.ManorRun : null;
+    }
+
+    internal bool JoinTrial { get; init; }
+    internal Func<IEnumerable<string>>? JoinCorpses { get; init; }
+
+    private bool JoinSite(int quest,string action,JsonObject m)
+    {
+        if (quest==66335 ? !JoinTrial || !RunService.JoinEnabled || !EventEnemiesOn : !ManorTrial || !RunService.ManorEnabled)
+            return false;
+        if (CurrentTerritory?.Invoke() is not {} zone || (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null)
+            return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (action=="scene-finished")
+            return zone==148 && ManorOutsideDuty?.Invoke()==true && quest==66337 && seq==3 && I("scene")==4 &&
+                I("listener")==5020000 && I("instance")==1040 && I("npc")==0 && I("eobj")==0 && I("eventItem")==0 && I("result")==1;
+        if (QuestFeet(zone) is not {} feet || (action=="complete" && (int?)m["choice"]!=-1)) return false;
+        if (action=="range")
+            return quest==66335 && zone==154 && seq==1 && I("npc")==0 && I("eobj")==0 && I("eventItem")==0 &&
+                I("scene")==2 && I("listener")==5000000 && I("instance")==4299594 && I("result")==1 &&
+                (int?)m["levelRow"] is null or 4299594 &&
+                System.Numerics.Vector3.DistanceSquared(feet,new(-302.319f,-51.323f,330.458f))<=3.783f*3.783f;
+        if (action=="hand-over" && !(I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==I("eventItem") &&
+            (int?)items[0]?["count"]==1)) return false;
+        System.Numerics.Vector3? site=(zone,quest,action,seq,I("npc"),I("eobj"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            (154,66335,"accept",0,1006240,0,4256812,0,0)=>new(14.392f,-44.866f,262.683f),
+            (154,66335,"talk",1,1007541,0,4300021,3,0) when I("result")==1=>new(-302.8289f,-51.7673f,331.2139f),
+            (154,66335,"hand-over",255,1002780,0,3656535,7,2000861) or
+            (154,66335,"complete",255,1002780,0,3656535,8,0) or
+            (154,66336,"accept",0,1002780,0,3656535,0,0)=>new(-89.799f,-45.335f,195.88f),
+            (132,66336,"hand-over",1,1000100,0,1140490,2,2000630)=>new(23.85f,-8,115.923f),
+            (132,66336,"hand-over",2,1000146,0,1141124,4,2000630)=>new(49.805f,-1.466f,51.759f),
+            (133,66336,"hand-over",3,1000248,0,1141267,6,2000630)=>new(143.081f,14.25f,-250.719f),
+            (133,66336,"hand-over",255,1006263,0,4258824,8,2000630) or
+            (133,66336,"complete",255,1006263,0,4258824,9,0) or
+            (133,66337,"accept",0,1006263,0,4258824,0,0) or
+            (133,66337,"talk",4,1006263,0,4258824,5,0)=>new(36.83f,16.352f,-334.585f),
+            (148,66337,"interact",1,0,2001999,4273865,3,0) when I("result")==1=>new(-576.115f,68.156f,69.422f),
+            (212,66337,"complete",255,1006688,0,4259223,6,0)=>new(39.315f,1.215f,.823f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==quest && e.Seq==seq));
     }
 
     internal bool TotoTrial { get; init; }
@@ -851,7 +908,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==66323 && RunService.FloatingEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest==66335 && RunService.JoinEnabled ||
+        e.Quest==66336 && RunService.ManorEnabled || e.Quest==66323 && RunService.FloatingEnabled ||
         e.Quest==66312 && RunService.AmbushEnabled ||
         e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
         e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
@@ -925,6 +983,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q is 66280 or 66282 && name!="abandon" && !SylphSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-sylph-site",null,false,false,null,[]),
                         "scene-finished" when q==66282 => runs.SylphObjective(op("sylph-scene"),name),
+                        _ when (q is 66335 or 66337 || q==66336 && ManorTrial) && name!="abandon" && !JoinSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-join-site",null,false,false,null,[]),
+                        "talk" or "range" when q==66335 => runs.JoinEvidence(op("join-evidence"),name,I("instance")),
+                        "scene-finished" when q==66337 => runs.ManorScene(op("manor-scene"),manorClearedAtLogin),
                         _ when (q==66050 || q==66279 && TotoTrial) && name!="abandon" && !TotoSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-toto-site",null,false,false,null,[]),
                         "scene-finished" when q==66050 => runs.TotoScene(op("toto-scene"),TotoOutsideDuty?.Invoke()==true ? totoClearedAtLogin : null),
@@ -1134,6 +1196,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "duty-cleared" when I("cfcId") is 16 or 830 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.UnlockQuest:70058} || session.Duty.Cfc!=I("cfcId"))
                             => new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==6 && ManorTrial &&
+                            (CurrentTerritory?.Invoke()!=1040 || session is not {ManorBound:true,Phase:DutyPhase.Cleared})
+                            => new QuestOutcome(name,q,false,"manor-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==1 && TotoTrial &&
                             (CurrentTerritory?.Invoke()!=1039 || session is not {TotoBound:true,Phase:DutyPhase.Cleared})
                             => new QuestOutcome(name,q,false,"toto-clear-required",null,false,false,null,[]),
@@ -1346,6 +1411,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest==66335 && (!JoinTrial || CurrentTerritory?.Invoke()!=154 || seq!=1 || row!=4299601 ||
+                        bnpcNameId!=207 || monsterId==null || JoinCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     if (quest==66322 && (!FloatingTrial || CurrentTerritory?.Invoke()!=154 || seq!=1 || row!=4285321 ||
                         bnpcNameId!=1985 || monsterId==null || FloatingCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
@@ -1357,7 +1425,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66322 ? runs.Floating(op("floating-kill"),quest,"event-enemy-kill",row,life:life)
+                    var outcome = quest==66335 ? runs.JoinEvidence(op("join-kill"),"event-enemy-kill",row,life)
+                        : quest==66322 ? runs.Floating(op("floating-kill"),quest,"event-enemy-kill",row,life:life)
                         : quest is 66311 or 66314 ? runs.Ambush(op("ambush-kill"),quest,"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69398 ? runs.Pursuit(op("pursuit-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66274 ? runs.Survey(op("survey-kill"),"event-enemy-kill",row,bnpcNameId,life)

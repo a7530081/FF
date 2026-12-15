@@ -166,7 +166,7 @@ def apply(plans, log=None, root=None):
     if not getattr(plans, 'scenes_new', False):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
-    for qid in sorted(want, key=lambda x: x == 65645):
+    for qid in sorted(want, key=lambda x: x in (65645,66335,66337)):
         if qid==65951 and os.environ.get('OF_QUEST_SHIP_PARTS')=='1' and (
                 any(os.environ.get(key)!='1' for key in ('OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES','OF_QUEST_ALLOW_HANDOVER'))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
@@ -696,6 +696,33 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66335:
+            required=('OF_FLOATING','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK','OF_QUEST_EVENT_ENEMIES',
+                      'OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or not {66322,66323}.issubset(ids())
+                    or not all((plans.get(x) or {}).get('trial') for x in (66322,66323))
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66335.json'))
+                    or sorted(q['requirements']['previous'])!=[66322,66323] or q['requirements']['previousJoin']!='all'
+                    or [(e.get('bnpcBaseId'),e.get('bnpcNameId'),(e.get('eventEnemy') or {}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=[(182,207,4299601)]
+                    or [(st.get('eventRange',{}).get('levelRow'),[i['actorId'] for i in st['interactions']])
+                        for st in q['steps'] if st['seq']==1 and not st.get('targetEobj')]!=[(4299594,[5000000,1007541])]):
+                log('TRIAL 66335 requires both branches, range, ambush and NPC recovery')
+                continue
+        if qid==66337:
+            if (any(os.environ.get(k)!='1' for k in ('OF_DUTY_MANOR_TRIAL','OF_DUTY','OF_SCENES_NEW',
+                    'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_VARS'))
+                    or not (plans.get(66336) or {}).get('trial') or os.environ.get('OF_DUTY_COMBAT')=='0'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66337.json'))
+                    or not all(os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..',p))
+                               for p in ('duties/cfc-6.json','spawns/encounters/1040.json'))
+                    or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[(2,6)]
+                    or [(s['seq'],s.get('arrivalTerritory'),[r.get('actorId') for r in s['interactions']],
+                         [r.get('scene') for r in s['scenes']]) for s in q['steps'] if s['type']=='station-proof']
+                        !=[(3,148,[5020000],[4])]):
+                log('TRIAL 66337 requires 66336, manor gate, CFC6 and return scene')
+                continue
         if qid==66050:
             if (any(os.environ.get(k)!='1' for k in ('OF_DUTY_TOTO_TRIAL','OF_DUTY','OF_SCENES_NEW'))
                     or os.environ.get('OF_DUTY_COMBAT')=='0'
@@ -761,6 +788,8 @@ def apply(plans, log=None, root=None):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if (qid,st['seq']) in ((66280,1),(66282,2)):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
+            if (qid==66335 and st['seq']==1) or (qid==66337 and st['seq'] in (1,2,3)):
+                continue  # Range and recovery, gate, duty and return are not NPC dialogue.
             if qid==66050 and st['seq'] in (2,3):
                 continue  # Duty clear and return scene, never generic NPC credit.
             if qid==69398 and st['seq'] in (2,4):

@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,24 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--join")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=JoinCatalog(false);
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,28);
+        No(start.QuestAccept(Op(),66335,1006240),"both required");
+        int first=i%2==0?66322:66323;
+        start.QuestGrant(Op(),[first]);
+        Need(start.QuestAccept(Op(),66335,1006240).Reason=="prerequisite","one branch is insufficient");
+        start.QuestGrant(Op(),[first==66322?66323:66322]);
+        JoinRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--floating")
 {
@@ -900,7 +918,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?FloatingCatalog(true):null;
+    var extension=copper?JoinCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -937,6 +955,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             AmbushRun(job4,extension!,routeIndex);
             WilredRun(job4,extension!,routeIndex);
             FloatingRun(job4,extension!,routeIndex);
+            JoinRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -2095,10 +2114,8 @@ foreach(int id in new[]{66322,66323,66335})
     }
     if(id==66335)
     {
-        var site=first["targetEobj"]![0]!;
-        Need((int)site["eobjId"]! ==2002462,"body identity");
-        site["levelRow"]=4311912;
-        site["territoryId"]=154;
+        Need((int)first["targetEnpc"]![0]!["enpcBaseId"]! ==1007541,"body NPC identity");
+        first["targetEobj"]=new JsonArray();
     }
     sylphDoc["quests"]!.AsArray().Add(row);
 }
@@ -3397,7 +3414,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045;
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
-    var nonce=content==15?"castrum-test":"praet-test";
+    var nonce=content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
     long clock=3;
     // Stage at each arena with the same encounter roster as the opt-in host.
     // No encounter order, navigation or native director completion is inferred.
@@ -4793,7 +4810,7 @@ void CheckFloating(string job,string order)
     var zone=stage with {Quest=body};
     var enter=new Proof(zone,1,true,ActionKind.EnterRange,0,5000000,4299594);
     var ambush=new Proof(zone,2,true,ActionKind.Defeat,1,182,4299601,207,Life:52);
-    var find=new Proof(zone,3,true,ActionKind.Recover,2,2002462,4311912,Item:2000861,Life:52);
+    var find=new Proof(zone,3,true,ActionKind.Recover,2,1007541,4300021,Item:2000861,Life:52);
     No(Send(enter with {Instance=4300021}),"npc is not range");
     Yes(Send(enter),"approach");
     No(Send(find with {Ordinal=2}),"early recovery");
@@ -4801,6 +4818,7 @@ void CheckFloating(string job,string order)
     Reload();
     No(Send(find with {Life=51}),"different encounter");
     No(s.QuestHandOver(Op(),body,1002780),"missing body");
+    No(Send(find with {Target=2002462,Instance=4311912}),"untargetable object");
     Yes(Send(find),"recover");
     No(s.QuestComplete(Op(),body,1002780,-1),"body trade required");
     Yes(s.QuestHandOver(Op(),body,1002780),"hand over body");
@@ -5754,6 +5772,247 @@ void ForestFight(RunService s,string job,int basis,int name,
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
 }
 
+QuestCatalog JoinCatalog(bool chain)
+{
+    Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"manor terrain");
+    if(chain) FloatingCatalog(true);
+    string[] keys=["OF_FLOATING","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_MANOR_TRIAL","OF_DUTY",
+        "OF_DUTY_COMBAT","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+        "OF_QUEST_EVENT_ENEMIES","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS_SEED"];
+    foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+    var prior=chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"66322,66323,";
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",prior+"66335,66336,66337");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"join-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var (gate,id) in new[]{("OF_FLOATING",66335),("OF_QUEST_RANGE_FALLBACK",66335),("OF_DUTY_MANOR_TRIAL",66337),
+            ("OF_DUTY",66337),("OF_DUTY_COMBAT",66337),("OF_QUEST_EOBJ",66337),("OF_QUEST_REPORT_TRADE",66336)})
+        {
+            Environment.SetEnvironmentVariable(gate,"0");
+            Need(Read(gate).Find(id)==null,"unsafe join "+gate);
+            Environment.SetEnvironmentVariable(gate,"1");
+        }
+    var cat=Read("on");
+    Need(new[]{66335,66336,66337}.All(i=>plain.Find(i)==null && cat.Find(i) is {IsTrial:true}) &&
+        cat.Find(66052)!=null,"join trial");
+    return cat;
+}
+
+void JoinRun(string job,QuestCatalog cat,int index)
+{
+    const int search=66335,lily=66336,elder=1002780;
+    const string actor="test-character";
+    int zone=154;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,28);
+    EquipTrialKit(s,job,28);
+    var feet=new System.Numerics.Vector3(14.392f,-44.866f,262.683f);
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        JoinTrial=true,ManorTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,
+        FieldPosition=()=>zone==154?feet:null,TownPosition=()=>feet,
+        JoinCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    bool Send(int id,string op,int seq,int npc,int site,int scene,int item=0,int count=1,bool cancel=false)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["result"]=1,["choice"]=-1,["cancelled"]=cancel};
+        if(op=="range") req["listener"]=5000000;
+        if(op=="hand-over")
+        {
+            req["raw"]=new JsonArray(1);
+            req["eventItem"]=item;
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+        }
+        return (bool?)JsonSerializer.SerializeToNode(host.Handle(req))?["accepted"]==true;
+    }
+    bool Search(int site=4299594,bool cancel=false)=>Send(search,"range",1,0,site,2,cancel:cancel);
+    bool Find(int target=1007541,int site=4300021,bool cancel=false)=>Send(search,"talk",1,target,site,3,cancel:cancel);
+    bool Trade(int count=1)=>Send(search,"hand-over",255,elder,3656535,7,2000861,count);
+    Need(Send(search,"accept",0,1006240,4256812,0) && !Search(),"investigation after both reports");
+    feet=new(-302.319f,-51.323f,330.458f);
+    Need(!Find() && !Search(4300021) && !Search(cancel:true) && Search() && !Search(),"range trigger once");
+    Reload();
+    Need(!Find() && Entry(search).Counters["joinStarted"]==1 && s.QuestFieldSpawns(Op()).Count==1,"join survivor");
+    feet=new(-302.16f,-49.999f,330.56f);
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==154?Path.Combine(root,"data/original-client/spawns/154.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"join-"+job+"-"+Op().Id};
+    field=World();
+    long tick=1;
+    var career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    host.RefreshSpawns();
+    Need(field.QuestSpawnIssues.Count==0 && !Search(),string.Join(",",field.QuestSpawnIssues));
+    var mob=field.QuestMonsters(actor).Single();
+    Need(QuestHost.TryEventIdentity(mob.Id,out var q,out var step,out var row) &&
+        (q,step,row,mob.BNpcNameId)==(search,1,4299601,207),"enemy identity");
+    No(s.QuestEventEnemyKill(Op(),search,row,207),"direct kill");
+    Need(!host.OnEnemyDefeated(207,"ambient").Any() && !host.OnEnemyDefeated(207,"wrong",mob.Id+"0").Any() &&
+        !host.OnEnemyDefeated(207,"live",mob.Id).Any() && !host.OnEnemyDefeated(34,"wrong-name",mob.Id).Any() && Entry(search).Seq==1,"no unrelated kills");
+    bool killed=false;
+    int seen=0;
+    while(tick<60*180 && !killed)
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+        foreach(var death in field.KillEvents.Skip(seen).ToArray())
+        {
+            seen++;
+            if(death.MonsterId!=mob.Id) continue;
+            var key=death.MonsterId+"-"+death.Generation;
+            Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+            killed=true;
+        }
+    }
+    Need(killed && Entry(search).Seq==1 && Entry(search).Vars[0]==1,"investigation defeat "+job);
+    field.Leave(actor,"join-reload",tick);
+    field=null;
+    Reload();
+    feet=new(-302.8289f,-51.7673f,331.2139f);
+    Need(!Search() && !Find(2002462,4311912) && !Find(cancel:true) && Find() && !Find(),"only ACTOR1 recovers");
+    Reload();
+    Need(Entry(search).Seq==255 && Entry(search).Vars[1]==16 && !Trade(),"item after recovery");
+    feet=new(-89.799f,-45.335f,195.88f);
+    Need(!Trade(2) && Trade() && !Trade(),"recover once");
+    Reload();
+    Need(!Trade() && Send(search,"complete",255,elder,3656535,8) && Send(lily,"accept",0,elder,3656535,0),"lily handoff");
+    int[] actors=[1000100,1000146,1000248,1006263],sites=[1140490,1141124,1141267,4258824];
+    System.Numerics.Vector3[] points=[new(23.85f,-8,115.923f),new(49.805f,-1.466f,51.759f),
+        new(143.081f,14.25f,-250.719f),new(36.83f,16.352f,-334.585f)];
+    for(int k=0;k<4;k++)
+    {
+        int stage=k==3?255:k+1;
+        zone=k<2?132:133;
+        feet=points[k];
+        Reload();
+        bool Show(int count=1)=>Send(lily,"hand-over",stage,actors[k],sites[k],2*k+2,2000630,count);
+        Need(Entry(lily).Seq==stage && Entry(lily).Vars[1]==16 && !Show(2) && Show() && !Show(),"show button "+k);
+    }
+    Reload();
+    Need(Entry(lily).Vars[1]==0 && Send(lily,"complete",255,1006263,4258824,9),"lily reward");
+    ManorRun(job,cat,index);
+}
+
+void ManorRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66337,issuer=1006263,desk=4258824,contact=2001999,gate=4273865;
+    const int cfc=6,territory=1040,nameId=422,placement=3632938,basisId=255;
+    var s=Fresh(job,cat,null,true);
+    int zone=133;
+    long tick=0;
+    var office=new System.Numerics.Vector3(36.83f,16.352f,-334.585f);
+    var door=new System.Numerics.Vector3(-576.115f,68.156f,69.422f);
+    var feet=office;
+    var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),true);
+    var sessionOps=new BridgeOperations();
+    Operation SessionOp(string kind)=>sessionOps.Next(kind,"test-owner","test-character");
+    DutyHost NewHost()=>new DutyHost(duties,s,SessionOp,Console.WriteLine,()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),(zone,(double)feet.X,(double)feet.Y,(double)feet.Z,1.5));
+    });
+    var host=NewHost();
+    QuestHost Bridge()=>new QuestHost(s,SessionOp,Console.WriteLine){ManorTrial=true,ManorOutsideDuty=()=>host.Active==null,CurrentTerritory=()=>zone,FieldPosition=()=>zone==148?feet:null,TownPosition=()=>feet};
+    var bridge=Bridge();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Bridge();}
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=nameId},++tick))!;
+    bool Scene(string op,int seq,int npc,int site,int scene,int choice=-1,bool cancel=false,int listener=0)
+    {
+        var req=new JsonObject {["type"]="quest-op",["op"]=op,["seq"]=seq,["questId"]=id,["npc"]=op=="interact"?0:npc,["eobj"]=op=="interact"?npc:0,
+            ["instance"]=site,["scene"]=scene,["choice"]=choice,["listener"]=listener,["cancelled"]=cancel,["result"]=1};
+        var reply=JsonSerializer.SerializeToNode(bridge.Handle(req));
+
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Returned(int listener=5020000,int arena=territory,bool cancel=false)=>Scene("scene-finished",3,0,arena,4,cancel:cancel,listener:listener);
+    bool Report(bool cancel=false)=>Scene("complete",255,1006688,4259223,6,-1,cancel);
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(cfc,host.Active))!["accepted"]!;
+    Need(!Scene("accept",0,issuer,desk,0,cancel:true) && Scene("accept",0,issuer,desk,0),"Manor offer");
+    Need((string?)Send("register")["reason"]=="duty-locked" && !Scene("interact",1,contact,gate,3),"briefing required");
+    zone=148;
+    feet=door;
+    Need(!Scene("interact",1,contact,gate+1,3) && Scene("interact",1,contact,gate,3) &&
+        !Returned() && Seq()==2,"Manor briefing");
+    Need(!Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=cfc}))!["accepted"]!,"no direct clear");
+    Need((string?)Send("register")["action"]=="ready" && (bool)Send("commence","withdraw")["accepted"]! &&
+        host.Active==null && Seq()==2,"withdraw");
+    void Enter()
+    {
+        Need((string?)Send("register")["action"]=="ready","Manor ready");
+        var entered=Send("commence");
+        zone=territory;
+        Need((int)entered["territory"]! ==territory && entered["party"]!.AsArray().Count==4 && !Credit(),"Manor start");
+    }
+    Enter();
+    Need((int)Send("abandon")["returnTerritory"]! ==148 && Seq()==2,"Manor abandon");
+    zone=148;
+    Enter();
+    Need(!(bool)Send("event")["accepted"]! &&
+        host.OnInstanceDefeat(territory,nameId,true,++tick,placement,basisId)==null &&
+        host.OnInstanceDefeat(1037,nameId,false,++tick,placement,basisId)==null &&
+        host.OnInstanceDefeat(territory,nameId,false,++tick,placement+1,basisId)==null &&
+        host.OnInstanceDefeat(territory,nameId,false,++tick,placement,14504)==null &&
+        host.Active!.BossDown(nameId)!=null && !Credit() && Seq()==2,"reject unverified Manor final");
+    FightTrial(s,job,host.Active!,cfc,[],(site,name,basis)=>{
+        Need(site==placement && name==nameId && basis==basisId,"Manor exact final");
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,name,false,++tick,site,basis));
+        Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==3,"Manor award once");
+    });
+    Need(!Returned() && !Report(),"no return from inside");
+    zone=148;
+    Need(!Returned(),"exit first");
+    zone=territory;
+    if(index==7)
+    {
+        // Simulate a disconnect after the persisted clear but before a leave request.
+        Reload();
+        sessionOps=new BridgeOperations();
+        host=NewHost();
+        zone=148;
+        Need(!Returned(),"no unrecorded return");
+        bridge.OnManorLogin(s.GetCharacter("test-owner","test-character").Career.ClientQuests?.Active.GetValueOrDefault(id));
+        zone=territory;
+    }
+    else
+    {
+        Need((int)Send("leave")["returnTerritory"]! ==148 && host.Active==null && !Credit(),"Manor exit");
+        if(index%2==0) Reload();
+    }
+    Need(!Returned(),"wrong zone");
+    zone=148;
+    Need(!Returned(0) && !Returned(arena:1039) && !Returned(cancel:true) &&
+        Returned() && !Returned() && Seq()==4,"Manor scene once");
+    Reload();
+    Need(!Scene("talk",4,issuer,desk,5),"remote debrief");
+    zone=133;
+    feet=office;
+    Need(Scene("talk",4,issuer,desk,5) && !Report(),"Manor debrief");
+    zone=212;
+    feet=new(39.315f,1.215f,.823f);
+    Need(!Report(cancel:true) && Report() && !Report(),"Manor reward once");
+    Reload();
+    if(s.GetQuestSnapshot(Op()).Level<30)
+        Need(s.QuestAccept(Op(),66052,1006688).Reason=="level","Limsa level gate");
+    RouteLevel(s,job,30);
+    Yes(s.QuestAccept(Op(),66052,1006688),"handoff to Limsa");
+    Console.WriteLine($"PASS Manor {job} investigation, four interviews, CFC6, 66052");
+}
+
 QuestCatalog FloatingCatalog(bool chain)
 {
     if(chain) WilredCatalog(true);
@@ -5925,6 +6184,8 @@ void FloatingRun(string job,QuestCatalog cat,int index)
     foreach(int id in index%4<2?new[]{rock,search}:new[]{search,rock})
     {
         feet=id==search?left:right;
+        if(cat.Find(66335)!=null)
+            Need(s.QuestAccept(Op(),66335,1006240).Reason=="prerequisite","join requires both reports");
         Need(Report(id) && !Report(id),"village report "+id);
         Reload();
     }

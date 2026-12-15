@@ -81,7 +81,7 @@ public sealed partial class RunService
                 QuestVars.Rule8(q,2) is { } sites && rocks.TargetEobjs.All(id=>sites.Target(id)!=null) &&
                 QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1006241,
             66335 => q.IssuerNpc==1006240 && q.ReceiverNpc==1002780 && q.PreviousJoin=="all" &&
-                q.Previous.Order().SequenceEqual([66322,66323]) && step.TargetEobjPlacements.SetEquals([(2002462,4311912)]) &&
+                q.Previous.Order().SequenceEqual([66322,66323]) && step.TargetNpcs.SequenceEqual([1007541]) &&
                 QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1002780,
             66318 => q.IssuerNpc==1006215 && q.ReceiverNpc==1006215 && q.Previous.SequenceEqual([66314]) &&
                 step.Qty==5 && step.TodoCounter=="UI8AH" && step.TargetNpcs.Order().SequenceEqual([1006225,1007616,1007617]) &&
@@ -200,6 +200,99 @@ public sealed partial class RunService
                 p.Counters["UI8BH"]=1;
             }
             return result with {Entry=QuestRules.View(id,p)};
+        });
+
+    public static bool JoinEnabled => FloatingEnabled && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66335");
+
+    internal static bool JoinReady(QuestDef q) => q.Id==66335 && q.IsTrial && JoinEnabled && IsReceiptStation(q) &&
+        q.Step(1)?.TargetEobjs.Count==0 && q.Trade==null && q.Vars?.At(255)?.Items is [{EventItemId:2000861,Var:"UI8BH",Seed:1}];
+
+    private static readonly Proof JoinRange=new(new Stage(1,32,66335,1,154),1,true,ActionKind.EnterRange,0,5000000,4299594);
+    internal static bool JoinRecovered(QuestProgress p) => p.Station is {History.Length:3} journal &&
+        Project(JoinRange.Context,journal.History,true) is {Supported:true,ThresholdReached:true};
+
+    // ACTOR1 is the recovery target. The scenery object has an explicit IsTargetingPossible=false.
+    public QuestOutcome JoinEvidence(Operation op,string kind,int row,long life=0) =>
+        store.Mutate(op,new {kind="join-evidence",op.CharacterId,action=kind,row,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66335) is not {} q || !JoinReady(q) ||
+                !log.Active.TryGetValue(66335,out var p) || p.Seq!=1 || log.Completed.Contains(66335) ||
+                p.Station is not {} journal || p.Counters.GetValueOrDefault("UI8BH")!=0)
+                return Refuse(kind,66335,"join-not-current");
+            Proof? proof=(kind,row,journal.History.Length) switch
+            {
+                ("range",4299594,0) when life==0=>JoinRange,
+                ("event-enemy-kill",4299601,1) when life>0=>
+                    new Proof(JoinRange.Context,2,true,ActionKind.Defeat,1,182,row,207,Life:life),
+                ("talk",4300021,2) when life==0 && p.Counters.GetValueOrDefault("UI8AL")==1=>
+                    new Proof(JoinRange.Context,3,true,ActionKind.Recover,2,1007541,row,Item:2000861,Life:journal.History[1].Life),
+                _=>null
+            };
+            return proof is {} action ? ApplyStationProof(q,p,journal,action,kind) : Refuse(kind,66335,"invalid-join-proof");
+        });
+
+    public static bool ManorEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        new[]{"OF_DUTY_MANOR_TRIAL","OF_DUTY","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).IsSupersetOf(["66336","66337"]);
+
+    internal static bool ManorReady(QuestDef q) => q.Id==66337 && q.IsTrial && ManorEnabled && IsReceiptStation(q) &&
+        q.Step(3)?.ArrivalTerritory==148 && q.Step(255) is {Type:"report",TargetNpcs:[1006688],ReportTradeNpc:0} &&
+        q.Trade==null && q.Rewards is {Gil:0,OptionalItems.Count:0};
+
+    // Local instance numbers restart at one. The unique operation id ties each
+    // registration to the active journal even on a withdraw/requeue or reaccept.
+    public void RegisterManor(Operation op,DutySession s)
+    {
+        if (!s.ManorBound || s.Phase!=DutyPhase.Registered || s.Instance<=0) return;
+        bool bound=store.Mutate(op,new {kind="manor-registration",op.CharacterId,s.Instance},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (QRules().Catalog.Find(66337) is not {} q || !ManorReady(q) ||
+                log.Active.GetValueOrDefault(66337) is not {Seq:2,Station.History.Length:0} p) return false;
+            p.ManorRun=op.Id;
+            return true;
+        });
+        if (bound) s.ManorRegistration=op.Id;
+    }
+
+    private static bool ManorClear(QuestProgress p,DutySession? session) =>
+        session is {ManorBound:true,Phase:DutyPhase.Cleared,Instance:>0,ManorRegistration:not null} &&
+        session.BossesDown.Contains(422) && p.ManorRun==session.ManorRegistration && p.Station is {History.Length:0};
+
+    public bool ManorReturn(Operation op,DutySession s) =>
+        store.Mutate(op,new {kind="manor-return",op.CharacterId,s.Instance,s.ManorRegistration},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (log.Active.GetValueOrDefault(66337) is not {Seq:3,ManorCleared:true,ManorReturned:false} p || !ManorClear(p,s))
+                return false;
+            return p.ManorReturned=true;
+        });
+
+    internal static readonly Proof ManorProof=new(new Stage(1,9,66337,3,148),1,true,
+        ActionKind.SceneFinished,4,5020000,1040);
+
+    public QuestOutcome ManorScene(Operation op,string? clearedAtLogin) =>
+        store.Mutate(op,new {kind="manor-scene",op.CharacterId,clearedAtLogin},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66337) is not {} q || !ManorReady(q) || log.Completed.Contains(66337) ||
+                log.Active.GetValueOrDefault(66337) is not {Seq:3,ManorCleared:true,ManorRun:not null,Station:{History.Length:0} journal} p ||
+                (!p.ManorReturned && p.ManorRun!=clearedAtLogin))
+                return Refuse("scene-finished",66337,"manor-return-required");
+            var result=ApplyStationProof(q,p,journal,ManorProof,"scene-finished");
+            if (result.Accepted)
+            {
+                p.ManorReturned=true;
+                p.Station=journal with {History=[ManorProof]};
+            }
+            return result;
         });
 
     public static bool TotoEnabled => Environment.GetEnvironmentVariable("OF_DUTY_TOTO_TRIAL")=="1" &&
@@ -623,7 +716,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 66322 or 66323 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||

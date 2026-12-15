@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k==(66255,3,4289786):
+        if k in ((66255,3,4289786),(66335,1,4299594)):
             # This is a server-position encounter, never a client range credit.
             return
         if k[0] == 66541:
@@ -316,6 +316,15 @@ def _evaluate(bridge, pos, now, table):
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
     rows = [r for r in rows if r['questId'] != 66541]
+    if (territory==154 and not flow.open and (flow.plans.get(66335) or {}).get('trial')
+            and (flow.mirror.active.get(66335) or {}).get('joinStarted')==0):
+        key=(66335,1,4299594)
+        point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+        # QuestHost uses the three-dimensional Level radius, not the generic cylinder.
+        if point and math.dist(point['centre'],pos)<=point['levelRadius'] and key not in tracker_of(flow).sent:
+            tracker_of(flow).sent[key]='server-pos'
+            bridge.link.send(type='quest-op',op='range',questId=66335,seq=1,levelRow=4299594,listener=5000000,
+                             instance=4299594,scene=2,npc=0,result=1,source='server-pos',ctx=0)
     if (territory==152 and 66255 in flow.mirror.active and not flow.open
             and (flow.plans.get(66255) or {}).get('trial') and not flow.mirror.active[66255].get('supplyStarted')):
         key=(66255,3,4289786)

@@ -167,6 +167,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (DutyParty.Plan(d.TotalPlayers, w.Role) is not { } plan) return Result(ctx, name, false, "party-size-unsupported");
                     var registration = new DutySession(d, nextInstance++, plan, w.Here);
                     if (registration.TotoBound) runs.RegisterToto(op("toto-registration"),registration);
+                    if (registration.ManorBound && RunService.ManorEnabled) runs.RegisterManor(op("manor-registration"),registration);
                     Active=registration;
                     say($"duty: registered {d.Cfc} {d.Name} ({d.TotalPlayers} players); queue pops at once (implementation_choice)");
                     return Result(ctx, name, true, null, "ready", new { timeLimitMin = d.TimeLimitMin, levelSync = d.LevelSync });
@@ -249,6 +250,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                         : null;
                     if (s.TotoBound && s.Phase==DutyPhase.Cleared)
                         runs.TotoReturn(op("toto-return"),s);
+                    if (s.ManorBound && RunService.ManorEnabled && s.Phase==DutyPhase.Cleared)
+                        runs.ManorReturn(op("manor-return"),s);
                     if (s.Leave() is { } why) return Result(ctx, name, false, why);
                     var l = finale ?? s.Launch; Active = null;
                     // Trial arrival at the airship landing, TC Level 4332874 (inferred).

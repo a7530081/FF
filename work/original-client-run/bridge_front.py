@@ -2597,8 +2597,8 @@ class BridgeConn(e3.E3):
         self._events_spawn()
         if rwp is not None and rwp.spawn_on():     # E26-ranges: OF_ROOM_WARP_SPAWN=1 only (door EObjs, in case the client does not place them)
             rwp.spawn_doors(self)
-        if fresh_flow and not m.get('error') and (66282 in self.evmirror.active or 66050 in self.evmirror.active or 66053 in self.evmirror.active or 66488 in self.evmirror.active or 66055 in self.evmirror.active or 66057 in self.evmirror.active or 70058 in self.evmirror.active):
-            arrival = self.evflow.letter_arrival() or self.evflow.toto_arrival() or self.evflow.sands_arrival() or self.evflow.vigil_arrival() or self.evflow.garuda_arrival() or self.evflow.escape_arrival() or self.evflow.finale_arrival()
+        if fresh_flow and not m.get('error') and (66282 in self.evmirror.active or 66337 in self.evmirror.active or 66050 in self.evmirror.active or 66053 in self.evmirror.active or 66488 in self.evmirror.active or 66055 in self.evmirror.active or 66057 in self.evmirror.active or 70058 in self.evmirror.active):
+            arrival = self.evflow.letter_arrival() or self.evflow.manor_arrival() or self.evflow.toto_arrival() or self.evflow.sands_arrival() or self.evflow.vigil_arrival() or self.evflow.garuda_arrival() or self.evflow.escape_arrival() or self.evflow.finale_arrival()
             if arrival is not None:
                 self._events_apply(arrival)
 
@@ -2620,6 +2620,20 @@ class BridgeConn(e3.E3):
                     tracker.sent.pop(tag)
                     tracker.client_seen.discard(tag)
                     tracker.inside_since.pop(tag,None)
+        if (rgf is not None and self.evflow is not None and m.get('questId')==66335
+                and m.get('op')=='range' and self.evflow.table.territory==154
+                and (self.evflow.plans.get(66335) or {}).get('trial')):
+            tracker=rgf.tracker_of(self.evflow)
+            key=(66335,1,4299594)
+            active=self.evflow.mirror.active.get(66335) or {}
+            if (m.get('accepted') and (m.get('entry') or {}).get('quest')==66335
+                    and active.get('seq')==1 and active.get('joinStarted')==1):
+                if tracker.sent.get(key)=='server-pos':
+                    tracker.sent[key]='confirmed'
+                    if not self.evflow.open:
+                        self._events_apply(self.evflow.ambush_notice(66335,4299594))
+            else:
+                tracker.sent.pop(key,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==66255
                 and m.get('op')=='range' and self.evflow.table.territory==152
                 and (self.evflow.plans.get(66255) or {}).get('trial')):

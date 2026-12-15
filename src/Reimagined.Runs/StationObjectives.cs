@@ -215,7 +215,7 @@ public static class StationObjectives
             if (log.Count>=2 && (log[1].Life<=0 || log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,
                 corpse?182:1899,corpse?4299601:4285321,corpse?207:1985,Life:log[1].Life))) return default;
             // Inferred: require separate recovery at the object, not merely a kill or NPC talk.
-            if (log.Count==3 && log[2]!=new Proof(stage,3,true,ActionKind.Recover,2,2002462,4311912,Item:2000861,Life:log[1].Life))
+            if (log.Count==3 && log[2]!=new Proof(stage,3,true,ActionKind.Recover,2,1007541,4300021,Item:2000861,Life:log[1].Life))
                 return default;
             return new(true,log.Count==total,log.Count>=2?1:0,0,0,(1<<log.Count)-1,false);
         }

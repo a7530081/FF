@@ -475,6 +475,15 @@ public sealed class QuestProgress
     public int ReportTradeConfirmed { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ManorRun { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ManorReturned { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ManorCleared { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? TotoRun { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -682,6 +691,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66335 && p.Seq==1 && RunService.JoinEnabled && p.Station is {} investigationBody)
+            counters["joinStarted"]=investigationBody.History.Length>0 ? 1 : 0;
         if (questId==66322 && p.Seq==1 && RunService.FloatingEnabled && p.Station is {} search)
             counters["floatingStarted"]=search.History.Length==1 ? 1 : 0;
         if (questId==66323 && p.Seq==2 && RunService.FloatingEnabled && p.Station!=null)
@@ -738,7 +749,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId is 66292 or 66310 && RunService.BeaconEnabled ||
+            ReportTradeConfirmed = (questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
+                questId is 66292 or 66310 && RunService.BeaconEnabled ||
                 questId==66280 && RunService.SylphLetterEnabled || questId==66323 && RunService.FloatingEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
@@ -772,6 +784,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
         if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
+        if (q.Id==66335 && q.IsTrial && (!RunService.JoinReady(q) || Catalog.Find(66322)?.IsTrial!=true ||
+            Catalog.Find(66323)?.IsTrial!=true)) return "join-unavailable";
+        if (q.Id==66337 && q.IsTrial && (!RunService.ManorReady(q) || Catalog.Find(66336)?.IsTrial!=true)) return "manor-unavailable";
         if (q.Id==66050 && q.IsTrial && !RunService.TotoReady(q)) return "toto-unavailable";
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) || !Catalog.Battles.Served(69398) ||
             log.Active.ContainsKey(66276))) return "pursuit-unavailable";
@@ -1136,6 +1151,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         // The leaflet is bound by its quest layer's layout ID, with no sheet Level row.
         if (q.Id == 66158 && p.Seq == 2 && (eobj != 2001410 || instance != 3975264))
             return (false, "wrong-eobj-instance", null);
+        if (q.Id==66337 && q.IsTrial && (!RunService.ManorReady(q) || p.Seq!=1 || eventItem!=0))
+            return (false,"invalid-manor-gate",null);
         if (q.Id == 66337 && p.Seq == 1 && (eobj != 2001999 || instance != 4273865))
             return (false, "wrong-eobj-instance", null);
         if (q.Id==66323 && q.IsTrial && (p.Seq!=2 || eventItem!=0 || !RunService.FloatingReady(q) ||
@@ -1209,7 +1226,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1690,6 +1707,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id is 66280 or 66282 && q.IsTrial && (!RunService.SylphLetterReady(q) ||
             (q.Id,p.Seq,npc)!=(66282,1,1003785))) return (false,"wrong-sylph-talk",null);
+        if (q.Id==66337 && q.IsTrial && (!RunService.ManorReady(q) || p.Seq!=4 || npc!=1006263 ||
+            p.Station is not {History:[var arrival]} || arrival!=RunService.ManorProof))
+            return (false,"wrong-manor-talk",null);
         if (q.Id==66050 && q.IsTrial && (!RunService.TotoReady(q) || p.Seq!=1 || npc!=1000393))
             return (false,"wrong-toto-briefing",null);
         if (q.Id is 66311 or 66314 && q.IsTrial && (!RunService.AmbushReady(q) ||
@@ -1875,6 +1895,29 @@ public sealed class QuestRules(QuestCatalog catalog)
                 p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"letter-required",null);
             p.Counters["UI8BH"]=0;
             p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66335 && q.IsTrial)
+        {
+            if (!RunService.JoinReady(q) || !RunService.JoinRecovered(p) || p.Seq!=255 || npc!=1002780 ||
+                p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BH")!=1)
+                return (false,"recovery-item-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66336 && q.IsTrial && Catalog.Find(66337)?.IsTrial==true)
+        {
+            if (!RunService.ManorEnabled || p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
+                (p.Seq,npc) is not ((1,1000100) or (2,1000146) or (3,1000248) or (255,1006263)))
+                return (false,"wrong-button-trade",null);
+            // One button is shown again at each of the first three stops.
+            if (p.Seq!=255) Advance(q,p);
+            else
+            {
+                p.Counters["UI8BH"]=0;
+                p.ReportTradeConfirmed=npc;
+            }
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66323 && q.IsTrial)
@@ -2180,6 +2223,12 @@ public sealed class QuestRules(QuestCatalog catalog)
             npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
+        if (q.Id==66335 && q.IsTrial && (!RunService.JoinReady(q) || !RunService.JoinRecovered(p) ||
+            p.ReportTradeConfirmed!=1002780 || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "recovery-trade-required";
+        if (q.Id==66336 && q.IsTrial && Catalog.Find(66337)?.IsTrial==true && (!RunService.ManorEnabled ||
+            p.ReportTradeConfirmed!=1006263 || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "button-trade-required";
+        if (q.Id==66337 && q.IsTrial && (!RunService.ManorReady(q) || !p.ManorReturned || !p.ManorCleared || p.ManorRun==null ||
+            p.Station is not {History:[var manorScene]} || manorScene!=RunService.ManorProof)) return "manor-scene-required";
         if (q.Id==66050 && q.IsTrial && (!RunService.TotoReady(q) || !p.TotoReturned || !p.TotoCleared || p.TotoRun==null ||
             p.Station is not {History:[var scene]} || scene!=RunService.TotoProof)) return "toto-scene-required";
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) ||
