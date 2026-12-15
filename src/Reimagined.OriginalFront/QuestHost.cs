@@ -852,6 +852,30 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
     }
 
+    internal bool TraitorTrial { get; init; }
+    private bool TraitorSite(string action,JsonObject m)
+    {
+        if (!TraitorTrial || !QuestRules.TraitorEnabled || CurrentTerritory?.Invoke()!=155 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eventItem")!=0 || I("action")!=0 || I("emote")!=0 ||
+            (seq!=0 && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65605 && e.Seq==seq))) return false;
+        // Scene 3 alone is insufficient. Only the final scene at each site can finish the step.
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("eventAction"),I("scene")) switch
+        {
+            ("accept",0,1006444,0,4261568,0,0)=>new(-432.944f,233.448f,-199.634f),
+            ("interact",1,0,2004652,5033626,12,4)=>new(-440.63f,211f,-263.625f),
+            ("interact",2,0,2004653,5033627,12,12)=>new(-451.892f,221.661f,-149.273f),
+            ("interact",3,0,2004654,5033628,12,17)=>new(-345.134f,254.43f,-95.375f),
+            ("interact",4,0,2004655,5033631,41,22)=>new(-386.191f,270.476f,77.653f),
+            ("complete",255,1006444,0,4261568,0,25) when (int?)m["choice"] is >=0 and <=3=>new(-432.944f,233.448f,-199.634f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool ScribeTrial { get; init; }
 
     private bool ScribeSite(string action,JsonObject m)
@@ -1459,6 +1483,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
                         "hand-over" when q==66898 && QuestRules.UndergroundOn =>
                             runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
+                        _ when q==65605 && name!="abandon" && !TraitorSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-traitor-site",null,false,false,null,[]),
+                        "interact" when q==65605 => runs.QuestInteract(op("traitor-site"),q,I("eobj"),I("instance"),I("eventAction")),
                         _ when q==65588 && name!="abandon" && !ScribeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-scribe-site",null,false,false,null,[]),
                         _ when q==66996 && name!="abandon" && !UniformsSite(name,m) =>

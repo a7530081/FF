@@ -1162,7 +1162,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1330,7 +1330,8 @@ _FOURTH_NPCS={
     5:(156,1009112,5404448,[39]),
     255:(351,1010078,5033980,[40]),
 }
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS}
+_TRAITOR_NPCS={0:(155,1006444,4261568,[0,1]),255:(155,1006444,4261568,[25])}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -1743,6 +1744,9 @@ class EventFlow:
         self.open[s.handler] = s
 
     def _finish(self, s, step, result=FINISH_RESULT):
+        if s.handler==65605 and s.waiting=='cast' and s.ctx.get('stationCast'):
+            step.packets.append(stn.cast_packet(s.ctx.pop('stationCast')['row'],False))
+            result=0
         if s.ctx.pop('attune_pending', None) is not None:
             step.packets.append(('ActorControl', 921, struct.pack('<HxxIIIII', 15, 0x219, 4, 19, 0, 0)))
             result = 0
@@ -2115,6 +2119,16 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(npc=0,scene=scene,result=1)
+        elif s.ctx.get('quest')==65605 and s.ctx.get('eobj') and sst.rules:
+            seq=s.ctx.get('seq')
+            base,site,chain,action,_=stn.TRAITOR_SITES[seq]
+            op=sst.rules[0]
+            if (not stn.traitor_ready(self,s) or len(sst.rules)!=1 or s.ctx.get('castDone')!=action
+                    or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
+                       !=(65605,'interact',base,site,seq)):
+                self._finish(s,step,result=0)
+                return
+            op.update(npc=0,scene=chain[-1],eventAction=action,result=1)
         elif s.ctx.get('quest') in _TRIAL_DIALOGUES and sst.rules:
             seq=s.ctx['seq']
             row=_trial_dialogue_site(self,s,seq)
@@ -2746,6 +2760,8 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
+        if handler==65605 and handler in self.open and self.open[handler].waiting in ('rules','cast'):
+            return step
         if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
         if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
@@ -2833,6 +2849,8 @@ class EventFlow:
             if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
                 step.notes.append('quest return tail %s stripped' % (list(params[-2:]),))
                 params = list(params)[:-2]
+            if handler==65605 and s.waiting=='cast':
+                return step  # A scene return cannot bypass the event-action timer.
             if s.waiting == 'attune':
                 return step
             if s.waiting == 'rules':

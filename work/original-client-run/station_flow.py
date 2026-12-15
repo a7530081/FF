@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65605,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -474,6 +474,10 @@ def spawn_objects(front):
                 if idx not in front.free:
                     front.free.append(idx)
                 front.__dict__.setdefault('freed_at',{})[idx]=time.time()
+        tail=getattr(table,'traitor_spawn',None)
+        if tail and ((flow.mirror.active.get(65605) or {}).get('seq')!=tail[0] or terr!=155 or not (flow.plans.get(65605) or {}).get('trial')):
+            retire(*tail[1:])
+            table.traitor_spawn=None
         current=(flow.mirror.active.get(66156) or {}).get('seq')
         burial=getattr(table,'burial_spawn',None)
         if burial and (current!=burial[0] or terr!=145 or not (flow.plans.get(66156) or {}).get('trial')):
@@ -554,6 +558,8 @@ def spawn_objects(front):
                     front.c.ipc('ObjectSpawn', pl, opcode=opc, src=aid)
                     table.spawned[aid] = ('eobj', row)
                     table.entity_of[('eobj', inst)] = aid
+                    if qid==65605:
+                        table.traitor_spawn=(act['seq'],inst,aid,idx)
                     if qid==66156:
                         table.burial_spawn=(act['seq'],inst,aid,idx)
                     if qid==66255:
@@ -618,8 +624,21 @@ def ship_trial(plan):
 STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
+# 05-event-actions.json: CastTime 5/10. Seconds and wire timing are inferred.
+TRAITOR_SITES={1:(2004652,5033626,[3,4],12,5),2:(2004653,5033627,[12],12,5),
+               3:(2004654,5033628,[17],12,5),4:(2004655,5033631,[22],41,10)}
+
+
+def traitor_ready(flow,s):
+    seq=s.ctx.get('seq')
+    row=TRAITOR_SITES.get(seq)
+    return (row and flow.table.territory==155 and (flow.mirror.active.get(65605) or {}).get('seq')==seq
+            and (s.ctx.get('eobj'),s.ctx.get('eobjInstance'))==row[:2] and encounter_entry(flow.plans,65605)
+            and s.target in ((1<<32)|row[1],flow.table.entity_of.get(('eobj',row[1]))))
+
+
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65605,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -896,6 +915,19 @@ def route_quest_eobj(flow, s, step, entry):
     prompt = any(sc.get('startsQuestBattle') for sc in scenes)
     if (it.get('handsOverItems') or any(sc.get('handsOverItems') for sc in scenes)) and not evf.handover_allowed():
         return stop('hand-over interaction needs OF_QUEST_ALLOW_HANDOVER=1')
+    if qid==65605:
+        s.ctx.update(quest=qid,seq=seq,eobj=base,eobjInstance=inst,base=None)
+        if not traitor_ready(flow,s):
+            return stop('wrong waiting site')
+        _,_,chain,action,seconds=TRAITOR_SITES[seq]
+        if (not it.get('completesStep') or st.get('eventActionId')!=action or st.get('eventAction',{}).get('CastTime')!=seconds
+                or any([p['scene'] for p in it.get(k,[])]!=chain for k in ('scenes','playPlan'))):
+            return stop('waiting action or scene mismatch')
+        if any((qid,n) in evf._UNVERIFIED_TERMINAL_FADE for n in chain):
+            return stop('terminal FadeOut recovery OPEN; offline only')
+        if seq==1:  # Offline replay pairs the fade in 3 with the FadeIn in 4.
+            it=dict(it,scenes=[dict(sc,fadeOutWithoutFadeIn=False) for sc in scenes])
+        return cast_start(flow,s,step,it,st['type'],(seconds,action))
     if qid == 66538:
         if not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(156,1,2002238,4300142):
             return stop('wrong lookout')
@@ -1299,6 +1331,11 @@ def cast_finish(flow, s):
     step = evf.Step()
     step.packets.append(cast_packet(c['row'], False))
     try:
+        if s.handler==65605:
+            if not traitor_ready(flow,s):
+                flow._finish(s,step,result=0)
+                return step
+            s.ctx['castDone']=c['row']
         flow._scene_begin(s, step, c['it'], c['mode'])
     except Exception as e:   # never leave the player locked
         step.notes.append('station eobj: flow error %r after the cast: finished' % (e,))

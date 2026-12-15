@@ -462,7 +462,8 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         FrostRun(pair.Item1,variant);
         UniformsRun(pair.Item1,variant);
         ScribeRun(pair.Item1,variant);
-        FourthRun(pair.Item1,variant++);
+        FourthRun(pair.Item1,variant);
+        TraitorRun(pair.Item1,variant++);
     }
     return;
 }
@@ -6454,6 +6455,84 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void TraitorRun(string job,int index)
+{
+    const int id=65605;
+    string[] keys=["OF_TRAITOR","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65605");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"traitor-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe traitor "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"traitor opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65598),"missing 65598");
+        int zone=155;
+        var post=new System.Numerics.Vector3(-432.944f,233.448f,-199.634f);
+        var feet=post;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){TraitorTrial=true,CurrentTerritory=()=>zone,
+            FieldPosition=()=>feet};
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        JsonNode? reply=null;
+        bool Send(int seq,int row,int scene,int obj=0,int action=0,int pick=-1,bool cancel=false)
+        {
+            var m=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",255=>"complete",_=>"interact"},
+                ["questId"]=id,["seq"]=seq,["npc"]=obj==0?1006444:0,["instance"]=row,["scene"]=scene,["choice"]=pick,
+                ["result"]=1,["cancelled"]=cancel,["eobj"]=obj,["eventAction"]=action};
+            reply=JsonSerializer.SerializeToNode(host.Handle(m));
+            return (bool?)reply?["accepted"]==true;
+        }
+        Need(!Send(0,4261568,0,cancel:true) && Send(0,4261568,0),"traitor accept "+reply);
+        Reload();
+        int[] rows=[5033626,5033627,5033628,5033631],scenes=[4,12,17,22];
+        System.Numerics.Vector3[] positions=[new(-440.63f,211,-263.625f),new(-451.892f,221.661f,-149.273f),
+            new(-345.134f,254.43f,-95.375f),new(-386.191f,270.476f,77.653f)];
+        for(int i=0;i<4;i++)
+        {
+            int seq=i+1,row=rows[i],obj=2004652+i,scene=scenes[i],action=i==3?41:12;
+            Need(!Send(seq,row,scene,obj,action),"distant observation");
+            feet=positions[i];
+            zone=156;
+            Need(!Send(seq,row,scene,obj,action),"wrong map");
+            zone=155;
+            Need(!Send(seq,row+1,scene,obj,action) && !Send(seq,row,scene,obj+1,action) &&
+                !Send(seq,row,scene-1,obj,action) && !Send(seq,row,scene,obj,action==12?41:12) &&
+                !Send(seq,row,scene,obj,action,cancel:true),"invalid observation "+seq);
+            No(s.QuestInteract(Op(),id,obj,row),"action required");
+            Need(Send(seq,row,scene,obj,action),"observation "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq,row,scene,obj,action) &&
+                s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq==(i==3?255:seq+1),"saved observation");
+        }
+        feet=post;
+        int pick=index%4;
+        int[] prizes=[7324,7334,7344,5825];
+        bool Finish(int choice)=>Send(255,4261568,25,pick:choice);
+        Need(!Finish(-1) && !Finish(4) && Finish(pick),"traitor report "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==517 && reward?["items"] is JsonArray {Count:2} awards &&
+            awards.Any(v=>(int?)v?["item"]==9331 && (int?)v?["qty"]==1) &&
+            awards.Any(v=>(int?)v?["item"]==prizes[pick] && (int?)v?["qty"]==(pick==3?2:1)),"traitor award "+reward);
+        Reload();
+        Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"duplicate");
+        Console.WriteLine($"PASS Traitor {job} through 65605 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void ScribeRun(string job,int index)

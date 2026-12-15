@@ -194,6 +194,61 @@ Check("66726 CFC 66 needs a cleared contract and advances only 7 to 8", () =>
     True(progress.PendingDutyReturn==null);
 });
 
+Check("2.4 and 2.5 clear receipts require the correct party, stage and actual return", () =>
+{
+    using var raw=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(project,"data/original-client/quests/definitions-e25d.json")));
+    var contracts=new DutyQuestResults(Path.Combine(project,"data/original-client/duties/result-contracts"));
+    foreach(var (id,cfc,zone,party,stage,destination,receiver) in new[]{
+        (65611,27,1062,4,4,155,1009996),(65620,79,377,8,4,155,1010042),
+        (65902,32,1063,4,3,156,1010858),(65905,84,426,8,3,351,1011000)})
+    {
+        var row=raw.RootElement.GetProperty("quests").EnumerateArray().Single(q=>q.GetProperty("questId").GetInt32()==id);
+        var file=Path.Combine(Dir("return-"+id),"playable.json");
+        File.WriteAllText(file,JsonSerializer.Serialize(new {quests=new[]{row}}));
+        var catalog=QuestCatalog.Load(file);
+        var quest=catalog.Find(id)!;
+        var rules=new QuestRules(catalog);
+        var log=new ClientQuestLog();
+        var p=new QuestProgress{Seq=stage};
+        log.Active[id]=p;
+        const int run=33;
+        var def=new DutyDef(cfc,"fixture",zone,party,1,1,10,0,[new DutyBoss("final",1,"fixture")],[],null,null,0);
+        var attempt=new DutySession(def,run,[],(destination,0,0,0,0));
+        attempt.Enter(0);
+        Eq(0,contracts.Apply(catalog,log,attempt,zone,run).Count);
+        var wrong=new DutySession(def with {TotalPlayers=12-party},run,[],attempt.Launch);
+        wrong.Enter(0);
+        wrong.BossDown(1);
+        Eq(0,contracts.Apply(catalog,log,wrong,zone,run).Count);
+        attempt.BossDown(1);
+        foreach(var st in quest.Steps.Where(st=>st.Type=="instance-entry"))
+        {
+            p.Seq=st.Seq;
+            Eq(0,rules.DutyCleared(log,cfc).Count);
+            if(st.Seq!=stage) Eq(0,contracts.Apply(catalog,log,attempt,zone,run).Count);
+            True(contracts.ArrivedAfterDuty(catalog,log,id,run,destination)==null);
+        }
+        p.Seq=stage;
+        Eq(0,contracts.Apply(catalog,log,attempt,zone,run+1).Count);
+        Eq(stage+1,contracts.Apply(catalog,log,attempt,zone,run).Single().Entry.Seq);
+        Eq(0,contracts.Apply(catalog,log,attempt,zone,run).Count);
+        attempt.Leave();
+        log=JsonSerializer.Deserialize<ClientQuestLog>(JsonSerializer.Serialize(log))!;
+        True(rules.CompleteBlock(log,quest,receiver)!=null);
+        True(contracts.ArrivedAfterDuty(catalog,log,id,run,zone)==null);
+        True(contracts.ArrivedAfterDuty(catalog,log,id,run+1,destination)==null);
+        Eq(id==65902?5:255,contracts.ArrivedAfterDuty(catalog,log,id,run,destination)!.Seq);
+        True(contracts.ArrivedAfterDuty(catalog,log,id,run,destination)==null);
+        if(id==65902)
+        {
+            True(!rules.Talk(log,quest,1010857).Ok);
+            True(rules.Talk(log,quest,1010881).Ok && rules.Talk(log,quest,1010857).Ok);
+        }
+        True(rules.CompleteBlock(log,quest,receiver)==null,"report "+id);
+        True(!log.Completed.Contains(id));
+    }
+});
+
 Check("69421 one eight-player clear and independent territory 152 return survive reload", () =>
 {
     const int id=69421, cfc=77, territory=374, instance=23;

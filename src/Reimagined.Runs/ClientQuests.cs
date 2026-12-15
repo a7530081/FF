@@ -686,6 +686,21 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool TraitorEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_TRAITOR")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        QuestBattlePrompt.TrialSelected("65605");
+
+    private static bool TraitorReady(QuestDef q) => q.Id==65605 && q.IsTrial && TraitorEnabled &&
+        q.Previous.SequenceEqual([65598]) && q.IssuerNpc==1006444 && q.ReceiverNpc==1006444 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,255]) &&
+        q.Step(0)?.Type=="accept" && q.Step(255) is {Type:"report",TargetNpcs:[1006444]} &&
+        q.Steps.Where(s=>s.Seq is >=1 and <=4).All(s=>s.Type==(s.Seq==4 ? "interact-eobj" : "wait-at-location") &&
+            s.TargetEobjs.SequenceEqual([2004651+s.Seq]) &&
+            s.TargetEobjPlacements.SetEquals([(2004651+s.Seq,s.Seq==4 ? 5033631 : 5033625+s.Seq)])) &&
+        q.Rewards is {Gil:517,Items:[{ItemId:9331,Count:1}],OptionalItems:[{ItemId:7324,Count:1},
+            {ItemId:7334,Count:1},{ItemId:7344,Count:1},{ItemId:5825,Count:2}]};
+
     public static bool ScribeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_SCRIBE")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         QuestBattlePrompt.TrialSelected("65588");
@@ -960,6 +975,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65589 && !RunService.FourthReady(q)) return "fourth-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
+        if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
         if (q.Id==65588 && !ScribeReady(q)) return "scribe-unavailable";
         if (q.Id==66996 && !UniformsReady(q)) return "uniforms-unavailable";
         if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
@@ -1058,6 +1074,15 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id is 66087 or 66196 or 65879 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
+        if (q.Id==65605)
+        {
+            // Quest parameters identify the event action, not a player emote or combat action.
+            if (!TraitorReady(q) || p.Seq is <1 or >4 || eventItem!=0 || action!=(p.Seq==4 ? 41 : 12) ||
+                st?.TargetEobjPlacements.Contains((eobj,instance))!=true) return (false,"invalid-traitor-action",null);
+            Advance(q,p);
+            p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
         if (StoneRoute(q))
         {
             if (!StoneReady(q) || p.Seq!=1 || action!=0 || eventItem!=0 ||
@@ -1588,13 +1613,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var res = new List<(int, QuestEntry)>();
         foreach (var (qid, p) in log.Active)
             if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } step
-                // 66726 has two consecutive entry rows. Only the first accepts a verified
-                // result. The second waits for a separate return to territory 152.
-                && (qid != 66726 || (p.Seq == 7 && cfcId == 66 && clearedTerritory == 1067
-                    && step.DutyClearCfcId == 66 && q.NextSeq(7) == 8))
-                // 69421 also needs an independent return, never a second clear.
-                && (qid != 69421 || (p.Seq == 5 && cfcId == 77 && clearedTerritory == 374
-                    && step.DutyClearCfcId == 77 && q.NextSeq(5) == 6))
+                && DutyQuestResults.AllowsProjection(q,p.Seq,cfcId,clearedTerritory)
                 // 66897 requires the projected result, never just a CFC notification.
                 && (qid != 66897 || (p.Seq == 1 && cfcId == 72 && clearedTerritory == 281
                     && step.DutyClearCfcId == 72 && q.NextSeq(1) == 255 && q.Step(255)?.Type == "report"))
@@ -2701,6 +2720,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
         if (q.Id==65588 && (!ScribeReady(q) || p.Seq!=255 || npc!=1008700)) return "scribe-incomplete";
         if (q.Id==66996 && (!UniformsReady(q) || p.Seq!=255 || npc!=1008969)) return "uniforms-incomplete";
         if (q.Id==66993 && (!RecruitmentReady(q) || p.Seq!=255 || npc!=1009021)) return "recruitment-incomplete";

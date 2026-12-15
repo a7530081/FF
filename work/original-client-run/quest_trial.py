@@ -696,6 +696,20 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65605:
+            if (any(os.environ.get(k)!='1' for k in ('OF_TRAITOR','OF_SCENES_NEW','OF_QUEST_VARS',
+                                                       'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65605.json'))
+                    or q['requirements']['previous']!=[65598] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,3,4,255]
+                    or [(s['type'],s.get('eventActionId'),[(o['eobjId'],o['levelRow'],o['territoryId'])
+                         for o in s.get('targetEobj',[])]) for s in q['steps'][1:5]]!=[
+                            ('wait-at-location',12,[(2004652,5033626,155)]),('wait-at-location',12,[(2004653,5033627,155)]),
+                            ('wait-at-location',12,[(2004654,5033628,155)]),('interact-eobj',41,[(2004655,5033631,155)])]):
+                log('TRIAL 65605 requires three waits and the final lookout')
+                continue
         if qid==65589:
             required=('OF_FOURTH','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS','OF_QUEST_RANGE',
                       'OF_QUEST_RANGE_FALLBACK')
@@ -993,6 +1007,8 @@ def apply(plans, log=None, root=None):
                 continue  # Opening talk only starts the battle.
             if qid==66996 and st['seq']==2:
                 continue  # Each volunteer has a separate conditional trade.
+            if qid==65605 and st['seq'] in (1,2,3,4):
+                continue  # Only the matching field object and event action can finish the step.
             if qid==65589 and st['seq'] in (3,4):
                 continue  # Area battles. The rescue dialogue also needs three confirmed defeats.
             if qid==66995 and st['seq']==3:
