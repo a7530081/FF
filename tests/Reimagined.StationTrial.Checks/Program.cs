@@ -327,6 +327,192 @@ Check("66897 CFC 72 requires a matching cleared session and advances only 1 to r
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+Check("66992 QB89 prompt at sequence two only, adapted waves, retry and persisted report", () =>
+{
+    const int id=66992;
+    var source=Path.Combine(project,"data/original-client/quests/e27-gap-data-4/66992.json");
+    var copy=Path.Combine(Dir("duel89"),"playable.json");
+    File.WriteAllText(copy,JsonSerializer.Serialize(new {quests=new[]{JsonNode.Parse(File.ReadAllBytes(source))}}));
+    var catalog=QuestCatalog.Load(copy);
+    var def=QuestBattleDef.Load(Path.Combine(project,"data/original-client/quest-battles/89.json"));
+    var q=catalog.Find(id)! with {IsTrial=true};
+    var rules=new QuestRules(catalog);
+    var log=new ClientQuestLog();
+    True(plain.Find(id)==null);
+    string? Block()=>rules.AcceptBlock(log,q,"MRD",50,3);
+    True(Block()!=null);
+    log.Completed.Add(66989);
+    foreach(int old in new[]{66990,66991})
+    {
+        log.Active[old]=new();
+        True(Block()!=null);
+        log.Active.Remove(old);
+        log.Completed.Add(old);
+    }
+    Eq<string?>(null,Block(),"duel candidate");
+    True(rules.AcceptBlock(log,catalog.Find(id)!,"MRD",50,3)!=null);
+    rules.Accept(log,q,3);
+    Duel89? Start(int npc=1009282,int scene=4,bool yes=true)=>Duel89.Begin(log,q,def,10,156,npc,4759661,scene,yes);
+    True(Start()==null);
+    True(!rules.Talk(log,q,1008969).Ok && rules.Talk(log,q,1008980).Ok);
+    True(!rules.Talk(log,q,1009282).Ok && !rules.BattleResult(log,q,89,true).Ok);
+    True(Start(1008969,3)==null && Start(scene:3)==null && Start(yes:false)==null);
+    True(Duel89.Begin(log,q,def with {Waves=[]},10,156,1009282,4759661,4,true)==null);
+    var attempt=Start()!;
+    True(Start()==null);
+    const string first="INIT_POP_1ST_01",second="INIT_POP_2ST_01";
+    Eq(first,attempt.Start().Spawn.Single().Param);
+    True(attempt.Observe(log,q,156,11,defeated:first)==null);
+    Eq("not-in-current-wave",attempt.Observe(log,q,379,11,defeated:second)!.Reason);
+    Eq(second,attempt.Observe(log,q,379,12,defeated:first)!.Spawn.Single().Param);
+    Eq("lost",attempt.Observe(log,q,379,13,true,second)!.Phase);
+    Eq(2,log.Active[id].Seq);
+    Eq("lost",Start()!.Observe(log,q,379,1810,defeated:first)!.Phase);
+    var interrupted=Start()!;
+    log=JsonSerializer.Deserialize<ClientQuestLog>(JsonSerializer.Serialize(log))!;
+    var win=Start()!;
+    True(interrupted.Observe(log,q,379,11,defeated:first)==null);
+    Eq("running",win.Observe(log,q,379,11,defeated:first)!.Phase);
+    Eq("not-in-current-wave",win.Observe(log,q,379,12,defeated:first)!.Reason);
+    True(rules.CompleteBlock(log,q,1009021)!=null);
+    Eq("won",win.Observe(log,q,379,13,defeated:second)!.Phase);
+    True(win.Observe(log,q,379,14,defeated:second)==null);
+    log=JsonSerializer.Deserialize<ClientQuestLog>(JsonSerializer.Serialize(log))!;
+    Eq(255,log.Active[id].Seq);
+    True(rules.CompleteBlock(log,q,1009021)==null && rules.CompleteBlock(log,q,1008969)!=null);
+    log.Active[id].Duel89Won=false;
+    True(rules.CompleteBlock(log,q,1009021)!=null);
+});
+
+Check("66993 three city interviews, guard against stale contacts, reload and follow to 66994", () =>
+{
+    const int id=66993;
+    string[] keys=["OF_RECRUITMENT","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_SCENES_NEW","OF_QUEST_TRIAL","OF_QUEST_VARS_COMPLETE"];
+    var saved=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66993");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Load()=>QuestCatalog.LoadTrial(QuestTrial.Resolve(playable,project,Dir("recruit"),[id],Console.WriteLine),playable);
+        True(plain.Find(id)==null);
+        foreach(var k in keys)
+        {
+            var value=Environment.GetEnvironmentVariable(k);
+            Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+            True(Load().Find(id)==null,"unsafe recruitment "+k);
+            Environment.SetEnvironmentVariable(k,value);
+        }
+        var catalog=Load();
+        True(catalog.Find(id) is {IsTrial:true});
+        var data=JsonNode.Parse(File.ReadAllBytes(Path.Combine(project,"data/original-client/quests/trial/66993.json")))!;
+        // Add only to this isolated catalog. No quest grant between the duel and recruitment.
+        var duelSource=Path.Combine(project,"data/original-client/quests/e27-gap-data-4/66992.json");
+        var copy=Path.Combine(Dir("duel-chain"),"playable.json");
+        File.WriteAllText(copy,JsonSerializer.Serialize(new {quests=new[]{JsonNode.Parse(File.ReadAllBytes(duelSource))}}));
+        var duel=QuestCatalog.Load(copy).Find(66992)! with {IsTrial=true};
+        catalog=new QuestCatalog(catalog.Quests.Values.Append(duel),new Dictionary<int,HashSet<int>>());
+        var def=QuestBattleDef.Load(Path.Combine(project,"data/original-client/quest-battles/89.json"));
+        foreach(int pick in new[]{0,1,2})
+        {
+            var path=Path.Combine(Dir("recruit-run"),"careers.json");
+            RunService Open()
+            {
+                var runs=new RunService(skills,path);
+                runs.AttachItems(cat,starters);
+                runs.AttachQuests(catalog,shops);
+                return runs;
+            }
+            var s=Open();
+            s.CreateCharacter(Op(),"MRD");
+            s.GrantCareerExperience(Op(),"MRD",Enumerable.Range(1,49).Sum(RunService.CareerExperienceToNext));
+            True(!s.QuestAccept(Op(),id,1009021).Accepted);
+            s.QuestGrant(Op(),[69421]);
+            True(!s.QuestAccept(Op(),66992,1008969).Accepted);
+            True(s.QuestAccept(Op(),66989,1009097).Accepted);
+            True(s.QuestTalk(Op(),66989,1003027).Accepted);
+            True(s.QuestTalk(Op(),66989,1009096).Accepted);
+            True(s.QuestComplete(Op(),66989,1008969,-1).Accepted);
+            s=Open();
+            True(s.QuestAccept(Op(),66992,1008969).Accepted);
+            True(s.QuestTalk(Op(),66992,1008980).Accepted);
+            True(!s.QuestTalk(Op(),66992,1009282).Accepted);
+            True(!s.QuestBattleResult(Op(),66992,89,true).Accepted);
+            QuestOutcome Replay(params RunService.DuelObservation[] events)=>
+                s.ReplayDuel89(Op(),def,156,1009282,4759661,4,true,events);
+            var first=new RunService.DuelObservation(1,379,false,"INIT_POP_1ST_01");
+            var second=new RunService.DuelObservation(2,379,false,"INIT_POP_2ST_01");
+            True(!Replay(first).Accepted && !Replay(first,second with {Down=true}).Accepted);
+            s=Open();
+            True(!s.QuestComplete(Op(),66992,1009021,0).Accepted);
+            True(Replay(first,second).Accepted);
+            s=Open();
+            True(!Replay(first,second).Accepted && !s.QuestAccept(Op(),id,1009021).Accepted);
+            True(!s.QuestComplete(Op(),66992,1009021,-1).Accepted);
+            var prize=s.QuestComplete(Op(),66992,1009021,pick);
+            int[] awards=[5677,5682,5717];
+            True(prize.Accepted && prize.Reward is {Gil:1220,Items:[{Count:1}]} &&
+                prize.Reward.Items[0].ItemId==awards[pick],"duel award "+prize);
+            s=Open();
+            True(!s.QuestComplete(Op(),66992,1009021,2).Accepted);
+            int zone=0;
+            System.Numerics.Vector3 feet=default;
+            QuestHost HostAt()=>new(s,_=>Op(),Console.WriteLine){RecruitmentTrial=true,CurrentTerritory=()=>zone,
+                TownPosition=()=>feet};
+            var host=HostAt();
+            int[][] scenes=[[0],[2],[3,4,6,8,10],[12],[13],[14,15,17,19],[22],[25],[26,27,29,31,33],[35],[38]];
+            foreach(var step in data["steps"]!.AsArray())
+            {
+                int stage=(int)step!["seq"]!;
+                var targets=step["targetEnpc"]!.AsArray();
+                int seen=0,mask=0;
+                foreach(int index in Enumerable.Range(0,targets.Count).Select(i=>pick==0?i:pick==1?targets.Count-1-i:(i+1)%targets.Count))
+                {
+                    var t=targets[index]!;
+                    zone=(int)t["territoryId"]!;
+                    var pos=t["position"]!;
+                    feet=new((float)pos[0]!, (float)pos[1]!, (float)pos[2]!);
+                    int scene=scenes[stage==255?10:stage][index];
+                    var m=new JsonObject{["type"]="quest-op",["op"]=stage==0?"accept":stage==255?"complete":"talk",
+                        ["questId"]=id,["seq"]=stage,["npc"]=(int)t["enpcBaseId"]!,["instance"]=(int)t["levelRow"]!,
+                        ["scene"]=scene,["choice"]=-1,["result"]=1};
+                    JsonObject Send()=>J(host.Handle(m)!);
+                    zone++;
+                    True(!(bool)Send()["accepted"]!);
+                    zone--;
+                    m["scene"]=stage==9?25:99;
+                    True(!(bool)Send()["accepted"]!);
+                    m["scene"]=scene;
+                    var reply=Send();
+                    True((bool)reply["accepted"]!,"stage "+stage+" "+reply);
+                    seen++;
+                    mask|=1<<index;
+                    s=Open();
+                    host=HostAt();
+                    True(!(bool)Send()["accepted"]!,"replay");
+                    if (seen<targets.Count)
+                    {
+                        var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+                        Eq(stage,e.Seq);
+                        Eq(mask,e.Counters["recruitmentMask"]);
+                        Eq(seen,e.Vars[0]);
+                    }
+                    if (stage==255) Eq(5000L,(long)reply["reward"]!["gil"]!);
+                }
+            }
+            True(s.GetQuestSnapshot(Op()).Completed.Contains(id));
+            True(s.QuestAccept(Op(),66994,1008969).Accepted);
+            True(!s.QuestComplete(Op(),66994,1006384,-1).Accepted);
+            True(s.QuestTalk(Op(),66994,1006530).Accepted);
+            s=Open();
+            var r=s.QuestComplete(Op(),66994,1006384,-1);
+            True(r.Accepted && r.Reward?.Gil==433);
+            True(!s.QuestComplete(Op(),66994,1006384,-1).Accepted);
+        }
+    }
+    finally {foreach(var kv in saved) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+});
+
 Check("66989 requires 69421, two ordered talks, reload and one payout", () =>
 {
     const int id=66989;

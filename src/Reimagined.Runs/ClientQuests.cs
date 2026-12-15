@@ -459,6 +459,11 @@ public sealed class QuestProgress
     public int AcceptJob { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DutyReturnReceipt? PendingDutyReturn { get; set; }
+    // Only a running server attempt can produce a receipt. Reload permits a new attempt.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal Duel89? CurrentDuel { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Duel89Won { get; set; }
     public SortedDictionary<string, int> Counters { get; set; } = new(StringComparer.Ordinal);
     /// <summary>E25-B: targets already credited on the current multi-target step (IC-QSTEP-1); null otherwise, so older saves keep their bytes.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -681,6 +686,50 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool RecruitmentEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_RECRUITMENT")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        QuestBattlePrompt.TrialSelected("66993");
+
+    // Keep the original target order for each city's bit mask. NPC 1009132 has two distinct briefings.
+    private sealed record RecruitVisit(int Seq,int Npc,int Row,int Zone,int Scene,System.Numerics.Vector3 Position);
+    private static readonly RecruitVisit[] RecruitmentVisits =
+    [
+        new(0,1009021,4853161,351,0,new(2.918f,-1.999f,-42.13f)),
+        new(1,1009128,4867564,129,2,new(1.173f,20f,-15.611f)),
+        new(2,1009133,4867562,128,3,new(-189.132f,41.25f,179.416f)),
+        new(2,1003282,4102426,128,4,new(-3.037f,48.142f,-261.707f)),
+        new(2,1000915,4055708,128,6,new(18.387f,47.593f,-162.097f)),
+        new(2,1000918,1904987,128,8,new(84.114f,44.428f,132.36f)),
+        new(2,1001000,1673111,128,10,new(-32.012f,41.5f,208.397f)),
+        new(3,1009129,4867563,128,12,new(-22.086f,92f,-11.622f)),
+        new(4,1009130,4867572,133,13,new(-156.981f,4f,-20.171f)),
+        new(5,1009138,4867579,133,14,new(-35.317f,7.117f,-110.736f)),
+        new(5,1009139,4867576,133,15,new(-14.319f,9.995f,-262.669f)),
+        new(5,1000248,1141267,133,17,new(143.081f,14.25f,-250.719f)),
+        new(5,1006263,4258824,133,19,new(36.83f,16.352f,-334.585f)),
+        new(6,1009131,4867571,132,22,new(25.864f,-19.028f,98.691f)),
+        new(7,1009132,4867567,131,25,new(-5.141f,29.984f,19.29f)),
+        new(8,1009135,4867584,131,26,new(-89.298f,7.004f,-10.023f)),
+        new(8,1009136,4867585,131,27,new(65.382f,14.005f,102.474f)),
+        new(8,1001679,3862196,131,29,new(140.49f,3.952f,-59.77f)),
+        new(8,1001657,2654303,131,31,new(94.835f,7.98f,-34.013f)),
+        new(8,1001691,2682191,131,33,new(142.168f,7.431f,104.723f)),
+        new(9,1009132,4867567,131,35,new(-5.141f,29.984f,19.29f)),
+        new(255,1009021,4853161,351,38,new(2.918f,-1.999f,-42.13f))
+    ];
+
+    public static bool RecruitmentSite(int seq,int npc,int row,int zone,int scene,System.Numerics.Vector3 feet) =>
+        RecruitmentEnabled && RecruitmentVisits.Any(v=>v.Seq==seq && v.Npc==npc && v.Row==row && v.Zone==zone &&
+            v.Scene==scene && System.Numerics.Vector3.DistanceSquared(v.Position,feet)<=36);
+
+    private static bool RecruitmentReady(QuestDef q) => q.Id==66993 && q.IsTrial && RecruitmentEnabled &&
+        q.Previous.SequenceEqual([66992]) && q.IssuerNpc==1009021 && q.ReceiverNpc==1009021 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,6,7,8,9,255]) &&
+        q.Steps.All(s=>s.Type==(s.Seq switch {0=>"accept",255=>"report",_=>"talk"}) &&
+            s.TargetNpcs.SequenceEqual(RecruitmentVisits.Where(v=>v.Seq==s.Seq).Select(v=>v.Npc)) &&
+            (s.Seq is not (2 or 5 or 8) || s.TodoCounter=="UI8AL" && s.Qty==s.TargetNpcs.Count)) &&
+        q.Rewards is {Gil:5000,Items:[],OptionalItems:[]};
+
     public static bool UnrestEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_UNREST")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")=="1" &&
@@ -741,6 +790,16 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             counters["trailStarted"]=trail.History.Any(h=>h.Context.Sequence==p.Seq) ? 1 : 0;
             counters["trailKills"]=trail.History.Count(h=>h.Context.Sequence==p.Seq && h.Kind==StationObjectives.ActionKind.Defeat);
+        }
+        if (questId==66993 && RecruitmentEnabled && p.Seq is 2 or 5 or 8)
+        {
+            int bit=1, mask=0;
+            foreach (var visit in RecruitmentVisits.Where(v=>v.Seq==p.Seq))
+            {
+                if (p.Credited?.Contains(visit.Npc)==true) mask|=bit;
+                bit<<=1;
+            }
+            counters["recruitmentMask"]=mask;
         }
         if (questId==66979 && UnrestEnabled)
         {
@@ -836,6 +895,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==66992 && (!Duel89.Ready(q) || log.Active.ContainsKey(66990) || log.Active.ContainsKey(66991)))
+            return "duel-unavailable";
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
         if (q.Id==66292 && q.IsTrial && (!RunService.BeaconReady(q) || log.Active.ContainsKey(66288)))
@@ -853,6 +914,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
+        if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
         if (q.Id==66979 && !UnrestReady(q)) return "unrest-unavailable";
         if (q.Id==66895 && q.IsTrial && !RunService.GatesReady(q)) return "gates-unavailable";
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || log.Active.ContainsKey(66893))) return "scouts-unavailable";
@@ -1390,6 +1452,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) BattleResult(ClientQuestLog log, QuestDef q, int questBattleId, bool won)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66992) return (false,"duel-required",null);
         var st = q.Step(p.Seq);
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
             !Catalog.Battles.Served(q.Id) || p.Seq!=3 || questBattleId!=58)) return (false,"wrong-wilred-instance",null);
@@ -1799,6 +1862,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66992 && (!Duel89.Ready(q) || p.Seq!=1 || npc!=1008980)) return (false,"duel-required",null);
         var st = q.Step(p.Seq);
         if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial))
         {
@@ -1870,6 +1934,25 @@ public sealed class QuestRules(QuestCatalog catalog)
                 }) return (false,"invalid-trail-talk",null);
             Advance(q,p);
             p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66993)
+        {
+            if (!RecruitmentReady(q) || st is not {Type:"talk"} || !st.TargetNpcs.Contains(npc))
+                return (false,"invalid-recruitment-talk",null);
+            if (p.Seq is 2 or 5 or 8)
+            {
+                p.Credited??=[];
+                if (p.Credited.Any(id=>!st.TargetNpcs.Any(target=>target==id)) ||
+                    p.Counters.GetValueOrDefault("UI8AL")!=p.Credited.Count)
+                    return (false,"invalid-recruitment-state",null);
+                if (!p.Credited.Add(npc)) return (false,"already-credited",null);
+                p.Counters["UI8AL"]=p.Credited.Count;
+                if (p.Credited.Count<st.Qty) return (true,null,View(q.Id,p));
+            }
+            Advance(q,p);
+            p.Counters.Clear();
+            if (p.Seq is 2 or 5 or 8) p.Counters["UI8AL"]=0;
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66979)
@@ -2428,6 +2511,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.Id==66992 && (!Duel89.Ready(q) || !p.Duel89Won || npc!=1009021)) return "duel-required";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
         if (q.Id==66292 && q.IsTrial && (!RunService.BeaconReady(q) || npc!=1006196 ||
@@ -2512,6 +2596,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if (q.Id==66993 && (!RecruitmentReady(q) || p.Seq!=255 || npc!=1009021)) return "recruitment-incomplete";
         if (q.Id==66979 && (!UnrestReady(q) || p.Seq!=255 || npc!=1009049 ||
             !p.ReportEmoteConfirmed || p.Counters.GetValueOrDefault("UI8AL")!=1)) return "soothe-first";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";

@@ -696,6 +696,20 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66993:
+            # The host assigns bits in targetEnpc order, not in scene-number order.
+            groups={2:[1009133,1003282,1000915,1000918,1001000],5:[1009138,1009139,1000248,1006263],
+                    8:[1009135,1009136,1001679,1001657,1001691]}
+            if (any(os.environ.get(k)!='1' for k in ('OF_RECRUITMENT','OF_SCENES_NEW','OF_QUEST_VARS'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66993.json'))
+                    or q['requirements']['previous']!=[66992] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[*range(10),255]
+                    or any([n['enpcBaseId'] for n in q['steps'][seq]['targetEnpc']]!=ids
+                           for seq,ids in groups.items())):
+                log('TRIAL 66993 requires all three ordered recruitment rosters')
+                continue
         if qid==69419:
             if (any(os.environ.get(k)!='1' for k in ('OF_UPRISING','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS'))
                     or os.environ.get('OF_QUEST_VARS_SEED')=='off'

@@ -780,6 +780,21 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
     }
 
+    internal bool RecruitmentTrial { get; init; }
+    private bool RecruitmentSite(string action,JsonObject m)
+    {
+        if (!RecruitmentTrial || CurrentTerritory?.Invoke() is not {} zone ||
+            (TownPosition?.Invoke() ?? FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eventItem"] is not (null or 0) || (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        if (action!=(seq switch {0=>"accept",255=>"complete",_=>"talk"}) ||
+            (seq==255 && (int?)m["choice"]!=-1)) return false;
+        return QuestRules.RecruitmentSite(seq,I("npc"),I("instance"),zone,I("scene"),feet) &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66993 && e.Seq==seq));
+    }
+
     internal bool UnrestTrial { get; init; }
     private static readonly System.Numerics.Vector3 UnrestReceiver=new(187.569f,-1f,-302.911f);
     private bool UnrestNear(int zone,System.Numerics.Vector3 site) => UnrestTrial && QuestRules.UnrestEnabled &&
@@ -1315,6 +1330,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
                         "hand-over" when q==66898 && QuestRules.UndergroundOn =>
                             runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
+                        _ when q==66993 && name!="abandon" && !RecruitmentSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-recruitment-site",null,false,false,null,[]),
                         _ when q==66979 && name!="abandon" && !UnrestSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-unrest-site",null,false,false,null,[]),
                         _ when q==66895 && name!="abandon" && !GatesSite(name,m) =>

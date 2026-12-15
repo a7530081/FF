@@ -321,6 +321,8 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66993 and os.environ.get('OF_RECRUITMENT')=='1':
+            self.active[q]['recruitmentMask']=(e.get('counters') or {}).get('recruitmentMask')
         if q==69419 and os.environ.get('OF_UPRISING')=='1':
             for key in ('uprisingStarted','uprisingKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1152,7 +1154,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1227,12 +1229,47 @@ _UPRISING_NPCS={
     2:(141,1009050,4841623,[15]),
     255:(141,1009049,4841545,[21]),
 }
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS}
+_RECRUITMENT_NPCS={
+    0:(351,1009021,4853161,[0,1]),
+    1:(129,1009128,4867564,[2]),
+    3:(128,1009129,4867563,[12]),
+    4:(133,1009130,4867572,[13]),
+    6:(132,1009131,4867571,[22]),
+    7:(131,1009132,4867567,[25]),
+    9:(131,1009132,4867567,[35]),
+    255:(351,1009021,4853161,[38]),
+}
+# Trial scene order follows the named speakers in the e27 overlay.
+_RECRUITMENT_GROUPS={
+    2:(128,[(4867562,3),(4102426,4),(4055708,6),(1904987,8),(1673111,10)]),
+    5:(133,[(4867579,14),(4867576,15),(1141267,17),(4258824,19)]),
+    8:(131,[(4867584,26),(4867585,27),(3862196,29),(2654303,31),(2682191,33)]),
+}
+
+
+def _recruitment_site(flow,s,seq):
+    active=flow.mirror.active.get(66993) or {}
+    mask=active.get('recruitmentMask')
+    zone,visits=_RECRUITMENT_GROUPS[seq]
+    if (type(mask) is not int or not 0<=mask<(1<<len(visits))-1
+            or active['vars'][0]!=mask.bit_count()):
+        return None
+    for i,npc in enumerate(flow.plans.step(66993,seq)['targetEnpc']):
+        if npc['enpcBaseId']!=s.ctx.get('base') or mask & (1<<i):
+            continue
+        site,scene=visits[i]
+        if (npc['territoryId'],npc['levelRow'])==(zone,site):
+            return zone,npc['enpcBaseId'],site,[scene]
+
+
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid==66993 and seq in _RECRUITMENT_GROUPS:
+        row=_recruitment_site(flow,s,seq)
     if qid==69419 and seq==1:
         active=flow.mirror.active.get(qid) or {}
         if (active.get('uprisingStarted'),active.get('uprisingKills'))!=(0,0):
