@@ -208,6 +208,8 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp)])
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
+    dotnet('ArrLimsaQB24', 'Reimagined.ArrCities.Checks', 'fast', 'Victory shipyard guards, battle and report',
+           [ROOT, os.path.abspath(tmp), '--limsa-qb24'])
     dotnet('ArrLimsaShip', 'Reimagined.ArrCities.Checks', 'fast', 'Three independent ship parts and field guards',
            [ROOT, os.path.abspath(tmp), '--limsa-ship'])
     dotnet('ArrLimsaLight', 'Reimagined.ArrCities.Checks', 'fast', 'Lighthouse placement, dedicated field enemy and handover',
@@ -603,7 +605,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',

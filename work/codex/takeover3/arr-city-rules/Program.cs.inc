@@ -53,7 +53,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 }
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2]=="--limsa-qb29";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24";
 var selectedJobs=args.Length==2 || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -238,6 +238,108 @@ if(limsaLightOnly)
         }
     }
     finally { foreach(var (k,v) in oldLight) Environment.SetEnvironmentVariable(k,v); }
+    return;
+}
+
+if(limsaBattleOnly && args[2]=="--limsa-qb24")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    string[] keys=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND","OF_QB_WIRE","OF_QB24"];
+    var previous=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys)
+            Environment.SetEnvironmentVariable(k,k switch {"OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>"",_=>"1"});
+        const int id=65950, captain=1002237, site=3766655;
+        QuestCatalog Trial24(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,name),[id],Console.WriteLine),original);
+        foreach(var key in keys)
+        {
+            var on=Environment.GetEnvironmentVariable(key);
+            Environment.SetEnvironmentVariable(key,key switch {"OF_QB_BIND"=>"strict","OF_QB_WIRE"=>"seq=early",_=>"0"});
+            Need(Trial24("without-"+key).Find(id)==null,"QB24 unsafe "+key);
+            Environment.SetEnvironmentVariable(key,on);
+        }
+        var cat24=Trial24("qb24");
+        Need(cat24.Find(id)?.IsTrial==true && plain.Find(id)==null,"QB24 isolated");
+        var dir24=Path.Combine(root,"data/original-client/quest-battles");
+        var table24=QuestBattleInstanceDef.Load(Path.Combine(dir24,"instance-bindings.json"));
+        foreach(var job24 in new[]{"MRD","ACN"})
+        foreach(var support in new[]{false,true})
+        {
+            var run24=Fresh(job24,cat24,null);
+            QuestEntry Active24()=>run24.GetQuestSnapshot(Op()).Active.Single(q=>q.Quest==id);
+            RouteLevel(run24,job24,14);
+            run24.QuestGrant(Op(),[65949]);
+            Yes(run24.QuestAccept(Op(),id,captain),"QB24 offer");
+            int first=support?1002229:1002240;
+            Yes(run24.QuestTalk(Op(),id,first),"first guard");
+            Need(Active24().Seq==1 && Active24().Counters.GetValueOrDefault(support?"UI8AL":"UI8BH")==1,"individual guard counter");
+            No(run24.QuestTalk(Op(),id,first),"duplicate guard");
+            No(run24.QuestTalk(Op(),id,1002651),"early pirate");
+            run24=Fresh(job24,cat24,null,true);
+            Yes(run24.QuestTalk(Op(),id,support?1002240:1002229),"second guard");
+            Need(Active24().Seq==2,"pirate");
+            Func<string>? fight=null;
+            var launch=new TownLocation(135,167.559,14.096,683.925,0);
+            int zone24=135;
+            var host24=new QuestBattleInstanceHost(table24,cat24,run24,_=>Op(),Console.WriteLine,
+                QuestBattleInstanceHost.ParseTokens(support?"companions":""))
+            {
+                DutyOn=()=>true,SourceTerritory=()=>zone24,
+                WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir24,qb),
+                EnterWorld=(def,story,comp)=>{
+                    Need(!comp && story.Allies.Count==2 && story.Enemies.Count==13 && story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual([4,5,4]),"QB24 three waves");
+                    fight=StageWaves(run24,job24,def,story,comp,launch);
+                    return (null,new QuestBattleSpot(135,launch.X,launch.Y,launch.Z,launch.Facing));
+                }
+            };
+            var station24=new StationTrial(new(false,StationTrial.BattleInstance),cat24,run24,_=>Op(),Console.WriteLine){Instance=host24};
+            No(station24.BattleEnter(id,24,1002651,0,3961746),"pirate cannot start QB24");
+            Yes(run24.QuestTalk(Op(),id,1002651),"pirate departs");
+            Need(Active24().Seq==3 && Active24().Counters.GetValueOrDefault("UI8AL")==0,"captain prompt unlocked");
+            No(run24.QuestTalk(Op(),id,captain),"no prompt bypass");
+            No(run24.QuestBattleResult(Op(),id,29,true),"wrong battle");
+            No(run24.QuestBattleResult(Op(),id,24,false),"loss grants nothing");
+            Need(Active24().Seq==3,"loss leaves prompt");
+            zone24=134;
+            No(station24.BattleCheck(id,24,captain,0,site),"wrong zone");
+            zone24=135;
+            No(station24.BattleEnter(id,24,0,2001730,4234827),"prop");
+            No(station24.BattleEnter(id,24,captain,0,site+1),"wrong site");
+            Yes(station24.BattleCheck(id,24,captain,0,site),"captain");
+            Need(fight==null && host24.TakePendingEnter()==null && Active24().Seq==3,"check no changes");
+            var enterWorld24=host24.EnterWorld;
+            host24.EnterWorld=(_,_,_)=>(null,new QuestBattleSpot(135,launch.X,launch.Y,launch.Z,0));
+            foreach(var reason24 in new[]{"lost","timeout","abandoned"})
+            {
+                Yes(station24.BattleEnter(id,24,captain,0,site),"retry "+reason24);
+                Need(host24.TakePendingEnter()!=null && host24.Result(reason24)!.Value.Quest.Count==0 &&
+                     host24.Result("won")==null && host24.Return()!=null && Active24().Seq==3,"retry unchanged");
+            }
+            host24.EnterWorld=enterWorld24;
+            Yes(station24.BattleEnter(id,24,captain,0,site),"enter");
+            Need(host24.TakePendingEnter()!=null && Active24().Seq==3 && fight!=null,"victory required");
+            var result=fight!();
+            var credit=host24.Result(result)!.Value;
+            var back=JsonSerializer.SerializeToElement(host24.Return());
+            Need(back.GetProperty("returnTerritory").GetInt32()==135 && host24.Return()==null && host24.Result(result)==null,"return once");
+            Need(result=="won" && credit.Quest.Single() is {Accepted:true, Entry.Seq:4} && Active24().Seq==4,
+                $"QB24 {job24} support={support} result={result}");
+            Yes(run24.QuestTalk(Op(),id,1002238),"debrief");
+            var reward24=run24.QuestComplete(Op(),id,captain,-1);
+            Need(reward24.Accepted && reward24.Reward is {Gil:212,Exp:>0},"QB24 reward");
+            No(run24.QuestComplete(Op(),id,captain,-1),"double claim");
+            var next24=Fresh(job24,plain,null,true);
+            Need(next24.GetQuestSnapshot(Op()).Completed.Contains(id),"persisted");
+            Yes(next24.QuestAccept(Op(),66225,captain),"tattoo");
+            No(next24.QuestComplete(Op(),66225,captain,-1),"wrong receiver");
+            var report24=next24.QuestComplete(Op(),66225,1000972,-1);
+            Need(report24.Accepted && report24.Reward is {Gil:239,Exp:>0},"tattoo reward");
+            Need(Fresh(job24,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(66225),"tattoo persisted");
+            Console.WriteLine($"PASS QB24 {job24} requestedCompanions={support} scriptAllies=2 territory=249 return=135 gil=212 exp={reward24.Reward!.Exp} reload");
+        }
+    }
+    finally { foreach(var (k,v) in previous) Environment.SetEnvironmentVariable(k,v); }
     return;
 }
 

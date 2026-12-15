@@ -872,11 +872,14 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') == 'limsa-qb29' and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
+            qid, seq, battle, scene, zone = ((65950, 3, 24, 4, 135) if s.ctx['sceneMode'] == 'limsa-qb24'
+                                              else (66005, 4, 29, 19, 134))
+            active = self.mirror.active.get(qid) or {}
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
-                    or reply.get('qb') != 29 or reply.get('scene') != 19 or self.table.territory != 134
-                    or (self.mirror.active.get(66005) or {}).get('seq') != 4
+                    or reply.get('qb') != battle or reply.get('scene') != scene or self.table.territory != zone
+                    or active.get('seq') != seq or (qid == 65950 and active['vars'][0] & 15)
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
                 sst.rules.clear()
             else:
@@ -1334,6 +1337,40 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid, seq=seq)
             self._scene_begin(s, step, it, st['type'])
+            return
+        if qid == 65950 and plan.get('trial'):
+            # SubSea117. The pirate walks away in scene 3. Only the captain can prompt QB24.
+            seq = act['seq'] if act else 0
+            st = self.plans.step(qid, seq)
+            route = {(0,1002237):(3766655,0), (1,1002229):(3765383,1), (1,1002240):(3766692,2),
+                     (2,1002651):(3961746,3), (3,1002237):(3766655,4),
+                     (4,1002238):(3766680,7), (255,1002237):(3766655,8)}.get((seq,base))
+            if (not route or not st or not self.scene_docs or self.table.territory != 135
+                    or s.target != ((1 << 32) | route[0])
+                    or (seq == 0 and not _available(self.plans, self.mirror, qid))
+                    or (seq == 1 and (act['vars'][0] & 15 if base == 1002229 else act['vars'][1] >> 4))
+                    or (seq == 3 and act['vars'][0] & 15)):
+                self._finish(s, step)
+                return
+            it = scene_interaction(self.scene_docs, qid, st, base)
+            if (not it or [p['scene'] for p in it.get('playPlan', [])] != [route[1]]
+                    or [sc['scene'] for sc in it.get('scenes', [])] != [route[1]]):
+                self._finish(s, step)
+                return
+            sc = it['scenes'][0]
+            mode = st['type']
+            if seq == 3:
+                if (sc.get('role') != 'quest-battle-prompt'
+                        or (sc.get('startsQuestBattle') or {}).get('questBattleId') != 24):
+                    self._finish(s, step)
+                    return
+                mode = 'limsa-qb24'
+                s.ctx['promptInstance'] = route[0]
+            elif sc.get('startsQuestBattle'):
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, mode)
             return
         if qid == 66005 and plan.get('trial'):
             # SubSea057: reject stale targets and the displaced seq 3 prompt in the original map.

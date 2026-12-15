@@ -919,6 +919,17 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        // The sheet has no journal step for QB24. Never persist or emit the internal battle node.
+        if (q.Id==65950 && q.IsTrial)
+        {
+            if (p.Seq!=3 || st?.Type!="talk" || !st.TargetNpcs.SequenceEqual([1002237]) ||
+                q.NextSeq(3)!=254 || q.Step(254) is not {Type:"quest-battle",QuestBattleId:24} ||
+                q.NextSeq(254)!=4 || questBattleId!=24) return (false,"wrong-shipyard-battle",null);
+            if (!won) return (false,"battle-lost",View(q.Id,p));
+            Advance(q,p);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (st is null || st.Type != "quest-battle") return (false, "not-a-battle-step", null);
         var known = st.QuestBattleId != 0 ? [st.QuestBattleId] : q.QuestBattleIds;
         if (questBattleId <= 0 || !known.Contains(questBattleId)) return (false, "wrong-battle", null);
@@ -1159,6 +1170,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==65950 && q.IsTrial && p.Seq==3) return (false,"instance-result-required",null);
         if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
             return (false,"workshop-ride-required",null);
         if (q.Id==66422 && q.IsTrial && p.Seq==1)

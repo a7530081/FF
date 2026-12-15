@@ -256,6 +256,29 @@ def apply(plans, log=None, root=None):
                            or os.environ.get('OF_QUEST_VARS_SEED')=='off'):
             log('TRIAL 65697 needs QB14 and seeded handover')
             continue
+        if qid == 65950:
+            import qb_prompt, station_flow
+            battle = station_flow.instance_quests().get(qid) or {}
+            enemies = battle.get('enemies') or []
+            if (os.environ.get('OF_QB24') != '1' or os.environ.get('OF_SCENES_NEW') != '1'
+                    or os.environ.get('OF_QUEST_VARS') != '1'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
+                    or {'noenemies','seq=early'}.intersection(v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(','))
+                    or battle.get('questBattleId') != 24 or battle.get('promptSeq') != 3
+                    or battle.get('hostTerritoryId') != 135 or battle.get('territoryTypeId') != 249
+                    or [a.get('levelRow') for a in battle.get('scriptAllies', [])] != [3970427,3970428]
+                    or battle.get('battleSeq') != 254 or battle.get('resultSequence') != 4
+                    or battle.get('promptScene') != 4 or battle.get('cfc') != 313
+                    or [(actor.get('id'), actor.get('levelRow')) for actor in battle.get('promptActors', [])]
+                        != [(1002237, 3766655)]
+                    or len(enemies) != 13 or {e.get('levelRow') for e in enemies} != {
+                        3970651,3970655,3970671,3970673,3970684,3970685,3970686,3970675,4103658,
+                        4167378,4167379,4167390,4167391}
+                    or not all(e.get('status') == 'bound' and e.get('bnpcNameId') for e in enemies)
+                    or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '65950.json'))):
+                log('TRIAL 65950 requires bound QB24, both guards, scenes and victory-only credit')
+                continue
         if qid == 66005:
             import qb_prompt, station_flow
             battle = station_flow.instance_quests().get(qid) or {}
