@@ -91,7 +91,7 @@ public sealed partial class RunService
     }
 
     // Name-only kills still work normally for all unrelated quests. Use the original per-counter logic.
-    private List<QuestEntry> AmbientFieldKill(ClientQuestLog log,int name,bool mushroomDeath=false,string? wineDeath=null)
+    private List<QuestEntry> AmbientFieldKill(ClientQuestLog log,int name,bool mushroomDeath=false,string? fieldDeath=null)
     {
         bool skipForest=log.Active.ContainsKey(69394) && QRules().Catalog.Find(69394)?.IsTrial==true &&
             (!mushroomDeath || !QuestRules.MushroomsEnabled);
@@ -103,13 +103,17 @@ public sealed partial class RunService
                     ambient.Active.Add(id,progress);
             log=ambient;
         }
-        return QRules().Kill(log,name,wineDeath).Select(k=>k.Entry).ToList();
+        return QRules().Kill(log,name,fieldDeath).Select(k=>k.Entry).ToList();
     }
 
     // Only QuestHost can match the actor, territory and generation to the field death log.
+    public List<QuestEntry> AntelopeFieldDefeat(Operation op,string killKey) =>
+        store.Mutate(op,new {kind="antelope-death",op.CharacterId,killKey},state =>
+            AmbientFieldKill(LogOf(Own(state,op)),4,fieldDeath:killKey));
+
     public List<QuestEntry> WineFieldDefeat(Operation op,string killKey) =>
         store.Mutate(op,new {kind="wine-death",op.CharacterId,killKey},state =>
-            AmbientFieldKill(LogOf(Own(state,op)),28,wineDeath:killKey));
+            AmbientFieldKill(LogOf(Own(state,op)),28,fieldDeath:killKey));
 
     public List<QuestEntry> MushroomFieldDefeat(Operation op,int name,string killKey) =>
         store.Mutate(op,new {kind="mushroom-death",op.CharacterId,name,killKey},state =>

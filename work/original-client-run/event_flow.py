@@ -305,6 +305,7 @@ class QuestMirror:
                 (q==66255 and os.environ.get('OF_SUPPLY')=='1') or
                 (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
                 (q==66251 and os.environ.get('OF_CONTACT')=='1') or
+                (q in (66292,66310) and os.environ.get('OF_BEACON')=='1') or
                 (q==66246 and os.environ.get('OF_MILKROOT')=='1')):
             self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
         if q==66255 and os.environ.get('OF_SUPPLY')=='1':
@@ -557,6 +558,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==66292 and q.get('trial') and 66288 in mirror.active:
+        return False
     if qid==69398 and q.get('trial') and 66276 in mirror.active:
         return False
     if qid==69394 and q.get('trial') and 66254 in mirror.active:
@@ -1037,6 +1040,37 @@ def _mushroom_route(flow,s,seq):
         return None
     if seq==255 and (active['vars'][1],active.get('reportTradeConfirmed')) not in ((48,0),(0,1000580)):
         return None
+    return row
+
+
+# Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
+# report scene mentions ITEM0 too, but accepts only the single ITEM1.
+_BEACON_ROUTES={
+    (66292,0):(145,1006196,4250571,[0,1],0,0,0),
+    (66292,1):(145,2001965,4269998,[2],2000604,1,16),
+    (66292,255):(145,1006196,4250571,[4,5],2000935,1,16),
+    (66310,0):(153,1000332,2366523,[0,1],0,0,0),
+    (66310,2):(153,1000332,2366523,[2,3],2000612,4,64),
+    (66310,3):(153,1000590,1146551,[4,5],2000612,4,64),
+    (66310,255):(153,1006680,4255738,[6,7],2000613,1,1),
+}
+
+
+def _beacon_route(flow,s,seq):
+    qid=s.handler
+    active=flow.mirror.active.get(qid) or {}
+    row=_BEACON_ROUTES.get((qid,seq))
+    kind='eobj' if seq==1 else 'npc'
+    if (not row or flow.table.territory!=row[0] or os.environ.get('OF_BEACON')!='1'
+            or active.get('seq',0)!=seq or not (flow.plans.get(66292) or {}).get('trial')
+            or s.ctx.get('eobj' if seq==1 else 'base')!=row[1]
+            or s.target not in ((1<<32)|row[2],flow.table.entity_of.get((kind,row[2])))
+            or (not seq and not _available(flow.plans,flow.mirror,qid))):
+        return None
+    if seq:
+        state=active['vars'][1],active.get('reportTradeConfirmed',0)
+        if state!=(row[6],0) and not (seq==255 and state==(0,row[1])):
+            return None
     return row
 
 
@@ -1618,6 +1652,27 @@ class EventFlow:
             op.update(seq=seq,instance=route[1],scene=9 if paid else route[2][0])
             if action=='hand-over':
                 op.update(result=1)
+        if s.ctx.get('beacon') or s.ctx.get('quest')==66292:
+            if sst.rules:
+                qid,seq=s.handler,s.ctx['seq']
+                row=_beacon_route(self,s,seq)
+                op=sst.rules[0]
+                paid=seq==255 and bool((self.mirror.active.get(qid) or {}).get('reportTradeConfirmed'))
+                action={0:'accept',1:'interact'}.get(seq,'complete' if paid else 'hand-over')
+                if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'))!=(qid,action)
+                        or (op.get('eobj') or op.get('npc'))!=row[1]
+                        or (seq==1 and (op.get('instance'),op.get('eventItem'))!=(row[2],row[4]))
+                        or (action=='hand-over' and (op.get('raw')!=[1]
+                            or op.get('items')!=[dict(eventItemId=row[4],count=row[5])]))):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(seq=seq,instance=row[2],scene=row[3][-1 if paid else 0])
+                if action in ('hand-over','interact'):
+                    op.update(eventItem=row[4],result=1)
+                    if seq==1:
+                        op.update(npc=0)
+                elif paid and qid==66292:
+                    op.update(choice=-1)
         if s.ctx.get('quest')==66246 and sst.rules:
             seq=s.ctx['seq']
             route=_milkroot_route(self,s,seq)
@@ -1888,6 +1943,15 @@ class EventFlow:
                     or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000580)):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('beacon') and s.ctx['seq'] and not run.done:
+            qid,seq=s.handler,s.ctx['seq']
+            active=self.mirror.active.get(qid) or {}
+            e=msg.get('entry') or {}
+            expected=(255,0,_BEACON_ROUTES[qid,seq][1]) if seq==255 else {2:(3,64,0),3:(255,1,0)}[seq]
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'))!=(qid,'hand-over',qid)
+                    or not active or (e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expected):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66246 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66246) or {}
             e=msg.get('entry') or {}
@@ -2134,6 +2198,12 @@ class EventFlow:
                         or (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2)))):
                     self._finish(s,step,result=0)
                     return step
+                if s.ctx.get('beacon') and (
+                        (scene in (0,2,4,6) and list(params)!=[1])
+                        or (handler==66292 and scene==5 and list(params) not in ([1],[1,0],[1,0xffffffff]))
+                        or (handler==66310 and scene==7 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66246 and s.ctx.get('quest')==66246 and (
                         (scene in (0,5) and list(params)!=[1])
                         or (scene==6 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
@@ -2257,6 +2327,15 @@ class EventFlow:
                         and msg.get('questId')==e.get('quest')==69395 and self.table.territory==153
                         and e.get('seq')==255 and self.mirror.active[69395]['vars'][1]==0):
                     self._scene_begin(s,step,it,'tavern-walk')
+                else:
+                    self._finish(s,step,result=0)
+            elif 'beaconNotice' in s.ctx:
+                notice=s.ctx.pop('beaconNotice')
+                e=msg.get('entry') or {}
+                if (t=='quest-result' and msg.get('accepted') and msg.get('op')=='interact'
+                        and msg.get('questId')==e.get('quest')==66292 and self.table.territory==145
+                        and e.get('seq')==1 and self.mirror.active[66292]['vars'][1]==0):
+                    self._scene_begin(s,step,notice,'beacon-notice')
                 else:
                     self._finish(s,step,result=0)
             elif 'milkrootNotice' in s.ctx:
@@ -2534,6 +2613,21 @@ class EventFlow:
                 if act.get('reportTradeConfirmed')==1000580:
                     it.update(headScene=9,scenes=it['scenes'][2:],playPlan=[dict(scene=9,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid in (66292,66310) and os.environ.get('OF_BEACON')=='1' and (self.plans.get(66292) or {}).get('trial'):
+            seq=act['seq'] if act else 0
+            row=_beacon_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row and self.scene_docs else None
+            if (not it or seq==1 or any([x['scene'] for x in it[k]]!=row[3] for k in ('playPlan','scenes'))
+                    or (seq and row[4] not in [x.get('eventItemId') for x in it['tradeItems']])):
+                self._finish(s,step,result=0)
+                return
+            if seq:
+                it=dict(it,tradeItems=[dict(eventItemId=row[4],count=row[5])])
+                if seq==255 and act.get('reportTradeConfirmed')==base:
+                    it.update(headScene=row[3][1],scenes=it['scenes'][1:],playPlan=[dict(scene=row[3][1],playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq,beacon=True)
             self._scene_begin(s,step,it,it['stepType'])
             return
         if qid==66246 and plan.get('trial'):

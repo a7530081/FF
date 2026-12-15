@@ -381,6 +381,46 @@ public sealed partial class RunService
                 : Refuse(kind,66255,"invalid-supply-proof");
         });
 
+    public static bool BeaconEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        new[]{"OF_BEACON","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        (Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")??"").Split(',',StringSplitOptions.TrimEntries).Contains("66292");
+
+    internal static bool BeaconReady(QuestDef q) => BeaconEnabled && q.IsTrial && q.Id==66292 &&
+        IsReceiptStation(q) && q.Step(255) is {Type:"report",ReportTradeNpc:1006196} &&
+        q.Trade==null && q.Rewards is {Gil:1516,OptionalItems.Count:0} &&
+        q.Vars?.At(1)?.Items is [{EventItemId:2000604,Var:"UI8BH"},{EventItemId:2000935,Var:"UI8BL"}] &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2000935,Var:"UI8BH",Seed:1}];
+
+    internal static readonly Proof IgniteBeacon=new(new Stage(1,12,66292,1,145),1,true,
+        ActionKind.Ignite,0,2001965,4269998,Item:2000604);
+
+    internal static bool BeaconRecovered(QuestProgress p) => p.Station is {History.Length:3} journal &&
+        Project(IgniteBeacon.Context,journal.History,true) is {Supported:true,ThresholdReached:true};
+
+    // The trial auto-loots the amulet. Keep death and recovery atomic and
+    // replay the same placement and life at handover, even after a restart.
+    public QuestOutcome Beacon(Operation op,string kind,int row,long life=0) =>
+        store.Mutate(op,new {kind="beacon",op.CharacterId,action=kind,row,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66292) is not {} q || !BeaconReady(q) ||
+                !log.Active.TryGetValue(66292,out var p) || p.Seq!=1 || log.Completed.Contains(66292) ||
+                p.Station is not {} journal || p.Counters.GetValueOrDefault("UI8BL")!=0)
+                return Refuse(kind,66292,"beacon-not-current");
+            if (kind=="interact" && row==IgniteBeacon.Instance && life==0 && journal.History.Length==0 &&
+                p.Counters.GetValueOrDefault("UI8BH")==1)
+                return ApplyStationProof(q,p,journal,IgniteBeacon,kind);
+            if (kind!="event-enemy-kill" || row!=4279981 || life<=0 || journal.History is not [var ignition] ||
+                ignition!=IgniteBeacon || p.Counters.GetValueOrDefault("UI8BH")!=0)
+                return Refuse(kind,66292,"invalid-beacon-proof");
+            var kill=new Proof(IgniteBeacon.Context,2,true,ActionKind.Defeat,1,363,row,1997,Life:life);
+            return ApplyStationProof(q,p,journal with {History=[ignition,kill]},
+                kill with {Ordinal=3,Kind=ActionKind.Recover,Item=2000935},kind);
+        });
+
     public static bool MilkrootEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         new[]{"OF_MILKROOT","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
             .All(k=>Environment.GetEnvironmentVariable(k)=="1");
@@ -473,7 +513,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
@@ -519,6 +559,7 @@ public sealed partial class RunService
             p.Counters["UI8CL"] = (result.Seen>>4)&1;
         }
         if (questId == 66246) p.Counters["UI8BH"] = result.BH;
+        if (questId==66292 && q.IsTrial) p.Counters["UI8BH"]=0;
         // Scene 8 checks UI8AL < 4. The four interviews in stage 1 used the same nibble.
         if (questId==66255 && q.IsTrial) p.Counters["UI8AL"]=history.Count(h=>h.Kind==ActionKind.Defeat);
         if (questId==66157 && q.IsTrial) p.Counters["UI8BL"]=history.Count(h=>h.Kind==ActionKind.Defeat);
@@ -531,6 +572,13 @@ public sealed partial class RunService
         if (result.ThresholdReached)
         {
             QuestRules.Advance(q,p);
+            if(q.IsTrial && q.Id==66292)
+            {
+                p.Station=journal with {History=history};
+                // The recovered amulet moves from BL to BH at the report.
+                p.Counters["UI8BH"]=1;
+                p.Counters["UI8BL"]=0;
+            }
             if(q.IsTrial && q.Id==66274)
             {
                 p.Station=journal with {History=history};

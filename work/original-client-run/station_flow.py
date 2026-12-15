@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 69394, 66274, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -539,13 +539,13 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
         if qid == 65951 and not (ship_trial(q) and on('event-enemies')):
             return None
-        if qid in (65843,65939,66039,66255,66274) and not on('event-enemies'):
+        if qid in (65843,65939,66039,66255,66274,66292) and not on('event-enemies'):
             return None
         if qid == 66002 and not on('emote'):
             return None
@@ -897,6 +897,17 @@ def route_quest_eobj(flow, s, step, entry):
             return stop('wrong or already picked mushroom')
         # The mapped scene has an empty return. Only the host credits this site.
         it=dict(it,completesStep=True)
+    elif qid==66292:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(145,1,2001965,4269998)
+                or act['vars'][1]!=16 or prompt or it.get('handsOverItems')):
+            return stop('wrong beacon site or missing ignition item')
+        rows=[r for r in flow.scene_docs.get(qid)['interactions'] if r['sequence']==1 and r['actor']['id']==base]
+        if len(rows)!=2 or any(r['headScene']!=n or [p['scene'] for p in r['playPlan']]!=[n]
+                               or [p['scene'] for p in r['scenes']]!=[n] for n,r in enumerate(rows,2)):
+            return stop('missing ignition selection or guard notice')
+        it=dict(rows[0],completesStep=True,scenes=[dict(rows[0]['scenes'][0],
+                role='select-event-item',requiredItem=2000604)])
+        s.ctx['beaconNotice']=dict(rows[1],completesStep=False)
     elif qid==66246:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(152,2,2001902,4268415)
                 or act['vars'][1]!=16 or prompt or it.get('handsOverItems')):

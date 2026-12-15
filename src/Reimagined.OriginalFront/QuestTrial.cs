@@ -447,6 +447,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66251 requires First Contact, emote, item and report switches");
                 continue;
             }
+            if (id==66292 && (!RunService.BeaconEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66292.json"))))
+            {
+                say("QUEST TRIAL: 66292 requires the beacon, enemy, item, scene and report switches");
+                continue;
+            }
             if (id==66246 && (!RunService.MilkrootEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66246.json"))))
             {

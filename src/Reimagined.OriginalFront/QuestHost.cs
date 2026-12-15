@@ -34,7 +34,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
     // A fresh field process reuses spawn ids and starts generation numbers over.
-    private static readonly string WineSession=Guid.NewGuid().ToString("N");
+    private static readonly string FieldSession=Guid.NewGuid().ToString("N");
     internal Func<string,int,string,bool>? WineDeath { get; init; }
 
     private bool WineSite(int quest,string action,JsonObject m)
@@ -362,6 +362,37 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         };
         return site.HasValue && ContactNear(site.Value) && (action=="accept" ||
             runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66251 && e.Seq==seq));
+    }
+
+    internal bool BeaconTrial { get; init; }
+    internal Func<IEnumerable<string>>? BeaconCorpses { get; init; }
+    internal Func<string,int,string,bool>? AntelopeDeath { get; init; }
+
+    private bool BeaconSite(int quest,string action,JsonObject m)
+    {
+        if (!BeaconTrial || !RunService.BeaconEnabled || (quest==66292 && !EventEnemiesOn) ||
+            CurrentTerritory?.Invoke()!=(quest==66292 ? 145 : 153) || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (action=="hand-over" && !(I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==I("eventItem") &&
+            (int?)items[0]?["count"]==(I("eventItem")==2000612 ? 4 : 1))) return false;
+        System.Numerics.Vector3? site=(quest,action,seq,I("npc"),I("eobj"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            (66292,"accept",0,1006196,0,4250571,0,0)=>new(-63.951f,-20.296f,-5.112f),
+            (66292,"interact",1,0,2001965,4269998,2,2000604) when I("result")==1=>new(313.479f,23.193f,-253.566f),
+            (66292,"hand-over",255,1006196,0,4250571,4,2000935)=>new(-63.951f,-20.296f,-5.112f),
+            (66292,"complete",255,1006196,0,4250571,5,0) when (int?)m["choice"]==-1=>new(-63.951f,-20.296f,-5.112f),
+            (66310,"accept",0,1000332,0,2366523,0,0)=>new(207.782f,6.088f,-39.536f),
+            (66310,"hand-over",2,1000332,0,2366523,2,2000612)=>new(207.782f,6.088f,-39.536f),
+            (66310,"hand-over",3,1000590,0,1146551,4,2000612)=>new(-165.911f,9.869f,-81.315f),
+            (66310,"hand-over",255,1006680,0,4255738,6,2000613)=>new(209.308f,6.104f,-39.911f),
+            (66310,"complete",255,1006680,0,4255738,7,0) when (int?)m["choice"] is >=0 and <4=>new(209.308f,6.104f,-39.911f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==quest && e.Seq==seq));
     }
 
     internal bool MilkrootTrial { get; init; }
@@ -722,7 +753,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
+    private static object Entry(QuestEntry e) => e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
+        e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
         e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
         e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
         e.Quest==66255 && RunService.SupplyEnabled
@@ -812,6 +844,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-mushroom-site",null,false,false,null,[]),
                         _ when q==66251 && name!="abandon" && !ContactSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-contact-site",null,false,false,null,[]),
+                        _ when (q==66292 || q==66310 && BeaconTrial) && name!="abandon" && !BeaconSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-beacon-site",null,false,false,null,[]),
+                        "interact" when q==66292 => runs.Beacon(op("beacon-use"),name,I("instance")),
                         _ when q==66246 && name!="abandon" && !MilkrootSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-milkroot-site",null,false,false,null,[]),
                         "interact" when q==66246 => runs.Milkroot(op("milkroot-use"),name,I("instance")),
@@ -1160,7 +1195,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             bool wine=QuestRules.WineOn && bnpcNameId==28 && CurrentTerritory?.Invoke()==139 &&
                 !string.IsNullOrEmpty(monsterId) && !monsterId.StartsWith("qq",StringComparison.Ordinal) &&
                 WineDeath?.Invoke(monsterId,bnpcNameId,killKey)==true;
-            var entries=wine ? runs.WineFieldDefeat(op("wine-death"),WineSession+":"+killKey)
+            bool antelope=BeaconTrial && RunService.BeaconEnabled && bnpcNameId==4 && CurrentTerritory?.Invoke()==153 &&
+                !string.IsNullOrEmpty(monsterId) && !monsterId.StartsWith("qq",StringComparison.Ordinal) &&
+                AntelopeDeath?.Invoke(monsterId,bnpcNameId,killKey)==true;
+            var entries=antelope ? runs.AntelopeFieldDefeat(op("antelope-death"),FieldSession+":"+killKey)
+                : wine ? runs.WineFieldDefeat(op("wine-death"),FieldSession+":"+killKey)
                 : forest ? runs.MushroomFieldDefeat(op("mushroom-death"),bnpcNameId,killKey)
                 : runs.QuestKill(op("quest-kill"),bnpcNameId);
             foreach (var e in entries) res.Add(new { type = "quest-update", entry = Entry(e) });
@@ -1184,6 +1223,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66154 && (!RecoveryTrial || CurrentTerritory?.Invoke()!=145 ||
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     long life=0;
+                    if (quest==66292 && (!BeaconTrial || CurrentTerritory?.Invoke()!=145 || seq!=1 || row!=4279981 ||
+                        bnpcNameId!=1997 || monsterId==null || BeaconCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     if (quest==66246 && (!MilkrootTrial || CurrentTerritory?.Invoke()!=152 || seq!=2 || row!=4277224 ||
                         bnpcNameId!=33 || monsterId==null || MilkrootCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
@@ -1199,6 +1241,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var outcome = quest==69398 ? runs.Pursuit(op("pursuit-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66274 ? runs.Survey(op("survey-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66255 ? runs.Supply(op("supply-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66292 ? runs.Beacon(op("beacon-kill"),"event-enemy-kill",row,life)
                         : quest==66246 ? runs.Milkroot(op("milkroot-kill"),"event-enemy-kill",row,life)
                         : quest==66157 ? runs.CampRescue(op("camp-defeat"),"event-enemy-kill",row,bnpcNameId)
                         : quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)

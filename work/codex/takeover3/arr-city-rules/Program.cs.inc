@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,21 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--beacon")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=BeaconCatalog(false);
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,25);
+        No(start.QuestAccept(Op(),66292,1006196),"letter required");
+        start.QuestGrant(Op(),[66284]);
+        BeaconRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--letter")
 {
@@ -840,7 +855,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?LetterCatalog(true):null;
+    var extension=copper?BeaconCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -873,6 +888,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             PursuitRun(job4,extension!);
             TotoRun(job4,extension!,routeIndex);
             LetterRun(job4,extension!,routeIndex);
+            BeaconRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5664,6 +5680,250 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog BeaconCatalog(bool chain)
+{
+    if(chain) LetterCatalog(true);
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_SEED","1");
+    string[] switches=["OF_BEACON","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+        "OF_QUEST_EVENT_ENEMIES","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var key in switches) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66292");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"beacon-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var key in switches)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            Need(Read(key).Find(66292)==null,"beacon requires "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(66292)==null && cat.Find(66292) is {IsTrial:true},"beacon trial");
+    return cat;
+}
+
+void BeaconRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66292,giver=1006196,desk=4250571,obj=2001965,site=4269998;
+    const string actor="test-character";
+    int zone=145;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,25);
+    EquipTrialKit(s,job,25);
+    var terrain=manorMaps.FieldMaps[zone].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"beacon floor missing {x},{y},{z}");
+    var office=Ground(-63.951f,-20.296f,-5.112f);
+    var target=Ground(313.4794f,23.1927f,-253.5662f);
+    var enemy=Ground(321.976f,17.233f,-249.201f);
+    var feet=office;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        BeaconTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        BeaconCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
+        OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int where,int scene,int item=0,int result=1,bool cancel=false,int choice=-1)
+    {
+        var m=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=where,["scene"]=scene,["result"]=result,["cancelled"]=cancel,["choice"]=choice,
+            ["eventItem"]=item,["eobj"]=op=="interact"?obj:0,["raw"]=new JsonArray(result)};
+        if(op=="hand-over") m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=1});
+        var reply=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=reply?["reward"];
+        if ((bool?)reply?["accepted"]!=true) return false;
+        Need((int?)reply?["questId"]==id && (string?)reply?["op"]==op,"beacon reply identity");
+        if(op!="complete")
+        {
+            // The scene runner uses byte 1 and the trade receipt, including after relog.
+            var e=reply?["entry"];
+            var state=op switch { "accept"=>(1,16,0), "interact"=>(1,0,0),
+                "hand-over"=>(255,0,giver), _=>throw new InvalidDataException(op) };
+            Need(((int)e!["seq"]!,(int)e["vars"]![1]!,(int)e["reportTradeConfirmed"]!)==state,"beacon mirror "+op);
+        }
+        return true;
+    }
+    bool Apply(int item=2000604,int place=site,int result=1,bool cancel=false)=>Send("interact",1,0,place,2,item,result,cancel);
+    bool Trade(int item=2000935,int result=1,bool cancel=false)=>Send("hand-over",255,giver,desk,4,item,result,cancel);
+    bool Report(bool cancel=false,int choice=-1)=>Send("complete",255,giver,desk,5,cancel:cancel,choice:choice);
+    Need(!Send("accept",0,giver,desk,0,cancel:true) && Send("accept",0,giver,desk,0),"beacon offer");
+    Need(!Apply(),"remote ignition");
+    Reload();
+    Need(Active().Seq==1 && Active().Vars[1]==16,"fuel persisted");
+    feet=target;
+    zone=153;
+    Need(!Apply(),"wrong zone");
+    zone=145;
+    Need(!Apply(2000935) && !Apply(place:4279981) && !Apply(result:0) && !Apply(cancel:true) &&
+        Active().Counters["UI8BH"]==1 && s.QuestFieldSpawns(Op()).Count==0,"invalid use");
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==145?Path.Combine(root,"data/original-client/spawns/145.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"beacon-"+job+"-"+Op().Id};
+    field=World();
+    long tick=1;
+    var career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    Need(Apply() && !Apply() && Active().Vars[1]==0 && Active().Seq==1,"consume once");
+    Need(field.QuestMonsters(actor).Count==1,"spawn on use");
+    field.Leave(actor,"beacon-reload",tick);
+    Reload();
+    feet=enemy;
+    field=World();
+    career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    host.RefreshSpawns();
+    Need(field.QuestSpawnIssues.Count==0 && !Apply(),string.Join(",",field.QuestSpawnIssues));
+    var mob=field.QuestMonsters(actor).Single();
+    Need(QuestHost.TryEventIdentity(mob.Id,out var q,out var step,out var row) &&
+        (q,step,row,mob.BNpcNameId)==(id,1,4279981,1997),"enemy identity");
+    No(s.QuestEventEnemyKill(Op(),id,row,1997),"direct kill");
+    Need(!host.OnEnemyDefeated(1997,"ambient").Any() && !host.OnEnemyDefeated(1997,"wrong",mob.Id+"0").Any() &&
+        !host.OnEnemyDefeated(1997,"live",mob.Id).Any() && !host.OnEnemyDefeated(34,"wrong-name",mob.Id).Any() && Active().Seq==1,"no unrelated kills");
+    bool killed=false;
+    int seen=0;
+    while(tick<60*180 && !killed)
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+        foreach(var death in field.KillEvents.Skip(seen).ToArray())
+        {
+            seen++;
+            if(death.MonsterId!=mob.Id) continue;
+            var key=death.MonsterId+"-"+death.Generation;
+            Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+            killed=true;
+        }
+    }
+    Need(killed && field.QuestMonsters(actor).Count==0 && Active().Seq==255 && Active().Vars[1]==16,"amulet drop "+job);
+    field.Leave(actor,"finished",tick);
+    field=null;
+    Reload();
+    Need(!Trade() && s.QuestFieldSpawns(Op()).Count==0,"no remote trade or respawn");
+    feet=office;
+    Need(!Report() && !Trade(2000604) && !Trade(result:0) && !Trade(cancel:true) && Active().Vars[1]==16,"keep amulet");
+    Need(Trade() && !Trade(),"amulet consumed once");
+    Reload();
+    Need(Active().ReportTradeConfirmed==giver && Active().Vars[1]==0 && !Trade() && !Report(true) && !Report(choice:0),"trade persistence");
+    Need(Report() && (long?)reward?["gil"]==1516 && !Report(),"reward once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"beacon completion");
+    Console.WriteLine($"PASS beacon {job} field defeat tick={tick}, reload, trade and reward");
+    DesertRun(job,cat,index);
+}
+
+void DesertRun(string job,QuestCatalog cat,int index)
+{
+    var s=Fresh(job,cat,null,true);
+    int zone=145;
+    var feet=new System.Numerics.Vector3(-63.951f,-20.296f,-5.112f);
+    QuestHost Host(Reimagined.Server.FieldWorlds? field=null)=>new(s,_=>Op(),Console.WriteLine)
+    {
+        BeaconTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        AntelopeDeath=(monster,name,key)=>field?.KillEvents.Any(k=>k.TerritoryId==153 &&
+            k.MonsterId==monster && k.BNpcNameId==name && key==monster+"-"+k.Generation)==true
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry(int id=66310)=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(int id,string op,int seq,int npc,int site,int scene,int choice=-1,int item=0,int count=1,bool cancel=false)
+    {
+        var req=new JsonObject {["type"]="quest-op",["op"]=op,["questId"]=id,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["choice"]=choice,["cancelled"]=cancel,["result"]=1};
+        if(op=="hand-over")
+        {
+            req["eventItem"]=item;
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+            req["raw"]=new JsonArray(1);
+        }
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Accept(int id,int npc,int site)=>Send(id,"accept",0,npc,site,0);
+    bool Report(int id,int npc,int site,int scene,int choice=-1)=>Send(id,"complete",255,npc,site,scene,choice);
+    Need(Accept(66293,1006196,4250571),"Little Ala Mhigo");
+    zone=146;
+    feet=new(-217.487f,26.23f,-361.237f);
+    Need(Send(66293,"talk",1,1006211,4251636,2),"briefing");
+    feet=new(-227.317f,26.168f,-352.97f);
+    Need(Report(66293,1006215,4251866,3) && (long?)reward?["gil"]==1516,"Gundobald");
+    var start=new System.Numerics.Vector3(-181.047f,28.186f,-402.018f);
+    feet=start;
+    Need(Accept(66297,1006217,4251812),"soldier supplies");
+    System.Numerics.Vector3[] soldiers=[new(-186.126f,3.606f,-247.794f),new(-187.274f,9.14f,-133.227f),new(-174.121f,4.396f,-165.454f)];
+    int delivered=0;
+    foreach(char c in new[]{"012","021","102","120","201","210"}[index%6])
+    {
+        int i=c-'0';
+        feet=soldiers[i];
+        bool Deliver()=>Send(66297,"hand-over",1,1006702+i,4263950+i*7,2+i*2,item:2000607);
+        Need(Deliver() && !Deliver() && Entry(66297).Seq==(++delivered==3?255:1),"soldier trade "+i);
+        Reload();
+    }
+    feet=start;
+    Need(Report(66297,1006217,4251812,8,index%3) && Accept(66298,1006217,4251812),"soil offer");
+    zone=212;
+    feet=new(39.315f,1.215f,.823f);
+    Need(Report(66298,1006688,4259223,1,index%4),"soil report");
+    RouteLevel(s,job,26);
+    Need(Accept(66299,1006688,4259223),"resistance offer");
+    feet=new(9.7f,-3,-55.959f);
+    Need(Send(66299,"talk",1,1007418,4309175,2),"resistance");
+    zone=153;
+    var albreda=new System.Numerics.Vector3(193.542f,7.855f,-25.835f);
+    var office=new System.Numerics.Vector3(207.782f,6.088f,-39.536f);
+    feet=albreda;
+    Need(Report(66299,1006219,4255714,3),"Albreda");
+    feet=office;
+    Need(Accept(66301,1000332,2366523) && !Send(66301,"talk",2,1000327,2366517,2),"forest order");
+    feet=albreda;
+    Need(Send(66301,"talk",1,1006219,4255714,1),"first interview");
+    feet=new(177.661f,8.926f,-42.999f);
+    Need(Send(66301,"talk",2,1000327,2366517,2),"second interview");
+    feet=office;
+    Need(Report(66301,1000332,2366523,3),"forest spirits");
+    RouteLevel(s,job,27);
+    EquipTrialKit(s,job,27);
+    Need(Accept(66310,1000332,2366523),"horns offer");
+    for(int i=0;i<4;i++)
+    {
+        ForestFight(s,job,4,4,(field,where)=>{feet=where;return Host(field);},true,153,i);
+        Reload();
+        Need(Entry().Seq==(i==3?2:1) && Entry().Vars[1]==16*(i+1),"horn count "+i);
+    }
+    bool Trade(int seq,int npc,int place,int scene,int item,int count)=>Send(66310,"hand-over",seq,npc,place,scene,item:item,count:count);
+    feet=office;
+    Need(!Trade(2,1000332,2366523,2,2000612,1) && Trade(2,1000332,2366523,2,2000612,4),"four horns");
+    Reload();
+    Need(Entry().Seq==3 && Entry().Vars[1]==64 && Entry().ReportTradeConfirmed==0,"return four horns");
+    feet=new(-165.911f,9.869f,-81.315f);
+    Need(Trade(3,1000590,1146551,4,2000612,4),"Buscarron");
+    Reload();
+    Need(Entry().Seq==255 && Entry().Vars[1]==1 && Entry().ReportTradeConfirmed==0,"medicine only");
+    feet=new(209.308f,6.104f,-39.911f);
+    Need(!Report(66310,1006680,4255738,7,0) && !Trade(255,1006680,4255738,6,2000612,4) &&
+        Trade(255,1006680,4255738,6,2000613,1),"single medicine");
+    Reload();
+    Need(Entry().Vars[1]==0 && Entry().ReportTradeConfirmed==1006680 &&
+        Report(66310,1006680,4255738,7,index%4) && !Report(66310,1006680,4255738,7,index%4),"apothecary once");
+    Reload();
+    Need(new[]{66292,66293,66297,66298,66299,66301,66310}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"seven quest reload");
+    Console.WriteLine($"PASS Desert {job} soldiers, antelopes, horns and apothecary");
 }
 
 QuestCatalog LetterCatalog(bool chain)

@@ -54,6 +54,10 @@ public sealed partial class RunService
                         "TC Level 152 and matching legacyQuest row; range timing inferred"));
             }
         }
+        if (rules.Catalog.Find(66292) is {} beacon && BeaconReady(beacon) &&
+            log.Active.GetValueOrDefault(66292) is {Seq:1,Station.History:[var ignition]} && ignition==IgniteBeacon)
+            result.Add(new(66292,1,4279981,1997,"\u9ab8\u65c5\u5718\u5175\u5352",363,25,145,
+                321.976,17.233,-249.201,-2.0656,null,"TC Level 4279981 and legacyQuest 145; ignition timing inferred"));
         if (rules.Catalog.Find(66246) is {} milkroot && MilkrootReady(milkroot) &&
             log.Active.GetValueOrDefault(66246) is {Seq:2,Station.History:[{Kind:StationObjectives.ActionKind.ApplyLiquid,
                 Target:2001902,Instance:4268415,Item:2000571}]})
@@ -171,6 +175,8 @@ public sealed partial class RunService
             return Refuse("accept",questId,"recovery-not-configured");
         bool camp=q.Id==66157 && q.IsTrial;
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
+        bool beacon=q.Id==66292 && q.IsTrial;
+        if (beacon && !BeaconReady(q)) return Refuse("accept",questId,"beacon-not-configured");
         bool milkroot=q.Id==66246 && q.IsTrial;
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
         bool sylphLetter=q.Id is 66280 or 66282 && q.IsTrial;
@@ -184,7 +190,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

@@ -491,6 +491,9 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? WineDeaths { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? AntelopeDeaths { get; set; }
+
     // Bind this acceptance to the two-trade route across restarts.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool KeepsakeTrial { get; set; }
@@ -562,6 +565,19 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2000595,Var:"UI8BH",Seed:1}] &&
         q.Rewards is {Gil:1201,OptionalItems:[{ItemId:3804,Count:1},{ItemId:3802,Count:1},
             {ItemId:3806,Count:1},{ItemId:5825,Count:1}]};
+
+    private bool HornRoute => Catalog.Find(66292) is {IsTrial:true};
+    private bool HornReady(QuestDef q) => HornRoute && RunService.BeaconEnabled && q.Id==66310 &&
+        q.Previous.SequenceEqual([66301]) && q.IssuerNpc==1000332 && q.ReceiverNpc==1006680 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,255]) &&
+        q.Step(1) is {Type:"kill",Kills:[{BNpcNameId:4,Qty:4,Counter:"UI8BH",IsEventEnemy:false}]} &&
+        q.Step(2) is {Type:"deliver-item",TargetNpcs:[1000332]} && q.Step(3) is {Type:"deliver-item",TargetNpcs:[1000590]} &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1006680} &&
+        q.Vars?.At(2)?.Items is [{EventItemId:2000612,Var:"UI8BH"}] &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2000612,Var:"UI8BH"},{EventItemId:2000613,Var:"UI8BL"}] &&
+        q.Rewards.OptionalItems is [{ItemId:3579,Count:1},{ItemId:3581,Count:1},{ItemId:3576,Count:1},{ItemId:5825,Count:1}];
+
+    private static bool FourHorns(QuestProgress p) => p.AntelopeDeaths is {Count:4} deaths && deaths.Distinct().Count()==4;
 
     public static bool WineOn => Environment.GetEnvironmentVariable("OF_WINE")=="1";
 
@@ -701,7 +717,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==66280 && RunService.SylphLetterEnabled || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+            ReportTradeConfirmed = (questId is 66292 or 66310 && RunService.BeaconEnabled ||
+                questId==66280 && RunService.SylphLetterEnabled || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
@@ -724,6 +741,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
+        if (q.Id==66292 && q.IsTrial && (!RunService.BeaconReady(q) || log.Active.ContainsKey(66288)))
+            return "beacon-unavailable";
+        if (q.Id==66310 && HornRoute && !HornReady(q)) return "horns-unavailable";
         if (q.Id is 66280 or 66282 && q.IsTrial && !RunService.SylphLetterReady(q)) return "sylph-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
         if (q.Id==66050 && q.IsTrial && !RunService.TotoReady(q)) return "toto-unavailable";
@@ -1335,6 +1355,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        if (q.Id==66292 && q.IsTrial) p.Counters["UI8BH"]=1;
+        if (q.Id==66310 && HornReady(q)) p.AntelopeDeaths=[];
         if (q.Id==66279 && GiftReady(q)) p.TotoGift=true;
         if (q.Id is 69397 or 66273 && WineReady(q))
         {
@@ -1779,6 +1801,36 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66292 && q.IsTrial)
+        {
+            if (!RunService.BeaconReady(q) || p.Seq!=255 || p.ReportTradeConfirmed!=0 || npc!=1006196 ||
+                !RunService.BeaconRecovered(p) || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
+                p.Counters.GetValueOrDefault("UI8BL")!=0) return (false,"amulet-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66310 && (HornRoute || p.AntelopeDeaths!=null))
+        {
+            if (!HornReady(q) || !FourHorns(p) || p.ReportTradeConfirmed!=0 ||
+                (p.Seq,npc) is not ((2,1000332) or (3,1000590) or (255,1006680)) ||
+                p.Counters.GetValueOrDefault("UI8BH")!=(p.Seq==255 ? 0 : 4) ||
+                p.Counters.GetValueOrDefault("UI8BL")!=(p.Seq==255 ? 1 : 0)) return (false,"wrong-horn-trade",null);
+            // GetNpcTradeItemInfo requests the same four horns at both stops;
+            // the final trade requests only one ointment.
+            if (p.Seq==255)
+            {
+                p.Counters["UI8BL"]=0;
+                p.ReportTradeConfirmed=npc;
+            }
+            else
+            {
+                Advance(q,p);
+                p.Counters["UI8BH"]=p.Seq==255 ? 0 : 4;
+                p.Counters["UI8BL"]=p.Seq==255 ? 1 : 0;
+            }
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66280 && q.IsTrial)
         {
             if (!RunService.SylphLetterReady(q) || p.Seq!=255 || p.ReportTradeConfirmed!=0 || npc!=1000168 ||
@@ -1966,19 +2018,31 @@ public sealed class QuestRules(QuestCatalog catalog)
     public List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId) =>
         Kill(log,bnpcNameId,null);
 
-    internal List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId, string? wineDeath)
+    internal List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId, string? fieldDeath)
     {
         var res = new List<(int, QuestEntry, bool)>();
         foreach (var (qid, p) in log.Active)
         {
             if (Catalog.Find(qid) is not { } q || q.Step(p.Seq) is not { } st) continue;
             var changed = false;
+            if (qid==66310 && (HornRoute || p.AntelopeDeaths!=null))
+            {
+                if (!HornReady(q) || p.Seq!=1 || bnpcNameId!=4 || string.IsNullOrWhiteSpace(fieldDeath) ||
+                    p.AntelopeDeaths is not {Count:<4} horns || horns.Contains(fieldDeath) ||
+                    p.Counters.GetValueOrDefault("UI8BH")!=horns.Count) continue;
+                horns.Add(fieldDeath);
+                if (horns.Count==4) Advance(q,p);
+                p.Counters["UI8BH"]=horns.Count;
+                p.Counters["UI8BL"]=0;
+                res.Add((qid,View(qid,p),p.Seq==2));
+                continue;
+            }
             if (qid==69397 && WineRoute(q,p))
             {
-                if (!WineReady(q) || p.Seq!=1 || bnpcNameId!=28 || string.IsNullOrWhiteSpace(wineDeath) ||
-                    p.WineDeaths is not {Count:<3} deaths || deaths.Contains(wineDeath) ||
+                if (!WineReady(q) || p.Seq!=1 || bnpcNameId!=28 || string.IsNullOrWhiteSpace(fieldDeath) ||
+                    p.WineDeaths is not {Count:<3} deaths || deaths.Contains(fieldDeath) ||
                     p.Counters.GetValueOrDefault("UI8BH")!=deaths.Count) continue;
-                deaths.Add(wineDeath);
+                deaths.Add(fieldDeath);
                 if (deaths.Count==3) Advance(q,p);
                 p.Counters["UI8BH"]=deaths.Count;
                 res.Add((qid,View(qid,p),p.Seq==255));
@@ -2030,6 +2094,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==66292 && q.IsTrial && (!RunService.BeaconReady(q) || npc!=1006196 ||
+            !RunService.BeaconRecovered(p) || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0))
+            return "amulet-trade-required";
+        if (q.Id==66310 && (HornRoute || p.AntelopeDeaths!=null) && (!HornReady(q) || !FourHorns(p) ||
+            npc!=1006680 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
+            p.Counters.GetValueOrDefault("UI8BL")!=0)) return "ointment-trade-required";
         if (q.Id==66280 && q.IsTrial && (!RunService.SylphLetterReady(q) || npc!=1000168 ||
             p.Station is not {History:[var look]} || look!=RunService.SylphLook || p.ReportTradeConfirmed!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";

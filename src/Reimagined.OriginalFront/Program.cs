@@ -320,6 +320,10 @@ public sealed class Bridge : IDisposable
                 MushroomDeath = (id,name,key)=>fields.KillEvents.Any(k=>k.TerritoryId==152 &&
                     k.MonsterId==id && k.BNpcNameId==name && key==id+"-"+k.Generation),
                 ContactTrial = quests.Find(66251)?.IsTrial == true,
+                BeaconTrial = quests.Find(66292)?.IsTrial == true,
+                BeaconCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==1997).Select(m=>m.Id),
+                AntelopeDeath = (id,name,key)=>fields.KillEvents.Any(k=>k.TerritoryId==153 &&
+                    k.MonsterId==id && k.BNpcNameId==name && key==id+"-"+k.Generation),
                 MilkrootTrial = quests.Find(66246)?.IsTrial == true,
                 MilkrootCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==33).Select(m=>m.Id),
                 CampRescueTrial = quests.Find(66157)?.IsTrial == true,
