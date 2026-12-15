@@ -321,6 +321,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==69419 and os.environ.get('OF_UPRISING')=='1':
+            for key in ('uprisingStarted','uprisingKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66979 and os.environ.get('OF_UNREST')=='1':
             for key in ('guardMask','soothed'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -595,6 +598,8 @@ def _available(plans, mirror, qid):
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
     if qid==66894 and q.get('trial') and 66893 in mirror.active:
+        return False
+    if qid==69419 and q.get('trial') and 66980 in mirror.active:
         return False
     if qid==66888 and q.get('trial') and 66887 in mirror.active:
         return False
@@ -1216,12 +1221,22 @@ def _unrest_scene(flow,seq,row):
         return matches[0]
 
 
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS}
+_UPRISING_NPCS={
+    0:(141,1009049,4841545,[0,1]),
+    1:(141,1009050,4841623,[2]),
+    2:(141,1009050,4841623,[15]),
+    255:(141,1009049,4841545,[21]),
+}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid==69419 and seq==1:
+        active=flow.mirror.active.get(qid) or {}
+        if (active.get('uprisingStarted'),active.get('uprisingKills'))!=(0,0):
+            return None
     if qid==66979:
         row=_unrest_site(flow,s,seq)
     if qid==66883 and seq==6:
@@ -3232,6 +3247,11 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==69419 and row and seq==1:
+                # Scene 2 requests talk once. Only host-confirmed kills can advance the stage.
+                opening=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs else None
+                if opening and opening['headScene']==2 and not opening.get('completesStep'):
+                    it=dict(opening,completesStep=True)
             if qid==66979 and row:
                 it=_unrest_scene(self,seq,row)
                 if it and not it['completesStep']:

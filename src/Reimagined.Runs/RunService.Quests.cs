@@ -31,6 +31,9 @@ public sealed partial class RunService
         if (log.Active.GetValueOrDefault(66882) is {Seq:2} theft &&
             rules.Catalog.Find(66882) is {} theftQuest && CrystalTheftReady(theftQuest))
             AddTrailEnemies(TheftRoute,theft,result);
+        if (log.Active.GetValueOrDefault(69419) is {Seq:1} uprising &&
+            rules.Catalog.Find(69419) is {} uprisingQuest && UprisingReady(uprisingQuest))
+            AddTrailEnemies(UprisingRoute,uprising,result);
         if (log.Active.GetValueOrDefault(66888) is {Seq:2} caravan &&
             rules.Catalog.Find(66888) is {} caravanQuest && CaravanReady(caravanQuest))
             AddTrailEnemies(CaravanRoute,caravan,result);
@@ -248,7 +251,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -273,7 +276,7 @@ public sealed partial class RunService
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
         // The first reply must expose the same zero masks as a subsequent sync.
-        if (station && questId is 66274 or 66314 or 66318 or 66322 or 66335 or 66895 && q.IsTrial) entry=QuestRules.View(questId,p);
+        if (station && questId is 66274 or 66314 or 66318 or 66322 or 66335 or 66895 or 69419 && q.IsTrial) entry=QuestRules.View(questId,p);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 

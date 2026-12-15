@@ -12,6 +12,9 @@ namespace Reimagined.Runs;
 /// </summary>
 public static class QuestBattlePrompt
 {
+    internal static bool TrialSelected(string id) =>
+        ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains(id);
+
     public static IReadOnlySet<string> ParseWire(string? wire) =>
         (wire ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(t => t.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
 

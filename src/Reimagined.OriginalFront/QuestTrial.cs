@@ -448,6 +448,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66894 requires scout scenes, ranges, event enemies and report trade");
                 continue;
             }
+            if (id==69419 && (!RunService.UprisingEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69419.json"))))
+            {
+                say("QUEST TRIAL: 69419 requires uprising scenes, seeded quest variables and event enemies");
+                continue;
+            }
             if (id==66888 && (!RunService.CaravanEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66888.json"))))
             {

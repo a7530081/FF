@@ -316,6 +316,8 @@ public sealed class Bridge : IDisposable
                 GatesCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 ScoutsTrial = quests.Find(66894)?.IsTrial==true,
                 ScoutsCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
+                UprisingTrial = quests.Find(69419)?.IsTrial==true,
+                UprisingCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 CaravanTrial = quests.Find(66888)?.IsTrial==true,
                 CaravanCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 CrystalTheftTrial = quests.Find(66882)?.IsTrial==true,

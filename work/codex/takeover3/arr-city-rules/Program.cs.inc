@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -453,8 +453,15 @@ if(limsaBattleOnly && args[2]=="--unrest")
     for(int i=0;i<4;i++) UnrestRun("PGL",i,true);
     return;
 }
+if(limsaBattleOnly && args[2]=="--uprising")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    for(int i=0;i<3;i++) UprisingRun("PGL",i,true);
+    return;
+}
 if(limsaBattleOnly && args[2]=="--underground")
 {
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     int variant=0;
     foreach(var pair in copperJobs) UndergroundRun(pair.Item1,variant++);
     return;
@@ -6125,6 +6132,133 @@ void InquiryRun(string job,int index,bool isolated)
 }
 
 // This is a separate checkpoint. It MUST NOT turn a simulated CFC 72 result into live quest credit.
+void UprisingRun(string job,int variant,bool isolated)
+{
+    const int q=69419;
+    string[] keys=["OF_UPRISING","OF_QUEST_EVENT_ENEMIES","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","69419");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"uprising-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(isolated && variant==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe uprising "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read("on");
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"uprising opt-in");
+        var s=Fresh(job,cat,null,!isolated);
+        if(isolated)
+        {
+            RouteLevel(s,job,50);
+            No(s.QuestAccept(Op(),q,1009049),"storm required");
+            s.QuestGrant(Op(),[66979]);
+        }
+        const string actor="test-character";
+        EquipTrialKit(s,job,50);
+        int zone=141;
+        var start=new System.Numerics.Vector3(187.569f,-1,-302.911f);
+        var feet=start;
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true)){
+            UprisingTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            UprisingCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]};
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reward=null;
+        bool Send(int stage,int scene,int choice=-1,bool cancel=false)
+        {
+            bool leader=stage is 0 or 255;
+            var req=new JsonObject{["type"]="quest-op",["op"]=stage==0?"accept":stage==255?"complete":"talk",
+                ["questId"]=q,["seq"]=stage,["npc"]=leader?1009049:1009050,["instance"]=leader?4841545:4841623,
+                ["scene"]=scene,["choice"]=choice,["result"]=1,["cancelled"]=cancel};
+            var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        Need(!Send(0,0,cancel:true) && Send(0,0),"uprising offer");
+        Reload();
+        Need(!Send(1,2) && !s.QuestFieldSpawns(Op()).Any(),"remote contact");
+        var point=new System.Numerics.Vector3(57.42f,-5.29f,-1.266f);
+        feet=point;
+        zone=140;
+        Need(!Send(1,2),"wrong zone");
+        zone=141;
+        Need(!Send(1,15) && !Send(1,2,cancel:true) && Send(1,2),"contact");
+        Reload();
+        Need(!Send(1,2) && !Send(2,15),"already engaged");
+        int[] rows=[4841637,4841638,4841640,4841641,4841642,4841643,4841644];
+        int[] names=[2868,2868,2868,2868,2868,2869,2870];
+        int[] bases=[2852,2852,3114,3115,3115,3116,3117];
+        var pending=rows.ToList();
+        if(variant%2==1) pending.Reverse();
+        while(pending.Count>0)
+        {
+            var mobs=s.QuestFieldSpawns(Op());
+            Need(Entry().Seq==1 && Entry().Counters["uprisingKills"]==7-pending.Count &&
+                mobs.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(pending.Order()),"pending "+pending.Count);
+            int row=pending[0],i=Array.IndexOf(rows,row);
+            var mob=mobs.Single(m=>m.LayoutInstanceId==row);
+            Need(mob.BNpcBaseId==bases[i] && mob.BNpcNameId==names[i],"identity "+row);
+            feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+            field=WesternWorld(s,job,141);
+            var dead=ConfirmFieldDeath(s,field,host,job,feet,q,1,row,mob.BNpcNameId,141);
+            field=null;
+            pending.RemoveAt(0);
+            Reload();
+            Need(!host.OnEnemyDefeated(mob.BNpcNameId,"stale",dead).Any(),"stale death");
+        }
+        feet=point;
+        Need(Entry().Seq==2 && !s.QuestFieldSpawns(Op()).Any() && !Send(2,2) && Send(2,15),"post-fight");
+        Reload();
+        feet=start;
+        int pick=variant%3;
+        int[] rewards=[7339,7349,5825];
+        Need(Entry().Seq==255 && !Send(255,21) && !Send(255,21,3) && Send(255,21,pick),"report");
+        Need((long?)reward?["gil"]==1200 && (int?)reward?["items"]?[0]?["item"]==rewards[pick] &&
+            (int?)reward?["items"]?[0]?["qty"]==(pick==2?2:1),"award "+reward);
+        Reload();
+        Need(!Send(255,21,pick),"duplicate");
+        Console.WriteLine($"PASS Uprising {job} seven kills choice {pick}");
+        if(isolated) return;
+        cat=plain;
+        Reload();
+        void Next(int id,int giver,int[] contacts,int receiver,int[] choices)
+        {
+            Yes(s.QuestAccept(Op(),id,giver),"accept "+id);
+            Reload();
+            foreach(int npc in contacts)
+            {
+                No(s.QuestComplete(Op(),id,receiver,0),"early "+id);
+                Yes(s.QuestTalk(Op(),id,npc),"talk "+npc);
+                Reload();
+            }
+            No(s.QuestComplete(Op(),id,receiver,-1),"missing choice");
+            int index=variant%choices.Length;
+            var r=s.QuestComplete(Op(),id,receiver,index);
+            Yes(r,"reward "+id);
+            Need(r.Reward?.Gil==0 && r.Reward.Items is [var item] && item.ItemId==choices[index] &&
+                item.Count==(item.ItemId==5825?2:1),"item "+id);
+            Reload();
+            No(s.QuestComplete(Op(),id,receiver,index),"duplicate "+id);
+        }
+        Next(69420,1009049,[1009055,1009056,1009175],1004576,[7302,7318,7328,5825]);
+        Next(66982,1004576,[],1001821,[7338,7348,5825]);
+        Next(66983,1009057,[],1008579,[7300,7316,7326,5825]);
+        Next(66984,1008579,[1000168,1003027],1009097,[7336,7346,5825]);
+        Console.WriteLine($"PASS follow-up {job} through 66984");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
 void UnrestRun(string job,int variant,bool isolated)
 {
     const int q=66979;
@@ -6304,6 +6438,7 @@ void UndergroundRun(string job,int variant)
         Need(s.GetQuestSnapshot(Op()).Completed.Contains(66978),"persisted");
         Console.WriteLine($"PASS Underground {job} synthetic 66897 through 66978 variant={variant}");
         UnrestRun(job,variant,false);
+        UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

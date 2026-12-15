@@ -90,7 +90,46 @@ public sealed partial class RunService
     ];
 
     private sealed record FieldTrail(int Quest,int LastStage,StoryQuestSpawn[] Enemies,string Trigger,
-        Func<QuestDef,bool> Ready,Func<int,int,Proof> Start);
+        Func<QuestDef,bool> Ready,Func<int,int,Proof> Start,int FirstStage=2);
+
+    public static bool UprisingEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_UPRISING")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
+        QuestBattlePrompt.TrialSelected("69419");
+
+    internal static bool UprisingReady(QuestDef q) => q.Id==69419 && q.IsTrial && UprisingEnabled &&
+        q.Previous.SequenceEqual([66979]) && q.IssuerNpc==1009049 && q.ReceiverNpc==1009049 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,255]) &&
+        q.Step(1) is {Type:"station-proof",Kills:[],TargetNpcs:[1009050]} &&
+        q.Step(2) is {Type:"talk",TargetNpcs:[1009050]} && q.Step(255) is {Type:"report",TargetNpcs:[1009049]} &&
+        q.Trade==null && q.Rewards is {Gil:1200,Items:[],OptionalItems:[{ItemId:7339,Count:1},{ItemId:7349,Count:1},{ItemId:5825,Count:2}]};
+
+    // Distinct layout rows from the quest targets; two repeated bases have no separate Level yaw.
+    private static StoryQuestSpawn UprisingPoint(int row,int baseId,int name,double x,double y,double z,double yaw) =>
+        new(69419,1,row,name,name switch
+        {
+            2868=>"\u6b66\u88dd\u96e3\u6c11",
+            2869=>"\u767c\u52d5\u653b\u52e2\u7684\u528d\u8853\u58eb",
+            2870=>"\u7dad\u6301\u5b88\u52e2\u7684\u528d\u8853\u58eb",
+            _=>throw new ArgumentOutOfRangeException(nameof(name))
+        },baseId,50,141,x,y,z,yaw,null,"QST_GaiUse303 legacyQuest candidate");
+
+    private static readonly FieldTrail UprisingRoute = new(69419,1,
+        [
+            UprisingPoint(4841637,2852,2868,59.8174,-4.3942,-15.1216,-.2343),
+            UprisingPoint(4841638,2852,2868,68.512,-4.9144,-6.4689,0),
+            UprisingPoint(4841640,3114,2868,60.4551,-5.5022,3.1268,3),
+            UprisingPoint(4841641,3115,2868,63.8697,-4.1788,-18.1448,-.1372),
+            UprisingPoint(4841642,3115,2868,74.1119,-5.0473,-4.298,0),
+            UprisingPoint(4841643,3116,2869,64.4311,-3.8632,-22.9813,-.2061),
+            UprisingPoint(4841644,3117,2870,69.1269,-3.9429,-21.1673,-.3009)
+        ],"talk",UprisingReady,(seq,n)=>new(new Stage(1,1,69419,seq,141),n,true,ActionKind.Talk,0,1009050,4841623),FirstStage:1);
+
+    internal static bool UprisingComplete(QuestProgress p) =>
+        p.Station is {History:{} log} && TrailProgress(UprisingRoute,log,2,out _,out _);
+
+    public QuestOutcome Uprising(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(UprisingRoute,op,kind,row,name,life);
 
     // Level 4622373 supplies the position (spawn-groups-e25d). The legacy
     // placement disagrees, so use that reference only for the candidate name.
@@ -122,7 +161,7 @@ public sealed partial class RunService
     {
         started=false;
         kills=[];
-        int stage=2;
+        int stage=route.FirstStage;
         int first=0;
         if (route==ScoutRoute)
         {
@@ -243,7 +282,7 @@ public sealed partial class RunService
             RequireOutsideRunOrField(state,career);
             var log=LogOf(career);
             if (QRules().Catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
-                !log.Active.TryGetValue(route.Quest,out var p) || p.Seq<2 || p.Seq>route.LastStage || log.Completed.Contains(route.Quest) ||
+                !log.Active.TryGetValue(route.Quest,out var p) || p.Seq<route.FirstStage || p.Seq>route.LastStage || log.Completed.Contains(route.Quest) ||
                 p.Station is not {History:{} history} journal ||
                 !TrailProgress(route,history,p.Seq,out var started,out var kills))
                 return Refuse(kind,route.Quest,"trail-not-current");

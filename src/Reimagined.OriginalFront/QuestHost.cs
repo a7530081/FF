@@ -316,6 +316,29 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool UprisingTrial { get; init; }
+    internal Func<IEnumerable<string>>? UprisingCorpses { get; init; }
+
+    private bool UprisingSite(string action,JsonObject m)
+    {
+        if (!UprisingTrial || !RunService.UprisingEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=141 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eventItem")!=0 || I("eobj")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69419 && e.Seq==seq)))
+            return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1009049,4841545,0)=>UnrestReceiver,
+            ("talk",1,1009050,4841623,2) or ("talk",2,1009050,4841623,15)=>new(57.42f,-5.29f,-1.266f),
+            ("complete",255,1009049,4841545,21) when (int?)m["choice"] is >=0 and <=2=>UnrestReceiver,
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
+
     internal bool CaravanTrial { get; init; }
     internal Func<IEnumerable<string>>? CaravanCorpses { get; init; }
 
@@ -1302,6 +1325,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66894 => runs.Scouts(op("scouts-range"),name,I("instance")),
                         "talk" or "interact" or "hand-over" when q==66894 =>
                             runs.ScoutAction(op("scout-action"),name,npc,I("instance"),I("eventItem")),
+                        _ when q==69419 && name!="abandon" && !UprisingSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-uprising-site",null,false,false,null,[]),
+                        "talk" when q==69419 && I("seq")==1 => runs.Uprising(op("uprising-start"),name,I("instance")),
                         _ when q==66888 && name!="abandon" && !CaravanSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-caravan-site",null,false,false,null,[]),
                         "interact" when q==66888 => runs.Caravan(op("caravan-interact"),name,I("instance")),
@@ -1751,6 +1777,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || ScoutsCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq66894.{seq}.{row}.{life}")) return res;
+                    if (quest==69419 && (!UprisingTrial || CurrentTerritory?.Invoke()!=141 || seq!=1 ||
+                        monsterId==null || UprisingCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq69419.{seq}.{row}.{life}")) return res;
                     if (quest==66888 && (!CaravanTrial || CurrentTerritory?.Invoke()!=140 || seq!=2 ||
                         monsterId==null || CaravanCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -1782,6 +1812,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==69419 ? runs.Uprising(op("uprising-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66888 ? runs.Caravan(op("caravan-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66728 ? runs.WhiteTrail(op("trail-kill"),"event-enemy-kill",row,bnpcNameId,life)
