@@ -316,6 +316,38 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool StrikeTrial { get; init; }
+    internal Func<IEnumerable<string>>? StrikeCorpses { get; init; }
+
+    private bool StrikeSite(string action,JsonObject m)
+    {
+        if (!StrikeTrial || !RunService.StrikeEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=155 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || (action!="hand-over" && I("eventItem")!=0) ||
+            (action!="interact" && (I("eventAction")!=0 || I("eobj")!=0)) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65610 && e.Seq==seq)))
+            return false;
+        if (action=="range")
+            return seq==1 && I("listener")==5000000 && I("npc")==0 && I("instance")==5099943 &&
+                I("levelRow")==5099943 && I("scene")==2 && Math.Abs(feet.Y-230.8272)<=5 &&
+                Math.Pow(feet.X+382.3148,2)+Math.Pow(feet.Z-306.4164,2)<=25;
+        System.Numerics.Vector3 issuer=new(-432.944f,233.448f,-199.634f);
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006444,4261568,0)=>issuer,
+            ("interact",2,0,5391928,19) when I("eobj")==2005002 && I("eventAction")==1=>new(-381.763f,230.8259f,303.58f),
+            ("hand-over",255,1006444,4261568,21) when I("eventItem")==2001470 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 && m["items"] is JsonArray {Count:1} items &&
+                (int?)items[0]?["eventItemId"]==2001470 && (int?)items[0]?["count"]==1=>issuer,
+            ("complete",255,1006444,4261568,22) when (int?)m["choice"]==-1=>issuer,
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool FourthTrial { get; init; }
     internal Func<IEnumerable<string>>? FourthCorpses { get; init; }
 
@@ -1395,7 +1427,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==66894 && RunService.ScoutsEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest==65610 && RunService.StrikeEnabled ||
+        e.Quest==66894 && RunService.ScoutsEnabled ||
         e.Quest==66335 && RunService.JoinEnabled ||
         e.Quest==66336 && RunService.ManorEnabled || e.Quest==66323 && RunService.FloatingEnabled ||
         e.Quest==66898 && QuestRules.UndergroundOn ||
@@ -1503,6 +1536,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66894 => runs.Scouts(op("scouts-range"),name,I("instance")),
                         "talk" or "interact" or "hand-over" when q==66894 =>
                             runs.ScoutAction(op("scout-action"),name,npc,I("instance"),I("eventItem")),
+                        _ when q==65610 && name!="abandon" && !StrikeSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-strike-site",null,false,false,null,[]),
+                        "range" when q==65610 => runs.Strike(op("strike-range"),name,I("instance")),
+                        "interact" when q==65610 => runs.QuestInteract(op("strike-search"),q,I("eobj"),I("instance"),I("eventAction")),
+                        "hand-over" when q==65610 => runs.QuestHandOver(op("strike-trade"),q,npc,I("eventItem")),
                         _ when q==65589 && name!="abandon" && !FourthSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-fourth-site",null,false,false,null,[]),
                         "range" when q==65589 => runs.Fourth(op("fourth-range"),name,I("instance")),
@@ -1961,6 +1999,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || ScoutsCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq66894.{seq}.{row}.{life}")) return res;
+                    if (quest==65610 && (!StrikeTrial || CurrentTerritory?.Invoke()!=155 || seq!=1 ||
+                        monsterId==null || StrikeCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq65610.{seq}.{row}.{life}")) return res;
                     if (quest==65589 && (!FourthTrial || CurrentTerritory?.Invoke()!=156 || seq is not (3 or 4) ||
                         monsterId==null || FourthCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -2004,6 +2046,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==65610 ? runs.Strike(op("strike-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65589 ? runs.Fourth(op("fourth-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66995 ? runs.Frost(op("frost-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69419 ? runs.Uprising(op("uprising-kill"),"event-enemy-kill",row,bnpcNameId,life)

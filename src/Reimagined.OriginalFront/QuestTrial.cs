@@ -472,6 +472,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66894 requires scout scenes, ranges, event enemies and report trade");
                 continue;
             }
+            if (id==65610 && (!RunService.StrikeEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65610.json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say("QUEST TRIAL: 65610 requires strike scenes, ranges, enemies, investigation and trade");
+                continue;
+            }
             if (id==65589 && (!RunService.FourthEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65589.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))

@@ -92,6 +92,61 @@ public sealed partial class RunService
     private sealed record FieldTrail(int Quest,int LastStage,StoryQuestSpawn[] Enemies,string Trigger,
         Func<QuestDef,bool> Ready,Func<int,int,Proof> Start,int FirstStage=2);
 
+    public static bool StrikeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRules.ReportTrades && QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        Environment.GetEnvironmentVariable("OF_STRIKE")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
+        QuestBattlePrompt.TrialSelected("65610");
+
+    internal static bool StrikeReady(QuestDef q) => q.Id==65610 && q.IsTrial && StrikeEnabled &&
+        q.Previous.SequenceEqual([65605]) && q.IssuerNpc==1006444 && q.ReceiverNpc==1006444 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,255]) &&
+        q.Step(1) is {Type:"station-proof",Kills:[]} &&
+        q.Step(2) is {Type:"interact-eobj",TargetEobjs:[2005002]} search &&
+        search.TargetEobjPlacements.SetEquals([(2005002,5391928)]) &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1006444} &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2001470,Var:"UI8BH",Seed:1}] &&
+        q.Rewards is {Gil:658,Items:[],OptionalItems:[]};
+
+    private static StoryQuestSpawn StrikeEnemy(int row,int baseId,double x,double y,double z,double yaw) =>
+        new(65610,1,row,3182,"\u618e\u6068\u7570\u7aef\u8005",baseId,50,155,x,y,z,yaw,null,"QST_GaiUse407 Level; observed candidate name");
+    private static readonly FieldTrail StrikeRoute = new(65610,1,
+        [
+            StrikeEnemy(5034793,724,-375.662,230.091,302.358,-1.65783),
+            StrikeEnemy(5034794,726,-376.059,231.25,310.078,-1.28784),
+            StrikeEnemy(5034795,725,-380.179,229.938,299.061,-1.06311),
+            StrikeEnemy(5034803,724,-377.228,229.531,299.51,-1.2951),
+            StrikeEnemy(5034804,725,-387.93,231.739,310.414,1.50845)
+        ],"range",StrikeReady,(seq,n)=>new(new Stage(1,1,65610,seq,155),n,true,ActionKind.EnterRange,0,5000000,5099943),FirstStage:1);
+
+    // ENEMY0 and ENEMY3 each have a spawn balloon. The 3+2 trigger is an adaptation.
+    // Spawn, live credit and replay must all agree on which wave may currently die.
+    private static bool TrailWave(FieldTrail route,long row,int kills) =>
+        route!=StrikeRoute || (kills<3 ? row is 5034793 or 5034794 or 5034795 : row is 5034803 or 5034804);
+
+    public QuestOutcome Strike(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(StrikeRoute,op,kind,row,name,life);
+
+    internal static void StrikeCounters(QuestProgress p,IDictionary<string,int> counters)
+    {
+        if (p.Station is not {History:{} history} || !TrailProgress(StrikeRoute,history,1,out bool started,out var kills)) return;
+        counters["strikeStarted"]=started ? 1 : 0;
+        counters["strikeWave"]=!started ? 0 : kills.Count<3 ? 1 : 2;
+        counters["strikeKills"]=kills.Count;
+    }
+
+    private static readonly Proof StrikeSearch = new(new Stage(1,1,65610,2,155),7,true,ActionKind.Search,0,2005002,5391928,Item:2001470);
+
+    internal static bool SearchStrike(QuestProgress p)
+    {
+        if (p.Station is not {History:{} history} journal || !TrailProgress(StrikeRoute,history,2,out _,out _)) return false;
+        p.Station=journal with {History=[..history,StrikeSearch]};
+        return true;
+    }
+
+    internal static bool StrikeRecovered(QuestProgress p) => p.Station is {History:{Length:7} history} &&
+        history[^1]==StrikeSearch && TrailProgress(StrikeRoute,history[..6],2,out _,out _);
+
     public static bool FrostEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
         Environment.GetEnvironmentVariable("OF_FROST")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -209,7 +264,7 @@ public sealed partial class RunService
                 continue;
             }
             var enemy=route.Enemies.FirstOrDefault(e=>e.TodoIndex==stage && e.LayoutInstanceId==proof.Instance);
-            if (enemy==null || proof.Life<=0 || !kills.Add(proof.Instance) ||
+            if (enemy==null || proof.Life<=0 || !TrailWave(route,proof.Instance,kills.Count) || !kills.Add(proof.Instance) ||
                 proof!=new Proof(range.Context,i+1,true,ActionKind.Defeat,1,enemy.BNpcBaseId,proof.Instance,enemy.BNpcNameId,Life:proof.Life))
                 return false;
             if (kills.Count==route.Enemies.Count(e=>e.TodoIndex==stage))
@@ -232,7 +287,7 @@ public sealed partial class RunService
     private static void AddTrailEnemies(FieldTrail route,QuestProgress p,List<StoryQuestSpawn> result)
     {
         if (p.Station is {History:{} log} && TrailProgress(route,log,p.Seq,out bool started,out var kills) && started)
-            result.AddRange(route.Enemies.Where(e=>e.TodoIndex==p.Seq && !kills.Contains((int)e.LayoutInstanceId)));
+            result.AddRange(route.Enemies.Where(e=>e.TodoIndex==p.Seq && TrailWave(route,e.LayoutInstanceId,kills.Count) && !kills.Contains((int)e.LayoutInstanceId)));
     }
 
     public QuestOutcome Scouts(Operation op,string kind,int row,int name=0,long life=0) =>
@@ -322,7 +377,7 @@ public sealed partial class RunService
             }
             else
             {
-                if (kind!="event-enemy-kill" || life<=0 || kills.Contains(row) ||
+                if (kind!="event-enemy-kill" || life<=0 || kills.Contains(row) || !TrailWave(route,row,kills.Count) ||
                     route.Enemies.FirstOrDefault(e=>e.TodoIndex==p.Seq && e.LayoutInstanceId==row && e.BNpcNameId==name) is not {} enemy)
                     return Refuse(kind,route.Quest,"invalid-trail-kill");
                 proof=new Proof(proof.Context,proof.Ordinal,true,ActionKind.Defeat,1,enemy.BNpcBaseId,row,name,Life:life);

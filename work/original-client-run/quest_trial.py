@@ -696,6 +696,23 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65610:
+            if (any(os.environ.get(k)!='1' for k in ('OF_STRIKE','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE',
+                        'OF_QUEST_RANGE_FALLBACK','OF_QUEST_EVENT_ENEMIES','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
+                        'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65610.json'))
+                    or q['requirements']['previous']!=[65605] or q['level']!=50
+                    or [(s['seq'],s['type']) for s in q['steps']]!=[(0,'accept'),(1,'station-proof'),(2,'interact-eobj'),(255,'report')]
+                    or q['steps'][1].get('eventRange',{}).get('levelRow')!=5099943
+                    or [(e.get('seq'),e.get('wave'),e.get('bnpcBaseId'),e.get('bnpcNameId'),e.get('eventEnemy',{}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=[(1,1,724,3182,5034793),(1,1,726,3182,5034794),
+                        (1,1,725,3182,5034795),(1,2,724,3182,5034803),(1,2,725,3182,5034804)]
+                    or q['steps'][2].get('eventActionId')!=1 or q['steps'][2].get('eventAction',{}).get('CastTime')!=2
+                    or [(o['eobjId'],o['levelRow'],o['territoryId']) for o in q['steps'][2].get('targetEobj',[])]!=[(2005002,5391928,155)]):
+                log('TRIAL 65610 requires the range, 3+2 host enemies and a single search')
+                continue
         if qid==65605:
             if (any(os.environ.get(k)!='1' for k in ('OF_TRAITOR','OF_SCENES_NEW','OF_QUEST_VARS',
                                                        'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))
@@ -1007,6 +1024,8 @@ def apply(plans, log=None, root=None):
                 continue  # Opening talk only starts the battle.
             if qid==66996 and st['seq']==2:
                 continue  # Each volunteer has a separate conditional trade.
+            if qid==65610 and st['seq'] in (1,2):
+                continue
             if qid==65605 and st['seq'] in (1,2,3,4):
                 continue  # Only the matching field object and event action can finish the step.
             if qid==65589 and st['seq'] in (3,4):

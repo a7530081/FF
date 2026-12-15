@@ -31,6 +31,9 @@ public sealed partial class RunService
         if (log.Active.GetValueOrDefault(66882) is {Seq:2} theft &&
             rules.Catalog.Find(66882) is {} theftQuest && CrystalTheftReady(theftQuest))
             AddTrailEnemies(TheftRoute,theft,result);
+        if (log.Active.GetValueOrDefault(65610) is {Seq:1} strike &&
+            rules.Catalog.Find(65610) is {} strikeQuest && StrikeReady(strikeQuest))
+            AddTrailEnemies(StrikeRoute,strike,result);
         if (log.Active.GetValueOrDefault(65589) is {Seq:3 or 4} fourth &&
             rules.Catalog.Find(65589) is {} fourthQuest && FourthReady(fourthQuest) && RestoreFourth(fourth) is {} currentFourth)
             result.AddRange(currentFourth.Remaining);
@@ -257,7 +260,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !FrostReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !FrostReady(q) && !StrikeReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -282,7 +285,7 @@ public sealed partial class RunService
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
         // The first reply must expose the same zero masks as a subsequent sync.
-        if (station && questId is 66274 or 66314 or 66318 or 66322 or 66335 or 66895 or 69419 && q.IsTrial) entry=QuestRules.View(questId,p);
+        if (station && questId is 66274 or 66314 or 66318 or 66322 or 66335 or 66895 or 69419 or 65610 && q.IsTrial) entry=QuestRules.View(questId,p);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 
@@ -533,13 +536,13 @@ public sealed partial class RunService
     // The two deliveries have different item identities. Preserve the original
     // three-argument operation and its replay key for all other quests.
     public QuestOutcome QuestHandOver(Operation operation,int questId,int npc,int eventItem) =>
-        store.Mutate(operation,new {kind=questId==66996?"uniform-delivery":questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
+        store.Mutate(operation,new {kind=questId==65610?"strike-delivery":questId==66996?"uniform-delivery":questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
         {
             var career=Own(state,operation);
             RequireOutsideRunOrField(state,career);
             var rules=QRules();
             if (rules.Catalog.Find(questId) is not {} q ||
-                !(questId is 66883 or 66996 && q.IsTrial || questId==66898 && QuestRules.UndergroundOn))
+                !(questId is 66883 or 66996 or 65610 && q.IsTrial || questId==66898 && QuestRules.UndergroundOn))
                 return Refuse("hand-over",questId,"not-inquiry");
             var (ok,reason,entry)=rules.HandOver(LogOf(career),q,npc,eventItem);
             return ok ? new QuestOutcome("hand-over",questId,true,null,entry,false,false,null,[],entry!.Slot)

@@ -261,6 +261,10 @@ public sealed class QuestCatalog
             !row.TryGetProperty("playPlan",out var plan) || plan.ValueKind != JsonValueKind.Array || plan.GetArrayLength()!=(questId==66054?3:2) ||
             Number(plan[0],"scene") is not int first || Number(plan[1],"scene") is not int second || first == second ||
             !plan[1].TryGetProperty("when",out var condition) || condition.ValueKind != JsonValueKind.Object) return 0;
+        if (questId==65610 && (targets[0]!=1006444 || first!=21 || second!=22 ||
+            !row.TryGetProperty("tradeItems",out var parchment) || parchment.ValueKind!=JsonValueKind.Array ||
+            parchment.GetArrayLength()!=1 || Number(parchment[0],"eventItemId")!=2001470 || Number(parchment[0],"count")!=1))
+            return 0;
         if (questId==66054 && (targets[0]!=1006355 || first!=5 || second!=6 ||
             Number(plan[2],"scene")!=7 || Number(plan[2],"playAfter")!=6 ||
             !plan[2].TryGetProperty("when",out var reward) || Number(reward,"returnIndex")!=0 ||
@@ -820,6 +824,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             if (p.Seq==3) counters["scoutsMask"]=RunService.ScoutMask(scouts.History);
         }
+        if (questId==65610 && RunService.StrikeEnabled && p.Seq==1) RunService.StrikeCounters(p,counters);
         if (questId==65589 && RunService.FourthEnabled && p.Seq is 3 or 4) RunService.FourthCounters(p,counters);
         if (questId==66995 && RunService.FrostEnabled && p.Seq==3 && p.Station is {} frost)
         {
@@ -931,7 +936,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==66898 && p.UndergroundLetter || questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
+            ReportTradeConfirmed = (questId==65610 && RunService.StrikeEnabled || questId==66898 && p.UndergroundLetter || questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
                 questId is 66292 or 66310 && RunService.BeaconEnabled ||
                 questId==66280 && RunService.SylphLetterEnabled || questId==66323 && RunService.FloatingEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
@@ -972,6 +977,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
+        if (q.Id==65610 && !RunService.StrikeReady(q)) return "strike-unavailable";
         if (q.Id==65589 && !RunService.FourthReady(q)) return "fourth-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
@@ -1074,6 +1080,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id is 66087 or 66196 or 65879 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
+        if (q.Id==65610)
+        {
+            if (!RunService.StrikeReady(q) || (p.Seq,eobj,instance,action,eventItem)!=(2,2005002,5391928,1,0) ||
+                !RunService.SearchStrike(p)) return (false,"invalid-strike-search",null);
+            Advance(q,p);
+            p.Counters["UI8BH"]=1;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65605)
         {
             // Quest parameters identify the event action, not a player emote or combat action.
@@ -1440,7 +1454,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 66995 or 65589 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -2194,6 +2208,15 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==65610)
+        {
+            if (!RunService.StrikeReady(q) || (p.Seq,npc,eventItem)!=(255,1006444,2001470) ||
+                p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BH")!=1 || !RunService.StrikeRecovered(p))
+                return (false,"invalid-strike-trade",null);
+            p.ReportTradeConfirmed=npc;
+            p.Counters["UI8BH"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66894 && q.IsTrial) return (false,"scout-delivery-required",null);
         if (q.Id==66883 && q.IsTrial)
         {
@@ -2667,6 +2690,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || npc!=1006614 ||
             p.Station is not {History:{} scoutProof} || RunService.ScoutMask(scoutProof)!=3 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "scouts-incomplete";
+        if (q.Id==65610 && (!RunService.StrikeReady(q) || !RunService.StrikeRecovered(p) || npc!=1006444 ||
+            p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "strike-incomplete";
         if (q.Id==65589 && (!RunService.FourthReady(q) || npc!=1010078 || !RunService.FourthComplete(p)))
             return "fourth-incomplete";
         if (q.Id==66995 && (!RunService.FrostReady(q) || npc!=1006530 || !RunService.FrostComplete(p)))

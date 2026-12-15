@@ -326,6 +326,10 @@ class QuestMirror:
         if q==65589 and os.environ.get('OF_FOURTH')=='1':
             for key in ('fourthRange','fourthKills','fourthMask'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
+        if q==65610 and os.environ.get('OF_STRIKE')=='1':
+            for key in ('strikeStarted','strikeKills','strikeWave'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
+            self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
         if q==66995 and os.environ.get('OF_FROST')=='1':
             for key in ('frostStarted','frostKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1052,6 +1056,17 @@ def _tavern_ready(plans):
 _SCOUT_SITES={1006614:4266613,1008683:4628572,1008684:4628578,1008685:4628579}
 
 
+def _strike_site(flow,s,seq):
+    active=flow.mirror.active.get(65610) or {}
+    if (flow.table.territory!=155 or s.ctx.get('base')!=1006444 or not (flow.plans.get(65610) or {}).get('trial')
+            or active.get('seq',0)!=seq or 65610 in flow.mirror.completed
+            or s.target not in ((1<<32)|4261568,flow.table.entity_of.get(('npc',4261568)))):
+        return False
+    if not seq:
+        return _available(flow.plans,flow.mirror,65610)
+    return seq==255 and (active['vars'][1],active.get('reportTradeConfirmed')) in ((16,0),(0,1006444))
+
+
 def _scout_site(flow,s,seq):
     base=s.ctx.get('base')
     site=_SCOUT_SITES.get(base)
@@ -1162,7 +1177,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1744,7 +1759,7 @@ class EventFlow:
         self.open[s.handler] = s
 
     def _finish(self, s, step, result=FINISH_RESULT):
-        if s.handler==65605 and s.waiting=='cast' and s.ctx.get('stationCast'):
+        if s.handler in (65605,65610) and s.waiting=='cast' and s.ctx.get('stationCast'):
             step.packets.append(stn.cast_packet(s.ctx.pop('stationCast')['row'],False))
             result=0
         if s.ctx.pop('attune_pending', None) is not None:
@@ -2064,6 +2079,21 @@ class EventFlow:
             op.update(seq=seq,instance=row[1],scene=9 if paid else row[2][0])
             if action=='hand-over':
                 op.update(result=1,eventItem=row[3])
+        if s.ctx.get('quest')==65610 and not s.ctx.get('eobj') and sst.rules:
+            seq=s.ctx['seq']
+            paid=(self.mirror.active.get(65610) or {}).get('reportTradeConfirmed')==1006444
+            action='accept' if not seq else 'complete' if paid else 'hand-over'
+            op=sst.rules[0]
+            if (seq not in (0,255) or not _strike_site(self,s,seq) or len(sst.rules)!=1
+                    or (op.get('questId'),op.get('op'),op.get('npc'))!=(65610,action,1006444)
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2001470,count=1)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=4261568,scene=0 if not seq else 22 if paid else 21,result=1)
+            if action=='hand-over':
+                op.update(eventItem=2001470)
+            elif action=='complete':
+                op.update(choice=-1)
         if s.ctx.get('quest')==66894 and sst.rules:
             seq=s.ctx['seq']
             paid=(self.mirror.active.get(66894) or {}).get('reportTradeConfirmed')==1006614
@@ -2119,13 +2149,13 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(npc=0,scene=scene,result=1)
-        elif s.ctx.get('quest')==65605 and s.ctx.get('eobj') and sst.rules:
+        elif s.ctx.get('quest') in (65605,65610) and s.ctx.get('eobj') and sst.rules:
             seq=s.ctx.get('seq')
-            base,site,chain,action,_=stn.TRAITOR_SITES[seq]
+            base,site,chain,action,_=stn.FIELD_CASTS[s.handler][seq]
             op=sst.rules[0]
-            if (not stn.traitor_ready(self,s) or len(sst.rules)!=1 or s.ctx.get('castDone')!=action
+            if (not stn.field_cast_ready(self,s) or len(sst.rules)!=1 or s.ctx.get('castDone')!=action
                     or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
-                       !=(65605,'interact',base,site,seq)):
+                       !=(s.handler,'interact',base,site,seq)):
                 self._finish(s,step,result=0)
                 return
             op.update(npc=0,scene=chain[-1],eventAction=action,result=1)
@@ -2531,6 +2561,13 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('quest')==65610 and s.ctx['seq']==255 and not run.done:
+            active=self.mirror.active.get(65610) or {}
+            e=msg.get('entry') or {}
+            if ((65610,22) in _UNVERIFIED_TERMINAL_FADE or (msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(65610,'hand-over',65610,255)
+                    or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1006444)):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66894 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66894) or {}
             e=msg.get('entry') or {}
@@ -2760,7 +2797,7 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
-        if handler==65605 and handler in self.open and self.open[handler].waiting in ('rules','cast'):
+        if handler in (65605,65610) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
         if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
@@ -2849,7 +2886,7 @@ class EventFlow:
             if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
                 step.notes.append('quest return tail %s stripped' % (list(params[-2:]),))
                 params = list(params)[:-2]
-            if handler==65605 and s.waiting=='cast':
+            if handler in (65605,65610) and s.waiting=='cast':
                 return step  # A scene return cannot bypass the event-action timer.
             if s.waiting == 'attune':
                 return step
@@ -2867,6 +2904,11 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='keepsake' and (
                         (scene in (0,3,8) and list(params)!=[1]) or
                         (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
+                    self._finish(s,step,result=0)
+                    return step
+                if handler==65610 and s.ctx.get('quest')==handler and (
+                        (scene in (0,21) and list(params)!=[1]) or (scene in (1,19) and params)
+                        or (scene==22 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
                     self._finish(s,step,result=0)
                     return step
                 if handler==66894 and s.ctx.get('quest')==handler and (
@@ -3331,6 +3373,26 @@ class EventFlow:
                     it.update(headScene=9,scenes=it['scenes'][1:],playPlan=[dict(scene=9,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'keepsake')
+            return
+        if qid==65610 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs else None
+            chain=[0,1] if not seq else [21,22]
+            if (not _strike_site(self,s,seq) or not it
+                    or any([p['scene'] for p in it[k]]!=chain for k in ('scenes','playPlan'))
+                    or (seq and [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(2001470,1)])):
+                self._finish(s,step,result=0)
+                return
+            if seq:
+                if (qid,22) in _UNVERIFIED_TERMINAL_FADE:
+                    step.notes.append('STRIKE scene 22 terminal FadeOut recovery OPEN; no trade')
+                    self._finish(s,step,result=0)
+                    return
+                it=dict(it,tradeItems=[dict(eventItemId=2001470,count=1)])
+                if act.get('reportTradeConfirmed')==base:
+                    it.update(headScene=22,scenes=it['scenes'][1:],playPlan=[dict(scene=22,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'strike')
             return
         if qid==66894 and plan.get('trial'):
             seq=act['seq'] if act else 0

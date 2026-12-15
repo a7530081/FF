@@ -463,7 +463,8 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         UniformsRun(pair.Item1,variant);
         ScribeRun(pair.Item1,variant);
         FourthRun(pair.Item1,variant);
-        TraitorRun(pair.Item1,variant++);
+        TraitorRun(pair.Item1,variant);
+        StrikeRun(pair.Item1,variant++);
     }
     return;
 }
@@ -6455,6 +6456,116 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void StrikeRun(string job,int index)
+{
+    const int q=65610,leader=1006444;
+    const string actor="test-character";
+    string[] gates=["OF_STRIKE","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65610");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"strike-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe strike "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"strike opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65605),"traitor required");
+        int zone=155;
+        var post=new System.Numerics.Vector3(-432.944f,233.448f,-199.634f);
+        var feet=post;
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            StrikeTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            StrikeCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reply=null;
+        bool Send(int scene,int site=4261568,bool cancel=false,int action=1,int item=2001470,int qty=1,int pick=-1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=scene switch {0=>"accept",2=>"range",19=>"interact",21=>"hand-over",_=>"complete"},
+                ["questId"]=q,["seq"]=scene switch {0=>0,2=>1,19=>2,_=>255},["npc"]=scene is 2 or 19?0:leader,
+                ["instance"]=site,["scene"]=scene,["choice"]=pick,["result"]=1,["cancelled"]=cancel};
+            if(scene==2){req["listener"]=5000000;req["levelRow"]=site;}
+            if(scene==19){req["eobj"]=2005002;req["eventAction"]=action;}
+            if(scene==21){
+                req["eventItem"]=item;
+                req["raw"]=new JsonArray(1);
+                req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=qty});
+            }
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        bool Search()=>Send(19,5391928);
+        Need(!Send(0,cancel:true) && Send(0),"strike accept "+reply);
+        Reload();
+        Need(!s.QuestFieldSpawns(Op()).Any() && !Send(2,5099943),"early strike");
+        feet=new(-382.3148f,230.8272f,306.4164f);
+        zone=156;
+        Need(!Send(2,5099943),"strike wrong zone");
+        zone=155;
+        Need(!Send(2,5099944) && !Send(2,5099943,true) && Send(2,5099943),"strike range "+reply);
+        Reload();
+        Need(!Send(2,5099943) && !Search(),"duplicate range or early search");
+        int[][] waves=[[5034793,5034794,5034795],[5034803,5034804]];
+        int kills=0;
+        for(int wave=0;wave<2;wave++)
+        {
+            var pending=waves[wave].ToList();
+            if(index%2!=0) pending.Reverse();
+            while(pending.Count>0)
+            {
+                var e=Entry();
+                Need(e.Seq==1 && e.Counters["strikeWave"]==wave+1 && e.Counters["strikeKills"]==kills &&
+                    e.Vars[0]==0,"strike wave "+wave+" "+kills);
+                var mobs=s.QuestFieldSpawns(Op());
+                Need(mobs.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(pending.Order()),"strike rows "+kills);
+                int row=pending[0];
+                var mob=mobs.Single(m=>m.LayoutInstanceId==row);
+                Need(mob.BNpcBaseId==(row switch {5034793 or 5034803=>724,5034794=>726,_=>725}) && mob.BNpcNameId==3182,"strike identity");
+                feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+                field=WesternWorld(s,job,155);
+                string dead=ConfirmFieldDeath(s,field,host,job,feet,q,1,row,3182,155);
+                field=null;
+                pending.RemoveAt(0);
+                kills++;
+                Reload();
+                Need(!host.OnEnemyDefeated(3182,"old",dead).Any(),"stale strike");
+            }
+        }
+        Need(Entry().Seq==2 && !s.QuestFieldSpawns(Op()).Any(),"strike cleared");
+        feet=post;
+        Need(!Search(),"far search");
+        feet=new(-381.763f,230.826f,303.58f);
+        Need(!Send(19,5391929) && !Send(19,5391928,true) && !Send(19,5391928,action:2) && Search(),"strike search "+reply);
+        Reload();
+        Need(!Search() && Entry().Seq==255 && Entry().Vars[1]==16 && !Send(21),"strike parchment");
+        feet=post;
+        Need(!Send(22) && !Send(21,item:2001471) && !Send(21,qty:2) && !Send(21,cancel:true) && Send(21),"strike trade "+reply);
+        Reload();
+        Need(Entry().Vars[1]==0 && !Send(21) && !Send(22,pick:1) && Send(22),"strike report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==658,"strike gil "+reply);
+        Reload();
+        Need(!Send(22) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"strike duplicate");
+        Console.WriteLine($"PASS Strike {job} through 65610 kills={kills}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void TraitorRun(string job,int index)
