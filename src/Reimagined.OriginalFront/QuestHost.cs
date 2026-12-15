@@ -55,6 +55,32 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool MilkrootTrial { get; init; }
+    internal Func<IEnumerable<string>>? MilkrootCorpses { get; init; }
+
+    private bool MilkrootSite(string action,JsonObject m)
+    {
+        if (!MilkrootTrial || !RunService.MilkrootEnabled || !EventEnemiesOn ||
+            CurrentTerritory?.Invoke()!=152 || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",0,1000540,0,2339530,0,0)=>new(-238.149f,3.544f,283.739f),
+            ("talk",1,1000766,0,2332547,2,0)=>new(-485.694f,9.161f,177.203f),
+            ("interact",2,0,2001902,4268415,3,2000571) when I("result")==1=>new(-386.648f,-.008f,192.462f),
+            ("hand-over",255,1000540,0,2339530,5,2000831) when I("result")==1 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2000831 && (int?)items[0]?["count"]==1
+                =>new(-238.149f,3.544f,283.739f),
+            ("complete",255,1000540,0,2339530,6,0) when (int?)m["choice"]==-1=>new(-238.149f,3.544f,283.739f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66246 && e.Seq==seq));
+    }
+
     internal bool CompanyTrial { get; init; }
 
     private bool CompanySite(CompanyRescue route,string action,JsonObject m)
@@ -387,7 +413,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn
+    private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, reportTradeConfirmed=e.ReportTradeConfirmed }
         : new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
@@ -444,6 +470,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==66246 && name!="abandon" && !MilkrootSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-milkroot-site",null,false,false,null,[]),
+                        "interact" when q==66246 => runs.Milkroot(op("milkroot-use"),name,I("instance")),
                         _ when q==66087 && name is "accept" or "complete" or "hand-over" &&
                             (!QuestBattlePrompt.ShadowTrial || CurrentTerritory?.Invoke()!=(name=="accept"?130:210) ||
                              (bool?)m["cancelled"]==true) =>
@@ -787,7 +816,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==66154 && (!RecoveryTrial || CurrentTerritory?.Invoke()!=145 ||
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
-                    var outcome = quest==66157 ? runs.CampRescue(op("camp-defeat"),"event-enemy-kill",row,bnpcNameId)
+                    long life=0;
+                    if (quest==66246 && (!MilkrootTrial || CurrentTerritory?.Invoke()!=152 || seq!=2 || row!=4277224 ||
+                        bnpcNameId!=33 || monsterId==null || MilkrootCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    var outcome = quest==66246 ? runs.Milkroot(op("milkroot-kill"),"event-enemy-kill",row,life)
+                        : quest==66157 ? runs.CampRescue(op("camp-defeat"),"event-enemy-kill",row,bnpcNameId)
                         : quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)
                         : quest==65917 && nest is { } session && monsterId!=null
                         ? runs.StationFieldKill(op("quest-nest-kill"),new(session,row,12,bnpcNameId,monsterId,true,true,true,null,null))

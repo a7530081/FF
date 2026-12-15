@@ -122,6 +122,37 @@ public sealed partial class RunService
         };
     }
 
+    public static bool MilkrootEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        new[]{"OF_MILKROOT","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1");
+
+    private static bool MilkrootReady(QuestDef q) => MilkrootEnabled && q.IsTrial && q.Id==66246 &&
+        IsReceiptStation(q) && q.Step(255)?.ReportTradeNpc==1000540 &&
+        q.Vars?.At(2)?.Items is [{EventItemId:2000571,Var:"UI8BH",Seed:1},{EventItemId:2000831,Var:"UI8BL",Seed:0}] &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2000571,Var:"UI8BH",Seed:0},{EventItemId:2000831,Var:"UI8BL",Seed:1}];
+
+    // Only the field's death callback can supply a life. Record defeat and the
+    // inferred automatic recovery atomically, never leave an uncollectable corpse.
+    public QuestOutcome Milkroot(Operation op,string kind,int row,long life=0) =>
+        store.Mutate(op,new {kind="milkroot",op.CharacterId,action=kind,row,life},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (QRules().Catalog.Find(66246) is not {} q || !MilkrootReady(q) ||
+                !log.Active.TryGetValue(66246,out var p) || p.Seq!=2 || log.Completed.Contains(66246) ||
+                p.Station is not {} journal || p.Counters.GetValueOrDefault("UI8BL")!=0)
+                return Refuse(kind,66246,"milkroot-not-current");
+            var stage=new Stage(1,1,66246,2,152);
+            if(kind=="interact" && row==4268415 && life==0 && journal.History.Length==0 &&
+                p.Counters.GetValueOrDefault("UI8BH")==1)
+                return ApplyStationProof(q,p,journal,new Proof(stage,1,true,ActionKind.ApplyLiquid,0,2001902,row,Item:2000571),kind);
+            if(kind!="event-enemy-kill" || row!=4277224 || life<=0 || journal.History.Length!=1 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=0)
+                return Refuse(kind,66246,"invalid-milkroot-proof");
+            var kill=new Proof(stage,2,true,ActionKind.Defeat,1,33,row,33,Life:life);
+            return ApplyStationProof(q,p,journal with {History=[..journal.History,kill]},
+                kill with {Ordinal=3,Kind=ActionKind.Recover,Item=2000831},kind);
+        });
+
     private static bool CampReady => Environment.GetEnvironmentVariable("OF_QUEST_RANGE")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
         Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1";
@@ -183,6 +214,8 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
+        if (questId==66246 && QRules().Catalog.Find(questId)?.IsTrial==true)
+            return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
             receipt.Evidence.Context.Quest != questId || receipt.Evidence.Context.Sequence != route.Seq ||
@@ -238,6 +271,8 @@ public sealed partial class RunService
         {
             QuestRules.Advance(q,p);
             if(q.IsTrial && q.Id==66154) p.Counters["UI8BH"]=3;
+            // Advance clears completed stations. Keep this recovery proof until the item is traded.
+            if(q.IsTrial && q.Id==66246) p.Station=journal with { History=history };
         }
         return new QuestOutcome(kind,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
     }

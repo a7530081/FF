@@ -298,7 +298,8 @@ class QuestMirror:
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
-        if q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1':
+        if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
+                (q==66246 and os.environ.get('OF_MILKROOT')=='1')):
             self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
         if q==66110 and self.active[q]['seq']==1:
             # Host-only deduplication mask, never packed into the client's six variable bytes.
@@ -829,6 +830,24 @@ _DISGUISE={
     (255,1005116):(4170055,[24],0)}
 
 
+def _milkroot_route(flow,s,seq):
+    active=flow.mirror.active.get(66246) or {}
+    row={0:(1000540,2339530,[0,1]),1:(1000766,2332547,[2]),2:(2001902,4268415,[3]),
+         255:(1000540,2339530,[5,6])}.get(seq)
+    kind='eobj' if seq==2 else 'npc'
+    if (not row or flow.table.territory!=152 or os.environ.get('OF_MILKROOT')!='1'
+            or active.get('seq',0)!=seq or not (flow.plans.get(66246) or {}).get('trial')
+            or (s.ctx.get('eobj') if seq==2 else s.ctx.get('base'))!=row[0]
+            or (s.target!=((1<<32)|row[1]) and flow.table.entity_of.get((kind,row[1]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,66246))):
+        return None
+    if seq:
+        state=active['vars'][1],active.get('reportTradeConfirmed',0)
+        if state not in {1:[(0,0)],2:[(16,0)],255:[(1,0),(0,1000540)]}[seq]:
+            return None
+    return row
+
+
 # 65808: item 0 exchanges for item 1. Only a host-confirmed report can reopen just the reward.
 def _exchange_route(flow,s,seq):
     if not sf.exchange_enabled() or not flow.scene_docs:
@@ -1142,6 +1161,26 @@ class EventFlow:
                 op.update(result=1)
             if seq==255:
                 op.update(choice=-1)
+        if s.ctx.get('quest')==66246 and sst.rules:
+            seq=s.ctx['seq']
+            route=_milkroot_route(self,s,seq)
+            op=sst.rules[0]
+            paid=(self.mirror.active.get(66246) or {}).get('reportTradeConfirmed')==1000540
+            action={0:'accept',1:'talk',2:'interact',255:'complete' if paid else 'hand-over'}.get(seq)
+            if (not route or len(sst.rules)!=1 or (op.get('questId'),op.get('op'))!=(66246,action)
+                    or (op.get('eobj') or op.get('npc'))!=route[0]
+                    or (seq==2 and (op.get('instance'),op.get('eventItem'))!=(4268415,2000571))
+                    or (action=='hand-over' and (op.get('raw')!=[1]
+                        or op.get('items')!=[dict(eventItemId=2000831,count=1)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[1],scene=6 if paid else route[2][0])
+            if action=='hand-over':
+                op.update(eventItem=2000831,result=1)
+            elif action=='interact':
+                op.update(npc=0,result=1)
+            elif paid:
+                op.update(choice=-1)
         if s.ctx.get('sceneMode')=='exchange' and sst.rules:
             seq=s.ctx['seq']
             route=_exchange_route(self,s,seq)
@@ -1362,6 +1401,13 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('quest')==66246 and s.ctx['seq']==255 and not run.done:
+            active=self.mirror.active.get(66246) or {}
+            e=msg.get('entry') or {}
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(66246,'hand-over',66246,255)
+                    or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000540)):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('sceneMode')=='exchange' and not run.done:
             active=self.mirror.active.get(65808) or {}
             e=msg.get('entry') or {}
@@ -1545,6 +1591,11 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if handler==66246 and s.ctx.get('quest')==66246 and (
+                        (scene in (0,5) and list(params)!=[1])
+                        or (scene==6 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                    self._finish(s,step,result=0)
+                    return step
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
@@ -1628,6 +1679,15 @@ class EventFlow:
                     self._scene_begin(s, step, notice, 'ship-ambush')
                 else:
                     self._finish(s, step, result=int(bool(msg.get('accepted'))))
+            elif 'milkrootNotice' in s.ctx:
+                notice=s.ctx.pop('milkrootNotice')
+                e=msg.get('entry') or {}
+                if (t=='quest-result' and msg.get('accepted') and msg.get('op')=='interact'
+                        and msg.get('questId')==e.get('quest')==66246 and self.table.territory==152
+                        and e.get('seq')==2 and self.mirror.active[66246]['vars'][1]==0):
+                    self._scene_begin(s,step,notice,'milkroot-notice')
+                else:
+                    self._finish(s,step,result=0)
             elif 'oreNotice' in s.ctx:
                 notice=s.ctx.pop('oreNotice')
                 entry=msg.get('entry') or {}
@@ -1795,6 +1855,23 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid==66246 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_milkroot_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or seq==2 or [x['scene'] for x in it['playPlan']]!=route[2]
+                    or [x['scene'] for x in it['scenes']]!=route[2]
+                    or (seq==255 and [(x.get('eventItemId'),x.get('count',1))
+                                      for x in it['tradeItems']]!=[(2000831,1)])):
+                self._finish(s,step)
+                return
+            if seq==255:
+                it=dict(it,tradeItems=[dict(eventItemId=2000831,count=1)])
+                if act.get('reportTradeConfirmed')==1000540:
+                    it.update(headScene=6,scenes=it['scenes'][1:],playPlan=[dict(scene=6,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
             return
         if qid in _COMPANY_NPCS and plan.get('trial'):
             seq=act['seq'] if act else 0

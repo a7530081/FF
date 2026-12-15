@@ -546,6 +546,15 @@ def apply(plans, log=None, root=None):
         if qid in plans.quests:
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
+        if qid==66246:
+            required=('OF_MILKROOT','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_EVENT_ENEMIES',
+                      'OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66246.json'))
+                    or [(o['eobjId'],o['levelRow'],o['territoryId']) for st in q['steps'] if st['seq']==2
+                        for o in st.get('targetEobj',[])]!=[(2001902,4268415,152)]):
+                log('TRIAL 66246 needs the milkroot site, event enemy, inventory and report trade')
+                continue
         q = copy.deepcopy(q)
         if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
@@ -635,6 +644,8 @@ def apply(plans, log=None, root=None):
                 continue
             if qid==66156 and st['seq'] in (2,3) and st['type']=='interact-eobj':
                 continue  # Only the two consecutive object interactions advance these stages.
+            if qid==66246 and st['seq']==2 and st['type']=='station-proof':
+                continue  # The field records item use, defeat and recovery.
             if qid==66154 and st['seq']==1 and st['type']=='station-proof':
                 continue  # The three body placements have no client dialogue.
             if qid==66039 and st['seq']==1:

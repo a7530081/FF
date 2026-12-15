@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,22 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--milkroot")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=MilkrootCatalog(false);
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,20);
+        No(start.QuestAccept(Op(),66246,1000540),"missing greetings");
+        start.QuestGrant(Op(),[66216+n%3,66219+n%3]);
+        CheckHawthorne(job,SpeechOrders()[n++%6]);
+        MilkrootRun(job,cat);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--companies")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -584,7 +600,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?CompanyCatalog(true):null;
+    var extension=copper?MilkrootCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -603,6 +619,8 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             IfritRun(job4,extension!);
             SpeechRun(job4,extension!,SpeechOrders()[(permutation-1)%6]);
             CompanyRun(job4,extension!,(permutation-1)%3);
+            CheckHawthorne(job4,SpeechOrders()[(permutation-1)%6]);
+            MilkrootRun(job4,extension!);
         }
     }
     if(chain)
@@ -5303,6 +5321,148 @@ void CheckSpeeches(string job,string order)
     No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
     Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
+QuestCatalog MilkrootCatalog(bool chain)
+{
+    if(chain) CompanyCatalog(true);
+    string[] switches=["OF_MILKROOT","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+        "OF_QUEST_EVENT_ENEMIES","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var key in switches) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66246");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"milkroot-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var key in switches)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            Need(Read(key).Find(66246)==null,"milkroot requires "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(66246)==null && cat.Find(66246) is {IsTrial:true},"milkroot trial");
+    return cat;
+}
+
+void MilkrootRun(string job,QuestCatalog cat)
+{
+    const int id=66246,giver=1000540,desk=2339530,obj=2001902,site=4268415;
+    const string actor="test-character";
+    int zone=152;
+    var s=Fresh(job,cat,null,true);
+    EquipTrialKit(s,job,20);
+    var terrain=manorMaps.FieldMaps[zone].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"milkroot floor missing {x},{y},{z}");
+    var office=Ground(-238.149f,3.544f,283.739f);
+    var rosa=Ground(-485.694f,9.161f,177.203f);
+    var target=Ground(-386.648f,-.008f,192.462f);
+    var feet=office;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        MilkrootTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        MilkrootCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
+        OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int where,int scene,int item=0,int result=1,bool cancel=false,int choice=-1)
+    {
+        var m=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=where,["scene"]=scene,["result"]=result,["cancelled"]=cancel,["choice"]=choice,
+            ["eventItem"]=item,["eobj"]=op=="interact"?obj:0,["raw"]=new JsonArray(result)};
+        if(op=="hand-over") m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=1});
+        var reply=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=reply?["reward"];
+        if ((bool?)reply?["accepted"]!=true) return false;
+        Need((int?)reply?["questId"]==id && (string?)reply?["op"]==op,"milkroot reply identity");
+        if(op!="complete")
+        {
+            // The scene runner uses byte 1 and the trade receipt, including after relog.
+            var e=reply?["entry"];
+            var state=op switch { "accept"=>(1,0,0), "talk"=>(2,16,0), "interact"=>(2,0,0),
+                "hand-over"=>(255,0,giver), _=>throw new InvalidDataException(op) };
+            Need(((int)e!["seq"]!,(int)e["vars"]![1]!,(int)e["reportTradeConfirmed"]!)==state,"milkroot mirror "+op);
+        }
+        return true;
+    }
+    bool Apply(int item=2000571,int place=site,int result=1,bool cancel=false)=>Send("interact",2,0,place,3,item,result,cancel);
+    bool Trade(int item=2000831,int result=1,bool cancel=false)=>Send("hand-over",255,giver,desk,5,item,result,cancel);
+    bool Report(bool cancel=false,int choice=-1)=>Send("complete",255,giver,desk,6,cancel:cancel,choice:choice);
+    Need(!Send("accept",0,giver,desk,0,cancel:true) && Send("accept",0,giver,desk,0),"milkroot offer");
+    feet=target;
+    Need(!Apply() && Active().Seq==1,"Rosa required");
+    feet=rosa;
+    Need(Send("talk",1,1000766,2332547,2) && !Apply(),"receive liquid far from site");
+    Reload();
+    Need(Active().Seq==2 && Active().Counters["UI8BH"]==1,"liquid persisted");
+    feet=target;
+    zone=153;
+    Need(!Apply(),"wrong zone");
+    zone=152;
+    Need(!Apply(2000831) && !Apply(place:4277224) && !Apply(result:0) && !Apply(cancel:true) &&
+        Active().Counters["UI8BH"]==1 && s.QuestFieldSpawns(Op()).Count==0,"invalid use");
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==152?Path.Combine(root,"data/original-client/spawns/152.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"milkroot-"+job+"-"+Op().Id};
+    field=World();
+    long tick=1;
+    var career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    Need(Apply() && !Apply() && Active().Counters["UI8BH"]==0 && Active().Seq==2,"consume once");
+    Need(field.QuestMonsters(actor).Count==1,"spawn on use");
+    field.Leave(actor,"milkroot-reload",tick);
+    Reload();
+    field=World();
+    career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    host.RefreshSpawns();
+    Need(field.QuestSpawnIssues.Count==0 && !Apply(),string.Join(",",field.QuestSpawnIssues));
+    var mob=field.QuestMonsters(actor).Single();
+    Need(QuestHost.TryEventIdentity(mob.Id,out var q,out var step,out var row) &&
+        (q,step,row,mob.BNpcNameId)==(id,2,4277224,33),"enemy identity");
+    No(s.QuestEventEnemyKill(Op(),id,row,33),"direct kill");
+    Need(!host.OnEnemyDefeated(33,"ambient").Any() && !host.OnEnemyDefeated(33,"wrong",mob.Id+"0").Any() &&
+        !host.OnEnemyDefeated(33,"live",mob.Id).Any() && !host.OnEnemyDefeated(34,"wrong-name",mob.Id).Any() && Active().Seq==2,"no unrelated kills");
+    bool killed=false;
+    int seen=0;
+    while(tick<60*180 && !killed)
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+        foreach(var death in field.KillEvents.Skip(seen).ToArray())
+        {
+            seen++;
+            if(death.MonsterId!=mob.Id) continue;
+            var key=death.MonsterId+"-"+death.Generation;
+            Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+            killed=true;
+        }
+    }
+    Need(killed && field.QuestMonsters(actor).Count==0 && Active().Seq==255 && Active().Vars[1]==1,"root drop "+job);
+    field.Leave(actor,"finished",tick);
+    field=null;
+    Reload();
+    Need(!Trade() && s.QuestFieldSpawns(Op()).Count==0,"no remote trade or respawn");
+    feet=office;
+    Need(!Report() && !Trade(2000571) && !Trade(result:0) && !Trade(cancel:true) && Active().Counters["UI8BL"]==1,"keep root");
+    Need(Trade() && !Trade(),"root consumed once");
+    Reload();
+    Need(Active().ReportTradeConfirmed==giver && Active().Vars[1]==0 && !Trade() && !Report(true) && !Report(choice:0),"trade persistence");
+    Need(Report() && (long?)reward?["gil"]==1245 && !Report(),"reward once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"milkroot completion");
+    Console.WriteLine($"PASS milkroot {job} field defeat tick={tick}, reload, trade and reward");
 }
 
 QuestCatalog CompanyCatalog(bool chain)

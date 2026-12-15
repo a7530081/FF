@@ -393,6 +393,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66110 requires room access, scenes and distinct villager counters");
                 continue;
             }
+            if (id==66246 && (!RunService.MilkrootEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66246.json"))))
+            {
+                say("QUEST TRIAL: 66246 requires the milkroot trial, enemy, item, scene and report switches");
+                continue;
+            }
             if (id is 66157 or 66158 &&
                 (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                  !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json")) ||

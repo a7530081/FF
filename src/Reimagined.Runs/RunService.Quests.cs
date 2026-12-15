@@ -25,6 +25,11 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (rules.Catalog.Find(66246) is {} milkroot && MilkrootReady(milkroot) &&
+            log.Active.GetValueOrDefault(66246) is {Seq:2,Station.History:[{Kind:StationObjectives.ActionKind.ApplyLiquid,
+                Target:2001902,Instance:4268415,Item:2000571}]})
+            result.Add(new(66246,2,4277224,33,"\u98df\u8150\u7378",33,20,152,-391.547,-.018,191.454,1.59339,null,
+                "TC Level 4277224 and legacyQuest 152; appearance on use inferred"));
         if (CampReady && rules.Catalog.Find(66157) is {IsTrial:true} camp && IsReceiptStation(camp) &&
             log.Active.GetValueOrDefault(66157) is {Seq:2,Station:{History.Length:>0} journal} &&
             journal.History[0].Instance==4102016)
@@ -137,7 +142,9 @@ public sealed partial class RunService
             return Refuse("accept",questId,"recovery-not-configured");
         bool camp=q.Id==66157 && q.IsTrial;
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
-        if (station && ((!recovery && !camp && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        bool milkroot=q.Id==66246 && q.IsTrial;
+        if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

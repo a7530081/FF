@@ -536,7 +536,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = questId==65808 && ExchangeOn ? p.ReportTradeConfirmed : 0
+            ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
 
@@ -1524,6 +1524,18 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==66246 && q.IsTrial)
+        {
+            if (!RunService.MilkrootEnabled || p.Seq!=255 || npc!=1000540 || st.ReportTradeNpc!=npc ||
+                p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BL")!=1 ||
+                p.Station?.History is not [_,{Kind:StationObjectives.ActionKind.Defeat,Life:>0} kill,
+                    {Kind:StationObjectives.ActionKind.Recover,Item:2000831} drop] || kill.Life!=drop.Life)
+                return (false,"milkroot-required",null);
+            p.Station=null;
+            p.ReportTradeConfirmed=npc;
+            p.Counters["UI8BL"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66154 && q.IsTrial)
         {
             if (!ReportTrades || p.Seq!=255 || npc!=1003929 || st.ReportTradeNpc!=npc ||
@@ -1695,6 +1707,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66047 && q.IsTrial && (!SpeechReady(q) || npc!=1005122)) return "speech-report-unavailable";
         if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
+        if (q.Id==66246 && q.IsTrial && (!RunService.MilkrootEnabled || p.ReportTradeConfirmed!=1000540 ||
+            p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
         if (q.Id==66154 && q.IsTrial && (!ReportTrades || p.ReportTradeConfirmed!=1003929 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if (StoneRoute(q) && (!StoneReady(q) || p.ReportTradeConfirmed!=1002061 ||
