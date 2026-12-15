@@ -12,7 +12,7 @@ OF_QUEST_TRADE_MULTI=1 on both sides, default off; also needs OF_QUEST_ALLOW_HAN
 
 Reads only project files: definitions-e25d.json, playable.json (key order of a listed quest), scenes/<id>.json, npcs/<territory>.json and
 msq-arr.json (the client-lua-static event-item name and scene summary of 66003, whose report trade scene 5 is unbound in the scene map).
-Never writes playable.json, scenes/*, any other trial file, or anything under work/codex.
+Also writes trial/scenes/65856.json. Never writes playable.json, scenes/*, other trials, or work/codex.
 
 Labels (nothing here was played in the client):
   MEASURED-static  NPC ids / names, trade and follow-up scene numbers, event-item ids / names, eventItemVars nibbles, ToDo counters
@@ -22,6 +22,7 @@ Labels (nothing here was played in the client):
 Usage: python -B work/e26/tools/build_trade_multi.py [--check]   (--check: exit 1 when a file on disk differs; 66039 is reported as blocked)
 """
 import copy
+import runpy
 import json
 import os
 import sys
@@ -39,7 +40,7 @@ CAP_SWITCH = {TOKEN: SWITCH, 'quest-battle': 'OF_QUEST_BATTLE'}
 ROWS = [
     dict(questId=66207, mode='per-npc', seq=1, trial=True, status='PILOT (hand-over is its only capability)'),
     dict(questId=65856, mode='per-npc', seq=2, trial=True,
-         status='data row; not offered: also closed by quest-battle and not in station-trial.json (spec A-8); seq 3 has no scene (stops there)'),
+         status='TRIAL: scene 16 after four trades; requires the paired QB18 trial, default closed'),
     dict(questId=66003, mode='single', seq=255, npc=1002631, perTrade=3, tradeScene=5, afterScene=94,
          status='INFERRED link 5 -> 94 (msq-arr scenesSummary: scene 5 npcTrade, scene 94 questReward); scene 5 is in unusedScenes'),
     dict(questId=65938, mode='single', seq=255, npc=1003244, perTrade=1, tradeScene=6, afterScene=90, sceneFrom=(1, 2001257),
@@ -188,6 +189,9 @@ def build():
                                'event-item display from the seeded nibbles; one item per trade'],
                 'pilot': spec['status'],
             }
+            if qid == 65856:
+                cookie = runpy.run_path(os.path.join(ROOT, 'work', 'codex', 'takeover3', 'arr-uldah', 'cookie_trial.py'))
+                files[os.path.join(Q, 'trial', 'scenes', '65856.json')] = cookie['upgrade'](t)
             files[os.path.join(Q, 'trial', '%d.json' % qid)] = t
     files[OUT] = {
         'schema': 1,

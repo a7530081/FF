@@ -129,6 +129,33 @@ def load(qid, root=None):
     return q if isinstance(q, dict) and q.get('questId') == int(qid) and isinstance(q.get('trial'), dict) else None
 
 
+def cookie_route(q, doc):
+    """SubWil066. The legacy trade-only definition is insufficient for an offer."""
+    try:
+        if (q['questId'] != 65856 or q['trial']['cookieBattle'] != 18 or doc['questId'] != 65856
+                or doc['override']['cookieBattle'] != 18 or q['requirements']['previous'] != [65843]
+                or q['capabilities'] != ['hand-over','quest-battle','hand-over-multi']
+                or [s['seq'] for s in q['steps']] != [0,1,2,3,4,5,6,255]
+                or q['steps'][5]['questBattleId'] != 18):
+            return False
+        for seq, npc, head in [(0,1001578,0),(1,1002947,2),(2,1002948,3),(2,1002949,6),(2,1002950,9),
+                              (2,1002951,12),(3,1002947,16),(4,1002955,17),(6,1002947,27),(255,1001353,28)]:
+            step = q['steps'][seq if seq != 255 else -1]
+            it, = [i for i in doc['interactions'] if i['sequence']==seq and i['actor']['id']==npc]
+            rule, = [i for i in step['interactions'] if i['actorId']==npc]
+            expected = [head,head+1] if seq in (0,2) else [head]
+            if (it['headScene'] != head or rule['headScene'] != head
+                    or npc not in [n['enpcBaseId'] for n in step['targetEnpc']]
+                    or [p['scene'] for p in it['playPlan']] != expected
+                    or [p['scene'] for p in it['scenes']] != expected
+                    or (seq == 2 and [(t['eventItemId'],t.get('count',1)) for t in it['tradeItems']] != [(2000239,1)])
+                    or (it['scenes'][0].get('startsQuestBattle') or {}).get('questBattleId') != (18 if seq==4 else None)):
+                return False
+        return True
+    except (TypeError, KeyError, ValueError, AttributeError, IndexError):
+        return False
+
+
 def apply(plans, log=None, root=None):
     """Add the trial quests to an already loaded QuestPlans (in memory only). Returns the ids added."""
     log = log or (lambda s: None)
@@ -459,6 +486,16 @@ def apply(plans, log=None, root=None):
         if q is None:
             log('TRIAL quest %d: no trial file data/original-client/quests/trial/%d.json; not added' % (qid, qid))
             continue
+        if qid == 65856 and os.environ.get('OF_QB18_TRIAL') == '1':
+            import qb_prompt
+            try:
+                with open(os.path.join(root or TRIAL_DIR, 'scenes', '65856.json'), encoding='utf-8') as f:
+                    valid = cookie_route(q, json.load(f))
+            except (OSError, ValueError):
+                valid = False
+            if not valid or not qb_prompt.quest_served(qid):
+                log('TRIAL 65856 requires matched cookie scenes, four trades and bound QB18')
+                continue
         if qid in plans.quests:
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue

@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QB18_TRIAL','OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -3004,12 +3004,41 @@ for item in (0, 4195, 4196):
         check('banquet closes once', not b.evflow.open and names(b).count('EventFinish') == 3)
 env()
 
-# Isolated post-65843 candidate: the scene map and the definition must be paired.
-env(**dict(TRIAL, QUEST_TRIAL='65856', QUEST_TRADE_MULTI='1', QUEST_EOBJ='1'))
-b = bridge(141, active=[(65856, 2)], completed=[65843], level=9)
-gap = os.path.join(bf.DATA, 'quests', 'e27-gap-data-5')
-b.evflow.plans.quests[65856] = evf.load_json(os.path.join(gap, '65856.json'))
-b.evflow.scene_docs = b.evflow.plans.scene_docs = evf.sf.SceneDocs(os.path.join(gap, 'scenes'))
+# SubWil066 uses the installed trial, not a substituted plan or a patched binding.
+cookies = dict(TRIAL, QUEST_TRIAL='65856', QUEST_TRADE_MULTI='1', QB18_TRIAL='1')
+for key in ('QUEST_TRIAL','QUEST_TRADE_MULTI','QUEST_ALLOW_HANDOVER','SCENES_NEW','QUEST_VARS','DUTY','QB_PROMPT','QUEST_BATTLE','QB18_TRIAL'):
+    env(**dict(cookies, **{key:'0'}))
+    check('QB18: closed without '+key, not qbp.quest_served(65856))
+for change in (dict(QB_WIRE='seq=early'),dict(QB_WIRE='noenemies'),dict(QB_BIND='strict'),dict(QUEST_VARS_SEED='off')):
+    env(**dict(cookies, **change))
+    check('QB18: closed for '+str(change), not qbp.quest_served(65856))
+env(**dict(cookies,QB18_TRIAL='0'))
+b = bridge(141, active=[(65856,4)], completed=[65843], level=9)
+talk(b, actors[1002955], 65856)
+check('QB18 disabled trial never opens the prompt', not b.evflow.open and not plays(b) and not ops(b))
+env(**cookies)
+import quest_trial as cookie_trial
+cookie_q = cookie_trial.load(65856)
+cookie_map = evf.load_json(os.path.join(cookie_trial.TRIAL_DIR,'scenes','65856.json'))
+check('QB18 paired route', cookie_trial.cookie_route(cookie_q,cookie_map))
+for missing in (1,2,3,4,6,255):
+    partial = dict(cookie_map, interactions=[i for i in cookie_map['interactions'] if i['sequence'] != missing])
+    check('QB18 missing scene group %d rejected' % missing, not cookie_trial.cookie_route(cookie_q,partial))
+b = bridge(141, completed=[65843], level=9)
+check('QB18 available after ore while binding unchanged', available(65856) and stn.instance_quests()[65856]['waive'] is False, b.build_logs[-6:])
+talk(b, actors[1001578], 65856)
+check('QB18 offer', plays(b)==[0])
+ret(b,65856,0,[1,0,0])
+check('QB18 accept', [op['op'] for op in ops(b)]==['accept'])
+answer(b,entry=entry(65856,1))
+check('QB18 follow-up', plays(b)==[0,1])
+ret(b,65856,1,[0,0])
+talk(b,actors[1002947],65856)
+check('QB18 briefing', plays(b)[-1:]==[2])
+ret(b,65856,2,[0,0])
+check('QB18 request cookies', ops(b)[-1]['op']=='talk')
+answer(b,entry=entry(65856,2,counters=dict(UI8CL=4)))
+b.link.msgs.clear()
 delivered, marks = [], {}
 for child, head, nibble in [(1002948, 3, 'UI8AL'), (1002949, 6, 'UI8BH'), (1002950, 9, 'UI8BL'), (1002951, 12, 'UI8CH')]:
     talk(b, actors[child], 65856)
@@ -3035,28 +3064,45 @@ check('QB18: after all four only Wystan scene 16, no extra delivery', plays(b)[-
 ret(b, 65856, 16, [0, 0])
 check('QB18: confirm candidate talk', ops(b)[-1]['op'] == 'talk' and ops(b)[-1]['npc'] == 1002947)
 answer(b, entry=entry(65856, 4))
-for npc in (1002952, 1002955):
+b.c.sent.clear()
+talk(b, actors[1002952], 65856)
+check('QB18 guard cannot prompt', not plays(b) and not b.evflow.open and len(ops(b))==5)
+b.evmirror.active[65856]['vars'][0]=1
+talk(b, actors[1002955], 65856)
+check('QB18 AL blocks repeat', not plays(b) and not b.evflow.open and len(ops(b))==5)
+b.evmirror.active[65856]['vars'][0]=0
+for accepted,choose in ((False,1),(True,0),(True,1)):
     b.c.sent.clear()
-    talk(b, actors[npc], 65856)
-    check('QB18: disabled prompt cannot trap active player at %d' % npc,
-          not b.evflow.open and 17 not in plays(b) and len(ops(b)) == 5 and b.evmirror.active[65856]['seq'] == 4, names(b))
-# No production waiver. Test the proposed prompt independently of the disabled configuration.
-from unittest.mock import patch
-candidate = dict(stn.instance_quests())
-candidate[65856] = dict(candidate[65856], waive=True)
-with patch.object(stn, 'instance_quests', return_value=candidate):
-    for choose in (0, 1):
-        b.c.sent.clear()
-        talk(b, actors[1002955], 65856)
-        check('QB18 candidate Wystan scene 17', plays(b) == [17])
-        client_ct(b, ct(qb=18))
-        query = qops(b, 'battle-check')[-1]
-        check('QB18 prompt target', (query['questId'], query['seq'], query['npc'], query['questBattleId']) == (65856, 4, 1002955, 18))
-        check_answer(b, True)
-        ret(b, 65856, 17, [choose])
-        check('QB18 candidate choice %d' % choose, len(qops(b, 'battle-enter')) == choose and
-              (choose or not b.evflow.open) and b.evmirror.active[65856]['seq'] == 4)
-check('QB18 remains closed after isolated branch', not qbp.quest_served(65856))
+    talk(b, actors[1002955], 65856)
+    check('QB18 Wystan scene 17', plays(b) == [17])
+    client_ct(b, ct(qb=18))
+    query = qops(b, 'battle-check')[-1]
+    check('QB18 prompt target', (query['questId'], query['seq'], query['npc'], query['questBattleId'],query['instance']) == (65856, 4, 1002955, 18,3817007))
+    check_answer(b, accepted)
+    ret(b, 65856, 17, [choose])
+    check('QB18 check %s choice %d' % (accepted,choose), len(qops(b, 'battle-enter')) == int(accepted and choose) and
+          ((accepted and choose) or not b.evflow.open) and b.evmirror.active[65856]['seq'] == 4)
+enter18, = qops(b,'battle-enter')
+check('QB18 entry instance', enter18['instance']==3817007 and enter18['npc']==1002955)
+b = bridge(141,active=[(65856,5)],completed=[65843],level=9)
+talk(b,actors[1002947],65856)
+check('QB18 no talk before victory', not plays(b) and not ops(b) and not b.evflow.open)
+b.r_quest_update(dict(type='quest-update',entry=entry(65856,6)))
+talk(b,actors[1002947],65856)
+check('QB18 victory talk',plays(b)==[27])
+ret(b,65856,27,[0,0])
+check('QB18 returns to Wystan',ops(b)[-1]['op']=='talk' and ops(b)[-1]['npc']==1002947)
+answer(b,entry=entry(65856,255))
+b = bridge(130,active=[(65856,255)],completed=[65843],level=9)
+talk(b,obj(3146810),65856)
+check('QB18 report', plays(b)==[28])
+ret(b,65856,28,[1,0,0])
+check('QB18 report once', [m['op'] for m in ops(b)]==['complete'])
+answer(b,cleared=True,completeFlag=True)
+talk(b,obj(3146810),65856)
+check('QB18 complete once',65856 in b.evmirror.completed and not b.evflow.open and len(ops(b))==1)
+env(**dict(cookies,QB18_TRIAL='0'))
+check('QB18 closes when opt-in is removed', not qbp.quest_served(65856))
 env()
 
 src = open(os.path.join(HERE, 'bridge_front.py'), encoding='utf-8').read()

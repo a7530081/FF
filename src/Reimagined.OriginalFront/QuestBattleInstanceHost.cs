@@ -155,7 +155,17 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         var id = q.Id;
         if (!DutyOn()) return ("quest-battle-needs-duty", null, "");                       // the director code of the front is guarded by OF_DUTY=1
         if (!table.TryGetValue(id, out var def) || def.QuestBattleId != questBattleId) return ("not-in-allow-list", null, "");
-        if (!def.Waive) return ("quest-battle-disabled", null, "");
+        if (id==65856)
+        {
+            if (!q.IsTrial || !quests.Battles.Served(id)) return ("quest-battle-disabled",null,"");
+            if (atBattle || entry.Seq!=4 || step.Type!="talk" || !step.TargetNpcs.SequenceEqual([1002955]) ||
+                entry.Counters.GetValueOrDefault("UI8AL")!=0 || npc!=1002955 || instance!=3817007 ||
+                eobj!=0 || SourceTerritory?.Invoke()!=141 || questBattleId!=18 || !def.AllBound ||
+                def is not {PromptSeq:4,BattleSeq:5,HostTerritoryId:141,TerritoryTypeId:248,Cfc:312,LevelSync:13,
+                    Enemies:[{Param:"INIT_POP_01",LevelRow:3872242,BNpcBaseId:549,BNpcNameId:30}]} ||
+                tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)) return ("wrong-cookie-prompt",null,"");
+        }
+        else if (!def.Waive) return ("quest-battle-disabled", null, "");
         if (InOpening()) return ("opening-territory", null, "");
         if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
         if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");
@@ -344,7 +354,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
             if (q is not null && entry is not null)
             {
-                if (q.Id is 65950 or 66080 && q.IsTrial)
+                if (q.Id is 65856 or 65950 or 66080 && q.IsTrial)
                 {
                     var answer=runs.QuestBattleResult(op("quest-battle-result"),q.Id,b.Def.QuestBattleId,true);
                     if (answer.Accepted) applied.Add(answer);
@@ -366,7 +376,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                     }
                 }
                 var now = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-                if (b.Def.QuestId is not (65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
+                if (b.Def.QuestId is not (65856 or 65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
                     applied.Add(runs.QuestBattleResult(op("quest-battle-result"), b.Def.QuestId, b.Def.QuestBattleId, true));
             }
         }

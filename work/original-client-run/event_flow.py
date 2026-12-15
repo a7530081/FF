@@ -918,9 +918,10 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36') and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             qid, seq, battle, scene, zone = {
+                'uldah-qb18': (65856, 4, 18, 17, 141),
                 'limsa-qb24': (65950, 3, 24, 4, 135),
                 'limsa-qb29': (66005, 4, 29, 19, 134),
                 'limsa-qb36': (66080, 2, 36, 4, 138),
@@ -928,7 +929,7 @@ class EventFlow:
             active = self.mirror.active.get(qid) or {}
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
                     or reply.get('qb') != battle or reply.get('scene') != scene or self.table.territory != zone
-                    or active.get('seq') != seq or (qid in (65950,66080) and active['vars'][0] & 15)
+                    or active.get('seq') != seq or (qid in (65856,65950,66080) and active['vars'][0] & 15)
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
                 sst.rules.clear()
             else:
@@ -1442,6 +1443,19 @@ class EventFlow:
                 it=dict(it,scenes=[dict(it['scenes'][0],role=mode)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,mode)
+            return
+        if qid == 65856 and plan.get('trial') and act and act['seq'] == 4:
+            # Only ACTOR6 at the ruins asks about QB18. AL is the battle flag in this phase.
+            st = self.plans.step(qid, 4)
+            it = scene_interaction(self.scene_docs, qid, st, base)
+            if (base != 1002955 or self.table.territory != 141 or s.target != ((1 << 32) | 3817007)
+                    or act['vars'][0] & 15 or not it or it['headScene'] != 17
+                    or [sc['scene'] for sc in it['scenes']] != [17]
+                    or (it['scenes'][0].get('startsQuestBattle') or {}).get('questBattleId') != 18):
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=4, promptInstance=3817007)
+            self._scene_begin(s, step, it, 'uldah-qb18')
             return
         if qid == 66080 and plan.get('trial'):
             # ManSea007. Scene 4 is the western La Noscea prompt, never the city's trade follow-up.

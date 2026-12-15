@@ -154,6 +154,11 @@ def allow_list(path=None):
     return _list_cache[key]
 
 
+def _cookie_enabled(b):
+    import qb_prompt
+    return qb_prompt.cookie_binding(b)
+
+
 def instance_quests(path=None):
     """E27 quest-battle: {quest id: battle entry} of instance-bindings.json, only in OF_QUEST_BATTLE=instance ({} otherwise or when unreadable)."""
     if battle_mode() != 'instance':
@@ -242,7 +247,7 @@ def apply(plans, supported, log=None, path=None):
     if medrod and medrod.get('trial') and on('emote') and medrod.get('capabilities') == ['emote']:
         entries[69399] = dict(questId=69399, listed=False)
     for qid, b in instance_quests().items():     # E27 quest-battle (instance mode only): the battle capability of the instance quests
-        if b.get('waive') is False:              # E28 (E27 review S7): a battle marked waive:false keeps its quest closed (e.g. 65856 seq 3 has no scene)
+        if b.get('waive') is False and not (qid == 65856 and _cookie_enabled(b)):
             log('STATION quest %d: instance battle QB%d is marked waive:false (%s); its capability is not waived'
                 % (qid, b['questBattleId'], b.get('waiveReason') or 'instance-bindings.json'))
             continue

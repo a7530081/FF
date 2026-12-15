@@ -87,12 +87,27 @@ def capability_on(env=None):
     return on(env) and (env.get('OF_QUEST_BATTLE') or '').strip().lower() == 'instance' and env.get('OF_DUTY') == '1'
 
 
+def cookie_binding(b, env=None):
+    """The caller still checks enemy readiness. Never mutate the shared waive:false row."""
+    env = os.environ if env is None else env
+    return (env.get('OF_QB18_TRIAL') == '1' and '65856' in [v.strip() for v in env.get('OF_QUEST_TRIAL','').split(',')]
+            and all(env.get(k)=='1' for k in ('OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_TRADE_MULTI'))
+            and capability_on(env) and (env.get('OF_QB_BIND') or '').strip().lower() != 'strict'
+            and (env.get('OF_QUEST_VARS_SEED') or '').strip().lower() != 'off'
+            and not {'noenemies','seq=early'}.intersection(v.strip().lower() for v in env.get('OF_QB_WIRE','').split(','))
+            and (b.get('questId'),b.get('questBattleId'),b.get('promptSeq'),b.get('battleSeq'),
+                 b.get('hostTerritoryId'),b.get('territoryTypeId'),b.get('cfc')) == (65856,18,4,5,141,248,312)
+            and any(a.get('kind')=='npc' and a.get('id')==1002955 for a in b.get('promptActors',[]))
+            and [(x.get('levelRow'),x.get('bnpcBaseId'),x.get('bnpcNameId'),x.get('status'))
+                 for x in b.get('enemies',[])] == [(3872242,549,30,'bound')])
+
+
 def battle_entry_served(b, env=None):
     """Enemy gate of one instance-bindings.json battle entry, the same rule as QuestBattleInstanceHost.Enter: every enemy bound (status bound
-    and a BNpcName id; with OF_QB_BIND=strict a data-level row (bindingLevel data, nameplate check OPEN) does not count), or names=candidate in OF_QB_WIRE and every enemy has a candidate id and name. `waive: false` (spec 4.5) is never served.
+    and a BNpcName id; with OF_QB_BIND=strict a data-level row (bindingLevel data, nameplate check OPEN) does not count), or names=candidate in OF_QB_WIRE and every enemy has a candidate id and name. Only the gated cookie trial can serve a closed binding.
     `noenemies` is a measurement token and does not make a quest playable."""
     env = os.environ if env is None else env
-    if b is None or b.get('waive') is False:
+    if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
     en = b.get('enemies') or []
     if not en:
@@ -268,7 +283,7 @@ def on_client_trigger(b, p):
         # the same fields as the battle-enter the run sends after Yes (scene_flow.SceneRun.on_return + station_flow.rewrite_rules)
         msg = dict(type='quest-op', ctx=st['ctx'], op='battle-check', questId=run.q, questBattleId=qb, seq=run.it.get('sequence'), npc=run.npc or 0,
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36'):
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18'):
             msg['instance'] = s.ctx['promptInstance']
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
         if getattr(b, 'link', None) is not None:

@@ -497,6 +497,12 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65856 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
+            q.Trade?.At(2) is not {PerNpc:true,Need:4,ItemVar:"UI8CL",Counter:"UI8AH"} ||
+            q.Step(3) is not {Type:"talk",TargetNpcs:[1002947]} ||
+            q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
+            q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
+            q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
         if (q.Id==65843 && q.IsTrial && q.Step(1) is {Type:"kill"} ore && !OreStep(ore)) return "ore-invalid-placement";
         if (q.Id==65697 && q.IsTrial && log.Active.ContainsKey(65692)) return "relic-conflict";
         if (q.Id==65923 && q.IsTrial && log.Active.ContainsKey(65695)) return "cargo-conflict";
@@ -931,6 +937,18 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==65856 && q.IsTrial)
+        {
+            if (!Catalog.Battles.Served(q.Id) || questBattleId!=18 || p.Seq!=4 || st?.Type!="talk" ||
+                !st.TargetNpcs.SequenceEqual([1002955]) || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
+                q.NextSeq(4)!=5 || q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
+                q.NextSeq(5)!=6 || q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})
+                return (false,"wrong-cookie-battle",null);
+            if (!won) return (false,"battle-lost",View(q.Id,p));
+            Advance(q,p);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         // Only the instance victory can advance both the Swiftperch prompt and the result listener.
         if (q.Id==66080 && q.IsTrial)
         {
@@ -1212,7 +1230,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
-        if (q.IsTrial && (q.Id,p.Seq) is (65950,3) or (66080,2)) return (false,"instance-result-required",null);
+        if (q.IsTrial && (q.Id,p.Seq) is (65856,4) or (65950,3) or (66080,2)) return (false,"instance-result-required",null);
         if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
             return (false,"workshop-ride-required",null);
         if (q.Id==66422 && q.IsTrial && p.Seq==1)

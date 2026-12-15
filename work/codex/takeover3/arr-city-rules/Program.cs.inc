@@ -60,7 +60,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -403,6 +403,12 @@ if(limsaEnvoyOnly)
     return;
 }
 
+if(limsaBattleOnly && args[2]=="--uldah-cookie")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    CookieFieldCheck.Run(root,tmp,StageWaves);
+    return;
+}
 if(limsaBattleOnly && args[2]=="--limsa-qb36")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -749,7 +755,7 @@ File.WriteAllText(orePath,baseDoc.ToJsonString());
 var oreTrial=QuestCatalog.LoadTrial(orePath,original);
 Need(trial.Find(65843)==null && oreTrial.Find(65843)!=null,"isolated ore catalog");
 
-var cookie=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-data-5/65856.json")))!;
+var cookie=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/trial/65856.json")))!;
 baseDoc["quests"]!.AsArray().Add(cookie);
 var cookiePath=Path.Combine(sandbox,"cookie-catalog.json");
 File.WriteAllText(cookiePath,baseDoc.ToJsonString());
@@ -5660,6 +5666,20 @@ void CheckStone(string job,string order)
 
 void CheckCookie(string job)
 {
+    string[] keys=["OF_QB18_TRIAL","OF_QUEST_TRIAL","OF_QUEST_BATTLE","OF_QB_PROMPT","OF_DUTY","OF_QUEST_VARS",
+        "OF_QUEST_VARS_SEED","OF_QUEST_TRADE_MULTI","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QB_BIND","OF_QB_WIRE"];
+    var before=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,key switch {
+            "OF_QUEST_TRIAL"=>"65856","OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>null,_=>"1"});
+        RunCookie(job,QuestCatalog.LoadTrial(cookiePath,original));
+    }
+    finally { foreach(var (key,value) in before) Environment.SetEnvironmentVariable(key,value); }
+}
+
+void RunCookie(string job,QuestCatalog cookieTrial)
+{
     const int id=65856;
     var s=Fresh(job,cookieTrial,oldTable,true);
     // Synthetic XP isolates the scene/quest chain. Do not mark natural leveling as tested.
@@ -5683,23 +5703,23 @@ void CheckCookie(string job)
     var pending=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     var battle=new QuestBattleInstanceHost(defs,cookieTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
     {
-        DutyOn=()=>true,
+        DutyOn=()=>true, SourceTerritory=()=>141,
         EnterWorld=(def,story,comp)=>
         {
             Need(def.TerritoryTypeId==248 && def.Cfc==312 && story.Enemies.Count()==1,"QB18 world");
             return (null,new QuestBattleSpot(def.HostTerritoryId,1,2,3,0.5));
         }
     };
-    Need(battle.Check(q,pending,step,false,18,1002955,0).Reason=="quest-battle-disabled","real waiver");
-    // Override only this local dictionary, after checking the actual disabled entry.
-    defs[id]=defs[id] with { Waive=true, PromptActors=[("npc",1002955)] };
-    No(battle.Enter(q,pending,step,false,18,1002952,0,0),"guard is not Wystan");
+    Environment.SetEnvironmentVariable("OF_QB18_TRIAL","0");
+    Need(battle.Check(q,pending,step,false,18,1002955,0,3817007).Reason=="quest-battle-disabled","real waiver");
+    Environment.SetEnvironmentVariable("OF_QB18_TRIAL","1");
+    No(battle.Enter(q,pending,step,false,18,1002952,0,3817007),"guard is not Wystan");
     foreach(var outcome in new[]{"lost","won"})
     {
-        Yes(battle.Enter(q,pending,step,false,18,1002955,0,0),"QB18 in isolated table");
+        Yes(battle.Enter(q,pending,step,false,18,1002955,0,3817007),"QB18 in trial");
         Need(battle.TakePendingEnter()!=null,"QB18 entry");
         var result=battle.Result(outcome)!.Value;
-        Need(result.Quest.Count==(outcome=="won"?2:0) && result.Quest.All(x=>x.Accepted),"QB18 result");
+        Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB18 result");
         Need(battle.Return()!=null && Seq()==(outcome=="won"?6:4),"QB18 return");
     }
     No(s.QuestComplete(Op(),id,1001353,-1),"post-battle stage required");

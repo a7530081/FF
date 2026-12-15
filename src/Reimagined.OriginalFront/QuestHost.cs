@@ -219,6 +219,14 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==65856 && name is "accept" or "talk" or "hand-over" or "complete" &&
+                            (!QuestBattlePrompt.CookieTrial || CurrentTerritory?.Invoke()!=(name=="complete"?130:141)) =>
+                            new QuestOutcome(name,q,false,"cookie-route-unavailable",null,false,false,null,[]),
+                        "hand-over" when q==65856 && (I("seq")!=2 || (bool?)m["cancelled"]==true ||
+                            m["raw"] is not JsonArray {Count:>0} confirm || (int?)confirm[0]!=1 ||
+                            m["items"] is not JsonArray {Count:1} cookies || cookies[0] is not JsonObject cookie ||
+                            (int?)cookie["eventItemId"]!=2000239 || ((int?)cookie["count"]??1)!=1) =>
+                            new QuestOutcome(name,q,false,"invalid-cookie-delivery",null,false,false,null,[]),
                         _ when q==65843 && OreTrial && name is "accept" or "complete" or "interact" &&
                             CurrentTerritory?.Invoke()!=141 =>
                             new QuestOutcome(name,q,false,"wrong-ore-zone",null,false,false,null,[]),
@@ -292,7 +300,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"wrong-qb11-phase",null,false,false,null,[]),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
-                        "battle-result" when q is 66080 or 65950 or 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
+                        "battle-result" when q is 65856 or 66080 or 65950 or 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" when I("cfcId") is 16 or 830 &&

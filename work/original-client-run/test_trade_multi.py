@@ -160,9 +160,9 @@ spec = importlib.util.spec_from_file_location('build_trade_multi', os.path.join(
 gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
 built = gen.build()
 check('trade-multi.json, trial/66207.json and trial/65856.json are exactly what build_trade_multi.py writes (%d files)' % len(built),
-      len(built) == 3 and all(os.path.isfile(p) and open(p, encoding='utf-8', newline='').read() == gen.text(o) for p, o in built.items()))
-check('the generator writes only trade-multi.json and the two new trial files',
-      sorted(os.path.relpath(p, QDIR).replace('\\', '/') for p in built) == ['trade-multi.json', 'trial/65856.json', 'trial/66207.json'])
+      len(built) == 4 and all(os.path.isfile(p) and open(p, encoding='utf-8', newline='').read() == gen.text(o) for p, o in built.items()))
+check('the generator writes only the table, two trials and the paired QB18 scene document',
+      sorted(os.path.relpath(p, QDIR).replace('\\', '/') for p in built) == ['trade-multi.json', 'trial/65856.json', 'trial/66207.json', 'trial/scenes/65856.json'])
 check('66039 produces no row and no trial file (QuestCatalog.Load would throw); it is listed as blocked',
       66039 not in TABLE and [b['questId'] for b in evf.load_json(TABLE_PATH)['blocked']] == [66039]
       and not os.path.isfile(os.path.join(QDIR, 'trial', '66039.json')))
@@ -174,6 +174,9 @@ check('rows: 66207 / 65856 per-npc with every target NPC once (names verbatim fr
               for q in (66207, 65856))
       and TABLE[66207]['name'] == DEFS[66207]['name'] == '美味的慰勞品' and TABLE[65856]['name'] == '成功的兩面')
 TRIAL = {q: evf.load_json(os.path.join(QDIR, 'trial', '%d.json' % q)) for q in (66207, 65856)}
+check('65856 upgraded independently of the 66207 pilot',
+      TRIAL[65856]['trial']['cookieBattle'] == 18 and TRIAL[65856]['sceneMapFile'] == 'trial/scenes/65856.json'
+      and 'cookieBattle' not in TRIAL[66207]['trial'])
 check('the two trial files carry the closed token hand-over-multi and no kill row',
       TRIAL[66207]['capabilities'] == ['hand-over', tm.TOKEN] and TRIAL[65856]['capabilities'] == ['hand-over', 'quest-battle', tm.TOKEN]
       and all(not s['kills'] for q in TRIAL.values() for s in q['steps']))
@@ -246,7 +249,7 @@ check('all three switches: 66207 offered at Lv4 with 66131 done (token removed i
       evf._available(b.evflow.plans, b.evmirror, 66207) and b.evflow.plans.get(66207)['capabilities'] == ['hand-over']
       and b.evflow.plans.get(66207)['tradeMulti'] == [tm.TOKEN] and any('TRADE-MULTI quest 66207' in x and 'enabled' in x for x in b.build_logs)
       and evf.load_json(os.path.join(QDIR, 'trial', '66207.json'))['capabilities'] == ['hand-over', tm.TOKEN])
-check('65856 stays off the offer list: quest-battle is still closed (spec A-8 needs a station-trial row)',
+check('65856 stays off the offer list without QB18 instance support',
       not evf._available(b.evflow.plans, b.evmirror, 65856) and evf.unsupported_capabilities(b.evflow.plans.get(65856)) == ['quest-battle']
       and any('65856' in x and 'still closed by quest-battle' in x for x in b.build_logs))
 b2 = bridge(141, completed=[], level=4)

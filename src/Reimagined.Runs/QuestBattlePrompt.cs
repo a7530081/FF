@@ -68,6 +68,57 @@ public static class QuestBattlePrompt
         public bool AllBound => StrictBind ? AllBoundStrict : AllBoundAnyLevel;
     }
 
+    // Keep the shared waiver closed. Both a named trial and the paired scene/quest data are required.
+    public static bool CookieTrial => On && !StrictBind && TradeMulti.On && QuestVars.On && QuestVars.SeedOn &&
+        Environment.GetEnvironmentVariable("OF_QB18_TRIAL")=="1" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("65856") &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    private static bool CookieData(string path)
+    {
+        var folder=Path.Combine(Path.GetDirectoryName(path)??"", "..","quests","trial");
+        try
+        {
+            using var quest=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(folder,"65856.json")));
+            using var scenes=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(folder,"scenes","65856.json")));
+            var q=quest.RootElement;
+            var s=scenes.RootElement;
+            if (q.GetProperty("questId").GetInt32()!=65856 || s.GetProperty("questId").GetInt32()!=65856 ||
+                q.GetProperty("trial").GetProperty("cookieBattle").GetInt32()!=18 ||
+                s.GetProperty("override").GetProperty("cookieBattle").GetInt32()!=18 ||
+                !q.GetProperty("requirements").GetProperty("previous").EnumerateArray().Select(v=>v.GetInt32()).SequenceEqual([65843]) ||
+                !q.GetProperty("capabilities").EnumerateArray().Select(v=>v.GetString()).SequenceEqual(["hand-over","quest-battle","hand-over-multi"])) return false;
+            var steps=q.GetProperty("steps").EnumerateArray().ToDictionary(x=>x.GetProperty("seq").GetInt32());
+            if (!steps.Keys.SequenceEqual([0,1,2,3,4,5,6,255]) || steps[5].GetProperty("questBattleId").GetInt32()!=18) return false;
+            foreach (var (seq,npc,scene) in new[]{(0,1001578,0),(1,1002947,2),(2,1002948,3),(2,1002949,6),(2,1002950,9),
+                (2,1002951,12),(3,1002947,16),(4,1002955,17),(6,1002947,27),(255,1001353,28)})
+            {
+                var rule=steps[seq].GetProperty("interactions").EnumerateArray().Single(t=>t.GetProperty("actorId").GetInt32()==npc);
+                var it=s.GetProperty("interactions").EnumerateArray().Single(t=>t.GetProperty("sequence").GetInt32()==seq &&
+                    t.GetProperty("actor").GetProperty("id").GetInt32()==npc);
+                int[] expected=seq is 0 or 2 ? [scene,scene+1] : [scene];
+                if (!steps[seq].GetProperty("targetEnpc").EnumerateArray().Any(t=>t.GetProperty("enpcBaseId").GetInt32()==npc) ||
+                    rule.GetProperty("headScene").GetInt32()!=scene || it.GetProperty("headScene").GetInt32()!=scene ||
+                    !it.GetProperty("playPlan").EnumerateArray().Select(p=>p.GetProperty("scene").GetInt32()).SequenceEqual(expected) ||
+                    !it.GetProperty("scenes").EnumerateArray().Select(p=>p.GetProperty("scene").GetInt32()).SequenceEqual(expected))
+                    return false;
+                var qb=it.GetProperty("scenes")[0].TryGetProperty("startsQuestBattle",out var start) &&
+                    start.ValueKind==JsonValueKind.Object ? start.GetProperty("questBattleId").GetInt32() : 0;
+                if (qb!=(seq==4?18:0)) return false;
+                if (seq==2)
+                {
+                    var item=it.GetProperty("tradeItems").EnumerateArray().Single();
+                    if (item.GetProperty("eventItemId").GetInt32()!=2000239 ||
+                        item.TryGetProperty("count",out var count) && count.GetInt32()!=1) return false;
+                }
+            }
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException
+            or KeyNotFoundException or FormatException or ArgumentException) { return false; }
+    }
+
     public sealed class BattleTable(IReadOnlyDictionary<int, BattleGate> byQuest)
     {
         public static readonly BattleTable Empty = new(new Dictionary<int, BattleGate>());
@@ -75,7 +126,10 @@ public static class QuestBattlePrompt
 
         /// <summary>The quest's battle can be served now: <see cref="On"/>, listed, not waive:false, every enemy bound (or names=candidate and every
         /// enemy a candidate). The measurement token noenemies never makes a quest playable.</summary>
-        public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) && g.Waive && (g.AllBound || (CandidateNames && g.AllCandidate));
+        private bool CookieReady { get; init; }
+        public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
+            (questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
+             g.Waive && (g.AllBound || (CandidateNames && g.AllCandidate)));
 
         public IReadOnlyList<int> ServedQuests() => byQuest.Keys.Where(Served).Order().ToArray();
 
@@ -94,7 +148,7 @@ public static class QuestBattlePrompt
                 var waive = !(b.TryGetProperty("waive", out var w) && w.ValueKind == JsonValueKind.False);
                 d[N(b, "questId")] = new BattleGate(N(b, "questId"), N(b, "questBattleId"), waive, bound, strict, cand);
             }
-            return new BattleTable(d);
+            return new BattleTable(d) { CookieReady=CookieTrial && CookieData(path) };
         }
     }
 }

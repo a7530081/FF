@@ -377,6 +377,30 @@
      ],
      "startsQuestBattle": null,
      "completesStep": true
+    },
+    {
+     "actorId": 1002947,
+     "actorName": "維斯坦",
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": [
+      "MEASURED data/story/scenes/65856.json hooks.IsAcceptEvent order: SEQ_2 ... ACTOR1 last",
+      "INFERRED speaker key WYSTAN = 維斯坦 (target param 1 of every Talk in the scene)",
+      "MEASURED scene 15 text: 把「可愛的生薑餅乾」交給孩子們 (repeat while seq 2)"
+     ]
     }
    ],
    "targetEobj": [],
@@ -411,7 +435,32 @@
    ],
    "kills": [],
    "scenes": [],
-   "interactions": [],
+   "interactions": [
+    {
+     "actorId": 1002947,
+     "actorName": "維斯坦",
+     "trigger": "talk",
+     "headScene": 16,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": [
+      "MEASURED scene 16 text: 辛苦了，謝謝你。孩子們已經回家去了 ... 就來希拉狄哈遺跡吧！ (after all four children took the cookies)",
+      "INFERRED speaker key WYSTAN = 維斯坦 ACTOR1 1002947 (target param 1 of every Talk in the scene)",
+      "MEASURED seq 1 and seq 3 are not in the IsAcceptEvent chain (plain talk listeners); scene 16 creates ACTOR15/ACTOR16 itself (the 銅刃團 sentries), so it is not the ACTOR7 1002952 scene"
+     ]
+    }
+   ],
    "targetEobj": [],
    "areaRows": [],
    "journalText": "可愛的生薑餅乾發完了。向金庫靈柩亭裡的維斯坦報告。"
@@ -449,42 +498,13 @@
      "actorId": 1002955,
      "actorName": "維斯坦",
      "trigger": "talk",
-     "headScene": 15,
-     "confidence": "order-dp",
+     "headScene": 17,
+     "confidence": "order-exact",
      "playPlan": [
-      {
-       "scene": 15,
-       "playAfter": null,
-       "when": null
-      }
-     ],
-     "hasCutscene": false,
-     "handsOverItems": false,
-     "tradeItems": [],
-     "startsQuestBattle": null,
-     "completesStep": true
-    },
-    {
-     "actorId": 1002952,
-     "actorName": "銅刃團衛兵",
-     "trigger": "talk",
-     "headScene": 16,
-     "confidence": "structure",
-     "playPlan": [
-      {
-       "scene": 16,
-       "playAfter": null,
-       "when": null
-      },
       {
        "scene": 17,
-       "playAfter": 16,
-       "when": {
-        "returnIndex": null,
-        "op": "any",
-        "value": null,
-        "meaning": "after the previous scene returns"
-       }
+       "playAfter": null,
+       "when": null
       }
      ],
      "hasCutscene": false,
@@ -495,39 +515,15 @@
       "questBattleId": 18,
       "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
      },
-     "completesStep": false
-    },
-    {
-     "actorId": 2001851,
-     "actorName": null,
-     "trigger": "interact-eobj",
-     "headScene": 26,
-     "confidence": "order-dp",
-     "playPlan": [
-      {
-       "scene": 26,
-       "playAfter": null,
-       "when": null
-      }
-     ],
-     "hasCutscene": true,
-     "handsOverItems": false,
-     "tradeItems": [],
-     "startsQuestBattle": null,
-     "completesStep": false
+     "completesStep": true,
+     "e27Basis": [
+      "MEASURED data/story/scenes/65856.json hooks.IsAcceptEvent order: SEQ_4 = ACTOR6, ACTOR7..ACTOR12, EOBJECT0 (scenes 17..24)",
+      "MEASURED scene 17 = YesNoQuestBattle(QUESTBATTLE0 = 18) only",
+      "INFERRED seq 4 advances on QB 18 entry/victory"
+     ]
     }
    ],
-   "targetEobj": [
-    {
-     "eobjId": 2001851,
-     "name": null,
-     "territoryId": null,
-     "levelRow": null,
-     "position": null,
-     "radius": null,
-     "evidence": "unknown"
-    }
-   ],
+   "targetEobj": [],
    "areaRows": [],
    "journalText": "銅刃團報告說發現了銀礦脈後，維斯坦便立刻動身前往希拉狄哈遺跡了。前往希拉狄哈遺跡，和維斯坦談談。"
   },
@@ -594,7 +590,7 @@
      "actorName": "維斯坦",
      "trigger": "talk",
      "headScene": 27,
-     "confidence": "order-dp",
+     "confidence": "join",
      "playPlan": [
       {
        "scene": 27,
@@ -707,7 +703,7 @@
   "hand-over-multi"
  ],
  "tier": "D",
- "sceneMapFile": "scenes/65856.json",
+ "sceneMapFile": "trial/scenes/65856.json",
  "sceneSchema": 2,
  "order": -1,
  "needsTestGrant": [
@@ -718,8 +714,8 @@
  "trial": {
   "switch": "OF_QUEST_TRIAL",
   "status": "TRIAL (E27-handover), not part of playable.json; engineering data, nothing was played in the client",
-  "order": "generated (definitions-e25d.json as is; order-dp / structure bindings are INFERRED)",
-  "source": "definitions-e25d.json quest object, unchanged except the playable.json list keys and the closed token hand-over-multi",
+  "order": "INFERRED",
+  "source": "e27-gap-data-5 plus post-battle dialogue",
   "capabilities": [
    "quest-battle",
    "hand-over-multi"
@@ -731,8 +727,12 @@
   "unverified": [
    "the quest is offered only with OF_QUEST_TRADE_MULTI=1 and OF_QUEST_ALLOW_HANDOVER=1 (token hand-over-multi)",
    "trade window carrier (cancel [] / confirm [1] measured only for the intro NpcTrade of 66104)",
-   "event-item display from the seeded nibbles; one item per trade"
+   "event-item display from the seeded nibbles; one item per trade",
+   "prompt and victory timing",
+   "post-battle dialogue",
+   "cutscene 26 trigger"
   ],
-  "pilot": "data row; not offered: also closed by quest-battle and not in station-trial.json (spec A-8); seq 3 has no scene (stops there)"
+  "pilot": "TRIAL: scene 16 after four trades; requires the paired QB18 trial, default closed",
+  "cookieBattle": 18
  }
 }
