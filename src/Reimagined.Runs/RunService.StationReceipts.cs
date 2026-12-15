@@ -142,6 +142,67 @@ public sealed partial class RunService
             return result;
         });
 
+    public static bool TotoEnabled => Environment.GetEnvironmentVariable("OF_DUTY_TOTO_TRIAL")=="1" &&
+        Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        (Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")??"").Split(',',StringSplitOptions.TrimEntries).Contains("66050");
+
+    internal static bool TotoReady(QuestDef q) => q.Id==66050 && q.IsTrial && TotoEnabled && IsReceiptStation(q) &&
+        q.Step(3)?.ArrivalTerritory==153 && q.Step(255) is {Type:"report",TargetNpcs:[1000590],ReportTradeNpc:0} &&
+        q.Trade==null && q.Rewards is {Gil:3032,OptionalItems:[{ItemId:3057,Count:1},{ItemId:3060,Count:1},
+            {ItemId:3062,Count:1},{ItemId:5825,Count:1}]};
+
+    // Local instance numbers restart at one. The unique operation id ties each
+    // registration to the active journal even on a withdraw/requeue or reaccept.
+    public void RegisterToto(Operation op,DutySession s)
+    {
+        if (!s.TotoBound || s.Phase!=DutyPhase.Registered || s.Instance<=0) return;
+        bool bound=store.Mutate(op,new {kind="toto-registration",op.CharacterId,s.Instance},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (QRules().Catalog.Find(66050) is not {} q || !TotoReady(q) ||
+                log.Active.GetValueOrDefault(66050) is not {Seq:2,Station.History.Length:0} p) return false;
+            p.TotoRun=op.Id;
+            return true;
+        });
+        if (bound) s.TotoRegistration=op.Id;
+    }
+
+    private static bool TotoClear(QuestProgress p,DutySession? session) =>
+        session is {TotoBound:true,Phase:DutyPhase.Cleared,Instance:>0,TotoRegistration:not null} &&
+        session.BossesDown.Contains(444) && p.TotoRun==session.TotoRegistration && p.Station is {History.Length:0};
+
+    public bool TotoReturn(Operation op,DutySession s) =>
+        store.Mutate(op,new {kind="toto-return",op.CharacterId,s.Instance,s.TotoRegistration},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (log.Active.GetValueOrDefault(66050) is not {Seq:3,TotoCleared:true,TotoReturned:false} p || !TotoClear(p,s))
+                return false;
+            return p.TotoReturned=true;
+        });
+
+    internal static readonly Proof TotoProof=new(new Stage(1,9,66050,3,153),1,true,
+        ActionKind.SceneFinished,4,5020000,1039);
+
+    public QuestOutcome TotoScene(Operation op,string? clearedAtLogin) =>
+        store.Mutate(op,new {kind="toto-scene",op.CharacterId,clearedAtLogin},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66050) is not {} q || !TotoReady(q) || log.Completed.Contains(66050) ||
+                log.Active.GetValueOrDefault(66050) is not {Seq:3,TotoCleared:true,TotoRun:not null,Station:{History.Length:0} journal} p ||
+                (!p.TotoReturned && p.TotoRun!=clearedAtLogin))
+                return Refuse("scene-finished",66050,"toto-return-required");
+            var result=ApplyStationProof(q,p,journal,TotoProof,"scene-finished");
+            if (result.Accepted)
+            {
+                p.TotoReturned=true;
+                p.Station=journal with {History=[TotoProof]};
+            }
+            return result;
+        });
+
     internal static bool PursuitReady(QuestDef q) => q.Id==69398 && q.IsTrial &&
         QuestBattlePrompt.PursuitTrial && IsReceiptStation(q) && q.Trade==null &&
         q.Step(255) is {Type:"report",TargetNpcs:[1000590],ReportTradeNpc:0} &&
@@ -352,7 +413,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66246 or 66255 or 66274 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||

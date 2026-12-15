@@ -85,7 +85,7 @@ public sealed class Bridge : IDisposable
     private Vector3 townFeet; private double townFacing; private bool townArmed = true;
     private bool inCombat;
     private long nextEngageTick;
-    private int op;
+    private readonly BridgeOperations operations = new();
     private string partyKey = "";
     public bool Auto { get; private set; } = true;
     private bool wantAllies;
@@ -257,6 +257,10 @@ public sealed class Bridge : IDisposable
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && territories.QuestBattleHost(66196,44,274,130)!=null &&
             territories.RegisterInstance(1038,"w1d1","Copperbell Mines");
         if (QuestTrialIds.Contains(66196) && !copperbellTrial) Say("QUEST TRIAL: 66196 disabled, check duty combat, Ul'dah and w1d1 terrain");
+        bool totoTrial=QuestTrialIds.Contains(66050) && RunService.TotoEnabled && a.SpawnDataset &&
+            File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1039.json")) &&
+            !File.Exists(Path.Combine(project,"data/original-client/spawns/1039.json")) &&
+            territories.RegisterInstance(1039,"f1r1","Toto-Rak");
         bool tamTaraTrial=QuestTrialIds.Contains(66213) && DutyCombat && a.SpawnDataset &&
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && territories.RegisterInstance(1037,"f1d1","Tam-Tara Deepcroft");
         if (QuestTrialIds.Contains(66213) && !tamTaraTrial) Say("QUEST TRIAL: 66213 disabled, check duty combat and f1d1 terrain");
@@ -281,7 +285,7 @@ public sealed class Bridge : IDisposable
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
+            QuestTrialIds.Where(id=>(id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
                     territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
@@ -299,6 +303,8 @@ public sealed class Bridge : IDisposable
                 SpeechTrial = quests.Find(66047)?.IsTrial==true,
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
+                TotoTrial = totoTrial && quests.Find(66050)?.IsTrial==true,
+                TotoOutsideDuty = ()=>dutyHost?.Active==null && !fields.InInstance(CharacterId),
                 PursuitTrial = quests.Find(69398)?.IsTrial == true,
                 PursuitCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==59).Select(m=>m.Id),
                 ClaxioTrial = quests.Find(66260)?.IsTrial == true,
@@ -420,7 +426,7 @@ public sealed class Bridge : IDisposable
                 castrumTrial && quests?.Find(69409)?.IsTrial==true,finaleEnabled,finaleEnabled,quests?.Find(65781)?.IsTrial==true,
                 tamTaraTrial && quests?.Find(66213)?.IsTrial==true,
                 copperbellTrial && quests?.Find(66196)?.IsTrial==true,
-                ifritTrial && quests?.Find(65879)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+                ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -799,7 +805,7 @@ public sealed class Bridge : IDisposable
         Console.WriteLine($"TEST LEVEL {job} {level} -> {after.Level} (+{need} career EXP, test aid --test-career-level {a.TestCareerLevel})");
     }
 
-    private Operation Op(string what) => new($"of-{what}-{tick}-{++op}", Owner, CharacterId);
+    private Operation Op(string what) => operations.Next(what,Owner,CharacterId);
     private Career Career() => runs.GetCharacter(Owner, CharacterId).Career;
 
     private void EnterTerritory(int id)
@@ -3115,6 +3121,7 @@ public sealed class Bridge : IDisposable
             target = a.Territory; atStart = false;
         }
         EnterTerritory(target);
+        questHost?.OnTotoLogin(profile.Career.ClientQuests?.Active.GetValueOrDefault(66050));
         if (sessionOnly is { } so && territory == target && territories.Maps.TryGetValue(target, out var soMap))
         {   // EnterTerritory used the first PopRange (the saved territory differs); stand at the saved point instead
             townFeet = new((float)so.X, (float)so.Y, (float)so.Z); townFacing = so.Facing;
@@ -3151,6 +3158,7 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(string slain, int nameId)
     {
         var spawn = fields.DefeatedSpawn(CharacterId,slain);
+        if (dutyHost!.Active?.TotoBound==true && spawn?.BNpcNameId!=nameId) return null;
         if (dutyHost!.Active?.Duty.Cfc is 2 or 3 or 4 or 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn?.BNpcNameId!=nameId) return null;
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
             spawn!=null && trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId) &&

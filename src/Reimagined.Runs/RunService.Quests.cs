@@ -173,6 +173,8 @@ public sealed partial class RunService
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
         bool milkroot=q.Id==66246 && q.IsTrial;
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
+        bool toto=q.Id==66050 && q.IsTrial;
+        if (toto && !TotoReady(q)) return Refuse("accept",questId,"toto-not-configured");
         bool pursuit=q.Id==69398 && q.IsTrial;
         if (pursuit && (!PursuitReady(q) || !rules.Catalog.Battles.Served(69398)))
             return Refuse("accept",questId,"pursuit-not-configured");
@@ -180,7 +182,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -414,11 +416,20 @@ public sealed partial class RunService
     public QuestOutcome QuestDutyCleared(Operation operation, int cfcId, DutySession? session=null) => store.Mutate(operation, new { kind = "quest-duty-cleared", operation.CharacterId, cfcId }, state =>
     {
         var career = Own(state, operation);
+        if (cfcId==1 && QRules().Catalog.Find(66050) is {IsTrial:true} toto &&
+            (!TotoReady(toto) || LogOf(career).Active.GetValueOrDefault(66050) is not {Seq:2} waiting ||
+             !TotoClear(waiting,session)))
+            return Refuse("duty-cleared",66050,"toto-clear-required");
         if (cfcId==56 && QRules().Catalog.Find(65879) is {IsTrial:true} &&
             (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:56,Duty.Territory:1045,Duty.UnlockQuest:65879,
                 Duty.Bosses:[{Role:"final",BNpcNameId:1185,RequiredSpawn:(4126276,207)}]} || !session.BossesDown.Contains(1185)))
             return Refuse("duty-cleared",65879,"ifrit-clear-required");
         var moved = QRules().DutyCleared(LogOf(career), cfcId);
+        // Only the placement-checked, registered session above can leave this
+        // receipt. Persist it atomically with the transition from 2 to 3.
+        if (cfcId==1 && QRules().Catalog.Find(66050)?.IsTrial==true &&
+            moved.Any(m=>m.QuestId==66050 && m.Entry.Seq==3))
+            LogOf(career).Active[66050].TotoCleared=true;
         return new QuestOutcome("duty-cleared", moved.Count > 0 ? moved[0].QuestId : 0, moved.Count > 0, moved.Count > 0 ? null : "no-quest-waits", null, false, false, null,
             moved.Select(m => m.Entry).ToList());
     });

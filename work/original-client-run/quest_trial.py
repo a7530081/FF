@@ -637,6 +637,18 @@ def apply(plans, log=None, root=None):
                     [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(2,45)]):
                 log('TRIAL 65879 needs the camp ambush and bound QB45')
                 continue
+        if qid==66050:
+            if (any(os.environ.get(k)!='1' for k in ('OF_DUTY_TOTO_TRIAL','OF_DUTY','OF_SCENES_NEW'))
+                    or os.environ.get('OF_DUTY_COMBAT')=='0'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66050.json'))
+                    or not all(os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..',p))
+                               for p in ('duties/cfc-1.json','spawns/encounters/1039.json'))
+                    or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[(2,1)]
+                    or [(s['seq'],s.get('arrivalTerritory'),[r.get('actorId') for r in s['interactions']],
+                         [r.get('scene') for r in s['scenes']]) for s in q['steps'] if s['type']=='station-proof']
+                        !=[(3,153,[5020000],[4])]):
+                log('TRIAL 66050 requires CFC1 and post-clear arrival scene 4')
+                continue
         if qid in (65781,66213,66196,65879):
             required={65781:(4,4),66213:(2,2),66196:(3,3),65879:(4,56)}[qid]
             if (os.environ.get('OF_DUTY')!='1' or os.environ.get('OF_DUTY_COMBAT')=='0'
@@ -688,6 +700,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==66050 and st['seq'] in (2,3):
+                continue  # Duty clear and return scene, never generic NPC credit.
             if qid==69398 and st['seq'] in (2,4):
                 continue  # Wait for host confirmation of the field defeat and battle result.
             if qid==66260 and st['seq']==3:

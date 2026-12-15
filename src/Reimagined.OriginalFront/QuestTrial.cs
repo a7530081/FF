@@ -393,6 +393,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66110 requires room access, scenes and distinct villager counters");
                 continue;
             }
+            if (id==66050 && (!RunService.TotoEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66050.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-1.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/encounters/1039.json"))))
+            {
+                say("QUEST TRIAL: 66050 requires CFC 1, combat, encounter and return scene");
+                continue;
+            }
             if (id==69398 && (!QuestBattlePrompt.PursuitTrial ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69398.json"))))

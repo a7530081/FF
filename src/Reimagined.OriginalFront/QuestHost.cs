@@ -120,6 +120,45 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool TotoTrial { get; init; }
+    internal Func<bool>? TotoOutsideDuty { get; init; }
+    private string? totoClearedAtLogin;
+
+    // Called only after character selection. A normal quest sync, teleport or
+    // area change cannot stand in for a login after an interrupted duty exit.
+    internal void OnTotoLogin(QuestProgress? saved)
+    {
+        totoClearedAtLogin = TotoTrial && TotoOutsideDuty?.Invoke()==true &&
+            saved is {Seq:3,TotoCleared:true,TotoReturned:false,Station.History.Length:0} ? saved.TotoRun : null;
+    }
+
+    private bool TotoSite(int quest,string action,JsonObject m)
+    {
+        if (!TotoTrial || !RunService.TotoEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        if (action=="scene-finished")
+            return zone==153 && TotoOutsideDuty?.Invoke()!=false && quest==66050 && I("seq")==3 && I("scene")==4 && I("npc")==0 &&
+                I("listener")==5020000 && I("instance")==1039 && I("eventItem")==0 && I("result")==1;
+        if (FieldPosition?.Invoke() is not {} feet || (action=="complete" && (int?)m["choice"] is not (>=0 and <=3)))
+            return false;
+        System.Numerics.Vector3? site=(zone,quest,action,I("seq"),I("npc"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            (153,66050 or 66279,"accept",0,1000590,1146551,0,0) or
+            (153,66050,"complete",255,1000590,1146551,5,0)=>new(-165.911f,9.869f,-81.315f),
+            (153,66050,"talk",1,1000393,1506869,2,0)=>new(-89.464f,3.305f,-168.898f),
+            (152,66279,"hand-over",255,1000576,1146512,2,2000595) or
+            (152,66279,"complete",255,1000576,1146512,3,0)=>new(21.469f,-4.562f,221.79f),
+            _=>null
+        };
+        if (!site.HasValue || !(System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36)) return false;
+        if (action!="hand-over") return true;
+        return I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+            (int?)item["count"]==1 && (int?)item["eventItemId"]==2000595;
+    }
+
     internal bool PursuitTrial { get; init; }
     internal Func<IEnumerable<string>>? PursuitCorpses { get; init; }
 
@@ -643,7 +682,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest is 69397 or 66273 && QuestRules.WineOn ||
+    private static object Entry(QuestEntry e) => e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
         e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
         e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
         e.Quest==66255 && RunService.SupplyEnabled
@@ -711,6 +750,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-tavern-site",null,false,false,null,[]),
                         "interact" when q==69395 && QuestRules.TavernOn =>
                             runs.TavernUse(op("tavern-use"),npc,I("instance"),I("eventItem")),
+                        _ when (q==66050 || q==66279 && TotoTrial) && name!="abandon" && !TotoSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-toto-site",null,false,false,null,[]),
+                        "scene-finished" when q==66050 => runs.TotoScene(op("toto-scene"),TotoOutsideDuty?.Invoke()==true ? totoClearedAtLogin : null),
                         _ when q==69398 && name!="abandon" && !PursuitSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-pursuit-site",null,false,false,null,[]),
                         "talk" when q==69398 && I("seq")==2 => runs.Pursuit(op("pursuit-guard"),name,I("instance")),
@@ -903,6 +945,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "duty-cleared" when I("cfcId") is 16 or 830 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.UnlockQuest:70058} || session.Duty.Cfc!=I("cfcId"))
                             => new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==1 && TotoTrial &&
+                            (CurrentTerritory?.Invoke()!=1039 || session is not {TotoBound:true,Phase:DutyPhase.Cleared})
+                            => new QuestOutcome(name,q,false,"toto-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==3 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:3,Duty.Territory:1038,Duty.UnlockQuest:66196}
                              || !session.BossesDown.Contains(101)

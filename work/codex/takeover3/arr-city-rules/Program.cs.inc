@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,28 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--toto")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=TotoCatalog(false);
+    var ops=new BridgeOperations();
+    var first=ops.Next("toto-registration","owner","character");
+    var second=ops.Next("toto-registration","owner","character");
+    var restart=new BridgeOperations().Next("toto-registration","owner","character");
+    Need(first.Id!=second.Id && first.Id!=restart.Id && first.OwnerId==restart.OwnerId &&
+        first.CharacterId==restart.CharacterId && ops.Next(new string('x',150),"owner","character").Id.Length<=110,
+        "bridge keys unique after restart with room for derived keys");
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,24);
+        No(start.QuestAccept(Op(),66050,1000590),"pursuit required");
+        start.QuestGrant(Op(),[69398]);
+        TotoRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--pursuit")
 {
@@ -803,7 +825,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?PursuitCatalog(true):null;
+    var extension=copper?TotoCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -834,6 +856,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             WineRun(job4,extension!,routeIndex);
             SurveyRun(job4,extension!,routeIndex);
             PursuitRun(job4,extension!);
+            TotoRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -3289,7 +3312,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1045;
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045;
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==15?"castrum-test":"praet-test";
@@ -5625,6 +5648,151 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog TotoCatalog(bool chain)
+{
+    Need(manorMaps.RegisterInstance(1039,"f1r1","Toto-Rak"),"Toto terrain");
+    if(chain) PursuitCatalog(true);
+    string[] gates=["OF_DUTY_TOTO_TRIAL","OF_DUTY","OF_DUTY_COMBAT","OF_SCENES_NEW"];
+    foreach(var k in gates.Concat(new[]{"OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE","OF_QUEST_VARS","OF_QUEST_VARS_SEED"}))
+        Environment.SetEnvironmentVariable(k,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66050");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"toto-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var gate in gates)
+        {
+            Environment.SetEnvironmentVariable(gate,"0");
+            Need(Read(gate).Find(66050)==null,"Toto needs "+gate);
+            Environment.SetEnvironmentVariable(gate,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(66050)==null && cat.Find(66050) is {IsTrial:true} && cat.Find(66279)!=null,"Toto and gift");
+    return cat;
+}
+
+void TotoRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66050,issuer=1000590,desk=1146551,contact=1000393,gate=1506869;
+    const int cfc=1,territory=1039,nameId=444,placement=3446839,basisId=259;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,24);
+    EquipTrialKit(s,job,24);
+    int zone=153;
+    long tick=0;
+    var office=new System.Numerics.Vector3(-165.911f,9.869f,-81.315f);
+    var door=new System.Numerics.Vector3(-89.464f,3.305f,-168.898f);
+    var feet=office;
+    var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,totoTrial:true);
+    var sessionOps=new BridgeOperations();
+    Operation SessionOp(string kind)=>sessionOps.Next(kind,"test-owner","test-character");
+    DutyHost NewHost()=>new DutyHost(duties,s,SessionOp,Console.WriteLine,()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),(zone,(double)feet.X,(double)feet.Y,(double)feet.Z,1.5));
+    });
+    var host=NewHost();
+    QuestHost Bridge()=>new QuestHost(s,SessionOp,Console.WriteLine){TotoTrial=true,TotoOutsideDuty=()=>host.Active==null,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Bridge();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Bridge();}
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=nameId},++tick))!;
+    JsonNode? reward=null;
+    bool Scene(string op,int seq,int npc,int site,int scene,int choice=-1,bool cancel=false,int listener=0,int quest=id,int count=1)
+    {
+        var req=new JsonObject {["type"]="quest-op",["op"]=op,["seq"]=seq,["questId"]=quest,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["choice"]=choice,["listener"]=listener,["cancelled"]=cancel,["result"]=1};
+        if(op=="hand-over")
+        {
+            req["eventItem"]=2000595;
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000595,["count"]=count});
+            req["raw"]=new JsonArray(1);
+        }
+        var reply=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Returned(int listener=5020000,int arena=territory,bool cancel=false)=>Scene("scene-finished",3,0,arena,4,cancel:cancel,listener:listener);
+    bool Report(int choice=0,bool cancel=false)=>Scene("complete",255,issuer,desk,5,choice,cancel);
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(cfc,host.Active))!["accepted"]!;
+    Need(!Scene("accept",0,issuer,desk,0,cancel:true) && Scene("accept",0,issuer,desk,0),"Toto offer");
+    Need((string?)Send("register")["reason"]=="duty-locked" && !Scene("talk",1,contact,gate,2),"briefing required");
+    feet=door;
+    Need(!Scene("talk",1,contact,gate+1,2) && Scene("talk",1,contact,gate,2) &&
+        !Returned() && Seq()==2,"Toto briefing");
+    Need(!Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=cfc}))!["accepted"]!,"no direct clear");
+    Need((string?)Send("register")["action"]=="ready" && (bool)Send("commence","withdraw")["accepted"]! &&
+        host.Active==null && Seq()==2,"withdraw");
+    void Enter()
+    {
+        Need((string?)Send("register")["action"]=="ready","Toto ready");
+        var entered=Send("commence");
+        zone=territory;
+        Need((int)entered["territory"]! ==territory && entered["party"]!.AsArray().Count==4 && !Credit(),"Toto start");
+    }
+    Enter();
+    Need((int)Send("abandon")["returnTerritory"]! ==153 && Seq()==2,"Toto abandon");
+    zone=153;
+    Enter();
+    Need(!(bool)Send("event")["accepted"]! &&
+        host.OnInstanceDefeat(territory,nameId,true,++tick,placement,basisId)==null &&
+        host.OnInstanceDefeat(1037,nameId,false,++tick,placement,basisId)==null &&
+        host.OnInstanceDefeat(territory,nameId,false,++tick,placement+1,basisId)==null &&
+        host.OnInstanceDefeat(territory,nameId,false,++tick,placement,basisId+1)==null &&
+        host.Active!.BossDown(nameId)!=null && !Credit() && Seq()==2,"reject unverified Toto final");
+    FightTrial(s,job,host.Active!,cfc,[],(site,name,basis)=>{
+        Need(site==placement && name==nameId && basis==basisId,"Toto exact final");
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,name,false,++tick,site,basis));
+        Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==3,"Toto award once");
+    });
+    Need(!Returned() && !Report(),"no return from inside");
+    zone=153;
+    Need(!Returned(),"exit first");
+    zone=territory;
+    if(index==7)
+    {
+        // Simulate a disconnect after the persisted clear but before a leave request.
+        Reload();
+        sessionOps=new BridgeOperations();
+        host=NewHost();
+        zone=153;
+        Need(!Returned(),"no unrecorded return");
+        bridge.OnTotoLogin(s.GetCharacter("test-owner","test-character").Career.ClientQuests?.Active.GetValueOrDefault(id));
+        zone=territory;
+    }
+    else
+    {
+        Need((int)Send("leave")["returnTerritory"]! ==153 && host.Active==null && !Credit(),"Toto exit");
+        if(index%2==0) Reload();
+    }
+    Need(!Returned(),"wrong zone");
+    zone=153;
+    Need(!Returned(0) && !Returned(arena:1040) && !Returned(cancel:true) && !Report() &&
+        Returned() && !Returned() && Seq()==255,"Toto scene once");
+    Reload();
+    No(s.QuestAccept(Op(),66279,issuer),"gift after report");
+    Need(!Report(),"remote Toto report");
+    feet=office;
+    int choice=index%4;
+    int[] armor=[3057,3060,3062,5825],boots=[3804,3802,3806,5825];
+    Need(!Report(4) && !Report(choice,true) && Report(choice) && (long?)reward?["gil"]==3032 &&
+        (int?)reward?["items"]?[0]?["item"]==armor[choice] && !Report(),"Toto reward once");
+    Reload();
+    Need(Scene("accept",0,issuer,desk,0,quest:66279),"gift offer");
+    zone=152;
+    feet=new(21.469f,-4.562f,221.79f);
+    bool Gift()=>Scene("complete",255,1000576,1146512,3,choice,quest:66279);
+    bool Trade(int count=1)=>Scene("hand-over",255,1000576,1146512,2,quest:66279,count:count);
+    Need(!Gift() && !Trade(2) && Trade() && !Trade() &&
+        !Scene("complete",255,1000576,1146512,3,choice,cancel:true,quest:66279),"gift trade");
+    Reload();
+    Need(!Trade() && Gift() && (long?)reward?["gil"]==1201 && (int?)reward?["items"]?[0]?["item"]==boots[choice] && !Gift(),"gift reward once");
+    Reload();
+    Need(new[]{66050,66279}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"Toto and gift persisted");
+    Console.WriteLine($"PASS Toto {job} final, return, scene, report, gift");
 }
 
 QuestCatalog PursuitCatalog(bool chain)
