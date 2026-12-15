@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,33 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--wine")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    Environment.SetEnvironmentVariable("OF_WINE",null);
+    var legacy=Fresh("PGL",plain,null);
+    RouteLevel(legacy,"PGL",23);
+    legacy.QuestGrant(Op(),[69396]);
+    Yes(legacy.QuestAccept(Op(),69397,1006193),"default wine");
+    Need(legacy.QuestKill(Op(),28).Any(e=>e.Quest==69397),"default kill unchanged");
+    var cat=WineCatalog(false);
+    var rules=new QuestRules(cat);
+    var q=cat.Find(69397)!;
+    var log=new ClientQuestLog{Completed=[69396]};
+    Need(rules.AcceptBlock(log,q,"PGL",23,2)==null,"wine available");
+    log.Active[66270]=new QuestProgress{Slot=1,Seq=1};
+    Need(rules.AcceptBlock(log,q,"PGL",23,2)!=null,"old wine quest active");
+    int index=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,23);
+        No(start.QuestAccept(Op(),69397,1006193),"missing keepsake");
+        start.QuestGrant(Op(),[69396]);
+        WineRun(job,cat,index++);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--keepsake")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -745,7 +772,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?KeepsakeCatalog(true):null;
+    var extension=copper?WineCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -773,6 +800,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             ClaxioRun(job4,extension!);
             TavernRun(job4,extension!);
             KeepsakeRun(job4,extension!,routeIndex);
+            WineRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5527,18 +5555,18 @@ void CheckForestSites()
 }
 
 void ForestFight(RunService s,string job,int basis,int name,
-    Func<Reimagined.Server.FieldWorlds,System.Numerics.Vector3,QuestHost> bind,bool trial)
+    Func<Reimagined.Server.FieldWorlds,System.Numerics.Vector3,QuestHost> bind,bool trial,int zone=152,int position=0)
 {
-    const int zone=152;
     const string actor="test-character";
     var map=manorMaps.FieldMaps[zone];
-    var path=Path.Combine(root,"data/original-client/spawns/152.json");
+    var path=Path.Combine(root,$"data/original-client/spawns/{zone}.json");
     var area=Reimagined.Server.FieldTerritory.Load(map,root,[],datasetPath:path);
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
         Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
     var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
     Need(matches.Length>0,"no grounded forest target "+name);
-    var target=matches[0];
+    if(zone==139) Need(matches.Length>=3,"not enough grounded coeurls");
+    var target=matches[position%matches.Length];
     var field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
         z=>z==zone?path:null)
@@ -5562,6 +5590,110 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog WineCatalog(bool chain)
+{
+    string[] keys=["OF_WINE","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+    var cat=chain?KeepsakeCatalog(true):QuestCatalog.Load(original);
+    if(!chain)
+    {
+        var rules=new QuestRules(cat);
+        foreach(var key in keys.Skip(1))
+        {
+            Environment.SetEnvironmentVariable(key,"off");
+            Need(rules.AcceptBlock(new ClientQuestLog{Completed=[69396]},cat.Find(69397)!,"PGL",23,1)!=null,"unsafe wine "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    }
+    return cat;
+}
+
+void WineRun(string job,QuestCatalog cat,int index)
+{
+    const int wine=69397,friend=66273,trader=1006193,shop=4250526,keeper=1000590,desk=1146551;
+    int zone=139,id=wine;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,23);
+    EquipTrialKit(s,job,23);
+    var shopPos=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[139].Collision,new(-334.035f,-.801f,148.943f),1.5f,5f)
+        ?? throw new InvalidDataException("wine floor");
+    var bar=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[153].Collision,new(-165.911f,9.869f,-81.315f),1.5f,5f)
+        ?? throw new InvalidDataException("wine counter");
+    var feet=shopPos;
+    QuestHost Host(Reimagined.Server.FieldWorlds? field=null)=>new(s,_=>Op(),Console.WriteLine)
+    {
+        CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        WineDeath=(monster,name,key)=>field?.KillEvents.Any(k=>k.TerritoryId==139 &&
+            k.MonsterId==monster && k.BNpcNameId==name && key==monster+"-"+k.Generation)==true
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Check(int seq,int count,int paid=0)
+    {
+        var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        Need((e.Seq,e.Vars[1],e.ReportTradeConfirmed)==(seq,count*16,paid),$"wine {job} {id}: {e.Seq}/{e.Vars[1]}/{e.ReportTradeConfirmed} expected {seq}/{count*16}/{paid}");
+    }
+    JsonNode? reward=null;
+    bool Send(string op,int item=0,int qty=1,int choice=-1,bool cancel=false,int scene=-1,int result=1)
+    {
+        bool start=op=="accept",trade=op=="hand-over",counter=id==friend&&!start;
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=start?0:255,
+            ["npc"]=counter?keeper:trader,["instance"]=counter?desk:shop,["eventItem"]=item,
+            ["scene"]=scene>=0?scene:start?0:trade?2:3,["choice"]=choice,["cancelled"]=cancel,
+            ["result"]=result,["raw"]=new JsonArray(result)};
+        if(trade) req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=qty});
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Trade(int n,int item=2003009,bool cancel=false)=>Send("hand-over",item,n,cancel:cancel);
+    bool Reward(int choice=-1,bool cancel=false)=>Send("complete",choice:choice,cancel:cancel);
+    Need(!Send("accept",cancel:true) && Send("accept") && !Send("accept") && !Trade(3),"wine offer");
+    No(s.QuestAccept(Op(),friend,trader),"wine first");
+    Reload();
+    Check(1,0);
+    Need(!s.QuestKill(Op(),28).Any(e=>e.Quest==id) && !host.OnEnemyDefeated(28,"ambient").Any(),"no fabricated kills");
+    for(int i=0;i<3;i++)
+    {
+        ForestFight(s,job,28,28,(field,pos)=>{feet=pos;return Host(field);},true,139,index+i);
+        Reload();
+        Check(i==2?255:1,i+1);
+        Need(!Trade(3),"no field delivery");
+    }
+    feet=shopPos;
+    Need(!Reward() && !Trade(1) && !Trade(4) && !Trade(3,2000594) && !Trade(3,cancel:true) &&
+        !Send("hand-over",2003009,3,result:0),"only three whiskers");
+    Check(255,3);
+    Need(Trade(3) && !Trade(3),"three whiskers once");
+    Reload();
+    Check(255,0,trader);
+    Need(!Reward(0) && !Reward(cancel:true) && Reward() && (int?)reward?["items"]?[0]?["item"]==31330 &&
+        (int?)reward?["items"]?[0]?["qty"]==1 && !Reward(),"one coffer");
+    id=friend;
+    Reload();
+    Need(Send("accept") && !Trade(1,2000594),"friendship offer");
+    Reload();
+    Check(255,1);
+    feet=bar;
+    Need(!Trade(1,2000594),"wrong territory");
+    zone=153;
+    int option=index%4;
+    Need(!Reward(option) && !Trade(1) && !Trade(2,2000594) && !Trade(1,2000594,true),"one wine needed");
+    Check(255,1);
+    Need(Trade(1,2000594) && !Trade(1,2000594),"one wine delivered");
+    Reload();
+    Check(255,0,keeper);
+    Need(!Reward() && !Reward(4) && !Reward(option,true),"reopen choice");
+    Reload();
+    Check(255,0,keeper);
+    int[] awards=[3574,3570,3572,5824];
+    Need(Reward(option) && (int?)reward?["items"]?[0]?["item"]==awards[option] &&
+        (int?)reward?["items"]?[0]?["qty"]==(option==3?2:1) && !Reward(option),"friendship reward");
+    Reload();
+    Need(new[]{wine,friend}.All(q=>s.GetQuestSnapshot(Op()).Completed.Contains(q)),"wine persistence");
+    Console.WriteLine($"PASS wine {job} three coeurls, coffer and friendship reward {awards[option]}");
 }
 
 QuestCatalog KeepsakeCatalog(bool chain)

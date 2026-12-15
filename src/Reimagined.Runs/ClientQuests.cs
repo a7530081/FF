@@ -474,6 +474,11 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; set; }
 
+    // Empty on acceptance, then one field generation per whisker. Null denotes
+    // the unmodified route; a switch change must not bypass either trade.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? WineDeaths { get; set; }
+
     // Bind this acceptance to the two-trade route across restarts.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool KeepsakeTrial { get; set; }
@@ -536,6 +541,33 @@ public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed,
 public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
+
+    public static bool WineOn => Environment.GetEnvironmentVariable("OF_WINE")=="1";
+
+    private static bool WineReady(QuestDef q) => WineOn && ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        q.IssuerNpc==1006193 && q.Trade==null && q.Id switch
+        {
+            69397=>q.Previous.SequenceEqual([69396]) && q.ReceiverNpc==1006193 &&
+                q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,255]) &&
+                q.Step(1) is {Type:"kill",Kills:[{BNpcNameId:28,Qty:3,Counter:"UI8BH",IsEventEnemy:false}]} &&
+                q.Step(255) is {Type:"report",ReportTradeNpc:1006193} &&
+                q.Vars?.At(1)?.Items is [{EventItemId:2003009,Var:"UI8BH",Seed:null}] &&
+                q.Vars?.At(255)?.Items is [{EventItemId:2003009,Var:"UI8BH",Seed:3}] &&
+                q.Rewards.Items is [{ItemId:31330,Count:1}] && q.Rewards.OptionalItems.Count==0,
+            66273=>q.Previous.SequenceEqual([69397]) && q.ReceiverNpc==1000590 &&
+                q.Steps.Select(s=>s.Seq).SequenceEqual([0,255]) &&
+                q.Step(255) is {Type:"report",ReportTradeNpc:1000590} &&
+                q.Vars?.At(255)?.Items is [{EventItemId:2000594,Var:"UI8BH",Seed:1}] &&
+                q.Rewards.OptionalItems is [{ItemId:3574,Count:1},{ItemId:3570,Count:1},{ItemId:3572,Count:1},{ItemId:5824,Count:2}],
+            _=>false
+        };
+
+    private static bool WineRoute(QuestDef q,QuestProgress p) =>
+        q.Id is 69397 or 66273 && (WineOn || p.WineDeaths!=null);
+
+    private static bool WineReport(QuestDef q,QuestProgress p,int npc) =>
+        WineReady(q) && p.Seq==255 && npc==q.ReceiverNpc && p.WineDeaths is {} receipts &&
+        receipts.Count==(q.Id==69397 ? 3 : 0) && receipts.Distinct().Count()==receipts.Count;
 
     public static bool KeepsakeOn => Environment.GetEnvironmentVariable("OF_KEEPSAKE")=="1";
 
@@ -637,7 +669,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+            ReportTradeConfirmed = (questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
@@ -661,6 +693,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
         if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
+        if (q.Id is 69397 or 66273 && WineOn && (!WineReady(q) ||
+            q.Id==69397 && log.Active.ContainsKey(66270))) return "wine-unavailable";
         if (q.Id==69396 && KeepsakeOn && (!KeepsakeReady(q) || log.Active.ContainsKey(66269))) return "keepsake-unavailable";
         if (TavernOn && TavernRoute(q) && (!TavernReady(q) || log.Active.ContainsKey(66262))) return "tavern-unavailable";
         if (q.Id==66047 && q.IsTrial && !SpeechReady(q)) return "speech-unavailable";
@@ -1261,6 +1295,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        if (q.Id is 69397 or 66273 && WineReady(q))
+        {
+            p.WineDeaths=[];
+            // The scene export lists ITEM0 twice for 66273; the single
+            // UI8BH seed and one trade support a single bottle.
+            p.Counters["UI8BH"]=q.Id==69397 ? 0 : 1;
+        }
         if (KeepsakeReady(q))
         {
             p.KeepsakeTrial=true;
@@ -1690,6 +1731,15 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             return (true,null,View(q.Id,p));
         }
+        if (WineRoute(q,p))
+        {
+            if (!WineReport(q,p,npc) || p.ReportTradeConfirmed!=0 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=(q.Id==69397 ? 3 : 1))
+                return (false,"invalid-wine-trade",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
         if (q.Id==66158 && q.IsTrial && (!QuestCatalog.LeafletReady(q) || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
             (p.Seq,npc) is not ((3,1003977) or (4,1004323)))) return (false,"wrong-leaflet-trade",null);
@@ -1848,13 +1898,27 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// <summary>Credit one defeat of BNpcName <paramref name="bnpcNameId"/> to every active quest whose current step lists it. Counters stop at the
     /// step's quantity; when every target of the step is full the sequence advances. IC-Q-KILL-1 (implementation_choice): every defeat the
     /// player takes part in counts; the sheet only gives quantities.</summary>
-    public List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId)
+    public List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId) =>
+        Kill(log,bnpcNameId,null);
+
+    internal List<(int QuestId, QuestEntry Entry, bool Advanced)> Kill(ClientQuestLog log, int bnpcNameId, string? wineDeath)
     {
         var res = new List<(int, QuestEntry, bool)>();
         foreach (var (qid, p) in log.Active)
         {
             if (Catalog.Find(qid) is not { } q || q.Step(p.Seq) is not { } st) continue;
             var changed = false;
+            if (qid==69397 && WineRoute(q,p))
+            {
+                if (!WineReady(q) || p.Seq!=1 || bnpcNameId!=28 || string.IsNullOrWhiteSpace(wineDeath) ||
+                    p.WineDeaths is not {Count:<3} deaths || deaths.Contains(wineDeath) ||
+                    p.Counters.GetValueOrDefault("UI8BH")!=deaths.Count) continue;
+                deaths.Add(wineDeath);
+                if (deaths.Count==3) Advance(q,p);
+                p.Counters["UI8BH"]=deaths.Count;
+                res.Add((qid,View(qid,p),p.Seq==255));
+                continue;
+            }
             // Multiple listener rows may describe one counted objective (65917). A single defeat
             // credits each distinct UI counter once; event enemies still require their Level row.
             var counters = st.Kills.Where(k => k.BNpcNameId == bnpcNameId && !k.IsEventEnemy).GroupBy(k => k.Counter);
@@ -1901,6 +1965,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (WineRoute(q,p) && (!WineReport(q,p,npc) || p.ReportTradeConfirmed!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "wine-trade-required";
         if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial) && (!KeepsakeReady(q) || !p.KeepsakeTrial ||
             npc!=1006193 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
             p.Counters.GetValueOrDefault("UI8BL")!=0)) return "keepsake-trade-required";

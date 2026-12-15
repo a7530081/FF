@@ -33,6 +33,30 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    // A fresh field process reuses spawn ids and starts generation numbers over.
+    private static readonly string WineSession=Guid.NewGuid().ToString("N");
+    internal Func<string,int,string,bool>? WineDeath { get; init; }
+
+    private bool WineSite(int quest,string action,JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        bool bottle=quest==66273 && action!="accept";
+        var site=bottle ? new System.Numerics.Vector3(-165.911f,9.869f,-81.315f) : new(-334.035f,-.801f,148.943f);
+        if ((zone,I("npc"),I("instance"))!=(bottle ? (153,1000590,1146551) : (139,1006193,4250526)) ||
+            !(System.Numerics.Vector3.DistanceSquared(feet,site)<=36)) return false;
+        if (action=="accept") return I("seq")==0 && I("scene")==0 && I("eventItem")==0;
+        if (I("seq")!=255) return false;
+        if (action=="complete") return I("scene")==3 && I("eventItem")==0 &&
+            (bottle ? (int?)m["choice"] is >=0 and <=3 : (int?)m["choice"]==-1);
+        return action=="hand-over" && I("scene")==2 && I("eventItem")== (bottle ? 2000594 : 2003009) &&
+            I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+            (int?)item["count"]==(bottle ? 1 : 3) && (int?)item["eventItemId"]==I("eventItem");
+    }
+
     private bool KeepsakeSite(string action,JsonObject m)
     {
         if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
@@ -569,7 +593,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest is 69397 or 66273 && QuestRules.WineOn ||
+        e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
         e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
         e.Quest==66255 && RunService.SupplyEnabled
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
@@ -628,6 +653,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q is 69397 or 66273 && QuestRules.WineOn && name!="abandon" && !WineSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-wine-site",null,false,false,null,[]),
                         _ when q==69396 && QuestRules.KeepsakeOn && name!="abandon" && !KeepsakeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-keepsake-site",null,false,false,null,[]),
                         _ when q==69395 && QuestRules.TavernOn && name!="abandon" && !TavernSite(name,m) =>
@@ -978,7 +1005,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             bool forest=MushroomTrial && QuestRules.MushroomsEnabled && bnpcNameId is 223 or 2157 &&
                 CurrentTerritory?.Invoke()==152 && !string.IsNullOrEmpty(monsterId) &&
                 !monsterId.StartsWith("qq",StringComparison.Ordinal) && MushroomDeath?.Invoke(monsterId,bnpcNameId,killKey)==true;
-            var entries=forest ? runs.MushroomFieldDefeat(op("mushroom-death"),bnpcNameId,killKey)
+            bool wine=QuestRules.WineOn && bnpcNameId==28 && CurrentTerritory?.Invoke()==139 &&
+                !string.IsNullOrEmpty(monsterId) && !monsterId.StartsWith("qq",StringComparison.Ordinal) &&
+                WineDeath?.Invoke(monsterId,bnpcNameId,killKey)==true;
+            var entries=wine ? runs.WineFieldDefeat(op("wine-death"),WineSession+":"+killKey)
+                : forest ? runs.MushroomFieldDefeat(op("mushroom-death"),bnpcNameId,killKey)
                 : runs.QuestKill(op("quest-kill"),bnpcNameId);
             foreach (var e in entries) res.Add(new { type = "quest-update", entry = Entry(e) });
         }

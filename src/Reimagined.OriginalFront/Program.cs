@@ -302,6 +302,8 @@ public sealed class Bridge : IDisposable
                 SupplyTrial = quests.Find(66255)?.IsTrial == true,
                 SupplyCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 MushroomTrial = quests.Find(69394)?.IsTrial == true,
+                WineDeath = (id,name,key)=>fields.KillEvents.Any(k=>k.TerritoryId==139 &&
+                    k.MonsterId==id && k.BNpcNameId==name && key==id+"-"+k.Generation),
                 MushroomDeath = (id,name,key)=>fields.KillEvents.Any(k=>k.TerritoryId==152 &&
                     k.MonsterId==id && k.BNpcNameId==name && key==id+"-"+k.Generation),
                 ContactTrial = quests.Find(66251)?.IsTrial == true,

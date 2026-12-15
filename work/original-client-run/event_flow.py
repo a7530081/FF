@@ -299,6 +299,7 @@ class QuestMirror:
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
+                (q in _WINE and os.environ.get('OF_WINE')=='1') or
                 (q==69396 and os.environ.get('OF_KEEPSAKE')=='1') or
                 (q==66255 and os.environ.get('OF_SUPPLY')=='1') or
                 (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
@@ -541,8 +542,11 @@ def _available(plans, mirror, qid):
     if qid in (65644, 65645) and 65645 in getattr(plans, 'intro_quests', ()):
         if mirror.job_id != q['requirements']['startClassJobId']:
             return False
+    if qid in _WINE and os.environ.get('OF_WINE')=='1':
+        if (qid==69397 and 66270 in mirror.active) or not _trade_ready(plans,qid,'OF_WINE'):
+            return False
     if qid==69396 and os.environ.get('OF_KEEPSAKE')=='1':
-        if 66269 in mirror.active or not _keepsake_ready(plans):
+        if 66269 in mirror.active or not _trade_ready(plans,qid,'OF_KEEPSAKE'):
             return False
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
@@ -913,17 +917,35 @@ _KEEPSAKE={
 }
 
 
-def _keepsake_ready(plans):
+def _trade_ready(plans,qid,switch):
     docs=getattr(plans,'scene_docs',None)
-    return (all(os.environ.get(k)=='1' for k in ('OF_KEEPSAKE','OF_SCENES_NEW','OF_QUEST_VARS',
+    return (all(os.environ.get(k)=='1' for k in (switch,'OF_SCENES_NEW','OF_QUEST_VARS',
                 'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE')) and os.environ.get('OF_QUEST_VARS_SEED')!='off'
-            and docs is not None and docs.get(69396) is not None)
+            and docs is not None and docs.get(qid) is not None)
+
+
+# Report territory, recipient, level, event item, required stack.
+_WINE={69397:(139,1006193,4250526,2003009,3),66273:(153,1000590,1146551,2000594,1)}
+
+
+def _wine_route(flow,s,seq):
+    qid=s.handler
+    active=flow.mirror.active.get(qid) or {}
+    row=_WINE[qid] if seq else _WINE[69397]
+    if (seq not in (0,255) or active.get('seq',0)!=seq or qid in flow.mirror.completed
+            or not _trade_ready(flow.plans,qid,'OF_WINE') or flow.table.territory!=row[0] or s.ctx.get('base')!=row[1]
+            or (s.target!=((1<<32)|row[2]) and flow.table.entity_of.get(('npc',row[2]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,qid))):
+        return None
+    if seq and (active['vars'][1],active.get('reportTradeConfirmed')) not in ((16*row[4],0),(0,row[1])):
+        return None
+    return row
 
 
 def _keepsake_route(flow,s,seq):
     row=_KEEPSAKE.get((seq,s.ctx.get('base')))
     active=flow.mirror.active.get(69396) or {}
-    if (not row or not _keepsake_ready(flow.plans) or flow.table.territory!=row[0]
+    if (not row or not _trade_ready(flow.plans,69396,'OF_KEEPSAKE') or flow.table.territory!=row[0]
             or 69396 in flow.mirror.completed or active.get('seq',0)!=seq
             or (s.target!=((1<<32)|row[1]) and flow.table.entity_of.get(('npc',row[1]))!=s.target)
             or (not seq and not _available(flow.plans,flow.mirror,69396))):
@@ -1348,6 +1370,22 @@ class EventFlow:
                 op.update(result=1)
             if seq==255:
                 op.update(choice=-1)
+        if s.ctx.get('sceneMode')=='wine' and sst.rules:
+            qid,seq=s.handler,s.ctx['seq']
+            row=_wine_route(self,s,seq)
+            paid=(self.mirror.active.get(qid) or {}).get('reportTradeConfirmed')==_WINE[qid][1]
+            action='accept' if not seq else 'complete' if paid else 'hand-over'
+            op=sst.rules[0]
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('npc'),op.get('op'))!=(qid,row[1],action)
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('seq')!=255
+                        or op.get('items')!=[dict(eventItemId=row[3],count=row[4])]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=row[2],scene=0 if not seq else 3 if paid else 2)
+            if action=='hand-over':
+                op.update(result=1,eventItem=row[3])
+            elif paid and qid==69397:
+                op.update(choice=-1)
         if s.ctx.get('sceneMode')=='keepsake' and sst.rules:
             seq=s.ctx['seq']
             row=_keepsake_route(self,s,seq)
@@ -1705,6 +1743,17 @@ class EventFlow:
                     or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000540)):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('sceneMode')=='wine' and not run.done:
+            qid=s.handler
+            expected=('accept',1,0,0) if qid==69397 else ('accept',255,16,0)
+            if s.ctx['seq']==255:
+                expected=('hand-over',255,0,_WINE[qid][1])
+            active=self.mirror.active.get(qid) or {}
+            e=msg.get('entry') or {}
+            if (not active or e.get('quest')!=qid or msg.get('questId')!=qid or
+                    (msg.get('op'),e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expected):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('sceneMode')=='keepsake' and not run.done:
             expected={0:('accept',1,1,0),2:('hand-over',3,16,0),255:('hand-over',255,0,1006193)}.get(s.ctx['seq'])
             active=self.mirror.active.get(69396) or {}
@@ -1896,6 +1945,12 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if s.ctx.get('sceneMode')=='wine' and (
+                        (scene in (0,2) and list(params)!=[1]) or
+                        (scene==3 and handler==69397 and list(params) not in ([1],[1,0],[1,0xffffffff])) or
+                        (scene==3 and handler==66273 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
+                    self._finish(s,step,result=0)
+                    return step
                 if s.ctx.get('sceneMode')=='keepsake' and (
                         (scene in (0,3,8) and list(params)!=[1]) or
                         (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
@@ -2204,6 +2259,22 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid in _WINE and os.environ.get('OF_WINE')=='1':
+            seq=act['seq'] if act else 0
+            row=_wine_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row else None
+            if (not it or any([p['scene'] for p in it[k]]!=([2,3] if seq else [0,1]) for k in ('scenes','playPlan'))
+                    or (seq and {x.get('eventItemId') for x in it['tradeItems']}!={row[3]})):
+                self._finish(s,step,result=0)
+                return
+            if seq:
+                # 66273 has two references to the same ITEM0, only one is due.
+                it=dict(it,tradeItems=[dict(eventItemId=row[3],count=row[4])])
+                if act.get('reportTradeConfirmed')==base:
+                    it.update(headScene=3,scenes=it['scenes'][1:],playPlan=[dict(scene=3,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'wine')
             return
         if qid==69396 and os.environ.get('OF_KEEPSAKE')=='1':
             seq=act['seq'] if act else 0
