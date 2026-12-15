@@ -174,6 +174,14 @@ public static class StationObjectives
                 (log.Count==2 && log[1]!=new Proof(stage,2,true,ActionKind.SceneFinished,3,5020000,96))) return default;
             return new(true,log.Count==2,0,0,0,1,false);
         }
+        if (stage.Quest==69410)
+        {
+            if (stage is not {Sequence:5,Zone:137} || log.Count>2 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.EnterRange,0,5000000,8308399)) return default;
+            if (log.Count==2 && (log[1].Life<=0 ||
+                log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,320,4500980,687,Life:log[1].Life))) return default;
+            return new(true,log.Count==2,0,0,0,1,false);
+        }
         if (stage.Quest is 69398 or 66311)
         {
             bool rescue=stage.Quest==66311;

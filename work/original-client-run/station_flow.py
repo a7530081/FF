@@ -949,6 +949,11 @@ def route_quest_eobj(flow, s, step, entry):
                 or [p['scene'] for p in scenes]!=[WILRED_CLUES[base][1]]):
             return stop('invalid or already recovered Wilred clue')
         it=dict(it,completesStep=True)
+    elif qid==69410:
+        if (not (flow.plans.get(qid) or {}).get('trial') or (flow.table.territory,seq,base,inst)!=(137,5,2002841,4500970)
+                or prompt or it.get('handsOverItems') or it.get('completesStep')
+                or any([p['scene'] for p in it[k]]!=[10] for k in ('scenes','playPlan'))):
+            return stop('wrong chase denial object')
     elif qid==66337:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(148,1,2001999,4273865)
                 or prompt or it.get('handsOverItems') or not it.get('completesStep')

@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,13 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--chase")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    CastrumPhaseRules.Check();
+    ChaseBatch();
+    return;
 }
 if(limsaBattleOnly && args[2]=="--join")
 {
@@ -3831,10 +3838,16 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     No(s.QuestInteract(Op(),west,2002252,4301817),"west no click victory");
     No(s.QuestRoomArrival(Op(),west,140),"west premature landing");
     No(s.QuestBattleResult(Op(),west,865,true),"west CFC is not content");
-    No(s.QuestBattleResult(Op(),west,5060,false),"west defeat");
+    string westAttempt=job+"-"+order;
+    bool westLost=CastrumPhaseRules.Replay(westAttempt+"-failed",false);
+    Need(!westLost,"west survival required");
+    No(s.QuestBattleResult(Op(),west,5060,westLost),"west defeat");
     s=Fresh(job,trial,oldTable,true);
     Need(Active(west).Seq==3,"west retry persisted");
-    Yes(s.QuestBattleResult(Op(),west,5060,true),"west synthetic win");
+    bool westVictory=CastrumPhaseRules.Replay(westAttempt+"-retry",true);
+    Need(westVictory,"west phase replay");
+    Yes(s.QuestBattleResult(Op(),west,5060,westVictory),"west offline phase result");
+    Console.WriteLine($"PASS IC5060 phase replay {westAttempt} failure and retry");
     No(s.QuestBattleResult(Op(),west,5060,true),"west duplicate result");
     s=Fresh(job,trial,oldTable,true);
     Need(Active(west).Seq==4,"west landing persisted");
@@ -4169,6 +4182,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     No(s.QuestComplete(Op(),dawn,alphinaud,westChoice),"2.1 no duplicate reward");
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(dawn),"2.1 persisted");
     Console.WriteLine($"PASS 70058->66711 {job} {order} reward={westChoice}");
+    ChaseBatch(job,westChoice);
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -5770,6 +5784,183 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+void ChaseBatch(string? continuing=null,int routeIndex=0)
+{
+    string[] flags=["OF_CHASE","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var allFlags=flags.Concat(new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"}).ToArray();
+    var saved=allFlags.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in allFlags) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","69410");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"chase-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(continuing==null)
+            foreach(var key in flags.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(69410)==null,"unsafe Chase "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read("on");
+        Need(plain.Find(69410)==null && cat.Find(69410) is {IsTrial:true},"Chase opt-in");
+        if(continuing!=null) { ChaseRun(continuing,cat,routeIndex); return; }
+        int index=0;
+        foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+        {
+            var start=Fresh(job,cat,null);
+            RouteLevel(start,job,50);
+            No(start.QuestAccept(Op(),69410,1006693),"needs 66711");
+            start.QuestGrant(Op(),[66711]);
+            ChaseRun(job,cat,index++);
+        }
+    }
+    finally { foreach(var (key,value) in saved) Environment.SetEnvironmentVariable(key,value); }
+}
+
+void ChaseRun(string job,QuestCatalog cat,int index)
+{
+    const int search=69410;
+    const string actor="test-character";
+    var s=Fresh(job,cat,null,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(66711),"Dawn persisted");
+    EquipTrialKit(s,job,50);
+    int zone=212;
+    var feet=new System.Numerics.Vector3(39.315f,1.215f,.823f);
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        ChaseTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,
+        FieldPosition=()=>zone==137?feet:null,TownPosition=()=>zone==212?feet:null,
+        ChaseCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==search);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int place,int scene,int choice=-1,bool cancel=false,int result=1)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=search,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=place,["scene"]=scene,["result"]=result,["choice"]=choice,["cancelled"]=cancel};
+        if(op=="range") req["listener"]=5000000;
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Search(int place=8308399)=>Send("range",5,0,place,8);
+    bool Rescue()=>Send("talk",6,1007738,4500963,13);
+    bool Report(int choice)=>Send("complete",255,1007752,4497680,14,choice);
+    Need(!Send("accept",0,1006693,4497337,0,cancel:true) && Send("accept",0,1006693,4497337,0),"chase offer");
+    feet=new(2.515f,0,4.593f);
+    Need(Send("talk",1,1007722,4497327,2),"briefing");
+    zone=137;
+    feet=new(619.017f,23.885f,455.121f);
+    Need(!Send("talk",2,1032973,4258385,4) && Send("talk",2,1006273,4258385,3),"landing");
+    int mask=0;
+    foreach(int slot in index%2==0?new[]{0,1}:new[]{1,0})
+    {
+        feet=slot==0?new(-116.561f,86.052f,-5.846f):new(-25.841f,71.754f,-36.776f);
+        bool Ask(int delta=0)=>Send("talk",3,slot==0?1006309:1006306,(slot==0?4258213:4258196)+delta,5+slot);
+        Need(!Ask(1) && Ask() && !Ask(),"Chase interview "+slot);
+        mask|=1<<slot;
+        Reload();
+        var e=Entry();
+        Need(mask==3?e.Seq==4:e.Seq==3 && e.Counters["chaseMask"]==mask && e.Vars[0]==1 && !Ask(),"interviews persisted");
+    }
+    feet=new(10.635f,71.478f,-16.595f);
+    Need(Send("talk",4,1006305,4258062,7) && !Search() && Entry().Counters["chaseStarted"]==0,"dormant chase");
+    var centre=new System.Numerics.Vector3(26.998f,54.107f,486.18f);
+    feet=centre+new System.Numerics.Vector3(5.4f,0,5.4f);
+    Need(!Search(),"outside cylinder radius");
+    feet=centre+new System.Numerics.Vector3(0,2.1f,0);
+    Need(!Search(),"above cylinder");
+    feet=centre;
+    zone=138;
+    Need(!Search(),"wrong territory");
+    zone=137;
+    Need(!Search(4500972) && !Rescue() && !Send("talk",5,1007738,4500963,8) &&
+        s.QuestFieldSpawns(Op()).Count==0 && Search() && !Search(),"range trigger once");
+    Reload();
+    Need(!Rescue() && Entry().Counters["chaseStarted"]==1 && s.QuestFieldSpawns(Op()).Count==1,"enemy survives reload");
+    feet=new(24.234f,53.235f,487.526f);
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==137?Path.Combine(root,"data/original-client/spawns/137.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"chase-"+job+"-"+Op().Id};
+    field=World();
+    long tick=1;
+    var career=s.GetCharacter("test-owner",actor).Career;
+    field.EnterAt(career,zone,feet,0,tick);
+    host.RefreshSpawns();
+    Need(field.QuestSpawnIssues.Count==0 && !Search(),string.Join(",",field.QuestSpawnIssues));
+    var mob=field.QuestMonsters(actor).Single();
+    Need(QuestHost.TryEventIdentity(mob.Id,out var q,out var step,out var row) &&
+        (q,step,row,mob.BNpcNameId)==(search,5,4500980,687),"enemy identity");
+    No(s.QuestEventEnemyKill(Op(),search,row,687),"direct kill");
+    Need(!host.OnEnemyDefeated(687,"ambient").Any() && !host.OnEnemyDefeated(687,"wrong",mob.Id+"0").Any() &&
+        !host.OnEnemyDefeated(687,"live",mob.Id).Any() && !host.OnEnemyDefeated(34,"wrong-name",mob.Id).Any() && Entry().Seq==5,"no unrelated kills");
+    bool killed=false;
+    int seen=0;
+    while(tick<60*180 && !killed)
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+        foreach(var death in field.KillEvents.Skip(seen).ToArray())
+        {
+            seen++;
+            if(death.MonsterId!=mob.Id) continue;
+            var key=death.MonsterId+"-"+death.Generation;
+            Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+            killed=true;
+        }
+    }
+    Need(killed && Entry().Seq==6 && field.QuestMonsters(actor).Count==0,"Chase field death "+job);
+    field.Leave(actor,"chase-return",tick);
+    field=null;
+    Reload();
+    feet=new(29.142f,54.013f,484.966f);
+    Need(!Search() && Rescue() && !Rescue() && Entry().Seq==255 && !Report(0),"rescued");
+    feet=new(-35.09f,70.345f,4.057f);
+    int choice=index%4;
+    Need(!Report(-1) && !Report(4) && Report(choice) && (long?)reward?["gil"]==2642 &&
+        !Report(choice),"chase reward once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(search),"chase persisted");
+    foreach(var (id,issuer,targets,receiver) in new (int,int,int[],int)[]{
+        (69411,1007739,[],1006693),(69412,1006693,[1006693],1006530),
+        (69413,1006530,[1003785,1006693],1000168),(66725,1000168,[1003027],1000692)})
+    {
+        s=Fresh(job,plain,null,true);
+        Yes(s.QuestAccept(Op(),id,issuer),"post-Chase accept "+id);
+        foreach(int npc in targets)
+        {
+            No(s.QuestComplete(Op(),id,receiver,choice),"no skipped interview "+id);
+            Yes(s.QuestTalk(Op(),id,npc),"post-Chase interview "+id);
+        }
+        if(id==69412)
+        {
+            No(s.QuestComplete(Op(),id,receiver,choice),"require relocation proposal");
+            No(s.QuestHandOver(Op(),id,issuer),"wrong relocation recipient");
+            Yes(s.QuestHandOver(Op(),id,receiver),"deliver relocation proposal");
+            s=Fresh(job,plain,null,true);
+            // A confirmed delivery must survive reload without another handover.
+        }
+        No(s.QuestComplete(Op(),id,receiver,-1),"reward selection "+id);
+        Yes(s.QuestComplete(Op(),id,receiver,choice),"post-Chase report "+id);
+        No(s.QuestComplete(Op(),id,receiver,choice),"no duplicate "+id);
+    }
+    Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(66725),"Mog persisted");
+    Console.WriteLine($"PASS Chase {job} order={index%2} choice={choice} through 66725");
 }
 
 QuestCatalog JoinCatalog(bool chain)
@@ -11984,7 +12175,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66711:66210,isolatedQB12Combat=!ul && (order is "agm" or "amg"),isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66725:66210,isolatedQB12Combat=!ul && (order is "agm" or "amg"),isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:forestOnly?18:12),"case count");

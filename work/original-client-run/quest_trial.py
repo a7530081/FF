@@ -696,6 +696,21 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==69410:
+            required=('OF_CHASE','OF_QUEST_RANGE','OF_QUEST_EVENT_ENEMIES','OF_SCENES_NEW','OF_QUEST_VARS')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_RANGE_FALLBACK')=='0'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','69410.json'))
+                    or q['requirements']['previous']!=[66711] or q['level']!=50
+                    or [(e.get('bnpcBaseId'),e.get('bnpcNameId'),(e.get('eventEnemy') or {}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=[(320,687,4500980)]
+                    or [(s['seq'],s.get('eventRange',{}).get('levelRow')) for s in q['steps']
+                        if s['type']=='station-proof']!=[(5,8308399)]
+                    or [(n['enpcBaseId'],n['levelRow']) for s in q['steps'] if s['seq']==3 for n in s['targetEnpc']]
+                       !=[(1006309,4258213),(1006306,4258196)]):
+                log('TRIAL 69410 requires two interviews, verified range and host event enemy')
+                continue
         if qid==66335:
             required=('OF_FLOATING','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK','OF_QUEST_EVENT_ENEMIES',
                       'OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')
@@ -788,6 +803,8 @@ def apply(plans, log=None, root=None):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if (qid,st['seq']) in ((66280,1),(66282,2)):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
+            if qid==69410 and st['seq']==5:
+                continue  # The field host confirms the kill. Neither warning nor denial is a receipt.
             if (qid==66335 and st['seq']==1) or (qid==66337 and st['seq'] in (1,2,3)):
                 continue  # Range and recovery, gate, duty and return are not NPC dialogue.
             if qid==66050 and st['seq'] in (2,3):

@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k in ((66255,3,4289786),(66335,1,4299594)):
+        if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399)):
             # This is a server-position encounter, never a client range credit.
             return
         if k[0] == 66541:
@@ -316,6 +316,14 @@ def _evaluate(bridge, pos, now, table):
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
     rows = [r for r in rows if r['questId'] != 66541]
+    if (territory==137 and not flow.open and (flow.plans.get(69410) or {}).get('trial')
+            and (flow.mirror.active.get(69410) or {}).get('chaseStarted')==0):
+        key=(69410,5,8308399)
+        point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+        if point and point.get('_inv') and contains(point,pos) and key not in tracker_of(flow).sent:
+            tracker_of(flow).sent[key]='server-pos'
+            bridge.link.send(type='quest-op',op='range',questId=69410,seq=5,levelRow=8308399,listener=5000000,
+                             instance=8308399,scene=8,npc=0,result=1,source='server-pos',ctx=0)
     if (territory==154 and not flow.open and (flow.plans.get(66335) or {}).get('trial')
             and (flow.mirror.active.get(66335) or {}).get('joinStarted')==0):
         key=(66335,1,4299594)

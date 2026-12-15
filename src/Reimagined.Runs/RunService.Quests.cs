@@ -25,6 +25,10 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (log.Active.GetValueOrDefault(69410) is {Seq:5,Station.History:[var enteredChase]} && enteredChase==ChaseRange &&
+            rules.Catalog.Find(69410) is {} chaseQuest && ChaseReady(chaseQuest))
+            result.Add(new(69410,5,4500980,687,"\u7070\u767d\u53e4\u535c",320,50,137,
+                24.234,53.235,487.526,2.0233,null,"TC Level 4500980; legacyQuest candidate 687 GaiUse103, XxaUse103 nameplate OPEN"));
         if (log.Active.GetValueOrDefault(66335) is {Seq:1,Station.History:[var enteredJoin]} && enteredJoin==JoinRange &&
             rules.Catalog.Find(66335) is {} joinQuest && JoinReady(joinQuest))
             result.Add(new(66335,1,4299601,207,"\u6d6e\u6e38\u4e4b\u773c",182,29,154,
@@ -202,6 +206,8 @@ public sealed partial class RunService
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
         bool sylphLetter=q.Id is 66280 or 66282 && q.IsTrial;
         if (sylphLetter && !SylphLetterReady(q)) return Refuse("accept",questId,"sylph-not-configured");
+        bool chase=q.Id==69410 && q.IsTrial;
+        if (chase && !ChaseReady(q)) return Refuse("accept",questId,"chase-not-configured");
         bool joined=q.Id==66335 && q.IsTrial;
         if (joined && !JoinReady(q)) return Refuse("accept",questId,"join-not-configured");
         bool manor=q.Id==66337 && q.IsTrial;
@@ -221,7 +227,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

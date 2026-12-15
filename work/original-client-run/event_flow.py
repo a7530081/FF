@@ -319,6 +319,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==69410 and self.active[q]['seq'] in (3,5) and os.environ.get('OF_CHASE')=='1':
+            key='chaseMask' if self.active[q]['seq']==3 else 'chaseStarted'
+            self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66335 and self.active[q]['seq']==1 and os.environ.get('OF_FLOATING')=='1':
             self.active[q]['joinStarted']=(e.get('counters') or {}).get('joinStarted')
         if (q,self.active[q]['seq']) in ((66322,1),(66323,2)) and os.environ.get('OF_FLOATING')=='1':
@@ -571,6 +574,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==69410 and q.get('trial') and 66712 in mirror.active:
+        return False
     if qid==66292 and q.get('trial') and 66288 in mirror.active:
         return False
     if qid==69398 and q.get('trial') and 66276 in mirror.active:
@@ -1061,6 +1066,41 @@ def _mushroom_route(flow,s,seq):
 
 # Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
 # report scene mentions ITEM0 too, but accepts only the single ITEM1.
+_CHASE_NPCS={
+    (0,1006693):(4497337,[0,1]),
+    (1,1007722):(4497327,[2]),
+    (2,1006273):(4258385,[3]),
+    (2,1032973):(8308401,[4]),
+    (3,1006309):(4258213,[5]),
+    (3,1006306):(4258196,[6]),
+    (4,1006305):(4258062,[7]),
+    (5,1007738):(4500963,[8]),
+    (5,1006305):(4258062,[12]),
+    (6,1007738):(4500963,[13]),
+    (255,1007752):(4497680,[14]),
+    (255,1007739):(4497684,[15]),
+}
+_CHASE_OPTIONAL={4,8,12,15}
+
+
+def _chase_npc(flow,s,seq):
+    base=s.ctx.get('base')
+    row=_CHASE_NPCS.get((seq,base))
+    act=flow.mirror.active.get(69410) or {}
+    if (not row or act.get('seq',0)!=seq or flow.table.territory!=(212 if seq<2 else 137)
+            or not (flow.plans.get(69410) or {}).get('trial')
+            or s.target not in ((1<<32)|row[0],flow.table.entity_of.get(('npc',row[0])))
+            or (not seq and not _available(flow.plans,flow.mirror,69410))):
+        return None
+    if seq==3:
+        mask=act.get('chaseMask')
+        if mask not in (0,1,2) or mask & (1 if base==1006309 else 2):
+            return None
+    if seq==5 and base==1007738 and act.get('chaseStarted')!=1:
+        return None
+    return row
+
+
 _JOIN_NPCS={
     (66335,0):(154,1006240,4256812,[0,1],0),
     (66335,1):(154,1007541,4300021,[3],0),
@@ -1739,6 +1779,16 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
+        if s.ctx.get('quest')==69410 and sst.rules:
+            seq=s.ctx['seq']
+            row=_chase_npc(self,s,seq)
+            op=sst.rules[0]
+            action={0:'accept',255:'complete'}.get(seq,'talk')
+            if (not row or row[1][0] in _CHASE_OPTIONAL or len(sst.rules)!=1
+                    or (op.get('questId'),op.get('op'),op.get('npc'))!=(69410,action,s.ctx['base'])):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,scene=row[1][0],instance=row[0],result=1)
         if s.ctx.get('quest')==66337 and s.ctx.get('seq')==1 and sst.rules:
             op=sst.rules[0]
             if (len(sst.rules)!=1 or self.table.territory!=148 or (self.mirror.active.get(66337) or {}).get('seq')!=1
@@ -2396,6 +2446,12 @@ class EventFlow:
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
                     self._finish(s,step,result=0)
                     return step
+                if handler==69410 and s.ctx.get('quest')==69410 and (
+                        (scene==0 and list(params)!=[1])
+                        or (scene==14 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))
+                        or (scene not in (0,14) and params)):
+                    self._finish(s,step,result=0)
+                    return step
                 if s.ctx.get('joinNpc') or (handler==66337 and s.ctx.get('seq')==1):
                     if (scene==0 or (handler==66335 and scene==7) or (handler==66336 and scene in (2,4,6,8))):
                         valid=list(params)==[1]
@@ -2821,6 +2877,17 @@ class EventFlow:
                 it=dict(it,tradeItems=[dict(eventItemId=2000578,count=1)])
                 if act.get('reportTradeConfirmed')==1000580:
                     it.update(headScene=13,scenes=it['scenes'][1:],playPlan=[dict(scene=13,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid==69410 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            row=_chase_npc(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row and self.scene_docs else None
+            if (not it or any([p['scene'] for p in it[k]]!=row[1] for k in ('scenes','playPlan'))
+                    or it.get('completesStep')!=(row[1][0] not in _CHASE_OPTIONAL)):
+                self._finish(s,step,result=0)
+                return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
             return
@@ -4115,7 +4182,7 @@ class EventFlow:
         step = Step()
         s = Session('RiderRange', qid, self.player_id, ev_type=ep.EVENT_TYPE['WithinRange'], arg=site)
         self._start(s, step)
-        s.scenes = [dict(scene=7 if qid==66255 else 2)]
+        s.scenes = [dict(scene={66255:7,69410:8}.get(qid,2))]
         self._play_next(s, step)
         return step
 

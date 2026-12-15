@@ -691,6 +691,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==69410 && RunService.ChaseEnabled && p.Station is {} chase)
+        {
+            if (p.Seq==3)
+                counters["chaseMask"]=(p.Credited?.Contains(1006309)==true ? 1 : 0) |
+                    (p.Credited?.Contains(1006306)==true ? 2 : 0);
+            if (p.Seq==5) counters["chaseStarted"]=chase.History.Length>0 ? 1 : 0;
+        }
         if (questId==66335 && p.Seq==1 && RunService.JoinEnabled && p.Station is {} investigationBody)
             counters["joinStarted"]=investigationBody.History.Length>0 ? 1 : 0;
         if (questId==66322 && p.Seq==1 && RunService.FloatingEnabled && p.Station is {} search)
@@ -784,6 +791,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
         if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
+        // The scene checks 66712. The second define (66713) alone is not a rejection.
+        if (q.Id==69410 && q.IsTrial && (!RunService.ChaseReady(q) || log.Active.ContainsKey(66712)))
+            return "chase-unavailable";
         if (q.Id==66335 && q.IsTrial && (!RunService.JoinReady(q) || Catalog.Find(66322)?.IsTrial!=true ||
             Catalog.Find(66323)?.IsTrial!=true)) return "join-unavailable";
         if (q.Id==66337 && q.IsTrial && (!RunService.ManorReady(q) || Catalog.Find(66336)?.IsTrial!=true)) return "manor-unavailable";
@@ -1226,7 +1236,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1707,6 +1717,23 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id is 66280 or 66282 && q.IsTrial && (!RunService.SylphLetterReady(q) ||
             (q.Id,p.Seq,npc)!=(66282,1,1003785))) return (false,"wrong-sylph-talk",null);
+        if (q.Id==69410 && q.IsTrial)
+        {
+            if (!RunService.ChaseReady(q) || p.Station==null ||
+                (p.Seq,npc) is not ((1,1007722) or (2,1006273) or (3,1006309 or 1006306) or (4,1006305) or (6,1007738)) ||
+                (p.Seq==6 && !RunService.ChaseCleared(p))) return (false,"invalid-chase-talk",null);
+            // Both interviews use AL, so retain their identities independently of the count.
+            if (p.Seq==3)
+            {
+                p.Credited??=[];
+                if (!p.Credited.Add(npc)) return (false,"already-credited",null);
+                p.Counters["UI8AL"]=p.Credited.Count;
+                if (p.Credited.Count<2) return (true,null,View(q.Id,p));
+            }
+            Advance(q,p);
+            p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66337 && q.IsTrial && (!RunService.ManorReady(q) || p.Seq!=4 || npc!=1006263 ||
             p.Station is not {History:[var arrival]} || arrival!=RunService.ManorProof))
             return (false,"wrong-manor-talk",null);
@@ -2223,6 +2250,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
+        if (q.Id==69410 && q.IsTrial && (!RunService.ChaseReady(q) || !RunService.ChaseCleared(p) ||
+            npc!=1007752)) return "chase-incomplete";
         if (q.Id==66335 && q.IsTrial && (!RunService.JoinReady(q) || !RunService.JoinRecovered(p) ||
             p.ReportTradeConfirmed!=1002780 || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "recovery-trade-required";
         if (q.Id==66336 && q.IsTrial && Catalog.Find(66337)?.IsTrial==true && (!RunService.ManorEnabled ||

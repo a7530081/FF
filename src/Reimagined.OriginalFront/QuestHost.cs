@@ -172,6 +172,39 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             saved is {Seq:3,ManorCleared:true,ManorReturned:false,Station.History.Length:0} ? saved.ManorRun : null;
     }
 
+    internal bool ChaseTrial { get; init; }
+    internal Func<IEnumerable<string>>? ChaseCorpses { get; init; }
+
+    private bool ChaseSite(string action,JsonObject m)
+    {
+        if (!ChaseTrial || !RunService.ChaseEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke() is not {} zone ||
+            QuestFeet(zone) is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null)
+            return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (zone!=(seq<2?212:137) || I("eobj")!=0 || I("eventItem")!=0 || (action=="talk" && I("result")!=1))
+            return false;
+        // The 4500972 map marker is distinct from the encounter cylinder in range-triggers.json.
+        if (action=="range")
+            return seq==5 && I("npc")==0 && I("scene")==8 && I("listener")==5000000 && I("instance")==8308399 &&
+                (int?)m["levelRow"] is null or 8308399 && I("result")==1 &&
+                Math.Abs(feet.Y-54.1066)<=2 && Math.Pow(feet.X-26.9982,2)+Math.Pow(feet.Z-486.1799,2)<=7.5*7.5;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006693,4497337,0)=>new(39.315f,1.215f,.823f),
+            ("talk",1,1007722,4497327,2)=>new(2.515f,0,4.593f),
+            ("talk",2,1006273,4258385,3)=>new(619.017f,23.885f,455.121f),
+            ("talk",3,1006309,4258213,5)=>new(-116.561f,86.052f,-5.846f),
+            ("talk",3,1006306,4258196,6)=>new(-25.841f,71.754f,-36.776f),
+            ("talk",4,1006305,4258062,7)=>new(10.635f,71.478f,-16.595f),
+            ("talk",6,1007738,4500963,13)=>new(29.142f,54.013f,484.966f),
+            ("complete",255,1007752,4497680,14) when (int?)m["choice"] is >=0 and <4=>new(-35.09f,70.345f,4.057f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69410 && e.Seq==seq));
+    }
+
     internal bool JoinTrial { get; init; }
     internal Func<IEnumerable<string>>? JoinCorpses { get; init; }
 
@@ -983,6 +1016,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q is 66280 or 66282 && name!="abandon" && !SylphSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-sylph-site",null,false,false,null,[]),
                         "scene-finished" when q==66282 => runs.SylphObjective(op("sylph-scene"),name),
+                        _ when q==69410 && name!="abandon" && !ChaseSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-chase-site",null,false,false,null,[]),
+                        "range" when q==69410 => runs.Chase(op("chase-range"),name,I("instance")),
                         _ when (q is 66335 or 66337 || q==66336 && ManorTrial) && name!="abandon" && !JoinSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-join-site",null,false,false,null,[]),
                         "talk" or "range" when q==66335 => runs.JoinEvidence(op("join-evidence"),name,I("instance")),
@@ -1411,6 +1447,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest==69410 && (!ChaseTrial || CurrentTerritory?.Invoke()!=137 || seq!=5 || row!=4500980 ||
+                        bnpcNameId!=687 || monsterId==null || ChaseCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     if (quest==66335 && (!JoinTrial || CurrentTerritory?.Invoke()!=154 || seq!=1 || row!=4299601 ||
                         bnpcNameId!=207 || monsterId==null || JoinCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
@@ -1425,7 +1464,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66335 ? runs.JoinEvidence(op("join-kill"),"event-enemy-kill",row,life)
+                    var outcome = quest==69410 ? runs.Chase(op("chase-kill"),"event-enemy-kill",row,life)
+                        : quest==66335 ? runs.JoinEvidence(op("join-kill"),"event-enemy-kill",row,life)
                         : quest==66322 ? runs.Floating(op("floating-kill"),quest,"event-enemy-kill",row,life:life)
                         : quest is 66311 or 66314 ? runs.Ambush(op("ambush-kill"),quest,"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69398 ? runs.Pursuit(op("pursuit-kill"),"event-enemy-kill",row,bnpcNameId,life)

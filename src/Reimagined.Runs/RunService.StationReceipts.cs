@@ -30,6 +30,7 @@ public sealed partial class RunService
         69395 => (1,153,1),
         66274 => (1,153,8),
         69398 => (2,153,2),
+        69410 => (5,137,2),
         66311 => (3,153,2),
         66314 => (1,146,3),
         66318 => (1,146,5),
@@ -45,7 +46,7 @@ public sealed partial class RunService
 
     private static bool IsReceiptStation(QuestDef q)
     {
-        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311 or 66337=>4,66314 or 66318 or 66323=>2,_=>255}) ||
+        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69410=>6,69398=>3,66311 or 66337=>4,66314 or 66318 or 66323=>2,_=>255}) ||
             q.Step(route.Seq) is not { Type:"station-proof", Kills.Count:0 } step) return false;
         for(int i=1;i<route.Seq;i++)
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=((q.Id,i) switch
@@ -56,6 +57,11 @@ public sealed partial class RunService
                 })) return false;
         return q.Id switch
         {
+            69410 => q.IssuerNpc==1006693 && q.ReceiverNpc==1007752 && q.Previous.SequenceEqual([66711]) &&
+                q.Step(1)!.TargetNpcs.SequenceEqual([1007722]) && q.Step(2)!.TargetNpcs.SequenceEqual([1006273]) &&
+                q.Step(3) is {Qty:2,TodoCounter:"UI8AL",TargetNpcs:[1006309,1006306]} && q.Step(4)!.TargetNpcs.SequenceEqual([1006305]) &&
+                step.TargetEobjPlacements.SetEquals([(2002841,4500970)]) && q.NextSeq(6)==255 &&
+                q.Step(6) is {Type:"talk",TargetNpcs:[1007738]} && q.Step(255) is {Type:"report",TargetNpcs:[1007752]},
             66280 => q.IssuerNpc==1000580 && q.ReceiverNpc==1000168 && q.Previous.SequenceEqual([66279]) &&
                 QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1000168 && step.EmoteIds.SequenceEqual([22]) && step.TargetEobjPlacements.SetEquals([(2001957,4269047)]),
             66282 => q.IssuerNpc==1000168 && q.ReceiverNpc==1006688 && q.Previous.SequenceEqual([66280]) &&
@@ -200,6 +206,39 @@ public sealed partial class RunService
                 p.Counters["UI8BH"]=1;
             }
             return result with {Entry=QuestRules.View(id,p)};
+        });
+
+    public static bool ChaseEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")!="0" &&
+        new[]{"OF_CHASE","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES"}.All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("69410");
+
+    internal static bool ChaseReady(QuestDef q) => q.Id==69410 && q.IsTrial && ChaseEnabled && IsReceiptStation(q) &&
+        q.Trade==null && q.Rewards is {Gil:2642,OptionalItems:[{ItemId:4521,Count:1},{ItemId:4522,Count:1},
+            {ItemId:4525,Count:1},{ItemId:5824,Count:3}]};
+
+    private static readonly Proof ChaseRange=new(new Stage(1,33,69410,5,137),1,true,ActionKind.EnterRange,0,5000000,8308399);
+    internal static bool ChaseCleared(QuestProgress p) => p.Station is {History.Length:2} journal &&
+        Project(ChaseRange.Context,journal.History,true) is {Supported:true,ThresholdReached:true};
+
+    public QuestOutcome Chase(Operation op,string kind,int row,long life=0) =>
+        store.Mutate(op,new {kind="chase",op.CharacterId,action=kind,row,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(69410) is not {} q || !ChaseReady(q) ||
+                !log.Active.TryGetValue(69410,out var p) || p.Seq!=5 || log.Completed.Contains(69410) ||
+                p.Station is not {} journal)
+                return Refuse(kind,69410,"chase-not-current");
+            Proof? proof=(kind,row,journal.History.Length) switch
+            {
+                ("range",8308399,0) when life==0=>ChaseRange,
+                ("event-enemy-kill",4500980,1) when life>0 && journal.History[0]==ChaseRange=>
+                    new Proof(ChaseRange.Context,2,true,ActionKind.Defeat,1,320,4500980,687,Life:life),
+                _=>null
+            };
+            return proof is {} action ? ApplyStationProof(q,p,journal,action,kind) : Refuse(kind,69410,"invalid-chase-proof");
         });
 
     public static bool JoinEnabled => FloatingEnabled && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
@@ -716,7 +755,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69398 or 69410 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||

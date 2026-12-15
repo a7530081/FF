@@ -119,7 +119,7 @@ def build():
                                   'Scene 8 warning and scene 10 denial grant no progress.'],
                         unverified=['Range entry and vertical extent. The source has no server effect.',
                                     'Warning 8 owner and dispatch timing','Spawn nameplate and legacy layer mismatch',
-                                    'Legacy 66713 check is a constant only. Host must implement trial rules.']))
+                                    'Legacy 66713 check is a constant only.']))
     doc.update(override='Trial. Preserve order-based optional dialogue. Require independent host receipts for sequence 5.')
     doc['readiness'].update(mappedForPlay=False,mappedButUnconfirmed=True)
     return {'trial/69410.json':q,'trial/scenes/69410.json':doc}
@@ -139,4 +139,4 @@ if __name__=='__main__':
             require(path.read_bytes()==blob,'stale '+name)
         elif args.write:
             path.write_bytes(blob)
-    print('PASS 69410: chain, interviews, range and candidate 687. Trial host and live OPEN.')
+    print('PASS 69410: chain, interviews, range and candidate 687. Data check only. Live OPEN.')
