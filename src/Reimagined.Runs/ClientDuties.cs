@@ -132,7 +132,7 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
@@ -149,7 +149,8 @@ public sealed class DutyCatalog
         if (garudaTrial!=null && !files.Contains("cfc-58.json")) files.Add("cfc-58.json");
         if (vigilTrial && !files.Contains("cfc-11.json")) files.Add("cfc-11.json");
         if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
-        // Offline only. No live encounter or reliable death binding exists for 1062 yet.
+        // Offline only. These trials require a trusted result, never a guessed final death.
+        if (towerTrial && !files.Contains("cfc-32.json")) files.Add("cfc-32.json");
         if (snowTrial && !files.Contains("cfc-27.json")) files.Add("cfc-27.json");
         if (iceTrial && !files.Contains("cfc-79.json")) files.Add("cfc-79.json");
         foreach (var file in files)
@@ -262,6 +263,12 @@ public sealed class DutyCatalog
                     throw new InvalidDataException("CFC 830 trial data changed");
                 def=def with {Bosses=TrialTargets(dir,830,1048,"w1d5"),Entrance=[-753.5865,-400.1316,-600.0217]};
             }
+            if (towerTrial && file=="cfc-32.json" &&
+                (def is not {Cfc:32,Territory:1063,UnlockQuest:65902,TotalPlayers:4,LevelRequired:50,LevelSync:50,
+                    TimeLimitMin:90,Entrance.Length:3,Bosses:[]} || I(duty,"instanceContentRow")!=32 ||
+                 I(r.GetProperty("entrance").GetProperty("marker"),"instanceId")!=5072294 ||
+                 !def.Entrance.All(double.IsFinite)))
+                throw new InvalidDataException("CFC 32 trial data changed");
             if (snowTrial && file=="cfc-27.json" &&
                 (def is not {Cfc:27,Territory:1062,UnlockQuest:65611,TotalPlayers:4,LevelRequired:50,LevelSync:50,
                     TimeLimitMin:90,Entrance.Length:3,Bosses:[]} || I(duty,"instanceContentRow")!=27 ||
@@ -310,6 +317,7 @@ public sealed class DutySession
 {
     public DutyDef Duty { get; }
     public int Instance { get; }
+    internal string? TowerRegistration { get; set; }
     internal string? SnowRegistration { get; set; }
     internal string? IceRegistration { get; set; }
     internal string? ManorRegistration { get; set; }
@@ -346,11 +354,11 @@ public sealed class DutySession
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
             Duty.TotalPlayers!=(Duty.Cfc==79?8:4) || territory!=Duty.Territory ||
             (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
-            ((79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
-        if (Duty.Cfc is 27 or 79)
+            ((32,65902,1063,32) or (79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
+        if (Duty.Cfc is 27 or 32 or 79)
         {
             // No death binding. A trusted result must refer to the registered full party.
-            var token=Duty.Cfc==79 ? IceRegistration : SnowRegistration;
+            var token=Duty.Cfc switch {27=>SnowRegistration,32=>TowerRegistration,79=>IceRegistration,_=>null};
             if (string.IsNullOrEmpty(token) || Duty.Bosses.Count!=0 || !HasFullParty()) return false;
         }
         if (Duty.Cfc==830 && Duty.Bosses.Count>0 && (!UltimaSecondPhase || !BossesDown.Contains(2137))) return false;

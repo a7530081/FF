@@ -79,7 +79,8 @@ public sealed partial class RunService
 
     // Offline only. Never accept a client-originated clear. Keep Snow operation
     // keys and serialized progress fields stable across reloads.
-    private DutyQuestResults? snowResults, iceResults;
+    private DutyQuestResults? snowResults, iceResults, towerResults;
+    public void AttachTowerResults(DutyQuestResults results) => towerResults=results;
     public void AttachSnowResults(DutyQuestResults results) => snowResults=results;
     public void AttachIceResults(DutyQuestResults results) => iceResults=results;
 
@@ -97,18 +98,23 @@ public sealed partial class RunService
             return new QuestOutcome("talk",65620,true,null,QuestRules.View(65620,p),false,false,null,[],p.Slot);
         });
 
-    private sealed record OfflineRoute(int Quest,string Key,int Cfc,int Zone,int Size,Func<QuestDef,bool> Ready)
+    private sealed record OfflineRoute(int Quest,string Key,int Cfc,int Zone,int Size,int ClearSeq,Func<QuestDef,bool> Ready)
     {
+        public bool Configured(DutyQuestResults? results) =>
+            results?.HasOfflineRoute(Quest,Cfc,Zone,ClearSeq,Size)==true;
         public bool Matches(DutySession session) =>
             session.Instance>0 && session.Duty.Cfc==Cfc && session.Duty.Territory==Zone &&
             session.Duty.TotalPlayers==Size && session.Duty.UnlockQuest==Quest && session.Duty.Bosses.Count==0 && session.HasFullParty();
-        public string? Registration(DutySession s) => Quest==65611 ? s.SnowRegistration : s.IceRegistration;
-        public string? Registration(QuestProgress p) => Quest==65611 ? p.SnowRegistration : p.IceRegistration;
-        public int Instance(QuestProgress p) => Quest==65611 ? p.SnowInstance : p.IceInstance;
-        public bool Returned(QuestProgress p) => Quest==65611 ? p.SnowReturned : p.IceReturned;
+        public string? Registration(DutySession s) => Quest switch {65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,_=>throw new InvalidOperationException()};
+        public string? Registration(QuestProgress p) => Quest switch {65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,_=>throw new InvalidOperationException()};
+        public int Instance(QuestProgress p) => Quest switch {65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,_=>throw new InvalidOperationException()};
+        public bool Returned(QuestProgress p) => Quest switch {65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,_=>throw new InvalidOperationException()};
     }
-    private static readonly OfflineRoute SnowDuty=new(65611,"snow",27,1062,4,QuestRules.SnowReady);
-    private static readonly OfflineRoute IceDuty=new(65620,"ice",79,377,8,QuestRules.IceReady);
+    private static readonly OfflineRoute SnowDuty=new(65611,"snow",27,1062,4,4,QuestRules.SnowReady);
+    private static readonly OfflineRoute IceDuty=new(65620,"ice",79,377,8,4,QuestRules.IceReady);
+    private static readonly OfflineRoute TowerDuty=new(65902,"tower",32,1063,4,3,QuestRules.TowerReady);
+
+    public bool RegisterTower(Operation op,DutySession session) => RegisterOffline(op,session,TowerDuty,towerResults);
 
     public bool RegisterSnow(Operation op,DutySession session) => RegisterOffline(op,session,SnowDuty,snowResults);
     public bool RegisterIce(Operation op,DutySession session) =>
@@ -116,26 +122,30 @@ public sealed partial class RunService
 
     private bool RegisterOffline(Operation op,DutySession session,OfflineRoute route,DutyQuestResults? results)
     {
-        if (results==null || session.Phase!=DutyPhase.Registered || !route.Matches(session) ||
+        if (!route.Configured(results) || session.Phase!=DutyPhase.Registered || !route.Matches(session) ||
             route.Registration(session) is {} prior && prior!=op.Id) return false;
         bool bound=store.Mutate(op,new {kind=route.Key+"-registration",op.CharacterId,session.Instance},state =>
         {
             var log=LogOf(Own(state,op));
             if (QRules().Catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
                 log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not
-                    {Seq:4,PendingDutyReturn:null} p || route.Returned(p)) return false;
+                    {PendingDutyReturn:null} p || p.Seq!=route.ClearSeq || route.Returned(p)) return false;
             if (route==SnowDuty) (p.SnowInstance,p.SnowRegistration)=(session.Instance,op.Id);
+            else if (route==TowerDuty) (p.TowerInstance,p.TowerRegistration)=(session.Instance,op.Id);
             else (p.IceInstance,p.IceRegistration)=(session.Instance,op.Id);
             return true;
         });
         if (bound)
         {
             if (route==SnowDuty) session.SnowRegistration=op.Id;
+            else if (route==TowerDuty) session.TowerRegistration=op.Id;
             else session.IceRegistration=op.Id;
         }
         return bound;
     }
 
+    public QuestOutcome TowerClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
+        ClearOffline(op,session,observedTerritory,observedInstance,TowerDuty,towerResults);
     public QuestOutcome SnowClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
         ClearOffline(op,session,observedTerritory,observedInstance,SnowDuty,snowResults);
     public QuestOutcome IceClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
@@ -146,6 +156,8 @@ public sealed partial class RunService
     {
         object receipt=route==SnowDuty
             ? new {kind="snow-clear",op.CharacterId,session.Instance,session.SnowRegistration,observedTerritory,observedInstance}
+            : route==TowerDuty
+            ? new {kind="tower-clear",op.CharacterId,session.Instance,session.TowerRegistration,observedTerritory,observedInstance}
             : new {kind="ice-clear",op.CharacterId,session.Instance,session.IceRegistration,observedTerritory,observedInstance};
         return store.Mutate(op,receipt,state =>
         {
@@ -154,7 +166,7 @@ public sealed partial class RunService
             if (results==null || catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
                 session.Phase!=DutyPhase.Cleared || !route.Matches(session) ||
                 log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not
-                    {Seq:4,PendingDutyReturn:null} p || route.Returned(p) || route.Registration(p)==null ||
+                    {PendingDutyReturn:null} p || p.Seq!=route.ClearSeq || route.Returned(p) || route.Registration(p)==null ||
                 route.Registration(p)!=route.Registration(session) || route.Instance(p)!=observedInstance)
                 return Refuse("duty-cleared",route.Quest,route.Key+"-clear-required");
             var only=new ClientQuestLog();
@@ -165,6 +177,7 @@ public sealed partial class RunService
         });
     }
 
+    public QuestOutcome TowerScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,TowerDuty,towerResults);
     public QuestOutcome SnowScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,SnowDuty,snowResults);
     public QuestOutcome IceScene(Operation op,int observedTerritory) => ReturnOffline(op,observedTerritory,IceDuty,iceResults);
 
@@ -176,11 +189,12 @@ public sealed partial class RunService
             var log=LogOf(career);
             var catalog=QRules().Catalog;
             if (results==null || catalog.Find(route.Quest) is not {} q || !route.Ready(q) ||
-                log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not {Seq:5} p ||
+                log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not {} p || p.Seq!=route.ClearSeq+1 ||
                 route.Registration(p)==null || route.Returned(p) ||
                 results.ArrivedAfterDuty(catalog,log,route.Quest,route.Instance(p),observedTerritory) is not {} entry)
                 return Refuse("scene-finished",route.Quest,route.Key+"-return-required");
             if (route==SnowDuty) p.SnowReturned=true;
+            else if (route==TowerDuty) p.TowerReturned=true;
             else p.IceReturned=true;
             return new QuestOutcome("scene-finished",route.Quest,true,null,entry,false,false,null,[]);
         });
@@ -406,6 +420,7 @@ public sealed partial class RunService
         if(recovery && (!station || !QuestRules.ReportTrades || q.Step(255)?.ReportTradeNpc!=1003929 ||
             Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")!="1"))
             return Refuse("accept",questId,"recovery-not-configured");
+        if (q.Id==65902 && q.IsTrial && !TowerDuty.Configured(towerResults)) return Refuse("accept",questId,"tower-not-configured");
         if (q.Id==65620 && q.IsTrial && iceResults==null) return Refuse("accept",questId,"ice-not-configured");
         if (q.Id==65611 && snowResults==null) return Refuse("accept",questId,"snow-not-configured");
         bool camp=q.Id==66157 && q.IsTrial;

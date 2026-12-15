@@ -65,6 +65,11 @@ public sealed class DutyQuestResults
         }
     }
 
+    // Check the exact result contract before offering or registering a trial duty.
+    internal bool HasOfflineRoute(int quest,int cfc,int territory,int sequence,int size) =>
+        contracts.TryGetValue((cfc,quest),out var match) && match.Territory==territory &&
+        match.Sequences is [var clear] && clear==sequence && match.PartySize==size && match.ReturnTo>0;
+
     public List<(int QuestId, QuestEntry Entry)> Apply(QuestCatalog catalog, ClientQuestLog log,
         DutySession session, int observedTerritory) =>
         // Trusted callers already hold the session which produced the result.
@@ -86,6 +91,10 @@ public sealed class DutyQuestResults
                 || (id == 66897 && (source.Type != "instance-entry" || duty.TotalPlayers != 8))
                 || (match.ReturnTo!=0 && (source.Type!="instance-entry" || duty.TotalPlayers!=match.PartySize))
                 || (match.ReturnTo!=0 && !ValidReturn(quest,progress.Seq+1,duty.Cfc))) continue;
+            if (quest is {Id:65902,IsTrial:true} && (!QuestRules.TowerReady(quest) ||
+                session.TowerRegistration==null || progress.TowerRegistration!=session.TowerRegistration ||
+                progress.TowerInstance!=observedInstance || progress.TowerReturned || progress.PendingDutyReturn!=null ||
+                duty.UnlockQuest!=id || !session.HasFullParty())) continue;
             projected.Add(quest with { Steps = quest.Steps.Select(step => step.Seq == progress.Seq
                 ? step with { Type = "instance-entry", DutyClearCfcId = duty.Cfc } : step).ToList() });
         }
@@ -118,6 +127,8 @@ public sealed class DutyQuestResults
             match.ReturnTo!=observedTerritory || match.Territory!=r.Territory ||
             !match.Sequences.Contains(p.Seq-1) || catalog.Find(questId) is not {} q ||
             !ValidReturn(q,p.Seq,r.Cfc)) return null;
+        if (q is {Id:65902,IsTrial:true} && (!QuestRules.TowerReady(q) || p.TowerRegistration==null ||
+            p.TowerInstance!=departedInstance || p.TowerReturned)) return null;
         QuestRules.Advance(q,p);
         return QuestRules.View(questId,p);
     }

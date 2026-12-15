@@ -179,6 +179,7 @@ public sealed class QuestCatalog
         capability=="eobj-interact" && q is {Id:66158,IsTrial:true} ? LeafletReady(q) :
         capability=="eobj-interact" && q is {Id:66156,IsTrial:true} ? BurialReady(q) :
         capability=="instance-duty" && q is {Id:65620,IsTrial:true} ? QuestRules.IceReady(q) :
+        capability=="instance-duty" && q.Id==65902 && q.IsTrial ? QuestRules.TowerReady(q) :
         capability=="instance-duty" && q is {Id:65611,IsTrial:true} ? QuestRules.SnowReady(q) :
         capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
             ? Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
@@ -473,6 +474,12 @@ public sealed class QuestProgress
     public int IceInstance { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool IceReturned { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? TowerRegistration { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int TowerInstance { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TowerReturned { get; set; }
     public string? SnowRegistration { get; set; }
     public int SnowInstance { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -788,6 +795,25 @@ public sealed class QuestRules(QuestCatalog catalog)
             {Seq:5,Type:"instance-entry",DutyClearCfcId:null,ArrivalTerritory:155},
             {Seq:255,Type:"report",TargetNpcs:[1010042]}] &&
         q.Rewards is {Gil:3108,Items:[],OptionalItems:[]};
+
+    public static bool TowerEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_TOWER")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        QuestBattlePrompt.TrialSelected("65902");
+
+    internal static bool TowerReady(QuestDef q) => TowerEnabled &&
+        q is {Id:65902,IsTrial:true,Level:50,Previous:[65901],IssuerNpc:1010891,ReceiverNpc:1010858,
+            Trade:null,InstanceCfcIds:[32],QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1010891]}, {Seq:1,Type:"talk",TargetNpcs:[1008969]},
+                {Seq:2,Type:"talk",TargetNpcs:[1010881]},
+                {Seq:3,Type:"instance-entry",DutyClearCfcId:32},
+                {Seq:4,Type:"instance-entry",DutyClearCfcId:null,ArrivalTerritory:156},
+                {Seq:5,Type:"talk",TargetNpcs:[1010881]}, {Seq:6,Type:"talk",TargetNpcs:[1010857]},
+                {Seq:255,Type:"report",TargetNpcs:[1010858]}],
+            Rewards:{Gil:2486,ExpFactor:20,Items:[],OptionalItems:[]}};
+
+    private static bool TowerReturnConfirmed(QuestProgress p) => p.TowerReturned && p.TowerInstance>0 &&
+        !string.IsNullOrEmpty(p.TowerRegistration) && p.PendingDutyReturn==null;
 
     public static bool SnowEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_SNOW")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -1110,6 +1136,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65618 && q.IsTrial && !ScholarReady(q)) return "scholar-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
         if (q.Id==65620 && q.IsTrial && !IceReady(q)) return "ice-unavailable";
+        if (q.Id==65902 && q.IsTrial && !TowerReady(q)) return "tower-unavailable";
         if (q.Id==65611 && q.IsTrial && !SnowReady(q)) return "snow-unavailable";
         if (q.Id==65614 && q.IsTrial && !CouncilReady(q)) return "council-unavailable";
         if (q.Id==65588 && !ScribeReady(q)) return "scribe-unavailable";
@@ -2138,6 +2165,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || (p.Seq,npc) is not ((2,1009996) or (3,1010054))))
             return (false,"invalid-ice-talk",null);
+        if (q.Id==65902 && q.IsTrial && (!TowerReady(q) || (p.Seq,npc) is not ((1,1008969) or (2,1010881) or (5,1010881) or (6,1010857)) ||
+            (p.Seq>=5 && !TowerReturnConfirmed(p)))) return (false,"invalid-tower-talk",null);
         if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || (p.Seq,npc) is not ((1,1010001) or (2,1009996) or (3,1010054))))
             return (false,"invalid-snow-talk",null);
         if (q.Id==65614 && q.IsTrial && (!CouncilReady(q) ||
@@ -2947,6 +2976,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || p.Seq!=255 || npc!=1010042 || !p.IceReturned ||
             p.IceRegistration==null || p.IceInstance<=0 || p.PendingDutyReturn!=null)) return "ice-incomplete";
+        if (q.Id==65902 && q.IsTrial && (!TowerReady(q) || p.Seq!=255 || npc!=1010858 || !TowerReturnConfirmed(p)))
+            return "tower-incomplete";
         if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || p.Seq!=255 || npc!=1009996 || !p.SnowReturned ||
             p.SnowRegistration==null || p.SnowInstance<=0 || p.PendingDutyReturn!=null)) return "snow-incomplete";
         if (q.Id==65614 && q.IsTrial && (!CouncilReady(q) || p.Seq!=255 || npc!=1010010 || !p.CouncilConfirmed))

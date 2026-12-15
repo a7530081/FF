@@ -501,6 +501,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         PillarsRun(pair.Item1,variant);
         MarketRun(pair.Item1,variant);
         CrateRun(pair.Item1,variant);
+        TowerRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -7199,9 +7200,9 @@ void HarriersRun(string job,int index)
 }
 
 void CheckRegisteredResult(RunService service,int cfc,int territory,int content,int candidate,Func<int> seq,Func<bool> back,
-    Func<int,DutySession> attempt,Action reload,Func<DutySession,bool> register,Func<DutySession,int,int,QuestOutcome> clear,Action enter)
+    Func<int,DutySession> attempt,Action reload,Func<DutySession,bool> register,Func<DutySession,int,int,QuestOutcome> clear,Action enter,int clearSeq=4)
 {
-    Need(seq()==4 && !back(),$"CFC {cfc} no result");
+    Need(seq()==clearSeq && !back(),$"CFC {cfc} no result");
     No(service.QuestDutyCleared(Op(),cfc),$"CFC {cfc} bare notice");
     var foreign=attempt(101);
     Need(foreign.Enter(1)==null && !foreign.DirectorCleared(101,territory,content) && !register(foreign),$"CFC {cfc} foreign");
@@ -7243,7 +7244,7 @@ void CheckRegisteredResult(RunService service,int cfc,int territory,int content,
     No(clear(run,155,103),$"CFC {cfc} wrong territory");
     Yes(clear(run,territory,103),$"CFC {cfc} clear");
     No(clear(run,territory,103),$"CFC {cfc} replay");
-    Need(run.Leave()==null && seq()==5,$"CFC {cfc} leave");
+    Need(run.Leave()==null && seq()==clearSeq+1,$"CFC {cfc} leave");
     reload();
 }
 
@@ -7356,6 +7357,121 @@ void IceRun(string job,int index)
         Reload();
         Finish(65623,1008969,760);
         Console.WriteLine($"PASS Ice {job} through 65623 simulated director, eight slots");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void TowerRun(string job,int index)
+{
+    const int q=65902;
+    string[] keys=["OF_TOWER","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_DUTY","OF_DUTY_COMBAT"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65902");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"tower-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe tower "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        var dir=Path.Combine(root,"data/original-client/duties");
+        var contracts=new DutyQuestResults(Path.Combine(dir,"result-contracts"));
+        Need(!DutyCatalog.Load(dir).Duties.ContainsKey(32) && plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"tower opt-in");
+        var duty=DutyCatalog.Load(dir,false,towerTrial:true).Duties[32];
+        Need(duty.Entrance is [294.4057,3.3326,-157.8643],"tower entrance candidate changed");
+        var s=Fresh(job,cat,null,true);
+        s.AttachTowerResults(contracts);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65901),"crate required");
+        int zone=351;
+        bool outside=true;
+        var feet=new System.Numerics.Vector3(-3.666f,.015f,-7.018f);
+        var receiver=new System.Numerics.Vector3(336.376f,-27.809f,-369.724f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            TowerTrial=true,TowerOutsideDuty=()=>outside,CurrentTerritory=()=>zone,FieldPosition=()=>zone==156?feet:null,
+            TownPosition=()=>zone==351?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);s.AttachTowerResults(contracts);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,bool cancel=false,int pick=-1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",4=>"scene-finished",255=>"complete",_=>"talk"},
+                ["questId"]=q,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,
+                ["choice"]=pick,["result"]=1,["cancelled"]=cancel};
+            if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+            if(seq==255) req["raw"]=new JsonArray(1,0);
+            if(seq==4) req["listener"]=5020000;
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        DutySession Attempt(int id)=>new(duty,id,DutyParty.Plan(4,job switch{"GLA" or "MRD"=>"tank","CNJ"=>"healer",_=>"damage"})!,
+            (156,336.376,-27.809,-369.724,0));
+        bool Back()=>Send(4,0,1063,20);
+        bool Report()=>Send(255,1010858,5578527,32);
+        No(s.QuestAccept(Op(),69424,1010858),"tower follow-up too soon");
+        Need(!Send(0,1010891,5579029,1,true) && !Send(0,1010891,5579029,0) &&
+            Send(0,1010891,5579029,1),"tower offer "+reply);
+        void Talk(int seq,int npc,int row,int scene,System.Numerics.Vector3 pos)
+        {
+            Reload();
+            Need(Seq()==seq && !s.RegisterTower(Op(),Attempt(100)),"tower early "+seq);
+            feet=pos;
+            Need(!Send(seq,npc,row+1,scene) && !Send(seq,npc,row,scene,true) && !Send(seq,npc,row,scene+1) &&
+                Send(seq,npc,row,scene),"tower talk "+seq+" "+reply);
+            Need(!Send(seq,npc,row,scene),"tower duplicate "+seq);
+        }
+        Talk(1,1008969,4725177,6,new(.992f,-1.996f,-45.701f));
+        zone=156;
+        Talk(2,1010881,5572581,11,receiver);
+        Reload();
+        Need(!Send(3,1010881,5572581,19) && !Send(5,1010881,5572581,21),"tower premature scene");
+        CheckRegisteredResult(s,32,1063,32,3374,Seq,Back,Attempt,Reload,
+            run=>s.RegisterTower(Op(),run),(run,t,n)=>s.TowerClear(Op(),run,t,n),
+            ()=>{outside=false;zone=duty.Territory;},clearSeq:3);
+        Need(!Back(),"tower inside");
+        zone=156;
+        Need(!Back(),"tower active duty");
+        outside=true;
+        Need(!Send(5,1010881,5572581,21) && !Send(4,0,1062,20) && !Send(4,0,1063,19) &&
+            !Send(4,0,1063,20,true) && Back(),"tower arrival "+reply);
+        Reload();
+        Need(!Back(),"tower repeated arrival");
+        Talk(5,1010881,5572581,21,receiver);
+        zone=351;
+        Talk(6,1010857,5578855,25,new(2.571f,-1.999f,-41.99f));
+        feet=new(-1.907f,0,-3.098f);
+        Need(Seq()==255 && !Send(255,1010858,5578527,32,pick:0) && Report(),"tower award "+reply);
+        Need((long?)reply?["reward"]?["gil"]==2486 && reply?["reward"]?["items"] is JsonArray {Count:0},"tower gil "+reply);
+        Reload();
+        Need(!Report() && s.GetQuestSnapshot(Op()).Completed.Contains(q),"tower duplicate award");
+        cat=plain;
+        Reload();
+        Yes(s.QuestAccept(Op(),69424,1010858),"69424 offer");
+        foreach(int npc in new[]{1010890,1010860,1010858,1010861})
+        {
+            Reload();
+            No(s.QuestComplete(Op(),69424,1006646,-1),"69424 early");
+            Yes(s.QuestTalk(Op(),69424,npc),"69424 talk "+npc);
+            No(s.QuestTalk(Op(),69424,npc),"69424 duplicate "+npc);
+        }
+        Reload();
+        var outcome=s.QuestComplete(Op(),69424,1006646,-1);
+        Yes(outcome,"69424 report");
+        Need(outcome.Reward is {Gil:1019} reward && reward.Items.Count==0,"69424 reward");
+        Reload();
+        No(s.QuestComplete(Op(),69424,1006646,-1),"69424 duplicate award");
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(69424),"69424 persisted");
+        Console.WriteLine($"PASS Tower {job} through 69424 simulated CFC 32, return 156");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
