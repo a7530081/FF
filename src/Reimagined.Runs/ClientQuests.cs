@@ -497,6 +497,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65843 && q.IsTrial && q.Step(1) is {Type:"kill"} ore && !OreStep(ore)) return "ore-invalid-placement";
         if (q.Id==65697 && q.IsTrial && log.Active.ContainsKey(65692)) return "relic-conflict";
         if (q.Id==65923 && q.IsTrial && log.Active.ContainsKey(65695)) return "cargo-conflict";
         // The three airship rescues are mutually exclusive but cannot satisfy each other's prerequisites.
@@ -538,6 +539,17 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==65843 && q.IsTrial && st?.Type=="kill")
+        {
+            if (!OreStep(st) || !QuestVars.On || !QuestVars.SeedOn ||
+                (eobj,instance,action,eventItem)!=(2000268,3505674,0,2000212) ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Credited?.Count>0)
+                return (false,"ore-placement-required",null);
+            p.Credited=[3505674];
+            p.Counters["UI8BH"]=0;
+            p.Counters["UI8AL"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if(q.ShipParts)
             return action==0 && eventItem==0 ? ShipPartsRoute.Inspect(q,p,eobj,instance) : (false,"wrong-ship-action",null);
         if (q.IsTrial && q.Id==65923)
@@ -976,6 +988,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        // SubWil064: GetEventItems identifies BH, the initial single ore is inferred.
+        if (q.IsTrial && q.Id==65843 && q.Step(next) is { } ore && OreStep(ore) && QuestVars.On && QuestVars.SeedOn)
+            p.Counters["UI8BH"]=1;
         // Trial: one reusable meter. The item variable is known, its initial value is inferred.
         if (q.IsTrial && q.Id==66537 && next==1 && QuestVars.On && QuestVars.SeedOn) p.Counters["UI8DH"]=1;
         log.Active[q.Id] = p;
@@ -1098,6 +1113,17 @@ public sealed class QuestRules(QuestCatalog catalog)
             BNpcNameId:1982,Placement:{TerritoryId:148,BNpcBaseId:1894}}]} &&
         st.TargetEobjPlacements.Contains((2002195,4300667));
 
+    private static bool OreStep(QuestStepDef st) =>
+        st is {Seq:1,Type:"kill",TargetNpcs:[],Qty:3,TodoCounter:"UI8AL",Kills.Count:3} &&
+        st.TargetEobjPlacements.SetEquals([(2000268,3505674)]) &&
+        st.Kills.All(k=>k.IsEventEnemy && k is {BNpcNameId:575,Placement:{BNpcBaseId:187,TerritoryId:141}}) &&
+        st.Kills.Select(k=>k.EventLevelRow).Order().SequenceEqual([3785130,3785131,3785134]);
+
+    // Adapted opening wave followed by two reinforcements. Only committed kills survive a reload.
+    private static bool OrePending(QuestProgress p,int row) =>
+        p.Credited is { } done && done.Contains(3505674) && !done.Contains(row) &&
+        (row==3785130 || (done.Contains(3785130) && row is 3785131 or 3785134));
+
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
         q.IsTrial && q.Id==66537 ? RelayStep(st) :
         q.IsTrial && q.Id==66522 ? MarshSearch(st) && p.Credited?.Contains(2002201)==true :
@@ -1126,6 +1152,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p) || q.Step(p.Seq) is not { } st) return [];
         if (q.ShipParts || p.ShipParts!=null)
             return q.ShipParts && p.Seq==2 ? st.Kills.Where(k=>ShipPartsRoute.Pending(p.ShipParts,k.EventLevelRow)).ToList() : [];
+        if (q.Id==65843 && q.IsTrial)
+            return OreStep(st) ? st.Kills.Where(k=>OrePending(p,k.EventLevelRow)).ToList() : [];
         if (!SearchReady(q,st,p)) return [];
         return st.Kills.Where(k => k.IsEventEnemy && p.Credited?.Contains(k.EventLevelRow) != true &&
             (!q.IsTrial || q.Id!=66537 || p.Credited?.Contains(RelayOwner(k.EventLevelRow))==true)).ToList();
@@ -1143,6 +1171,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (q.ShipParts || p.ShipParts!=null)
             return q.ShipParts ? ShipPartsRoute.Defeat(p,levelRow,bnpcNameId) : (false,"ship-route-disabled",null);
+        if (q.Id==65843 && q.IsTrial && (!OreStep(st) || !OrePending(p,levelRow) || bnpcNameId!=575))
+            return (false,"wrong-ore-ambush",null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
         if (q.IsTrial && q.Id==66537 && p.Credited?.Contains(RelayOwner(levelRow))!=true)
             return (false,"relay-first",null);

@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -323,7 +323,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65917,65923,65939,65951,65981,66002,66043,66082,69391):
+    for qid in (65711,65843,65917,65923,65939,65951,65981,66002,66043,66082,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -452,13 +452,13 @@ def ship_trial(plan):
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65917,65923,65939,65951,65981,66002,66043,66082,69391):
+    if qid in (65711,65843,65917,65923,65939,65951,65981,66002,66043,66082,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid==65981 and qid not in instance_quests()):
             return None
         if qid == 65951 and not (ship_trial(q) and on('event-enemies')):
             return None
-        if qid == 65939 and not on('event-enemies'):
+        if qid in (65843,65939) and not on('event-enemies'):
             return None
         if qid == 66002 and not on('emote'):
             return None
@@ -762,7 +762,20 @@ def route_quest_eobj(flow, s, step, entry):
         s.ctx.update(quest=qid, seq=seq, shipNotice=(it,row), base=None)
         flow._rules(s, step, dict(type='quest-op', op='interact', questId=qid, seq=seq, eobj=base, instance=inst))
         return
-    if qid == 65939:
+    if qid == 65843:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(141,1,2000268,3505674)
+                or act['vars'][1] >> 4 != 1 or act['vars'][0] & 15 or prompt or it.get('handsOverItems')
+                or flow.plans.get(qid)['trial'].get('oreItem')!=2000212):
+            return stop('wrong crevice, stage or ore')
+        rows={row['headScene']:row for row in flow.scene_docs.get(qid)['interactions']
+              if row['sequence']==1 and row['actor']['id']==base}
+        if any(n not in rows or [sc['scene'] for sc in rows[n]['scenes']]!=[n]
+               or [p['scene'] for p in rows[n]['playPlan']]!=[n] for n in (1,2)):
+            return stop('missing ore selection or notice')
+        it=dict(rows[1],completesStep=True,scenes=[dict(rows[1]['scenes'][0],
+                                                       role='select-event-item',requiredItem=2000212)])
+        s.ctx['oreNotice']=dict(rows[2],completesStep=False)
+    elif qid == 65939:
         # SubSea106. Selecting the item, activating the installed cage and killing the bound
         # enemy are separate operations. Neither an empty inventory return nor a popup is credit.
         expected = {2: (2001260,3929792,2,16), 3: (2001261,3929797,9,0)}.get(seq)

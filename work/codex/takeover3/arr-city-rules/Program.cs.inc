@@ -6,6 +6,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using static Reimagined.Runs.StationObjectives;
 
+if(args.Length==3 && args[2]=="--uldah-ore")
+{
+    OreFieldCheck.Run(Path.GetFullPath(args[0]),Path.GetFullPath(args[1]));
+    return;
+}
+
 if(args.Length==3 && args[2]=="--limsa-ship")
 {
     ShipPartsCheck.Run(Path.GetFullPath(args[0]),Path.GetFullPath(args[1]));

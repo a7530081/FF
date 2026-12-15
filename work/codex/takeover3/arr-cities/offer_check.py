@@ -32,6 +32,8 @@ def probe():
         OF_QUEST_TRIAL=configs['limsa-qb36']['OF_QUEST_TRIAL']+',66081')
     configs['limsa-envoy'] = dict(configs['limsa-dinner'],
         OF_QUEST_TRIAL=configs['limsa-dinner']['OF_QUEST_TRIAL']+',66082')
+    configs['uldah-ore'] = dict(live, OF_QUEST_TRIAL='66207,65843', OF_SCENES_NEW='1',
+        OF_QUEST_VARS='1', OF_QUEST_EOBJ='1', OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_EVENT_ENEMIES='1')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
     expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
               ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('gridania','gridania'):(11,65913), ('limsa','limsa'):(6,66002)}
@@ -74,6 +76,9 @@ def probe():
                     mirror.apply_sync(dict(active=[],completed=[65643],attuned=[],level=50,jobId=job))
                     assert [i for i in variants.values() if ev._available(plans,mirror,i)] == [intro]
                 want=(1,65645) if profile=='limsa' and job==26 else expected[profile.split('-')[0],city]
+                if profile=='uldah-ore':
+                    assert done[-2:]==[69388,65843],done
+                    want=(8,65856)
                 if profile=='limsa-rescue':
                     assert done[-3:]==[66002,66003,66004]
                     want=(9,66005)
@@ -94,7 +99,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==34
-    print('PASS 34 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==37
+    print('PASS 37 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

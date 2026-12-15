@@ -145,6 +145,12 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
             log('TRIAL 65951 needs all ship part gates and scenes')
             continue
+        if qid == 65843 and (any(os.environ.get(key)!='1' for key in ('OF_SCENES_NEW','OF_QUEST_VARS',
+                'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES'))
+                or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65843.json'))):
+            log('TRIAL 65843 requires the seeded ore, crevice, encounter and scenes')
+            continue
         if qid == 65939 and (any(os.environ.get(key) != '1' for key in ("OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '65939.json'))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'spawn-groups-e25d.json'))):
@@ -500,6 +506,8 @@ def apply(plans, log=None, root=None):
         for st in q['steps']:
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==65843 and st['seq']==1:
+                continue  # Inventory confirmation triggers the ambush. The popup grants nothing.
             if qid==65939 and st['seq'] in (2,3):
                 continue  # Object selection and ignition have separate, non-dialogue receipts.
             if qid in (66043,66082) and st['type']=='envoy-flight':

@@ -891,6 +891,16 @@ class EventFlow:
                 return
             op.update(scene=21, instance=3781814, result=1,
                       items=[dict(eventItemId=x['eventItemId'],count=1) for x in op['items']])
+        if s.ctx.get('quest')==65843 and s.ctx.get('seq')==1 and sst.rules:
+            active=self.mirror.active.get(65843) or {}
+            op=sst.rules[0]
+            if (self.table.territory!=141 or active.get('seq')!=1 or active['vars'][1]>>4!=1
+                    or active['vars'][0]&15 or len(sst.rules)!=1 or op.get('op')!='interact'
+                    or (op.get('questId'),op.get('seq'),op.get('eobj'),op.get('instance'),op.get('eventItem'))!=
+                        (65843,1,2000268,3505674,2000212)):
+                self._finish(s,step,result=0)
+                return
+            op.update(scene=1,result=1)
         if s.ctx.get('quest') == 65939 and s.ctx.get('seq') in (2,4) and sst.rules:
             seq = s.ctx['seq']
             active = self.mirror.active.get(65939) or {}
@@ -1189,6 +1199,15 @@ class EventFlow:
                     self._scene_begin(s, step, notice, 'ship-ambush')
                 else:
                     self._finish(s, step, result=int(bool(msg.get('accepted'))))
+            elif 'oreNotice' in s.ctx:
+                notice=s.ctx.pop('oreNotice')
+                entry=msg.get('entry') or {}
+                if (t=='quest-result' and msg.get('accepted') and msg.get('op')=='interact'
+                        and msg.get('questId')==entry.get('quest')==65843 and self.table.territory==141
+                        and entry.get('seq')==1 and self.mirror.active[65843]['vars'][1]>>4==0):
+                    self._scene_begin(s,step,notice,'ore-notice')
+                else:
+                    self._finish(s,step,result=0)
             elif 'lighthouseNotice' in s.ctx:
                 notice = s.ctx.pop('lighthouseNotice')
                 if (t == 'quest-result' and msg.get('accepted') and msg.get('op') == 'interact'
@@ -1357,6 +1376,20 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'ship-trade' if seq==3 else st['type'])
+            return
+        if qid==65843 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            scene={0:0,255:13}.get(seq)
+            st=self.plans.step(qid,seq)
+            it=scene_interaction(self.scene_docs,qid,st,base)
+            if (scene is None or not it or self.table.territory!=141 or base!=1001447
+                    or s.target!=((1<<32)|2464318) or (not seq and not _available(self.plans,self.mirror,qid))
+                    or [x['scene'] for x in it['playPlan']]!=[scene]
+                    or [x['scene'] for x in it['scenes']]!=[scene]):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid == 65939 and plan.get('trial'):
             seq = act['seq'] if act else 0

@@ -31,6 +31,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public Func<int>? CurrentTerritory { get; set; }
     public bool StationEventEnemies { get; set; }
     internal bool LimsaRescueTrial { get; init; }
+    internal bool OreTrial { get; init; }
+    internal Func<IEnumerable<string>>? OreActors { get; init; }
     internal bool ShipPartsTrial { get; init; }
     internal Func<IEnumerable<string>>? ShipPartActors { get; init; }
     internal bool LimsaBetrayalTrial { get; init; }
@@ -217,6 +219,14 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==65843 && OreTrial && name is "accept" or "complete" or "interact" &&
+                            CurrentTerritory?.Invoke()!=141 =>
+                            new QuestOutcome(name,q,false,"wrong-ore-zone",null,false,false,null,[]),
+                        "interact" when q==65843 && OreTrial && (!EventEnemiesOn || npc!=0 || I("seq")!=1 ||
+                            I("scene")!=1 || I("result")!=1 || (bool?)m["cancelled"]==true ||
+                            FieldPosition?.Invoke() is not { } feetOre ||
+                            !(System.Numerics.Vector3.DistanceSquared(feetOre,new(25.6908f,13.1063f,47.829f))<=36)) =>
+                            new QuestOutcome(name,q,false,"invalid-ore-placement",null,false,false,null,[]),
                         _ when q==65951 && ShipPartsTrial && name is "accept" or "talk" or "complete" or "interact" or "hand-over" &&
                             CurrentTerritory?.Invoke()!=135 =>
                             new QuestOutcome(name,q,false,"wrong-ship-zone",null,false,false,null,[]),
@@ -433,6 +443,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 var active = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == quest);
                 if (active is not null && active.Seq == seq)
                 {
+                    if (quest==65843 && OreTrial && (CurrentTerritory?.Invoke()!=141 ||
+                        monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==65951 && ShipPartsTrial && (CurrentTerritory?.Invoke()!=135 ||
                         monsterId==null || ShipPartActors?.Invoke().Contains(monsterId)!=true)) return res;
                     var outcome = quest==65917 && nest is { } session && monsterId!=null

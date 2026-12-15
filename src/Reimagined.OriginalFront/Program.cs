@@ -274,6 +274,8 @@ public sealed class Bridge : IDisposable
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
+                OreTrial = quests.Find(65843)?.IsTrial == true,
+                OreActors = ()=>fields.QuestMonsters(CharacterId).Select(m=>m.Id),
                 ShipPartsTrial = quests.Find(65951)?.ShipParts == true,
                 ShipPartActors = ()=>fields.QuestMonsters(CharacterId).Select(m=>m.Id),
                 LimsaRescueTrial = quests.Find(66002)?.IsTrial == true,

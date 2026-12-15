@@ -96,6 +96,13 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids.OrderBy(id => id == 65645))
         {
+            if (id==65843 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || !Reimagined.Runs.QuestVars.SeedOn ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65843.json"))))
+            {
+                say("QUEST TRIAL: 65843 requires the ore, fissure and field ambush");
+                continue;
+            }
             bool shipParts=id==65951 && Environment.GetEnvironmentVariable("OF_QUEST_SHIP_PARTS")=="1";
             if (shipParts && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"}
                     .Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
