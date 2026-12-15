@@ -286,6 +286,7 @@ public sealed class Bridge : IDisposable
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
             QuestTrialIds.Where(id=>(id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
+                (id!=66318 || territories.QuestBattleHost(id,58,306,146)!=null) &&
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
                     territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
@@ -311,6 +312,7 @@ public sealed class Bridge : IDisposable
                 AmbushCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId is 2001 or 1984).Select(m=>m.Id),
                 PursuitTrial = quests.Find(69398)?.IsTrial == true,
                 PursuitCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==59).Select(m=>m.Id),
+                WilredTrial = quests.Find(66318)?.IsTrial==true,
                 ClaxioTrial = quests.Find(66260)?.IsTrial == true,
                 SurveyTrial = quests.Find(66274)?.IsTrial == true,
                 SurveyCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),

@@ -632,6 +632,16 @@ def apply(plans, log=None, root=None):
                         for x in q['trial'].get('eventEnemies',[])]!=[(62,59,4293402)]):
                 log('TRIAL 69398 needs the pursuit scenes, ambush and QB13')
                 continue
+        if qid==66318:
+            import qb_prompt
+            if (not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66318.json'))
+                    or [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(3,58)]
+                    or [(o.get('eobjId'),o.get('layoutInstanceId'),o.get('territoryId'))
+                        for s in q['steps'] if s['seq']==1 for o in s.get('targetEobj',[])]
+                        !=[(2001980,4272326,146),(2001981,4272327,146)]):
+                log('TRIAL 66318 needs five clues, trade and candidate-only QB58')
+                continue
         if qid==66260:
             import qb_prompt
             if (not qb_prompt.quest_served(qid)
@@ -740,6 +750,8 @@ def apply(plans, log=None, root=None):
                 continue  # Duty clear and return scene, never generic NPC credit.
             if qid==69398 and st['seq'] in (2,4):
                 continue  # Wait for host confirmation of the field defeat and battle result.
+            if qid==66318 and st['seq'] in (1,3):
+                continue  # Five host receipts and the battle outcome own these two steps.
             if qid==66260 and st['seq']==3:
                 continue  # The rescue is a battle prompt, not a talk completion.
             if qid in (66216,66217,66218) and st['seq']==2:

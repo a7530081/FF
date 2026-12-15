@@ -166,7 +166,7 @@ def instance_quests(path=None):
     p = path or QB_INSTANCE_PATH
     trials = []
     if os.path.basename(p) == 'instance-bindings.json':
-        for qb, quest in ((11, 65981), (12, 65983), (13, 69398), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (38, 66087), (39, 65872), (44, 66196), (45, 65879), (46, 66216), (47, 66218), (48, 66217), (57, 66260), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
+        for qb, quest in ((11, 65981), (12, 65983), (13, 69398), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (38, 66087), (39, 65872), (44, 66196), (45, 65879), (46, 66216), (47, 66218), (48, 66217), (57, 66260), (58, 66318), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
             extra = os.path.join(os.path.dirname(p), 'instance-qb%d.json' % qb)
             if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
                     and (qb not in (11,35,38,45,63,65,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):
@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -366,6 +366,23 @@ def name_object(flow, target):
                     return dict(eobjBaseId=e['eobjId'], name=e.get('name'), instanceId=oid, position=e.get('position'), targetType=typ,
                                 resolvedBy='quest %d seq %s targetEobj Level row (not the current step)' % (qid, st.get('seq')))
     return None
+
+
+WILRED_CLUES={1006225:(4253205,2,1),1007616:(4322405,3,2),1007617:(4322409,4,4),
+              2001980:(4272326,5,8),2001981:(4272327,6,16)}
+
+
+def wilred_ready(flow,base):
+    row=WILRED_CLUES.get(base)
+    act=flow.mirror.active.get(66318) or {}
+    mask=act.get('wilredMask')
+    if (not row or flow.table.territory!=146 or os.environ.get('OF_QB58')!='1'
+            or not (flow.plans.get(66318) or {}).get('trial') or act.get('seq')!=1
+            or type(mask) is not int or not 0<=mask<31 or mask & row[2]):
+        return False
+    # Flags CH/CL are map/dagger, item amounts DH/DL are dagger/map.
+    a,b,c,d,e=[(mask>>i)&1 for i in range(5)]
+    return act['vars'][:4]==[16*mask.bit_count()+a,16*b+c,16*d+e,16*e+d]
 
 
 SURVEY={2001949+i:(4268899+i,scene,1<<i) for i,scene in enumerate((3,5,6,10,11))}
@@ -433,6 +450,10 @@ def spawn_objects(front):
                       or not (flow.plans.get(66255) or {}).get('trial')):
             retire(*chest)
             table.supply_spawn=None
+        for base,allocation in list(getattr(table,'wilred_spawns',{}).items()):
+            if terr!=146 or not wilred_ready(flow,base):
+                retire(*allocation)
+                del table.wilred_spawns[base]
         for base,allocation in list(getattr(table,'survey_spawns',{}).items()):
             if terr!=153 or not survey_ready(flow,base):
                 retire(*allocation)
@@ -451,6 +472,8 @@ def spawn_objects(front):
                 continue
             for o in entry.get('eventObjects', []):
                 if o['seq'] != act['seq']:
+                    continue
+                if qid==66318 and not wilred_ready(flow,o['eobjBaseId']):
                     continue
                 if qid==66274 and not survey_ready(flow,o['eobjBaseId']):
                     continue
@@ -486,6 +509,8 @@ def spawn_objects(front):
                         table.burial_spawn=(act['seq'],inst,aid,idx)
                     if qid==66255:
                         table.supply_spawn=(inst,aid,idx)
+                    if qid==66318:
+                        table.__dict__.setdefault('wilred_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==66274:
                         table.__dict__.setdefault('survey_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==69394:
@@ -539,7 +564,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -882,6 +907,13 @@ def route_quest_eobj(flow, s, step, entry):
         # The access warning in scene 8 is conditional on UI8AL < 4. Never
         # upgrade a warning in flight if the final kill arrives while open.
         it=dict(rows[0],completesStep=(act['vars'][0]&15)==4)
+    elif qid==66318:
+        if (not wilred_ready(flow,base) or not encounter_entry(flow.plans,qid)
+                or inst!=WILRED_CLUES[base][0] or prompt or it.get('handsOverItems')
+                or [p['scene'] for p in it['playPlan']]!=[WILRED_CLUES[base][1]]
+                or [p['scene'] for p in scenes]!=[WILRED_CLUES[base][1]]):
+            return stop('invalid or already recovered Wilred clue')
+        it=dict(it,completesStep=True)
     elif qid==66274:
         if (not survey_ready(flow,base) or not encounter_entry(flow.plans,qid)
                 or inst!=SURVEY[base][0] or prompt or it.get('handsOverItems')

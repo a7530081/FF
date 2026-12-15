@@ -206,8 +206,12 @@ def suites(args, rundir):
                      protects='ARR status and three city station consistency'))
     dotnet('ArrLimsa', 'Reimagined.ArrLimsa.Checks', 'fast', 'Limsa class routes with optional ACN trial',
            [ROOT, os.path.abspath(tmp)])
+    # Both large routes spawn terrain workers. Overlap can starve timed route generation.
+    terrain_group = 'arr-terrain' if getattr(args, 'parallel_offline', False) else None
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
-           [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
+           [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []), group=terrain_group)
+    dotnet('ArrWilred', 'Reimagined.ArrCities.Checks', 'fast', '66318 clues, trade, QB58 and return',
+           [ROOT, os.path.abspath(tmp), '--wilred'])
     dotnet('ArrAmbush', 'Reimagined.ArrCities.Checks', 'fast', '66311 to 66314 rescue, letter, interviews and two attackers',
            [ROOT, os.path.abspath(tmp), '--ambush'])
     dotnet('ArrBeacon', 'Reimagined.ArrCities.Checks', 'fast', '66292 beacon through 66310 antelope trades',
@@ -255,7 +259,7 @@ def suites(args, rundir):
     dotnet('ArrRecovery', 'Reimagined.ArrCities.Checks', 'fast', '66154 site orders, encounter deaths, trade and 66155',
            [ROOT, os.path.abspath(tmp), '--recovery'])
     dotnet('ArrCopperbell', 'Reimagined.ArrCities.Checks', 'fast', 'Three dungeons, camp, QB45, Ifrit, speeches, membership, milkroot, sylph dances and forest objectives',
-           [ROOT, os.path.abspath(tmp), '--parallel-copperbell' if getattr(args, 'parallel_offline', False) else '--copperbell'])
+           [ROOT, os.path.abspath(tmp), '--parallel-copperbell' if getattr(args, 'parallel_offline', False) else '--copperbell'], group=terrain_group)
     dotnet('ArrTamTara', 'Reimagined.ArrCities.Checks', 'fast', 'Carry Sastasha party through 66213, field credit and 66214',
            [ROOT, os.path.abspath(tmp), '--tam-tara'])
     dotnet('ArrSastasha', 'Reimagined.ArrCities.Checks', 'fast', 'Trial 65781, entrance follow, field boss and quest award',
@@ -671,7 +675,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'ArrBeacon', 'ArrAmbush', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',

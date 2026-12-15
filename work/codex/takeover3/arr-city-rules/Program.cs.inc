@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,21 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--wilred")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=WilredCatalog(false);
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,27);
+        No(start.QuestAccept(Op(),66318,1006215),"ambush required");
+        start.QuestGrant(Op(),[66314]);
+        WilredRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--ambush")
 {
@@ -870,7 +885,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?AmbushCatalog(true):null;
+    var extension=copper?WilredCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -905,6 +920,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             LetterRun(job4,extension!,routeIndex);
             BeaconRun(job4,extension!,routeIndex);
             AmbushRun(job4,extension!,routeIndex);
+            WilredRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -2560,7 +2576,7 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
         Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
     var world=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[])
-        {ClientLoadingHold=false,AutoAttacks=true,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId};
+        {ClientLoadingHold=false,AutoAttacks=true,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58?"-"+Op().Id:"")};
     world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
     const string who="test-character";
     int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
@@ -2598,6 +2614,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
             }
             if(def.QuestBattleId is 46 or 47 or 48 && tick==2)
                 Need(!companions && field.Companions.Count==3 && story.Allies.Count==3,"three scripted rescue allies");
+            if(def.QuestBattleId==58 && tick==2)
+                Need(field.Companions.Count==5 && world.QuestBattleIssues.Count==0,"QB58 allies and spawns");
             if(def.QuestBattleId==13 && def.ScriptAllies.Count>0)
                 Need(!companions && field.Companions.Count==(view.Wave==1?2:5),"QB13 ally count "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(def.QuestBattleId==57 && tick==2)
@@ -4059,7 +4077,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
             else
             {
                 var route=fields5061.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(10));
-                Need(route.Missing.Count==0,"solo path");
+                Need(route.Missing.Count==0,$"solo path {job}: {route.Missing.Count} missing in {route.Ms}ms, first {route.Missing.FirstOrDefault()}");
                 var fighter=s.GetCharacter("test-owner",who).Career;
                 Need(fighter.AutoBattle && fields5061.Command(fighter,Op(),"field-engage",
                     JsonSerializer.SerializeToElement(new {targetId="qb5061.legacy4305720"}),tick,out _),"solo target");
@@ -5718,6 +5736,146 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog WilredCatalog(bool chain)
+{
+    if(chain) AmbushCatalog(true);
+    string[] keys=["OF_QB58","OF_DUTY","OF_QB_PROMPT","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ",
+        "OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS_SEED"];
+    foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+    Environment.SetEnvironmentVariable("OF_QB58_NAMES","candidate");
+    Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66318");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"wilred-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var (k,v) in keys.Select(k=>(k,"off")).Concat(new[]{("OF_QB58_NAMES","off"),("OF_QUEST_BATTLE","off"),
+            ("OF_QUEST_VARS_COMPLETE","first"),("OF_QB_BIND","strict"),("OF_QB_WIRE","seq=early"),("OF_QB_WIRE","noenemies")}))
+        {
+            var old=Environment.GetEnvironmentVariable(k);
+            Environment.SetEnvironmentVariable(k,v);
+            Need(Read(k+v).Find(66318)==null,"unsafe QB58 "+k+"="+v);
+            Environment.SetEnvironmentVariable(k,old);
+        }
+    var cat=Read("on");
+    Need(plain.Find(66318)==null && cat.Find(66318) is {IsTrial:true} && cat.Battles.Served(66318),"QB58 trial");
+    return cat;
+}
+
+void WilredRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66318,elder=1006215,desk=4251866,npc=1006230,site=4253834;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,27);
+    var office=new System.Numerics.Vector3(-227.317f,26.168f,-352.97f);
+    var feet=office;
+    int zone=146;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine)
+        {WilredTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Host();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    bool Send(string op,int seq,int person,int place,int scene,bool cancel=false,int choice=-1,int qb=0,int second=2000973)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["seq"]=seq,["op"]=op,["npc"]=op=="interact"?0:person,
+            ["eobj"]=op=="interact"?person:0,["instance"]=place,["scene"]=scene,["cancelled"]=cancel,["questBattleId"]=qb,["choice"]=choice,["result"]=1};
+        if(op=="hand-over")
+        {
+            req["raw"]=new JsonArray(1);
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000974,["count"]=1},
+                new JsonObject{["eventItemId"]=second,["count"]=1});
+        }
+        return (bool?)JsonSerializer.SerializeToNode(bridge.Handle(req))?["accepted"]==true;
+    }
+    int[] actors=[1006225,1007616,1007617,2001980,2001981];
+    int[] rows=[4253205,4322405,4322409,4272326,4272327];
+    System.Numerics.Vector3[] points=[new(-83.8252f,39.4024f,-333.684f),new(-98.7632f,26.161f,-341.3015f),
+        new(-114.7645f,39.4834f,-339.6938f),new(-202.2278f,28.1428f,-318.5016f),new(-78.9349f,26.476f,-350.0878f)];
+    bool Trade(int second=2000973,bool cancel=false)=>Send("hand-over",2,elder,desk,10,cancel,second:second);
+    Need(!Send("accept",0,elder,desk,0,true) && Send("accept",0,elder,desk,0) && !Trade(),"investigation start");
+    int mask=0;
+    foreach(int n in Enumerable.Range(0,5).Select(j=>(index+j*(index%2==0?1:4))%5))
+    {
+        bool Visit(int delta=0,bool cancel=false)=>Send(n<3?"talk":"interact",1,actors[n],rows[n]+delta,n+2,cancel);
+        feet=points[n];
+        zone=145;
+        Need(!Visit(),"wrong clue zone");
+        zone=146;
+        Need(!Visit(1) && !Visit(cancel:true) && Visit() && !Visit(),"distinct clue "+n);
+        mask|=1<<n;
+        Reload();
+        var e=Entry();
+        if(mask!=31)
+        {
+            Need(e.Seq==1 && e.Counters["wilredMask"]==mask && e.Vars[3]==
+                (((mask&8)!=0?1:0)+((mask&16)!=0?16:0)) && !Visit(),"persisted clues "+mask);
+        }
+    }
+    Need(Entry().Seq==2 && Entry().Vars[1]==17 && !Trade(),"two items required");
+    feet=office;
+    Need(!Trade(2000974) && !Trade(cancel:true) && Entry().Vars[1]==17 && Trade() && !Trade(),"both items once");
+    Reload();
+    Need(Entry().Seq==3 && Entry().Vars[1]==0,"evidence cleared");
+    No(s.QuestBattleResult(Op(),id,58,true),"QB58 needs instance");
+    feet=new(34.9148f,3.397f,-343.6931f);
+    var launch=new TownLocation(zone,feet.X,feet.Y,feet.Z,0);
+    var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    foreach(var result in new[]{"missing-ally","missing-enemy","timeout","abandoned","fight"})
+    {
+        Func<string>? finish=null;
+        var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,SourceTerritory=()=>zone,WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==306 && def.Cfc==353 && def.LevelSync==31 && def.HostTerritoryId==146 &&
+                    def.QuestBattleId==58 && story.Enemies.Count==16 && story.Allies.Count==5 &&
+                    story.ProtectedAllyLevelRow==4251863 && story.Allies.Any(a=>a.LevelId==4251863) && !comp &&
+                    story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,5,5}),"Wilred arena");
+                if(result=="missing-ally")
+                    finish=StageWaves(s,job,def,story with {Allies=story.Allies.Select(a=>a.LevelId==4251863?a with {Wave=2}:a).ToArray()},comp,launch);
+                if(result=="missing-enemy")
+                    finish=StageWaves(s,job,def,story with {Enemies=story.Enemies.Select((e,n)=>n==0?e with {Y=10000}:e).ToArray()},comp,launch);
+                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
+            }
+        };
+        var station=new StationTrial(new(false,StationTrial.BattleInstance),cat,s,_=>Op(),Console.WriteLine){Instance=battle};
+        bridge.StationBattleCheck=station.BattleCheck;
+        bridge.StationBattleEnter=station.BattleEnter;
+        Need(!Send("talk",3,npc,site,13) && !Send("battle-check",3,npc,site,12,qb:58) &&
+            !Send("battle-enter",3,npc,desk,13,qb:58) && !Send("battle-enter",3,npc,site,13,qb:57) &&
+            Send("battle-check",3,npc,site,13,qb:58) && battle.TakePendingEnter()==null,"Wilred prompt");
+        Need(Send("battle-enter",3,npc,site,13,qb:58) && battle.TakePendingEnter()!=null,"Wilred entry");
+        bool win=result=="fight";
+        var outcome=finish?.Invoke()??result;
+        if(result.StartsWith("missing-")) Need(outcome=="lost","broken placement must not advance "+result);
+        Need(!win || outcome=="won","QB58 outcome "+outcome+" "+job);
+        var answer=battle.Result(outcome)!.Value;
+        Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"single QB58 result");
+        var ret=JsonSerializer.SerializeToNode(battle.Return())!;
+        Need(battle.Return()==null && (int)ret["returnTerritory"]! ==zone && Math.Abs((double)ret["x"]!-launch.X)<.01,"Wilred return");
+        Reload();
+        Need(Entry().Seq==(win?255:3),"Wilred reload");
+    }
+    bool Report(int choice)=>Send("complete",255,elder,desk,22,choice:choice);
+    Need(!Report(0),"remote report");
+    feet=office;
+    Need(!Report(-1) && Report(index%4) && !Report(index%4),"Wilred reward once");
+    Reload();
+    Need(!Report(0) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"Wilred durable completion");
+    Yes(s.QuestAccept(Op(),66319,elder),"return after Wilred");
+    Reload();
+    No(s.QuestComplete(Op(),66319,elder,-1),"must return to Minfilia");
+    Yes(s.QuestComplete(Op(),66319,1006688,-1),"Sands report");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(66319),"return persisted");
+    Console.WriteLine($"PASS Wilred {job} QB58, retry, report");
 }
 
 QuestCatalog AmbushCatalog(bool chain)

@@ -316,6 +316,8 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66318 and self.active[q]['seq']==1 and os.environ.get('OF_QB58')=='1':
+            self.active[q]['wilredMask']=(e.get('counters') or {}).get('wilredMask')
         if q==66274 and self.active[q]['seq']==1 and os.environ.get('OF_SURVEY')=='1':
             for key in ('surveyMask','surveyKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1224,6 +1226,31 @@ def _pursuit_route(flow,s,seq):
     return row
 
 
+def _wilred_route(flow,s,seq):
+    active=flow.mirror.active.get(66318) or {}
+    obj=s.ctx.get('eobj')
+    base=obj or s.ctx.get('base')
+    if seq==1:
+        if stn is None or not stn.wilred_ready(flow,base) or bool(obj)!=(base>=2000000):
+            return None
+        site,scene,_=stn.WILRED_CLUES[base]
+        row=(base,site,[scene])
+    else:
+        row={0:(1006215,4251866,[0,90]),2:(1006215,4251866,[10,11]),
+             3:(1006230,4253834,[13]),255:(1006215,4251866,[22])}.get(seq)
+    if (not row or base!=row[0] or flow.table.territory!=146 or active.get('seq',0)!=seq
+            or not (flow.plans.get(66318) or {}).get('trial') or qbp is None or not qbp.quest_served(66318)
+            or (not seq and not _available(flow.plans,flow.mirror,66318))
+            or (seq in (2,3) and active['vars'][1]!=(17 if seq==2 else 0))
+            or s.target not in ((1<<32)|row[1],flow.table.entity_of.get(('eobj' if obj else 'npc',row[1])))):
+        return None
+    return row
+
+
+def _wilred_trade():
+    return [dict(eventItemId=i,count=1) for i in (2000974,2000973)]
+
+
 def _claxio_route(flow,s,seq):
     row={0:(1000580,1146516,[0,90]),1:(1002937,3775547,[2]),2:(1000580,1146516,[3]),
          3:(1002998,3853930,[4]),255:(1000580,1146516,[11])}.get(seq)
@@ -1523,6 +1550,24 @@ class EventFlow:
                 op.update(result=1)
             elif seq==255:
                 op.update(choice=-1)
+        if s.ctx.get('quest')==66318 and sst.rules:
+            seq=s.ctx['seq']
+            route=_wilred_route(self,s,seq)
+            op=sst.rules[0]
+            reply=s.ctx.get('qbPrompt') or {}
+            action={0:'accept',1:'interact' if s.ctx.get('eobj') else 'talk',2:'hand-over',3:'battle-enter',255:'complete'}.get(seq)
+            if (not route or len(sst.rules)!=1 or (op.get('questId'),op.get('op'))!=(66318,action)
+                    or (op.get('eobj') or op.get('npc'))!=route[0]
+                    or (action=='interact' and op.get('instance')!=route[1])
+                    or (seq==2 and (op.get('raw')!=[1] or op.get('items')!=_wilred_trade()))
+                    or (seq==3 and (reply.get('phase')!='replied' or not reply.get('accepted')
+                        or reply.get('ctx') is None or reply.get('kind')!=10 or reply.get('scene')!=13
+                        or reply.get('qb')!=58 or op.get('questBattleId')!=58 or s.ctx.get('promptInstance')!=4253834))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[1],scene=route[2][0])
+            if seq in (1,2):
+                op.update(result=1)
         if s.ctx.get('quest')==66260 and sst.rules:
             seq=s.ctx['seq']
             route=_claxio_route(self,s,seq)
@@ -1968,6 +2013,13 @@ class EventFlow:
                     or not active or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000168)):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('quest')==66318 and s.ctx['seq']==2 and not run.done:
+            e=msg.get('entry') or {}
+            active=self.mirror.active.get(66318) or {}
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(66318,'hand-over',66318,3)
+                    or not active or active['vars'][1]!=0):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66255 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66255) or {}
             e=msg.get('entry') or {}
@@ -2271,6 +2323,11 @@ class EventFlow:
                 if handler==69398 and s.ctx.get('quest')==69398 and (
                         (scene in (0,8) and list(params)!=[1]) or (scene in (2,3,6) and params)
                         or (scene==11 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                    self._finish(s,step,result=0)
+                    return step
+                if handler==66318 and s.ctx.get('quest')==66318 and (
+                        (scene in (0,10,13) and list(params)!=[1]) or (scene in (2,3,4,5,6) and params)
+                        or (scene==22 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
                     self._finish(s,step,result=0)
                     return step
                 if handler==66260 and s.ctx.get('quest')==66260 and (
@@ -2754,6 +2811,23 @@ class EventFlow:
             s.ctx.update(quest=qid,seq=seq,promptInstance=route[1])
             # Scene 3 requests an ambush. Only the host can credit the defeat.
             self._scene_begin(s,step,dict(it,completesStep=seq!=4),'pursuit' if seq==4 else it['stepType'])
+            return
+        if qid==66318 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_wilred_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or any([x['scene'] for x in it[k]]!=route[2] for k in ('playPlan','scenes'))
+                    or (seq==2 and [(x.get('eventItemId'),x.get('count')) for x in it.get('tradeItems',[])]
+                        !=[(2000974,1),(2000973,1)])
+                    or (seq==3 and (stn is None or not stn.instance_prompt(qid,self.plans.step(qid,seq),it)))):
+                self._finish(s,step,result=0)
+                return
+            if seq==2:
+                it=dict(it,tradeItems=_wilred_trade())
+            if seq==1:
+                it=dict(it,completesStep=True)  # Send one interview receipt. The host owns the total.
+            s.ctx.update(quest=qid,seq=seq,promptInstance=route[1])
+            self._scene_begin(s,step,it,'wilred' if seq==3 else it['stepType'])
             return
         if qid==66260 and plan.get('trial'):
             seq=act['seq'] if act else 0

@@ -682,6 +682,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66318 && p.Seq==1 && QuestBattlePrompt.WilredTrial && p.Station is {} clues)
+            counters["wilredMask"]=clues.History.Aggregate(0,(mask,h)=>mask|(1<<h.Slot));
         if ((questId,p.Seq) is (66311,3) or (66314,1) && RunService.AmbushEnabled && p.Station is {} ambush)
         {
             counters["ambushStarted"]=ambush.History.Length>0 ? 1 : 0;
@@ -759,6 +761,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             return "beacon-unavailable";
         if (q.Id==66310 && HornRoute && !HornReady(q)) return "horns-unavailable";
         if (q.Id is 66280 or 66282 && q.IsTrial && !RunService.SylphLetterReady(q)) return "sylph-unavailable";
+        if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !Catalog.Battles.Served(q.Id))) return "wilred-unavailable";
         if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
         if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
@@ -1196,7 +1199,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1274,6 +1277,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
+            !Catalog.Battles.Served(q.Id) || p.Seq!=3 || questBattleId!=58)) return (false,"wrong-wilred-instance",null);
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) || !RunService.PursuitGuard(p.Station) ||
             !Catalog.Battles.Served(q.Id) || p.Seq!=4 || questBattleId!=13)) return (false,"wrong-pursuit-instance",null);
         if (q.Id==65856 && q.IsTrial)
@@ -1371,6 +1376,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        if (q.Id==66318 && q.IsTrial) p.Counters.Clear();
         if (q.Id==66292 && q.IsTrial) p.Counters["UI8BH"]=1;
         if (q.Id==66310 && HornReady(q)) p.AntelopeDeaths=[];
         if (q.Id==66312 && AmbushLetterReady(q)) p.AmbushLetter=true;
@@ -1861,6 +1867,15 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.ReportTradeConfirmed=npc;
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66318 && q.IsTrial)
+        {
+            if (!RunService.WilredReady(q) || p.Seq!=2 || npc!=1006215 || !RunService.WilredClues(p) ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=1)
+                return (false,"map-and-dagger-required",null);
+            Advance(q,p);
+            p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66312 && (p.AmbushLetter || AmbushRoute))
         {
             if (!p.AmbushLetter || !AmbushLetterReady(q) || npc!=1006215 || p.Seq!=255 || p.ReportTradeConfirmed!=0 ||
@@ -2137,6 +2152,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             cutscene!=RunService.SandsScene)) return "sands-scene-required";
         if (q.Id is 66311 or 66314 && q.IsTrial && (!RunService.AmbushReady(q) ||
             !RunService.AmbushCleared(q.Id,p.Station))) return "ambush-incomplete";
+        if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
+            !Catalog.Battles.Served(q.Id))) return "wilred-incomplete";
         if (q.Id==66312 && (p.AmbushLetter || AmbushRoute) && (!p.AmbushLetter || !AmbushLetterReady(q) ||
             npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||

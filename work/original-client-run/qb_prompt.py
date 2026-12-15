@@ -148,6 +148,44 @@ def _pursuit_binding(b,env):
         return False
 
 
+def _wilred_binding(b,env):
+    # The final archer's name is unresolved. Require a local opt-in even
+    # when a different battle allows candidate names globally.
+    if (not capability_on(env) or any(env.get(k)!='1' for k in (
+            'OF_QB58','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_ALLOW_HANDOVER'))
+            or env.get('OF_QB58_NAMES')!='candidate' or env.get('OF_QUEST_VARS_SEED')=='off'
+            or env.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+            or '66318' not in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+            or env.get('OF_QB_BIND','').strip().lower()=='strict'
+            or {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))):
+        return False
+    try:
+        import math
+        enemies=b['enemies']
+        waves=b['scriptWaves']
+        roster=[(4252035,1977,2067),(4252772,1978,253),(4252773,1978,253),(4252774,1978,253),
+                (4252775,1980,245),(4252776,1980,245),(4252781,1978,253),(4252782,1978,253),
+                (4252783,1980,245),(4252784,1980,245),(4252785,1981,1126),(4252786,1729,2068),
+                (4252787,1729,2068),(4252788,1730,2202),(4252789,1730,2202),(4252790,1979,None)]
+        return (b['waive'] is True and (b['questBattleId'],b['hostTerritoryId'],b['territoryTypeId'],b['cfc'],
+                b['levelSync'],b['timeLimitMin'],b['promptSeq'],b['battleSeq'],b['promptScene'],b['requestKind'],
+                b['resultSequence'],b['start']['levelRow'],b['protectedAllyLevelRow'])==(58,146,306,353,31,30,3,3,13,10,255,4251826,4251863)
+                and [(a['kind'],a['id'],a['levelRow']) for a in b['promptActors']]==[('npc',1006230,4253834)]
+                and [(e['levelRow'],e['bnpcBaseId'],e['bnpcNameId']) for e in enemies]==roster
+                and all(e['status']=='bound' and e['bindingLevel']=='data' and e['candidate']['bnpcNameId']==e['bnpcNameId']
+                        for e in enemies[:-1])
+                and enemies[-1]['status']=='candidate' and enemies[-1]['candidate']['bnpcNameId']==249
+                and all(e['candidate']['name'].strip() for e in enemies)
+                and all(len(a['position'])==3 and all(type(x) in (int,float) and math.isfinite(x)
+                        for x in (*a['position'],a['yaw'])) for a in [b['start'],*enemies])
+                and [len(w) for w in waves]==[6,5,5] and len({e['param'] for e in enemies})==16
+                and [(i,p) for i,w in enumerate(waves,1) for p in w]==[(e['wave'],e['param']) for e in enemies]
+                and _script_allies(b['scriptAllies'],[(4251863,1984,2071,'damage'),(4251864,1985,2072,'damage'),
+                    (4251867,1986,2072,'damage'),(4251873,1982,2069,'tank'),(4251874,1983,2070,'healer')]))
+    except (TypeError,AttributeError,KeyError,OverflowError):
+        return False
+
+
 def _claxio_binding(b,env):
     # The disputed THM name is local to this trial. A global candidate token
     # must not silently opt other routes into the Claxio rescue.
@@ -302,6 +340,8 @@ def battle_entry_served(b, env=None):
         return False
     if b.get('questId')==69398:
         return _pursuit_binding(b,env)
+    if b.get('questId')==66318:
+        return _wilred_binding(b,env)
     if b.get('questId')==66260:
         return _claxio_binding(b,env)
     if b.get('questId') in COMPANY_BATTLES:
@@ -487,6 +527,11 @@ def on_client_trigger(b, p):
                     or t['check']=='none' or (flow.mirror.active.get(69398) or {}).get('seq')!=4):
                 unlock(b,s,'wrong pursuit prompt')
                 return True
+        if s.ctx.get('sceneMode')=='wilred':
+            if ((kind,qb,run.cur,run.npc,s.ctx.get('promptInstance'),flow.table.territory)!=(10,58,13,1006230,4253834,146)
+                    or t['check']=='none' or (flow.mirror.active.get(66318) or {}).get('seq')!=3):
+                unlock(b,s,'wrong Wilred prompt')
+                return True
         if s.ctx.get('sceneMode')=='claxio':
             if ((kind,qb,run.cur,run.npc,s.ctx.get('promptInstance'),flow.table.territory)!=(10,57,4,1002998,3853930,152)
                     or t['check']=='none' or (flow.mirror.active.get(66260) or {}).get('seq')!=3):
@@ -528,7 +573,7 @@ def on_client_trigger(b, p):
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
         if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
-        if s.ctx.get('sceneMode') in ('company-rescue','claxio','pursuit'):
+        if s.ctx.get('sceneMode') in ('company-rescue','claxio','pursuit','wilred'):
             msg.update(instance=s.ctx['promptInstance'],scene=run.cur)
         if s.ctx.get('sceneMode')=='ifrit-qb45':
             msg['scene']=8

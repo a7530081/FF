@@ -22,6 +22,8 @@ public sealed record StoryQuestBattle(int QuestId, string QuestName, int QuestBa
     IReadOnlyList<string> NotUsed, IReadOnlyList<string> Sources, string LaunchKind = "npc")
 {
     public const string Rule = "qb-adapt-v1";
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ProtectedAllyLevelRow { get; init; }
     /// <summary>The first party NPC (the single ally of the earlier battles); null when the duty has none.</summary>
     public StoryBattleAlly? Ally => Allies.Count > 0 ? Allies[0] : null;
 }

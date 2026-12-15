@@ -415,6 +415,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69398 requires a field guard, QB13, scenes and bound enemies");
                 continue;
             }
+            if (id==66318 && (!QuestBattlePrompt.WilredTrial ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66318.json"))))
+            {
+                say("QUEST TRIAL: 66318 requires QB58, scenes and OF_QB58_NAMES=candidate (4252790 remains OPEN)");
+                continue;
+            }
             if (id==66260 && (!QuestBattlePrompt.ClaxioTrial ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66260.json"))))

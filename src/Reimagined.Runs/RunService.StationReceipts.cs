@@ -263,6 +263,28 @@ public sealed partial class RunService
             return result;
         });
 
+    internal static bool WilredReady(QuestDef q) => q.Id==66318 && q.IsTrial && QuestBattlePrompt.WilredTrial &&
+        IsReceiptStation(q) && q.Trade==null && q.NextSeq(3)==255 && q.Step(255) is {Type:"report",TargetNpcs:[1006215]} &&
+        q.Rewards.OptionalItems.Count==4;
+
+    private static readonly Stage WilredStage=new(1,15,66318,1,146);
+    internal static bool WilredClues(QuestProgress p) => p.Station is {History.Length:5} journal &&
+        Project(WilredStage,journal.History,true) is {Supported:true,ThresholdReached:true,Seen:31};
+
+    public QuestOutcome WilredClue(Operation op,string kind,int slot,int target,int row) =>
+        store.Mutate(op,new {kind="wilred-clue",op.CharacterId,action=kind,slot,target,row},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66318) is not {} q || !WilredReady(q) ||
+                !log.Active.TryGetValue(66318,out var p) || p.Seq!=1 || log.Completed.Contains(66318) ||
+                p.Station is not {History.Length:<5} journal || (kind,slot) is not (("talk",0 or 1 or 2) or ("interact",3 or 4)))
+                return Refuse(kind,66318,"wilred-not-current");
+            return ApplyStationProof(q,p,journal,new(WilredStage,journal.History.Length+1,true,
+                slot<3?ActionKind.Talk:ActionKind.Recover,slot,target,row,Item:slot switch {3=>2000974,4=>2000973,_=>0}),kind);
+        });
+
     public static bool AmbushEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")!="first" &&
         Environment.GetEnvironmentVariable("OF_AMBUSH")=="1" &&
@@ -565,7 +587,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 66318 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
@@ -609,6 +631,11 @@ public sealed partial class RunService
         {
             p.Counters["UI8CH"] = (result.Seen>>3)&1;
             p.Counters["UI8CL"] = (result.Seen>>4)&1;
+            if(q.IsTrial)
+            {
+                p.Counters["UI8DH"]=p.Counters["UI8CL"]; // dagger
+                p.Counters["UI8DL"]=p.Counters["UI8CH"]; // map
+            }
         }
         if (questId == 66246) p.Counters["UI8BH"] = result.BH;
         if (questId==66292 && q.IsTrial) p.Counters["UI8BH"]=0;
@@ -624,6 +651,11 @@ public sealed partial class RunService
         if (result.ThresholdReached)
         {
             QuestRules.Advance(q,p);
+            if(q.IsTrial && q.Id==66318)
+            {
+                p.Counters.Clear();
+                p.Counters["UI8BH"]=p.Counters["UI8BL"]=1;
+            }
             if(q.IsTrial && q.Id==66292)
             {
                 p.Station=journal with {History=history};

@@ -154,11 +154,14 @@ public sealed partial class FieldWorlds
     }
 
     /// <summary>The script's party NPC as an AI member under the companion rules (job from CompanionPlanner for its role).</summary>
+    private static string BattleAllyId(Session s, StoryQuestBattle def, StoryBattleAlly ally) =>
+        "companion-" + StableId(s.Id + ":qb-ally:" + (def.Allies.Count(a => a.BNpcBaseId == ally.BNpcBaseId) > 1 ? ally.Param : ally.BNpcBaseId.ToString()));
+
     private void AddBattleAlly(Session s, StoryQuestBattle def, StoryBattleAlly ally, long tick)
     {
         var aiOwner = "companions-" + s.Owner;
         // Id by BNpcBase (as before) unless two party placements share a base (then by param).
-        var id = "companion-" + StableId(s.Id + ":qb-ally:" + (def.Allies.Count(a => a.BNpcBaseId == ally.BNpcBaseId) > 1 ? ally.Param : ally.BNpcBaseId.ToString()));
+        var id = BattleAllyId(s,def,ally);
         if (s.Companions.Any(c => c.Id == id)) return;
         var slot = s.Companions.Count;
         try
@@ -256,7 +259,16 @@ public sealed partial class FieldWorlds
             if (alone <= 0) Finish(s, b, "lost", tick);
             return;
         }
+        // Check before advancing a wave, including simultaneous defeat of the last enemy.
+        if (b.Instance && def.ProtectedAllyLevelRow>0 &&
+            (def.Allies.FirstOrDefault(a=>a.LevelId==def.ProtectedAllyLevelRow) is not {} ally ||
+             !s.World.TryGetActor(BattleAllyId(s,def,ally),out _,out var allyHealth,out _) || allyHealth<=0))
+        { Finish(s,b,"lost",tick); return; }
         if (b.Wave == 0) SpawnWave(s, b, def.Waves[0], tick);
+        // A missing placement must not count as a defeated enemy in the escort.
+        if (b.Instance && def.ProtectedAllyLevelRow>0 &&
+            def.Waves.First(w=>w.Wave==b.Wave).Members.Any(p=>BattleMonster(s,p)==null))
+        { Finish(s,b,"lost",tick); return; }
         s.World.TryGetActor(s.Id, out _, out var health, out var max);
         if (health <= 0) { Finish(s, b, "lost", tick); return; }
         foreach (var line in def.Talk)

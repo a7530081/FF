@@ -260,6 +260,36 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69398 && e.Seq==seq));
     }
 
+    internal bool WilredTrial { get; init; }
+    private bool WilredSite(string action,JsonObject m)
+    {
+        if (!WilredTrial || !QuestBattlePrompt.WilredTrial || CurrentTerritory?.Invoke()!=146 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true ||
+            m["seq"]==null || m["scene"]==null || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (seq==1 && I("result")!=1) return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006215,0,4251866,0)=>new(-227.3166f,26.1684f,-352.9703f),
+            ("talk",1,1006225,0,4253205,2)=>new(-83.8252f,39.4024f,-333.684f),
+            ("talk",1,1007616,0,4322405,3)=>new(-98.7632f,26.161f,-341.3015f),
+            ("talk",1,1007617,0,4322409,4)=>new(-114.7645f,39.4834f,-339.6938f),
+            ("interact",1,0,2001980,4272326,5)=>new(-202.2278f,28.1428f,-318.5016f),
+            ("interact",1,0,2001981,4272327,6)=>new(-78.9349f,26.476f,-350.0878f),
+            ("hand-over",2,1006215,0,4251866,10) when I("result")==1 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:2} items && items.All(x=>(int?)x?["count"]==1) &&
+                items.Select(x=>(int?)x?["eventItemId"]??0).Order().SequenceEqual([2000973,2000974])
+                =>new(-227.3166f,26.1684f,-352.9703f),
+            ("battle-check" or "battle-enter",3,1006230,0,4253834,13) when I("questBattleId")==58=>new(34.9148f,3.397f,-343.6931f),
+            ("complete",255,1006215,0,4251866,22) when (int?)m["choice"] is >=0 and <4=>new(-227.3166f,26.1684f,-352.9703f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66318 && e.Seq==seq));
+    }
+
     internal bool ClaxioTrial { get; init; }
     private bool ClaxioSite(string action,JsonObject m)
     {
@@ -870,6 +900,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==69398 && name!="abandon" && !PursuitSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-pursuit-site",null,false,false,null,[]),
                         "talk" when q==69398 && I("seq")==2 => runs.Pursuit(op("pursuit-guard"),name,I("instance")),
+                        _ when q==66318 && name!="abandon" && !WilredSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-wilred-site",null,false,false,null,[]),
+                        "talk" or "interact" when q==66318 => runs.WilredClue(op("wilred-clue"),name,I("scene")-2,
+                            npc==0 ? I("eobj") : npc,I("instance")),
                         _ when q==66260 && name!="abandon" && !ClaxioSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-claxio-site",null,false,false,null,[]),
                         _ when q==66274 && name!="abandon" && !SurveySite(name,m) =>
