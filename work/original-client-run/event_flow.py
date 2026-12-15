@@ -323,6 +323,9 @@ class QuestMirror:
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
         if q==66996 and os.environ.get('OF_UNIFORMS')=='1':
             self.active[q]['uniformMask']=(e.get('counters') or {}).get('uniformMask')
+        if q==65589 and os.environ.get('OF_FOURTH')=='1':
+            for key in ('fourthRange','fourthKills','fourthMask'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66995 and os.environ.get('OF_FROST')=='1':
             for key in ('frostStarted','frostKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1159,7 +1162,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1319,12 +1322,24 @@ _SCRIBE_NPCS={
     2:(351,1009959,5041518,[6]),
     255:(130,1008700,4620906,[9]),
 }
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS}
+_FOURTH_NPCS={
+    0:(130,1009961,5046210,[0,1]),
+    1:(351,1010078,5033980,[2]),
+    2:(156,1009962,5045511,[4]),
+    3:(156,1009966,5045552,[12]),
+    5:(156,1009112,5404448,[39]),
+    255:(351,1010078,5033980,[40]),
+}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid==65589 and seq==3:
+        active=flow.mirror.active.get(qid) or {}
+        if (active.get('fourthRange'),active.get('fourthKills'),active.get('fourthMask'))!=(5045803,3,0) or active['vars'][0]!=3:
+            return None
     if qid==66996 and seq==2:
         active=flow.mirror.active.get(qid) or {}
         mask=active.get('uniformMask')

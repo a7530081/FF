@@ -805,6 +805,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             if (p.Seq==3) counters["scoutsMask"]=RunService.ScoutMask(scouts.History);
         }
+        if (questId==65589 && RunService.FourthEnabled && p.Seq is 3 or 4) RunService.FourthCounters(p,counters);
         if (questId==66995 && RunService.FrostEnabled && p.Seq==3 && p.Station is {} frost)
         {
             counters["frostStarted"]=frost.History.Length>0 ? 1 : 0;
@@ -956,6 +957,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
+        if (q.Id==65589 && !RunService.FourthReady(q)) return "fourth-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
         if (q.Id==65588 && !ScribeReady(q)) return "scribe-unavailable";
@@ -1413,7 +1415,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 66995 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 66995 or 65589 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1948,6 +1950,21 @@ public sealed class QuestRules(QuestCatalog catalog)
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66894 && q.IsTrial) return (false,"scout-action-required",null);
+        if (q.Id==65589)
+        {
+            if (!RunService.FourthReady(q) || (p.Seq,npc) switch
+                {
+                    (1,1010078) or (2,1009962)=>p.Station is not {History.Length:0},
+                    (3,1009966)=>!RunService.FourthRescue(p),
+                    (5,1009112)=>!RunService.FourthComplete(p),
+                    _=>true
+                }) return (false,"invalid-fourth-talk",null);
+            Advance(q,p);
+            p.Counters.Clear();
+            if (p.Seq==3) p.Counters["UI8AL"]=0;
+            if (p.Seq==4) p.Counters["UI8AH"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66995)
         {
             if (!RunService.FrostReady(q) || st is not {Type:"talk"} || !st.TargetNpcs.Contains(npc) ||
@@ -2631,6 +2648,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || npc!=1006614 ||
             p.Station is not {History:{} scoutProof} || RunService.ScoutMask(scoutProof)!=3 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "scouts-incomplete";
+        if (q.Id==65589 && (!RunService.FourthReady(q) || npc!=1010078 || !RunService.FourthComplete(p)))
+            return "fourth-incomplete";
         if (q.Id==66995 && (!RunService.FrostReady(q) || npc!=1006530 || !RunService.FrostComplete(p)))
             return "frost-incomplete";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || npc!=1009049 || !RunService.UprisingComplete(p)))

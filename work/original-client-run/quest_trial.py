@@ -696,6 +696,26 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65589:
+            required=('OF_FOURTH','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS','OF_QUEST_RANGE',
+                      'OF_QUEST_RANGE_FALLBACK')
+            groups={5045803:[(5045805,61,1810),(5045806,62,1811),(5045807,63,1812)],
+                    5045922:[(5045957,3566,3179),(5045960,64,1813),(5045961,63,1812)],
+                    5046024:[(5046029,3566,3179),(5046030,3566,3179),(5046031,55,1809)],
+                    5046034:[(5046037,61,1810),(5046039,62,1811),(5046040,55,1809),(5046042,64,1813),(5046043,64,1813)]}
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65589.json'))
+                    or q['requirements']['previous']!=[65588] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,3,4,5,255]
+                    or [s['seq'] for s in q['steps'] if s['type']=='station-proof']!=[3,4]
+                    or q['steps'][3].get('eventRange',{}).get('levelRow')!=5045803
+                    or [r['levelRow'] for r in q['steps'][4].get('eventRanges',[])]!=[5045922,5046024,5046034]
+                    or [(e.get('seq'),e.get('rangeLevelRow'),e.get('eventEnemy',{}).get('levelRow'),
+                         e.get('bnpcBaseId'),e.get('bnpcNameId')) for e in q['trial'].get('eventEnemies',[])]!=[
+                            (3 if site==5045803 else 4,site,*enemy) for site,pack in groups.items() for enemy in pack]):
+                log('TRIAL 65589 requires four battle sites with 3/3/3/5 enemies')
+                continue
         if qid==65588:
             if (any(os.environ.get(k)!='1' for k in ('OF_SCRIBE','OF_SCENES_NEW','OF_QUEST_VARS'))
                     or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -973,6 +993,8 @@ def apply(plans, log=None, root=None):
                 continue  # Opening talk only starts the battle.
             if qid==66996 and st['seq']==2:
                 continue  # Each volunteer has a separate conditional trade.
+            if qid==65589 and st['seq'] in (3,4):
+                continue  # Area battles. The rescue dialogue also needs three confirmed defeats.
             if qid==66995 and st['seq']==3:
                 continue  # The cylinder, not an NPC or object, triggers the fight.
             if qid in (66894,66895) and st['seq'] in (1,2,3):

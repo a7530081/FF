@@ -2635,6 +2635,11 @@ class BridgeConn(e3.E3):
 
     def r_quest_result(self, m):
         if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer
+        if (rgf is not None and self.evflow is not None and m.get('questId')==65589 and m.get('op')=='range'
+                and (self.evflow.plans.get(65589) or {}).get('trial')):
+            if self.evflow.table.territory==156:
+                rgf.fourth_reply(self,m)
+            return
         self._events_rules(m)
         if (rgf is not None and self.evflow is not None and m.get('questId') == 66541 and m.get('op') == 'range'
                 and not m.get('accepted')):

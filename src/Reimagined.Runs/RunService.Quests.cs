@@ -31,6 +31,9 @@ public sealed partial class RunService
         if (log.Active.GetValueOrDefault(66882) is {Seq:2} theft &&
             rules.Catalog.Find(66882) is {} theftQuest && CrystalTheftReady(theftQuest))
             AddTrailEnemies(TheftRoute,theft,result);
+        if (log.Active.GetValueOrDefault(65589) is {Seq:3 or 4} fourth &&
+            rules.Catalog.Find(65589) is {} fourthQuest && FourthReady(fourthQuest) && RestoreFourth(fourth) is {} currentFourth)
+            result.AddRange(currentFourth.Remaining);
         if (log.Active.GetValueOrDefault(66995) is {Seq:3} frost &&
             rules.Catalog.Find(66995) is {} frostQuest && FrostReady(frostQuest))
             AddTrailEnemies(FrostRoute,frost,result);
@@ -254,7 +257,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !FrostReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !FrostReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

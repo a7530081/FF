@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k[0] in (66728,66883,66895,66995) and (flow.plans.get(k[0]) or {}).get('trial'):
+        if k[0] in (65589,66728,66883,66895,66995) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
         if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399),(66894,2,4628585)):
             # This is a server-position encounter, never a client range credit.
@@ -350,6 +350,62 @@ def _white_trail(bridge,rows,pos,*,offline=False):
                      instance=site,scene=scene,npc=0,result=1,source='server-pos',ctx=0)
 
 
+# Site -> (notice, completed-group bit). The rescue uses no group bit.
+_FOURTH_SITES={3:{5045803:(10,0)},4:{5045922:(17,1),5046024:(21,2),5046034:(25,4)}}
+
+
+def _fourth(bridge,rows,pos):
+    flow=bridge.evflow
+    active=flow.mirror.active.get(65589) or {}
+    seq=active.get('seq')
+    mask=active.get('fourthMask')
+    if (flow.open or seq not in _FOURTH_SITES or type(mask) is not int or not 0<=mask<7
+            or (seq==3 and mask) or active['vars'][0]!=mask.bit_count()*16
+            or active.get('fourthRange')!=0 or active.get('fourthKills')!=0):
+        return
+    sent=tracker_of(flow).sent
+    if any((65589,seq,level) in sent for level in _FOURTH_SITES[seq]):
+        return
+    for row in rows:
+        key=key_of(row)
+        if (key[:2]!=(65589,seq) or key[2] not in _FOURTH_SITES[seq] or row['eventType']!=TYPE_WITHIN
+                or row.get('shape')!='cylinder' or not row.get('_inv') or not contains(row,pos)):
+            continue
+        scene,bit=_FOURTH_SITES[seq][key[2]]
+        if mask & bit:
+            continue
+        sent[key]='server-pos'
+        bridge.link.send(type='quest-op',op='range',questId=65589,seq=seq,levelRow=key[2],listener=5000000,
+                         instance=key[2],scene=scene,npc=0,result=1,source='server-pos',ctx=0)
+        return
+
+
+def fourth_reply(bridge,m):
+    # Validate the outstanding range before applying any mirror update. A duplicate
+    # from an earlier camp must not reset a completed group or cancel the next one.
+    flow=bridge.evflow
+    active=flow.mirror.active.get(65589) or {}
+    seq=active.get('seq')
+    sent=tracker_of(flow).sent
+    for site,(scene,bit) in _FOURTH_SITES.get(seq,{}).items():
+        key=(65589,seq,site)
+        if sent.get(key)!='server-pos':
+            continue
+        if not m.get('accepted'):
+            sent.pop(key)
+            return
+        entry=m.get('entry') or {}
+        c=entry.get('counters') or {}
+        if ((entry.get('quest'),entry.get('seq'),c.get('fourthRange'),c.get('fourthKills'))!=(65589,seq,site,0)
+                or active.get('fourthRange')!=0 or active.get('fourthMask')!=c.get('fourthMask')):
+            return
+        sent.pop(key)
+        bridge._events_rules(m)
+        if not flow.open:
+            bridge._events_apply(flow.ambush_notice(65589,site,scene))
+        return
+
+
 GATE_SCENES={1:{4628666:2,4628667:5},2:{4628668:15,4628669:20},3:{4628672:32}}
 
 
@@ -399,6 +455,9 @@ def _evaluate(bridge, pos, now, table):
         _white_trail(bridge,rows,pos)
         # The generic seq2 set-counter record must not bypass the scene or the typed range op.
         rows=[r for r in rows if r['questId']!=66728]
+    if territory==156 and (flow.plans.get(65589) or {}).get('trial'):
+        _fourth(bridge,rows,pos)
+        rows=[r for r in rows if r['questId']!=65589]
     if territory==138 and (flow.plans.get(66895) or {}).get('trial'):
         _gates(bridge,rows,pos)
         rows=[r for r in rows if r['questId']!=66895]

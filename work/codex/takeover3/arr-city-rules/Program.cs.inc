@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -453,15 +453,16 @@ if(limsaBattleOnly && args[2]=="--unrest")
     for(int i=0;i<4;i++) UnrestRun("PGL",i,true);
     return;
 }
-if(limsaBattleOnly && args[2]=="--frost")
+if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
-    int variant=0;
-    foreach(var pair in copperJobs)
+    int variant=args[2]=="--frost" ? 0 : 4;
+    foreach(var pair in copperJobs.Skip(variant).Take(4))
     {
         FrostRun(pair.Item1,variant);
         UniformsRun(pair.Item1,variant);
-        ScribeRun(pair.Item1,variant++);
+        ScribeRun(pair.Item1,variant);
+        FourthRun(pair.Item1,variant++);
     }
     return;
 }
@@ -6643,6 +6644,176 @@ void UniformsRun(string job,int index)
         Reload();
         Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"uniform duplicate");
         Console.WriteLine($"PASS Uniforms {job} through 66996 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void FourthRun(string job,int index)
+{
+    const int q=65589,leader=1009961;
+    const string actor="test-character";
+    string[] gates=["OF_FOURTH","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65589");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"fourth-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe fourth "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"fourth opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65588),"scribe required");
+        int zone=130;
+        var feet=new System.Numerics.Vector3(-131.884f,4.1f,-109.636f);
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            FourthTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,TownPosition=()=>zone==156?null:feet,FieldPosition=()=>zone==156?feet:null,
+            FourthCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reward=null;
+        bool Send(string op,int stage,int npc,int site,int scene,int choice=-1,bool cancel=false,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=stage,["npc"]=npc,
+                ["instance"]=site,["scene"]=scene,["result"]=result,["choice"]=choice,["cancelled"]=cancel};
+            if(op=="range"){req["listener"]=5000000;req["levelRow"]=site;}
+            var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Talk(int stage,int npc,int row,int scene,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            Need(!Send("talk",stage,npc,row,scene,cancel:true) && !Send("talk",stage,npc,row+1,scene) &&
+                Send("talk",stage,npc,row,scene),"fourth talk "+stage);
+            Reload();
+            Need(!Send("talk",stage,npc,row,scene),"stale "+stage);
+        }
+        Need(!Send("accept",0,leader,5046210,0,cancel:true) && Send("accept",0,leader,5046210,0),"fourth offer");
+        Reload();
+        zone=351;
+        var office=new System.Numerics.Vector3(31.547f,-1.022f,-.805f);
+        Talk(1,1010078,5033980,2,office);
+        zone=156;
+        Talk(2,1009962,5045511,4,new(-354.604f,-15.981f,-477.409f));
+        int[] ranges=[5045803,5045922,5046024,5046034], scenes=[10,17,21,25];
+        System.Numerics.Vector3[] centers=[new(-455.717f,-4.11f,-302.543f),new(-464.604f,-3.217f,-231.871f),
+            new(-541.609f,-1.737f,-294.172f),new(-600.231f,-3.217f,-397.547f)];
+        int[][] rows=[[5045805,5045806,5045807],[5045957,5045960,5045961],[5046029,5046030,5046031],
+            [5046037,5046039,5046040,5046042,5046043]];
+        int[][] bases=[[61,62,63],[3566,64,63],[3566,3566,55],[61,62,55,64,64]];
+        int[][] orders=[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]];
+        int mask=0;
+        var rescue=new System.Numerics.Vector3(-455.868f,-4.099f,-302.719f);
+        foreach(int group in orders[index%6].Prepend(0))
+        {
+            int seq=group==0?3:4;
+            int done=System.Numerics.BitOperations.PopCount((uint)mask);
+            bool Reach(int g)=>Send("range",seq,0,ranges[g],scenes[g]);
+            Need(!s.QuestFieldSpawns(Op()).Any(),"fourth dormant");
+            feet=centers[group]+new System.Numerics.Vector3(6.2f,0,0);
+            Need(!Reach(group),"outside range");
+            feet=centers[group];
+            Need(Reach(group),"trigger "+group);
+            Reload();
+            Need(!Reach(group),"duplicate trigger");
+            if(seq==4)
+            {
+                int other=group%3+1;
+                feet=centers[other];
+                Need(!Reach(other),"overlapping patrol");
+            }
+            var pending=rows[group].ToList();
+            if(index%2!=0) pending.Reverse();
+            while(pending.Count>0)
+            {
+                var e=Entry();
+                int killed=rows[group].Length-pending.Count;
+                Need(e.Seq==seq && e.Counters["fourthRange"]==ranges[group] &&
+                    e.Counters["fourthKills"]==killed && e.Counters["fourthMask"]==mask &&
+                    e.Vars[0]==(seq==3?killed:done*16),"progress "+group+" "+killed);
+                if(seq==3)
+                {
+                    feet=rescue;
+                    Need(!Send("talk",3,1009966,5045552,12),"early rescue");
+                }
+                var mobs=s.QuestFieldSpawns(Op());
+                Need(mobs.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(pending.Order()),"pending "+group);
+                int row=pending[0];
+                var mob=mobs.Single(m=>m.LayoutInstanceId==row);
+                int b=bases[group][Array.IndexOf(rows[group],row)];
+                int name=b switch {3566=>3179,55=>1809,61=>1810,62=>1811,63=>1812,64=>1813,_=>0};
+                Need(mob.BNpcBaseId==b && mob.BNpcNameId==name,"identity "+row);
+                feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+                field=WesternWorld(s,job,156);
+                string dead=ConfirmFieldDeath(s,field,host,job,feet,q,seq,row,name,156);
+                field=null;
+                pending.RemoveAt(0);
+                Reload();
+                Need(!host.OnEnemyDefeated(name,"old",dead).Any(),"stale fourth death");
+            }
+            if(seq==3)
+            {
+                Need(Entry().Seq==3 && Entry().Vars[0]==3,"rescue still required");
+                Talk(3,1009966,5045552,12,rescue);
+            }
+            else
+            {
+                mask|=1<<(group-1);
+                feet=centers[group];
+                Need(!Reach(group),"cleared patrol");
+            }
+        }
+        Need(Entry().Seq==5 && !s.QuestFieldSpawns(Op()).Any(),"patrols cleared");
+        Talk(5,1009112,5404448,39,new(-355.446f,-16.03f,-477.025f));
+        zone=351;
+        feet=office;
+        int pick=index%4;
+        int[] prizes=[7322,7332,7342,5825];
+        bool Finish(int choice)=>Send("complete",255,1010078,5033980,40,choice);
+        Need(!Finish(-1) && !Finish(4) && Finish(pick),"fourth report");
+        Need((long?)reward?["gil"]==2000 && (int?)reward?["items"]?[0]?["item"]==prizes[pick] &&
+            (int?)reward?["items"]?[0]?["qty"]==(pick==3?2:1),"fourth award "+reward);
+        Reload();
+        Need(!Finish(pick),"duplicate report");
+        cat=plain;
+        Reload();
+        void Next(int id,int giver,int[] talks,int receiver,int gil,int[] choices)
+        {
+            Yes(s.QuestAccept(Op(),id,giver),"accept "+id);
+            foreach(int npc in talks)
+            {
+                No(s.QuestComplete(Op(),id,receiver,pick),"too soon");
+                Yes(s.QuestTalk(Op(),id,npc),"talk "+npc);
+                Reload();
+            }
+            No(s.QuestComplete(Op(),id,receiver,-1),"choice required");
+            var report=s.QuestComplete(Op(),id,receiver,pick);
+            Yes(report,"award "+id);
+            Need(report.Reward is {} r && r.Gil==gil && r.Items.Count==(id==65590?2:1) &&
+                (id!=65590 || r.Items.Any(a=>a.ItemId==9333 && a.Count==1)) &&
+                r.Items.Any(a=>a.ItemId==choices[pick] && a.Count==(pick==3?2:1)),"reward "+id);
+            Reload();
+            No(s.QuestComplete(Op(),id,receiver,pick),"duplicate "+id);
+        }
+        Next(65590,1010078,[1008969,1006384],1007603,901,[7297,7307,7313,5825]);
+        Next(65593,1009976,[1006384,1009979,1009982],1009977,658,[7323,7333,7343,5825]);
+        Next(65598,1009977,[],1006444,517,[7298,7308,7314,5825]);
+        Console.WriteLine($"PASS Fourth {job} through 65598 order={string.Join(",",orders[index%6])} choice={pick}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
