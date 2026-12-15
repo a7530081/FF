@@ -19,6 +19,7 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
     private readonly HashSet<string> lootKeys = new(StringComparer.Ordinal);
     /// <summary>E21 class change by weapon: called with the target class before the equip is applied; true = the class was switched.</summary>
     public Func<string, bool>? ClassChange { get; set; }
+    public Func<InventoryRequest, InventoryOutcome>? SoulChange { get; set; }
     public bool SafeReceipt { get; init; } = Environment.GetEnvironmentVariable("OF_INVENTORY_RECEIPT") == "1";
 
     public static CharacterAppearance? StarterAppearance(JsonObject message, bool enabled)
@@ -50,6 +51,8 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
         var request = new InventoryRequest(name, I("srcC"), I("srcS"), I("srcQ"), I("srcItem"), I("dstC"), I("dstS"), I("dstQ"), I("dstItem"));
         try
         {
+            if (runs.OriginalSoulCrystals && SoulChange != null && RunService.TouchesSoul(request))
+                return Result(ctx, name, SoulChange(request));
             if (ClassChange is not null && runs.WeaponClassChangeTarget(op(SafeReceipt ? "inv-class-v2" : "inv-class-probe"), request, SafeReceipt) is { } target)
                 say(ClassChange(target) ? $"inventory: class change to {target} by weapon" : $"inventory: class change to {target} refused");
             var o = runs.InventoryOperate(op("inv-op"), request);

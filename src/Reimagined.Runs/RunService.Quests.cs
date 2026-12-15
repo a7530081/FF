@@ -192,6 +192,9 @@ public sealed partial class RunService
         var log = LogOf(career);
         if (q.IssuerNpc != npc) return Refuse("accept", questId, "wrong-npc");
         if (IsGuildJoin(q)) return Refuse("accept", questId, "guild-join-completes-directly");
+        if (OriginalSoulCrystals && SoulPromotion(questId) is { } promotion &&
+            (career.SelectedJobId != promotion.BaseJobId || !SoulRequirements(career, promotion)))
+            return Refuse("accept", questId, "promotion-requirements");
         // E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed; only one of them may ever be taken (IC-QUEST-ALIAS)
         if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
@@ -580,6 +583,9 @@ public sealed partial class RunService
         if (q.Id==66110 && !DisguiseReady(q)) return Refuse("complete",questId,"disguise-not-configured");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("complete",questId,"severin-not-configured");
         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+        var promotion = OriginalSoulCrystals ? SoulPromotion(questId) : null;
+        if (promotion != null && (career.SelectedJobId != promotion.BaseJobId || !SoulRequirements(career, promotion)))
+            return Refuse("complete", questId, "promotion-requirements");
         var optional = q.Rewards.OptionalItems;
         // IC-Q-CHOICE-1 (implementation_choice): the reward scene's return carries either a 0-based index or the chosen item id (the reference emulator is
         // not confirmed to use either); both are accepted. Item ids never fall in the index range of 0..count-1 for these quests.
@@ -608,6 +614,16 @@ public sealed partial class RunService
                 Merge(r); granted.Add(it);
             }
         }
+        // QuestRewardOther may name the crystal outside the normal item list. Do not duplicate a listed reward.
+        if (promotion != null && inv.Count(promotion.SoulCrystalItemId) == 0)
+        {
+            if (paid || itemRules.Items.Find(promotion.SoulCrystalItemId) is not { } stone || !stone.Slots.Contains(13))
+                return Refuse("complete", questId, "promotion-crystal-missing");
+            var added = itemRules.Add(inv, stone.Id, 1);
+            if (!added.Accepted) return Refuse("complete", questId, "reward-" + added.Reason);
+            Merge(added);
+            granted.Add(new QuestRewardItemDef(stone.Id, 1));
+        }
         long exp = 0;
         if (!paid)
         {
@@ -622,6 +638,16 @@ public sealed partial class RunService
             career.RewardedQuestIds.Add(questId);
         }
         else notes.Add("already paid (Career.RewardedQuestIds): no reward");
+        if (OriginalSoulCrystals && catalog.JobQuests.Any(j => j.QuestId == questId && j.Kind is "class" or "job" or "promotion"))
+        {
+            career.JobQuests[questId] = new JobQuestProgress { Status = "completed" };
+            career.UnlockFlags.Add("jobquest." + questId);
+            if (promotion != null)
+            {
+                career.QualifiedJobs.Add(promotion.TargetJobId);
+                career.UnlockedJobs.Add(promotion.TargetJobId);
+            }
+        }
         var slot = log.Active[questId].Slot;
         log.Active.Remove(questId);
         log.Completed.Add(questId);

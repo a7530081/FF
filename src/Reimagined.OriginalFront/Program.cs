@@ -410,6 +410,9 @@ public sealed class Bridge : IDisposable
             Environment.GetEnvironmentVariable("OF_NO_LOOT") == "1" ? null : LootTable.Load(Path.Combine(project, "data/original-client/items/loot.json"), itemData),
             testKit: Environment.GetEnvironmentVariable("OF_INV_TEST_KIT") == "1");
         inventory = new InventoryHost(runs, Op, Say);
+        runs.OriginalSoulCrystals = Environment.GetEnvironmentVariable("OF_SOUL_CRYSTALS") == "1"
+            && Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0";
+        if (runs.OriginalSoulCrystals) inventory.SoulChange = ChangeSoulCrystal;
         if (Environment.GetEnvironmentVariable(E27.CraftingWireHost.Switch) == "1") craftHost = new E27.CraftingWireHost(true, E27.CraftingRunsPort.TryAttach(runs, project, Say), Op, Say);
         if (Environment.GetEnvironmentVariable("OF_ADAPT_MAIL") == "1") mailHost = new MailHost(runs, Op, Say, absorbStore: Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_STORE") == "1");   // adapt-mail HOOK
         if (E27.RepairMateriaHost.SwitchOn) e27Repair = new E27.RepairMateriaHost(() => E27.RepairMateriaRunsAdapter.View(runs.ReadInventorySlots(Owner, CharacterId)), Say);
@@ -551,7 +554,7 @@ public sealed class Bridge : IDisposable
         if (a.StartNearInstance != 0) MoveNearInstance(a.StartNearInstance);
         else if (a.StartNearMonster) MoveNearMonster();
         RememberStart();
-        var prog = Career().Progress.TryGetValue(Career().SelectedJobId, out var jp0) ? jp0 : null;
+        var prog = TrackProgress(Career());
         shownLevel = prog?.Level ?? 1; shownExp = prog?.Experience ?? 0;
         Console.WriteLine($"SPAWNS {territory}: " + (fields.Territories.TryGetValue(territory, out var ft)
             ? $"{ft.Spawns.Count} placements, source {(ft.Spawns.FirstOrDefault()?.StatSource ?? "none")}; issues {ft.Issues.Count}: {string.Join(" / ", ft.Issues.Take(3))}" : "not a field"));
@@ -787,7 +790,7 @@ public sealed class Bridge : IDisposable
         var eye = new Vector3(0, 1.6f, 0);
         // E7: a placement near the character's own level (owner direction: Lv1-3 monsters died to same-level allies before the
         // player's first cast landed). Levels L-2..L+1 first, then the closest level; nearest to the arrival within that.
-        var me0 = Career(); var lv = me0.Progress.TryGetValue(me0.SelectedJobId, out var jpl) ? jpl.Level : 1;
+        var me0 = Career(); var lv = TrackProgress(me0)?.Level ?? 1;
         var best = field.Spawns.Select(s => s.Level).Distinct().OrderBy(l => l >= lv - 2 && l <= lv + 1 ? 0 : 1).ThenBy(l => Math.Abs(l - lv)).ToList();
         var band = best.Where(l => l >= lv - 2 && l <= lv + 1).ToHashSet();
         if (band.Count == 0 && best.Count > 0) band.Add(best[0]);
@@ -822,18 +825,23 @@ public sealed class Bridge : IDisposable
             !Path.GetFileName(a.StateDir).StartsWith("of-selftest-", StringComparison.Ordinal))   // E8: the self-test's own temp save
         { Console.WriteLine("TEST LEVEL refused: only for state/original-client-runs/<name>"); return; }
         var c = Career(); var job = c.SelectedJobId;
-        var p = c.Progress.TryGetValue(job, out var jp) ? jp : null;
+        var p = TrackProgress(c,job);
         var level = p?.Level ?? 1; long exp = p?.Experience ?? 0, need = 0;
         for (var l = level; l < a.TestCareerLevel; l++) need += RunService.CareerExperienceToNext(l);
         need -= exp;
         if (need <= 0) return;
         runs.GrantCareerExperience(Op("test-level"), job, need);
-        var after = Career().Progress[job];
+        var after = TrackProgress(Career(),job) ?? throw new InvalidOperationException("Missing progress after EXP grant");
         Console.WriteLine($"TEST LEVEL {job} {level} -> {after.Level} (+{need} career EXP, test aid --test-career-level {a.TestCareerLevel})");
     }
 
     private Operation Op(string what) => operations.Next(what,Owner,CharacterId);
     private Career Career() => runs.GetCharacter(Owner, CharacterId).Career;
+
+    // Career.Progress is keyed by the progression track, even while the
+    // selected job and the kit sent to the client use a promoted job id.
+    private JobProgress? TrackProgress(Career career,string? jobId=null) =>
+        career.Progress.GetValueOrDefault(catalog.ProgressionTrack(jobId ?? career.SelectedJobId));
 
     private void EnterTerritory(int id)
     {
@@ -847,7 +855,7 @@ public sealed class Bridge : IDisposable
             // session that finds such a run ends it (career EXP was already credited per kill; the position is kept) and starts
             // a fresh field run at the saved spot, so e.g. Fire (THM Lv2) can be offered and cast.
             if (fields.Present(CharacterId) && runs.GetCharacter(Owner, CharacterId) is { Run: { Mode: RunMode.Field } old } p2 &&
-                p2.Career.Progress.TryGetValue(p2.Career.SelectedJobId, out var lv) && (old.PermanentLevelAtEntry < lv.Level || lv.Level < a.TestCareerLevel))
+                TrackProgress(p2.Career) is {} lv && (old.PermanentLevelAtEntry < lv.Level || lv.Level < a.TestCareerLevel))
             {
                 fields.Leave(CharacterId, "original-front-new-session", tick);
                 GrantTestLevel();          // career EXP can only change outside a run (RunService.RequireOutsideRun)
@@ -1439,7 +1447,7 @@ public sealed class Bridge : IDisposable
         var engaged = !Auto || !clientReady || !fields.Present(CharacterId) || fields.InCombat(CharacterId) || playerDown;
         if (engaged) { if (roam is not null) StopRoam("fight or paused"); idleSince = tick; return; }
         if (fields.View(Career(), tick) is not { } v) return;
-        var c = Career(); var lv = c.Progress.TryGetValue(c.SelectedJobId, out var jp) ? jp.Level : 1;
+        var c = Career(); var lv = TrackProgress(c)?.Level ?? 1;
         double D(double x, double z) => Math.Sqrt((x - v.Self.X) * (x - v.Self.X) + (z - v.Self.Z) * (z - v.Self.Z));
         if (roam is null)
         {
@@ -1845,7 +1853,7 @@ public sealed class Bridge : IDisposable
         // the party needs one it can hit now
         var live = engagedAll.Where(e => !untouched.TryGetValue(e.Id, out var u) || tick - u.Since < 4 * CombatWorld.TicksPerSecond).ToList();
         if (live.Count > 1 || engagedAll.Count >= 3 || fields.View(Career(), tick) is not { } v) return;
-        var c = Career(); var lv = c.Progress.TryGetValue(c.SelectedJobId, out var jp) ? jp.Level : 1;
+        var c = Career(); var lv = TrackProgress(c)?.Level ?? 1;
         var found = fields.NearestIdleMonster(CharacterId, lv - 3, ChainPullRadius, FieldWorlds.EngageVerticalLimit,
             id => roamSkip.TryGetValue(id, out var until) && until > tick || chainSkip.TryGetValue(id, out var cu) && cu > tick);
         if (found is not { } pick) { ChainWhy("no idle Lv" + (lv - 3) + "+ monster within " + ChainPullRadius + " m", live); PrePull(v, lv, live); return; }
@@ -2038,6 +2046,27 @@ public sealed class Bridge : IDisposable
         Emit(new { type = "item-result", seq, item, hq, accepted = true, actionType = type, amount, statusId, param, seconds, recastSeconds = recast, inv });
     }
 
+    private InventoryOutcome ChangeSoulCrystal(InventoryRequest request)
+    {
+        var preview = runs.PreviewSoulChange(Owner, CharacterId, request, InDuty || fields.InCombat(CharacterId));
+        if (!preview.Result.Accepted) return preview;
+        var present = fields.Present(CharacterId);
+        InventoryOutcome result;
+        if (present) fields.Leave(CharacterId, "class-change", tick);
+        try { result = runs.InventoryOperate(Op("soul-change"), request); }
+        finally
+        {
+            if (present) { fields.Resume(runs.GetCharacter(Owner, CharacterId), tick); ApplyCompanions(); }
+        }
+        if (result.Result.Accepted)
+        {
+            Emit(new { type = "class-change", jobId = result.Job, level = result.Level });
+            EmitEntered("zone");
+        }
+        else Say("soul change refused: " + result.Result.Reason);
+        return result;
+    }
+
     /// <summary>E21 class change by weapon (scope E): only to an unlocked class, never in combat or a duty. The field run ends and restarts
     /// on the new class at the same spot (the run is tied to its job), the career's selected job changes (RunService.SelectJob), and the
     /// client is re-zoned in place: no analysed packet writes the displayed actor's ClassJob in session (work/lane-gauges gauge-wire.md 694),
@@ -2054,8 +2083,9 @@ public sealed class Bridge : IDisposable
         catch (RuleException e) { Say("class change refused: " + e.Code); if (inField) fields.Resume(runs.GetCharacter(Owner, CharacterId), tick); return false; }
         if (inField) { fields.Resume(runs.GetCharacter(Owner, CharacterId), tick); ApplyCompanions(); }
         var c = Career();
-        Console.WriteLine($"TIMELINE class-change {job} Lv{(c.Progress.TryGetValue(job, out var p) ? p.Level : 1)} (weapon)");
-        Emit(new { type = "class-change", jobId = job, level = c.Progress.TryGetValue(job, out var p2) ? p2.Level : 1 });
+        var level = TrackProgress(c,job)?.Level ?? 1;
+        Console.WriteLine($"TIMELINE class-change {job} Lv{level} (weapon)");
+        Emit(new { type = "class-change", jobId = job, level });
         EmitEntered("zone");
         return true;
     }
@@ -2091,7 +2121,7 @@ public sealed class Bridge : IDisposable
     {
         if (!a.StateDir.Replace('\\', '/').Contains("/state/original-client-runs/", StringComparison.Ordinal)) { Say("TEST AID setlevel refused: only for state/original-client-runs/<name>"); return; }
         var c = Career(); var job = c.SelectedJobId;
-        var p = c.Progress.TryGetValue(job, out var jp) ? jp : null;
+        var p = TrackProgress(c,job);
         var from = p?.Level ?? 1; long need = 0;
         for (var l = from; l < Math.Min(level, 100); l++) need += RunService.CareerExperienceToNext(l);
         need -= p?.Experience ?? 0;
@@ -2100,8 +2130,9 @@ public sealed class Bridge : IDisposable
         if (inField) fields.Leave(CharacterId, "test-setlevel", tick);
         runs.GrantCareerExperience(Op("test-setlevel"), job, need);
         if (inField) { fields.Resume(runs.GetCharacter(Owner, CharacterId), tick); ApplyCompanions(); }
-        Console.WriteLine($"TEST LEVEL setlevel {job} {from} -> {Career().Progress[job].Level} (TEST AID)");
-        Say($"TEST AID setlevel {job} Lv{from} -> Lv{Career().Progress[job].Level}");
+        var after = TrackProgress(Career(),job)?.Level ?? from;
+        Console.WriteLine($"TEST LEVEL setlevel {job} {from} -> {after} (TEST AID)");
+        Say($"TEST AID setlevel {job} Lv{from} -> Lv{after}");
     }
 
     // ------------------------------------------------------------------ E18 衝刺 (Sprint, Action 3 / GeneralAction 4)
@@ -2341,7 +2372,7 @@ public sealed class Bridge : IDisposable
                 return new { targetId = chosen.Id };
             playerChoice = null;       // dead, gone or out of range: back to the automatic choice
         }
-        var c = Career(); var lv = c.Progress.TryGetValue(c.SelectedJobId, out var jp) ? jp.Level : 1;
+        var c = Career(); var lv = TrackProgress(c)?.Level ?? 1;
         // E13: a monster just dropped as unreachable (roamSkip) is not picked again by auto-engage either
         var wanted = QuestRoam.Wanted(quests, c.ClientQuests, QuestPullsOnly);
         var pick = v.Monsters.Where(m => (wanted is null || wanted.Contains(m.BNpcNameId)) && m.Health > 0 && m.Level >= lv - 3 && m.State != "dead" && m.State != "returning" && Math.Abs(m.Y - v.Self.Y) <= FieldWorlds.EngageVerticalLimit
@@ -3017,7 +3048,7 @@ public sealed class Bridge : IDisposable
         else { x = townFeet.X; y = townFeet.Y; z = townFeet.Z; rot = townFacing; }
         if (fields.Present(CharacterId) && fields.WorldOf(CharacterId).Snapshot().Actors.FirstOrDefault(p => p.Id == CharacterId) is { } me)
         { hp = me.Health; mp = me.Mana; }
-        var lvl = career.Progress.TryGetValue(career.SelectedJobId, out var jp) ? jp.Level : 1;
+        var lvl = TrackProgress(career)?.Level ?? 1;
         // E21 owner bug (HP 100 in town at Lv6): a town has no rules actor, so the host sends the same level max HP the field actor gets
         // (FieldWorlds.LevelHealth, data/original-client/level-health.json) at full HP, instead of the front's 100 placeholder.
         var hpMax = fields.LevelHealth is { } lh ? lh(career.SelectedJobId, lvl) : 0;
@@ -3177,7 +3208,7 @@ public sealed class Bridge : IDisposable
             else if (a.StartNearMonster) MoveNearMonster();
         }
         RememberStart();
-        var prog = Career().Progress.TryGetValue(Career().SelectedJobId, out var jp0) ? jp0 : null;
+        var prog = TrackProgress(Career());
         shownLevel = prog?.Level ?? 1; shownExp = prog?.Experience ?? 0;
         Console.WriteLine($"CHARAMAKE selected {CharacterId} {Career().SelectedJobId} Lv{shownLevel} territory {territory} at ({townFeet.X:F2},{townFeet.Y:F2},{townFeet.Z:F2}) {(created ? "new" : "existing")}");
     }
@@ -3447,7 +3478,7 @@ public sealed class Bridge : IDisposable
         if (statPipeline is null) return null;
         var career = Career();
         var job = career.SelectedJobId;
-        var lvl = Math.Clamp(career.Progress.TryGetValue(job, out var jp) ? jp.Level : 1, 1, 50);
+        var lvl = Math.Clamp(TrackProgress(career,job)?.Level ?? 1, 1, 50);
         if (fields.Present(CharacterId) && runs.GetCharacter(Owner, CharacterId).Run is { } fieldRun)
         { job = fieldRun.JobId; lvl = Math.Clamp(fieldRun.PermanentLevelAtEntry, 1, 50); }   // the field actor's own level (as ApplyFoodHp)
         if (!statPipeline.Knows(job, lvl)) return null;
@@ -3743,11 +3774,12 @@ public sealed class Bridge : IDisposable
         try
         {
             var c = runs.GetCharacter(Owner, id).Career;
-            if (c.Progress.TryGetValue(jobId, out var p) || c.Progress.TryGetValue(c.SelectedJobId, out p)) return p.Level;
+            var requested = catalog.Jobs.Any(j=>j.Id==jobId) ? TrackProgress(c,jobId) : null;
+            if ((requested ?? TrackProgress(c)) is {} p) return p.Level;
         }
         catch (RuleException) { }
         var me = Career();
-        return me.Progress.TryGetValue(me.SelectedJobId, out var jp) ? jp.Level : 1;
+        return TrackProgress(me)?.Level ?? 1;
     }
 
     /// <summary>E5: player defeat (rules revive in place after FieldWorlds.ReviveTicks; this host then returns the character to
@@ -3800,7 +3832,7 @@ public sealed class Bridge : IDisposable
     /// called after a quest completion, in town too (before, only the field kill path sent it, so quest EXP never showed in town).</summary>
     private void EmitLevelIfChanged(Career career, CharacterView profile, string source)
     {
-        if (career.Progress.TryGetValue(career.SelectedJobId, out var jp) && (jp.Level != shownLevel || jp.Experience != shownExp))
+        if (TrackProgress(career) is {} jp && (jp.Level != shownLevel || jp.Experience != shownExp))
         {
             var gained = jp.Level == shownLevel ? jp.Experience - shownExp : 0;
             if (source != "kill") Console.WriteLine($"TIMELINE level-shown after {source}: Lv{shownLevel}->{jp.Level} exp {shownExp}->{jp.Experience} gained {gained}");

@@ -462,6 +462,170 @@ RunService NewService(string save, bool kit = false)
     s.AttachItems(cat, starters, loot, testKit: kit);
     return s;
 }
+Check("original_soul_arr_promotions_matching_tracks_and_single_reward", () =>
+{
+    var skills = Catalog();
+    var promotions = skills.JobQuests.Where(q => q.Kind == "promotion" && q.RequiredMsqId == 66049 &&
+        skills.Jobs.Any(j => j.Id == q.TargetJobId && j.BaseJobId == q.BaseJobId)).ToArray();
+    Eq(10, promotions.Length);
+    foreach (var group in promotions.GroupBy(q => q.BaseJobId))
+    {
+        var job = group.Key;
+        var save = FreshSave("soul-matrix-" + job);
+        using var service = new RunService(skills, save) { OriginalSoulCrystals = true };
+        service.AttachItems(cat, starters, loot);
+        // The fixture deliberately omits explicit prerequisites, so the service must enforce them.
+        var quests = group.Select(p => new QuestDef(p.QuestId, p.Name, p.RequiredLevel, skills.Job(job).Name, 0,
+            [], "all", p.Issuer.Id, p.Receiver.Id,
+            [new(0, "accept", [p.Issuer.Id], []), new(1, "talk", [p.Receiver.Id], []),
+             new(255, "report", [p.Receiver.Id], [])], new QuestRewardDef(0, 0, [new(p.SoulCrystalItemId, 1)], []))).ToList();
+        service.AttachQuests(new QuestCatalog(quests, new Dictionary<int, HashSet<int>>()));
+        service.CreateCharacter(Op(), job);
+        service.GrantCareerExperience(Op(), job, Enumerable.Range(1, 29).Sum(RunService.CareerExperienceToNext) + 17);
+        if (job == "ROG")
+        {
+            True(service.GrantItem(Op(), 7952, 1).Result.Accepted, "starter daggers");
+            var blades = service.GetInventorySnapshot(Op()).Slots.First(x => x.ItemId == 7952);
+            if (blades.Container != 1000)
+                True(service.InventoryOperate(Op(), Req("exchange", blades.Container, blades.Slot, 1000, 0)).Result.Accepted, "equip daggers");
+        }
+        var first = group.First();
+        Eq("promotion-requirements", service.QuestAccept(Op(), first.QuestId, first.Issuer.Id).Reason);
+        service.QuestGrant(Op(), [first.RequiredClassQuestId]);
+        Eq("promotion-requirements", service.QuestAccept(Op(), first.QuestId, first.Issuer.Id).Reason);
+        service.QuestGrant(Op(), [66049]);
+        foreach (var p in group)
+        {
+            Eq(job, skills.ProgressionTrack(p.TargetJobId));
+            var accept = service.QuestAccept(Op(), p.QuestId, p.Issuer.Id);
+            True(accept.Accepted, job + " accept " + accept.Reason);
+            True(service.QuestTalk(Op(), p.QuestId, p.Receiver.Id).Accepted, job + " talk");
+            var done = service.QuestComplete(Op(), p.QuestId, p.Receiver.Id, -1);
+            True(done.Accepted, job + " report " + done.Reason);
+            var at = service.GetInventorySnapshot(Op()).Slots.Single(x => x.ItemId == p.SoulCrystalItemId);
+            Eq(1, at.Quantity);
+            var equip = service.InventoryOperate(Op(), Req("exchange", at.Container, at.Slot, 1000, 13));
+            True(equip.Result.Accepted, p.TargetJobId + " equip " + equip.Result.Reason);
+            Eq(p.TargetJobId, equip.Job);
+            Eq(30, equip.Level);
+            var after = service.GetCharacter("owner", "character").Career;
+            Eq(17L, after.Progress[job].Experience);
+            True(!after.Progress.ContainsKey(p.TargetJobId), "no duplicate track");
+            var remove = service.InventoryOperate(Op(), Req("move", 1000, 13, at.Container, at.Slot));
+            True(remove.Result.Accepted, job + " remove " + remove.Result.Reason);
+            Eq(job, remove.Job);
+            Eq(30, remove.Level);
+        }
+    }
+});
+// Only the dialogue is synthetic. Real MNK metadata, TC item rules, quest settlement and save receipts.
+// This deliberately omits the crystal from normal rewards: 66597 grants it via QuestRewardOther.
+Check("original_soul_crystal_requires_promotion_and_matching_class", () =>
+{
+    foreach (var job in new[] { "PGL", "THM" })
+    {
+        using var service = NewService(FreshSave("soul-denied-" + job));
+        service.OriginalSoulCrystals = true;
+        service.AttachQuests(new QuestCatalog([], new Dictionary<int, HashSet<int>>()));
+        service.CreateCharacter(Op(), job);
+        service.GrantCareerExperience(Op(), job, Enumerable.Range(1, 29).Sum(RunService.CareerExperienceToNext));
+        service.QuestGrant(Op(), job == "THM" ? new[] { 66103, 66049, 66597 } : new[] { 66103, 66049 });
+        True(service.GrantItem(Op(), 4543, 1).Result.Accepted, "seed physical crystal");
+        var before = service.GetInventorySnapshot(Op());
+        Eq(30, before.Level);
+        var at = before.Slots.Single(v => v.ItemId == 4543);
+        var denied = service.InventoryOperate(Op(), Req("exchange", at.Container, at.Slot, 1000, 13));
+        True(!denied.Result.Accepted, job == "THM" ? "wrong base job" : "missing promotion");
+        Eq("soul-job-locked", denied.Result.Reason);
+        var after = service.GetInventorySnapshot(Op());
+        Eq(job, after.Job);
+        True(before.Slots.SequenceEqual(after.Slots), "refusal must preserve inventory");
+        True(!service.GetCharacter("owner", "character").Career.UnlockedJobs.Contains("MNK"), "no accidental unlock");
+    }
+});
+Check("original_soul_crystal_66597_settlement_equip_reload_unequip_and_replay", () =>
+{
+    var save = FreshSave("soul-66597");
+    var skills = Catalog();
+    var source = skills.JobQuestIndex.Single(row => row.QuestId == 66597);
+    Eq("MNK", source.JobId);
+    Eq(4543, source.SoulCrystalItemId);
+    True(source.SourcePreviousQuestIds.Order().SequenceEqual(new[] { 66049, 66103 }), "both prerequisites");
+    var quest = new QuestDef(source.QuestId, source.Name, source.RequiredLevel, "格鬥士", 0,
+        source.SourcePreviousQuestIds, "all", source.Issuer.Id, source.Receiver.Id,
+        [new(0, "accept", [source.Issuer.Id], []), new(1, "talk", [source.Receiver.Id], []),
+         new(255, "report", [source.Receiver.Id], [])], new QuestRewardDef(0, 0, [], []));
+    RunService Open()
+    {
+        var service = new RunService(skills, save) { OriginalSoulCrystals = true };
+        service.AttachItems(cat, starters, loot);
+        service.AttachQuests(new QuestCatalog([quest], new Dictionary<int, HashSet<int>>()));
+        return service;
+    }
+    SlotChange Crystal(RunService service, string job)
+    {
+        var snapshot = service.GetInventorySnapshot(Op());
+        Eq(job, snapshot.Job);
+        Eq(30, snapshot.Level, "shared progression");
+        var crystal = snapshot.Slots.Single(v => v.ItemId == 4543);
+        Eq(1, crystal.Quantity);
+        Eq(job == "MNK", crystal.Container == 1000 && crystal.Slot == 13, "soul slot");
+        return crystal;
+    }
+    var report = Op();
+    var equip = Op();
+    var remove = Op();
+    InventoryRequest putOn;
+    var takeOff = Req("move", 1000, 13, 3400, 0);
+    using (var service = Open())
+    {
+        service.CreateCharacter(Op(), "PGL");
+        service.GrantCareerExperience(Op(), "PGL", Enumerable.Range(1, 29).Sum(RunService.CareerExperienceToNext));
+        service.QuestGrant(Op(), [66103, 66049]);
+        True(service.QuestAccept(Op(), quest.Id, quest.IssuerNpc).Accepted, "accept");
+        True(service.QuestTalk(Op(), quest.Id, quest.ReceiverNpc).Accepted, "talk");
+        True(!service.GetInventorySnapshot(Op()).Slots.Any(v => v.ItemId == 4543), "no early grant");
+        var done = service.QuestComplete(report, quest.Id, quest.ReceiverNpc, -1);
+        True(done.Accepted && done.Cleared && done.CompleteFlag, "report " + done.Reason);
+        True(done.Reward!.Changed.Any(v => v.ItemId == 4543 && v.Quantity == 1), "crystal in inventory delta");
+        var career = service.GetCharacter("owner", "character").Career;
+        True(career.QualifiedJobs.Contains("MNK") && career.UnlockedJobs.Contains("MNK"), "promotion recorded");
+        Eq("completed", career.JobQuests[66597].Status);
+        True(service.QuestComplete(report, quest.Id, quest.ReceiverNpc, -1).Accepted, "replay report");
+        True(!service.QuestComplete(Op(), quest.Id, quest.ReceiverNpc, -1).Accepted, "no second turn-in");
+        var at = Crystal(service, "PGL");
+        putOn = Req("exchange", at.Container, at.Slot, 1000, 13);
+        var blocked = service.PreviewSoulChange("owner", "character", putOn, true);
+        True(!blocked.Result.Accepted && blocked.Result.Truth.Count > 0, "combat/duty restores slots");
+        var preview = service.PreviewSoulChange("owner", "character", putOn, false);
+        True(preview.Result.Accepted && preview.Job == "MNK", "preview target");
+        Crystal(service, "PGL");
+        var result = service.InventoryOperate(equip, putOn).Result;
+        True(result.Accepted, "equip " + result.Reason);
+        Crystal(service, "MNK");
+    }
+    using (var service = Open())
+    {
+        Crystal(service, "MNK");
+        True(service.GetQuestSnapshot(Op()).Completed.Contains(66597), "persisted completion");
+        True(service.InventoryOperate(equip, putOn).Result.Accepted, "replay equip after reload");
+        Crystal(service, "MNK");
+        True(service.InventoryOperate(remove, takeOff).Result.Accepted, "remove crystal");
+        var at = Crystal(service, "PGL");
+        Eq(3400, at.Container);
+        Eq(0, at.Slot);
+        True(service.InventoryOperate(equip, putOn).Result.Accepted, "old equipment receipt");
+        Crystal(service, "PGL");
+    }
+    using (var service = Open())
+    {
+        Crystal(service, "PGL");
+        True(service.InventoryOperate(remove, takeOff).Result.Accepted, "replay removal after reload");
+        var at = Crystal(service, "PGL");
+        True(service.InventoryOperate(Op(), Req("exchange", at.Container, at.Slot, 1000, 13)).Result.Accepted, "re-equip");
+        Crystal(service, "MNK");
+    }
+});
 Check("snapshot_seeds_starter_gear_persists_and_reloads", () =>
 {
     var save = FreshSave("seed");

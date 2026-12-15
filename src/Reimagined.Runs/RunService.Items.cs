@@ -127,6 +127,71 @@ public sealed partial class RunService
             return new InventorySnapshot(slots, career.Gil, rules.ItemLevel(inv), EquippedModels(inv, rules), career.SelectedJobId, Level(career, career.SelectedJobId), notes);
         });
 
+    // The original-client route uses the physical crystal, not the virtual equipment key alone.
+    public bool OriginalSoulCrystals { get; set; }
+
+    private JobQuestDefinition? SoulPromotion(int id) => catalog.JobQuests.FirstOrDefault(q =>
+        q.Kind == "promotion" && q.QuestId == id && q.SoulCrystalItemId > 0 &&
+        catalog.Jobs.Any(j => j.Id == q.TargetJobId && j.BaseJobId == q.BaseJobId));
+
+    private bool SoulRequirements(Career c, JobQuestDefinition q) =>
+        c.UnlockedJobs.Contains(q.BaseJobId) && Level(c, q.BaseJobId) >= q.RequiredLevel &&
+        (q.RequiredMsqId == 0 || c.ClientQuests?.Completed.Contains(q.RequiredMsqId) == true) &&
+        (q.RequiredClassQuestId == 0 || c.ClientQuests?.Completed.Contains(q.RequiredClassQuestId) == true ||
+         (q.AlternativeRequiredClassQuestId > 0 && c.ClientQuests?.Completed.Contains(q.AlternativeRequiredClassQuestId) == true));
+
+    public static bool TouchesSoul(InventoryRequest r) =>
+        (r.SrcContainer == InvContainers.Equipped && r.SrcSlot == 13) ||
+        (r.DstContainer == InvContainers.Equipped && r.DstSlot == 13);
+
+    // Check against a copy before leaving the field. InventoryOperate checks again at commit time.
+    public InventoryOutcome PreviewSoulChange(string ownerId, string characterId, InventoryRequest request, bool blocked) =>
+        store.Read(state =>
+        {
+            var c = Own(state, ownerId, characterId);
+            var inv = c.ClientInventory?.Clone() ?? throw Error("inventory-not-loaded");
+            var rules = ItemRules();
+            if (blocked || !OriginalSoulCrystals || !TouchesSoul(request))
+                return Outcome(c, inv, rules, rules.Refuse(inv, "soul-change-unavailable",
+                    (request.SrcContainer, request.SrcSlot), (request.DstContainer, request.DstSlot)), []);
+            return SoulChange(c, inv, rules, request, [], preview: true);
+        });
+
+    private InventoryOutcome SoulChange(Career c, ClientInventory inv, InventoryRules rules, InventoryRequest r, List<string> notes, bool preview = false)
+    {
+        const int eq = InvContainers.Equipped;
+        InventoryOutcome Reject(string why) => Outcome(c, inv, rules,
+            rules.Refuse(inv, why, (r.SrcContainer, r.SrcSlot), (r.DstContainer, r.DstSlot)), notes);
+        if ((!preview && c.ActiveRunId != null) || r.Op is not ("move" or "exchange")) return Reject("soul-change-unavailable");
+        var current = catalog.Job(c.SelectedJobId);
+        var parent = current.BaseJobId ?? current.Id;
+        var incoming = r.DstContainer == eq ? inv.Get(r.SrcContainer, r.SrcSlot) : inv.Get(r.DstContainer, r.DstSlot);
+        var target = parent;
+        if (incoming != null)
+        {
+            var q = catalog.JobQuests.FirstOrDefault(x => x.Kind == "promotion" && x.SoulCrystalItemId == incoming.ItemId);
+            if (q == null || q.BaseJobId != parent || SoulPromotion(q.QuestId) == null ||
+                !c.QualifiedJobs.Contains(q.TargetJobId) || !c.UnlockedJobs.Contains(q.TargetJobId) ||
+                c.ClientQuests?.Completed.Contains(q.QuestId) != true || !SoulRequirements(c, q))
+                return Reject("soul-job-locked");
+            target = q.TargetJobId;
+        }
+        if (!c.UnlockedJobs.Contains(target)) return Reject("job-locked");
+        var next = inv.Clone();
+        var result = rules.Apply(next, r, new EquipContext(target, Level(c, target), c.Appearance.RaceId,
+            c.Appearance.Gender, QuestRules.InitialCompany(c.ClientQuests?.Completed)));
+        if (!result.Accepted) return Outcome(c, inv, rules, result, notes);
+        // No partial swap if the weapon or remaining gear cannot be used by the destination job.
+        for (int slot = 0; slot < 13; slot++)
+            if (next.Get(eq, slot) is { } part && (rules.Items.Find(part.ItemId) is not { } row || !rules.Items.UsableBy(row, target)))
+                return Reject("soul-incompatible-gear");
+        if (next.Get(eq, 0) == null) return Reject("soul-weapon-required");
+        if (preview) return new InventoryOutcome(result, EquippedModels(next, rules), target, Level(c, target), c.Gil);
+        if (target != current.Id) SelectJobEquipment(c, target);
+        c.ClientInventory = next;
+        return Outcome(c, next, rules, result, notes);
+    }
+
     /// <summary>A client InventoryModify (move, exchange, split, merge, discard). Refusals are results, never exceptions.</summary>
     public InventoryOutcome InventoryOperate(Operation operation, InventoryRequest request) => store.Mutate(operation,
         new { kind = "inventory-op", operation.CharacterId, request }, state =>
@@ -135,6 +200,7 @@ public sealed partial class RunService
             var rules = ItemRules();
             var notes = new List<string>();
             var inv = InventoryOf(career, rules, notes);
+            if (OriginalSoulCrystals && TouchesSoul(request)) return SoulChange(career, inv, rules, request, notes);
             var touchesGear = request.SrcContainer == InvContainers.Equipped || request.DstContainer == InvContainers.Equipped;
             if (touchesGear && career.ActiveRunId is not null && !InFieldRun(state, career))
                 return Outcome(career, inv, rules, rules.Refuse(inv, "career-change-during-run", (request.SrcContainer, request.SrcSlot), (request.DstContainer, request.DstSlot)), notes);
@@ -167,6 +233,7 @@ public sealed partial class RunService
             if (from is null || from.Value.C == InvContainers.Equipped || inv.Get(from.Value.C, from.Value.S) is not { } st || items.Find(st.ItemId) is not { } row)
                 return null;
             if (!row.Slots.Contains(0) || items.UsableBy(row, career.SelectedJobId)) return null;
+            if (OriginalSoulCrystals && inv.Get(InvContainers.Equipped, 13) != null) return null;
             return career.UnlockedJobs.Where(j => catalog.Jobs.Any(job => job.Id == j && job.BaseJobId is null) && items.UsableBy(row, j))
                 .OrderBy(j => j, StringComparer.Ordinal).FirstOrDefault();
         }
