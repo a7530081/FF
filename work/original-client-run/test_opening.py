@@ -16,6 +16,7 @@ sys.path.insert(0, HERE)
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 DATA = os.path.join(ROOT, 'data', 'original-client')
 os.environ.pop('OF_OPENING', None)
+os.environ.pop('OF_STARTER_APPEARANCE', None)
 
 import chara_lobby as cl          # noqa: E402
 import event_flow as F            # noqa: E402
@@ -123,6 +124,23 @@ from unittest.mock import patch
 with patch.dict(os.environ, OF_STARTER_APPEARANCE='1'):
     gear, _, _ = select_message(dict(base[7], race=8, tribe=16, gender=1))
     check('starter appearance forwards just three extra fields', gear == dict(m_off, race=8, tribe=16, gender=1))
+with open(os.path.join(ROOT, 'Play-Trial.cmd'), encoding='utf-8') as launcher:
+    config = [line.strip() for line in launcher if 'OF_STARTER_APPEARANCE' in line]
+check('trial default respects an explicit 0 for starter appearance',
+      config == ['if not defined OF_STARTER_APPEARANCE set "OF_STARTER_APPEARANCE=1"'], config)
+viera = view(2, False)
+viera['rec'].update(race=8, tribe=16, gender=1)
+viera['look'] = cl.starter_look(tc, 2, 8, 1)
+z_pgl = cl.zone_chara(viera)
+with patch.dict(os.environ, OF_STARTER_APPEARANCE='1'):
+    msg_pgl, _, _ = select_message(z_pgl)
+    check('new Viera PGL select keeps opening and forwards the identity used for all four starter pieces',
+          msg_pgl == dict(EXPECT(z_pgl), openingTerritory=182, race=8, tribe=16, gender=1)
+          and [int(piece.split()[0]) for piece in viera['look'][3][1:]] == [25208, 25209, 25210, 25211])
+with patch.dict(os.environ, OF_STARTER_APPEARANCE='0'):
+    msg_legacy, _, _ = select_message(z_pgl)
+    check('explicit 0 keeps the original select payload for Viera PGL',
+          msg_legacy == dict(EXPECT(z_pgl), openingTerritory=182))
 m_on, za_on, logs_on = select_message(on_new[7])
 check('switch on, new record: the select message is the old one plus openingTerritory 182 at the end; the front takes the territory the rules answer',
       json.dumps(m_on, ensure_ascii=False) == json.dumps(dict(EXPECT(on_new[7]), openingTerritory=182), ensure_ascii=False) and za_on.territory == 182

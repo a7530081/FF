@@ -6,6 +6,7 @@ file:line in work/e25a/research/sastasha.json), ids from data/original-client/du
 
 Events in:
   setup()                       -> entry actions (hide walls, memos, switch; vars 0)
+  commence()                    -> optional entrance release after DutyCommence
   talk(base)                    -> what to do with a Talk on a gimmick EObj before its prompt is answered ('prompt' or actions)
   answer(base, yes)             -> after the client's EventReturn of the gimmick scene (Kawari director.rs GimmickAccessor types 1-4)
   cast_done(base)               -> after the 2 s EventAction (Kawari onEventActionCast)
@@ -38,6 +39,10 @@ class Sastasha:
 
     def __init__(self, doc, color=None, rng=None):
         self.d = doc
+        self.gate_enabled = (doc.get('cfc') == 4 and doc.get('territory') == 1036
+                             and os.environ.get('OF_DUTY_SASTASHA_GATE') == '1')
+        self._setup_done = False
+        self._gate_released = False
         rng = rng or random.Random()
         self.color = color if color in ('blue', 'red', 'green') else rng.choice(('blue', 'red', 'green'))   # lua:125 math.random 0..2
         self.var0 = 0
@@ -70,12 +75,31 @@ class Sastasha:
     def objective_row(self):
         return self.d['objectiveVars'].get(str(self.var0))
 
+    def entry_skips(self):
+        skip = set(self.d.get('skipAtEntry') or [])
+        if self.gate_enabled:
+            # 32 EObj slots, including both later key drops. Omit the two already-hidden memos.
+            skip.discard(2000182)
+            skip.update(m for c, m in self.d['memo'].items() if c != self.color)
+        return skip
+
+    def commence(self):
+        # CFC4 layout 4096707 binds 4096706 (s1d1 lock near X362.5/Z-225.4).
+        # Whether hiding the bound EObj clears the client collision remains a live probe.
+        if not self.gate_enabled or not self._setup_done or self._gate_released:
+            return []
+        self._gate_released = True
+        self._note('DutyCommence: hide entrance 2000182 (collision probe)')
+        return [('hide', 2000182)]
+
     # ---- S00/S01 setup
     def setup(self):
         d = self.d
         acts = [('hide', v['wall']) for v in d['bosses'].values()]
         acts += [('hide', v['line']) for v in d['bosses'].values()]     # lines show with the seal (Kawari hides only walls: lines INFERRED)
-        acts += [('hide', m) for c, m in d['memo'].items() if c != self.color]
+        if not self.gate_enabled:
+            acts += [('hide', m) for c, m in d['memo'].items() if c != self.color]
+        self._setup_done = True
         acts += [('hide', d['switch'])]
         acts += [('vars', 0)]
         self._note('setup: coral colour %s (memo %d visible)' % (self.color, d['memo'][self.color]))

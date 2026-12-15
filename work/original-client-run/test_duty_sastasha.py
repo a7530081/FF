@@ -1,6 +1,8 @@
 """E25-A offline checks of duty_sastasha.py (the Sastasha director state machine). Engineering only."""
+import json
 import os
 import sys
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import duty_sastasha as ds  # noqa: E402
@@ -19,7 +21,34 @@ def check(name, cond, detail=''):
 
 doc = ds.load(4)
 check('director-4.json loads', doc is not None)
-m = ds.Sastasha(doc, color='red')
+with open(os.path.join(ds.DATA, 'cfc-4.json'), encoding='utf-8') as f:
+    objects = json.load(f)['eventObjects']
+with open(os.path.join(ds.DATA, 'eobj-gimmicks.json'), encoding='utf-8') as f:
+    gimmicks = json.load(f)['eobjs']
+check('entry lock binding', [(o['instanceId'], o['boundInstanceId']) for o in objects
+                             if o['eobjBase'] == 2000182] == [(4096707, 4096706)])
+with patch.dict(os.environ, {'OF_DUTY_SASTASHA_GATE': '1'}):
+    for foreign in (dict(doc, cfc=5), dict(doc, territory=999)):
+        other = ds.Sastasha(foreign)
+        other.setup()
+        check('gate scoped to CFC4/1036', other.entry_skips() == set(doc['skipAtEntry']) and not other.commence())
+    for color, memo in doc['memo'].items():
+        gate = ds.Sastasha(doc, color=color)
+        check('no release before setup', gate.commence() == [])
+        skips = gate.entry_skips()
+        active = [o['eobjBase'] for o in objects if o['eobjBase'] not in skips
+                  and int(gimmicks.get(str(o['eobjBase']), {}).get('popType') or 1) == 1]
+        check('gate present with room for both keys', active.count(2000182) == 1 and len(active) + 2 <= 32, active)
+        check('only chosen memo present', set(active).intersection(doc['memo'].values()) == {memo})
+        check('gate visible at setup', ('hide', 2000182) not in gate.setup())
+        check('release only entrance', gate.commence() == [('hide', 2000182)])
+        check('no duplicate release or objective change', not gate.commence() and gate.objective_row() == 2500)
+with patch.dict(os.environ, {'OF_DUTY_SASTASHA_GATE': '0'}):
+    baseline = ds.Sastasha(doc)
+    baseline.setup()
+    check('default skip list unchanged', baseline.entry_skips() == set(doc['skipAtEntry']) and not baseline.commence())
+with patch.dict(os.environ, {'OF_DUTY_SASTASHA_GATE': '0'}):
+    m = ds.Sastasha(doc, color='red')
 a = m.setup()
 check('setup hides four walls', sum(1 for x in a if x[0] == 'hide' and x[1] in (2001504, 2001506, 2001539, 2001508)) == 4, a)
 check('setup hides wrong memos only', ('hide', 2000212) in a and ('hide', 2001549) in a and ('hide', 2001548) not in a, a)

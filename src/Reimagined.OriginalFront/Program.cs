@@ -2025,7 +2025,7 @@ public sealed class Bridge : IDisposable
     {
         var now = Now();
         var combat = fields.Present(CharacterId) && fields.InCombat(CharacterId);
-        string? refuse = InDuty ? "in-duty" : now < sprintReadyAt ? $"recast {sprintReadyAt - now:F1} s" : null;
+        string? refuse = InDuty && (!InDutyWorld || !clientReady || InScene || playerDown) ? "in-duty" : now < sprintReadyAt ? $"recast {sprintReadyAt - now:F1} s" : null;
         if (refuse is not null)
         {
             Console.WriteLine($"TIMELINE sprint seq={seq} refused {refuse} hostT={now:F3}");
@@ -4473,6 +4473,15 @@ public static class SelfTest
                 dw.Handle(new JsonObject { ["type"] = "command", ["name"] = "duty start 4" });
                 var ent = D(dw);
                 dw.Handle(new JsonObject { ["type"] = "ready" });
+                dw.Handle(new JsonObject { ["type"]="sprint", ["seq"]=17 });
+                dw.Handle(new JsonObject { ["type"]="sprint", ["seq"]=18 });
+                Check(FieldWorlds.DetectionScale(21,15,18)==0.7 && FieldWorlds.DetectionScale(100,15,18)==0.7 &&
+                    FieldWorlds.DetectionScale(15,15,18)==1 && FieldWorlds.DetectionScale(21,15,0)==0.4 &&
+                    FieldWorlds.DetectionScale(25,15,0)==0, "CFC4 level sync caps detection gap without boosting lower levels or changing fields");
+                var sprints=D(dw).Where(m=>(string?)m["type"]=="sprint-result").ToArray();
+                Check(sprints.Length==2 && (bool?)sprints[0]["accepted"]==true &&
+                    (bool?)sprints[1]["accepted"]==false && ((string?)sprints[1]["reason"])?.StartsWith("recast ")==true,
+                    "CFC4 Sprint allowed after entry, immediate repeat on cooldown");
                 var (inWorld, members, living, names) = dw.DutyWorldSummary();
                 var heldAtEntry = dw.DirectorHeldFor(4)?.Count ?? 0;
                 Check(inWorld && members == 4 && living >= 80 && heldAtEntry == 17 && !ent.Any(m => (string?)m["type"] == "zone"),

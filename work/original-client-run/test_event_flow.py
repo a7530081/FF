@@ -680,7 +680,17 @@ def _():
     s9 = rec.add(flow.on_rules(dict(type='shop-result', ctx=r['ctx'], op='buyback', accepted=True, item=5594, qty=4, total=8, changed=[], gil=-5, buyback=[])))
     lg = [p for p in s9.packets if p[0] == 'SystemLogMessage'][0]
     assert struct.unpack_from('<II', lg[2], 0) == (sid, ep.LOG_BUYBACK)
-    assert decoded(s9.packets)[-1][1]['params'] == [3, 100]          # empty list: the lead only
+    assert decoded(s9.packets)[-1][1]['params'] == [3, 100] + [0] * 220
+    assert flow._buyback_params([0]) == [0]
+    from unittest.mock import patch
+    with patch.dict(os.environ, OF_SHOP_BUYBACK='0'):
+        assert flow._buyback_params([3, 100], clear=True) == [3, 100]
+    retry = ret(flow, rec, sid, 10, [3, 0])
+    denied = rec.add(flow.on_rules(dict(type='shop-result', ctx=retry.rules[0]['ctx'], op='buyback',
+                                        accepted=False, reason='bad-index', buyback=[])))
+    assert not any(p[0] == 'SystemLogMessage' for p in denied.packets)
+    assert decoded(denied.packets)[-1][1]['params'] == [0, 100]
+    assert not flow.buyback
     ret(flow, rec, sid, 10, [])
     rec.assert_paired()
 

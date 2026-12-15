@@ -1436,6 +1436,14 @@ public sealed partial class FieldWorlds
         return false;
     }
 
+    // Match the same level ceiling as field combat. A missing ceiling leaves open-world detection unchanged.
+    public static double DetectionScale(int permanentLevel, int monsterLevel, int ceiling)
+    {
+        var level = ceiling > 0 ? Math.Min(permanentLevel, ceiling) : permanentLevel;
+        var gap = Math.Max(0, level - monsterLevel);
+        return Math.Max(0, 1 - gap / (double)LevelGapForNoAggro);
+    }
+
     /// <summary>
     /// Aggro: passive monsters never start a fight. Vision: within the sight range and a 75 degree cone in front, with
     /// line of sight. Hearing: within the hearing range in any direction. Both ranges shrink linearly with the level the
@@ -1446,8 +1454,7 @@ public sealed partial class FieldWorlds
     {
         if (m.Spawn.Aggro == "passive" || s.Mount != 0 || s.MountCall is not null || s.Altitude > 0.01 || tick < s.AggroImmuneUntil || tick < s.LoadingUntil) return false;
         if (!s.World.TryGetActor(s.Id, out _, out var health, out _) || health <= 0) return false;
-        var gap = PlayerLevel(s) - m.Spawn.Level;
-        var scale = gap <= 0 ? 1 : Math.Max(0, 1 - gap / (double)LevelGapForNoAggro);
+        var scale = DetectionScale(PlayerLevel(s), m.Spawn.Level, LevelSync.GetValueOrDefault(s.Territory.Map.TerritoryId));
         if (scale <= 0) return false;
         var distance = Planar(m.Position, s.Feet);
         if (!SameLevelGround(s, m)) return false;

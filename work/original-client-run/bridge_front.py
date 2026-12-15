@@ -2698,6 +2698,12 @@ class BridgeConn(e3.E3):
             self.L('DIRECTOR send %s %s(op %s, %d B) %s [%s] (%s)' % (k.tag, k.name, k.opcode if k.opcode is not None else 'own', len(k.payload),
                                                                       k.payload.hex(), k.label, why))
 
+            sas = self.__dict__.get('duty_sas')
+            st = self.__dict__.get('duty_director')
+            if (sas is not None and getattr(st,'cfc',None)==4 and k.name=='ActorControlSelf'
+                    and len(k.payload)>=12 and struct.unpack_from('<HxxII',k.payload)==(109,st.handler,0x40000001)):
+                self._sas_do(sas.commence(), 'CFC4 entrance release after DutyCommence')
+
     def _duty_zone_in(self, z):
         if dwr is not None: dwr.pre_zone(self, z)   # E26-duty spawnid (never raises)
         self.zone_change(z)
@@ -2824,7 +2830,7 @@ class BridgeConn(e3.E3):
         gim = self._duty_gimmicks(); every = os.environ.get('OF_DUTY_EOBJS') == 'all'
         self.duty_eobjs = {}
         sas = self._sas_begin(st)
-        skip_at_entry = set(sas.d.get('skipAtEntry') or []) if sas is not None else set()
+        skip_at_entry = sas.entry_skips() if sas is not None else set()
         every = every or sas is not None
         alloc = _SpawnAlloc(self); sent = skipped = 0
         # E25 (work/e25a/research/duty-client.md, REF Kawari zone.rs/spawn_object.rs + ClientStructs 40 EventObject slots): ObjectSpawn
@@ -2860,10 +2866,18 @@ class BridgeConn(e3.E3):
             # shortcut spawned hidden (event_state 7) and shown with ActorControl 106 state 0 by the director (exit on clear).
             nt = os.environ.get('OF_DUTY_EOBJ_BYTE2')
             not_targetable = int(nt) if nt is not None else (0 if g.get('target', True) else 1)
+            if sas is not None and sas.gate_enabled and o['eobjBase'] == 2000182:
+                not_targetable = 1
             hide = hidden_exit and ga.get('type') in (5, 6)
             handler = int(g.get('eventHandler') or 0)
+            # Live4: selection only, no Talk for memo or coral. Limit the handler probe to the current puzzle.
+            probe = (st.cfc == 4 and sas is not None and os.environ.get('OF_DUTY_EOBJ_HANDLER') == 'coral'
+                     and (o['eobjBase'] == sas.d['memo'][sas.color] or o['eobjBase'] in sas.d['coral'].values()))
+            wire_id = handler if probe or os.environ.get('OF_DUTY_EOBJ_HANDLER') == '1' else 0
+            if probe:
+                self.L('DIRECTOR coral probe layout %d base %d event %#x' % (o['instanceId'],o['eobjBase'],wire_id))
             op, pl = ep.object_spawn(idx, ep.OBJECT_KIND['EventObj'], o['eobjBase'], aid, tuple(o['position']), rotation=rot,
-                                     layout_id=o['instanceId'], event_id=handler if os.environ.get('OF_DUTY_EOBJ_HANDLER') == '1' else 0,
+                                     layout_id=o['instanceId'], event_id=wire_id,
                                      targetable=not_targetable, gimmick=int(o.get('boundInstanceId') or 0), event_state=7 if hide else 0)
             self.c.ipc('ObjectSpawn', pl, opcode=op)
             self.duty_eobjs[aid] = dict(base=o['eobjBase'], name=o.get('tcName'), layout=o['instanceId'], handler=handler,
@@ -4517,6 +4531,10 @@ class BridgeConn(e3.E3):
         return DAWN_ROW_BY_CLASSJOB.get(BASE_CLASS.get(class_job, class_job), self.a.e3_helper_dataid)
 
     def clear_party_rows(self):
+        # A zone change clears the bridge cache before a late empty party update can arrive.
+        if self.party_ids and self.a.e3_party in ('partylist', 'both'):
+            self.send('PartyList', e3.p_party_list([]))
+            self.L('PARTY PartyList count=0 before zone change')
         if self.party_ids and self.a.e3_party in ('helpers', 'both'):
             for k in range(len(self.party_ids), -1, -1):
                 self.c.ipc('ActorControlSelf', e3.p_acs(276, k, 0, 0))

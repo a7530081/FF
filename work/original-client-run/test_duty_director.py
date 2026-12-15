@@ -100,6 +100,43 @@ os.environ['OF_DUTY'] = '1'
 os.environ['OF_DUTY_INTRO'] = '0'   # E20 contract: commence on FinishZoning (the E24 intro path is test_e24_timing.py)
 os.environ['OF_DUTY_TREASURE_FADE_S'] = '0.05'; os.environ['OF_DUTY_WIPE_RESTART_S'] = '0.05'
 try:
+    for mode in ('partylist','helpers','both','off'):
+        party = bridge()
+        party.a.e3_party = mode
+        party.party_ids = ['tank','healer','ranged']
+        party.clear_party_rows()
+        party.clear_party_rows()
+        empty = [p for n,_,p in party.c.sent if n=='PartyList']
+        check('clear zone party '+mode, not party.party_ids and
+              empty == ([bytes(3672)] if mode in ('partylist','both') else []) and
+              len(acs(party.c.sent)) == (8 if mode in ('helpers','both') else 0))
+    os.environ['OF_DUTY_SASTASHA_GATE']='1'
+    gate = bridge()
+    enter(gate)
+    gate._duty_client_trigger(ct(e3.TRIGGER_FINISH_ZONING))
+    gate._duty_client_trigger(ct(e3.TRIGGER_FINISH_ZONING))
+    spawned = [(i,p) for i,(name,_,p) in enumerate(gate.c.sent) if name=='ObjectSpawn' and struct.unpack_from('<I',p,4)[0]==2000182]
+    commence = next(i for i,(name,_,p) in enumerate(gate.c.sent) if name=='ActorControlSelf'
+                    and struct.unpack_from('<HxxII',p)==(109,0x80030004,0x40000001))
+    check('entrance spawned before commence',len(spawned)==1 and spawned[0][0]<commence and spawned[0][1][2]==1
+          and struct.unpack_from('<I',spawned[0][1],12)[0]==4096707 and struct.unpack_from('<I',spawned[0][1],24)[0]==4096706)
+    check('entrance hidden once after commence',not gate._sas_entity(2000182)[1]['shown'] and
+          sum('CFC4 entrance release' in msg for msg in gate.logs)==1 and
+          any(name=='ActorControl' and struct.unpack_from('<HxxI',p)==(106,7) for name,_,p in gate.c.sent[commence+1:]))
+    os.environ.pop('OF_DUTY_SASTASHA_GATE',None)
+    for colour,memo,handler in [('blue',2000212,0x100009),('red',2001548,0x10000a),('green',2001549,0x10000b)]:
+        for mode in ('0','coral'):
+            os.environ.update(OF_DUTY_EOBJ_HANDLER=mode,OF_DUTY_CORAL_COLOUR=colour)
+            probe = bridge()
+            enter(probe)
+            probe._duty_client_trigger(ct(e3.TRIGGER_FINISH_ZONING))
+            rows = {struct.unpack_from('<I',p,4)[0]:struct.unpack_from('<I',p,16)[0]
+                    for name,op,p in probe.c.sent if name=='ObjectSpawn'}
+            expected = {memo:handler,2000213:0xf0017,2000214:0xf0018,2000215:0xf0019} if mode=='coral' else {}
+            check('memo/coral '+colour+' '+mode, memo in rows and {k:v for k,v in rows.items() if v}==expected
+                  and probe.duty_sas.var0==0)
+    os.environ.pop('OF_DUTY_EOBJ_HANDLER',None)
+    os.environ.pop('OF_DUTY_CORAL_COLOUR',None)
     b = bridge()
     zones = enter(b)
     a = acs(b.c.sent)

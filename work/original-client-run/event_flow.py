@@ -1593,13 +1593,13 @@ class EventFlow:
 
     BUYBACK_PARAMS = 22     # REFERENCE Kawari buyback.rs: 10 lines x 22 u32 (item, qty, unit price, -, -, shop, -, -, condition, ...)
 
-    def _buyback_params(self, lead):
+    def _buyback_params(self, lead, clear=False):
         """E20 owner item 4: the shop window's buy-back tab is filled from the scene params after the lead (intro [0], replies [mode, 100|0]);
-        an empty list sends only the lead (the E19 form). Layout REFERENCE Kawari (retail sends 221/222 u32)."""
+        Send all ten zero rows when clearing the last item. Initial empty lists keep the E19 form. Layout REFERENCE Kawari (retail sends 221/222 u32)."""
         lines = getattr(self, 'buyback', None) or []
         # OF_SHOP_BUYBACK=0: the E19 reply form (lead only). The 222-param form selects the 255-capacity EventPlay, whose size is the one
         # family size not confirmed in the recorder (1048 vs 1052 REFERENCE): if the shop window misbehaves after a sale, turn this off.
-        if not lines or os.environ.get('OF_SHOP_BUYBACK', '1') == '0':
+        if (not lines and not clear) or os.environ.get('OF_SHOP_BUYBACK', '1') == '0':
             return list(lead)
         out = list(lead) + [0] * (10 * self.BUYBACK_PARAMS)
         for i, b in enumerate(lines[:10]):
@@ -1621,6 +1621,7 @@ class EventFlow:
         if e27sh is not None: e27sh.on_reply(self, s, step, params)   # E27 wire-shops probe (OF_E27_SHOPS_PROBE=1 only)
 
     def _shop_result(self, s, step, msg):
+        clear = bool(getattr(self, 'buyback', None)) and msg.get('buyback') == [] and msg.get('op') == 'buyback'
         if isinstance(msg.get('buyback'), list):
             self.buyback = msg['buyback']
         if msg.get('accepted'):
@@ -1631,7 +1632,7 @@ class EventFlow:
             params = [int(msg['item']), int(msg['qty']), int(msg['total'])]   # item, quantity, quantity x price (REFERENCE Kawari order)
             step.packets.append(pk('SystemLogMessage', ip.system_log_message(row, params, handler_id=s.handler)))
             lead = {'buy': [1, 100], 'sell': [2, 0], 'buyback': [ep.SHOP_MODE_BUYBACK, 100]}.get(msg['op'], [1, 100])   # sell terminator 0 (REFERENCE)
-            self._shop_reply(s, step, self._buyback_params(lead))
+            self._shop_reply(s, step, self._buyback_params(lead, clear=clear))
         else:
             step.notes.append('shop %s refused: %s' % (msg.get('op'), msg.get('reason')))
             self._shop_reply(s, step, self._buyback_params([0, 100]))
