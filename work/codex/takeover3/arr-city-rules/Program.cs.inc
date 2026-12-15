@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -420,6 +420,12 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--forest-sites")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    CheckForestSites();
+    return;
 }
 if(limsaBattleOnly && args[2]=="--contact")
 {
@@ -5337,6 +5343,83 @@ void CheckSpeeches(string job,string order)
     No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
     Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
+// Exercise the field and the existing mixed objective definition without registering
+// the quest in the live catalog. This test does not claim client gathering scenes.
+void CheckForestSites()
+{
+    const int id=69394,zone=152;
+    const string actor="test-character",job="PGL";
+    Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","1");
+    Environment.SetEnvironmentVariable("OF_SCENES_NEW","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS","1");
+    var doc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+    var row=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+        ["quests"]!.AsArray().Single(r=>(int)r!["questId"]! ==id)!;
+    doc["quests"]!.AsArray().Add(row.DeepClone());
+    var file=Path.Combine(sandbox,"forest-sites.json");
+    File.WriteAllText(file,doc.ToJsonString());
+    var cat=QuestCatalog.LoadTrial(file,original);
+    var s=Fresh(job,cat,null);
+    RouteLevel(s,job,21);
+    EquipTrialKit(s,job,21);
+    s.QuestGrant(Op(),[69393]);
+    Yes(s.QuestAccept(Op(),id,1006675),"forest sites offer");
+    Yes(s.QuestTalk(Op(),id,1000584),"forest sites briefing");
+    var map=manorMaps.FieldMaps[zone];
+    var path=Path.Combine(root,"data/original-client/spawns/152.json");
+    var area=Reimagined.Server.FieldTerritory.Load(map,root,[],datasetPath:path);
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    var host=new QuestHost(s,_=>Op(),Console.WriteLine);
+    foreach(var (basis,name) in new[]{(7,7),(7,2157),(179,223)})
+    {
+        var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
+        Need(matches.Length>0,"no grounded forest target "+name);
+        var target=matches[0];
+        var field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
+            skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+            z=>z==zone?path:null)
+            {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+             NonceSource=()=>"mushrooms-"+name+"-"+Op().Id};
+        var career=s.GetCharacter("test-owner",actor).Career;
+        long tick=1;
+        field.EnterAt(career,zone,target.Home,0,tick);
+        while(tick<60*180 && !field.KillEvents.Any(k=>k.MonsterId==target.Id))
+        {
+            field.Tick(++tick);
+            if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==target.Id))
+                field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=target.Id}),tick,out _);
+        }
+        var death=field.KillEvents.SingleOrDefault(k=>k.MonsterId==target.Id);
+        Need(death!=null && death.BNpcNameId==name && death.TerritoryId==zone,"field death "+name);
+        var key=target.Id+"-"+death!.Generation;
+        var updates=host.OnEnemyDefeated(name,key,target.Id);
+        Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
+        field.Leave(actor,"forest-sites",tick);
+        Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+    }
+    var objects=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/npcs/152.json")))!["eobjs"]!.AsArray();
+    for(int i=0;i<3;i++)
+    {
+        int obj=2001913+i,site=4268626+i;
+        var placed=objects.Single(x=>(int)x!["instanceId"]! ==site)!;
+        var p=placed["position"]!;
+        var point=new System.Numerics.Vector3((float)p[0]!, (float)p[1]!, (float)p[2]!);
+        var floor=Reimagined.Server.FieldTerritory.Stand(map.Collision,point,1.5f,5f);
+        Need((int)placed["eobjBaseId"]! ==obj && (string)placed["layer"]! =="QST_GaiUsa104" &&
+            floor!=null && System.Numerics.Vector3.Distance(floor.Value,point)<6,"red mushroom "+site);
+        No(s.QuestInteract(Op(),id,obj,4268626+(i+1)%3),"wrong mushroom");
+        Yes(s.QuestInteract(Op(),id,obj,site),"pick mushroom");
+        s=Fresh(job,cat,null,true);
+        No(s.QuestInteract(Op(),id,obj,site),"duplicate mushroom");
+        Console.WriteLine($"PASS mushroom {site} floor={floor}");
+    }
+    Yes(s.QuestHandOver(Op(),id,1000580),"forest delivery");
+    Yes(s.QuestComplete(Op(),id,1000580,-1),"forest report");
+    Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(id),"forest report persisted");
 }
 
 QuestCatalog ContactCatalog(bool chain)
