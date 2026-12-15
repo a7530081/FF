@@ -348,6 +348,39 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool HarriersTrial { get; init; }
+    internal Func<IEnumerable<string>>? HarriersCorpses { get; init; }
+
+    private bool HarriersSite(string action,JsonObject m)
+    {
+        if (!HarriersTrial || !RunService.HarriersEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=155 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || I("eventItem")!=0 ||
+            (action!="interact" && (I("eventAction")!=0 || I("eobj")!=0)) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65613 && e.Seq==seq)))
+            return false;
+        if (action=="range")
+            return seq==5 && I("listener")==5000000 && I("npc")==0 && I("instance")==5040702 &&
+                I("levelRow")==5040702 && I("scene")==25 && Math.Abs(feet.Y-220.8322)<=6 &&
+                Math.Pow(feet.X+190.0512,2)+Math.Pow(feet.Z-438.9562,2)<=36;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1009996,5036018,0)=>new(-902.586f,229.206f,-9.69f),
+            ("talk",1,1009997,5036019,5)=>new(-897.185f,230.426f,-17.502f),
+            ("talk",2,1010148,5040252,8)=>new(-427.115f,235.946f,-119.768f),
+            ("interact",3,0,5040259,12) when I("eobj")==2004657 && I("eventAction")==1=>new(-395.285f,239.6124f,343.8315f),
+            ("talk",4,1010149,5040285,19)=>new(-302.052f,233.102f,406.058f),
+            ("talk",6,1010150,5040289,33)=>new(-190.11f,221.134f,438.86f),
+            ("talk",7,1010151,5040290,36)=>new(158.74f,222.4f,302.998f),
+            ("complete",255,1010191,5040743,41) when (int?)m["choice"]==-1=>new(229.48f,221.973f,347.31f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool FourthTrial { get; init; }
     internal Func<IEnumerable<string>>? FourthCorpses { get; init; }
 
@@ -1571,6 +1604,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==65610 => runs.Strike(op("strike-range"),name,I("instance")),
                         "interact" when q==65610 => runs.QuestInteract(op("strike-search"),q,I("eobj"),I("instance"),I("eventAction")),
                         "hand-over" when q==65610 => runs.QuestHandOver(op("strike-trade"),q,npc,I("eventItem")),
+                        _ when q==65613 && name!="abandon" && !HarriersSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-harriers-site",null,false,false,null,[]),
+                        "range" when q==65613 => runs.Harriers(op("harriers-range"),name,I("instance")),
+                        "interact" when q==65613 => runs.QuestInteract(op("harriers-search"),q,I("eobj"),I("instance"),I("eventAction")),
                         _ when q==65589 && name!="abandon" && !FourthSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-fourth-site",null,false,false,null,[]),
                         "range" when q==65589 => runs.Fourth(op("fourth-range"),name,I("instance")),
@@ -2033,6 +2070,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || StrikeCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq65610.{seq}.{row}.{life}")) return res;
+                    if (quest==65613 && (!HarriersTrial || CurrentTerritory?.Invoke()!=155 || seq!=5 ||
+                        monsterId==null || HarriersCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq65613.{seq}.{row}.{life}")) return res;
                     if (quest==65589 && (!FourthTrial || CurrentTerritory?.Invoke()!=156 || seq is not (3 or 4) ||
                         monsterId==null || FourthCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -2077,6 +2118,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65610 ? runs.Strike(op("strike-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==65613 ? runs.Harriers(op("harriers-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65589 ? runs.Fourth(op("fourth-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66995 ? runs.Frost(op("frost-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69419 ? runs.Uprising(op("uprising-kill"),"event-enemy-kill",row,bnpcNameId,life)

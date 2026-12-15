@@ -147,6 +147,34 @@ public sealed partial class RunService
     internal static bool StrikeRecovered(QuestProgress p) => p.Station is {History:{Length:7} history} &&
         history[^1]==StrikeSearch && TrailProgress(StrikeRoute,history[..6],2,out _,out _);
 
+    public static bool HarriersEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        Environment.GetEnvironmentVariable("OF_HARRIERS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" && QuestBattlePrompt.TrialSelected("65613");
+
+    internal static bool HarriersReady(QuestDef q) => q.Id==65613 && q.IsTrial && HarriersEnabled &&
+        q.Previous.SequenceEqual([65611]) && q.IssuerNpc==1009996 && q.ReceiverNpc==1010191 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,6,7,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1009997]} && q.Step(2) is {Type:"talk",TargetNpcs:[1010148]} &&
+        q.Step(3) is {Type:"interact-eobj"} prints && prints.TargetEobjPlacements.SetEquals([(2004657,5040259)]) &&
+        q.Step(4) is {Type:"talk",TargetNpcs:[1010149]} && q.Step(5) is {Type:"station-proof",Kills:[],Qty:0,TodoCounter:null} &&
+        q.Step(6) is {Type:"talk",TargetNpcs:[1010150]} && q.Step(7) is {Type:"talk",TargetNpcs:[1010151]} &&
+        q.Step(255) is {Type:"report",TargetNpcs:[1010191]} && q.Rewards is {Gil:799,Items:[],OptionalItems:[]};
+
+    // Inferred single encounter, both distinct placements required. No visible UI8AL counter.
+    private static readonly FieldTrail HarriersRoute = new(65613,5,
+        [
+            new(65613,5,5040708,3182,"\u618e\u6068\u7570\u7aef\u8005",726,50,155,-181.645,219.796,446.459,-2.2458,null,"QST_GaiUse409 candidate"),
+            new(65613,5,5040710,3182,"\u618e\u6068\u7570\u7aef\u8005",3122,50,155,-186.781,221.089,432.439,-.9421,null,"QST_GaiUse409 candidate")
+        ],"range",HarriersReady,(seq,n)=>new(new Stage(1,1,65613,seq,155),n,true,ActionKind.EnterRange,0,5000000,5040702),FirstStage:5);
+
+    internal static bool HarriersComplete(QuestProgress p) =>
+        p.Station is {History:{} log} && TrailProgress(HarriersRoute,log,6,out _,out _);
+
+    public QuestOutcome Harriers(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(HarriersRoute,op,kind,row,name,life);
+
     public static bool FrostEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
         Environment.GetEnvironmentVariable("OF_FROST")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&

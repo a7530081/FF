@@ -487,6 +487,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65610 requires strike scenes, ranges, enemies, investigation and trade");
                 continue;
             }
+            if (id==65613 && (!RunService.HarriersEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65613.json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say("QUEST TRIAL: 65613 requires harriers scenes, ranges, enemies, and footprints");
+                continue;
+            }
             if (id==65589 && (!RunService.FourthEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65589.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
@@ -825,6 +832,13 @@ public static class QuestTrial
             try
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
+                // Qty in QuestStepDef only counts HUD-backed objectives. Validate the raw group here.
+                if (id==65613 && (q["steps"]?[5]?["todos"] is not JsonArray {Count:1} group ||
+                    (int?)group[0]?["qty"]!=2 || group[0]?["counter"]!=null))
+                {
+                    say("QUEST TRIAL: 65613 expects two enemies without a HUD counter");
+                    continue;
+                }
                 if (id == 65923)
                 {
                     q=q["definition"]!.AsObject();

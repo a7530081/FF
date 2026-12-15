@@ -38,11 +38,24 @@ if(args.Length==5 && args[2]=="--copperbell-worker")
         throw new ArgumentException("invalid copperbell partition");
     args=[args[0],args[1],"--copperbell"];
 }
-if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
+bool parallelFrost=args.Length==3 && args[2] is "--parallel-frost" or "--parallel-frost-alt";
+int frostOffset=0,frostStride=1;
+if(args.Length==5 && args[2] is "--frost-worker" or "--frost-alt-worker")
+{
+    frostOffset=int.Parse(args[3]);
+    frostStride=int.Parse(args[4]);
+    if(frostStride is <1 or >4 || frostOffset<0 || frostOffset>=frostStride)
+        throw new ArgumentException("invalid frost partition");
+    args=[args[0],args[1],args[2]=="--frost-worker"?"--frost":"--frost-alt"];
+}
+if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 {
     // Each field worker owns its terrain and synthetic saves. Limit concurrency on smaller hosts.
     var count=parallelCopper ? (int)Math.Clamp(Math.Min(Environment.ProcessorCount/4,
         GC.GetGCMemoryInfo().TotalAvailableMemoryBytes/(7L<<30)),1,4) : jobPairs.Length;
+    // Two independent halves run concurrently. Budget cores and memory for both.
+    if(parallelFrost) count=(int)Math.Clamp(Math.Min(Environment.ProcessorCount/8,
+        GC.GetGCMemoryInfo().TotalAvailableMemoryBytes/(14L<<30)),1,4);
     var workers=Enumerable.Range(0,count).Select(async index=>
     {
         var exe=Environment.ProcessPath ?? throw new InvalidOperationException("missing host");
@@ -54,15 +67,27 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
             start.ArgumentList.Add(typeof(Program).Assembly.Location);
         start.ArgumentList.Add(args[0]);
         start.ArgumentList.Add(args[1]);
+        if(parallelFrost) start.ArgumentList.Add(args[2]=="--parallel-frost"?"--frost-worker":"--frost-alt-worker");
         if(parallelCopper) start.ArgumentList.Add("--copperbell-worker");
         start.ArgumentList.Add(index.ToString());
-        if(parallelCopper) start.ArgumentList.Add(count.ToString());
+        if(parallelCopper || parallelFrost) start.ArgumentList.Add(count.ToString());
         using var child=System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("city worker");
         var output=child.StandardOutput.ReadToEndAsync();
         await child.WaitForExitAsync();
         return (child.ExitCode,Log:await output);
     }).ToArray();
     var results=Task.WhenAll(workers).GetAwaiter().GetResult();
+    if(parallelFrost)
+    {
+        foreach(var result in results) Console.Write(result.Log);
+        var expected=copperJobs.Skip(args[2]=="--parallel-frost"?0:4).Take(4).Select(pair=>pair.Item1);
+        var seen=results.SelectMany(r=>r.Log.Split('\n')).Where(line=>line.StartsWith("PASS frost-end ",StringComparison.Ordinal))
+            .Select(line=>line.Trim().Split(' ')[2]);
+        if(results.Any(r=>r.ExitCode!=0) || !seen.Order().SequenceEqual(expected.Order()))
+            throw new InvalidDataException("missing or duplicate Frost route");
+        Console.WriteLine($"PASS four full Frost routes in {count} isolated workers");
+        return;
+    }
     if(parallelCopper)
     {
         foreach(var result in results) Console.Write(result.Log);
@@ -457,15 +482,19 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     int variant=args[2]=="--frost" ? 0 : 4;
-    foreach(var pair in copperJobs.Skip(variant).Take(4))
+    int end=variant+4;
+    for(variant+=frostOffset;variant<end;variant+=frostStride)
     {
+        var pair=copperJobs[variant];
         FrostRun(pair.Item1,variant);
         UniformsRun(pair.Item1,variant);
         ScribeRun(pair.Item1,variant);
         FourthRun(pair.Item1,variant);
         TraitorRun(pair.Item1,variant);
         StrikeRun(pair.Item1,variant);
-        SnowRun(pair.Item1,variant++);
+        SnowRun(pair.Item1,variant);
+        HarriersRun(pair.Item1,variant);
+        Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
 }
@@ -6457,6 +6486,110 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void HarriersRun(string job,int index)
+{
+    const int q=65613,leader=1009996;
+    const string actor="test-character";
+    string[] gates=["OF_HARRIERS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65613");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"harriers-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe harriers "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"harriers opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65611),"snow required");
+        int zone=155;
+        var post=new System.Numerics.Vector3(-902.586f,229.206f,-9.69f);
+        var feet=post;
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            HarriersTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            HarriersCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,bool cancel=false,int action=1,int pick=-1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",3=>"interact",5=>"range",255=>"complete",_=>"talk"},
+                ["questId"]=q,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,["choice"]=pick,
+                ["cancelled"]=cancel,["result"]=1};
+            if(seq==3){req["eobj"]=2004657;req["eventAction"]=action;}
+            if(seq==5){req["listener"]=5000000;req["levelRow"]=row;}
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,int npc,int row,int scene,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            zone=156;
+            Need(!Send(seq,npc,row,scene),"harriers zone "+seq);
+            zone=155;
+            Need(!Send(seq,npc,row+1,scene) && !Send(seq,npc,row,scene,true) &&
+                !Send(seq,npc,row,scene+1) && Send(seq,npc,row,scene),"harriers stage "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq,npc,row,scene),"harriers replay "+seq);
+        }
+        Visit(0,leader,5036018,0,post);
+        Visit(1,1009997,5036019,5,new(-897.185f,230.426f,-17.502f));
+        Visit(2,1010148,5040252,8,new(-427.115f,235.946f,-119.768f));
+        Need(!Send(3,0,5040259,12),"distant footprint");
+        feet=new(-395.285f,239.6124f,343.8315f);
+        Need(!Send(3,0,5040259,12,action:2),"wrong search action");
+        Visit(3,0,5040259,12,feet);
+        Visit(4,1010149,5040285,19,new(-302.052f,233.102f,406.058f));
+        Need(!s.QuestFieldSpawns(Op()).Any() && !Send(5,0,5040702,25),"no distant ambush");
+        Visit(5,0,5040702,25,new(-190.0512f,220.8322f,438.9562f));
+        int[] order=index%2==0?[5040708,5040710]:[5040710,5040708];
+        var rescue=new System.Numerics.Vector3(-190.11f,221.134f,438.86f);
+        for(int i=0;i<2;i++)
+        {
+            feet=rescue;
+            Need(!Send(6,1010150,5040289,33),"harriers early talk");
+            var e=Entry();
+            Need(e.Seq==5 && e.Counters["harriersStarted"]==1 && e.Counters["harriersKills"]==i && e.Vars[0]==0,
+                "harriers progress "+i);
+            var pending=s.QuestFieldSpawns(Op());
+            Need(pending.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(order.Skip(i).Order()),"harriers rows "+i);
+            int row=order[i];
+            var mob=pending.Single(m=>m.LayoutInstanceId==row);
+            Need(mob.BNpcBaseId==(row==5040708?726:3122) && mob.BNpcNameId==3182,"harriers identity");
+            feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+            field=WesternWorld(s,job,155);
+            string dead=ConfirmFieldDeath(s,field,host,job,feet,q,5,row,3182,155);
+            field=null;
+            Reload();
+            Need(!host.OnEnemyDefeated(3182,"old",dead).Any(),"harriers stale death");
+        }
+        Need(Entry().Seq==6 && !s.QuestFieldSpawns(Op()).Any(),"harriers cleared");
+        Visit(6,1010150,5040289,33,rescue);
+        Visit(7,1010151,5040290,36,new(158.74f,222.4f,302.998f));
+        feet=new(229.48f,221.973f,347.31f);
+        Need(!Send(255,1010191,5040743,41,pick:1) && Send(255,1010191,5040743,41),"harriers report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==799,"harriers reward "+reply);
+        Reload();
+        Need(!Send(255,1010191,5040743,41) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"harriers duplicate");
+        Console.WriteLine($"PASS Harriers {job} through 65613 first={order[0]}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void SnowRun(string job,int index)

@@ -845,6 +845,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (questId==65610 && RunService.StrikeEnabled && p.Seq==1) RunService.StrikeCounters(p,counters);
         if (questId==65589 && RunService.FourthEnabled && p.Seq is 3 or 4) RunService.FourthCounters(p,counters);
+        if (questId==65613 && RunService.HarriersEnabled && p.Seq==5 && p.Station is {} harriers)
+        {
+            counters["harriersStarted"]=harriers.History.Length>0 ? 1 : 0;
+            counters["harriersKills"]=harriers.History.Count(h=>h.Kind==StationObjectives.ActionKind.Defeat);
+        }
         if (questId==66995 && RunService.FrostEnabled && p.Seq==3 && p.Station is {} frost)
         {
             counters["frostStarted"]=frost.History.Length>0 ? 1 : 0;
@@ -998,6 +1003,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
         if (q.Id==65610 && !RunService.StrikeReady(q)) return "strike-unavailable";
         if (q.Id==65589 && !RunService.FourthReady(q)) return "fourth-unavailable";
+        if (q.Id==65613 && !RunService.HarriersReady(q)) return "harriers-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
@@ -1100,6 +1106,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id is 66087 or 66196 or 65879 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
+        if (q.Id==65613)
+        {
+            if (!RunService.HarriersReady(q) || (p.Seq,eobj,instance,action,eventItem)!=(3,2004657,5040259,1,0) ||
+                p.Station is not {History.Length:0}) return (false,"invalid-harriers-search",null);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65610)
         {
             if (!RunService.StrikeReady(q) || (p.Seq,eobj,instance,action,eventItem)!=(2,2005002,5391928,1,0) ||
@@ -1474,7 +1487,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 65613 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -2018,6 +2031,14 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             if (p.Seq==3) p.Counters["UI8AL"]=0;
             if (p.Seq==4) p.Counters["UI8AH"]=0;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==65613)
+        {
+            if (!RunService.HarriersReady(q) || st is not {Type:"talk"} || !st.TargetNpcs.Contains(npc) ||
+                (p.Seq<5 ? p.Station is not {History.Length:0} : !RunService.HarriersComplete(p)))
+                return (false,"invalid-harriers-talk",null);
+            Advance(q,p);
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66995)
@@ -2716,6 +2737,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "strike-incomplete";
         if (q.Id==65589 && (!RunService.FourthReady(q) || npc!=1010078 || !RunService.FourthComplete(p)))
             return "fourth-incomplete";
+        if (q.Id==65613 && (!RunService.HarriersReady(q) || p.Seq!=255 || npc!=1010191 || !RunService.HarriersComplete(p)))
+            return "harriers-incomplete";
         if (q.Id==66995 && (!RunService.FrostReady(q) || npc!=1006530 || !RunService.FrostComplete(p)))
             return "frost-incomplete";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || npc!=1009049 || !RunService.UprisingComplete(p)))

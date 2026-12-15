@@ -326,6 +326,9 @@ class QuestMirror:
         if q==65589 and os.environ.get('OF_FOURTH')=='1':
             for key in ('fourthRange','fourthKills','fourthMask'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
+        if q==65613 and os.environ.get('OF_HARRIERS')=='1':
+            for key in ('harriersStarted','harriersKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==65610 and os.environ.get('OF_STRIKE')=='1':
             for key in ('strikeStarted','strikeKills','strikeWave'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1177,7 +1180,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22),(65613,2),(65613,36)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1364,7 +1367,10 @@ def _snow_return(flow):
             and _snow_clip(flow.scene_docs.interaction(65611,5,actor_id=5020000,trigger='duty-entry'),26,612))
 
 
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS}
+_HARRIERS_NPCS={0:(155,1009996,5036018,[0,1,2]),1:(155,1009997,5036019,[5]),
+                2:(155,1010148,5040252,[8]),4:(155,1010149,5040285,[19]),
+                6:(155,1010150,5040289,[33]),7:(155,1010151,5040290,[36]),255:(155,1010191,5040743,[41])}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -1777,7 +1783,7 @@ class EventFlow:
         self.open[s.handler] = s
 
     def _finish(self, s, step, result=FINISH_RESULT):
-        if s.handler in (65605,65610) and s.waiting=='cast' and s.ctx.get('stationCast'):
+        if s.handler in (65605,65610,65613) and s.waiting=='cast' and s.ctx.get('stationCast'):
             step.packets.append(stn.cast_packet(s.ctx.pop('stationCast')['row'],False))
             result=0
         if s.ctx.pop('attune_pending', None) is not None:
@@ -2167,7 +2173,7 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(npc=0,scene=scene,result=1)
-        elif s.ctx.get('quest') in (65605,65610) and s.ctx.get('eobj') and sst.rules:
+        elif s.ctx.get('quest') in (65605,65610,65613) and s.ctx.get('eobj') and sst.rules:
             seq=s.ctx.get('seq')
             base,site,chain,action,_=stn.FIELD_CASTS[s.handler][seq]
             op=sst.rules[0]
@@ -2815,7 +2821,7 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
-        if handler in (65605,65610) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
+        if handler in (65605,65610,65613) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
         if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
@@ -2904,7 +2910,7 @@ class EventFlow:
             if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
                 step.notes.append('quest return tail %s stripped' % (list(params[-2:]),))
                 params = list(params)[:-2]
-            if handler in (65605,65610) and s.waiting=='cast':
+            if handler in (65605,65610,65613) and s.waiting=='cast':
                 return step  # A scene return cannot bypass the event-action timer.
             if s.waiting == 'attune':
                 return step
@@ -3477,6 +3483,9 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==65613 and not seq and it and [c['id'] for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[613]:
+                self._finish(s,step,result=0)
+                return
             if qid==65611 and it and (any(sc.get('fadeOutWithoutFadeIn') for sc in it['scenes'])
                     or (seq==2 and not _snow_clip(it,8,611))):
                 self._finish(s,step,result=0)

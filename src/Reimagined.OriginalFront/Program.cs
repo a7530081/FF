@@ -323,6 +323,8 @@ public sealed class Bridge : IDisposable
                 ScoutsCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 StrikeTrial = quests.Find(65610)?.IsTrial==true,
                 StrikeCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
+                HarriersTrial = quests.Find(65613)?.IsTrial==true,
+                HarriersCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 FourthTrial = quests.Find(65589)?.IsTrial==true,
                 FourthCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 FrostTrial = quests.Find(66995)?.IsTrial==true,
