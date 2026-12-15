@@ -865,6 +865,18 @@ class EventFlow:
             if not valid:
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('quest')==65781 and sst.rules:
+            seq=s.ctx['seq']
+            active=self.mirror.active.get(65781)
+            op=sst.rules[0]
+            expected={0:'accept',1:'talk',2:'talk',3:'talk',255:'complete'}.get(seq)
+            if (not expected or len(sst.rules)!=1 or op.get('op')!=expected or op.get('npc')!=s.ctx['base']
+                    or s.target!=((1<<32)|s.ctx['sastashaSite']) or self.table.territory!=s.ctx['sastashaZone']
+                    or (not seq and not _available(self.plans,self.mirror,65781))
+                    or (seq and (not active or active.get('seq')!=seq))):
+                self._finish(s,step,result=0)
+                return
+            op.update(instance=s.ctx['sastashaSite'],seq=seq,scene={0:0,1:2,2:3,3:5,255:21}[seq])
         if s.ctx.get('quest')==66064 and sst.rules:
             seq=s.ctx['seq']
             active=self.mirror.active.get(66064)
@@ -1170,7 +1182,9 @@ class EventFlow:
             self._finish(self.open[handler], step)
         # Only the matching InstanceContentGuide, never the shared CustomTalk
         # or its ArrayEventHandler. No quest credit or automatic commencement.
-        guide = {1900559:(69409,2,147,4374399,2002710,15),
+        # EObj 2002696 -> ArrayEventHandler 852725. The second guide 1900605 is for content 28.
+        guide = {1900548:(65781,4,138,4374460,2002696,4),
+                 1900559:(69409,2,147,4374399,2002710,15),
                  1900806:(70058,2,147,4374400,2002711,16),
                  1900807:(70058,4,1053,9168841,2012614,830)}.get(handler)
         if guide and not self.open:
@@ -1456,6 +1470,29 @@ class EventFlow:
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            return
+        if qid==65781 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            # Keep the guard's briefing distinct from scene 20, even on the same placement.
+            route={(0,1000972):(128,1673081,[0,1]),(1,1003621):(129,4203677,[2]),
+                   (2,1017075):(138,6238941,[3]),(3,1004472):(138,4082815,[5]),
+                   (255,1000972):(128,1673081,[21])}.get((seq,base))
+            advances=bool(route)
+            if not route:
+                route={(2,1003621):(129,4203677,[4]),(3,1017075):(138,6238941,[6]),
+                       (3,1003621):(129,4203677,[13]),(4,1004472):(138,4082815,[20])}.get((seq,base))
+                if seq in (3,4) and base in range(1004473,1004479):
+                    n=base-1004473
+                    route=(138,(4082876,4082878,4082920,4082923,4082962,4082963)[n],[(7 if seq==3 else 14)+n])
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and route else None
+            if (not it or self.table.territory!=route[0] or s.target!=((1<<32)|route[1])
+                    or (not seq and not _available(self.plans,self.mirror,qid))
+                    or it.get('completesStep') is not advances or [x['scene'] for x in it['playPlan']]!=route[2]
+                    or [x['scene'] for x in it['scenes']]!=route[2]):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq,sastashaZone=route[0],sastashaSite=route[1])
+            self._scene_begin(s,step,it,it['stepType'])
             return
         if qid == 65951 and stn is not None and stn.ship_trial(plan):
             seq = act['seq'] if act else 0

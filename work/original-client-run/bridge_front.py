@@ -2890,6 +2890,10 @@ class BridgeConn(e3.E3):
             sent, skipped, self.DUTY_GIMMICK_SPAWN, '; OF_DUTY_EOBJS=all' if every else ''))
         if sas is not None:
             self._sas_do(sas.setup(), 'director setup (REF Kawari s1d1_re.lua onSetup/beginSequence0)')
+            # An intro return can send DutyCommence before FinishZoning creates the entrance.
+            # Reuse the one-shot gate action only after setup; never resend DutyCommence.
+            if getattr(st, 'commenced', False):
+                self._sas_do(sas.commence(), 'CFC4 entrance release after early DutyCommence')
             self._sas_auto_arm()
         # TEST AID (zero-input frames of the exit prompt): OF_DUTY_EXIT_PROMPT_S=<s> plays the exit EObj's Talk as if the player had clicked it.
         # The answer is the client's own; nobody clicks in a zero-input batch, so the "yes" path stays engineering-checked (test_e24_timing.py).

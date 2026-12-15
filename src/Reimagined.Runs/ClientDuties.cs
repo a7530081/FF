@@ -97,6 +97,7 @@ public sealed class DutyCatalog
                 throw new InvalidDataException($"CFC {cfc} placement changed: {site}");
             return new DutyBoss(role,nameId,text){RequiredSpawn=(site,baseId)};
         }
+        if(cfc==4) return [Target(3978771,417,1206,2,"LVD_bnpc_00","final")];
         if(cfc==6) return [Target(3632938,255,422,2,"LVD_BNPC_BossBattle","final")];
         if(cfc==8) return [Target(3977791,428,1279,2,"LVD_BNPC_02","final")];
         if(cfc==11) return [Target(4001014,1455,1680,2,"LVD_boss","final")];
@@ -118,7 +119,7 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
@@ -154,6 +155,15 @@ public sealed class DutyCatalog
             if (manorTrial && file=="cfc-6.json" && (def is not {Cfc:6,Territory:1040,UnlockQuest:66337,TotalPlayers:4,LevelRequired:28}
                 || def.Bosses is not [{ Role:"final", BNpcNameId:422 }] || def.Entrance is not {Length:3}))
                 throw new InvalidDataException("CFC 6 trial data changed");
+            if (sastashaTrial && file=="cfc-4.json")
+            {
+                if (def is not {Cfc:4,Territory:1036,UnlockQuest:65781,TotalPlayers:4,LevelRequired:15,LevelSync:18} ||
+                    def.Entrance is not {Length:3} ||
+                    def.Bosses.Where(b=>b.Role=="final").Select(b=>b.BNpcNameId).ToArray() is not [1206])
+                    throw new InvalidDataException("CFC 4 trial data changed");
+                var final=TrialTargets(dir,4,1036,"s1d1").Single();
+                def=def with {Bosses=def.Bosses.Select(b=>b.Role=="final"?final:b).ToList()};
+            }
             if (vigilTrial && file=="cfc-11.json" &&
                 (def is not {Cfc:11,Territory:1042,UnlockQuest:66488,TotalPlayers:4,LevelRequired:41,LevelSync:43}
                  || def.Bosses is not [{Role:"final",BNpcNameId:1680}] || def.Entrance is not {Length:3}))
@@ -302,6 +312,8 @@ public sealed class DutySession
         if (Duty.Cfc==15) return "castrum-result-required";
         if (Duty.Cfc is 16 or 830) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
+        if (Duty.Cfc==4 && Duty.Bosses.Any(b=>b.BNpcNameId==bnpcNameId &&
+            b.RequiredSpawn is {} source && source!=(placement,baseId))) return "sastasha-placement-required";
         if (Duty.Cfc is 6 or 8 && (Duty.Bosses is not [{RequiredSpawn:{} required}] ||
             required!=(placement,baseId) || (Duty.Cfc,Duty.Territory,placement,baseId) is not
                 ((6,1040,3632938L,255) or (8,1041,3977791L,428)))) return "boss-placement-required";

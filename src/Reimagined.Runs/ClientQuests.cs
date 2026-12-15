@@ -168,7 +168,11 @@ public sealed class QuestCatalog
 
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
-    public bool ServedFor(QuestDef q, string capability) => Served(capability) && (capability != QuestBattlePrompt.Capability || Battles.Served(q.Id));
+    public bool ServedFor(QuestDef q, string capability) =>
+        capability=="instance-duty" && q is {Id:65781,IsTrial:true}
+            ? Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+              q.Step(4) is {Type:"instance-entry",DutyClearCfcId:4} && q.InstanceCfcIds.SequenceEqual([4])
+            : Served(capability) && (capability != QuestBattlePrompt.Capability || Battles.Served(q.Id));
 
     /// <summary>E24 (IC-QGEN-1): a quest a new player can actually finish on this route: listed, every capability served by the front, and its
     /// previous quests (join all/any, aliases count) reachable the same way. Used by the interim skill-lock rule, so listing a quest whose chain
@@ -503,6 +507,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
             q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
             q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
+        if (q.Id==65781 && q.IsTrial && (!Catalog.ServedFor(q,"instance-duty") || q.NextSeq(4)!=255))
+            return "sastasha-unavailable";
         if (q.Id==66087 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
             q.Step(1) is not {Type:"deliver-item",TargetNpcs:[1004002]} ||
             q.Step(2) is not {Type:"wait-at-location"} site || !site.TargetEobjPlacements.Contains((2001427,3978247)) ||

@@ -286,6 +286,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
                         "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
+                        _ when q==65781 && name is "accept" or "talk" or "complete" &&
+                            ((bool?)m["cancelled"]==true || (name,I("seq"),CurrentTerritory?.Invoke(),npc,I("instance"),I("scene")) is not
+                             (("accept",0,128,1000972,1673081,0) or ("talk",1,129,1003621,4203677,2) or
+                              ("talk",2,138,1017075,6238941,3) or ("talk",3,138,1004472,4082815,5) or
+                              ("complete",255,128,1000972,1673081,21))) =>
+                            new QuestOutcome(name,q,false,"wrong-sastasha-route",null,false,false,null,[]),
                         _ when q==66064 && name is "accept" or "talk" or "hand-over" or "complete" &&
                             ((bool?)m["cancelled"]==true || CurrentTerritory?.Invoke()!=(npc switch {
                                 1004004 or 1001353 or 1004433=>130,1002693 or 1002695=>128,1001029=>129,
@@ -360,6 +366,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "duty-cleared" when I("cfcId") is 16 or 830 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.UnlockQuest:70058} || session.Duty.Cfc!=I("cfcId"))
                             => new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==4 &&
+                            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:4,Duty.Territory:1036,Duty.UnlockQuest:65781}
+                             || !session.BossesDown.Contains(1206))
+                            => new QuestOutcome(name,q,false,"sastasha-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==15 &&
                             session is not {Phase:DutyPhase.Cleared,Duty.Cfc:15,Duty.Territory:1043,Duty.UnlockQuest:69409}
                             => new QuestOutcome(name,q,false,"castrum-result-required",null,false,false,null,[]),

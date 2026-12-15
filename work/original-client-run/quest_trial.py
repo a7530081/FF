@@ -519,6 +519,13 @@ def apply(plans, log=None, root=None):
         q = copy.deepcopy(q)
         if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
+        if qid == 65781:
+            if (os.environ.get('OF_DUTY')!='1' or os.environ.get('OF_DUTY_COMBAT')=='0'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65781.json'))
+                    or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[(4,4)]):
+                log('TRIAL 65781 requires scenes, combat and Sastasha clear')
+                continue
+            q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 70058:
             if [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry'] != [(2,16),(4,830)]:
                 continue
@@ -574,6 +581,8 @@ def apply(plans, log=None, root=None):
                 continue  # Object plus ambient kills, not an NPC interaction.
             if qid == 65981 and st['seq']==2:
                 continue  # The instance host owns the result, no NPC scene.
+            if qid == 65781 and st['seq']==4:
+                continue  # Conversations while waiting for CFC 4 are reminders only.
             if qid == 69409 and st['seq'] == 2:
                 continue  # Duty guide only, no talk credit.
             if qid == 70058 and st['seq'] in (2,3,4,5,6,7):

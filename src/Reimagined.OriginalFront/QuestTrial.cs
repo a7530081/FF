@@ -386,6 +386,17 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==65781 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65781.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-4.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/encounters/1036.json")) ||
+                File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/1036.json"))))
+            {
+                say("QUEST TRIAL: 65781 requires Sastasha combat, scenes and a single encounter source");
+                continue;
+            }
             if (id==66055 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_GARUDA_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||

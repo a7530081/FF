@@ -1333,6 +1333,13 @@ public sealed partial class FieldWorlds
         var offset = s.Mount != 0
             ? slot switch { 0 => back * 4.5f, 1 => back * 3.6f + side * 3.2f, _ => back * 3.6f - side * 3.2f }
             : slot switch { 0 => back * 2.5f, 1 => back * 2.2f + side * 1.8f, _ => back * 2.2f - side * 1.8f };
+        // Sastasha entry (CFC 4 marker 3283219). Turning a full formation here strands the
+        // outside follower. Keep the same ground checks and walking speed through the narrow start.
+        if (s.Mount==0 && s.Territory.Map.TerritoryId==1036)
+        {
+            var gap=(float)Planar(s.Feet,new Vector3(373.248f,46.7292f,-225.0198f));
+            offset*=0.5f+0.5f*Math.Clamp((gap-10f)/5f,0f,1f);
+        }
         var point = s.Feet + offset;
         if (!ground) return point;
         return FieldTerritory.Stand(s.Territory.Map.Collision, point + new Vector3(0, 0.5f, 0), 1.5f, 4f) ?? s.Feet;

@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -406,6 +406,31 @@ if(limsaEnvoyOnly)
         }
     }
     finally {foreach(var (key,value) in previous) Environment.SetEnvironmentVariable(key,value);}
+    return;
+}
+
+if(limsaBattleOnly && args[2]=="--sastasha")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    Need(manorMaps.RegisterInstance(1036,"s1d1","Sastasha"),"Sastasha terrain");
+    Environment.SetEnvironmentVariable("OF_DUTY","1");
+    Environment.SetEnvironmentVariable("OF_SCENES_NEW","1");
+    Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","0");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65781");
+    QuestCatalog Trial4(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    Need(plain.Find(65781)==null && Trial4("off").Find(65781)==null,"Sastasha disabled");
+    Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","1");
+    var cat4=Trial4("on");
+    Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
+    foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
+    {
+        var run4=Fresh(job4,cat4,null);
+        RouteLevel(run4,job4,18);
+        No(run4.QuestAccept(Op(),65781,1000972),"missing sea work");
+        run4.QuestGrant(Op(),[prior]);
+        CheckSastasha(job4,cat4);
+    }
     return;
 }
 
@@ -2035,6 +2060,19 @@ void CheckGuardian(string job,string order,QuestCatalog trial)
 
 // Exercise the companion trial with a level-appropriate test kit. Stage beside each target.
 // The full walk-graph coverage probe is optional and separate from the combat assertions.
+void EquipTrialKit(RunService s,string job,int level)
+{
+    var kit=skills.NativeItems.Where(x=>x.Slot is not null and not "soul" && x.RequiredLevel<=level &&
+        x.ItemLevel<=level && x.AllowedJobs.Contains(job) && (x.OccupiedSlots.Count==0 || x.Slot=="weapon"))
+        .GroupBy(x=>x.Slot).Select(g=>g.OrderByDescending(x=>x.ItemLevel).ThenBy(x=>x.SourceItemId).First()).ToArray();
+    var weapon=kit.Single(x=>x.Slot=="weapon");
+    foreach(var item in kit.Where(x=>!weapon.OccupiedSlots.Contains(x.Slot!)))
+    {
+        s.GrantEquipment(Op(),item.Id);
+        s.Equip(Op(),item.AsEquipment());
+    }
+}
+
 Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin=null)
 {
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
@@ -2045,15 +2083,7 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
     world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
     const string who="test-character";
     int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
-    var kit=skills.NativeItems.Where(x=>x.Slot is not null and not "soul" && x.RequiredLevel<=level &&
-        x.ItemLevel<=level && x.AllowedJobs.Contains(job) && (x.OccupiedSlots.Count==0 || x.Slot=="weapon"))
-        .GroupBy(x=>x.Slot).Select(g=>g.OrderByDescending(x=>x.ItemLevel).ThenBy(x=>x.SourceItemId).First()).ToArray();
-    var weapon=kit.Single(x=>x.Slot=="weapon");
-    foreach(var item in kit.Where(x=>!weapon.OccupiedSlots.Contains(x.Slot!)))
-    {
-        s.GrantEquipment(Op(),item.Id);
-        s.Equip(Op(),item.AsEquipment());
-    }
+    EquipTrialKit(s,job,level);
     var career=s.GetCharacter("test-owner",who).Career;
     var launch=origin ?? new TownLocation(def.HostTerritoryId,1,2,3,.5);
     long tick=1;
@@ -2839,6 +2869,9 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
+    var sas=territoryId==1036;
+    var hp=sas?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
+    int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==15?"castrum-test":"praet-test";
     long clock=3;
     // Stage at each arena with the same encounter roster as the opt-in host.
@@ -2850,9 +2883,10 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var world=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
         id=>id==territoryId?Path.Combine(root,"data/original-client/spawns/encounters/"+territoryId+".json"):null)
-        {ClientLoadingHold=false,NonceSource=()=>nonce,AutoAttacks=true};
+        {ClientLoadingHold=false,NonceSource=()=>nonce,AutoAttacks=true,CompanionFormation=sas,CompanionOpenOnPlayerCast=sas,
+         EngageSameGround=sas,SpecRotations=sas,OriginalCastMovement=sas,NaturalRegen=sas,LevelHealth=sas?Health:null};
     var spawns=world.Territories[territoryId].Spawns;
-    var targets=run.Duty.Bosses.Select(b=>(b.RequiredSpawn!.Value.Instance,b.BNpcNameId,b.RequiredSpawn.Value.Base)).ToArray();
+    var targets=run.Duty.Bosses.Where(b=>territoryId!=1036 || b.Role=="final").Select(b=>(b.RequiredSpawn!.Value.Instance,b.BNpcNameId,b.RequiredSpawn.Value.Base)).ToArray();
     foreach(var (site,nameId,baseId) in targets)
         Need(spawns.Count(x=>x.InstanceId==site && x.BNpcNameId==nameId && x.BNpcBaseId==baseId)==1,"Duty missing "+site);
     world.HeldPlacements[territoryId]=held;
@@ -2871,6 +2905,12 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var actual=world.View(Fighter(),clock)!.Companions.Select(x=>x.JobId).Order().ToArray();
     Need(actual.SequenceEqual(allies.Split(',').Order()),"Duty party mismatch "+string.Join(",",actual));
     Console.WriteLine($"IC{content} actual party {job} {string.Join(",",actual)}");
+    if(territoryId==1036)
+    {
+        SastashaWalk.Check(world,Fighter(),ref clock);
+        Need(!world.LivingMonsters(actor).Any(m=>m.InstanceId==3978771) &&
+            world.ReleasePlacements(actor,[3978771],++clock)==1,"Sastasha staged final release");
+    }
     var stops=targets.Select(t=>spawns.Single(x=>x.InstanceId==t.Item1).Home).Prepend(from).ToArray();
     if(territoryId==1043) Need(Math.Abs(stops[^1].Y-72)<.01,"Duty final must be on the remake floor");
     if(territoryId==1043 && job=="GLA" && Environment.GetEnvironmentVariable("ARR_CAS_WALK")=="1")
@@ -2888,6 +2928,11 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
             world.Tick(++clock);
             if(clock%30==0 && !world.LivingMonsters(actor).Any(x=>x.InstanceId==site)) break;
         }
+        if(territoryId==1036)
+        {
+            var snapshot4=world.View(Fighter(),clock)!;
+            Console.WriteLine($"Sastasha party {snapshot4.Self.Health} {string.Join(",",snapshot4.Companions.Select(c=>$"{c.JobId} {c.Health} {c.X} {c.Z}"))} fight={snapshot4.InCombat} foe={snapshot4.Monsters.FirstOrDefault(m=>m.Id==mob.Id)} failures={string.Join(",",world.EngageFailures.TakeLast(2))}");
+        }
         Need(world.View(Fighter(),clock)!.RecentKills.Any(k=>k.MonsterId==mob.Id && k.BNpcNameId==nameId && k.TerritoryId==territoryId),
             $"Duty kill missing {site} wipes={world.DutyWipes.Count} tick={clock}");
         if (site==4305689)
@@ -2899,7 +2944,12 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
             Need(Math.Abs(who.X-checkpoint.X)<.01 && Math.Abs(who.Y-checkpoint.Y)<.01 &&
                 Math.Abs(who.Z-checkpoint.Z)<.01 && world.LivingMonsters(actor).Single().InstanceId==4305719,"second arena arrival");
         }
-        recordKill(mob.InstanceId,mob.BNpcNameId,mob.BNpcBaseId);
+        if(sas)
+        {
+            var dead=world.DefeatedSpawn(actor,mob.Id) ?? throw new InvalidDataException("missing field death");
+            recordKill(dead.InstanceId,dead.BNpcNameId,dead.BNpcBaseId);
+        }
+        else recordKill(mob.InstanceId,mob.BNpcNameId,mob.BNpcBaseId);
         Console.WriteLine($"IC{content} isolated party defeat {site}/{baseId}/{nameId} tick={clock}");
     }
     world.Leave(actor,"probe-exit",++clock,new TownLocation(run.Launch.Territory,run.Launch.X,run.Launch.Y,run.Launch.Z,run.Launch.Rot));
@@ -5152,6 +5202,89 @@ void CheckIfrit(string job)
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && Duty().Unlocked().Contains(56),"Ifrit stays unlocked");
 }
 
+void CheckSastasha(string job,QuestCatalog cat)
+{
+    const int id=65781;
+    var s=Fresh(job,cat,null,true);
+    EquipTrialKit(s,job,15);
+    int zone=128;
+    long tick=0;
+    var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,sastashaTrial:true);
+    var host=new DutyHost(duties,s,_=>Op(),Console.WriteLine,()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),(zone,2.5,3.5,-4.5,1.5));
+    });
+    var bridge=new QuestHost(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone};
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=name,["cfc"]=4,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=1206},++tick))!;
+    bool Scene(string op,int seq,int npc,int site,int scene)
+    {
+        var request=new JsonObject {["type"]="quest-op",["op"]=op,["seq"]=seq,["questId"]=id,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["choice"]=-1};
+        return (bool?)JsonSerializer.SerializeToNode(bridge.Handle(request))?["accepted"]==true;
+    }
+    Need(Scene("accept",0,1000972,1673081,0),"Sastasha offer");
+    foreach(var (seq,npc,site,scene,area) in new[]{(1,1003621,4203677,2,129),(2,1017075,6238941,3,138),(3,1004472,4082815,5,138)})
+    {
+        zone=area;
+        Need((string?)Send("register")["reason"]=="duty-locked" && !Scene("talk",seq,npc,site+1,scene) &&
+            Seq()==seq && Scene("talk",seq,npc,site,scene),"briefing "+seq);
+    }
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(4,host.Active))!["accepted"]!;
+    Need(Seq()==4 && !Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=4}))!["accepted"]!,"no direct clear");
+    Need((string?)Send("register")["action"]=="ready" && (bool)Send("commence","withdraw")["accepted"]! &&
+        host.Active==null && Seq()==4,"withdraw");
+    void Enter()
+    {
+        Need((string?)Send("register")["action"]=="ready","ready");
+        var entered=Send("commence");
+        Need((int)entered["territory"]! ==1036 && entered["party"]!.AsArray().Count==4 && !Credit(),"Sastasha start");
+    }
+    Enter();
+    Need((int)Send("abandon")["returnTerritory"]! ==138 && Seq()==4,"abandon");
+    Enter();
+    Need((string?)Send("event")["reason"]=="sastasha-placement-required" &&
+        host.OnInstanceDefeat(1036,1206,true,++tick,3978771,417)==null &&
+        host.OnInstanceDefeat(1037,1206,false,++tick,3978771,417)==null &&
+        host.OnInstanceDefeat(1036,1206,false,++tick,3978772,417)==null &&
+        host.OnInstanceDefeat(1036,1206,false,++tick,3978771,418)==null &&
+        host.Active!.BossDown(1206)!=null && !Credit() && Seq()==4,"reject unverified final");
+    using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/duties/director-4.json")));
+    var held=doc.RootElement.GetProperty("held").EnumerateArray().Select(x=>x.GetInt64()).ToHashSet();
+    Need(held.Count==17 && held.Contains(3978771),"director roster");
+    FightTrial(s,job,host.Active!,4,held,(site,name,basis)=>{
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1036,name,false,++tick,site,basis));
+        Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==255,"terminal award once");
+    });
+    Need((int)Send("leave")["returnTerritory"]! ==138 && !Credit() && !Scene("complete",255,1000972,1673081,21),"exit");
+    zone=128;
+    Need(Scene("complete",255,1000972,1673081,21) && !Scene("complete",255,1000972,1673081,21),"report once");
+    s=Fresh(job,cat,null,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"persisted");
+    Yes(s.QuestAccept(Op(),66212,1000972),"next city offer");
+    s.AttachTravel(TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")));
+    var ticket=new TownLocation(128,-25.925,92.002,-3.677,0);
+    long wallet=s.TravelSync(Op()).Gil;
+    Need(!s.CityFlight(Op(),131106,4081477,ticket,true).Accepted,"no pass from sea work alone");
+    // The fixture grants only the originating quest. Add the matching envoy before testing the paid route.
+    s.QuestGrant(Op(),[job is "PGL" or "GLA" or "THM"?66064:job is "MRD" or "ACN"?66082:66043]);
+    var buy=Op();
+    for(int i=0;i<2;i++)
+        Need(s.CityFlight(buy,131106,4081477,ticket,true) is {Accepted:true,Territory:132,Fee:120},"forest flight");
+    Need(s.TravelSync(Op()).Gil==wallet-120,"forest fare once");
+    No(s.QuestComplete(Op(),66212,1000972,-1),"wrong forest recipient");
+    var report=s.QuestComplete(Op(),66212,1000100,-1);
+    Yes(report,"forest work");
+    Need(report.Reward is {Gil:239,Items.Count:2} && report.Reward.Items.Contains(new QuestRewardItemDef(4552,3)) &&
+        report.Reward.Items.Contains(new QuestRewardItemDef(4555,3)),"forest rewards");
+    s=Fresh(job,cat,null,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(66212) && !s.QuestComplete(Op(),66212,1000100,-1).Accepted,"forest paid once");
+    Console.WriteLine($"PASS Sastasha {job} verified death, exit, report and 66212");
+}
+
 void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> battles)
 {
     var s=Fresh(job,dutyTrial,oldTable,true);
@@ -5201,7 +5334,7 @@ void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> batt
         var quests=new QuestHost(s,_=>Op(),_=>{});
         JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
             {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
-        var credit=Credit();
+        var credit=cfc==4?JsonSerializer.SerializeToNode(quests.OnDutyAward(cfc,host.Active))!:Credit();
         Need((bool)credit["accepted"]! && credit["updated"]!.AsArray().Count==1 && Seq()==next,"award advances "+id);
         Need(host.OnInstanceDefeat(territory,boss,false,++tick)==null && !(bool)Credit()["accepted"]!,"one clear");
         var exit=Send("leave");
