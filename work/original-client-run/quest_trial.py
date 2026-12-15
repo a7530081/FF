@@ -300,6 +300,12 @@ def apply(plans, log=None, root=None):
                            or os.environ.get('OF_QUEST_VARS_SEED')=='off'):
             log('TRIAL 65697 needs QB14 and seeded handover')
             continue
+        if qid==66087:
+            import qb_prompt
+            if (not qb_prompt.quest_served(qid) or
+                    not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66087.json'))):
+                log('TRIAL 66087 needs the guard, seeded letter, exact wait site, scenes and five QB38 waves')
+                continue
         if qid==65872:
             import qb_prompt
             if not qb_prompt.quest_served(qid):
@@ -552,6 +558,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid==66087 and st['seq'] in (2,3):
+                continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if qid==66039 and st['seq']==1:

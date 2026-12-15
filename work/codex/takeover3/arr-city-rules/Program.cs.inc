@@ -412,16 +412,23 @@ if(limsaEnvoyOnly)
 if(limsaBattleOnly && args[2]=="--uldah-shadow")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
-    var folder38=Path.Combine(root,"work/codex/takeover3/arr-uldah");
-    var quest38=JsonNode.Parse(File.ReadAllBytes(Path.Combine(folder38,"shadow-quest.json")))!;
-    var doc38=JsonNode.Parse(File.ReadAllBytes(original))!;
-    Need(quest38["trial"]==null,"shadow fixture must not register a trial");
-    quest38["trial"]=new JsonObject { ["offlineOnly"]=true };
-    doc38["quests"]!.AsArray().Add(quest38);
-    var path38=Path.Combine(sandbox,"shadow-candidate.json");
-    File.WriteAllText(path38,doc38.ToJsonString());
-    var cat38=QuestCatalog.LoadTrial(path38,original);
-    var def38=QuestBattleInstanceDef.Load(Path.Combine(folder38,"instance-qb38.json"))[66087];
+    foreach(var k in new[]{"OF_QB_PROMPT","OF_DUTY","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED",
+        "OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_ROOM_WARP"})
+        Environment.SetEnvironmentVariable(k,"1");
+    Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66087,66088");
+    Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+    var file38=Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json");
+    QuestCatalog Trial38(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    Environment.SetEnvironmentVariable("OF_QB38","0");
+    Need(Trial38("off").Find(66087)==null && !QuestBattleInstanceDef.Load(file38).ContainsKey(66087),"shadow off");
+    Environment.SetEnvironmentVariable("OF_QB38","1");
+    var cat38=Trial38("on");
+    var def38=QuestBattleInstanceDef.Load(file38)[66087];
+    Need(cat38.Find(66087) is {IsTrial:true} && cat38.Battles.Served(66087),"shadow served");
     Need(plain.Find(66087)==null && cat38.Find(66087)?.Step(3)?.QuestBattleId==38 &&
         def38 is {QuestBattleId:38,HostTerritoryId:141,TerritoryTypeId:271,Cfc:336,LevelSync:18,
             PromptSeq:2,BattleSeq:3,PromptScene:8,RequestKind:10,AllBound:true,Enemies.Count:16,ScriptAllies.Count:5} &&
@@ -436,6 +443,16 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         System.Numerics.Vector3.Distance(pop38.Position,new(-.018f,-.2f,5.685f))<.01f,"QB38 inside landing");
     Need(doors38.Resolve(guard38 with {Territory=210,Feet=new(.031f,.929f,10.156f)},131085,4107990,manorMaps)
         is {Ok:true,Record:{DestTerritory:131,PopRange:4107979}},"QB38 exit");
+    bool Door38(RoomWarpState state,int seq=1,int scene=3,int npc=1004005,long site=4094111)=>
+        doors38.ShadowEntry(state,seq,scene,manorMaps,npc,site) is {Ok:true,Record:{DestTerritory:210,PopRange:4087066}};
+    Need(Door38(guard38) && Door38(guard38,255,11),"shadow guard door "+
+        doors38.ShadowEntry(guard38,1,3,manorMaps,1004005,4094111));
+    Need(!Door38(guard38,2) && !Door38(guard38,255) && !Door38(guard38,1,11) &&
+        !Door38(guard38,npc:1004002) && !Door38(guard38,site:4094112),"shadow guard mismatch");
+    foreach(var bad in new[]{guard38 with {InCombat=true},guard38 with {InDuty=true},guard38 with {Mounted=true},
+        guard38 with {ZonePending=true},guard38 with {Territory=210},guard38 with {Feet=default},
+        guard38 with {CompletedQuests=new HashSet<int>{66164,66087}},guard38 with {CompletedQuests=new HashSet<int>()}})
+        Need(!Door38(bad),"blocked guard");
     foreach(var job38 in new[]{"GLA","PGL","THM"})
     {
         var runs38=Fresh(job38,cat38,null);
@@ -443,7 +460,19 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         runs38.QuestGrant(Op(),[66164]);
         Yes(runs38.QuestAccept(Op(),66087,1001353),"shadow accept");
         No(runs38.QuestHandOver(Op(),66087,1004005),"wrong shadow recipient");
-        Yes(runs38.QuestHandOver(Op(),66087,1004002),"shadow letter");
+        No(runs38.QuestTalk(Op(),66087,1004002),"no skipped letter");
+        var bridge38=new QuestHost(runs38,_=>Op(),_=>{}){CurrentTerritory=()=>210};
+        bool Handle38(JsonObject msg)=>(bool?)JsonSerializer.SerializeToNode(bridge38.Handle(msg))?["accepted"]==true;
+        var letter38=new JsonObject {["type"]="quest-op",["op"]="hand-over",["questId"]=66087,
+            ["npc"]=1004002,["instance"]=4094165,["scene"]=4,["seq"]=1,["raw"]=new JsonArray(1),
+            ["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000398,["count"]=1})};
+        letter38["cancelled"]=true;
+        Need(!Handle38(letter38) && Seq38()==1,"cancel shadow letter");
+        letter38["cancelled"]=false;
+        Need(Handle38(letter38) && !Handle38(letter38) && Seq38()==2,"shadow letter once");
+        No(runs38.QuestInteract(Op(),66087,2001427,3978247),"no skipped prompt");
+        Need(!Handle38(new JsonObject{["type"]="quest-op",["op"]="battle-result",["questId"]=66087,
+            ["questBattleId"]=38,["won"]=true}) && Seq38()==2,"no fake shadow win");
         int Seq38()=>runs38.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66087).Seq;
         Func<string>? fight38=null;
         var origin38=new TownLocation(141,246.949,-17.085,-131.47,0);
@@ -473,16 +502,33 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         Need(Seq38()==2 && fight38==null && host38.TakePendingEnter()==null,"shadow refusal unchanged");
         No(st38.BattleCheck(66087,38,0,2001427,3978248),"wrong shadow site");
         Yes(st38.BattleCheck(66087,38,0,2001427,3978247),"shadow check");
+        var retry38=new QuestBattleInstanceHost(new Dictionary<int,QuestBattleInstanceDef>{{66087,def38}},cat38,
+            runs38,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,SourceTerritory=()=>141,
+            EnterWorld=(_,_,_)=>(null,new QuestBattleSpot(141,origin38.X,origin38.Y,origin38.Z,0))
+        };
+        var retryStation38=new StationTrial(new(false,StationTrial.BattleInstance),cat38,runs38,_=>Op(),Console.WriteLine){Instance=retry38};
+        foreach(var reason in new[]{"lost","timeout","abandoned","won"})
+        {
+            Yes(retryStation38.BattleEnter(66087,38,0,2001427,3978247),"shadow retry");
+            if(reason=="won") Environment.SetEnvironmentVariable("OF_QB38","0");
+            Need(retry38.TakePendingEnter()!=null && retry38.Result(reason)!.Value.Quest.Count==0 &&
+                retry38.Result("won")==null && retry38.Return()!=null && Seq38()==2,"refused shadow result "+reason);
+            Environment.SetEnvironmentVariable("OF_QB38","1");
+        }
         Yes(st38.BattleEnter(66087,38,0,2001427,3978247),"shadow enter");
         Need(Seq38()==2 && host38.TakePendingEnter()!=null && fight38!=null,"wait for win");
         var result38=fight38!();
         var applied38=host38.Result(result38)!.Value;
-        Need(result38=="won" && applied38.Quest.All(a=>a.Accepted) && Seq38()==255 &&
+        Need(result38=="won" && applied38.Quest.Count==1 && applied38.Quest.All(a=>a.Accepted) && Seq38()==255 &&
             host38.Return()!=null && host38.Return()==null,"QB38 win and return "+job38);
         runs38=Fresh(job38,cat38,null,true);
         Yes(runs38.QuestComplete(Op(),66087,1004003,-1),"shadow report");
         No(runs38.QuestComplete(Op(),66087,1004003,-1),"shadow paid once");
-        Console.WriteLine($"PASS QB38 offline {job38} five waves, 16 deaths, 5 allies, report");
+        CheckDinner(job38,cat38);
+        CheckBanquet(job38,cat38);
+        Console.WriteLine($"PASS QB38 offline {job38} five waves, 16 deaths, 5 allies, report and 66177/66088");
     }
     return;
 }
@@ -5348,7 +5394,12 @@ void CheckShadow(string job)
     }
     // Only the rules path. No claim that the client has played scene 10.
     Yes(s.QuestComplete(Op(),id,1004003,-1),"shadow report");
-    s=Fresh(job,plain,oldTable,true);
+    CheckDinner(job,plain);
+}
+
+void CheckDinner(string job,QuestCatalog dinnerCatalog)
+{
+    var s=Fresh(job,dinnerCatalog,oldTable,true);
     Yes(s.QuestAccept(Op(),66177,1004002),"dinner offer");
     No(s.QuestTalk(Op(),66177,1004093),"wrong dinner order");
     Yes(s.QuestTalk(Op(),66177,1001353),"dinner first");
@@ -5357,7 +5408,7 @@ void CheckShadow(string job)
     Yes(s.QuestHandOver(Op(),66177,1001353),"dinner trade");
     Yes(s.QuestComplete(Op(),66177,1001353,-1),"dinner report");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
-    Need(done.Active.Count==0 && done.Completed.Contains(id) && done.Completed.Contains(66177),"dinner reload");
+    Need(done.Active.Count==0 && done.Completed.Contains(66087) && done.Completed.Contains(66177),"dinner reload");
 }
 
 void CheckCaptain(string job,QuestCatalog cat,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)

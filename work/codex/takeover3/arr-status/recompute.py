@@ -50,7 +50,7 @@ def write(path, obj, check):
 def verify_stations(rows, listed):
     guide = text(HERE.parent / 'arr-cities/live-checklist.md')
     lines = [line.split('|') for line in guide.splitlines() if re.match(r'^\|\d+', line)]
-    layout = [(city, pos) for city, count in [('uldah',18),('gridania',10),('limsa',10)]
+    layout = [(city, pos) for city, count in [('uldah',21),('gridania',10),('limsa',10)]
               for pos in range(1, count+1)]
     ensure(len(lines) == len(layout), 'station checklist length changed')
     for (city, number), fields in zip(layout, lines, strict=True):
@@ -195,6 +195,9 @@ def main():
         66003:'live3 B:43–61 前置使用 questgrant，有物件與交付證據。',
         66207:'live3 B:64–75 試驗名單下三名守衛與回報均完成，標記未清。',
         66079:'live3 B:77–88 舊提示模式卡住，非目前 instance 路徑實測。',
+        66087:'試驗限制下三職各完成五波 16 殺、一次交付與重載。友軍和戰後場景 10 時機待實機。',
+        66177:'三職接續 66087 驗過對話順序、交貨與耳飾入袋。未驗實機。',
+        66088:'試驗限定。三職接續 66177，驗過耳飾裝卸、重載與入場。晚宴過場待實機。',
         65872:'試驗限定。三職離線驗過 QB39 四波、一名友軍、重試、回程與領獎。友軍職責、名牌及波次待實機。',
         66164:'三職接續 65872 離線交件一封，重載後領獎。未驗原版客戶端交易與換區。',
         66039:'三職試驗離線搜尋三處、擊殺、自動取石與交易。待核對名牌與取石時機。',
@@ -265,7 +268,8 @@ def main():
                 elif battles.get(i,{}).get('waive') is False:
                     r['remaining'].append('waive=false，綁定存在仍不開放任務戰鬥。')
                 else:
-                    r['remaining'].append('能力 token 已存在，尚缺正式任務與可用的逐任務戰鬥路徑。')
+                    r['remaining'].append('QB38 僅在指定試驗可用，未正式登記。' if i==66087 else
+                                          '能力 token 已存在，尚缺正式任務與可用的逐任務戰鬥路徑。')
         if i in notes:
             r['remaining'].append(notes[i])
     eligible = {i for i,r in rows.items() if r['inPlayableJson'] and r['state'].startswith('playable-')}

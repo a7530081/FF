@@ -224,6 +224,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66081 needs dinner scenes, variables and the Admiral's Bridge");
                 continue;
             }
+            if (id==66087 && (!QuestBattlePrompt.ShadowTrial ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66087.json"))))
+            {
+                say("QUEST TRIAL: 66087 needs the guarded room, letter, waiting point and QB38");
+                continue;
+            }
             if (id==66080)
             {
                 var battles=QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath));

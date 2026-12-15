@@ -1,4 +1,4 @@
-"""Build only the offline 66087 route hypothesis. No trial registration or live files."""
+"""Rebuild the offline fixture and the separately gated 66087 trial."""
 import argparse
 import json
 from pathlib import Path
@@ -82,7 +82,22 @@ def build():
                            open=['guard room transfer','battle victory timing','scene 10 playback carrier'])
     quest.update(enabled=False,registered=False,live=False,sceneMapFile='shadow-scenes.json',
                  sceneDispatch='incomplete',pendingAfterWin=dict(scene=10,sequence=3,cutscene=196,status='OPEN'))
-    return {'shadow-quest.json':quest,'shadow-scenes.json':doc}
+    import copy
+    trial = copy.deepcopy(quest)
+    for k in ('enabled','registered','live'):
+        del trial[k]
+    trial.update(sceneMapFile='trial/scenes/66087.json',trial=dict(order='INFERRED',
+        unverified=['guard reply','battle timing and helper targeting','post-win scene 10']))
+    obj, = trial['steps'][2]['targetEobj']
+    marker, = [x for x in read(DATA/'original-client/npcs/141.json')['eobjs'] if x['instanceId']==3978247]
+    require(marker['eobjBaseId']==obj['eobjId']==2001427 and obj['levelRow']==3978247 and
+            marker['questUses']==[dict(questId=66087,seq=2,role='target')] and
+            all(abs(a-b)<.001 for a,b in zip(marker['position'],obj['position'],strict=True)), 'site')
+    obj['yaw']=marker['yaw']
+    mapped=copy.deepcopy(doc)
+    mapped['override'].update(offlineOnly=False,trialOnly=True)
+    return {'shadow-quest.json':quest,'shadow-scenes.json':doc,
+            QUESTS/'trial/66087.json':trial,QUESTS/'trial/scenes/66087.json':mapped}
 
 
 if __name__=='__main__':
@@ -93,7 +108,7 @@ if __name__=='__main__':
         path = HERE / name
         text = json.dumps(value, ensure_ascii=False, indent=1)+'\n'
         if check:
-            require(path.read_text(encoding='utf-8')==text, 'stale '+name)
+            require(path.read_text(encoding='utf-8')==text, 'stale '+str(name))
         else:
             path.write_bytes(text.encode())
     print('PASS offline 66087: 4/5 letter, 8 site, 9 reminder, 10 OPEN, 12/13 report, 3/11 guard')

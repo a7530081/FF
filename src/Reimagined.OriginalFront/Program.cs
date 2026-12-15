@@ -1043,12 +1043,15 @@ public sealed class Bridge : IDisposable
             case "command-room-entry" when roomWarps is not null:
             {
                 int guideQuest=(int?)m["questId"] ?? 0;
-                if (guideQuest is not (65983 or 65984 or 65985 or 66043 or 66081 or 66082) || quests?.Find(guideQuest) is not { } guideDef ||
+                if (guideQuest is not (65983 or 65984 or 65985 or 66043 or 66081 or 66082 or 66087) || quests?.Find(guideQuest) is not { } guideDef ||
                     (guideQuest!=65984 && !guideDef.IsTrial) || Career().ClientQuests is not { } guideLog) break;
                 bool active=guideLog.Active.TryGetValue(guideQuest,out var activeGuide);
-                if (active!=(guideQuest is 65983 or 65985 or 66081)) break;
+                if (active!=(guideQuest is 65983 or 65985 or 66081 or 66087)) break;
+                if (guideQuest==66087 && !quests.Battles.Served(guideQuest)) break;
                 int sequence=activeGuide?.Seq ?? 0, scene=(int?)m["scene"] ?? -1;
-                var decision = guideQuest is 66081 or 66082 ? roomWarps.AdmiralEntry(RoomWarpNow(),sequence,scene,territories,guideQuest)
+                var decision = guideQuest==66087 ? roomWarps.ShadowEntry(RoomWarpNow(),sequence,scene,territories,
+                        (int?)m["npc"] ?? 0,(long?)m["instance"] ?? 0)
+                    : guideQuest is 66081 or 66082 ? roomWarps.AdmiralEntry(RoomWarpNow(),sequence,scene,territories,guideQuest)
                     : guideQuest is 65985 or 66043 ? roomWarps.LotusEntry(RoomWarpNow(),sequence,scene,territories,guideQuest)
                     : roomWarps.CommandRoomEntry(RoomWarpNow(),sequence,scene,territories,guideQuest);
                 if (decision.Ok && decision.Record is { } entry)

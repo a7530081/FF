@@ -128,4 +128,12 @@ if __name__=='__main__':
         require(OUT.read_text(encoding='utf-8')==text, 'stale binding')
     else:
         OUT.write_text(text, encoding='utf-8', newline='\n')
+    trial=build()
+    trial['switch']='OF_QUEST_TRIAL includes 66087 and OF_QB38=1. Requires ShadowTrial gates.'
+    path=ROOT/QB/'instance-qb38.json'
+    content=json.dumps(trial, indent=1, ensure_ascii=False)+'\n'
+    if parser.parse_args().check:
+        require(path.read_text(encoding='utf-8')==content, 'stale trial binding')
+    else:
+        path.write_bytes(content.encode())
     print('PASS QB38 CFC 336, PopRange 4087657, 16 enemies, 5 allies, 18 NOTAR excluded, adapted 6/6/1/1/2')

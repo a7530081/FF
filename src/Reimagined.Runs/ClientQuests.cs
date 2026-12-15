@@ -503,6 +503,11 @@ public sealed class QuestRules(QuestCatalog catalog)
             q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
             q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
             q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
+        if (q.Id==66087 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
+            q.Step(1) is not {Type:"deliver-item",TargetNpcs:[1004002]} ||
+            q.Step(2) is not {Type:"wait-at-location"} site || !site.TargetEobjPlacements.Contains((2001427,3978247)) ||
+            q.Step(3) is not {Type:"quest-battle",QuestBattleId:38} || q.NextSeq(3)!=255))
+            return "shadow-route-unavailable";
         if (q.Id==65872 && (!q.IsTrial || !Catalog.Battles.Served(q.Id) ||
             q.Step(1) is not {Type:"quest-battle",QuestBattleId:39,TargetNpcs:[1003816]} || q.NextSeq(1)!=255))
             return "captain-route-unavailable";
@@ -548,6 +553,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66087 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
         if (StoneRoute(q))
         {
@@ -961,6 +967,19 @@ public sealed class QuestRules(QuestCatalog catalog)
             Advance(q,p);
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66087 && q.IsTrial)
+        {
+            if (!Catalog.Battles.Served(q.Id) || p.Seq!=2 || st?.Type!="wait-at-location" ||
+                !st.TargetEobjPlacements.Contains((2001427,3978247)) || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=0 || q.NextSeq(2)!=3 ||
+                q.Step(3) is not {Type:"quest-battle",QuestBattleId:38} || q.NextSeq(3)!=255 || questBattleId!=38)
+                return (false,"wrong-shadow-battle",null);
+            if (!won) return (false,"battle-lost",View(q.Id,p));
+            // Commit the waiting prompt and the result together. Never save an orphaned sequence 3.
+            Advance(q,p);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         // Only the instance victory can advance both the Swiftperch prompt and the result listener.
         if (q.Id==66080 && q.IsTrial)
         {
@@ -1279,7 +1298,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
-        if (q.IsTrial && (q.Id,p.Seq) is (65856,4) or (65950,3) or (66080,2)) return (false,"instance-result-required",null);
+        if (q.IsTrial && (q.Id,p.Seq) is (65856,4) or (65950,3) or (66080,2) or (66087,1) or (66087,2)) return (false,"instance-result-required",null);
         if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
             return (false,"workshop-ride-required",null);
         if (q.Id==66422 && q.IsTrial && p.Seq==1)
@@ -1355,6 +1374,15 @@ public sealed class QuestRules(QuestCatalog catalog)
                 p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"courier-item-required",null);
             p.Counters["UI8BH"]=0;
             p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
+        if(q.IsTrial && q.Id==66087)
+        {
+            if (!Catalog.Battles.Served(q.Id) || p.Seq!=1 || npc!=1004002 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1 || q.NextSeq(1)!=2)
+                return (false,"shadow-letter-required",null);
+            Advance(q,p);
+            p.Counters.Remove("UI8BH");
             return (true,null,View(q.Id,p));
         }
         if(q.IsTrial && q.Id==66080)

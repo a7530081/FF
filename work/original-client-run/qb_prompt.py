@@ -102,6 +102,38 @@ def cookie_binding(b, env=None):
                  for x in b.get('enemies',[])] == [(3872242,549,30,'bound')])
 
 
+def shadow_binding(b, env):
+    """Only the paired 66087 trial, location and five-wave layout, with late credit."""
+    if not (capability_on(env) and all(env.get(k)=='1' for k in (
+            'OF_QB38','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_ROOM_WARP',
+            'OF_QUEST_VARS','OF_QUEST_ALLOW_HANDOVER')) and env.get('OF_QUEST_VARS_SEED')!='off'
+            and '66087' in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+            and (env.get('OF_QB_BIND') or '').strip().lower()!='strict'
+            and not {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))):
+        return False
+    try:
+        waves=b['scriptWaves']
+        enemies={e['param']:e for e in b['enemies']}
+        order=[param for w in waves for param in w]
+        def row(e):
+            return e['levelRow'],e['bnpcBaseId'],e['bnpcNameId'],e['wave']
+        return (b['requestKind']==10 and b['levelSync']==18 and b['resultSequence']==255
+                and (b['questBattleId'],b['promptSeq'],b['battleSeq'],b['promptScene'],
+                     b['hostTerritoryId'],b['territoryTypeId'],b['cfc'])==(38,2,3,8,141,271,336)
+                and [(a['kind'],a['id'],a['levelRow']) for a in b['promptActors']]==[('eobj',2001427,3978247)]
+                and [row(a) for a in b['scriptAllies']]==[
+                    (4087433,888,935,1),(4087434,887,936,1),(4087459,894,970,1),(4087460,895,970,1),(4087577,889,713,5)]
+                and [len(w) for w in waves]==[6,6,1,1,2] and waves[3]==['INIT_POP_1ST_BOSS']
+                and waves[4]==['INIT_POP_2ND_01','INIT_POP_2ND_02'] and len(b['enemies'])==16
+                and sorted(order)==sorted(enemies) and all(p.startswith('INIT_POP_') and enemies[p]['status']=='bound' for p in order)
+                and [row(enemies[p]) for p in order]==[
+                    (4087440,892,974,1),(4087443,892,974,1),(4087445,892,974,1),(4087449,893,973,1),(4087451,893,973,1),(4087452,893,973,1),
+                    (4087493,896,972,2),(4087494,897,971,2),(4087498,892,974,2),(4087499,892,974,2),(4087502,893,973,2),(4087504,893,973,2),
+                    (4087563,898,945,3),(4087437,891,949,4),(4087572,899,980,5),(4087573,900,617,5)])
+    except (AttributeError,KeyError,TypeError):
+        return False
+
+
 def captain_binding(b, env):
     """SubWil088: exactly four scripted waves, with the captain's ally present."""
     return (capability_on(env) and env.get('OF_QB39')=='1' and env.get('OF_SCENES_NEW')=='1'
@@ -128,6 +160,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId')==66087:
+        return shadow_binding(b, env)
     if b.get('questId')==65872:
         return captain_binding(b, env)
     en = b.get('enemies') or []
@@ -286,6 +320,9 @@ def on_client_trigger(b, p):
             _log(b, 'CT 9003 slot %d kind %d qb %d p4 %d -> session %#x matched by quest only (current scene %s is not the prompt): unlock, no reply'
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
+            return True
+        if s.ctx.get('sceneMode')=='uldah-qb38' and (kind!=10 or qb!=38 or run.cur!=8):
+            unlock(b, s, 'wrong shadow prompt')
             return True
         st = s.ctx.get('qbPrompt')
         if st is not None and st.get('slot') == slot and st.get('phase') in ('checking', 'replied'):

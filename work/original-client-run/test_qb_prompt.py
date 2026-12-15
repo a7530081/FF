@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QB18_TRIAL','OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QB18_TRIAL','OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB12', 'OF_QB14', 'OF_QB35', 'OF_QB38', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -497,6 +497,46 @@ for selection in (0,1):
     ret(b,66196,10,[selection])
     check('QB44 selection %d' % selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'))
     check('QB44 preserves original guard binding', b.evflow.scene_docs.interaction(66196,3,actor_id=1002285)['headScene']==9)
+shadow38 = dict(TRIAL,QB38='1',QUEST_TRIAL='66087',ROOM_WARP='1',QUEST_EOBJ='1',QUEST_EOBJ_SPAWN='1')
+for change in ([{k:None} for k in ('QUEST_TRIAL','QB38','DUTY','QB_PROMPT','QUEST_BATTLE','SCENES_NEW',
+                                   'ROOM_WARP','QUEST_EOBJ','QUEST_EOBJ_SPAWN','QUEST_VARS','QUEST_ALLOW_HANDOVER')]
+               +[dict(QB_BIND='strict'),dict(QB_WIRE='seq=early'),dict(QB_WIRE='noenemies'),dict(QUEST_VARS_SEED='off')]):
+    env(**dict(shadow38,**change))
+    check('shadow closed %s'%change,66087 not in qbp.served_quests())
+env(**shadow38)
+binding38=stn.instance_quests()[66087]
+for key in ('promptActors','scriptAllies','scriptWaves','enemies','promptScene','requestKind'):
+    check('shadow needs '+key,not qbp.battle_entry_served({k:v for k,v in binding38.items() if k!=key}))
+for case38 in ('AL','no-check','kind','refused','cancel','stale','yes'):
+    b=bridge(141,active=[(66087,2)],completed=[66164],level=14)
+    stn.spawn_objects(b)
+    target38=b.evflow.table.entity_of.get(('eobj',3978247))
+    check('shadow object '+case38,target38 is not None and not stn.spawn_objects(b),b.build_logs[-4:])
+    if case38=='AL':
+        b.evmirror.active[66087]['vars'][0]=1
+    talk(b,obj(target38 or 0),66087)
+    if case38=='AL':
+        check('shadow already started',not plays(b) and not ops(b))
+        continue
+    check('shadow prompt '+case38,plays(b)==[8],b.logs[-5:])
+    if case38 not in ('no-check','kind'):
+        client_ct(b,ct(qb=38))
+        query=qops(b,'battle-check')
+        check('shadow exact check '+case38,[(r['questId'],r['seq'],r['npc'],r['eobj'],r['instance'],r['questBattleId'])
+            for r in query]==[(66087,2,0,2001427,3978247,38)] and not qops(b,'battle-enter'),b.logs[-5:])
+        if not query: continue
+        check_answer(b,case38!='refused')
+    elif case38=='kind':
+        client_ct(b,ct(qb=38,kind=11))
+        check('shadow refuses mismatched kind',not qops(b,'battle-check'))
+    if case38=='stale':
+        b.evmirror.active[66087]['vars'][0]=1
+    if b.evflow.open:
+        ret(b,66087,8,[int(case38!='cancel'),0,0])
+    check('shadow result '+case38,[(r['npc'],r['eobj'],r['instance'],r['questBattleId']) for r in qops(b,'battle-enter')]
+          ==[(0,2001427,3978247,38)]*int(case38=='yes') and b.evmirror.active[66087]['seq']==2
+          and not any(o['op'] in ('talk','interact','battle-result') for o in ops(b)),b.logs[-5:])
+
 captain39 = dict(TRIAL, QB39='1', QUEST_TRIAL='65872', QUEST_REPORT_TRADE='1')
 for change in ([{k:None} for k in ('QUEST_TRIAL','QB39','DUTY','QB_PROMPT','QUEST_BATTLE','SCENES_NEW')]
                + [dict(QB_BIND='strict'),dict(QB_WIRE='seq=early'),dict(QB_WIRE='noenemies')]):

@@ -1,0 +1,517 @@
+{
+ "questId": 66087,
+ "name": "至寶的暗影",
+ "nativeId": "ManWil007_00551",
+ "level": 14,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66164
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1001353,
+  "name": "莫莫蒂",
+  "territoryId": 130,
+  "levelRow": 3146810,
+  "position": [
+   21.073,
+   7.45,
+   -78.782
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1004003,
+  "name": "帕帕夏恩",
+  "territoryId": 210,
+  "levelRow": 4094167,
+  "position": [
+   0.035,
+   0.015,
+   -1.68
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001353,
+     "name": "莫莫蒂",
+     "territoryId": 130,
+     "levelRow": 3146810,
+     "position": [
+      21.073,
+      7.45,
+      -78.782
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001353,
+     "actorName": "莫莫蒂",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      },
+      {
+       "scene": 2,
+       "playAfter": 1,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "placement": {
+      "territoryId": 130,
+      "levelRow": 3146810
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "流沙屋的莫莫蒂有件事想要委託實力過人的冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1004002,
+     "name": "歐文",
+     "territoryId": 210,
+     "levelRow": 4094165,
+     "position": [
+      1.075,
+      0.015,
+      -1.648
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將給歐文的密函交給銀胄團總長室的歐文",
+     "qty": 1,
+     "counter": "UI8AH",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1004005,
+     "actorName": "銀胄團近衛騎士",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "placement": {
+      "territoryId": 131,
+      "levelRow": 4094111
+     }
+    },
+    {
+     "actorId": 1004002,
+     "actorName": "歐文",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 5,
+       "playAfter": 4,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000398,
+       "name": "給歐文的密函",
+       "count": 1
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "placement": {
+      "territoryId": 210,
+      "levelRow": 4094165
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "據莫莫蒂所說，最近王宮裡的王冠失竊了。而密函的收信人歐文，正與此事件有密切關係。莫莫蒂十分信賴冒險者，她希望冒險者能將信送去銀胄團。將給歐文的密函交給銀胄團總長室裡的歐文。"
+  },
+  {
+   "seq": 2,
+   "type": "wait-at-location",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在邪嗣等待歐文",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2001427,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 38,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": false,
+     "placement": {
+      "territoryId": 141,
+      "levelRow": 3978247
+     }
+    },
+    {
+     "actorId": 1004002,
+     "actorName": "歐文",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "placement": {
+      "territoryId": 210,
+      "levelRow": 4094165
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001427,
+     "name": "指定地點",
+     "territoryId": 141,
+     "levelRow": 3978247,
+     "position": [
+      246.949,
+      -17.085,
+      -131.47
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet",
+     "yaw": -0.25826824
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 3978247,
+       "territoryId": 141,
+       "position": [
+        246.949,
+        -17.085,
+        -131.47
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2001427
+      }
+     ]
+    }
+   ],
+   "journalText": "密函是偷取王冠的盜賊所寫。為了成功和盜賊交易，需要當歐文的護衛。前往邪嗣，等待歐文。"
+  },
+  {
+   "seq": 3,
+   "type": "quest-battle",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 2,
+     "text": "向銀胄團總長室的帕帕夏恩報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功討伐了盜賊。",
+   "questBattleId": 38
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1004003,
+     "name": "帕帕夏恩",
+     "territoryId": 210,
+     "levelRow": 4094167,
+     "position": [
+      0.035,
+      0.015,
+      -1.68
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "向銀胄團總長室的帕帕夏恩報告",
+     "qty": 0,
+     "counter": "UI8AH",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1004005,
+     "actorName": "銀胄團近衛騎士",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "placement": {
+      "territoryId": 131,
+      "levelRow": 4094111
+     }
+    },
+    {
+     "actorId": 1004003,
+     "actorName": "帕帕夏恩",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 13,
+       "playAfter": 12,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "placement": {
+      "territoryId": 210,
+      "levelRow": 4094167
+     }
+    },
+    {
+     "actorId": 1004002,
+     "actorName": "歐文",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "placement": {
+      "territoryId": 210,
+      "levelRow": 4094165
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "掉落在自稱天使的魔道士身邊的水晶，還有那異國薩雷安人桑克瑞德……雖然尚有很多謎團未解，不過事件得到了解決。去向銀胄團總長室裡的帕帕夏恩報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 220,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4429,
+    "name": "黃沙指環",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 22,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "hand-over",
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "tier": "D",
+ "sceneMapFile": "trial/scenes/66087.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "pendingAfterWin": {
+  "scene": 10,
+  "sequence": 3,
+  "cutscene": 196,
+  "status": "OPEN"
+ },
+ "trial": {
+  "order": "INFERRED",
+  "unverified": [
+   "guard reply",
+   "battle timing and helper targeting",
+   "post-win scene 10"
+  ]
+ }
+}

@@ -141,6 +141,25 @@ public sealed class RoomWarpHost
             $"{quest} scene {scene} POPRANGE0",false,"entry",[],[]),territories);
     }
 
+    // ManWil007: both guard questions use Warp 131098. Never expose it as an unconditional room door.
+    public RoomWarpDecision ShadowEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int npc,long instance)
+    {
+        if (!SwitchOn || !s.CompletedQuests.Contains(66164) || s.CompletedQuests.Contains(66087) ||
+            (sequence,scene) is not ((1,3) or (255,11)) || npc!=1004005 || instance!=4094111 ||
+            !float.IsFinite(s.Feet.X) || !float.IsFinite(s.Feet.Y) || !float.IsFinite(s.Feet.Z))
+            return new(false,"shadow-unavailable",null);
+        if (Find(131085,4107990) is not {BaseId:2001695,Territory:210,DestTerritory:131,PopRange:4107979} exit ||
+            !territories.Maps.TryGetValue(131,out var city) || !city.Pops.TryGetValue(4107979,out var outside) ||
+            !territories.Maps.TryGetValue(210,out var room) || !room.Pops.TryGetValue(4087066,out var inside) ||
+            !(Vector3.Distance(inside.Position,new Vector3(-.018f,-.2f,5.685f))<=.01f) ||
+            !(Vector3.Distance(exit.Dest,outside.Position)<=.01f) ||
+            !(Vector3.Distance(exit.Dest,new Vector3(-121.644f,40,97.232f))<=.01f))
+            return new(false,"shadow-route-missing",null);
+        return Validate(s,new RoomWarpRecord(131098,"ENpc",npc,"Sultansworn",131,instance,
+            new Vector3(-123.859f,40,95.409f),[66087],210,4087066,inside.Position,inside.Facing,
+            $"66087 scene {scene} PopRange 4087066",false,"entry",[],[]),territories);
+    }
+
     public RoomWarpDecision AdmiralEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int quest=66081)
     {
         if (!SwitchOn || s.CompletedQuests.Contains(quest) ||

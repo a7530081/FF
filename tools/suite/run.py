@@ -208,7 +208,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp)])
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
-    dotnet('ArrUldahShadow', 'Reimagined.ArrCities.Checks', 'fast', 'Shadow candidate and five waves, offline only',
+    dotnet('ArrUldahShadow', 'Reimagined.ArrCities.Checks', 'fast', 'Guarded shadow trial, letter, room, retries and five waves',
            [ROOT, os.path.abspath(tmp), '--uldah-shadow'])
     dotnet('ArrUldahCaptain', 'Reimagined.ArrCities.Checks', 'fast', 'Uldah captain battle, ally, return and dispatch',
            [ROOT, os.path.abspath(tmp), '--uldah-captain'])

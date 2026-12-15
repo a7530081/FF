@@ -846,6 +846,25 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('quest') == 66087 and not s.ctx.get('eobj') and (sst.rules or sst.outcome.get('guideConfirmed')):
+            seq,base=s.ctx['seq'],s.ctx['base']
+            active=self.mirror.active.get(66087) or {}
+            valid=(active.get('seq',0)==seq and self.table.territory==s.ctx['shadowZone']
+                   and s.target==((1<<32)|s.ctx['shadowSite']))
+            if s.ctx['sceneMode']=='command-room-entry':
+                valid=valid and not sst.rules and os.environ.get('OF_ROOM_WARP')=='1'
+            else:
+                expected={0:('accept',1001353),1:('hand-over',1004002),255:('complete',1004003)}.get(seq)
+                valid=valid and expected and [(op.get('op'),op.get('npc')) for op in sst.rules]==[expected]
+                if valid and seq==0:
+                    valid=_available(self.plans,self.mirror,66087)
+                if valid and seq==1:
+                    op=sst.rules[0]
+                    valid=active['vars'][1] >> 4 == 1 and op.get('raw')==[1] and op.get('seq')==1
+                    op.update(instance=4094165,scene=4,result=1,items=[dict(eventItemId=2000398,count=1)])
+            if not valid:
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest') == 66082:
             seq = s.ctx['seq']
             active = self.mirror.active.get(66082)
@@ -954,10 +973,11 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39') and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb38', 'uldah-qb39') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             qid, seq, battle, scene, zone = {
                 'uldah-qb18': (65856, 4, 18, 17, 141),
+                'uldah-qb38': (66087, 2, 38, 8, 141),
                 'uldah-qb39': (65872, 1, 39, 2, 140),
                 'limsa-qb24': (65950, 3, 24, 4, 135),
                 'limsa-qb29': (66005, 4, 29, 19, 134),
@@ -966,11 +986,15 @@ class EventFlow:
             active = self.mirror.active.get(qid) or {}
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
                     or reply.get('qb') != battle or reply.get('scene') != scene or self.table.territory != zone
-                    or active.get('seq') != seq or (qid in (65856,65872,65950,66080) and active['vars'][0] & 15)
+                    or active.get('seq') != seq or (qid in (65856,65872,65950,66080,66087) and active['vars'][0] & 15)
+                    or (qid==66087 and (reply.get('kind')!=10 or s.ctx.get('eobj')!=2001427
+                        or s.ctx.get('eobjInstance')!=3978247 or s.ctx.get('promptInstance')!=3978247))
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
                 sst.rules.clear()
             else:
                 sst.rules[0]['instance'] = s.ctx['promptInstance']
+                if qid==66087:
+                    sst.rules[0]['npc']=0
         if s.ctx.get('sceneMode') == 'finale-prompt' and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             if (reply.get('phase')!='replied' or not reply.get('accepted') or reply.get('kind')!=11
@@ -1000,6 +1024,8 @@ class EventFlow:
         if (s.ctx.get('sceneMode') in ('workshop-entry','command-room-entry') and run.done and sst.outcome.get('guideConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type=s.ctx['sceneMode'], questId=s.ctx['quest'], scene=run.it['headScene']))
+            if s.ctx['quest']==66087:
+                step.rules[-1].update(npc=s.ctx['base'],instance=s.ctx['shadowSite'])
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
@@ -1529,6 +1555,40 @@ class EventFlow:
                 mode='command-room-entry'
                 it=dict(it,scenes=[dict(it['scenes'][0],role=mode)])
             s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,mode)
+            return
+        if qid==66087:
+            seq=act['seq'] if act else 0
+            route={(0,1001353):(130,3146810,[0,1,2],True),
+                   (1,1004005):(131,4094111,[3],False), (1,1004002):(210,4094165,[4,5],True),
+                   (2,1004002):(210,4094165,[9],False),
+                   (255,1004005):(131,4094111,[11],False), (255,1004003):(210,4094167,[12,13],True),
+                   (255,1004002):(210,4094165,[14],False)}.get((seq,base))
+            if (not route or not plan.get('trial') or not self.scene_docs or self.table.territory!=route[0]
+                    or s.target!=((1<<32)|route[1]) or os.environ.get('OF_QB38')!='1'
+                    or os.environ.get('OF_ROOM_WARP')!='1' or not handover_allowed()
+                    or (seq==0 and not _available(self.plans,self.mirror,qid))
+                    or (seq==1 and base==1004002 and act['vars'][1]>>4!=1)):
+                self._finish(s,step)
+                return
+            matches=[i for i in (self.scene_docs.get(qid) or {}).get('interactions',[])
+                     if i['sequence']==seq and i['actor']['id']==base and i.get('completesStep') is route[3]
+                     and i['headScene']==route[2][0] and [x['scene'] for x in i['scenes']]==route[2]
+                     and [x['scene'] for x in i['playPlan']]==route[2]
+                     and not any(x.get('startsQuestBattle') for x in i['scenes'])]
+            if len(matches)!=1:
+                self._finish(s,step)
+                return
+            it=matches[0]
+            mode=it['stepType']
+            if base==1004005:
+                mode='command-room-entry'
+                it=dict(it,scenes=[dict(it['scenes'][0],role=mode)])
+            elif seq==1 and (it['scenes'][0]['role']!='item-hand-over' or
+                    [(i.get('eventItemId'),i.get('count',1)) for i in it.get('tradeItems',[])]!=[(2000398,1)]):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq,shadowZone=route[0],shadowSite=route[1])
             self._scene_begin(s,step,it,mode)
             return
         if qid==65872 and plan.get('trial'):

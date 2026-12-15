@@ -182,7 +182,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             return ("wrong-relic-prompt",null,"");
         // QB38 has a separate, unbound diagnostic fixture. Only the scripted candidate may stage combat.
         if (id==66087 && (def.AllBound || def.ScriptWaves.Count>0) &&
-            (!q.IsTrial || atBattle || entry.Seq!=2 || step.Type!="wait-at-location" ||
+            (!q.IsTrial || !quests.Battles.Served(id) || atBattle || entry.Seq!=2 || step.Type!="wait-at-location" ||
             entry.Counters.GetValueOrDefault("UI8AL")!=0 || SourceTerritory?.Invoke()!=141 ||
             npc!=0 || eobj!=2001427 || instance!=3978247 ||
             def is not {QuestId:66087,QuestBattleId:38,PromptSeq:2,BattleSeq:3,HostTerritoryId:141,
@@ -378,11 +378,12 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId==65872 && (q is null || entry?.Seq!=1))
+            if (b.Def.QuestId==65872 && (q is null || entry?.Seq!=1) ||
+                b.Def.QuestId==66087 && b.Def.ScriptWaves.Count>0 && (q is not {IsTrial:true} || entry?.Seq!=2))
                 b.Phase=outcome="lost";
             else if (q is not null && entry is not null)
             {
-                if (q.Id is 65856 or 65872 or 65950 or 66080 && q.IsTrial)
+                if (q.Id is 65856 or 65872 or 65950 or 66080 or 66087 && q.IsTrial)
                 {
                     var answer=runs.QuestBattleResult(op("quest-battle-result"),q.Id,b.Def.QuestBattleId,true);
                     if (answer.Accepted) applied.Add(answer);
@@ -404,7 +405,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                     }
                 }
                 var now = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-                if (b.Def.QuestId is not (65856 or 65872 or 65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
+                if (!(q.Id==66087 && q.IsTrial) && b.Def.QuestId is not (65856 or 65872 or 65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
                     applied.Add(runs.QuestBattleResult(op("quest-battle-result"), b.Def.QuestId, b.Def.QuestBattleId, true));
             }
         }
@@ -448,7 +449,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
         bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
-        var source=def.QuestBattleId==38 && def.ScriptWaves.Count>0 ? "work/codex/takeover3/arr-uldah/instance-qb38.json" : def.QuestBattleId==39 ? "data/original-client/quest-battles/instance-qb39.json" : def.QuestBattleId==36 ? "data/original-client/quest-battles/instance-qb36.json" : def.QuestBattleId==24 ? "data/original-client/quest-battles/instance-qb24.json" : def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
+        var source=def.QuestBattleId==38 && def.ScriptWaves.Count>0 ? "data/original-client/quest-battles/instance-qb38.json" : def.QuestBattleId==39 ? "data/original-client/quest-battles/instance-qb39.json" : def.QuestBattleId==36 ? "data/original-client/quest-battles/instance-qb36.json" : def.QuestBattleId==24 ? "data/original-client/quest-battles/instance-qb24.json" : def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
             enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies == "bound" && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
             enemies == "bound" ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", source,
