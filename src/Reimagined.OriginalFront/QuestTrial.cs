@@ -210,6 +210,21 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65697 needs QB14, seeded handover and relic scenes");
                 continue;
             }
+            if (id==66080)
+            {
+                var battles=QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath));
+                if (Environment.GetEnvironmentVariable("OF_QB36")!="1" ||
+                    Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                    Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER")!="1" ||
+                    !Reimagined.Runs.QuestVars.On || !Reimagined.Runs.QuestVars.SeedOn || QuestBattlePrompt.StrictBind ||
+                    QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||
+                    !battles.Served(id) || battles.ByQuest[id] is not {QuestBattleId:36, AllBound:true} ||
+                    !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66080.json")))
+                {
+                    say("QUEST TRIAL: 66080 requires QB36, scenes, seeded letter and victory-only credit");
+                    continue;
+                }
+            }
             if (id==65950)
             {
                 var battles=QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath));

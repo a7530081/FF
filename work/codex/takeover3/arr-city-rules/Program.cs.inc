@@ -53,7 +53,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 }
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36";
 var selectedJobs=args.Length==2 || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -238,6 +238,110 @@ if(limsaLightOnly)
         }
     }
     finally { foreach(var (k,v) in oldLight) Environment.SetEnvironmentVariable(k,v); }
+    return;
+}
+
+if(limsaBattleOnly && args[2]=="--limsa-qb36")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    const int id=66080, actor=1003283, site=4102420, receiver=1003282;
+    string[] keys=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND",
+                   "OF_QB_WIRE","OF_QB36","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS_SEED"];
+    var previous=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys)
+            Environment.SetEnvironmentVariable(k,k switch {"OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>"",_=>"1"});
+        QuestCatalog Trial36(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,name),[id],Console.WriteLine),original);
+        foreach(var key in keys)
+        {
+            var on=Environment.GetEnvironmentVariable(key);
+            Environment.SetEnvironmentVariable(key,key switch {"OF_QB_BIND"=>"strict","OF_QB_WIRE"=>"seq=early","OF_QUEST_VARS_SEED"=>"off",_=>"0"});
+            Need(Trial36("without-"+key).Find(id)==null,"QB36 unsafe "+key);
+            Environment.SetEnvironmentVariable(key,on);
+        }
+        var cat=Trial36("qb36");
+        Need(cat.Find(id)?.IsTrial==true && plain.Find(id)==null,"QB36 isolated");
+        var table36=QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
+        foreach(var job36 in new[]{"MRD","ACN"})
+        {
+            var run36=Fresh(job36,cat,null);
+            QuestEntry Active36()=>run36.GetQuestSnapshot(Op()).Active.Single(q=>q.Quest==id);
+            RouteLevel(run36,job36,14);
+            No(run36.QuestAccept(Op(),id,1000972),"tattoo prerequisite");
+            run36.QuestGrant(Op(),[66225]);
+            Yes(run36.QuestAccept(Op(),id,1000972),"QB36 offer");
+            Need(Active36().Seq==1 && Active36().Counters.GetValueOrDefault("UI8BH")==1,"letter seeded");
+            int zone36=138;
+            var bridge36=new QuestHost(run36,_=>Op(),_=>{}) {CurrentTerritory=()=>zone36};
+            bool Letter(int item=2000519,int qty=1,int instance=4102426,bool cancel=false,int scene=2)
+            {
+                var msg=new JsonObject {["type"]="quest-op",["op"]="hand-over",["questId"]=id,["npc"]=receiver,
+                    ["seq"]=1,["scene"]=scene,["result"]=1,["cancelled"]=cancel,["instance"]=instance,
+                    ["items"]=new JsonArray(new JsonObject {["eventItemId"]=item,["count"]=qty})};
+                return (bool?)JsonSerializer.SerializeToNode(bridge36.Handle(msg))?["accepted"]==true;
+            }
+            Need(!Letter(),"letter in wrong zone");
+            zone36=128;
+            Need(!Letter(cancel:true) && !Letter(scene:3) && !Letter(0) && !Letter(qty:2) && !Letter(instance:4102420)
+                && Active36().Counters.GetValueOrDefault("UI8BH")==1,"invalid letter");
+            Need(Letter() && !Letter(),"deliver once");
+            run36=Fresh(job36,cat,null,true);
+            Need(Active36().Seq==2 && Active36().Counters.GetValueOrDefault("UI8BH")==0,"letter consumed");
+            No(run36.QuestTalk(Op(),id,actor),"no bypass");
+            No(run36.QuestBattleResult(Op(),id,24,true),"wrong battle");
+            Func<string>? fight=null;
+            var launch=new TownLocation(138,668.055,7.298,533.165,0);
+            var host36=new QuestBattleInstanceHost(table36,cat,run36,_=>Op(),Console.WriteLine,
+                QuestBattleInstanceHost.ParseTokens(job36=="MRD"?"companions":""))
+            {
+                DutyOn=()=>true,SourceTerritory=()=>zone36,
+                EnterWorld=(_,_,_)=>(null,new QuestBattleSpot(138,launch.X,launch.Y,launch.Z,0))
+            };
+            var station36=new StationTrial(new(false,StationTrial.BattleInstance),cat,run36,_=>Op(),Console.WriteLine){Instance=host36};
+            No(station36.BattleCheck(id,36,actor,0,site),"wrong zone");
+            zone36=138;
+            No(station36.BattleEnter(id,36,receiver,0,4102426),"letter is not entry");
+            No(station36.BattleEnter(id,36,actor,0,site+1),"wrong site");
+            Yes(station36.BattleCheck(id,36,actor,0,site),"briefing");
+            Need(host36.TakePendingEnter()==null && Active36().Seq==2,"check only");
+            foreach(var reason in new[]{"lost","timeout","abandoned"})
+            {
+                Yes(station36.BattleEnter(id,36,actor,0,site),"retry "+reason);
+                Need(host36.TakePendingEnter()!=null && host36.Result(reason)!.Value.Quest.Count==0 &&
+                     host36.Result("won")==null && host36.Return()!=null && Active36().Seq==2,"retry unchanged");
+            }
+            host36.EnterWorld=(def,story,comp)=>{
+                Need(!comp && story.Allies.Count==5 && story.Enemies.Count==16 &&
+                    story.Enemies.All(e=>!e.Param.Contains("NOTAR")) && story.Waves.Count==5,"QB36 actors");
+                fight=StageWaves(run36,job36,def,story,comp,launch);
+                return (null,new QuestBattleSpot(138,launch.X,launch.Y,launch.Z,launch.Facing));
+            };
+            Yes(station36.BattleEnter(id,36,actor,0,site),"enter");
+            Need(host36.TakePendingEnter()!=null && Active36().Seq==2 && fight!=null,"victory required");
+            var result=fight!();
+            var credit=host36.Result(result)!.Value;
+            var back=JsonSerializer.SerializeToElement(host36.Return());
+            Need(back.GetProperty("returnTerritory").GetInt32()==138 && host36.Return()==null && host36.Result(result)==null,"return once");
+            Need(result=="won" && credit.Quest.Single() is {Accepted:true, Entry.Seq:255} && Active36().Seq==255,
+                $"QB36 {job36} result={result}");
+            var reward=run36.QuestComplete(Op(),id,receiver,-1);
+            Need(reward.Accepted && reward.Reward is {Gil:220,Exp:>0} &&
+                reward.Reward.Items.Contains(new QuestRewardItemDef(4427,1)),"ring");
+            No(run36.QuestComplete(Op(),id,receiver,-1),"double claim");
+            var next36=Fresh(job36,plain,null,true);
+            Need(next36.GetQuestSnapshot(Op()).Completed.Contains(id),"persisted");
+            Yes(next36.QuestAccept(Op(),66226,receiver),"invitation");
+            Yes(next36.QuestTalk(Op(),66226,1000972),"Baderon");
+            Yes(next36.QuestTalk(Op(),66226,1003355),"outfitter");
+            var boots=next36.QuestComplete(Op(),66226,1000972,-1);
+            Need(boots.Accepted && boots.Reward is {Gil:230,Exp:>0} &&
+                 boots.Reward.Items.Contains(new QuestRewardItemDef(3760,1)),"boots");
+            Need(Fresh(job36,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(66226),"invitation persisted");
+            Console.WriteLine($"PASS QB36 {job36} 280 to 138, ring and boots, gil=220+230, 66226 reload");
+        }
+    }
+    finally {foreach(var (k,v) in previous) Environment.SetEnvironmentVariable(k,v);}
     return;
 }
 

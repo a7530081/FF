@@ -256,6 +256,30 @@ def apply(plans, log=None, root=None):
                            or os.environ.get('OF_QUEST_VARS_SEED')=='off'):
             log('TRIAL 65697 needs QB14 and seeded handover')
             continue
+        if qid == 66080:
+            import qb_prompt, station_flow
+            battle = station_flow.instance_quests().get(qid) or {}
+            enemies = battle.get('enemies') or []
+            if (any(os.environ.get(k) != '1' for k in ('OF_QB36','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_ALLOW_HANDOVER'))
+                    or (os.environ.get('OF_QUEST_VARS_SEED') or '').strip().lower() == 'off'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
+                    or {'noenemies','seq=early'}.intersection(v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(','))
+                    or battle.get('questBattleId') != 36 or battle.get('promptSeq') != 2
+                    or battle.get('hostTerritoryId') != 138 or battle.get('territoryTypeId') != 280
+                    or battle.get('battleSeq') != 3 or battle.get('resultSequence') != 255
+                    or battle.get('promptScene') != 4 or battle.get('cfc') != 334
+                    or [(actor.get('id'), actor.get('levelRow')) for actor in battle.get('promptActors', [])]
+                        != [(1003283, 4102420)]
+                    or [a.get('levelRow') for a in battle.get('scriptAllies', [])] != [4102995,4102998,4103009,4103010,4103188]
+                    or len(enemies) != 16 or {e.get('levelRow') for e in enemies} != {
+                        4102991,4102992,4102993,4102994,4102999,4103000,4103001,4103170,
+                        4103171,4103160,4103161,4103168,4103169,4103180,4103186,4103187}
+                    or not all(e.get('status') == 'bound' and e.get('bnpcNameId')
+                               and (e.get('param') or '').startswith('INIT_POP_') for e in enemies)
+                    or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66080.json'))):
+                log('TRIAL 66080 requires seeded letter, bound QB36, scenes and victory-only credit')
+                continue
         if qid == 65950:
             import qb_prompt, station_flow
             battle = station_flow.instance_quests().get(qid) or {}

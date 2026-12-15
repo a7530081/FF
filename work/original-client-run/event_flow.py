@@ -846,6 +846,15 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('sceneMode') == 'limsa-letter' and sst.rules:
+            active = self.mirror.active.get(66080) or {}
+            op = sst.rules[0]
+            if (self.table.territory != 128 or active.get('seq') != 1 or active['vars'][1] >> 4 != 1
+                    or len(sst.rules) != 1 or op.get('op') != 'hand-over' or op.get('raw') != [1]
+                    or (op.get('questId'),op.get('seq'),op.get('npc')) != (66080,1,1003282)):
+                self._finish(s, step, result=0)
+                return
+            op.update(scene=2, instance=4102426, result=1, items=[dict(eventItemId=2000519,count=1)])
         if s.ctx.get('sceneMode') == 'ship-trade' and sst.rules:
             active = self.mirror.active.get(65951) or {}
             op = sst.rules[0]
@@ -872,14 +881,17 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29') and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
-            qid, seq, battle, scene, zone = ((65950, 3, 24, 4, 135) if s.ctx['sceneMode'] == 'limsa-qb24'
-                                              else (66005, 4, 29, 19, 134))
+            qid, seq, battle, scene, zone = {
+                'limsa-qb24': (65950, 3, 24, 4, 135),
+                'limsa-qb29': (66005, 4, 29, 19, 134),
+                'limsa-qb36': (66080, 2, 36, 4, 138),
+            }[s.ctx['sceneMode']]
             active = self.mirror.active.get(qid) or {}
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
                     or reply.get('qb') != battle or reply.get('scene') != scene or self.table.territory != zone
-                    or active.get('seq') != seq or (qid == 65950 and active['vars'][0] & 15)
+                    or active.get('seq') != seq or (qid in (65950,66080) and active['vars'][0] & 15)
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
                 sst.rules.clear()
             else:
@@ -1337,6 +1349,34 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid, seq=seq)
             self._scene_begin(s, step, it, st['type'])
+            return
+        if qid == 66080 and plan.get('trial'):
+            # ManSea007. Scene 4 is the western La Noscea prompt, never the city's trade follow-up.
+            seq = act['seq'] if act else 0
+            st = self.plans.step(qid, seq)
+            route = {(0,1000972):(128,1673081,[0,1]), (1,1003282):(128,4102426,[2,3]),
+                     (2,1003283):(138,4102420,[4]), (255,1003282):(128,4102426,[11,12])}.get((seq,base))
+            if (not route or not st or not self.scene_docs or self.table.territory != route[0]
+                    or s.target != ((1 << 32) | route[1])
+                    or (seq == 0 and not _available(self.plans, self.mirror, qid))
+                    or (seq == 1 and act['vars'][1] >> 4 != 1)
+                    or (seq == 2 and act['vars'][0] & 15)):
+                self._finish(s, step)
+                return
+            it = scene_interaction(self.scene_docs, qid, st, base)
+            if (not it or [p['scene'] for p in it.get('playPlan', [])] != route[2]
+                    or [sc['scene'] for sc in it.get('scenes', [])] != route[2]
+                    or (seq == 1 and (it['scenes'][0]['role'] != 'item-hand-over'
+                        or [(i.get('eventItemId'),i.get('count',1)) for i in it.get('tradeItems', [])] != [(2000519,1)]))
+                    or (seq == 2 and (it['scenes'][0]['role'] != 'quest-battle-prompt'
+                        or (it['scenes'][0].get('startsQuestBattle') or {}).get('questBattleId') != 36))
+                    or (seq != 2 and any(sc.get('startsQuestBattle') for sc in it['scenes']))):
+                self._finish(s, step)
+                return
+            if seq == 2:
+                s.ctx['promptInstance'] = route[1]
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, {1:'limsa-letter',2:'limsa-qb36'}.get(seq, st['type']))
             return
         if qid == 65950 and plan.get('trial'):
             # SubSea117. The pirate walks away in scene 3. Only the captain can prompt QB24.

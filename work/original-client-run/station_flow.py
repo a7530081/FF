@@ -161,7 +161,7 @@ def instance_quests(path=None):
     p = path or QB_INSTANCE_PATH
     trials = []
     if os.path.basename(p) == 'instance-bindings.json':
-        for qb, quest in ((11, 65981), (12, 65983), (14, 65697), (24, 65950), (35, 66079), (39, 65872), (44, 66196), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
+        for qb, quest in ((11, 65981), (12, 65983), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (39, 65872), (44, 66196), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
             extra = os.path.join(os.path.dirname(p), 'instance-qb%d.json' % qb)
             if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
                     and (qb not in (11,35,63,65,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):

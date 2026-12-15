@@ -57,14 +57,14 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
                 S(b, "territoryName") ?? "", N(b, "cfc"), N(b, "hostTerritoryId"), S(b, "hostBg") ?? "", N(b, "timeLimitMin"), N(b, "levelSync"),
                 sp[0].GetDouble(), sp[1].GetDouble(), sp[2].GetDouble(), st.GetProperty("yaw").GetDouble(), N(b, "promptSeq"), N(b, "battleSeq"), actors, enemies)
             {
-                ScriptAllies = N(b,"questBattleId") is 12 or 24 && b.TryGetProperty("scriptAllies",out var party)
+                ScriptAllies = N(b,"questBattleId") is 12 or 24 or 36 && b.TryGetProperty("scriptAllies",out var party)
                     ? party.EnumerateArray().Select(a=>{
                         var p=a.GetProperty("position");
                         return new StoryBattleAlly(S(a,"param")!,N(a,"levelRow"),N(a,"bnpcBaseId"),S(a,"name")!,
                             "TC Level and bound name, client OPEN",p[0].GetDouble(),p[1].GetDouble(),p[2].GetDouble(),
                             a.GetProperty("yaw").GetDouble(),S(a,"role")!,"damage","adapted party",N(a,"wave"),N(a,"bnpcNameId"),"data");
                     }).ToArray() : [],
-                ScriptWaves = N(b,"questBattleId") is 12 or 24 && b.TryGetProperty("scriptWaves",out var packs)
+                ScriptWaves = N(b,"questBattleId") is 12 or 24 or 36 && b.TryGetProperty("scriptWaves",out var packs)
                     ? packs.EnumerateArray().Select(w=>(IReadOnlyList<string>)w.EnumerateArray().Select(p=>p.GetString()!).ToArray()).ToArray() : [],
                 PromptScene = b.TryGetProperty("promptScene", out var ps) && ps.ValueKind == JsonValueKind.Number ? ps.GetInt32() : null,
                 RequestKind = b.TryGetProperty("requestKind", out var rk) && rk.ValueKind == JsonValueKind.Number ? rk.GetInt32() : 10,
@@ -170,6 +170,20 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (id==65697 && (!q.IsTrial || entry.Seq!=3 || !atBattle || questBattleId!=14 ||
             npc!=1003002 || eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc)))
             return ("wrong-relic-prompt",null,"");
+        if (id==66080 && (!q.IsTrial || atBattle || entry.Seq!=2 || step.Type!="talk" ||
+            !step.TargetNpcs.SequenceEqual([1003283]) || step.Qty>1 || npc!=1003283 || instance!=4102420 ||
+            eobj!=0 || SourceTerritory?.Invoke()!=138 || questBattleId!=36 ||
+            def is not {QuestId:66080, QuestBattleId:36, PromptSeq:2, BattleSeq:3, HostTerritoryId:138,
+                TerritoryTypeId:280, Cfc:334, LevelSync:18, PromptScene:4} || !def.AllBound ||
+            !def.ScriptAllies.Select(a=>a.LevelId).Order().SequenceEqual(new long[]{4102995,4102998,4103009,4103010,4103188}) ||
+            !def.ScriptWaves.Select(w=>w.Count).SequenceEqual([6,6,1,2,1]) ||
+            !def.ScriptWaves.SelectMany(w=>w).Order().SequenceEqual(def.Enemies.Select(e=>e.Param).Order()) ||
+            def.Enemies.Select(e=>e.Param).Distinct().Count()!=16 ||
+            def.Enemies.Any(e=>!e.Param.StartsWith("INIT_POP_",StringComparison.Ordinal)) ||
+            !def.Enemies.Select(e=>e.LevelRow).Order().SequenceEqual(new long[]{4102991,4102992,4102993,4102994,
+                4102999,4103000,4103001,4103160,4103161,4103168,4103169,4103170,4103171,4103180,4103186,4103187}) ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
+            return ("wrong-swiftperch-prompt",null,"");
         if (id==65950 && (!q.IsTrial || atBattle || entry.Seq!=3 || step.Type!="talk" ||
             !step.TargetNpcs.SequenceEqual([1002237]) || step.Qty>1 || npc!=1002237 || instance!=3766655 ||
             eobj!=0 || SourceTerritory?.Invoke()!=135 || questBattleId!=24 ||
@@ -330,7 +344,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
             if (q is not null && entry is not null)
             {
-                if (q.Id==65950 && q.IsTrial)
+                if (q.Id is 65950 or 66080 && q.IsTrial)
                 {
                     var answer=runs.QuestBattleResult(op("quest-battle-result"),q.Id,b.Def.QuestBattleId,true);
                     if (answer.Accepted) applied.Add(answer);
@@ -352,7 +366,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                     }
                 }
                 var now = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-                if (b.Def.QuestId!=65950 && now is not null && now.Seq == b.Def.BattleSeq)
+                if (b.Def.QuestId is not (65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
                     applied.Add(runs.QuestBattleResult(op("quest-battle-result"), b.Def.QuestId, b.Def.QuestBattleId, true));
             }
         }
@@ -396,12 +410,12 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
         bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
-        var source=def.QuestBattleId==24 ? "data/original-client/quest-battles/instance-qb24.json" : def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
+        var source=def.QuestBattleId==36 ? "data/original-client/quest-battles/instance-qb36.json" : def.QuestBattleId==24 ? "data/original-client/quest-battles/instance-qb24.json" : def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
             enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies == "bound" && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
             enemies == "bound" ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", source,
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
-        if ((def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950))
+        if ((def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080))
         {
             waves=def.ScriptWaves;
         }

@@ -919,6 +919,18 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        // Only the instance victory can advance both the Swiftperch prompt and the result listener.
+        if (q.Id==66080 && q.IsTrial)
+        {
+            if (p.Seq!=2 || st?.Type!="talk" || !st.TargetNpcs.SequenceEqual([1003283]) ||
+                q.NextSeq(2)!=3 || q.Step(3) is not {Type:"quest-battle",QuestBattleId:36} ||
+                q.NextSeq(3)!=255 || questBattleId!=36 || p.Counters.GetValueOrDefault("UI8BH")!=0)
+                return (false,"wrong-swiftperch-battle",null);
+            if (!won) return (false,"battle-lost",View(q.Id,p));
+            Advance(q,p);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         // The sheet has no journal step for QB24. Never persist or emit the internal battle node.
         if (q.Id==65950 && q.IsTrial)
         {
@@ -1170,7 +1182,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
-        if (q.Id==65950 && q.IsTrial && p.Seq==3) return (false,"instance-result-required",null);
+        if (q.IsTrial && (q.Id,p.Seq) is (65950,3) or (66080,2)) return (false,"instance-result-required",null);
         if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
             return (false,"workshop-ride-required",null);
         if (q.Id==66422 && q.IsTrial && p.Seq==1)
@@ -1232,6 +1244,15 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if(q.ShipParts || p.ShipParts!=null) return (false,"ship-receipt-required",null);
+        if(q.IsTrial && q.Id==66080)
+        {
+            if (!QuestVars.On || !QuestVars.SeedOn || p.Seq!=1 || npc!=1003282 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1 || q.NextSeq(1)!=2)
+                return (false,"swiftperch-letter-required",null);
+            Advance(q,p);
+            p.Counters.Remove("UI8BH");
+            return (true,null,View(q.Id,p));
+        }
         // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.HandOverMulti(q, p, npc);
         var st = q.Step(p.Seq);
