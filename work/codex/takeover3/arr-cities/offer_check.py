@@ -59,6 +59,9 @@ def probe():
         camp=configs[city+'-recovery']
         configs[city+'-burial']=dict(camp,OF_QUEST_TRIAL=camp['OF_QUEST_TRIAL']+',66156',
             OF_QUEST_EOBJ='1',OF_QUEST_EOBJ_SPAWN='1',OF_QUEST_VARS_SEED='1')
+        burial=configs[city+'-burial']
+        configs[city+'-camp']=dict(burial,OF_QUEST_TRIAL=burial['OF_QUEST_TRIAL']+',66157,66158',
+            OF_QUEST_RANGE='1',OF_QUEST_RANGE_FALLBACK='1')
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -74,7 +77,7 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,(37 if city=="uldah" else 36) if profile.endswith("-burial") else (36 if city=="uldah" else 35) if profile.endswith("-recovery") else (34 if city=="uldah" else 33) if profile.endswith("-copperbell") else (31 if city=="uldah" else 30) if profile.endswith("-tamtara") else (29 if city=="uldah" else 28) if profile.endswith("-sastasha") else 27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
+                route=[seq[1],intro]+[seq[x] for x in range(3,(39 if city=="uldah" else 38) if profile.endswith("-camp") else (37 if city=="uldah" else 36) if profile.endswith("-burial") else (36 if city=="uldah" else 35) if profile.endswith("-recovery") else (34 if city=="uldah" else 33) if profile.endswith("-copperbell") else (31 if city=="uldah" else 30) if profile.endswith("-tamtara") else (29 if city=="uldah" else 28) if profile.endswith("-sastasha") else 27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -110,6 +113,9 @@ def probe():
                 if profile=='uldah-baron':
                     assert done[-4:]==[69389,65868,65869,65870],done
                     want=(18,65872)
+                if profile.endswith('-camp'):
+                    assert done[-4:]==[66155,66156,66157,66158],done
+                    want=(37 if city=='uldah' else 36,66110)
                 if profile.endswith('-burial'):
                     assert done[-3:]==[66154,66155,66156],done
                     want=(35 if city=='uldah' else 34,66157)
@@ -151,7 +157,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==92
-    print('PASS 92 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==100
+    print('PASS 100 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

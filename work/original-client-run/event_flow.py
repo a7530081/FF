@@ -778,6 +778,31 @@ class Session:
         self.pending_ctx = None
 
 
+# Trial camp interactions. The rescue speaker is inferred, pending a live return.
+_CAMP_ROUTES={
+    66157:{0:('accept',1003929,3967311,[0,1]),1:('talk',1003976,4102003,[2]),
+           2:('talk',1003975,4102002,[9]),255:('complete',1003929,3967311,[17])},
+    66158:{0:('accept',1003929,3967311,[0]),1:('talk',1003977,4102113,[1]),
+           2:('interact',2001410,3975264,[2]),3:('hand-over',1003977,4102113,[6,7]),
+           4:('hand-over',1004323,4102116,[8,9]),5:('talk',1003978,4102115,[13]),
+           255:('complete',1003929,3967311,[17])}}
+_CAMP_REMINDERS={(2,1003977):(4102113,[5]),(4,1003978):(4102115,[10]),
+                 (5,1004323):(4102116,[14]),(255,1004323):(4102116,[18])}
+
+
+def _camp_ready(flow,qid,seq,target,site):
+    active=flow.mirror.active.get(qid) or {}
+    kind='eobj' if qid==66158 and seq==2 else 'npc'
+    if (flow.table.territory!=145 or active.get('seq',0)!=seq or not (flow.plans.get(qid) or {}).get('trial')
+            or (target!=((1<<32)|site) and flow.table.entity_of.get((kind,site))!=target)):
+        return False
+    if not seq:
+        return _available(flow.plans,flow.mirror,qid)
+    if qid==66157:
+        return seq!=2 or (active['vars'][1]&15)==2
+    return active['vars'][1]>>4==int(seq in (3,4))
+
+
 class EventFlow:
     """One per zone connection. Feed it client events; it returns Steps."""
 
@@ -967,6 +992,20 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest') in _CAMP_ROUTES and sst.rules:
+            qid,seq=s.ctx['quest'],s.ctx['seq']
+            action,actor,site,plan=_CAMP_ROUTES[qid][seq]
+            op=sst.rules[0]
+            if (len(sst.rules)!=1 or not _camp_ready(self,qid,seq,s.target,site)
+                    or run.it['headScene']!=plan[0]
+                    or (op.get('questId'),op.get('op'),op.get('eobj') or op.get('npc'))!=(qid,action,actor)
+                    or (action=='interact' and (op.get('instance')!=site or op.get('eventItem') is not None))
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2000390,count=1)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=site,scene=plan[0])
+            if action in ('hand-over','interact'):
+                op.update(result=1)
         if s.ctx.get('quest')==66156 and sst.rules:
             seq=s.ctx['seq']
             active=self.mirror.active.get(66156) or {}
@@ -1312,6 +1351,10 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if handler in _CAMP_ROUTES and ((handler==66158 and scene==2 and params)
+                        or (scene==17 and len(params)!=2)):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66156 and ((scene==5 and params) or (scene==16 and len(params)!=2)):
                     self._finish(s,step,result=0)
                     return step
@@ -1621,6 +1664,28 @@ class EventFlow:
                 it.update(headScene=scene+1,scenes=it['scenes'][1:],playPlan=[dict(scene=scene+1,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=255,baronTrade=(zone,npc,site,scene))
             self._scene_begin(s,step,it,'report')
+            return
+        if qid in _CAMP_ROUTES and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_CAMP_ROUTES[qid].get(seq)
+            st=self.plans.step(qid,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and st else None
+            reminder=_CAMP_REMINDERS.get((seq,base)) if qid==66158 else None
+            if not route or not it or (not reminder and base!=route[1]):
+                self._finish(s,step)
+                return
+            site,scenes=reminder or route[2:]
+            if (not _camp_ready(self,qid,seq,s.target,site) or bool(it['completesStep'])==bool(reminder)
+                    or [p['scene'] for p in it['playPlan']]!=scenes or [p['scene'] for p in it['scenes']]!=scenes):
+                self._finish(s,step)
+                return
+            if not reminder and route[0]=='hand-over':
+                if [x.get('eventItemId') for x in it['tradeItems']]!=[2000390]:
+                    self._finish(s,step)
+                    return
+                it=dict(it,tradeItems=[dict(eventItemId=2000390,count=1)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid==66156 and plan.get('trial'):
             seq=act['seq'] if act else 0

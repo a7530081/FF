@@ -122,6 +122,33 @@ public sealed partial class RunService
         };
     }
 
+    private static bool CampReady => Environment.GetEnvironmentVariable("OF_QUEST_RANGE")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1";
+
+    public QuestOutcome CampRescue(Operation op,string kind,int row,int name=0) =>
+        store.Mutate(op,new {kind,op.CharacterId,row,name},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (!CampReady || QRules().Catalog.Find(66157) is not {IsTrial:true} q || !IsReceiptStation(q) ||
+                !log.Active.TryGetValue(66157,out var p) || p.Seq!=2 || log.Completed.Contains(66157) ||
+                p.Station is not {History.Length:<4} journal) return Refuse(kind,66157,"camp-not-ready");
+            var context=new Stage(1,1,66157,2,145);
+            int n=journal.History.Length+1;
+            Proof? proof=(kind,row,name) switch
+            {
+                ("range",4102016,0)=>new Proof(context,n,true,ActionKind.EnterRange,0,0,row),
+                ("event-enemy-kill",4102012,1218) or ("event-enemy-kill",4102013,1219)=>
+                    new Proof(context,n,true,ActionKind.Defeat,1+row-4102012,18+row-4102012,row,name,Life:row),
+                ("talk",4102002,0)=>new Proof(context,n,true,ActionKind.Rescue,3,1003975,row),
+                _=>null
+            };
+            return proof is {} accepted ? ApplyStationProof(q,p,journal,accepted,kind)
+                : Refuse(kind,66157,"invalid-camp-proof");
+        });
+
     // Actor inspection, not a kill or an area marker, is the sole source of recovery
     // credit. Build each proof against the current acceptance inside the transaction.
     public QuestOutcome RecoverSite(Operation op,int npc,int instance) =>
@@ -200,6 +227,7 @@ public sealed partial class RunService
             p.Counters["UI8CL"] = (result.Seen>>4)&1;
         }
         if (questId == 66246) p.Counters["UI8BH"] = result.BH;
+        if (questId==66157 && q.IsTrial) p.Counters["UI8BL"]=history.Count(h=>h.Kind==ActionKind.Defeat);
         if (questId is 66039 or 66154)
         {
             p.Counters["UI8BH"] = result.BH;

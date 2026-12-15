@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -328,7 +328,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,69391):
+    for qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -478,7 +478,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,69391):
+    if qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087) and qid not in instance_quests()):
             return None
@@ -491,7 +491,8 @@ def encounter_entry(plans, qid):
         objects = [dict(seq=s['seq'], eobjBaseId=o['eobjId'], name=o['name'],
                         placements=[dict(territoryId=o['territoryId'], instanceId=o.get('layoutInstanceId') or o['levelRow'], position=o['position'],
                                          yaw=o['yaw'], layer=o.get('layer'))])
-                   for s in q['steps'] if qid!=66156 or s['seq'] in (2,3) for o in s.get('targetEobj', [])]
+                   for s in q['steps'] if (qid!=66156 or s['seq'] in (2,3)) and (qid!=66158 or s['seq']==2)
+                   for o in s.get('targetEobj', [])]
         return dict(questId=qid, listed=False, eventObjects=objects)
     if qid == 66393:
         if not on('eobj') or not (plans.get(qid) or {}).get('trial') or os.environ.get('OF_DUTY_TITAN_TRIAL') != '1':
@@ -808,6 +809,12 @@ def route_quest_eobj(flow, s, step, entry):
         it=dict(rows[1],completesStep=True,scenes=[dict(rows[1]['scenes'][0],
                                                        role='select-event-item',requiredItem=2000212)])
         s.ctx['oreNotice']=dict(rows[2],completesStep=False)
+    elif qid==66158:
+        if (not encounter_entry(flow.plans,qid) or flow.table.territory!=145
+                or (seq,base,inst,act['vars'][1]>>4)!=(2,2001410,3975264,0)
+                or [p['scene'] for p in it['playPlan']]!=[2] or [p['scene'] for p in scenes]!=[2]
+                or not it['completesStep'] or prompt or it.get('handsOverItems')):
+            return stop('wrong camp object, inventory or scene')
     elif qid==66156:
         expected={2:(2001657,4101645,2,1),3:(2001658,4101646,5,0)}.get(seq)
         if (not expected or not encounter_entry(flow.plans,qid) or flow.table.territory!=145

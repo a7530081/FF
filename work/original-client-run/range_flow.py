@@ -191,6 +191,8 @@ def _counter_done(mirror, row):
 
 def _send(bridge, row, source, arg=None):
     msg = dict(type='quest-op', op='range', questId=int(row['questId']), levelRow=int(row['levelRow']), source=source, ctx=0)
+    if msg['questId']==66157:
+        msg['seq']=row['seq']
     if arg is not None:
         msg['arg'] = int(arg)
     bridge.link.send(**msg)
@@ -307,6 +309,14 @@ def _evaluate(bridge, pos, now, table):
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
     rows = [r for r in rows if r['questId'] != 66541]
+    # The rescue remains armed after one kill on reconnect. The host owns both deaths.
+    if (territory==145 and 66157 in flow.mirror.active and not flow.open
+            and (flow.plans.get(66157) or {}).get('trial') and counter_value(flow.mirror,66157,'UI8BL')<2):
+        key=(66157,2,4102016)
+        point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+        if point and contains(point,pos) and key not in tracker_of(flow).sent:
+            tracker_of(flow).sent[key]='server-pos'
+            _send(bridge,point,'server-pos')
     for qid, (site, counter) in AMBUSHES.items():
         if territory != (156 if qid == 66538 else 155) or qid not in flow.mirror.active or not (flow.plans.get(qid) or {}).get('trial'):
             continue

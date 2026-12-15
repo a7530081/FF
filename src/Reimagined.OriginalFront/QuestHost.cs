@@ -33,6 +33,40 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    internal bool CampRescueTrial { get; init; }
+    internal bool LeafletTrial { get; init; }
+    private bool CampSite(int q,string action,JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke()!=145 || FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true ||
+            (q==66157 ? !CampRescueTrial || !EventEnemiesOn : !LeafletTrial)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        if (q==66157 && action=="range")
+        {
+            var offset=feet-new System.Numerics.Vector3(-420.4101f,-.3441f,-278.0606f);
+            return I("levelRow")==4102016 && (m["seq"]==null || I("seq")==2) &&
+                offset.X*offset.X+offset.Z*offset.Z<=36 && Math.Abs(offset.Y)<=6;
+        }
+        if (m["scene"]==null || m["seq"]==null || I("eventItem")!=0 ||
+            action=="complete" && (m["choice"]==null || I("choice") is <0 or >2) || action=="interact" && I("result")!=1) return false;
+        if (action=="hand-over" && (m["raw"] is not JsonArray {Count:1} raw || (int?)raw[0]!=1 ||
+            m["items"] is not JsonArray {Count:1} items || items[0] is not JsonObject paper ||
+            (int?)paper["eventItemId"]!=2000390 || (int?)paper["count"]!=1)) return false;
+        int seq=I("seq");
+        System.Numerics.Vector3? position=(q,action,seq,I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            (_, "accept",0,1003929,0,3967311,0) or (_, "complete",255,1003929,0,3967311,17)=>new(-378.6526f,-55.7717f,106.7979f),
+            (66157,"talk",1,1003976,0,4102003,2)=>new(-549.0232f,4.7876f,-266.7442f),
+            (66157,"talk",2,1003975,0,4102002,9)=>new(-418.5407f,-.1878f,-280.3795f),
+            (66158,"talk",1,1003977,0,4102113,1) or (66158,"hand-over",3,1003977,0,4102113,6)=>new(-200.2518f,-28.3487f,324.7853f),
+            (66158,"interact",2,0,2001410,3975264,2)=>new(-95.1524f,-27.0087f,274.0132f),
+            (66158,"hand-over",4,1004323,0,4102116,8)=>new(-444.7088f,-55.5476f,92.0969f),
+            (66158,"talk",5,1003978,0,4102115,13)=>new(-442.6743f,-55.7107f,90.9444f),
+            _=>null
+        };
+        return position.HasValue && System.Numerics.Vector3.DistanceSquared(feet,position.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==q && e.Seq==seq));
+    }
+
     internal bool BurialTrial { get; init; }
     // Two objects occupy the same patch of ground. The keeper also speaks twice.
     // Bind the requested scene to the active stage as well as the actor and position.
@@ -299,6 +333,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                                 ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381) or
                                  (66164,130,1001353,3146810,1,2000396))) =>
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
+                        _ when q is 66157 or 66158 && name is "accept" or "talk" or "interact" or "hand-over" or "complete" or "range" &&
+                            !CampSite(q,name,m) => new QuestOutcome(name,q,false,"invalid-camp-site",null,false,false,null,[]),
+                        "range" when q==66157 => runs.CampRescue(op("camp-range"),name,I("levelRow")),
+                        "talk" when q==66157 && npc==1003975 => runs.CampRescue(op("camp-rescue"),name,I("instance")),
                         _ when q==66156 && name is "accept" or "talk" or "complete" or "interact" or "hand-over" &&
                             !BurialSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-burial-site",null,false,false,null,[]),
@@ -594,9 +632,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==65951 && ShipPartsTrial && (CurrentTerritory?.Invoke()!=135 ||
                         monsterId==null || ShipPartActors?.Invoke().Contains(monsterId)!=true)) return res;
+                    if (quest==66157 && (!CampRescueTrial || CurrentTerritory?.Invoke()!=145 ||
+                        monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==66154 && (!RecoveryTrial || CurrentTerritory?.Invoke()!=145 ||
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
-                    var outcome = quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)
+                    var outcome = quest==66157 ? runs.CampRescue(op("camp-defeat"),"event-enemy-kill",row,bnpcNameId)
+                        : quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)
                         : quest==65917 && nest is { } session && monsterId!=null
                         ? runs.StationFieldKill(op("quest-nest-kill"),new(session,row,12,bnpcNameId,monsterId,true,true,true,null,null))
                         : quest==65939 && lighthouseTrial && ignition is { } fuse && monsterId!=null

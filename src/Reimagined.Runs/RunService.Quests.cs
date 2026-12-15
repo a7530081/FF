@@ -25,6 +25,16 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (CampReady && rules.Catalog.Find(66157) is {IsTrial:true} camp && IsReceiptStation(camp) &&
+            log.Active.GetValueOrDefault(66157) is {Seq:2,Station:{History.Length:>0} journal} &&
+            journal.History[0].Instance==4102016)
+        {
+            foreach (var (row,x,y,z,yaw) in new[]{(4102012,-420.5041,-.4149,-280.6394,1.38677),
+                                                  (4102013,-419.3069,-.206,-278.424,2.61038)})
+                if (!journal.History.Any(h=>h.Instance==row))
+                    result.Add(new(66157,2,row,1218+row-4102012,row==4102012?"\u8150\u5c4d\u5b88\u885b":"\u8150\u5c4d\u6cd5\u5e2b",
+                        18+row-4102012,13,145,x,y,z,yaw,null,"TC Level 145; legacy matching names and levels"));
+        }
         if (rules.Catalog.Find(66154) is {IsTrial:true} recovery && IsReceiptStation(recovery) &&
             log.Active.GetValueOrDefault(66154) is {Seq:1,Station:not null} active &&
             Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1")
@@ -121,7 +131,9 @@ public sealed partial class RunService
         if(recovery && (!station || !QuestRules.ReportTrades || q.Step(255)?.ReportTradeNpc!=1003929 ||
             Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")!="1"))
             return Refuse("accept",questId,"recovery-not-configured");
-        if (station && ((!recovery && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        bool camp=q.Id==66157 && q.IsTrial;
+        if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
+        if (station && ((!recovery && !camp && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

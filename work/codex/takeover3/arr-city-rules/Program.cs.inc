@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -420,6 +420,22 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--camp-rescue")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var camp=RecoveryCatalog(false);
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,camp,null);
+        RouteLevel(start,job,19);
+        No(start.QuestAccept(Op(),66157,1003929),"missing burial");
+        start.QuestGrant(Op(),[66156]);
+        EquipTrialKit(start,job,17);
+        CampRun(job,camp,n++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--burial")
 {
@@ -6081,6 +6097,158 @@ void CheckRescue(string job,string order)
     Need(saved.Completed.Contains(id) && saved.Completed.Contains(next) && saved.Active.Count==0,"rescue persisted");
 }
 
+void CampRun(string job,QuestCatalog cat,int index)
+{
+    const int rescue=66157, leaflet=66158, giver=1003929, desk=3967311;
+    const string actor="test-character";
+    int zone=145;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,19);
+    var terrain=manorMaps.FieldMaps[145].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"camp floor missing {x},{y},{z}");
+    var start=Ground(-378.653f,-55.772f,106.798f);
+    var child=Ground(-549.023f,4.788f,-266.744f);
+    var ambush=Ground(-420.41f,-.344f,-278.061f);
+    var target=Ground(-418.541f,-.188f,-280.379f);
+    var contact=Ground(-200.252f,-28.349f,324.785f);
+    var paper=Ground(-95.1524f,-27.0087f,274.0132f);
+    var witness=Ground(-444.709f,-55.548f,92.097f);
+    var debrief=Ground(-442.674f,-55.711f,90.944f);
+    var feet=start;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,CampRescueTrial=true,LeafletTrial=true,
+         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]};
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active(int q)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+    int Count(int q,string key)=>Active(q).Counters.GetValueOrDefault(key);
+    JsonNode? reward=null;
+    bool Send(int q,string op,int seq,int npc,int site,int scene,int obj=0,int result=1,bool cancel=false,
+              int choice=-1,int count=1,int item=2000390)
+    {
+        var m=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["eobj"]=obj,["result"]=result,["cancelled"]=cancel,["choice"]=choice};
+        if(op=="range") m["levelRow"]=site;
+        else m["scene"]=scene;
+        if(op=="hand-over")
+        {
+            m["raw"]=new JsonArray(result);
+            m["items"]=new JsonArray(new JsonObject {["eventItemId"]=item,["count"]=count});
+        }
+        var r=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=r?["reward"];
+        return (bool?)r?["accepted"]==true;
+    }
+    bool Enter(int row=4102016)=>Send(rescue,"range",2,0,row,0);
+    bool Save(int scene=9,bool cancel=false)=>Send(rescue,"talk",2,1003975,4102002,scene,cancel:cancel);
+    void Report(int q,int gil,int[] items)
+    {
+        feet=start;
+        int pick=index%3;
+        bool Claim(int choice,bool cancelled=false)=>Send(q,"complete",255,giver,desk,17,choice:choice,cancel:cancelled);
+        Need(!Claim(-1) && !Claim(pick,true),"cancelled report "+q);
+        Reload();
+        Need(Claim(pick) && (long?)reward?["gil"]==gil && reward?["items"]?.AsArray() is {Count:1} drops &&
+            (int?)drops[0]?["item"]==items[pick] && (int?)drops[0]?["qty"]==(items[pick]==5824?4:1),"camp reward "+q);
+        Reload();
+        Need(!Claim(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"saved once "+q);
+    }
+    Need(Send(rescue,"accept",0,giver,desk,0),"rescue accept");
+    No(s.QuestAccept(Op(),leaflet,giver),"rescue required");
+    feet=ambush;
+    Need(!Enter() && !Save(),"before child");
+    feet=child;
+    Need(Send(rescue,"talk",1,1003976,4102003,2),"child briefing");
+    Need(!Enter() && !s.QuestFieldSpawns(Op()).Any(),"too far");
+    feet=ambush;
+    zone=140;
+    Need(!Enter(),"wrong zone");
+    zone=145;
+    Need(!Enter(4102002) && Enter() && !Enter() && !Save(),"trigger once");
+    Reload();
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    var order=index%2==0?new[]{0,1}:new[]{1,0};
+    int n=0;
+    foreach(int i in order)
+    {
+        field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
+            skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+            id=>id==145?Path.Combine(root,"data/original-client/spawns/145.json"):null)
+            {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+             NonceSource=()=>"camp-"+job+"-"+i};
+        var career=s.GetCharacter("test-owner",actor).Career;
+        long tick=1;
+        field.EnterAt(career,145,feet,0,tick);
+        host.RefreshSpawns();
+        var mobs=field.QuestMonsters(actor);
+        Need(mobs.Count==2-n && field.QuestSpawnIssues.Count==0,"camp enemies "+string.Join(",",field.QuestSpawnIssues));
+        var mob=mobs.Single(m=>m.BNpcNameId==1218+i);
+        Need(QuestHost.TryEventIdentity(mob.Id,out var quest,out var step,out var row) &&
+            (quest,step,row)==(rescue,2,4102012+i),"enemy identity");
+        No(s.QuestEventEnemyKill(Op(),rescue,row,1218+i),"raw camp kill");
+        Need(!host.OnEnemyDefeated(1218+i,"ambient-"+i).Any() &&
+            !host.OnEnemyDefeated(1218+i,"stale-"+i,mob.Id+"0").Any(),"no unrelated kills");
+        bool killed=false;
+        int seen=0;
+        while(tick<60*180 && !killed)
+        {
+            field.Tick(++tick);
+            if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+                field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+            foreach(var death in field.KillEvents.Skip(seen).ToArray())
+            {
+                seen++;
+                if(death.MonsterId!=mob.Id) continue;
+                var key=death.MonsterId+"-"+death.Generation;
+                Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                    !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"distinct ambush death");
+                killed=true;
+            }
+        }
+        field.Leave(actor,"camp-reload",tick);
+        field=null;
+        Reload();
+        n++;
+        Need(killed && Active(rescue).Seq==2 && Count(rescue,"UI8BL")==n &&
+            s.QuestFieldSpawns(Op()).Count==2-n,"persisted defeat "+job+"/"+row);
+        if(n==1) Need(!Save(),"cannot rescue yet");
+    }
+    feet=target;
+    Need(!Save(10) && !Save(cancel:true) && Save() && !Save() && Active(rescue).Seq==255,"rescue confirmation");
+    Report(rescue,250,[3332,3334,5824]);
+    Need(Send(leaflet,"accept",0,giver,desk,0),"leaflet accept");
+    feet=contact;
+    Need(Send(leaflet,"talk",1,1003977,4102113,1),"leaflet briefing");
+    bool Take(int site=3975264,int result=1)=>Send(leaflet,"interact",2,0,site,2,2001410,result);
+    Need(!Take(),"paper too far");
+    feet=paper;
+    Need(!Take(3975270) && !Take(result:0) && Take() && !Take(),"paper once");
+    Reload();
+    bool Show(int count=1,int result=1,int item=2000390)=>Send(leaflet,"hand-over",3,1003977,4102113,6,
+        count:count,result:result,item:item);
+    bool Pass()=>Send(leaflet,"hand-over",4,1004323,4102116,8);
+    Need(Count(leaflet,"UI8BH")==1 && !Show(),"leaflet carried");
+    feet=witness;
+    Need(!Pass(),"show before passing on");
+    feet=contact;
+    Need(!Show(2) && !Show(result:0) && !Show(item:2000517) && Show(),"first trade");
+    Reload();
+    Need(!Show() && Count(leaflet,"UI8BH")==1,"paper preserved");
+    feet=witness;
+    Need(Pass() && !Pass(),"second trade");
+    Reload();
+    Need(Active(leaflet).Seq==5 && Count(leaflet,"UI8BH")==0,"paper consumed");
+    feet=debrief;
+    Need(Send(leaflet,"talk",5,1003978,4102115,13),"leaflet debrief");
+    Report(leaflet,238,[3784,3788,5825]);
+    Need(new[]{66156,66157,66158}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"camp progress");
+    Console.WriteLine($"PASS camp {job} order={order[0]}{order[1]} both field kills, rescue, leaflet and rewards");
+}
+
 void BurialRun(string job,QuestCatalog cat,int index)
 {
     const int id=66156, giver=1003929, keeper=1005136, orson=1003969, item=2000517;
@@ -6232,7 +6400,9 @@ QuestCatalog RecoveryCatalog(bool includeDungeons)
 {
     foreach(var key in new[]{"OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_TRADE_MULTI","OF_QUEST_VARS"})
         Environment.SetEnvironmentVariable(key,"1");
-    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(includeDungeons?"65781,66213,66196,":"")+"66154,66156");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(includeDungeons?"65781,66213,66196,":"")+"66154,66156,66157,66158");
+    Environment.SetEnvironmentVariable("OF_QUEST_RANGE","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK","1");
     Environment.SetEnvironmentVariable("OF_QUEST_EOBJ","1");
     Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","1");
     Environment.SetEnvironmentVariable("OF_QUEST_VARS_SEED","1");
@@ -6244,7 +6414,14 @@ QuestCatalog RecoveryCatalog(bool includeDungeons)
     Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","0");
     Need(plain.Find(66156)==null && ReadRecovery("burial-off").Find(66156)==null,"objects required");
     Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_RANGE","0");
+    Need(plain.Find(66157)==null && ReadRecovery("rescue-off").Find(66157)==null,"range required");
+    Environment.SetEnvironmentVariable("OF_QUEST_RANGE","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","0");
+    Need(plain.Find(66158)==null && ReadRecovery("leaflet-off").Find(66158)==null,"handover required");
+    Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","1");
     var catalog=ReadRecovery("recovery-on");
+    Need(catalog.Find(66157) is {IsTrial:true} && catalog.Find(66158) is {IsTrial:true},"camp trials");
     Need(catalog.Find(66156) is {IsTrial:true,Vars:not null},"burial enabled");
     Need(catalog.Find(66154) is {IsTrial:true} def && def.Step(1) is {Type:"station-proof",Kills.Count:0},"recovery enabled");
     return catalog;
@@ -6371,6 +6548,7 @@ void RecoveryRun(string job,QuestCatalog cat,int permutation)
     Need(new[]{66046,66154,66155}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"letters saved");
     Console.WriteLine($"PASS recovery {job} order={order} combat={permutation<6} through 66155");
     BurialRun(job,cat,permutation);
+    CampRun(job,cat,permutation);
 }
 
 void CheckRecovery(string job,string order)

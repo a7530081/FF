@@ -386,6 +386,17 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id is 66157 or 66158 &&
+                (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json")) ||
+                 (id==66157 ? new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS"}
+                             : new[]{"OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_TRADE_MULTI"})
+                    .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
+                 !Reimagined.Runs.QuestVars.SeedOn))
+            {
+                say($"QUEST TRIAL: {id} requires camp scenes and corresponding range/enemy or object/trade switches");
+                continue;
+            }
             if (id==66156 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || !Reimagined.Runs.QuestVars.SeedOn ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66156.json"))))

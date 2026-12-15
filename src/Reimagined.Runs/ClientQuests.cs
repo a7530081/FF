@@ -169,6 +169,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="eobj-interact" && q is {Id:66158,IsTrial:true} ? LeafletReady(q) :
         capability=="eobj-interact" && q is {Id:66156,IsTrial:true} ? BurialReady(q) :
         capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
             ? Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
@@ -178,6 +179,18 @@ public sealed class QuestCatalog
                   ? q.Step(2) is {Type:"instance-entry",DutyClearCfcId:2} && q.InstanceCfcIds.SequenceEqual([2])
                   : q.Step(4) is {Type:"instance-entry",DutyClearCfcId:4} && q.InstanceCfcIds.SequenceEqual([4]))
             : Served(capability) && (capability != QuestBattlePrompt.Capability || Battles.Served(q.Id));
+
+    internal static bool LeafletReady(QuestDef q) =>
+        QuestVars.On && QuestVars.SeedOn && TradeMulti.On && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        q.Previous.SequenceEqual([66157]) && q.IssuerNpc==1003929 && q.ReceiverNpc==1003929 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1003977]} &&
+        q.Step(2) is {Type:"interact-eobj"} paper && paper.TargetEobjPlacements.SetEquals([(2001410,3975264)]) &&
+        q.Step(3) is {Type:"deliver-item",TargetNpcs:[1003977]} && q.Step(4) is {Type:"deliver-item",TargetNpcs:[1004323]} &&
+        q.Step(5) is {Type:"talk",TargetNpcs:[1003978]} &&
+        q.Vars?.At(3)?.Items is [{EventItemId:2000390,Var:"UI8BH",Seed:1}] &&
+        q.Vars?.At(4)?.Items is [{EventItemId:2000390,Var:"UI8BH",Seed:1}];
 
     internal static bool BurialReady(QuestDef q) =>
         QuestVars.On && QuestVars.SeedOn && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
@@ -540,6 +553,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65872 && (!q.IsTrial || !Catalog.Battles.Served(q.Id) ||
             q.Step(1) is not {Type:"quest-battle",QuestBattleId:39,TargetNpcs:[1003816]} || q.NextSeq(1)!=255))
             return "captain-route-unavailable";
+        if (q.Id==66158 && q.IsTrial && !QuestCatalog.LeafletReady(q)) return "leaflet-route-unavailable";
         if (q.Id==66156 && q.IsTrial && !QuestCatalog.BurialReady(q)) return "burial-route-unavailable";
         if (StoneRoute(q) && !StoneReady(q)) return "stone-route-unavailable";
         if (q.Id==65843 && q.IsTrial && q.Step(1) is {Type:"kill"} ore && !OreStep(ore)) return "ore-invalid-placement";
@@ -1440,6 +1454,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             return (true,null,View(q.Id,p));
         }
         // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
+        if (q.Id==66158 && q.IsTrial && (!QuestCatalog.LeafletReady(q) || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
+            (p.Seq,npc) is not ((3,1003977) or (4,1004323)))) return (false,"wrong-leaflet-trade",null);
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.HandOverMulti(q, p, npc);
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
