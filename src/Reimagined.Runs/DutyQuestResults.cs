@@ -2,11 +2,13 @@ using System.Text.Json;
 
 namespace Reimagined.Runs;
 
+public sealed record DutyReturnReceipt(int Quest, int Cfc, int Instance, int Territory, int Sequence, int Destination);
+
 /// <summary>Projects confirmed duty results onto the native quest step. The caller must already have
 /// confirmed the session's victory; a death, withdrawal or attempt to enter is not a result.</summary>
 public sealed class DutyQuestResults
 {
-    private sealed record Contract(int Territory, int Quest, int[] Sequences);
+    private sealed record Contract(int Territory, int Quest, int[] Sequences, int ReturnTo);
     private readonly Dictionary<(int Cfc, int Quest), Contract> contracts = [];
 
     public DutyQuestResults(string contractDirectory, bool? multiQuest = null)
@@ -30,7 +32,20 @@ public sealed class DutyQuestResults
             // Keep the original numbered contract active when extension contracts are disabled.
             if (!enabled && File.Exists(Path.Combine(contractDirectory, $"{cfc}.json"))
                 && Path.GetFileName(file) != $"{cfc}.json") continue;
-            contracts.Add((cfc, quest), new Contract(territory, quest, sequences));
+            int returnTo = 0;
+            if (quest is 66726 or 69421)
+            {
+                var returns = row.GetProperty("objectives").EnumerateArray()
+                    .Where(o => o.GetProperty("result").GetInt32() == 5020000).ToArray();
+                if ((quest,cfc,territory) is not ((66726,66,1067) or (69421,77,374))
+                    || !sequences.SequenceEqual([quest == 66726 ? 7 : 5]) || row.GetProperty("partySize").GetInt32()!=8
+                    || returns.Length!=1 || returns[0].GetProperty("seq").GetInt32()!=sequences[0]+1
+                    || returns[0].GetProperty("acceptsClear").GetBoolean()
+                    || !returns[0].GetProperty("territories").EnumerateArray().Select(t=>t.GetInt32()).SequenceEqual([152]))
+                    throw new InvalidDataException($"Invalid native return {file}");
+                returnTo = 152;
+            }
+            contracts.Add((cfc, quest), new Contract(territory, quest, sequences, returnTo));
         }
     }
 
@@ -52,12 +67,37 @@ public sealed class DutyQuestResults
                 || !match.Sequences.Contains(progress.Seq) || catalog.Find(id) is not { } quest
                 || !quest.InstanceCfcIds.Contains(duty.Cfc) || quest.Step(progress.Seq) is not { } source
                 || (source.DutyClearCfcId is int specified && specified != duty.Cfc)
-                || (id == 66897 && (source.Type != "instance-entry" || duty.TotalPlayers != 8))) continue;
+                || ((id == 66897 || match.ReturnTo!=0) && (source.Type != "instance-entry" || duty.TotalPlayers != 8))
+                || (match.ReturnTo!=0 && !ValidReturn(quest,progress.Seq+1,duty.Cfc))) continue;
             projected.Add(quest with { Steps = quest.Steps.Select(step => step.Seq == progress.Seq
                 ? step with { Type = "instance-entry", DutyClearCfcId = duty.Cfc } : step).ToList() });
         }
         if (projected.Count == 0) return [];
         var isolated = new QuestCatalog(projected, new Dictionary<int, HashSet<int>>());
-        return new QuestRules(isolated).ProjectDutyClear(log, duty.Cfc, observedTerritory);
+        var moved = new QuestRules(isolated).ProjectDutyClear(log, duty.Cfc, observedTerritory);
+        foreach (var (id,entry) in moved)
+            if (contracts[(duty.Cfc,id)].ReturnTo is >0 and var destination)
+                log.Active[id].PendingDutyReturn = new(id,duty.Cfc,observedInstance,observedTerritory,entry.Seq,destination);
+        return moved;
+    }
+
+    private static bool ValidReturn(QuestDef quest, int seq, int cfc) =>
+        quest.InstanceCfcIds.SequenceEqual([cfc]) && quest.NextSeq(seq-1)==seq &&
+        quest.Step(seq) is {Type:"instance-entry",DutyClearCfcId:null} &&
+        quest.NextSeq(seq)==255 && quest.Step(255)?.Type=="report";
+
+    // Trusted server observations only. Leaving a duty does not in itself prove arrival.
+    public QuestEntry? ArrivedAfterDuty(QuestCatalog catalog, ClientQuestLog log, int questId,
+        int departedInstance, int observedTerritory)
+    {
+        if (departedInstance<=0 || !log.Active.TryGetValue(questId,out var p) ||
+            p.PendingDutyReturn is not {} r || r.Quest!=questId || r.Instance!=departedInstance ||
+            r.Sequence!=p.Seq || r.Destination!=observedTerritory ||
+            !contracts.TryGetValue((r.Cfc,questId),out var match) || match.ReturnTo<=0 ||
+            match.ReturnTo!=observedTerritory || match.Territory!=r.Territory ||
+            !match.Sequences.Contains(p.Seq-1) || catalog.Find(questId) is not {} q ||
+            !ValidReturn(q,p.Seq,r.Cfc)) return null;
+        QuestRules.Advance(q,p);
+        return QuestRules.View(questId,p);
     }
 }

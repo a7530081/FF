@@ -457,6 +457,8 @@ public sealed class QuestProgress
     public int Seq { get; set; }
     public int Flags { get; set; }
     public int AcceptJob { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DutyReturnReceipt? PendingDutyReturn { get; set; }
     public SortedDictionary<string, int> Counters { get; set; } = new(StringComparer.Ordinal);
     /// <summary>E25-B: targets already credited on the current multi-target step (IC-QSTEP-1); null otherwise, so older saves keep their bytes.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -1300,6 +1302,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         var before = QuestVars.Keep ? new Dictionary<string, int>(p.Counters) : null;
         p.Seq = q.NextSeq(p.Seq) ?? 255;
+        p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
         if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
@@ -1478,6 +1481,9 @@ public sealed class QuestRules(QuestCatalog catalog)
                 // result. The second waits for a separate return to territory 152.
                 && (qid != 66726 || (p.Seq == 7 && cfcId == 66 && clearedTerritory == 1067
                     && step.DutyClearCfcId == 66 && q.NextSeq(7) == 8))
+                // 69421 also needs an independent return, never a second clear.
+                && (qid != 69421 || (p.Seq == 5 && cfcId == 77 && clearedTerritory == 374
+                    && step.DutyClearCfcId == 77 && q.NextSeq(5) == 6))
                 // 66897 requires the projected result, never just a CFC notification.
                 && (qid != 66897 || (p.Seq == 1 && cfcId == 72 && clearedTerritory == 281
                     && step.DutyClearCfcId == 72 && q.NextSeq(1) == 255 && q.Step(255)?.Type == "report"))

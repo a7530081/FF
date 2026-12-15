@@ -188,6 +188,71 @@ Check("66726 CFC 66 needs a cleared contract and advances only 7 to 8", () =>
     Eq(0, contracts.Apply(catalog, log, session, territory).Count, "duplicate result");
     Eq(0, rules.DutyCleared(log, cfc).Count, "no skip over second instance-entry");
     Eq(8, progress.Seq);
+    True(contracts.ArrivedAfterDuty(catalog,log,id,1,1067)==null);
+    session.Leave();
+    Eq(255,contracts.ArrivedAfterDuty(catalog,log,id,1,152)!.Seq);
+    True(progress.PendingDutyReturn==null);
+});
+
+Check("69421 one eight-player clear and independent territory 152 return survive reload", () =>
+{
+    const int id=69421, cfc=77, territory=374, instance=23;
+    using var raw=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(project,"data/original-client/quests/definitions-e25d.json")));
+    var row=raw.RootElement.GetProperty("quests").EnumerateArray().Single(q=>q.GetProperty("questId").GetInt32()==id);
+    var copy=Path.Combine(Dir("ramuh-result"),"playable.json");
+    File.WriteAllText(copy,JsonSerializer.Serialize(new { quests=new[]{row} }));
+    var catalog=QuestCatalog.Load(copy);
+    var quest=catalog.Find(id)!;
+    True(quest.Previous.SequenceEqual([66984]));
+    var contracts=new DutyQuestResults(Path.Combine(project,"data/original-client/duties/result-contracts"));
+    var log=new ClientQuestLog();
+    var progress=new QuestProgress{Seq=5};
+    log.Active[id]=progress;
+    var def=new DutyDef(cfc,"fixture",territory,8,1,1,10,0,[new DutyBoss("final",1,"fixture")],[],null,null,0);
+    var session=new DutySession(def,instance,[],(152,0,0,0,0));
+    var rules=new QuestRules(catalog);
+    Eq(0,rules.DutyCleared(log,cfc).Count);
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count);
+    session.Enter(0);
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count);
+    session.BossDown(1);
+    foreach(var bad in new[]{def with {TotalPlayers=4},def with {Cfc=72},def with {Territory=281}})
+    {
+        var other=new DutySession(bad,instance,[],(152,0,0,0,0));
+        other.Enter(0);
+        other.BossDown(1);
+        Eq(0,contracts.Apply(catalog,log,other,bad.Territory,instance).Count);
+    }
+    Eq(0,contracts.Apply(catalog,log,session,152,instance).Count);
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance+1).Count);
+    Eq(5,progress.Seq);
+    progress.Seq=6;
+    True(contracts.ArrivedAfterDuty(catalog,log,id,instance,152)==null,"no receipt");
+    progress.Seq=5;
+    Eq(6,contracts.Apply(catalog,log,session,territory,instance).Single().Entry.Seq);
+    log=JsonSerializer.Deserialize<ClientQuestLog>(JsonSerializer.Serialize(log))!;
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count);
+    Eq(0,rules.DutyCleared(log,cfc).Count);
+    session.Leave();
+    True(contracts.ArrivedAfterDuty(catalog,log,id,instance,territory)==null);
+    True(contracts.ArrivedAfterDuty(catalog,log,id,instance+1,152)==null);
+    Eq(6,log.Active[id].Seq);
+    Eq("not-ready",rules.CompleteBlock(log,quest,1009097));
+    var held=log.Active[id].PendingDutyReturn!;
+    foreach(var bad in new[]{held with {Cfc=66},held with {Quest=66726},held with {Territory=1067},
+        held with {Sequence=5},held with {Destination=374}})
+    {
+        log.Active[id].PendingDutyReturn=bad;
+        True(contracts.ArrivedAfterDuty(catalog,log,id,instance,152)==null);
+        Eq(6,log.Active[id].Seq);
+    }
+    log.Active[id].PendingDutyReturn=held;
+    Eq(255,contracts.ArrivedAfterDuty(catalog,log,id,instance,152)!.Seq);
+    True(log.Active[id].PendingDutyReturn==null);
+    True(contracts.ArrivedAfterDuty(catalog,log,id,instance,152)==null);
+    True(!log.Completed.Contains(id),"report remains required");
+    True(rules.CompleteBlock(log,quest,1009097)==null);
+    True(rules.CompleteBlock(log,quest,1009098)!=null);
 });
 
 Check("66897 CFC 72 requires a matching cleared session and advances only 1 to report", () =>
@@ -262,6 +327,31 @@ Check("66897 CFC 72 requires a matching cleared session and advances only 1 to r
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+Check("66989 requires 69421, two ordered talks, reload and one payout", () =>
+{
+    const int id=66989;
+    var path=Path.Combine(Dir("after-ramuh"),"careers.json");
+    var s=new RunService(skills,path);
+    s.AttachItems(cat,starters);
+    s.AttachQuests(plain,shops);
+    s.CreateCharacter(Op(),"MRD");
+    s.GrantCareerExperience(Op(),"MRD",Enumerable.Range(1,49).Sum(RunService.CareerExperienceToNext));
+    True(!s.QuestAccept(Op(),id,1009097).Accepted);
+    s.QuestGrant(Op(),[69421]);
+    True(s.QuestAccept(Op(),id,1009097).Accepted);
+    True(!s.QuestTalk(Op(),id,1009096).Accepted);
+    True(s.QuestTalk(Op(),id,1003027).Accepted);
+    s=new RunService(skills,path);
+    s.AttachItems(cat,starters);
+    s.AttachQuests(plain,shops);
+    True(!s.QuestComplete(Op(),id,1008969,-1).Accepted);
+    True(s.QuestTalk(Op(),id,1009096).Accepted);
+    var result=s.QuestComplete(Op(),id,1008969,-1);
+    True(result.Accepted && result.Reward?.Gil==658);
+    True(!s.QuestComplete(Op(),id,1008969,-1).Accepted);
+    True(s.GetQuestSnapshot(Op()).Completed.Contains(id));
+});
+
 Check("65949 trial is opt-in with three talk stages", () =>
 {
     var root = Dir("limsa-trial");
