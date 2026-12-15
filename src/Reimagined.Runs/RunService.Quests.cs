@@ -203,6 +203,9 @@ public sealed partial class RunService
         if (log.Active.GetValueOrDefault(65589) is {Seq:3 or 4} fourth &&
             rules.Catalog.Find(65589) is {} fourthQuest && FourthReady(fourthQuest) && RestoreFourth(fourth) is {} currentFourth)
             result.AddRange(currentFourth.Remaining);
+        if (log.Active.GetValueOrDefault(65900) is {Seq:2} market &&
+            rules.Catalog.Find(65900) is {} marketQuest && MarketReady(marketQuest))
+            AddTrailEnemies(MarketRoute,market,result);
         if (log.Active.GetValueOrDefault(65613) is {Seq:5} harriers &&
             rules.Catalog.Find(65613) is {} harriersQuest && HarriersReady(harriersQuest))
             AddTrailEnemies(HarriersRoute,harriers,result);
@@ -434,7 +437,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !HarriersReady(q) && !FrostReady(q) && !StrikeReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !MarketReady(q) && !HarriersReady(q) && !FrostReady(q) && !StrikeReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

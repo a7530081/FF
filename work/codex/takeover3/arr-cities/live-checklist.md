@@ -422,7 +422,11 @@ OF_QUEST_TRIAL 含 65618，OF_SCHOLAR、OF_QUEST_EOBJ、OF_QUEST_EOBJ_SPAWN、OF
 
 ## 2.5 艾奧傑亞的支柱 65899
 
-僅離線。OF_QUEST_TRIAL 含 65899，OF_PILLARS、OF_QUEST_VARS、OF_SCENES_NEW 設 1，保留初始化與完整判定。先查角色真伊弗利特、真泰坦、真迦樓羅的通關紀錄，再向敏菲利亞接取。核對少一場能否接取、過場 694、里奧爾場 3 尾淡出恢復、伊爾伯德場 6 回覆與 802 Gil。三場歷史為推定，目前缺少正式戰鬥結算，未開放實機。下一站 65900。
+僅離線。OF_QUEST_TRIAL 含 65899，OF_PILLARS、OF_QUEST_VARS、OF_SCENES_NEW 設 1，保留初始化與完整判定。先查角色真伊弗利特、真泰坦、真迦樓羅的通關紀錄，再向敏菲利亞接取。核對少一場能否接取、過場 694、里奧爾場 3 尾淡出恢復、伊爾伯德場 6 回覆與 802 Gil。三場歷史為推定，目前缺少正式戰鬥結算，未開放實機。
+
+## 2.5 黑市交易 65900
+
+目前僅伺服器離線試驗，前端未接入。OF_QUEST_TRIAL 含 65900，OF_MARKET、OF_QUEST_VARS、OF_QUEST_VARS_SEED、OF_SCENES_NEW、OF_QUEST_EVENT_ENEMIES、OF_QUEST_EOBJ、OF_QUEST_EOBJ_SPAWN 設 1，保留完整判定。區 145 接取場 0→1、場 3 與 4。核對四敵是否於場 4 結束出現、三名護衛與一名隊長名牌、最後一擊後的任務更新。場 8、9 為戰鬥提示。待驗 2005112@5581446 等待動作 12 與場 11 的銜接、1010849@5580513 場 12 交件、兩次尾淡出和 958 Gil。下一站 65901。
 
 ## 格里達尼亞
 

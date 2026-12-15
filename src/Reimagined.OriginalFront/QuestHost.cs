@@ -348,6 +348,37 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool MarketTrial { get; init; }
+    internal Func<IEnumerable<string>>? MarketCorpses { get; init; }
+
+    private bool MarketSite(string action,JsonObject m)
+    {
+        if (!MarketTrial || !RunService.MarketEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=145 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || I("eventItem")!=0 ||
+            (action!="interact" && (I("eventAction")!=0 || I("eobj")!=0)) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65900 && e.Seq==seq)))
+            return false;
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1010845,5572612,1) when (int?)m["previousScene"]==0 &&
+                m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1=>new(-17.218f,-10.0151f,-18.4819f),
+            ("talk",1,1010846,5580511,3) when empty=>new(349.11f,23.12f,103.83f),
+            ("talk",2,1010847,5580512,4) when empty=>new(333.6079f,-11.1239f,141.5884f),
+            ("interact",3,0,5581446,11) when empty && I("eobj")==2005112 && I("eventAction")==12
+                =>new(199.7179f,-14.7115f,162.4899f),
+            ("complete",255,1010849,5580513,12) when (int?)m["choice"]==-1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==0
+                =>new(192.4271f,-27.4823f,199.3513f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool HarriersTrial { get; init; }
     internal Func<IEnumerable<string>>? HarriersCorpses { get; init; }
 
@@ -1743,6 +1774,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==65610 => runs.Strike(op("strike-range"),name,I("instance")),
                         "interact" when q==65610 => runs.QuestInteract(op("strike-search"),q,I("eobj"),I("instance"),I("eventAction")),
                         "hand-over" when q==65610 => runs.QuestHandOver(op("strike-trade"),q,npc,I("eventItem")),
+                        _ when q==65900 && name!="abandon" && !MarketSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-market-site",null,false,false,null,[]),
+                        "talk" when q==65900 && I("seq")==2 => runs.Market(op("market-trigger"),name,I("instance")),
+                        "interact" when q==65900 => runs.QuestInteract(op("market-wait"),q,I("eobj"),I("instance"),I("eventAction")),
                         _ when q==65613 && name!="abandon" && !HarriersSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-harriers-site",null,false,false,null,[]),
                         "range" when q==65613 => runs.Harriers(op("harriers-range"),name,I("instance")),
@@ -2209,6 +2244,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || StrikeCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq65610.{seq}.{row}.{life}")) return res;
+                    if (quest==65900 && (!MarketTrial || CurrentTerritory?.Invoke()!=145 || seq!=2 ||
+                        monsterId==null || MarketCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq65900.{seq}.{row}.{life}")) return res;
                     if (quest==65613 && (!HarriersTrial || CurrentTerritory?.Invoke()!=155 || seq!=5 ||
                         monsterId==null || HarriersCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -2257,6 +2296,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65610 ? runs.Strike(op("strike-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==65900 ? runs.Market(op("market-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65613 ? runs.Harriers(op("harriers-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65589 ? runs.Fourth(op("fourth-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66995 ? runs.Frost(op("frost-kill"),"event-enemy-kill",row,bnpcNameId,life)

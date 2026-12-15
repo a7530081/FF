@@ -499,6 +499,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         IceRun(pair.Item1,variant);
         MarshalRun(pair.Item1,variant);
         PillarsRun(pair.Item1,variant);
+        MarketRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6893,6 +6894,107 @@ void CouncilRun(string job,int index)
         Follow(69422,1010010,[1010017,1010018,1010012],1010018,pick,658);
         Follow(69423,1010018,[1010020,1010037,1010038,1009987],1010147,-1,1025);
         Console.WriteLine($"PASS Council {job} through 69423 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void MarketRun(string job,int index)
+{
+    const int q=65900;
+    const string actor="test-character";
+    string[] gates=["OF_MARKET","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65900");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"market-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe market "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"market opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65899),"pillars required");
+        int zone=145;
+        var feet=new System.Numerics.Vector3(-17.218f,-10.015f,-18.482f);
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            MarketTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            MarketCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        var ops=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/codex/takeover3/arr-city-rules/market-ops.json")))!;
+        JsonNode? reply=null;
+        bool Send(int seq,Action<JsonObject>? alter=null)
+        {
+            var req=ops[seq.ToString()]!.DeepClone().AsObject();
+            alter?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            zone=146;
+            Need(!Send(seq),"market wrong territory "+seq);
+            zone=145;
+            Need(!Send(seq,r=>r["instance"]=0) && !Send(seq,r=>r["cancelled"]=true) &&
+                !Send(seq,r=>r["scene"]=8) && !Send(seq,r=>r["result"]=0),"market invalid site "+seq);
+            Need(Send(seq),"market stage "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq),"market duplicate "+seq);
+        }
+        Need(!Send(0,r=>r["raw"]=new JsonArray(0)) && !Send(0,r=>r.Remove("previousScene")),"market offer");
+        Visit(0,feet);
+        Visit(1,new(349.11f,23.12f,103.83f));
+        Need(!s.QuestFieldSpawns(Op()).Any() && !Send(2),"market distant trigger");
+        Visit(2,new(333.6079f,-11.1239f,141.5884f));
+        int[] bases=[363,372,364,2844];
+        var order=Enumerable.Range(0,4).Select(i=>5589283+((index+(index<4?i:4-i))%4)).ToArray();
+        var wait=new System.Numerics.Vector3(199.7179f,-14.7115f,162.4899f);
+        var report=new System.Numerics.Vector3(192.4271f,-27.4823f,199.3513f);
+        for(int i=0;i<4;i++)
+        {
+            feet=wait;
+            Need(!Send(3),"market early wait");
+            feet=report;
+            Need(!Send(255),"market early report");
+            var e=Entry();
+            Need(e.Seq==2 && e.Counters["marketStarted"]==1 && e.Counters["marketKills"]==i,"market progress "+i);
+            var pending=s.QuestFieldSpawns(Op());
+            Need(pending.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(order.Skip(i).Order()),"market remaining "+i);
+            int row=order[i],name=row==5589286?3333:3332;
+            var mob=pending.Single(m=>m.LayoutInstanceId==row);
+            Need(mob.BNpcBaseId==bases[row-5589283] && mob.BNpcNameId==name,"market identity");
+            feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+            field=WesternWorld(s,job,145);
+            string dead=ConfirmFieldDeath(s,field,host,job,feet,q,2,row,name,145);
+            field=null;
+            Reload();
+            Need(!host.OnEnemyDefeated(name,"stale",dead).Any(),"market replayed defeat");
+        }
+        Need(Entry().Seq==3 && !s.QuestFieldSpawns(Op()).Any(),"market clear");
+        feet=wait;
+        Need(!Send(3,r=>r["eventAction"]=1) && !Send(3,r=>r["eobj"]=2005107),"market wrong wait");
+        Visit(3,wait);
+        feet=report;
+        Need(Entry().Seq==255 && !Send(255,r=>r["choice"]=0) && !Send(255,r=>r["raw"]=new JsonArray(0,0)) &&
+            !Send(255,r=>r["scene"]=9) && Send(255),"market report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==958 && reply?["reward"]?["items"] is JsonArray {Count:0},"market reward "+reply);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"market duplicate reward");
+        Console.WriteLine($"PASS Market {job} through 65900 rows={string.Join(",",order)}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

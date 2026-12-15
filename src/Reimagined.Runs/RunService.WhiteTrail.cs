@@ -147,6 +147,49 @@ public sealed partial class RunService
     internal static bool StrikeRecovered(QuestProgress p) => p.Station is {History:{Length:7} history} &&
         history[^1]==StrikeSearch && TrailProgress(StrikeRoute,history[..6],2,out _,out _);
 
+    public static bool MarketEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_MARKET")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" && QuestBattlePrompt.TrialSelected("65900");
+
+    internal static bool MarketReady(QuestDef q) => MarketEnabled &&
+        q is {Id:65900,IsTrial:true,Level:50,Previous:[65899],IssuerNpc:1010845,ReceiverNpc:1010849,Trade:null,
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1010845]}, {Seq:1,Type:"talk",TargetNpcs:[1010846]},
+                {Seq:2,Type:"station-proof",TargetNpcs:[1010847],Kills:[],Qty:0,TodoCounter:null},
+                {Seq:3,Type:"wait-at-location",TargetEobjs:[2005112]}, {Seq:255,Type:"report",TargetNpcs:[1010849]}],
+            Rewards:{Gil:958,ExpFactor:20,Items:[],OptionalItems:[]}} &&
+        q.Steps[3].TargetEobjPlacements.SetEquals([(2005112,5581446)]);
+
+    // Level rows and facing from spawns/145. Names from gap-data-5 are inferred.
+    // The scene-4 trigger is a candidate. Track each distinct placement, not just the shared name.
+    private static StoryQuestSpawn MarketEnemy(int row,int baseId,double x,double y,double z,double yaw) =>
+        new(65900,2,row,baseId==2844?3333:3332,
+            baseId==2844?"\u9ed1\u5e02\u5546\u4eba\u7684\u8b77\u885b\u968a\u9577":"\u9ed1\u5e02\u5546\u4eba\u7684\u8b77\u885b",
+            baseId,50,145,x,y,z,yaw,null,"QST_GaiUse502 inferred name");
+
+    private static readonly FieldTrail MarketRoute = new(65900,2,
+        [
+            MarketEnemy(5589283,363,330.713,-11.7594,141.57,1.6954),
+            MarketEnemy(5589284,372,333.669,-11.111,141.588,2.30182),
+            MarketEnemy(5589285,364,332.35,-11.4602,143.972,2.56623),
+            MarketEnemy(5589286,2844,328.676,-12.2333,145.021,2.05826)
+        ],"talk",MarketReady,(seq,n)=>new(new Stage(1,1,65900,seq,145),n,true,ActionKind.Talk,0,1010847,5580512));
+
+    public QuestOutcome Market(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(MarketRoute,op,kind,row,name,life);
+
+    private static readonly Proof MarketWait = new(new Stage(1,1,65900,3,145),6,true,ActionKind.Search,0,2005112,5581446);
+
+    internal static bool WaitForMarket(QuestProgress p)
+    {
+        if (p.Station is not {History:{} history} journal || !TrailProgress(MarketRoute,history,3,out _,out _)) return false;
+        p.Station=journal with {History=[..history,MarketWait]};
+        return true;
+    }
+
+    internal static bool MarketComplete(QuestProgress p) => p.Station is {History:{Length:6} history} &&
+        history[^1]==MarketWait && TrailProgress(MarketRoute,history[..5],3,out _,out _);
+
     public static bool HarriersEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
         Environment.GetEnvironmentVariable("OF_HARRIERS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&

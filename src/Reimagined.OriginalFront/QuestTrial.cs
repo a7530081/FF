@@ -440,6 +440,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65605 requires traitor scenes, event objects and seeded quest variables");
                 continue;
             }
+            if (id==65900 && (!RunService.MarketEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65900.json"))))
+            {
+                say("QUEST TRIAL: 65900 requires market scenes, enemies and wait object");
+                continue;
+            }
             if (id==65899 && (!QuestRules.PillarsEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65899.json"))))
             {
@@ -865,6 +871,12 @@ public static class QuestTrial
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
                 // Qty in QuestStepDef only counts HUD-backed objectives. Validate the raw group here.
+                if (id==65900 && (q["steps"]?[2]?["todos"] is not JsonArray {Count:1} market ||
+                    (int?)market[0]?["qty"]!=4 || market[0]?["counter"]!=null))
+                {
+                    say("QUEST TRIAL: 65900 expects four enemies without a HUD counter");
+                    continue;
+                }
                 if (id==65613 && (q["steps"]?[5]?["todos"] is not JsonArray {Count:1} group ||
                     (int?)group[0]?["qty"]!=2 || group[0]?["counter"]!=null))
                 {
