@@ -43,6 +43,34 @@ def test():
         print('PASS company handoff',oath,'66049 69392')
 
 
+def greetings():
+    from itertools import permutations
+    q=66245
+    for order in permutations([(2339560,2,0,1),(1146491,3,1,16),(1146486,4,1,1)]):
+        f=flow(152,0,[69392],20,q)
+        transact(f,q,2339530,0,'accept',1,[1])
+        flags=[0]*6
+        for i,(site,head,byte,bit) in enumerate(order):
+            assert talk(f,q,site)==[head]
+            msg,=ret(f,q,head).rules
+            assert msg['op']=='talk'
+            flags[byte]|=bit
+            credit=entry(255 if i==2 else 1,q)
+            credit['vars']=flags.copy()
+            step=f.on_rules(dict(type='quest-result',ctx=msg['ctx'],questId=q,op='talk',accepted=True,entry=credit))
+            assert not scenes(step)
+            f=flow(152,0,[69392],20,q)
+            f.mirror.apply_entry(credit)
+            if i<2:
+                assert not talk(f,q,2339530)
+                repeat=talk(f,q,site)
+                if repeat:
+                    assert not ret(f,q,head).rules
+        transact(f,q,2339530,5,'complete',0,[])
+        print('PASS greetings', [x[1] for x in order])
+
+
 if __name__=='__main__':
     with patch.dict(os.environ,SW,clear=True):
         test()
+        greetings()
