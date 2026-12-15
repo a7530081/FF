@@ -790,6 +790,9 @@ class BridgeConn(e3.E3):
         if pos and self.link and self.in_world and not self.zoning:
             self._forward_pos(pos, time.time())
             self._travel_cast_moved(pos['pos'])
+            flow = getattr(self, 'evflow', None)
+            if flow and getattr(flow, '_attune_alarm', None):
+                self._attune_update(flow, pos['pos'])
         if pos and zoneline_rescue_on():
             self._zoneline_pos(pos)            # E26-enter F3 (OF_ZONELINE_RESCUE=1 only): position ring for the pull-back point
         if op == C_ZONEJUMP:
@@ -990,6 +993,15 @@ class BridgeConn(e3.E3):
         self._conditions_release('cast over: clear the mirrored Casting bit', hold_update=True)
 
     def _events_apply(self, step):
+        flow = getattr(self, 'evflow', None)
+        if flow and hasattr(flow, 'attune_tick'):
+            deadline = next((s.ctx['attune_pending'][0] for s in flow.open.values() if 'attune_pending' in s.ctx), None)
+            if deadline != getattr(flow, '_attune_alarm', None):
+                flow._attune_alarm = deadline
+                if deadline is not None:
+                    tm = threading.Timer(max(0., deadline-time.monotonic())+.01, self._attune_alarm, (flow, deadline))
+                    tm.daemon = True
+                    tm.start()
         quest_hold = bool(getattr(self, 'evflow', None) is not None and getattr(self.evflow, 'using_cutscene_hold', lambda: False)())
         if quest_hold:
             self._scene_hold(True, 'quest cutscene')
@@ -1038,6 +1050,19 @@ class BridgeConn(e3.E3):
         # E26-cutflags: sent only by a host with OF_OPENING_EXIT=1, and only after this front asked for it (opening_exit.tag_rules)
         if oex is not None:
             oex.on_host(self, m)
+
+    def _attune_update(self, flow, pos):
+        if self.evflow is not flow or self.zoning or not self.in_world:
+            return
+        step = flow.attune_tick(time.monotonic(), pos)
+        if step.rules or step.packets:
+            self._events_apply(step)
+
+    def _attune_alarm(self, flow, deadline):
+        with self.lock:
+            if self.evflow is flow and flow._attune_alarm == deadline:
+                flow._attune_alarm = None
+                self._attune_update(flow, self.pos)
 
     def _events_expire(self):
         with self.lock:
@@ -1093,6 +1118,7 @@ class BridgeConn(e3.E3):
                 if st is not None:
                     self._events_apply(st)
             try:
+                self.evflow.attune_position = getattr(self, "pos", None)
                 step = self.evflow.on_client(op, p)
             except Exception:
                 import traceback

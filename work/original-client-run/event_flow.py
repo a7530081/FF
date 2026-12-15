@@ -15,6 +15,8 @@ import json
 import os
 import sys
 import itertools
+import struct
+import math
 import time
 from dataclasses import dataclass, field
 
@@ -1564,6 +1566,9 @@ class EventFlow:
         self.open[s.handler] = s
 
     def _finish(self, s, step, result=FINISH_RESULT):
+        if s.ctx.pop('attune_pending', None) is not None:
+            step.packets.append(('ActorControl', 921, struct.pack('<HxxIIIII', 15, 0x219, 4, 19, 0, 0)))
+            result = 0
         run = s.ctx.get('run')
         if run is not None:
             run.done = True       # the SceneRun must never send its own EventFinish after this one
@@ -2474,7 +2479,40 @@ class EventFlow:
         s.waiting = 'return'
         step.packets.append(pk('EventPlay', ep.event_play(s.target, s.handler, sc['scene'], sc.get('params', ()), sc.get('flags', 0))))
 
+    # E21 probe confirmed the bar, but not which carrier renders it. Opt in per run.
+    def attune_tick(self, now, pos):
+        step = Step()
+        for s in list(self.open.values()):
+            pending = s.ctx.get('attune_pending')
+            if not pending or self.open.get(s.handler) is not s:
+                continue
+            deadline, origin, request = pending
+            if pos is not None and origin is not None and math.dist(origin, pos) >= 1.0:
+                self._finish(s, step, result=0)
+            elif now >= deadline:
+                del s.ctx['attune_pending']
+                s.ctx['attune_cast_id'] = request['id']
+                self._send_rules(s, step, request)
+        return step
+
     def _rules(self, s, step, msg):
+        if msg.get('type') == 'aetheryte-op' and msg.get('op') == 'attune' and msg['id'] not in self.mirror.attuned:
+            mode = os.environ.get('OF_ATTUNE_CAST', '').strip().lower()
+            if mode in ('ac', 'acs'):
+                if any(x.ctx.get('attune_pending') for x in self.open.values()):
+                    self._finish(s, step, result=0)
+                    return
+                if mode == 'ac':
+                    step.packets.append(('ActorControl', 921, struct.pack('<HxxIIIII', 3, 1, 19, 0, 0, 0)))
+                else:
+                    step.packets.append(('ActorControlSelf', 522, ip.actor_control_self(3, 1, 19)))
+                s.waiting = 'attune'
+                s.ctx['attune_pending'] = (time.monotonic()+5., getattr(self, 'attune_position', None), dict(msg))
+                step.notes.append('attune cast: %s id=%d 5s' % (mode, msg['id']))
+                return
+        self._send_rules(s, step, msg)
+
+    def _send_rules(self, s, step, msg):
         msg = dict(msg, ctx=next(self._ctx))
         s.waiting = 'rules'
         s.pending_ctx = msg['ctx']
@@ -2608,6 +2646,8 @@ class EventFlow:
             if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
                 step.notes.append('quest return tail %s stripped' % (list(params[-2:]),))
                 params = list(params)[:-2]
+            if s.waiting == 'attune':
+                return step
             if s.waiting == 'rules':
                 step.notes.append('return while waiting for the rules host ignored')
                 return step
@@ -2809,6 +2849,8 @@ class EventFlow:
             self._apply_quest_msg(msg, step)
         if s is None:
             step.notes.append('%s ctx %s matches no open session' % (t, msg.get('ctx')))
+            return step
+        if s.waiting == 'attune':
             return step
         s.pending_ctx = None
         try:
@@ -4348,6 +4390,20 @@ class EventFlow:
         s.scenes = [dict(scene=0, flags=SCENE_FLAG_MENU, params=[0])]
         self._play_next(s, step)
 
+    def attune_notice(self, s, step, aid):
+        if s.ctx.pop('attune_cast_id', None) == aid:
+            # Never show the teleport tutorial for a shard or repeat it for later destinations.
+            # Scene 3 for shard completion is a separate, unverified visual.
+            try:
+                from e27_teleport_wire import load_aetherytes
+                rows = load_aetherytes()
+            except (ImportError, OSError, ValueError, KeyError, TypeError):
+                step.notes.append('attune: missing travel rows, skipping tutorial')
+                return
+            if rows.get(aid, {}).get('teleportListed'):
+                first = not any(rows.get(other, {}).get('teleportListed') for other in self.mirror.attuned if other != aid)
+                step.packets.append(('EventNotice', 484, struct.pack('<IBBxxI', 0x50000 | aid, 0, 1, int(first))))
+
     def _aetheryte_result(self, s, step, msg):
         aid = s.ctx['aetheryte']
         scenes = [dict(scene=0, flags=SCENE_FLAG_MENU, params=[0])]
@@ -4355,6 +4411,7 @@ class EventFlow:
             self.mirror.attuned.add(aid)
             if msg.get('newlyAttuned'):
                 step.packets.append(('ActorControlSelf', ip.OP['ActorControlSelf'], ip.actor_control_self(ep.ACS_LEARN_TELEPORT, aid, 1)))
+                self.attune_notice(s, step, aid)
                 if self.attune_scene is not None:
                     scenes.insert(0, dict(scene=self.attune_scene, flags=0, params=[]))
         else:

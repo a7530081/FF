@@ -302,6 +302,7 @@ def on_rules(flow, s, step, msg):
         if msg.get('newlyAttuned'):
             import event_flow as evf
             step.packets.append(('ActorControlSelf', evf.ip.OP['ActorControlSelf'], evf.ip.actor_control_self(evf.ep.ACS_LEARN_TELEPORT, aid, 1)))
+            flow.attune_notice(s, step, aid)
         if kind == 'aetheryte-menu':
             _todo(flow, s, step, kind)
             return
