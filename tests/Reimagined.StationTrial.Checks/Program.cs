@@ -113,6 +113,43 @@ Check("duty result contracts isolate shared CFC and quest keys", () =>
     }
 });
 
+Check("66726 CFC 66 needs a cleared contract and advances only 7 to 8", () =>
+{
+    const int id = 66726, cfc = 66, territory = 1067;
+    var source = Path.Combine(project, "data/original-client/quests/e27-gap-data-1/66726.json");
+    var copy = Path.Combine(Dir("moogle-result"), "playable.json");
+    File.WriteAllText(copy, JsonSerializer.Serialize(new { quests = new[] { JsonNode.Parse(File.ReadAllBytes(source)) } }));
+    var catalog = QuestCatalog.Load(copy);
+    var quest = catalog.Find(id)!;
+    foreach (int stage in new[] { 7, 8 })
+    {
+        Eq("instance-entry", quest.Step(stage)!.Type);
+        True(quest.Step(stage)!.DutyClearCfcId is null, "source has no result authority");
+    }
+    var rules = new QuestRules(catalog);
+    var log = new ClientQuestLog();
+    var progress = new QuestProgress { Seq = 7 };
+    log.Active.Add(id, progress);
+    Eq(0, rules.DutyCleared(log, cfc).Count, "raw CFC");
+    Eq(7, progress.Seq);
+    var contracts = new DutyQuestResults(Path.Combine(project, "data/original-client/duties/result-contracts"));
+    // Real contract and quest, synthetic combat only. Boss 1 is a fixture.
+    var def = new DutyDef(cfc, "fixture", territory, 8, 1, 1, 10, 0, [new DutyBoss("final", 1, "fixture")], [], null, null, 0);
+    var session = new DutySession(def, 1, [], (1,2,3,4,5));
+    session.Enter(0);
+    Eq(0, contracts.Apply(catalog, log, session, territory).Count, "entry alone");
+    Eq(7, progress.Seq);
+    session.BossDown(1);
+    Eq(DutyPhase.Cleared, session.Phase);
+    Eq(0, contracts.Apply(catalog, log, session, 152).Count, "wrong observed territory");
+    Eq(7, progress.Seq);
+    Eq(id, contracts.Apply(catalog, log, session, territory).Single().QuestId);
+    Eq(8, progress.Seq);
+    Eq(0, contracts.Apply(catalog, log, session, territory).Count, "duplicate result");
+    Eq(0, rules.DutyCleared(log, cfc).Count, "no skip over second instance-entry");
+    Eq(8, progress.Seq);
+});
+
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }

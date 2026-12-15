@@ -61,9 +61,39 @@ def build():
         expect(defs[f'EVENTRANGE{i}']==r and v['territory']==152 and
                (v['seq'],v['serverEffect'])==((4,'none') if i else (2,'set-counter')), 'range effect')
     hooks = lua['hooks']['IsAcceptEvent']['steps']
-    for seq,key in ((2,'EVENTRANGE0'),(4,'EOBJECT0')):
+    for seq,key in ((2,'EVENTRANGE0'),(4,'EOBJECT0'),(5,'ACTOR7'),(6,'EOBJECT2')):
         expect(any(v['args']==[False] and f'== SEQ_{seq} and' in v.get('condition','') and
                    f'== {key} and 1 <= p1:GetQuestUI8AL' in v['condition'] for v in hooks), 'repeat gate')
+    expect(defs['ACTOR7']==1008277, 'after escort')
+    for i in range(1,7):
+        tail = f'== SEQ_4 and p4 == EVENTRANGE{i} and p0:IsGuardNpcOwner(p1) == false'
+        expect(any(v.get('condition','').endswith(tail) and
+                   v['args']==[False,{'define':'QUALIFICATION_GUARD'}]
+                   for v in lua['hooks']['IsQualified']['steps']), 'escort owner '+str(i))
+    for i in (8,17):
+        expect(any(v['method']=='QuestEventTutorial' and v['args']==[{'define':'ET_GOEI'}]
+                   for v in scenes[i]), 'escort tutorial')
+    expect(scenes[9][0]['textKey'].endswith('KUPLOKOPP_000_028'),'arrival')
+    lost='p0:IsBattleNpcAlive(p1, ENEMY0, true) == false'
+    expect([(v['condition'],v['textKey'][-7:]) for v in scenes[10] if v['method']=='SystemTalk']
+           == [(lost,'000_028'),('not ('+lost+')','100_028')], 'lost vs late')
+    for i in range(11,17):
+        msg,ret=scenes[i]
+        expect(msg['method']=='ScenarioMessage' and msg['textKey'].endswith('_POP_MESSAGE')
+               and msg['condition']=='not (p0:IsBattleNpcTriggerOwner(p1, p2, false, true, true) == true)'
+               and ret['method']=='return' and not ret['args'], 'warning only')
+    contract=read('../duties/result-contracts/66.json')
+    expect((contract['quest'],contract['cfc'],contract['territory'],contract['clearSequence'])==
+           (66726,66,1067,[7]) and not contract['registered'] and contract['finalDeathBinding'] is None,
+           'unregistered result')
+    native=[]
+    for todo in sheet['objectives']['todos']:
+        result={t['id'] for t in todo['targets'] if t['id'] in (5010000,5020000)}
+        if result:
+            token,=result
+            native.append(dict(seq=todo['completesSeq'],result=token,acceptsClear=token==5010000,
+                               territories=sorted({t['territoryId'] for t in todo['levelDetails']})))
+    expect(native==contract['objectives'], 'clear vs return')
     ids = [defs[f'ENEMY{i}'] for i in range(14)]
     expect(ids == [4515258,4515416,4515569,4515570,4515571,4515572,4515578,4515579,
                    4515587,4515588,4515586,4515582,4515580,4515581], 'layout ids')
@@ -98,6 +128,7 @@ def build():
         st.update(type='station-proof',kills=[],interactions=[],scenes=[],targetEobj=[])
     steps[2]['targetEnpc']=[npcs[1008279]]
     steps[4]['targetEobj']=[objects[2003347]]
+    steps[5]['targetEnpc']=[npcs[1008277]]
     steps[6]['targetEobj']=[objects[2003046]]
     steps[255]['interactions']=[v for v in steps[255]['interactions'] if v['headScene']==35]
     steps[255]['targetEnpc']=steps[255]['targetEnpc'][:1]
@@ -108,6 +139,7 @@ def build():
     doc['override']='Held offline. No automatic scene dispatch for steps 2 through 8.'
     q.update(sceneMapFile='trial/scenes/66726.json', sceneDispatch='inferred',
              trial=dict(registrable=False, escort=escort, candidateGroups=candidate,
+                        guardRanges=[rings[i] for i in ranges[1:]], arrivalObject=objects[2003347],
                         optionalObject=objects[2003057], candidateScenes={'2':[3],'3':[8],'4':[17],'5':[20],
                         '6':[24,25],'7':[],'8':[32]}, dutyClearCandidate=dict(seq=7,cfcId=66,returnSeq=8),
                         unverified=['OPEN seq 2 range versus actor, escort start/retry 8/17, protection and path.',
@@ -118,7 +150,55 @@ def build():
     return {'trial/66726.json':q,'trial/scenes/66726.json':doc}
 
 
+def guard_range(row, territory, seq, position, owner, trigger_owner, contains):
+    # Observations only. Never infer an enemy wave or credit from a range.
+    if (territory,seq)!=(152,4) or owner is not True or not contains(row,position):
+        return None
+    return 'warn' if trigger_owner is False else 'observe'
+
+
+def arrival(seq, actor, instance, counter, alive, reached):
+    # reached must be supplied independently. No inferred proximity threshold.
+    if (seq,actor,instance,counter)!=(4,2003347,4550125,0):
+        return None
+    if alive is False:
+        return 'lost'
+    if alive is True and reached is False:
+        return 'late'
+    if alive is True and reached is True:
+        return 'arrival-candidate'
+    return None
+
+
+def replay(q):
+    import sys
+    sys.path.insert(0,str(ROOT.parents[2]/'work/original-client-run'))
+    from range_flow import contains
+    rows=q['trial']['guardRanges']
+    expect([r['shape'] for r in rows]==['box','cylinder','box','box','cylinder','cylinder'],'shapes')
+    for row in rows:
+        def test(pos,owner=True,trigger=False,seq=4,zone=152):
+            return guard_range(row,zone,seq,pos,owner,trigger,contains)
+        p=row['centre']
+        expect(test(p)=='warn' and test(p,trigger=True)=='observe' and test(p,trigger=None)=='observe','warning')
+        expect(not any([test(p,False),test(p,None),test(p,seq=3),test(p,zone=1067)]),'ownership')
+        m=row['matrix']
+        for axis in (0,4,8):
+            for direction in (-1,1):
+                def point(k):
+                    return [m[12+i]+direction*k*m[axis+i] for i in range(3)]
+                expect(test(point(.99))=='warn' and test(point(1.01)) is None,'matrix edge')
+    gate=(4,2003347,4550125,0)
+    expect(arrival(*gate,False,True)=='lost' and arrival(*gate,True,False)=='late'
+           and arrival(*gate,True,True)=='arrival-candidate' and not arrival(*gate,True,None),'arrival')
+    for invalid in [(4,2003057,4517325,0),(4,2003046,4516242,0),(4,2003347,4517325,0),
+                    (4,2003347,4550125,1),(6,2003347,4550125,0)]:
+        expect(not arrival(*invalid,True,True),'wrong object or phase')
+
+
 if __name__=='__main__':
-    for path, data in build().items():
+    result=build()
+    replay(result['trial/66726.json'])
+    for path, data in result.items():
         expect(json.loads(json.dumps(data,allow_nan=False))==data, path)
     print('PASS 66726 in memory. 7 ranges, 1 escort, 13 placements, CFC 66. OPEN host/dispatch/clear.')

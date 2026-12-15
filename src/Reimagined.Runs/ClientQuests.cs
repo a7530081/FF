@@ -1392,11 +1392,18 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     /// <summary>E25-B instance-entry step: a cleared duty (ContentFinderCondition id) advances every active quest whose current step is an
     /// instance-entry step of that duty (records instances, client-sheet). Several quests may wait for the same duty.</summary>
-    public List<(int QuestId, QuestEntry Entry)> DutyCleared(ClientQuestLog log, int cfcId)
+    public List<(int QuestId, QuestEntry Entry)> DutyCleared(ClientQuestLog log, int cfcId) =>
+        ProjectDutyClear(log, cfcId, null);
+
+    internal List<(int QuestId, QuestEntry Entry)> ProjectDutyClear(ClientQuestLog log, int cfcId, int? clearedTerritory)
     {
         var res = new List<(int, QuestEntry)>();
         foreach (var (qid, p) in log.Active)
             if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } step
+                // 66726 has two consecutive entry rows. Only the first accepts a verified
+                // result. The second waits for a separate return to territory 152.
+                && (qid != 66726 || (p.Seq == 7 && cfcId == 66 && clearedTerritory == 1067
+                    && step.DutyClearCfcId == 66 && q.NextSeq(7) == 8))
                 && q.InstanceCfcIds.Contains(cfcId) && (step.DutyClearCfcId is null || step.DutyClearCfcId == cfcId))
             {
                 Advance(q, p);

@@ -50,6 +50,6 @@ public sealed class DutyQuestResults
         }
         if (projected.Count == 0) return [];
         var isolated = new QuestCatalog(projected, new Dictionary<int, HashSet<int>>());
-        return new QuestRules(isolated).DutyCleared(log, duty.Cfc);
+        return new QuestRules(isolated).ProjectDutyClear(log, duty.Cfc, observedTerritory);
     }
 }
