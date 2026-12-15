@@ -147,6 +147,51 @@ public sealed partial class RunService
     internal static bool StrikeRecovered(QuestProgress p) => p.Station is {History:{Length:7} history} &&
         history[^1]==StrikeSearch && TrailProgress(StrikeRoute,history[..6],2,out _,out _);
 
+    public static bool CrossroadsEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        Environment.GetEnvironmentVariable("OF_CROSSROADS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" && QuestBattlePrompt.TrialSelected("65954");
+
+    internal static bool CrossroadsReady(QuestDef q) => CrossroadsEnabled &&
+        q is {Id:65954,IsTrial:true,Level:50,Previous:[65927],IssuerNpc:1010961,ReceiverNpc:1006454,Trade:null,
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1010961]}, {Seq:1,Type:"talk",TargetNpcs:[1009057]},
+                {Seq:2,Type:"talk",TargetNpcs:[1009057]}, {Seq:3,Type:"talk",TargetNpcs:[1006454]},
+                {Seq:4,Type:"station-proof",Kills:[],Qty:0,TodoCounter:null},
+                {Seq:5,Type:"station-proof",Kills:[],Qty:0,TodoCounter:null},
+                {Seq:255,Type:"report",TargetNpcs:[1006454]}],
+            Rewards:{Gil:2000,ExpFactor:20,Items:[],OptionalItems:[]}};
+
+    // ENEMY0..11 identify distinct Level rows in spawns/155. Names are candidates by base.
+    private static readonly FieldTrail CrossroadsRoute = new(65954,5,
+        [
+            new(65954,4,5607264,637,"蜻蜓飛蜥",387,50,155,-505.104,203.515,-378.876,0.21198,null,"QST_GaiUse606 candidate"),
+            new(65954,4,5607265,637,"蜻蜓飛蜥",387,50,155,-492.272,203.067,-379.607,-0.145586,null,"QST_GaiUse606 candidate"),
+            new(65954,4,5607266,637,"蜻蜓飛蜥",387,50,155,-487.072,204.365,-376.597,-0.48464,null,"QST_GaiUse606 candidate"),
+            new(65954,4,5607269,3339,"突擊雙足飛龍",3659,50,155,-497.066,204.1,-376.355,0.103695,null,"QST_GaiUse606 candidate"),
+            new(65954,4,5607271,3339,"突擊雙足飛龍",3659,50,155,-503.502,202.167,-382.467,0.165683,null,"QST_GaiUse606 candidate"),
+            new(65954,4,5607272,3339,"突擊雙足飛龍",3659,50,155,-490.471,202.014,-384.329,-0.193323,null,"QST_GaiUse606 candidate"),
+            new(65954,5,5607212,1849,"丘崗龍鳥",398,50,155,116.515,374.381,-648.592,1.84934,null,"QST_GaiUse606 candidate"),
+            new(65954,5,5607213,1849,"丘崗龍鳥",398,50,155,132.151,375.061,-663.44,-0.480819,null,"QST_GaiUse606 candidate"),
+            new(65954,5,5607214,1849,"丘崗龍鳥",398,50,155,119.121,375.005,-662.336,0.667164,null,"QST_GaiUse606 candidate"),
+            new(65954,5,5607215,1849,"丘崗龍鳥",398,50,155,108.41,374.223,-665.009,0.975762,null,"QST_GaiUse606 candidate"),
+            new(65954,5,5607216,1849,"丘崗龍鳥",398,50,155,120.151,376.259,-671.753,0.404649,null,"QST_GaiUse606 candidate"),
+            new(65954,5,5607217,3337,"部落之首",3658,50,155,104.462,373.617,-678.131,0.72965,null,"QST_GaiUse606 candidate")
+        ],"range",CrossroadsReady,(seq,n)=>new(new Stage(1,1,65954,seq,155),n,true,ActionKind.EnterRange,0,5000000,
+            seq==4 ? 5607357 : 5607356),FirstStage:4);
+
+    public QuestOutcome Crossroads(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(CrossroadsRoute,op,kind,row,name,life);
+
+    internal static bool CrossroadsComplete(QuestProgress p) =>
+        p.Station is {History:{} history} && TrailProgress(CrossroadsRoute,history,6,out _,out _);
+
+    internal static void CrossroadsCounters(QuestProgress p,SortedDictionary<string,int> counters)
+    {
+        if (p.Station is not {History:{} log} || !TrailProgress(CrossroadsRoute,log,p.Seq,out var started,out var kills)) return;
+        counters["crossroadsStarted"]=started?1:0;
+        counters["crossroadsKills"]=kills.Count;
+    }
+
     public static bool InterceptEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
         Environment.GetEnvironmentVariable("OF_INTERCEPT")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&

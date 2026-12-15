@@ -425,6 +425,48 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool CrossroadsTrial { get; init; }
+    internal Func<IEnumerable<string>>? CrossroadsCorpses { get; init; }
+
+    private bool CrossroadsSite(string action,JsonObject m)
+    {
+        if (!CrossroadsTrial || !RunService.CrossroadsEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==131 ? TownPosition?.Invoke() : FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || I("eventItem")!=0 || I("eventAction")!=0 || I("eobj")!=0 || m["items"]!=null ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65954 && e.Seq==seq)))
+            return false;
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        if (action=="range")
+        {
+            // QST_GaiUse606 EVENTRANGE0/1 cylinders from range-triggers.json.
+            if (zone!=155 || !empty || I("listener")!=5000000 || I("npc")!=0 ||
+                I("instance")!=I("levelRow") || I("scene")!=-1) return false;
+            return (seq,I("instance")) switch
+            {
+                (4,5607357)=>Math.Abs(feet.Y-206.3655)<=6 &&
+                    Math.Pow(feet.X+496.698,2)+Math.Pow(feet.Z+363.6956,2)<=36,
+                (5,5607356)=>Math.Abs(feet.Y-374.197)<=6 &&
+                    Math.Pow(feet.X-126.1464,2)+Math.Pow(feet.Z+652.6741,2)<=36,
+                _=>false
+            };
+        }
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",156,0,1010961,5607157,1) when (int?)m["previousScene"]==0 &&
+                m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1=>new(33.28f,20.493f,-655.177f),
+            ("talk",131,1,1009057,4852225,2) or ("talk",131,2,1009057,4852225,6) when empty=>new(-25.488f,38.01f,83.374f),
+            ("talk",155,3,1006454,4262396,8) when empty=>new(-168.823f,304.154f,-328.642f),
+            ("complete",155,255,1006454,4262396,52) when (int?)m["choice"]==-1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==0
+                =>new(-168.823f,304.154f,-328.642f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool InterceptTrial { get; init; }
     internal Func<IEnumerable<string>>? InterceptCorpses { get; init; }
 
@@ -1979,6 +2021,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "interact" when q==65901 => runs.QuestInteract(op("crate-search"),q,I("eobj"),I("instance"),I("eventAction")),
                         "hand-over" when q==65901 => runs.CrateTrade(op("crate-delivery"),npc,I("eventItem"),
                             (int)m["items"]![0]!["count"]!,I("previousScene"),I("scene"),(int)m["raw"]![0]!),
+                        _ when q==65954 && name!="abandon" && !CrossroadsSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-crossroads-site",null,false,false,null,[]),
+                        "range" when q==65954 => runs.Crossroads(op("crossroads-range"),name,I("instance")),
                         _ when q==65904 && name!="abandon" && !InterceptSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-intercept-site",null,false,false,null,[]),
                         "range" when q==65904 => runs.Intercept(op("intercept-range"),name,I("instance")),
@@ -2452,6 +2497,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || StrikeCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq65610.{seq}.{row}.{life}")) return res;
+                    if (quest==65954 && (!CrossroadsTrial || CurrentTerritory?.Invoke()!=155 || seq is not (4 or 5) ||
+                        monsterId==null || CrossroadsCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq65954.{seq}.{row}.{life}")) return res;
                     if (quest==65904 && (!InterceptTrial || CurrentTerritory?.Invoke()!=147 || seq is not (3 or 4) ||
                         monsterId==null || InterceptCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -2508,6 +2557,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65610 ? runs.Strike(op("strike-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==65954 ? runs.Crossroads(op("crossroads-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65904 ? runs.Intercept(op("intercept-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65900 ? runs.Market(op("market-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65613 ? runs.Harriers(op("harriers-kill"),"event-enemy-kill",row,bnpcNameId,life)

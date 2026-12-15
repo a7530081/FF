@@ -1022,6 +1022,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (questId==65610 && RunService.StrikeEnabled && p.Seq==1) RunService.StrikeCounters(p,counters);
         if (questId==65589 && RunService.FourthEnabled && p.Seq is 3 or 4) RunService.FourthCounters(p,counters);
+        if (questId==65954 && RunService.CrossroadsEnabled && p.Seq is 4 or 5) RunService.CrossroadsCounters(p,counters);
         if (questId==65904 && RunService.InterceptEnabled && p.Seq is 3 or 4) RunService.InterceptCounters(p,counters);
         if (questId==65900 && RunService.MarketEnabled && p.Seq==2 && p.Station is {} market)
         {
@@ -1191,6 +1192,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
         if (q.Id==65610 && !RunService.StrikeReady(q)) return "strike-unavailable";
         if (q.Id==65589 && !RunService.FourthReady(q)) return "fourth-unavailable";
+        if (q.Id==65954 && q.IsTrial && !RunService.CrossroadsReady(q)) return "crossroads-unavailable";
         if (q.Id==65904 && !RunService.InterceptReady(q)) return "intercept-unavailable";
         if (q.Id==65900 && !RunService.MarketReady(q)) return "market-unavailable";
         if (q.Id==65613 && !RunService.HarriersReady(q)) return "harriers-unavailable";
@@ -1704,7 +1706,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 65904 or 65900 or 65613 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 65954 or 65904 or 65900 or 65613 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -2277,6 +2279,13 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             if (p.Seq==3) p.Counters["UI8AL"]=0;
             if (p.Seq==4) p.Counters["UI8AH"]=0;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==65954 && q.IsTrial)
+        {
+            if (!RunService.CrossroadsReady(q) || st is not {Type:"talk"} || !st.TargetNpcs.Contains(npc) ||
+                p.Station is not {History.Length:0}) return (false,"invalid-crossroads-talk",null);
+            Advance(q,p);
             return (true,null,View(q.Id,p));
         }
         if (q.Id==65904)
@@ -3019,6 +3028,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "strike-incomplete";
         if (q.Id==65589 && (!RunService.FourthReady(q) || npc!=1010078 || !RunService.FourthComplete(p)))
             return "fourth-incomplete";
+        if (q.Id==65954 && q.IsTrial && (!RunService.CrossroadsReady(q) || p.Seq!=255 || npc!=1006454 || !RunService.CrossroadsComplete(p)))
+            return "crossroads-incomplete";
         if (q.Id==65904 && (!RunService.InterceptReady(q) || p.Seq!=255 || npc!=1006646 || !RunService.InterceptComplete(p)))
             return "intercept-incomplete";
         if (q.Id==65900 && (!RunService.MarketReady(q) || p.Seq!=255 || npc!=1010849 || !RunService.MarketComplete(p)))

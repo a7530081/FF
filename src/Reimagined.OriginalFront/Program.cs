@@ -290,7 +290,7 @@ public sealed class Bridge : IDisposable
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
             // Offline directors cannot substitute for verified live encounters.
-            QuestTrialIds.Where(id=>id!=65611 && id!=65620 && id!=65624 && id!=65899 && id!=65965 && id!=65905 && id!=65902 && id!=65904 && id!=65901 && id!=65900 && (id!=66337 || manorTrial) && (id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
+            QuestTrialIds.Where(id=>id!=65611 && id!=65620 && id!=65624 && id!=65899 && id!=65965 && id!=65905 && id!=65902 && id!=65954 && id!=65904 && id!=65901 && id!=65900 && (id!=66337 || manorTrial) && (id!=66050 || totoTrial) && (id!=69398 || territories.QuestBattleHost(id,13,232,153)!=null) &&
                 (id!=66318 || territories.QuestBattleHost(id,58,306,146)!=null) &&
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
                     territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)

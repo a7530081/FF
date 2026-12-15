@@ -505,6 +505,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         InterceptRun(pair.Item1,variant);
         RiftRun(pair.Item1,variant);
         OathRun(pair.Item1,variant);
+        CrossroadsRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -7130,6 +7131,149 @@ void CrateRun(string job,int index)
         Reload();
         Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"crate repeated award");
         Console.WriteLine($"PASS Crate {job} through 65901 pickup=1 delivery=1");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void CrossroadsRun(string job,int index)
+{
+    const int q=65954;
+    const string actor="test-character";
+    string[] gates=["OF_CROSSROADS","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65954");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"crossroads-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe crossroads "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"crossroads opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65927),"65927 required");
+        int zone=156;
+        var feet=new System.Numerics.Vector3(33.28f,20.493f,-655.177f);
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            CrossroadsTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,TownPosition=()=>zone==131?feet:null,FieldPosition=()=>zone!=131?feet:null,
+            CrossroadsCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reply=null;
+        bool Send(int seq,Action<JsonObject>? alter=null)
+        {
+            var (action,npc,instance,scene)=seq switch
+            {
+                0=>("accept",1010961,5607157,1),
+                1=>("talk",1009057,4852225,2),
+                2=>("talk",1009057,4852225,6),
+                3=>("talk",1006454,4262396,8),
+                4=>("range",0,5607357,-1),
+                5=>("range",0,5607356,-1),
+                255=>("complete",1006454,4262396,52),
+                _=>throw new ArgumentOutOfRangeException(nameof(seq))
+            };
+            var req=new JsonObject {["type"]="quest-op",["questId"]=q,["seq"]=seq,["result"]=1,
+                ["op"]=action,["npc"]=npc,["instance"]=instance,["scene"]=scene};
+            if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+            if(seq==255){req["choice"]=-1;req["raw"]=new JsonArray(1,0);}
+            if(action=="range"){req["listener"]=5000000;req["levelRow"]=instance;}
+            alter?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            int correct=zone;zone=146;
+            Need(!Send(seq),"crossroads wrong territory "+seq);
+            zone=correct;
+            Need(!Send(seq,r=>r["instance"]=0) && !Send(seq,r=>r["cancelled"]=true) &&
+                !Send(seq,r=>r["scene"]=27) && !Send(seq,r=>r["result"]=0),"crossroads invalid site "+seq);
+            Need(Send(seq),"crossroads stage "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq),"crossroads duplicate "+seq);
+        }
+        Need(!Send(0,r=>r["raw"]=new JsonArray(0)) && !Send(0,r=>r.Remove("previousScene")),"crossroads offer");
+        Visit(0,feet);
+        zone=131;
+        Visit(1,new(-25.488f,38.01f,83.374f));
+        Need(!Send(2,r=>r["scene"]=2),"crossroads stale talk at same NPC");
+        Visit(2,feet);
+        zone=155;
+        var receiver=new System.Numerics.Vector3(-168.823f,304.154f,-328.642f);
+        Visit(3,receiver);
+        var placements=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/trial/65954.json")))!
+            ["trial"]!["eventEnemies"]!.AsArray().Select(x=>x!["eventEnemy"]!["placement"]!).ToDictionary(x=>(int)x["levelId"]!);
+        Need(placements.Count==12,"crossroads distinct placements");
+        int[][] rows=[[5607264,5607265,5607266,5607269,5607271,5607272],[5607212,5607213,5607214,5607215,5607216,5607217]];
+        int[][] bases=[[387,387,387,3659,3659,3659],[398,398,398,398,398,3658]];
+        int[][] names=[[637,637,637,3339,3339,3339],[1849,1849,1849,1849,1849,3337]];
+        System.Numerics.Vector3[] triggers=[new(-496.698f,206.365f,-363.696f),new(126.146f,374.197f,-652.674f)];
+        string? oldDeath=null;
+        for(int phase=0;phase<2;phase++)
+        {
+            int seq=phase+4;
+            var order=Enumerable.Range(0,6).Select(i=>(index+phase+(index<6?i:6-i))%6).ToArray();
+            feet=triggers[1-phase];
+            Need(Entry().Seq==seq && !s.QuestFieldSpawns(Op()).Any() && !Send(seq),"crossroads distant trigger");
+            feet=triggers[phase];
+            Need(!Send(seq,r=>r["listener"]=5010000) && !Send(seq,r=>r["scene"]=phase==0?10:28) &&
+                !Send(seq,r=>r["levelRow"]=phase==0?5607356:5607357),"crossroads invalid trigger");
+            feet=triggers[phase]+new System.Numerics.Vector3(6.2f,0,0);
+            Need(!Send(seq),"crossroads outside radius "+seq);
+            feet=triggers[phase]+new System.Numerics.Vector3(0,6.2f,0);
+            Need(!Send(seq),"crossroads other elevation "+seq);
+            Visit(seq,triggers[phase]);
+            if(phase==1)
+                Need(oldDeath!=null && !host.OnEnemyDefeated(637,"previous",oldDeath).Any(),"crossroads previous squad");
+            for(int i=0;i<6;i++)
+            {
+                feet=receiver;
+                Need(!Send(255),"crossroads early report");
+                var e=Entry();
+                Need(e.Seq==seq && e.Counters["crossroadsStarted"]==1 && e.Counters["crossroadsKills"]==i,
+                    $"crossroads progress {seq} {i}");
+                var pending=s.QuestFieldSpawns(Op());
+                Need(pending.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(order.Skip(i).Select(k=>rows[phase][k]).Order()),
+                    $"crossroads pending {seq} {i}");
+                int k=order[i],row=rows[phase][k],name=names[phase][k];
+                var mob=pending.Single(m=>m.LayoutInstanceId==row);
+                Need(mob.BNpcBaseId==bases[phase][k] && mob.BNpcNameId==name,"crossroads identity "+row);
+                var placement=placements[row];
+                var pos=placement["position"]!;
+                Need(mob.TerritoryId==(int)placement["territoryId"]! && mob.X==(double)pos[0]! &&
+                    mob.Y==(double)pos[1]! && mob.Z==(double)pos[2]! && mob.Yaw==(double)placement["yaw"]!,
+                    "crossroads placement "+row);
+                feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+                field=WesternWorld(s,job,155);
+                string dead=ConfirmFieldDeath(s,field,host,job,feet,q,seq,row,name,155);
+                if(phase==0 && k==1) oldDeath=dead;
+                field=null;
+                Reload();
+                Need(!host.OnEnemyDefeated(name,"stale",dead).Any(),"crossroads replayed defeat");
+            }
+            Need(Entry().Seq==(phase==0?5:255) && !s.QuestFieldSpawns(Op()).Any(),"crossroads clear "+seq);
+        }
+        feet=receiver;
+        Need(!Send(255,r=>r["scene"]=8) && !Send(255,r=>r["choice"]=0) &&
+            !Send(255,r=>r["raw"]=new JsonArray(0,0)) && Send(255),"crossroads report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==2000 && reply?["reward"]?["items"] is JsonArray {Count:0},"crossroads reward "+reply);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"crossroads duplicate reward");
+        Console.WriteLine($"PASS Crossroads {job} through 65954 6+6 distinct rows order={index}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
