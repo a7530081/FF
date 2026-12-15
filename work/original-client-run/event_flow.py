@@ -319,6 +319,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66895 and os.environ.get('OF_GATES')=='1':
+            for key in ('gateRange','gateKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66894 and os.environ.get('OF_SCOUTS')=='1':
             self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
             for key in ('scoutsStarted','scoutsKills','scoutsMask'):
@@ -1138,7 +1141,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1163,7 +1166,12 @@ _CARAVAN_NPCS={
     3:(140,1008640,4622378,[17]),
     255:(130,1008623,4620907,[26]),
 }
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS}
+_GATE_NPCS={
+    0:(138,1006614,4266613,[0,1]),
+    4:(138,1008706,4628697,[43]),
+    255:(138,1008803,4629167,[50]),
+}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -3119,8 +3127,9 @@ class EventFlow:
         if qid in _TRIAL_DIALOGUES and plan.get('trial'):
             seq=act['seq'] if act else 0
             row=_trial_dialogue_site(self,s,seq)
-            if row and any((qid,n) in _UNVERIFIED_TERMINAL_FADE for n in row[3]):
-                step.notes.append('quest %d scene %d: terminal FadeOut recovery OPEN, offline only' % (qid,row[3][0]))
+            blocked=next((n for n in row[3] if (qid,n) in _UNVERIFIED_TERMINAL_FADE),None) if row else None
+            if blocked is not None:
+                step.notes.append('quest %d scene %d: terminal FadeOut recovery OPEN, offline only' % (qid,blocked))
                 self._finish(s,step,result=0)
                 return
             st=self.plans.step(qid,seq)

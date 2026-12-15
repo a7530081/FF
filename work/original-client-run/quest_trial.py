@@ -696,6 +696,25 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66895:
+            required=('OF_GATES','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK',
+                      'OF_QUEST_EVENT_ENEMIES')
+            groups=[(1,4628666,[75,76]),(1,4628667,[78,79]),(2,4628668,[80,81,82,83]),
+                    (2,4628669,[84,85,87,88]),(3,4628672,[92,93,94])]
+            bases={1:2890,2:2892,3:2896}
+            names={1:[2678,2679],2:[2680,2678,2679,2681],3:[2680,2681,2682]}
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66895.json'))
+                    or q['requirements']['previous']!=[66894] or q['level']!=50
+                    or [(s['seq'],[r['levelRow'] for r in s.get('eventRanges',[])]) for s in q['steps']
+                        if s['type']=='station-proof']!=[(1,[4628666,4628667]),(2,[4628668,4628669]),(3,[4628672])]
+                    or [(e.get('seq'),e.get('rangeLevelRow'),e.get('bnpcBaseId'),e.get('bnpcNameId'),
+                         e.get('eventEnemy',{}).get('levelRow')) for e in q['trial'].get('eventEnemies',[])]!=[
+                            (seq,site,bases[seq]+i,names[seq][i],4628600+n)
+                            for seq,site,ids in groups for i,n in enumerate(ids)]):
+                log('TRIAL 66895 requires three gates, five approaches and matching host enemies')
+                continue
         if qid==66894:
             required=('OF_SCOUTS','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK',
                       'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE','OF_QUEST_EVENT_ENEMIES')
@@ -877,8 +896,8 @@ def apply(plans, log=None, root=None):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if (qid,st['seq']) in ((66280,1),(66282,2)):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
-            if qid==66894 and st['seq'] in (1,2,3):
-                continue  # Targeted use, field ambush and no-scene recoveries.
+            if qid in (66894,66895) and st['seq'] in (1,2,3):
+                continue  # Scouts and gates use dedicated triggers.
             if qid==66883 and st['seq'] in (2,6):
                 continue  # Area and two individually routed deliveries.
             if qid in (66882,66888) and st['seq']==2:

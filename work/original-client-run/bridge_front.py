@@ -2642,6 +2642,23 @@ class BridgeConn(e3.E3):
                             self._events_apply(self.evflow.ambush_notice(66728,site,scene))
                     else:
                         tracker.sent.pop(key,None)
+        if (rgf is not None and self.evflow is not None and m.get('questId')==66895
+                and m.get('op')=='range' and self.evflow.table.territory==138
+                and (self.evflow.plans.get(66895) or {}).get('trial')):
+            sent=rgf.tracker_of(self.evflow).sent
+            active=self.evflow.mirror.active.get(66895) or {}
+            seq=active.get('seq')
+            for site,scene in rgf.GATE_SCENES.get(seq,{}).items():
+                key=(66895,seq,site)
+                if sent.get(key)!='server-pos':
+                    continue
+                if (m.get('accepted') and (m.get('entry') or {}).get('quest')==66895
+                        and active.get('gateRange')==site):
+                    sent[key]='confirmed'
+                    if not self.evflow.open:
+                        self._events_apply(self.evflow.ambush_notice(66895,site,scene))
+                else:
+                    sent.pop(key,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==66894
                 and m.get('op')=='range' and self.evflow.table.territory==138
                 and (self.evflow.plans.get(66894) or {}).get('trial')):

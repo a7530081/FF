@@ -691,6 +691,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66895 && RunService.GatesEnabled && p.Seq is >=1 and <=3) RunService.GateCounters(p,counters);
         if (questId==66894 && RunService.ScoutsEnabled && p.Station is {} scouts)
         {
             if (p.Seq==2)
@@ -815,6 +816,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
+        if (q.Id==66895 && q.IsTrial && !RunService.GatesReady(q)) return "gates-unavailable";
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || log.Active.ContainsKey(66893))) return "scouts-unavailable";
         if (q.Id==66888 && (!RunService.CaravanReady(q) || log.Active.ContainsKey(66887))) return "caravan-unavailable";
         if (q.Id==66882 && !RunService.CrystalTheftReady(q)) return "theft-unavailable";
@@ -1264,7 +1266,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1761,6 +1763,14 @@ public sealed class QuestRules(QuestCatalog catalog)
                 return (false,"invalid-inquiry-talk",null);
             Advance(q,p);
             if (p.Seq!=6) p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66895 && q.IsTrial)
+        {
+            if (!RunService.GatesReady(q) || p.Seq!=4 || npc!=1008706 || !RunService.GatesCleared(p))
+                return (false,"gates-incomplete",null);
+            Advance(q,p);
+            p.Counters.Clear();
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66894 && q.IsTrial) return (false,"scout-action-required",null);
@@ -2356,6 +2366,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
         if (q.Id==66883 && q.IsTrial && (!RunService.InquiryReady(q) || npc!=1008616))
             return "inquiry-incomplete";
+        if (q.Id==66895 && q.IsTrial && (!RunService.GatesReady(q) || npc!=1008803 || !RunService.GatesCleared(p)))
+            return "gates-incomplete";
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || npc!=1006614 ||
             p.Station is not {History:{} scoutProof} || RunService.ScoutMask(scoutProof)!=3 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "scouts-incomplete";

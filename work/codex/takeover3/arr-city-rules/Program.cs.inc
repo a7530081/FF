@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,12 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--gates")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    for(int i=0;i<4;i++) GatesRun("PGL",i,true);
+    return;
 }
 if(limsaBattleOnly && args[2]=="--scouts")
 {
@@ -6107,6 +6113,139 @@ void InquiryRun(string job,int index,bool isolated)
     finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
 }
 
+void GatesRun(string job,int index,bool isolated)
+{
+    const int q=66895,leader=1006614;
+    const string actor="test-character";
+    string[] gates=["OF_GATES","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66895");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"gates-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(isolated && index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe gates "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read("on");
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"gates opt-in");
+        var s=Fresh(job,cat,null,!isolated);
+        if(isolated)
+        {
+            RouteLevel(s,job,50);
+            EquipTrialKit(s,job,50);
+            No(s.QuestAccept(Op(),q,leader),"gates without scouts");
+            s.QuestGrant(Op(),[66894]);
+        }
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66894),"gates requires scouts");
+        int zone=138;
+        var start=new System.Numerics.Vector3(65.9025f,-3.1251f,61.447f);
+        var feet=start;
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            GatesTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            GatesCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reward=null;
+        bool Send(string op,int stage,int npc,int site,int scene,int choice=-1,bool cancel=false,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=stage,["npc"]=npc,
+                ["instance"]=site,["scene"]=scene,["result"]=result,["choice"]=choice,["cancelled"]=cancel};
+            if(op=="range"){req["listener"]=5000000;req["levelRow"]=site;}
+            var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        Need(!Send("accept",0,leader,4266613,0,cancel:true) && Send("accept",0,leader,4266613,0),"gates offer");
+        Reload();
+        int[] ranges=[4628666,4628667,4628668,4628669,4628672];
+        int[] scenes=[2,5,15,20,32];
+        System.Numerics.Vector3[] centers=[new(-235.494f,-41.723f,-234.434f),new(-204.723f,-42,-248.499f),
+            new(-241.603f,-42,-305.382f),new(-193.873f,-41.34f,-319.894f),new(-296.694f,-41.715f,-329.537f)];
+        int[][] layouts=[[4628675,4628676],[4628678,4628679],[4628680,4628681,4628682,4628683],
+            [4628684,4628685,4628687,4628688],[4628692,4628693,4628694]];
+        int[] bases=[2890,2890,2892,2892,2896];
+        for(int seq=1;seq<=3;seq++)
+        {
+            int branch=seq==1 ? index%2 : seq==2 ? 2+index/2%2 : 4;
+            bool Reach(int i)=>Send("range",seq,0,ranges[i],scenes[i]);
+            Need(Entry().Seq==seq && Entry().Counters["gateRange"]==0 && !s.QuestFieldSpawns(Op()).Any(),"gates dormant "+seq);
+            feet=centers[branch]+new System.Numerics.Vector3(0,4,0);
+            Need(!Reach(branch),"gates vertical");
+            feet=centers[branch];zone=140;
+            Need(!Reach(branch),"gates zone");
+            zone=138;
+            Need(!Send("range",seq,0,ranges[branch],scenes[branch]+1) &&
+                !Send("range",seq,0,ranges[branch],scenes[branch],cancel:true) && Reach(branch) && !Reach(branch),"gates range "+branch);
+            Reload();
+            if(seq<3)
+            {
+                feet=centers[branch^1];
+                Need(!Reach(branch^1),"cannot switch branch");
+            }
+            var pending=layouts[branch].ToList();
+            if((index+seq)%2==0) pending.Reverse();
+            while(pending.Count>0)
+            {
+                Need(Entry().Seq==seq && Entry().Counters["gateRange"]==ranges[branch] &&
+                    Entry().Counters["gateKills"]==layouts[branch].Length-pending.Count,"gates restore");
+                var mobs=s.QuestFieldSpawns(Op());
+                Need(mobs.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(pending.Order()),"gates pending");
+                int row=pending[0];
+                var mob=mobs.Single(m=>m.LayoutInstanceId==row);
+                Need(mob.BNpcBaseId==bases[branch]+Array.IndexOf(layouts[branch],row),"gate enemy base");
+                feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+                field=WesternWorld(s,job,138);
+                string death=ConfirmFieldDeath(s,field,host,job,feet,q,seq,row,mob.BNpcNameId,138);
+                field=null;
+                pending.RemoveAt(0);
+                Reload();
+                Need(!host.OnEnemyDefeated(mob.BNpcNameId,"stale",death).Any(),"old gate death");
+            }
+        }
+        Need(Entry().Seq==4 && !s.QuestFieldSpawns(Op()).Any(),"gate clearance");
+        feet=new(-404.834f,-32.810f,-297.225f);
+        Need(!Send("talk",4,1008698,4628697,44) && Send("talk",4,1008706,4628697,43),"rendezvous");
+        Reload();
+        bool Pay(int choice)=>Send("complete",255,1008803,4629167,50,choice:choice);
+        int option=index%3;
+        Need(Entry().Seq==255 && !Pay(option),"report location");
+        feet=new(-418.905f,-35.721f,-400.5f);
+        Need(!Pay(-1) && !Pay(3) && Pay(option),"gates choice");
+        Need((long?)reward?["gil"]==2283 && reward?["items"] is JsonArray {Count:1} loot &&
+            (int?)loot[0]?["item"]==new[]{6250,6251,5825}[option] && (int?)loot[0]?["qty"]==(option==2?2:1) &&
+            (bool?)reward?["loot"]?["accepted"]==true,"gates rewards "+reward);
+        Reload();
+        Need(!Pay(option) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"gate payment once");
+        s=Fresh(job,plain,null,true);
+        Yes(s.QuestAccept(Op(),66896,1008803),"leviathan briefing offer");
+        foreach(int npc in new[]{1002694,1008679,1008692})
+        {
+            No(s.QuestComplete(Op(),66896,1008693,-1),"briefing premature report");
+            Yes(s.QuestTalk(Op(),66896,npc),"briefing "+npc);
+            s=Fresh(job,plain,null,true);
+        }
+        Yes(s.QuestComplete(Op(),66896,1008693,-1),"briefing complete");
+        s=Fresh(job,plain,null,true);
+        No(s.QuestComplete(Op(),66896,1008693,-1),"duplicate briefing");
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66896),"briefing persisted");
+        Console.WriteLine($"PASS Gates {job} through 66896 route={index%4} isolated={isolated}");
+    }
+    finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
+}
+
 void ScoutsRun(string job,int index,bool isolated)
 {
     const int q=66894,leader=1006614;
@@ -6529,6 +6668,7 @@ void WhiteTrailRun(string job,QuestCatalog cat,int index)
     InquiryRun(job,index,false);
     WatchRun(job,index,false,true);
     ScoutsRun(job,index,false);
+    GatesRun(job,index,false);
     Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66728");
 }
 

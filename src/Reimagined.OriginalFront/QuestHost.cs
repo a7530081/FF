@@ -228,6 +228,44 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
     }
 
+    internal bool GatesTrial { get; init; }
+    internal Func<IEnumerable<string>>? GatesCorpses { get; init; }
+
+    private bool GatesSite(string action,JsonObject m)
+    {
+        if (!GatesTrial || !RunService.GatesEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=138 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true ||
+            (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eobj")!=0 || I("eventItem")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66895 && e.Seq==seq)))
+            return false;
+        if (action=="range")
+        {
+            if (I("listener")!=5000000 || I("npc")!=0 || I("instance")!=I("levelRow")) return false;
+            bool Inside(double x,double y,double z,double r,double h)=>
+                Math.Abs(feet.Y-y)<=h && Math.Pow(feet.X-x,2)+Math.Pow(feet.Z-z,2)<=r*r;
+            return (seq,I("instance"),I("scene")) switch
+            {
+                (1,4628666,2)=>Inside(-235.4944,-41.72275,-234.4338,5.744725,2.104279),
+                (1,4628667,5)=>Inside(-204.7227,-42,-248.4993,5.517593,1.998371),
+                (2,4628668,15)=>Inside(-241.6027,-42,-305.3816,5.287415,1.957764),
+                (2,4628669,20)=>Inside(-193.8726,-41.34049,-319.8939,5.910845,2.25534),
+                (3,4628672,32)=>Inside(-296.6938,-41.71511,-329.5369,5.52229,1.972016),
+                _=>false
+            };
+        }
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006614,4266613,0)=>new(65.9025f,-3.1251f,61.447f),
+            ("talk",4,1008706,4628697,43)=>new(-404.8342f,-32.8102f,-297.2248f),
+            ("complete",255,1008803,4629167,50) when (int?)m["choice"] is >=0 and <3=>new(-418.9051f,-35.7214f,-400.4998f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool ScoutsTrial { get; init; }
     internal Func<IEnumerable<string>>? ScoutsCorpses { get; init; }
 
@@ -1203,6 +1241,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66883 => runs.QuestRange(op("inquiry-range"),q,I("levelRow"),
                             CurrentTerritory?.Invoke() ?? 0,InquiryFeet(131)),
                         "hand-over" when q==66883 => runs.QuestHandOver(op("inquiry-trade"),q,npc,I("eventItem")),
+                        _ when q==66895 && name!="abandon" && !GatesSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-gate-site",null,false,false,null,[]),
+                        "range" when q==66895 => runs.Gates(op("gate-range"),name,I("instance")),
                         _ when q==66894 && name!="abandon" && !ScoutsSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-scouts-site",null,false,false,null,[]),
                         "range" when q==66894 => runs.Scouts(op("scouts-range"),name,I("instance")),
@@ -1648,6 +1689,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest==66895 && (!GatesTrial || CurrentTerritory?.Invoke()!=138 || seq is <1 or >3 ||
+                        monsterId==null || GatesCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq66895.{seq}.{row}.{life}")) return res;
                     if (quest==66894 && (!ScoutsTrial || CurrentTerritory?.Invoke()!=138 || seq!=2 ||
                         monsterId==null || ScoutsCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -1681,7 +1726,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66888 ? runs.Caravan(op("caravan-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66728 ? runs.WhiteTrail(op("trail-kill"),"event-enemy-kill",row,bnpcNameId,life)

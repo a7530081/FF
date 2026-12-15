@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k[0] in (66728,66883) and (flow.plans.get(k[0]) or {}).get('trial'):
+        if k[0] in (66728,66883,66895) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
         if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399),(66894,2,4628585)):
             # This is a server-position encounter, never a client range credit.
@@ -350,6 +350,30 @@ def _white_trail(bridge,rows,pos,*,offline=False):
                      instance=site,scene=scene,npc=0,result=1,source='server-pos',ctx=0)
 
 
+GATE_SCENES={1:{4628666:2,4628667:5},2:{4628668:15,4628669:20},3:{4628672:32}}
+
+
+def _gates(bridge,rows,pos):
+    flow=bridge.evflow
+    active=flow.mirror.active.get(66895) or {}
+    seq=active.get('seq')
+    if (flow.open or seq not in GATE_SCENES or active.get('gateRange')!=0 or active.get('gateKills')!=0):
+        return
+    sent=tracker_of(flow).sent
+    # A gate has alternative approaches. Lock both until the host rejects or changes sequence.
+    if any((66895,seq,level) in sent for level in GATE_SCENES[seq]):
+        return
+    for row in rows:
+        key=key_of(row)
+        if (key[:2]!=(66895,seq) or key[2] not in GATE_SCENES[seq] or row['eventType']!=TYPE_WITHIN
+                or row.get('shape')!='cylinder' or not row.get('_inv') or not contains(row,pos)):
+            continue
+        sent[key]='server-pos'
+        bridge.link.send(type='quest-op',op='range',questId=66895,seq=seq,levelRow=key[2],listener=5000000,
+                         instance=key[2],scene=GATE_SCENES[seq][key[2]],npc=0,result=1,source='server-pos',ctx=0)
+        return
+
+
 def _evaluate(bridge, pos, now, table):
     flow = getattr(bridge, 'evflow', None)
     if flow is None or pos is None or getattr(bridge, 'zoning', False) or not getattr(bridge, 'in_world', False) or bridge.link is None:
@@ -375,6 +399,9 @@ def _evaluate(bridge, pos, now, table):
         _white_trail(bridge,rows,pos)
         # The generic seq2 set-counter record must not bypass the scene or the typed range op.
         rows=[r for r in rows if r['questId']!=66728]
+    if territory==138 and (flow.plans.get(66895) or {}).get('trial'):
+        _gates(bridge,rows,pos)
+        rows=[r for r in rows if r['questId']!=66895]
     if (territory==138 and not flow.open and (flow.plans.get(66894) or {}).get('trial')
             and (flow.mirror.active.get(66894) or {}).get('scoutsStarted')==0):
         key=(66894,2,4628585)

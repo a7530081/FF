@@ -428,6 +428,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66883 requires inquiry, scenes, ranges, seeds and both deliveries");
                 continue;
             }
+            if (id==66895 && (!RunService.GatesEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66895.json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say("QUEST TRIAL: 66895 requires gate scenes, ranges and event enemies");
+                continue;
+            }
             if (id==66894 && (!RunService.ScoutsEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66894.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
