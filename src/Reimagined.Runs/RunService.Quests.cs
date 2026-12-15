@@ -280,6 +280,19 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("emote", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("emote", questId, reason ?? "refused");
     });
 
+    public QuestOutcome IfritVictory(Operation operation,int battle,int launch,int territory,int eobj,int site) =>
+        store.Mutate(operation,new {kind="ifrit-victory",operation.CharacterId,battle,launch,territory,eobj,site},state =>
+    {
+        var career=Own(state,operation);
+        var rules=QRules();
+        if ((battle,launch,territory,eobj,site)!=(45,145,275,2001592,4092602) ||
+            rules.Catalog.Find(65879) is not {IsTrial:true} q || !rules.Catalog.ServedFor(q,"instance-duty"))
+            return Refuse("battle-result",65879,"wrong-ifrit-instance");
+        var (ok,reason,entry)=rules.BattleResult(LogOf(career),q,battle,true);
+        return ok ? new QuestOutcome("battle-result",65879,true,null,entry,false,false,null,[],entry!.Slot)
+                  : Refuse("battle-result",65879,reason ?? "refused");
+    });
+
     // QB44: only the instance host carries the checked city placement through to victory.
     public QuestOutcome CopperbellVictory(Operation operation,int battle,int launch,int territory,int npc,int site) =>
         store.Mutate(operation,new {kind="copperbell-victory",operation.CharacterId,battle,launch,territory,npc,site},state =>
@@ -302,7 +315,7 @@ public sealed partial class RunService
         var career = Own(state, operation);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
-        if (questId==66196 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
+        if (questId is 66196 or 65879 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
                   : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);
@@ -310,9 +323,13 @@ public sealed partial class RunService
 
     /// <summary>E25-B: a duty (ContentFinderCondition) was cleared; every quest waiting on it at an instance-entry step advances (QuestRules.DutyCleared).
     /// The result lists the updated entries; Accepted is false only when no quest waited.</summary>
-    public QuestOutcome QuestDutyCleared(Operation operation, int cfcId) => store.Mutate(operation, new { kind = "quest-duty-cleared", operation.CharacterId, cfcId }, state =>
+    public QuestOutcome QuestDutyCleared(Operation operation, int cfcId, DutySession? session=null) => store.Mutate(operation, new { kind = "quest-duty-cleared", operation.CharacterId, cfcId }, state =>
     {
         var career = Own(state, operation);
+        if (cfcId==56 && QRules().Catalog.Find(65879) is {IsTrial:true} &&
+            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:56,Duty.Territory:1045,Duty.UnlockQuest:65879,
+                Duty.Bosses:[{Role:"final",BNpcNameId:1185,RequiredSpawn:(4126276,207)}]} || !session.BossesDown.Contains(1185)))
+            return Refuse("duty-cleared",65879,"ifrit-clear-required");
         var moved = QRules().DutyCleared(LogOf(career), cfcId);
         return new QuestOutcome("duty-cleared", moved.Count > 0 ? moved[0].QuestId : 0, moved.Count > 0, moved.Count > 0 ? null : "no-quest-waits", null, false, false, null,
             moved.Select(m => m.Entry).ToList());

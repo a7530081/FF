@@ -549,8 +549,21 @@ def apply(plans, log=None, root=None):
                     [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(5,44)]):
                 log('TRIAL 66196 needs post-duty QB44 and prompt support')
                 continue
-        if qid in (65781,66213,66196):
-            required={65781:(4,4),66213:(2,2),66196:(3,3)}[qid]
+        if qid==65879:
+            import qb_prompt
+            entrance=q['trial'].get('dutyEntrance') or {}
+            data=os.path.join(root or TRIAL_DIR,'..','..')
+            if (not qb_prompt.quest_served(qid) or
+                    not os.path.isfile(os.path.join(data,'duties','cfc-56.json')) or
+                    not os.path.isfile(os.path.join(data,'spawns','encounters','1045.json')) or
+                    os.path.isfile(os.path.join(data,'spawns','1045.json')) or
+                    tuple(entrance.get(k) for k in ('territoryId','eobjId','levelRow','instanceContentGuide','instanceContentId','cfcId'))!=
+                    (146,2002688,4374408,1900561,20001,56) or
+                    [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(2,45)]):
+                log('TRIAL 65879 needs the camp ambush and bound QB45')
+                continue
+        if qid in (65781,66213,66196,65879):
+            required={65781:(4,4),66213:(2,2),66196:(3,3),65879:(4,56)}[qid]
             if (os.environ.get('OF_DUTY')!='1' or os.environ.get('OF_DUTY_COMBAT')=='0'
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',str(qid)+'.json'))
                     or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[required]):
@@ -618,7 +631,7 @@ def apply(plans, log=None, root=None):
                 continue  # Object plus ambient kills, not an NPC interaction.
             if qid == 65981 and st['seq']==2:
                 continue  # The instance host owns the result, no NPC scene.
-            if (qid,st['seq']) in ((65781,4),(66213,2),(66196,3),(66196,5)):
+            if (qid,st['seq']) in ((65781,4),(66213,2),(66196,3),(66196,5),(65879,2),(65879,4)):
                 continue  # During a dungeon step, dialogue is reminder-only.
             if qid == 69409 and st['seq'] == 2:
                 continue  # Duty guide only, no talk credit.

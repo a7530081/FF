@@ -958,6 +958,8 @@ class EventFlow:
             active=self.mirror.active.get(dungeon)
             op=sst.rules[0]
             expected={0:'accept',1:'talk',2:'talk',3:'talk',255:'complete'}.get(seq)
+            if dungeon==65879 and seq==5:
+                expected='talk'
             if not s.ctx['dungeonAdvances']:
                 expected=None
             if (not expected or len(sst.rules)!=1 or op.get('op')!=expected or op.get('npc')!=s.ctx['base']
@@ -967,6 +969,8 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(instance=s.ctx['dungeonSite'],seq=seq,scene=s.ctx['dungeonHead'])
+            if dungeon==65879 and seq==255:
+                op.update(choice=-1)
         if s.ctx.get('quest')==66064 and sst.rules:
             seq=s.ctx['seq']
             active=self.mirror.active.get(66064)
@@ -1180,13 +1184,14 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb38', 'uldah-qb39', 'uldah-qb44') and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb38', 'uldah-qb39', 'uldah-qb44','ifrit-qb45') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             qid, seq, battle, scene, zone = {
                 'uldah-qb18': (65856, 4, 18, 17, 141),
                 'uldah-qb38': (66087, 2, 38, 8, 141),
                 'uldah-qb39': (65872, 1, 39, 2, 140),
                 'uldah-qb44': (66196, 4, 44, 10, 130),
+                'ifrit-qb45': (65879, 2, 45, 8, 145),
                 'limsa-qb24': (65950, 3, 24, 4, 135),
                 'limsa-qb29': (66005, 4, 29, 19, 134),
                 'limsa-qb36': (66080, 2, 36, 4, 138),
@@ -1197,12 +1202,16 @@ class EventFlow:
                     or active.get('seq') != seq or (qid in (65856,65872,65950,66080,66087) and active['vars'][0] & 15)
                     or (qid==66196 and (reply.get('kind')!=10 or s.target!=((1<<32)|4088929)
                         or s.ctx.get('base')!=1004621 or s.ctx.get('promptInstance')!=4088929))
+                    or (qid==65879 and (reply.get('kind')!=10 or active['vars'][0]&15 or s.ctx.get('eobj')!=2001592
+                        or s.ctx.get('eobjInstance')!=4092602 or s.ctx.get('promptInstance')!=4092602))
                     or (qid==66087 and (reply.get('kind')!=10 or s.ctx.get('eobj')!=2001427
                         or s.ctx.get('eobjInstance')!=3978247 or s.ctx.get('promptInstance')!=3978247))
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
                 sst.rules.clear()
             else:
                 sst.rules[0]['instance'] = s.ctx['promptInstance']
+                if qid==65879:
+                    sst.rules[0].update(npc=0,scene=8)
                 if qid==66087:
                     sst.rules[0]['npc']=0
         if s.ctx.get('sceneMode') == 'finale-prompt' and sst.rules:
@@ -1366,7 +1375,9 @@ class EventFlow:
         # EObj 2002696 -> ArrayEventHandler 852725. The second guide 1900605 is for content 28.
         # 2002697 -> 852626 slot 0; slot 1 (1900592) opens content 24.
         # 2002698 -> 852467 slot 0. Slot 1 opens content 18.
-        guide = {1900547:(66196,3,140,4374438,2002698,3),
+        # 2002688 -> ArrayEventHandler 854624 slot 0 -> InstanceContentGuide 1900561 (content 20001).
+        guide = {1900561:(65879,4,146,4374408,2002688,56),
+                 1900547:(66196,3,140,4374438,2002698,3),
                  1900546:(66213,2,148,4374469,2002697,2),
                  1900548:(65781,4,138,4374460,2002696,4),
                  1900559:(69409,2,147,4374399,2002710,15),
@@ -1447,6 +1458,9 @@ class EventFlow:
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
+                    self._finish(s,step,result=0)
+                    return step
+                if handler==65879 and scene==51 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
                 if handler==66110 and scene==24 and list(params) not in ([1],[1,0],[1,0xffffffff]):
@@ -1708,9 +1722,14 @@ class EventFlow:
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
-        if qid in (65781,66213,66196) and plan.get('trial'):
+        if qid in (65781,66213,66196,65879) and plan.get('trial'):
             seq=act['seq'] if act else 0
-            if qid==66196:
+            if qid==65879:
+                route={(0,1005116):(212,4170055,[0,1]),(1,1004584):(145,4163974,[2]),
+                       (3,1005017):(146,4154609,[14]),(5,1005156):(145,4184530,[40]),
+                       (255,1005012):(212,4147225,[51,52])}.get((seq,base))
+                advances=bool(route)
+            elif qid==66196:
                 route={(0,1001353):(130,3146810,[0,1]),(1,1004621):(130,4088929,[2]),
                        (2,1002285):(140,3921235,[3]),(255,1001353):(130,3146810,[13])}.get((seq,base))
                 advances=bool(route)

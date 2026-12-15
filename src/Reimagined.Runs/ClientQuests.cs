@@ -169,6 +169,10 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability is "eobj-interact" or "instance-duty" && q is {Id:65879,IsTrial:true} ?
+            Battles.Served(q.Id) && q.Step(2) is {Type:"quest-battle",QuestBattleId:45} wait &&
+            wait.TargetEobjPlacements.SetEquals([(2001592,4092602)]) &&
+            q.Step(4) is {Type:"instance-entry",DutyClearCfcId:56} && q.InstanceCfcIds.SequenceEqual([56]) :
         capability=="eobj-interact" && q is {Id:66158,IsTrial:true} ? LeafletReady(q) :
         capability=="eobj-interact" && q is {Id:66156,IsTrial:true} ? BurialReady(q) :
         capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
@@ -558,6 +562,10 @@ public sealed class QuestRules(QuestCatalog catalog)
             q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
             q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
             q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
+        if (q.Id==65879 && q.IsTrial && (!Catalog.ServedFor(q,"instance-duty") || !q.Previous.SequenceEqual([65808]) ||
+            q.IssuerNpc!=1005116 || q.ReceiverNpc!=1005012 || !q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,255]) ||
+            q.Step(1) is not {Type:"talk",TargetNpcs:[1004584]} || q.Step(3) is not {Type:"talk",TargetNpcs:[1005017]} ||
+            q.Step(5) is not {Type:"talk",TargetNpcs:[1005156]})) return "ifrit-route-unavailable";
         if (q.Id==66196 && q.IsTrial && (!Catalog.ServedFor(q,"instance-duty") || !Catalog.Battles.Served(q.Id) ||
             q.NextSeq(3)!=4 || q.Step(4) is not {Type:"talk",TargetNpcs:[1004621]} ||
             q.NextSeq(4)!=5 || q.Step(5) is not {Type:"quest-battle",QuestBattleId:44} || q.NextSeq(5)!=255))
@@ -618,7 +626,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
-        if (q.Id is 66087 or 66196 && q.IsTrial) return (false,"instance-result-required",null);
+        if (q.Id is 66087 or 66196 or 65879 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
         if (StoneRoute(q))
         {

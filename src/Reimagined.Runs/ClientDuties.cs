@@ -68,6 +68,8 @@ public sealed class DutyCatalog
     // placement and require both mid bosses as well. No native final-death binding is claimed.
     // Keep the rank-zero same-name actors out of the adapted single-boss trials.
     public static HashSet<long> VigilHeld() => [4270034,4240177,4240179,4240180];
+    // Adaptation: only the ranked Ifrit is live. Alternate and nail mechanics remain open.
+    public static long[] IfritHeld => [4126284,4126281];
     public static HashSet<long> TitanHeld() => [4145900];
     public static HashSet<long> GarudaHeld() => [4246419];
     public const long CastrumAlternate=4249676;
@@ -97,6 +99,13 @@ public sealed class DutyCatalog
                 throw new InvalidDataException($"CFC {cfc} placement changed: {site}");
             return new DutyBoss(role,nameId,text){RequiredSpawn=(site,baseId)};
         }
+        if(cfc==56)
+        {
+            if (rows.Count!=3) throw new InvalidDataException("CFC 56 roster changed");
+            Target(4126284,401,1185,0,"LVD_bnpc_01","alternate");
+            Target(4126281,208,1186,0,"LVD_bnpc_01","mechanic");
+            return [Target(4126276,207,1185,2,"LVD_bnpc_01","final")];
+        }
         if(cfc==2) return [Target(1332316,76,73,2,"LVD_BNPC_Dungeon_boss","final")];
         // Local legacy encounter roster only. The observed alternate bases are not interchangeable.
         if(cfc==3) return [Target(2790304,112,101,2,"LVD_BNPC_boss_01","final")];
@@ -122,11 +131,12 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
+        if (ifritTrial && !files.Contains("cfc-56.json")) throw new InvalidDataException("CFC 56 missing in duty index");
         if (copperbellTrial && !files.Contains("cfc-3.json")) throw new InvalidDataException("CFC 3 missing in duty index");
         if (tamTaraTrial && !files.Contains("cfc-2.json")) throw new InvalidDataException("CFC 2 missing in duty index");
         if (ultimaTrial && !files.Contains("cfc-830.json")) files.Add("cfc-830.json");
@@ -160,6 +170,13 @@ public sealed class DutyCatalog
             if (manorTrial && file=="cfc-6.json" && (def is not {Cfc:6,Territory:1040,UnlockQuest:66337,TotalPlayers:4,LevelRequired:28}
                 || def.Bosses is not [{ Role:"final", BNpcNameId:422 }] || def.Entrance is not {Length:3}))
                 throw new InvalidDataException("CFC 6 trial data changed");
+            if (ifritTrial && file=="cfc-56.json")
+            {
+                if (def is not {Cfc:56,Territory:1045,UnlockQuest:65879,TotalPlayers:4,LevelRequired:20,LevelSync:22,
+                    Entrance.Length:3,Bosses:[{Role:"final",BNpcNameId:1185}]})
+                    throw new InvalidDataException("CFC 56 trial data changed");
+                def=def with {Bosses=TrialTargets(dir,56,1045,"w1fa")};
+            }
             if (copperbellTrial && file=="cfc-3.json")
             {
                 if (def is not {Cfc:3,Territory:1038,UnlockQuest:66196,TotalPlayers:4,LevelRequired:17,LevelSync:20} ||
@@ -335,9 +352,9 @@ public sealed class DutySession
         if (Duty.Cfc==15) return "castrum-result-required";
         if (Duty.Cfc is 16 or 830) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
-        if (Duty.Cfc is 2 or 3 or 4 && Duty.Bosses.Any(b=>b.BNpcNameId==bnpcNameId &&
+        if (Duty.Cfc is 2 or 3 or 4 or 56 && Duty.Bosses.Any(b=>b.BNpcNameId==bnpcNameId &&
             b.RequiredSpawn is {} source && source!=(placement,baseId)))
-            return Duty.Cfc switch { 2=>"tam-tara-placement-required", 3=>"copperbell-placement-required", _=>"sastasha-placement-required" };
+            return Duty.Cfc switch { 56=>"ifrit-placement-required", 2=>"tam-tara-placement-required", 3=>"copperbell-placement-required", _=>"sastasha-placement-required" };
         if (Duty.Cfc is 6 or 8 && (Duty.Bosses is not [{RequiredSpawn:{} required}] ||
             required!=(placement,baseId) || (Duty.Cfc,Duty.Territory,placement,baseId) is not
                 ((6,1040,3632938L,255) or (8,1041,3977791L,428)))) return "boss-placement-required";

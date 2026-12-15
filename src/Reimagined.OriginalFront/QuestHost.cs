@@ -55,6 +55,30 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool IfritTrial { get; init; }
+    private bool IfritSite(string action,JsonObject m)
+    {
+        if (!IfritTrial || !QuestBattlePrompt.IfritTrial || CurrentTerritory?.Invoke() is not {} zone ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null ||
+            m["scene"]==null || (int?)m["eventItem"] is not (null or 0) ||
+            action=="complete" && (int?)m["choice"]!=-1) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? point=(zone,action,seq,I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            (212,"accept",0,1005116,0,4170055,0)=>new(39.315f,1.215f,.823f),
+            (145,"talk",1,1004584,0,4163974,2)=>new(-360.83f,-55.375f,145.495f),
+            (145,"battle-check" or "battle-enter",2,0,2001592,4092602,8) when I("questBattleId")==45=>
+                new(-356.685f,-10.397f,-242.506f),
+            (146,"talk",3,1005017,0,4154609,14)=>new(-63.15f,-25.228f,-554.62f),
+            (145,"talk",5,1005156,0,4184530,40)=>new(-372.724f,-57.08f,151.057f),
+            (212,"complete",255,1005012,0,4147225,51)=>new(22.519f,1f,-2.004f),
+            _=>null
+        };
+        return point.HasValue && System.Numerics.Vector3.DistanceSquared(feet,point.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65879 && e.Seq==seq));
+    }
+
     internal bool DisguiseTrial { get; init; }
 
     // The trial uses the first scene in each inferred conversation. Only the current
@@ -389,6 +413,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
                         _ when q==65808 && QuestRules.ExchangeOn && name!="abandon" && !ExchangeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-exchange-site-or-item",null,false,false,null,[]),
+                        _ when q==65879 && name!="abandon" && !IfritSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-ifrit-site",null,false,false,null,[]),
                         _ when q==66110 && name!="abandon" && !DisguiseSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-disguise-site",null,false,false,null,[]),
                         _ when q is 66157 or 66158 && name is "accept" or "talk" or "interact" or "hand-over" or "complete" or "range" &&
@@ -556,7 +582,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "duty-cleared" when I("cfcId")==8 &&
                             (session is not { Phase:DutyPhase.Cleared,Duty.Cfc:8,Duty.Territory:1041 } || !session.BossesDown.Contains(1279))
                             => new QuestOutcome(name,q,false,"bray-clear-required",null,false,false,null,[]),
-                        "duty-cleared" => runs.QuestDutyCleared(op("quest-duty-cleared"), I("cfcId")),                     // E25-B instance-entry steps
+                        "duty-cleared" => runs.QuestDutyCleared(op("quest-duty-cleared"), I("cfcId"),session),                     // E25-B instance-entry steps
                         "complete" => runs.QuestComplete(op("quest-complete"), q, npc, I("choice")),
                         // E27-handover: a per-npc trade quest (trade-multi.json) is never served by the legacy hand-over, whatever the accept path
                         "hand-over" when runs.TradeMultiHandles(q) && !TradeMulti.On => new QuestOutcome(name, q, false, "trade-multi-off", null, false, false, null, []),

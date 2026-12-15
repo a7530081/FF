@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,20 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--ifrit")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=IfritCatalog(false);
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,20);
+        No(start.QuestAccept(Op(),65879,1005116),"missing exchange");
+        start.QuestGrant(Op(),[66045,65808]);
+        IfritRun(job,cat);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--exchange")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -539,7 +553,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?RecoveryCatalog(true):null;
+    var extension=copper?IfritCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -555,6 +569,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
         {
             CheckFirstDungeon(job4,cat4,3);
             RecoveryRun(job4,extension!,permutation++);
+            IfritRun(job4,extension!);
         }
     }
     if(chain)
@@ -2245,6 +2260,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
                     && !world.TakeInquestPickup(who,2002279,4285063,tick),"rosary once");
                 continue;
             }
+            if(def.QuestBattleId==45 && tick==2)
+                Need(!companions && field.Companions.Count==4 && story.Allies.Count==4,"QB45 four scripted allies");
             if(def.QuestBattleId==38)
                 Need(field.Companions.Count==(view.Wave==5?5:4),"QB38 ally count "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(def.QuestBattleId==39)
@@ -3001,7 +3018,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038;
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1045;
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==15?"castrum-test":"praet-test";
@@ -3028,7 +3045,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var allies=string.Join(",",DutyHost.FillParty(run.Party,job).Where(x=>!x.Slot.Player).Select(x=>x.Job));
     var living=world.LivingMonsters(actor);
     Need(living.Count==spawns.Count(x=>!held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)!=held.Contains(t.Instance)),"Duty full roster");
-    if(territoryId is 1040 or 1042 or 1046 or 1047)
+    if(territoryId is 1040 or 1042 or 1045 or 1046 or 1047)
         Need(living.Count(x=>x.BNpcNameId==targets.Single().BNpcNameId)==1,"one active trial boss");
     Console.WriteLine($"IC{content} {job} allies={allies} active={living.Count}");
     var from=new System.Numerics.Vector3((float)entrance[0],(float)entrance[1],(float)entrance[2]);
@@ -5251,6 +5268,169 @@ void CheckSpeeches(string job,string order)
     No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
     Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
+QuestCatalog IfritCatalog(bool chain)
+{
+    Need(manorMaps.RegisterInstance(1045,"w1fa","Ifrit"),"Ifrit terrain");
+    if(chain) RecoveryCatalog(true);
+    foreach(var k in new[]{"OF_DUTY","OF_DUTY_COMBAT","OF_QB_PROMPT","OF_SCENES_NEW","OF_QUEST_VARS",
+        "OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_ROOM_WARP"})
+        Environment.SetEnvironmentVariable(k,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"65879");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"ifrit-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    Environment.SetEnvironmentVariable("OF_QB45","0");
+    Need(plain.Find(65879)==null && Read("disabled").Find(65879)==null,"QB45 gate");
+    Environment.SetEnvironmentVariable("OF_QB45","1");
+    Environment.SetEnvironmentVariable("OF_QB_BIND","strict");
+    Need(Read("strict").Find(65879)==null,"QB45 data binding only");
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","0");
+    Need(Read("no-combat").Find(65879)==null,"Ifrit combat required");
+    Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","1");
+    var cat=Read("on");
+    Need(cat.Find(65879) is {IsTrial:true} q && cat.Battles.Served(65879) && cat.ServedFor(q,"instance-duty"),"Ifrit catalog");
+    return cat;
+}
+
+void IfritRun(string job,QuestCatalog cat)
+{
+    const int id=65879,obj=2001592,site=4092602;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,20);
+    int zone=212;
+    System.Numerics.Vector3 feet=new(39.3147f,1.2148f,.823f);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+    long tick=0;
+    var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,ifritTrial:true);
+    DutyHost Duty()=>new(duties,s,_=>Op(),Console.WriteLine,()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),(zone,-63.15,-25.228,-554.62,0.0));
+    });
+    var host=Duty();
+    JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=name,["cfc"]=56,["answer"]=answer},++tick))!;
+    void Locked()=>Need((string?)Send("register")["reason"]=="duty-locked","early Ifrit registration");
+    QuestHost Bridge()=>new(s,_=>Op(),Console.WriteLine){IfritTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Bridge();
+    void Reload(){s=Fresh(job,cat,null,true);host=Duty();bridge=Bridge();}
+    JsonNode? reward=null;
+    bool Scene(string op,int seq,int npc,int place,int scene,bool cancel=false)
+    {
+        var m=new JsonObject{["type"]="quest-op",["questId"]=id,["seq"]=seq,["op"]=op,["npc"]=npc,
+            ["scene"]=scene,["instance"]=place,["cancelled"]=cancel,["choice"]=-1};
+        if(seq==2){m["questBattleId"]=45;m["eobj"]=obj;}
+        var result=JsonSerializer.SerializeToNode(bridge.Handle(m));
+        reward=result?["reward"];
+        return (bool?)result?["accepted"]==true;
+    }
+    Locked();
+    Need(!Scene("accept",0,1005116,4170055,0,true) && Scene("accept",0,1005116,4170055,0),"Ifrit accept");
+    Locked();
+    feet=new(-360.8301f,-55.375f,145.4948f);
+    Need(!Scene("talk",1,1004584,4163974,2),"wrong zone");
+    zone=145;
+    Need(!Scene("talk",1,1004584,4163974,8) && Scene("talk",1,1004584,4163974,2) && Seq()==2,"Ifrit briefing");
+    Locked();
+    No(s.QuestInteract(Op(),id,obj,site),"no waiting shortcut");
+    No(s.QuestBattleResult(Op(),id,45,true),"no direct QB45 credit");
+    var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+    Need(defs[id] is {AllBound:true,Enemies.Count:22,QuestBattleId:45},"QB45 binding");
+    var launch=new TownLocation(145,-356.6854,-10.3969,-242.5062,0);
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    var candidate=manorMaps.IfritReturn(3,339,275) ?? throw new InvalidDataException("missing 4165046");
+    var captive=candidate.Pop.Position;
+    foreach(var result in new[]{"lost","timeout","abandoned","fight"})
+    {
+        Func<string>? finish=null;
+        var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            IfritDestination=new QuestBattleSpot(candidate.Territory,captive.X,captive.Y,captive.Z,candidate.Pop.Facing),
+            DutyOn=()=>true,SourceTerritory=()=>zone,
+            WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==275 && def.Cfc==339 && story.Enemies.Count==22,"QB45 arena");
+                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                return (null,new QuestBattleSpot(145,launch.X,launch.Y,launch.Z,0));
+            }
+        };
+        var station=new StationTrial(new(false,StationTrial.BattleInstance),cat,s,_=>Op(),Console.WriteLine){Instance=battle};
+        bridge.StationBattleCheck=station.BattleCheck;
+        bridge.StationBattleEnter=station.BattleEnter;
+        feet=new(-356.6854f,-10.3969f,-242.5062f);
+        Need(!Scene("battle-enter",2,0,4098710,8) && !Scene("battle-check",2,0,site,2) &&
+            Scene("battle-check",2,0,site,8) && battle.TakePendingEnter()==null && Seq()==2,"wait site");
+        Need(Scene("battle-enter",2,0,site,8) && battle.TakePendingEnter()!=null && Seq()==2,"QB45 start");
+        var outcome=result=="fight"?finish!():result;
+        bool win=result=="fight";
+        Need(!win || outcome=="won","QB45 outcome "+outcome+" "+job);
+        var answer=battle.Result(outcome)!.Value;
+        Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"QB45 single result");
+        var ret=JsonSerializer.SerializeToNode(battle.Return())!;
+        Need(battle.Return()==null,"QB45 single return");
+        if(win) Need((int)ret["returnTerritory"]! ==146 && Math.Abs((double)ret["x"]!-captive.X)<.01 &&
+            Math.Abs((double)ret["y"]!-captive.Y)<.01 && Math.Abs((double)ret["z"]!-captive.Z)<.01,"victory return");
+        Reload();
+        Need(Seq()==(win?3:2),"ambush reload");
+        if(!win) Need((int)ret["returnTerritory"]! ==145 && Math.Abs((double)ret["x"]!-launch.X)<.01,"loss origin");
+        Locked();
+    }
+    Need(manorMaps.IfritReturn(2,339,275)==null && manorMaps.IfritReturn(3,56,1045)==null,"no early captive return");
+    var arrival=manorMaps.IfritReturn(Seq(),339,275) ?? throw new InvalidDataException("missing QB45 return");
+    Need(arrival.Territory==146 && arrival.Pop.InstanceId==4165046,"captive candidate");
+    zone=arrival.Territory;
+    feet=arrival.Pop.Position;
+    Need(!Scene("talk",3,1005017,4154609,14),"captive far away");
+    feet=new(-63.1503f,-25.2275f,-554.6201f);
+    Need(Scene("talk",3,1005017,4154609,14) && Seq()==4,"captive briefing");
+    Reload();
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(56,host.Active))!["accepted"]!;
+    No(s.QuestDutyCleared(Op(),56),"no unsourced Ifrit clear");
+    Need(!Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=56}))!["accepted"]! && Seq()==4,"no direct credit");
+    Need((string?)Send("register")["action"]=="ready" && (bool)Send("commence","withdraw")["accepted"]! &&
+        host.Active==null && Seq()==4,"withdraw Ifrit");
+    void Enter()
+    {
+        Need((string?)Send("register")["action"]=="ready","ready");
+        var enter=Send("commence");
+        Need((int)enter["territory"]! ==1045 && enter["party"]!.AsArray().Count==4 && !Credit(),"Ifrit entry");
+    }
+    Enter();
+    Need((int)Send("abandon")["returnTerritory"]! ==146 && Seq()==4,"abandon");
+    Enter();
+    Need(host.OnInstanceDefeat(275,1185,false,++tick,4126276,207)==null &&
+        host.OnInstanceDefeat(1045,1185,true,++tick,4126276,207)==null &&
+        host.OnInstanceDefeat(1045,1185,false,++tick,4126284,401)==null &&
+        host.OnInstanceDefeat(1045,1185,false,++tick,4126276,401)==null &&
+        host.Active!.BossDown(1185)!=null && !Credit() && Seq()==4,"Ifrit placement");
+    FightTrial(s,job,host.Active!,56,DutyCatalog.IfritHeld.ToHashSet(),(place,name,basis)=>{
+        Need(place==4126276 && name==1185 && basis==207,"Ifrit physical defeat");
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1045,name,false,++tick,place,basis));
+        Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==5,"Ifrit award");
+    });
+    Need((int)Send("leave")["returnTerritory"]! ==146 && host.Active==null,"trial exit");
+    Reload();
+    Need(Seq()==5,"Ifrit progress persisted");
+    feet=new(-372.7241f,-57.08f,151.0573f);
+    Need(!Scene("talk",5,1005156,4184530,40),"no remote debrief");
+    zone=145;
+    Need(Scene("talk",5,1005156,4184530,40) && Seq()==255,"debrief");
+    zone=212;
+    feet=new(22.5192f,1f,-2.0043f);
+    bool Report(bool cancel=false)=>Scene("complete",255,1005012,4147225,51,cancel);
+    Need(!Report(true) && !Scene("complete",255,1005116,4170055,51) && Seq()==255,"report cancelled");
+    Reload();
+    Need(Report() && (long?)reward?["gil"]==1245 && (int?)reward?["items"]?[0]?["item"]==4102 && !Report(),"Ifrit report");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && host.Unlocked().Contains(56),"Ifrit saved");
+    Console.WriteLine($"PASS Ifrit {job} QB45, CFC56 and report");
 }
 
 void CheckIfrit(string job)

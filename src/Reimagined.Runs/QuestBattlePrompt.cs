@@ -47,17 +47,18 @@ public static class QuestBattlePrompt
         var rows = doc.RootElement.GetProperty("battles");
         foreach (var row in rows.EnumerateArray()) yield return row;
         if (Path.GetFileName(path) != "instance-bindings.json") yield break;
-        foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
+        foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
         {
             if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
-                (qb is 11 or 35 or 38 or 63 or 65 or 86 && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1") ||
+                (qb is 11 or 35 or 38 or 45 or 63 or 65 or 86 && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1") ||
                 rows.EnumerateArray().Any(b => b.GetProperty("questId").GetInt32() == quest)) continue;
             var extra = Path.Combine(Path.GetDirectoryName(path) ?? "", $"instance-qb{qb}.json");
             if (!File.Exists(extra)) continue;
             using var trial = JsonDocument.Parse(File.ReadAllBytes(extra));
             var entries = trial.RootElement.GetProperty("battles");
             if (entries.GetArrayLength() == 1 && entries[0].GetProperty("questId").GetInt32() == quest &&
-                entries[0].GetProperty("questBattleId").GetInt32() == qb) yield return entries[0];
+                entries[0].GetProperty("questBattleId").GetInt32() == qb && (qb!=45 || IfritData(entries[0])))
+                yield return entries[0];
         }
     }
 
@@ -84,6 +85,34 @@ public static class QuestBattlePrompt
         Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66087") &&
         !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    public static bool IfritTrial => On && !StrictBind && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        new[]{"OF_QB45","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_SCENES_NEW","OF_QUEST_VARS","OF_ROOM_WARP"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    // QB45: the four script companions are part of the trial. A partial binding
+    // must not silently fall back to the optional generic party or a solo battle.
+    private static bool IfritData(JsonElement b)
+    {
+        try
+        {
+            static int N(JsonElement e,string key)=>e.GetProperty(key).GetInt32();
+            if ((N(b,"questBattleId"),N(b,"hostTerritoryId"),N(b,"territoryTypeId"),N(b,"cfc"),N(b,"levelSync"))!=(45,145,275,339,24) ||
+                (N(b,"promptSeq"),N(b,"battleSeq"),N(b,"promptScene"),N(b,"requestKind"))!=(2,2,8,10) ||
+                b.GetProperty("enemies").GetArrayLength()!=22) return false;
+            var site=b.GetProperty("promptActors").EnumerateArray().Single();
+            if (site.GetProperty("kind").GetString()!="eobj" || N(site,"id")!=2001592 || N(site,"levelRow")!=4092602) return false;
+            var party=b.GetProperty("scriptAllies").EnumerateArray().ToArray();
+            return party.Select(a=>(N(a,"levelRow"),N(a,"bnpcBaseId"),N(a,"bnpcNameId"),a.GetProperty("role").GetString()))
+                .SequenceEqual([(4098743,964,994,"tank"),(4098744,965,1007,"damage"),(4098745,966,1005,"damage"),(4098749,963,993,"healer")]) &&
+                party.All(a=>N(a,"wave")==1 && !string.IsNullOrWhiteSpace(a.GetProperty("name").GetString()) &&
+                    !string.IsNullOrWhiteSpace(a.GetProperty("param").GetString()) && double.IsFinite(a.GetProperty("yaw").GetDouble()) &&
+                    a.GetProperty("position").GetArrayLength()==3 && a.GetProperty("position").EnumerateArray().All(n=>double.IsFinite(n.GetDouble())));
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or FormatException)
+        { return false; }
+    }
 
     private static bool ShadowData(JsonElement b)
     {
@@ -199,6 +228,7 @@ public static class QuestBattlePrompt
         private bool CookieReady { get; init; }
         public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
             (questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
+             questId==65879 ? IfritTrial && g.Waive && g.QuestBattleId==45 && g.AllBound :
              questId==66087 ? ShadowTrial && g.Waive && g.QuestBattleId==38 && g.AllBound :
              questId==65872 ? CaptainTrial && g.Waive && g.QuestBattleId==39 && g.AllBound :
              g.Waive && (g.AllBound || (CandidateNames && g.AllCandidate)));

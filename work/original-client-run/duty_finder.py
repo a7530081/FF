@@ -176,7 +176,12 @@ def on_client(b, op, p, tk):
 
 def register_guide(b, cfc, tk):
     """Called under the event bridge lock. Require the regular manual ready check."""
-    if (cfc not in (2,3,4,15,16,830) or 'finder' not in tk or 'finder-auto' in tk
+    if cfc==56:
+        flow=getattr(b,'evflow',None)
+        if (not flow or flow.table.territory!=146 or not (flow.plans.get(65879) or {}).get('trial')
+                or (flow.mirror.active.get(65879) or {}).get('seq')!=4):
+            return False
+    if (cfc not in (2,3,4,15,16,56,830) or 'finder' not in tk or 'finder-auto' in tk
             or b.__dict__.get('duty_director') is not None or state(b)!=IDLE
             or getattr(b,'link',None) is None or getattr(b,'zoning',False)):
         return False

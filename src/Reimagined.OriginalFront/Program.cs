@@ -249,6 +249,10 @@ public sealed class Bridge : IDisposable
             !File.Exists(Path.Combine(project,"data/original-client/spawns/1042.json")) &&
             territories.RegisterInstance(1042,"r1d1","Stone Vigil");
         if (QuestTrialIds.Contains(66488) && !vigilTrial) Say("QUEST TRIAL: 66488 disabled, check duty switches, encounter and r1d1 terrain");
+        bool ifritTrial=QuestTrialIds.Contains(65879) && QuestBattlePrompt.IfritTrial && a.SpawnDataset &&
+            territories.QuestBattleHost(65879,45,275,145)!=null && territories.IfritReturn(3,339,275)!=null &&
+            territories.RegisterInstance(1045,"w1fa","Ifrit");
+        if (QuestTrialIds.Contains(65879) && !ifritTrial) Say("QUEST TRIAL: 65879 disabled, check QB45, 146 destination and w1fa terrain");
         bool copperbellTrial=QuestTrialIds.Contains(66196) && DutyCombat && a.SpawnDataset &&
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && territories.QuestBattleHost(66196,44,274,130)!=null &&
             territories.RegisterInstance(1038,"w1d1","Copperbell Mines");
@@ -277,7 +281,7 @@ public sealed class Bridge : IDisposable
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -289,6 +293,7 @@ public sealed class Bridge : IDisposable
                 OreTrial = quests.Find(65843)?.IsTrial == true,
                 StoneTrial = quests.Find(66039)?.IsTrial == true,
                 RecoveryTrial = quests.Find(66154)?.IsTrial == true,
+                IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
                 CampRescueTrial = quests.Find(66157)?.IsTrial == true,
                 LeafletTrial = quests.Find(66158)?.IsTrial == true,
@@ -395,7 +400,8 @@ public sealed class Bridge : IDisposable
             dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
                 castrumTrial && quests?.Find(69409)?.IsTrial==true,finaleEnabled,finaleEnabled,quests?.Find(65781)?.IsTrial==true,
                 tamTaraTrial && quests?.Find(66213)?.IsTrial==true,
-                copperbellTrial && quests?.Find(66196)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+                copperbellTrial && quests?.Find(66196)?.IsTrial==true,
+                ifritTrial && quests?.Find(65879)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -2535,6 +2541,8 @@ public sealed class Bridge : IDisposable
             Busy = () => dutyHost?.Active is not null || fields.InQuestBattle(CharacterId),
             InOpening = () => IsOpeningTerritory(territory),
             Now = () => tick / (double)CombatWorld.TicksPerSecond,
+            IfritDestination = quests?.Find(65879)?.IsTrial==true && territories.IfritReturn(3,339,275) is {} camp
+                ? new QuestBattleSpot(146,camp.Pop.Position.X,camp.Pop.Position.Y,camp.Pop.Position.Z,camp.Pop.Facing) : null,
             SourceTerritory = () => territory,
             EnterWorld = QuestBattleWorldEnter,
             WavesOf = id => QuestBattleInstanceHost.FileWaves(dir, id),
@@ -2627,6 +2635,8 @@ public sealed class Bridge : IDisposable
     private void QuestBattleReturn(TownLocation launch, string outcome)
     {
         var battle=qbInstance!.Current;
+        if (battle is {Phase:"won",Def.QuestId:65879,Def.QuestBattleId:45} && qbInstance.IfritDestination is {} camp)
+            launch=new TownLocation(camp.Territory,camp.X,camp.Y,camp.Z,camp.Rot);
         if (qbInstance.Return() is not { } end) return;
         Emit(end);
         Console.WriteLine($"QB return {JsonSerializer.Serialize(end, json)}");
@@ -2731,13 +2741,16 @@ public sealed class Bridge : IDisposable
             // E25 duty director (original-front-duty-director-sastasha-v1): placements the director spawns later stay out at entry
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
             if (s.Duty.Cfc==11) fields.HeldPlacements[dutyTerritory]=DutyCatalog.VigilHeld();
+            else if (s.Duty.Cfc==56 && s.Duty.Bosses is [{RequiredSpawn:(4126276,207)}])
+                fields.HeldPlacements[dutyTerritory]=[..DutyCatalog.IfritHeld];
             else if (s.Duty.Cfc==57) fields.HeldPlacements[dutyTerritory]=DutyCatalog.TitanHeld();
             else if (s.Duty.Cfc==58) fields.HeldPlacements[dutyTerritory]=DutyCatalog.GarudaHeld();
             else if (s.Duty.Cfc==15) fields.HeldPlacements[dutyTerritory]=[DutyCatalog.CastrumAlternate];
             else if (s.Duty.Cfc==16) fields.HeldPlacements[dutyTerritory]=DutyCatalog.PraetoriumHeld();
             else if (s.Duty.Cfc==830) fields.HeldPlacements[dutyTerritory]=[4305719];
             else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
-            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
+            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 ||
+                s.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]})) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
         }
         catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
         territory = dutyTerritory;
@@ -2863,6 +2876,7 @@ public sealed class Bridge : IDisposable
         switch (op)
         {
             case "release":
+                if (dutyHost?.Active?.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]}) return;
                 if (dutyHost?.Active?.Duty.Cfc is 11 or 57 or 58 or 830) return;
                 var ids = (m["layouts"] as JsonArray ?? []).Select(x => (long)x!).ToArray();
                 var n = fields.ReleasePlacements(CharacterId, ids, tick);

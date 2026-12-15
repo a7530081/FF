@@ -418,6 +418,16 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66154 requires recovery actors, event enemies and report trade");
                 continue;
             }
+            if (id==65879 && (!QuestBattlePrompt.IfritTrial ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65879.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-56.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/encounters/1045.json")) ||
+                File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/1045.json"))))
+            {
+                say("QUEST TRIAL: 65879 requires QB45, object prompt, scenes and CFC 56 combat");
+                continue;
+            }
             if (id==66196 && (Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" || Environment.GetEnvironmentVariable("OF_QB44")!="1" ||
                 QuestBattlePrompt.StrictBind || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||

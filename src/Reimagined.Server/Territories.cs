@@ -250,6 +250,17 @@ public sealed class TerritoryCatalog
 
     // Arrival sequences and territory IDs are from the TC script. Which PopRange
     // is used at each stage is inferred from the door and ACTOR5 proximity.
+    // QB45 victory: inferred from Warp 131099, with the installed W1F4 collision.
+    public (int Territory,TerritoryPop Pop)? IfritReturn(int sequence,int cfc,int source)
+    {
+        if ((sequence,cfc,source)!=(3,339,275) || !fieldMaps.TryGetValue(146,out var camp) || camp.BgName!="w1f4" ||
+            !camp.Pops.TryGetValue(4165046,out var pop) ||
+            Vector3.DistanceSquared(pop.Position,new(-70.88f,-25.749f,-568.003f))>1 ||
+            FieldTerritory.Stand(camp.Collision,pop.Position) is not {} floor || Math.Abs(floor.Y-pop.Position.Y)>1)
+            return null;
+        return (146,pop with {Position=floor});
+    }
+
     public (int Territory,TerritoryPop Pop)? FinaleReturn(int sequence,int cfc,int source)
     {
         if (!maps.TryGetValue(1053,out var stage) || !fieldMaps.TryGetValue(source,out var battle) ||

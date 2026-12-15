@@ -74,7 +74,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         if (session.Duty.Cfc is 15 or 16 && !session.Duty.Bosses.Any(b=>b.BNpcNameId==nameId && b.RequiredSpawn==(placement,baseId))) return null;
         if (session.Duty.Cfc==58 && (session.Duty.Bosses is not [{ RequiredSpawn:{} expected }] ||
             expected!=(placement,baseId))) return null;
-        if (session.Duty.Cfc is 2 or 3 or 4 && session.Duty.Bosses.Any(b=>b.BNpcNameId==nameId &&
+        if (session.Duty.Cfc is 2 or 3 or 4 or 56 && session.Duty.Bosses.Any(b=>b.BNpcNameId==nameId &&
             b.RequiredSpawn is {} source && source!=(placement,baseId))) return null;
         if (session.Duty.Cfc==6 && (territory!=1040 || nameId!=422 || placement!=3632938 || baseId!=255)) return null;
         // Three placements share the same name. Only the upper chamber is a trial clear.
@@ -184,6 +184,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
                     if (s.Duty.Cfc is 2 or 3 or 4 && !fieldDeath && s.Duty.Bosses.Any(b=>b.RequiredSpawn!=null))
                         return Result(ctx,name,false,s.Duty.Cfc switch { 2=>"tam-tara-placement-required", 3=>"copperbell-placement-required", _=>"sastasha-placement-required" });
+                    if (s.Duty.Cfc==56 && !fieldDeath && s.Duty.Bosses.Any(b=>b.RequiredSpawn!=null))
+                        return Result(ctx,name,false,"ifrit-placement-required");
                     if (s.Duty.Cfc==58 && !fieldDeath) return Result(ctx,name,false,"garuda-placement-required");
                     if (s.Duty.Cfc==11 && !fieldDeath) return Result(ctx,name,false,"vigil-placement-required");
                     if (s.Duty.Cfc==8 && !fieldDeath) return Result(ctx,name,false,"bray-placement-required");

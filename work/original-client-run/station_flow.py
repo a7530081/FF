@@ -166,10 +166,10 @@ def instance_quests(path=None):
     p = path or QB_INSTANCE_PATH
     trials = []
     if os.path.basename(p) == 'instance-bindings.json':
-        for qb, quest in ((11, 65981), (12, 65983), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (38, 66087), (39, 65872), (44, 66196), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
+        for qb, quest in ((11, 65981), (12, 65983), (14, 65697), (24, 65950), (35, 66079), (36, 66080), (38, 66087), (39, 65872), (44, 66196), (45, 65879), (60, 66448), (61, 66477), (62, 66519), (63, 66540), (64, 66541), (65, 66057), (86, 66503), (5061, 70058)):
             extra = os.path.join(os.path.dirname(p), 'instance-qb%d.json' % qb)
             if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
-                    and (qb not in (11,35,38,63,65,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):
+                    and (qb not in (11,35,38,45,63,65,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):
                 trials.append((qb, quest, extra))
     try:
         key = (os.path.abspath(p), os.path.getmtime(p), tuple((qb, os.path.getmtime(f)) for qb, _, f in trials))
@@ -328,7 +328,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,69391):
+    for qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -478,9 +478,9 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,69391):
+    if qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,65879,69391):
         q = plans.get(qid)
-        if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087) and qid not in instance_quests()):
+        if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
         if qid == 65951 and not (ship_trial(q) and on('event-enemies')):
             return None
@@ -874,6 +874,13 @@ def route_quest_eobj(flow, s, step, entry):
                 it.get('pendingArrival') != dict(origin=flow.table.territory,destination=leg[1],levelRow=inst) or
                 (flow.table.territory,base,inst,[x['scene'] for x in scenes])!=(leg[0],leg[2],leg[3],leg[4])):
             return stop('wrong envoy leg')
+    elif qid == 65879:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(145,2,2001592,4092602)
+                or st['type']!='quest-battle' or act['vars'][0]&15 or it.get('completesStep')
+                or [(sc['scene'],sc['role']) for sc in scenes]!=[(8,'quest-battle-prompt')]
+                or [p['scene'] for p in it['playPlan']]!=[8] or not instance_prompt(qid,st,it)):
+            return stop('wrong Ifrit ambush site or unavailable battle')
+        s.ctx['promptInstance']=inst
     elif qid == 66087:
         # The scene 8 fade is consumed only by the verified battle entry.
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(141,2,2001427,3978247)
@@ -994,7 +1001,7 @@ def route_quest_eobj(flow, s, step, entry):
     cast = cast_plan(flow, qid) if not prompt else None
     if cast is not None:
         return cast_start(flow, s, step, it, st['type'], cast)
-    flow._scene_begin(s, step, it, 'uldah-qb38' if qid==66087 else st['type'])
+    flow._scene_begin(s, step, it, {66087:'uldah-qb38',65879:'ifrit-qb45'}.get(qid,st['type']))
 
 
 def rewrite_rules(s, sst):

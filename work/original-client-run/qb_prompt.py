@@ -102,6 +102,30 @@ def cookie_binding(b, env=None):
                  for x in b.get('enemies',[])] == [(3872242,549,30,'bound')])
 
 
+def _ifrit_allies(party):
+    # Keep in sync with QuestBattlePrompt.IfritData. The four roles are ordered.
+    import math
+    expected=[(4098743,964,994,'tank'),(4098744,965,1007,'damage'),
+              (4098745,966,1005,'damage'),(4098749,963,993,'healer')]
+    if not isinstance(party,list) or len(party)!=len(expected):
+        return False
+    for ally,row in zip(party,expected):
+        if not isinstance(ally,dict):
+            return False
+        coords=ally.get('position')
+        if (not all(type(ally.get(k)) is int for k in ('levelRow','bnpcBaseId','bnpcNameId','wave'))
+                or (ally['levelRow'],ally['bnpcBaseId'],ally['bnpcNameId'],ally.get('role'))!=row
+                or ally['wave']!=1 or not all(isinstance(ally.get(k),str) and ally[k].strip() for k in ('name','param'))
+                or not isinstance(coords,list) or len(coords)!=3):
+            return False
+        try:
+            if not all(type(x) in (int,float) and math.isfinite(x) for x in (*coords,ally.get('yaw'))):
+                return False
+        except OverflowError:
+            return False
+    return True
+
+
 def shadow_binding(b, env):
     """Only the paired 66087 trial, location and five-wave layout, with late credit."""
     if not (capability_on(env) and all(env.get(k)=='1' for k in (
@@ -160,6 +184,21 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId')==65879:
+        if not (capability_on(env) and all(env.get(k)=='1' for k in (
+                'OF_QB45','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_ROOM_WARP','OF_QUEST_VARS'))
+                and '65879' in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+                and env.get('OF_DUTY_COMBAT')!='0' and (env.get('OF_QB_BIND') or '').strip().lower()!='strict'
+                and not {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))):
+            return False
+        enemies=b.get('enemies') or []
+        return ((b.get('questBattleId'),b.get('hostTerritoryId'),b.get('territoryTypeId'),b.get('cfc'),
+                 b.get('levelSync'),b.get('promptSeq'),b.get('battleSeq'),b.get('promptScene'),b.get('requestKind'))
+                ==(45,145,275,339,24,2,2,8,10)
+                and [(a.get('kind'),a.get('id'),a.get('levelRow')) for a in b.get('promptActors',[])]==[('eobj',2001592,4092602)]
+                and _ifrit_allies(b.get('scriptAllies'))
+                and b.get('resultSequence')==3 and len(enemies)==len({e.get('levelRow') for e in enemies})==22
+                and all(e.get('status')=='bound' and (e.get('bnpcNameId') or 0)>0 for e in enemies))
     if b.get('questId')==66087:
         return shadow_binding(b, env)
     if b.get('questId')==65872:
@@ -321,6 +360,9 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.ctx.get('sceneMode')=='ifrit-qb45' and (kind!=10 or qb!=45 or run.cur!=8 or t['check']=='none'):
+            unlock(b, s, 'wrong Ifrit ambush prompt or missing check')
+            return True
         if s.ctx.get('sceneMode')=='uldah-qb44' and (kind!=10 or qb!=44 or run.cur!=10):
             unlock(b, s, 'wrong Copperbell prompt')
             return True
@@ -346,6 +388,8 @@ def on_client_trigger(b, p):
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
         if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
+        if s.ctx.get('sceneMode')=='ifrit-qb45':
+            msg['scene']=8
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
         if getattr(b, 'link', None) is not None:
             b.link.send(**msg)
