@@ -963,6 +963,31 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool MarshalTrial { get; init; }
+
+    private bool MarshalSite(string action,JsonObject m)
+    {
+        if (!MarshalTrial || !QuestRules.MarshalEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==351 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1008969,4725177,0)=>new(.992f,-1.996f,-45.701f),
+            ("talk",351,1,1010045,5041832,2)=>new(-1.997f,0f,-7.116f),
+            ("talk",147,2,1010533,5110417,5)=>new(47.301f,4f,453.974f),
+            ("battle-check",147,3,1010046,5041818,6) when I("questBattleId")==101 &&
+                m["raw"] is JsonArray {Count:1} yes && (int?)yes[0]==1=>new(-140.095f,58.325f,-82.053f),
+            ("complete",147,255,1010063,5041822,12) when I("previousScene")==11 && (int?)m["choice"]==-1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==0=>new(-207.556f,71.613f,-132.501f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36 &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65624 && e.Seq==seq));
+    }
+
     internal bool IceTrial { get; init; }
     internal Func<bool>? IceOutsideDuty { get; init; }
 
@@ -1655,6 +1680,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==65605 && name!="abandon" && !TraitorSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-traitor-site",null,false,false,null,[]),
                         "interact" when q==65605 => runs.QuestInteract(op("traitor-site"),q,I("eobj"),I("instance"),I("eventAction")),
+                        _ when q==65624 && name!="abandon" && !MarshalSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-marshal-site",null,false,false,null,[]),
+                        "battle-check" when q==65624 => runs.MarshalCheck(op("marshal-check"),npc,I("instance"),
+                            I("scene"),I("questBattleId"),(int)m["raw"]![0]!),
+                        "complete" when q==65624 => runs.MarshalReport(op("marshal-report"),npc,I("previousScene"),
+                            I("scene"),I("choice"),[(int)m["raw"]![0]!, (int)m["raw"]![1]!]),
                         _ when q==65620 && name!="abandon" && !IceSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-ice-site",null,false,false,null,[]),
                         "talk" when q==65620 && I("seq")==1 => runs.IceTalk(op("ice-talk"),npc,I("previousScene"),I("scene")),

@@ -475,6 +475,14 @@ public sealed class QuestProgress
     public int SnowInstance { get; set; }
     public bool CouncilConfirmed { get; set; }
     public bool SnowReturned { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal Marshal101? CurrentMarshal { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Marshal101Won { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MarshalPrompt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? MarshalSession { get; set; }
     // Only a running server attempt can produce a receipt. Reload permits a new attempt.
     [System.Text.Json.Serialization.JsonIgnore]
     internal Duel89? CurrentDuel { get; set; }
@@ -701,6 +709,10 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(2) is {Status:"sheet-counted",Items:[{EventItemId:2003005,Var:"UI8CH",Seed:0}]} &&
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
+
+    public static bool MarshalEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_MARSHAL")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        QuestBattlePrompt.TrialSelected("65624");
 
     public static bool ScholarEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_SCHOLAR")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -1030,6 +1042,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q))) return "marshal-unavailable";
         if (q.Id==66992 && (!Duel89.Ready(q) || log.Active.ContainsKey(66990) || log.Active.ContainsKey(66991)))
             return "duel-unavailable";
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
@@ -1629,6 +1642,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) BattleResult(ClientQuestLog log, QuestDef q, int questBattleId, bool won)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65624) return (false,"marshal-replay-required",null);
         if (q.Id==66992) return (false,"duel-required",null);
         var st = q.Step(p.Seq);
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
@@ -2033,6 +2047,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q) ||
+            (p.Seq,npc) is not ((1,1010045) or (2,1010533)))) return (false,"marshal-talk-required",null);
         if (q.Id==66992 && (!Duel89.Ready(q) || p.Seq!=1 || npc!=1008980)) return (false,"duel-required",null);
         var st = q.Step(p.Seq);
         if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial))
@@ -2761,6 +2777,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q) || p.Seq!=255 ||
+            !p.Marshal101Won || p.MarshalPrompt || npc!=1010063)) return "marshal-victory-required";
         if (q.Id==66992 && (!Duel89.Ready(q) || !p.Duel89Won || npc!=1009021)) return "duel-required";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";

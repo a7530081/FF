@@ -236,6 +236,19 @@ class SceneRun:
         step.outcome = self.outcome
         stop = False
         declined = False
+        if self.q==65624 and scene in (6,11,12):
+            # QB101 is not runnable. A positive prompt can only ask the host to check.
+            if scene==6 and role=='quest-battle-prompt' and params==[1]:
+                step.rules.append(dict(type='quest-op',op='battle-check',questId=self.q,npc=self.npc,questBattleId=101,raw=params))
+            elif scene==11 and role=='reward' and params==[1,0]:
+                self.outcome['marshalReward']=params
+                if self._next(step,scene,params):
+                    return step
+            elif scene==12 and role=='completed' and not params and self.outcome.get('marshalReward')==[1,0]:
+                step.rules.append(dict(type='quest-op',op='complete',questId=self.q,npc=self.npc,
+                                       raw=self.outcome['marshalReward'],choice=-1))
+            self._finish(step,FINISH_OK if step.rules else FINISH_ABORT)
+            return step
         if self.q == 66541 and self.npc == 1006559 and scene in (9,17,23,30):
             self.outcome['rideConfirmed'] = not params
         if self.q == 66055 and self.npc == 1006492 and scene in (1,4):

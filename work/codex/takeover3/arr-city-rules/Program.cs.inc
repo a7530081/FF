@@ -497,6 +497,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         CouncilRun(pair.Item1,variant);
         ScholarRun(pair.Item1,variant);
         IceRun(pair.Item1,variant);
+        MarshalRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6572,6 +6573,118 @@ void ScholarRun(string job,int index)
         Reload();
         Need(!Send(255,16,15) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"duplicate scholar report");
         Console.WriteLine($"PASS Scholar {job} through 65618 wait and paired report");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void MarshalRun(string job,int index)
+{
+    const int id=65624;
+    string[] keys=["OF_MARSHAL","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65624");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"marshal-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe marshal "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"marshal opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65623),"missing 65623");
+        int zone=351;
+        var feet=new System.Numerics.Vector3(.992f,-1.996f,-45.701f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            MarshalTrial=true,CurrentTerritory=()=>zone,
+            FieldPosition=()=>zone==147?feet:null,TownPosition=()=>zone==147?null:feet
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,int choice=-1,bool cancel=false,int previous=0,int[]? answer=null,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",3=>"battle-check",255=>"complete",_=>"talk"},
+                ["questId"]=id,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,["choice"]=choice,
+                ["cancelled"]=cancel,["result"]=result};
+            if(seq==3) req["questBattleId"]=101;
+            if(previous!=0) req["previousScene"]=previous;
+            if(answer!=null) req["raw"]=JsonSerializer.SerializeToNode(answer);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,int npc,int row,int scene)
+        {
+            Need(!Send(seq,npc,row,scene,cancel:true) && !Send(seq,npc,row+1,scene) &&
+                !Send(seq,npc,row,scene+1) && Send(seq,npc,row,scene),"marshal stage "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq,npc,row,scene),"marshal duplicate "+seq);
+        }
+        Visit(0,1008969,4725177,0);
+        feet=new(-1.997f,0,-7.116f);
+        Visit(1,1010045,5041832,2);
+        zone=147;
+        feet=new(47.301f,4,453.974f);
+        Visit(2,1010533,5110417,5);
+        feet=new(-140.095f,58.325f,-82.053f);
+        var def=Marshal101.Load(root);
+        var hits=def.Waves.SelectMany(w=>index%2==0?w:w.Reverse()).Select((e,i)=>new RunService.DuelObservation(i+1,410,false,e.Param)).ToArray();
+        bool Prompt()=>Send(3,1010046,5041818,6,answer:[1]);
+        QuestOutcome Run(RunService.DuelObservation[] events)=>s.ReplayMarshal101(Op(),def,147,1010046,5041818,6,true,events);
+        No(s.QuestTalk(Op(),id,1010046),"marshal skip");
+        No(s.QuestComplete(Op(),id,1010063,-1),"marshal early claim");
+        Need(Seq()==3 && hits.Length==33 && !Send(3,1010046,5041818,6,answer:[0]) && Prompt() && !Prompt(),"marshal consent "+reply);
+        Reload();
+        No(Run(hits),"marshal stale prompt");
+        if(index==0)
+        {
+            void Reject(params RunService.DuelObservation[] events)
+            {
+                Need(Prompt(),"marshal retry "+reply);
+                No(Run(events),"marshal invalid receipt");
+                Need(Seq()==3,"marshal progress leaked");
+            }
+            Reject(hits[..^1]);
+            Reject(hits[0],hits[0]);
+            Reject(hits[^1]);
+            Reject(hits[0] with {Defeated="INIT_POP_COMPANION_ILBERD"});
+            Reject(hits[0] with {Zone=147});
+            Reject(hits[0],hits[1] with {Seconds=0});
+            Reject(new RunService.DuelObservation(1,410,true,null));
+            Reject(hits[0] with {Seconds=1800});
+            Reject([..hits,hits[0]]);
+        }
+        Need(Prompt(),"marshal confirm "+reply);
+        Yes(Run(hits),"marshal clear");
+        Reload();
+        feet=new(-207.556f,71.613f,-132.501f);
+        bool Finish(int previous)=>Send(255,1010063,5041822,12,previous:previous,answer:[1,0]);
+        Need(Seq()==255 && !Finish(0) && Finish(11),"marshal reward "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==2000 && reward?["items"] is JsonArray {Count:1} items &&
+            (int?)items[0]?["item"]==31701 && (int?)items[0]?["qty"]==1,"marshal award "+reward);
+        Reload();
+        Need(!Finish(11) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"marshal duplicate");
+        cat=plain;
+        Reload();
+        Yes(s.QuestAccept(Op(),65625,1010063),"follow offer");
+        Reload();
+        var result=s.QuestComplete(Op(),65625,1008969,-1);
+        Yes(result,"follow report");
+        Need(result.Reward is {Gil:7000} r && r.Items.Count==0,"follow reward");
+        Reload();
+        No(s.QuestComplete(Op(),65625,1008969,-1),"follow duplicate");
+        Console.WriteLine($"PASS Marshal {job} through 65625");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

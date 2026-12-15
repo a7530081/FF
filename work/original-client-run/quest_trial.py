@@ -696,6 +696,17 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65624:
+            if (any(os.environ.get(k)!='1' for k in ('OF_MARSHAL','OF_SCENES_NEW','OF_QUEST_VARS'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65624.json'))
+                    or q['requirements']['previous']!=[65623] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,3,255] or q['rewards'].get('optionalItems')
+                    or [(i['actorId'],i['headScene']) for s in q['steps'][2:4] for i in s['interactions']
+                        if i['actorId'] in (1010533,1010046)]!=[(1010533,5),(1010046,6)]):
+                log('TRIAL 65624 requires separate meetings at 5110417 and 5041818')
+                continue
         if qid==65618:
             if (any(os.environ.get(k)!='1' for k in ('OF_SCHOLAR','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))
                     or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -1092,6 +1103,8 @@ def apply(plans, log=None, root=None):
                 continue  # Opening talk only starts the battle.
             if qid==66996 and st['seq']==2:
                 continue  # Each volunteer has a separate conditional trade.
+            if qid==65624 and st['seq']==3:
+                continue  # Prompt only. It cannot grant a win or launch the unbound battle.
             if qid==65618 and st['seq']==1:
                 continue  # Only the timed interaction at 5035253 can start scene 3.
             if qid==65613 and st['seq'] in (3,5):

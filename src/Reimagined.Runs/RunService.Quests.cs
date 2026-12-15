@@ -19,6 +19,64 @@ public sealed partial class RunService
 
     public void AttachQuests(QuestCatalog quests, ShopCatalog? shops = null) { questRules = new QuestRules(quests); shopCatalog = shops; }
 
+    // A confirmed prompt can authorize one observation stream on this service.
+    private readonly string marshalSession=Guid.NewGuid().ToString("N");
+    public QuestOutcome MarshalCheck(Operation op,int npc,int placement,int scene,int battle,int answer) =>
+        store.Mutate(op,new {kind="marshal-check",op.CharacterId,npc,placement,scene,battle,answer},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if ((npc,placement,scene,battle,answer)!=(1010046,5041818,6,101,1) ||
+                !QuestRules.MarshalEnabled || QRules().Catalog.Find(65624) is not {} q || !Marshal101.Ready(q) ||
+                log.Completed.Contains(65624) || log.Active.GetValueOrDefault(65624) is not
+                    {Seq:3,Marshal101Won:false,CurrentMarshal:null} p || p.MarshalPrompt && p.MarshalSession==marshalSession)
+                return Refuse("battle-check",65624,"invalid-marshal-prompt");
+            p.MarshalPrompt=true;
+            p.MarshalSession=marshalSession;
+            return new QuestOutcome("battle-check",65624,true,null,QuestRules.View(65624,p),false,false,null,[],p.Slot);
+        });
+
+    // Offline only. Simulate with isolated progress: even a valid win followed
+    // by extraneous observations must leave the live journal at sequence 3.
+    public QuestOutcome ReplayMarshal101(Operation op,QuestBattleDef def,int zone,int npc,int placement,
+        int scene,bool accepted,IReadOnlyList<DuelObservation> observations) =>
+        store.Mutate(op,new {kind="replay-marshal101",op.CharacterId,def,zone,npc,placement,scene,accepted,observations},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (log.Active.GetValueOrDefault(65624) is not {Seq:3,MarshalPrompt:true,Marshal101Won:false} p ||
+                p.MarshalSession!=marshalSession || log.Completed.Contains(65624))
+                return Refuse("replay-marshal101",65624,"prompt-required");
+            p.MarshalPrompt=false;
+            p.MarshalSession=null;
+            var attempt=new QuestProgress {Seq=3,Slot=p.Slot,AcceptJob=p.AcceptJob,MarshalPrompt=true};
+            var isolated=new ClientQuestLog();
+            isolated.Active.Add(65624,attempt);
+            if (!QuestRules.MarshalEnabled || QRules().Catalog.Find(65624) is not {} q ||
+                Marshal101.Begin(isolated,q,def,0,zone,npc,placement,scene,accepted) is not {} run)
+                return Refuse("replay-marshal101",65624,"wrong-prompt");
+            run.Start();
+            var seen=new HashSet<string>(StringComparer.Ordinal);
+            for (int i=0;i<observations.Count;i++)
+            {
+                var e=observations[i];
+                if (e.Defeated!=null && (e.Down || !seen.Add(e.Defeated)))
+                    return Refuse("replay-marshal101",65624,"invalid-defeat");
+                var step=run.Observe(isolated,q,e.Zone,e.Seconds,e.Down,e.Defeated);
+                if (step==null || step.Phase=="lost" || step.Reason!=null)
+                    return Refuse("replay-marshal101",65624,step?.Reason??"invalid-observation");
+                if (step.Phase!="won") continue;
+                if (i!=observations.Count-1 || !attempt.Marshal101Won || attempt.Seq!=255)
+                    return Refuse("replay-marshal101",65624,"invalid-finish");
+                QuestRules.Advance(q,p);
+                p.Marshal101Won=true;
+                return new QuestOutcome("replay-marshal101",65624,true,null,QuestRules.View(65624,p),false,false,null,[],p.Slot);
+            }
+            return Refuse("replay-marshal101",65624,"unfinished");
+        });
+
     // Offline only. Never accept a client-originated clear. Keep Snow operation
     // keys and serialized progress fields stable across reloads.
     private DutyQuestResults? snowResults, iceResults;
@@ -726,14 +784,20 @@ public sealed partial class RunService
             ? QuestCompleteCore(operation,65618,npc,choice,true)
             : Refuse("complete",65618,"invalid-scholar-report");
 
-    private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport) => store.Mutate(operation,
-        new { kind = scholarReport ? "scholar-report" : "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
+    public QuestOutcome MarshalReport(Operation operation,int npc,int previousScene,int scene,int choice,int[] response) =>
+        (npc,previousScene,scene,choice)==(1010063,11,12,-1) && response is [1,0]
+            ? QuestCompleteCore(operation,65624,npc,choice,false,true)
+            : Refuse("complete",65624,"invalid-marshal-report");
+
+    private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false) => store.Mutate(operation,
+        new { kind = marshalReport ? "marshal-report" : scholarReport ? "scholar-report" : "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
+        if (q.Id==65624 && !marshalReport) return Refuse("complete",65624,"marshal-scene-required");
         if (q.Id==65618 && (q.IsTrial || scholarReport) && (!scholarReport || !QuestRules.ScholarReady(q)))
             return Refuse("complete",65618,"scholar-scene-required");
         if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
