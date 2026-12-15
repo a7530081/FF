@@ -298,6 +298,7 @@ public sealed class Bridge : IDisposable
                 SpeechTrial = quests.Find(66047)?.IsTrial==true,
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
+                ContactTrial = quests.Find(66251)?.IsTrial == true,
                 MilkrootTrial = quests.Find(66246)?.IsTrial == true,
                 MilkrootCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==33).Select(m=>m.Id),
                 CampRescueTrial = quests.Find(66157)?.IsTrial == true,

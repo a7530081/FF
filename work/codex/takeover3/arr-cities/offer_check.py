@@ -78,10 +78,13 @@ def probe():
         configs[city+'-milkroot']=dict(company,OF_QUEST_TRIAL=company['OF_QUEST_TRIAL']+',66246',
             OF_MILKROOT='1',OF_QUEST_REPORT_TRADE='1',OF_QUEST_EVENT_ENEMIES='1',OF_QUEST_ALLOW_HANDOVER='1',
             OF_QUEST_EOBJ='1',OF_QUEST_EOBJ_SPAWN='1',OF_QUEST_VARS='1',OF_SCENES_NEW='1')
+        milkroot=configs[city+'-milkroot']
+        configs[city+'-contact']=dict(milkroot,OF_QUEST_TRIAL=milkroot['OF_QUEST_TRIAL']+',66251',
+            OF_CONTACT='1',OF_QUEST_EMOTE='1')
     # First unsupported station to probe, including both introductory entries.
     # At the company fork keep every alternative instead of overwriting by position.
     shared_end={'sastasha':28,'tamtara':30,'copperbell':33,'recovery':35,'burial':36,
-                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41,'milkroot':41}
+                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41,'milkroot':41,'contact':41}
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -117,16 +120,19 @@ def probe():
                         break
                     done.append(qid)
                 else:
-                    if suffix=='milkroot':
+                    if suffix in ('milkroot','contact'):
                         assert done[-1]==66047
                         for branch in range(66216,66219):
                             completed=done+[branch,branch+3]
-                            for station in (66049,69392,66245,66246):
+                            tail=(66251,69393) if suffix=='contact' else ()
+                            for station in (66049,69392,66245,66246)+tail:
                                 mirror.apply_sync(dict(active=[],completed=completed,attuned=[],level=50,jobId=job))
                                 assert ev._available(plans,mirror,station),(profile,job,branch,station)
                                 completed=completed+[station]
                             mirror.apply_sync(dict(active=[],completed=completed,attuned=[],level=50,jobId=job))
                             assert not ev._available(plans,mirror,66246)
+                            assert not ev._available(plans,mirror,66251)
+                            assert not ev._available(plans,mirror,69393)
                         checked+=1
                         continue
                     if suffix=='companies':
@@ -219,7 +225,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==148
-    print('PASS 148 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==156
+    print('PASS 156 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

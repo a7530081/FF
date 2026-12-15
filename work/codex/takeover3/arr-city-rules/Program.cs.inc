@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,21 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--contact")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=ContactCatalog(false);
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+        for(int i=0;i<6;i++)
+        {
+            var start=Fresh(job,cat,null);
+            RouteLevel(start,job,21);
+            No(start.QuestAccept(Op(),66251,1000540),"missing milkroot");
+            start.QuestGrant(Op(),[66246]);
+            ContactRun(job,cat,i);
+        }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--milkroot")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -600,7 +615,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?MilkrootCatalog(true):null;
+    var extension=copper?ContactCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -621,6 +636,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             CompanyRun(job4,extension!,(permutation-1)%3);
             CheckHawthorne(job4,SpeechOrders()[(permutation-1)%6]);
             MilkrootRun(job4,extension!);
+            ContactRun(job4,extension!,(permutation-1)%6);
         }
     }
     if(chain)
@@ -5321,6 +5337,140 @@ void CheckSpeeches(string job,string order)
     No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
     Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
+QuestCatalog ContactCatalog(bool chain)
+{
+    if(chain) MilkrootCatalog(true);
+    string[] switches=["OF_CONTACT","OF_QUEST_EMOTE","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER",
+        "OF_SCENES_NEW","OF_QUEST_VARS"];
+    foreach(var key in switches) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66251");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"contact-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var key in switches)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            Need(Read(key).Find(66251)==null,"contact requires "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(66251)==null && cat.Find(66251) is {IsTrial:true},"contact trial");
+    return cat;
+}
+
+void ContactRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66251,sylph=1000580,home=1146516,dances=69393;
+    int zone=152,choice=index%3;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,21);
+    var terrain=manorMaps.FieldMaps[zone].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"contact floor missing {x},{y},{z}");
+    var desk=Ground(-238.149f,3.544f,283.739f);
+    var letter=Ground(-236.907f,3.544f,283.513f);
+    var grove=Ground(25.66f,-3.682f,209.979f);
+    var feet=desk;
+    QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){ContactTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active(int q=id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int place,int scene,bool cancel=false,int option=-1,int item=2000573,
+        int second=2000574,int count=1,int result=1,int q=id)
+    {
+        var m=new JsonObject{["type"]="quest-op",["questId"]=q,["op"]=op,["seq"]=seq,["npc"]=npc,["instance"]=place,
+            ["scene"]=scene,["result"]=result,["cancelled"]=cancel,["choice"]=option};
+        if(op=="emote") m["emote"]=11;
+        if(op=="hand-over")
+        {
+            m["raw"]=new JsonArray(result);
+            var items=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+            if(second!=0) items.Add(new JsonObject{["eventItemId"]=second,["count"]=1});
+            m["items"]=items;
+        }
+        var r=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=r?["reward"];
+        if((bool?)r?["accepted"]!=true) return false;
+        Need((int?)r?["questId"]==q && (string?)r?["op"]==op,"contact reply");
+        if(q==id && op!="complete")
+        {
+            var e=r!["entry"]!;
+            var state=seq switch {0=>(1,16,0),1=>(2,17,0),2=>(3,17,0),255=>(255,0,sylph),
+                _=>throw new InvalidDataException(op)};
+            Need(((int)e["seq"]!,(int)e["vars"]![1]!,(int)e["reportTradeConfirmed"]!)==state,"contact mirror "+op+seq);
+        }
+        return true;
+    }
+    bool Offer(bool cancel=false)=>Send("accept",0,1000540,2339530,0,cancel);
+    bool Trade(bool cancel=false,int item=2000573,int second=2000574,int count=1,int result=1)=>
+        Send("hand-over",255,sylph,home,7,cancel,item:item,second:second,count:count,result:result);
+    bool Report(int pick,bool cancel=false)=>Send("complete",255,sylph,home,9,cancel,pick);
+    No(s.QuestAccept(Op(),dances,1006674),"missing first contact");
+    Need(!Offer(true) && !Send("accept",0,1000540,4249560,0) && Offer() && !Offer(),"new gift");
+    Reload();
+    feet=letter;
+    Need(Active().Vars[1]==16 && !Send("talk",1,1006188,2339530,2) &&
+        Send("talk",1,1006188,4249560,2) && !Send("talk",1,1006188,4249560,2),"receive letter once");
+    Reload();
+    Need(Active().Vars[1]==17 && !Send("talk",2,sylph,home,3),"remote contact");
+    feet=grove;
+    Need(host.OnEmote(11,"1000580")==null && !Send("talk",2,sylph,home,4) &&
+        Send("talk",2,sylph,home,3),"introduction before dance");
+    Reload();
+    zone=153;
+    Need(host.OnEmote(11,"1000580")==null,"dance wrong zone");
+    zone=152;
+    feet=letter;
+    Need(host.OnEmote(11,"1000580")==null,"remote dance");
+    feet=grove;
+    Need(!Send("emote",3,sylph,home,5) && host.OnEmote(10,"1000580")==null &&
+        host.OnEmote(11,"1000563")==null && !Trade() && Active().Seq==3,"dance target");
+    var update=JsonSerializer.SerializeToNode(host.OnEmote(11,"1000580"));
+    Need((int?)update?["entry"]?["seq"]==255 && (int?)update?["entry"]?["vars"]?[1]==17 &&
+        host.OnEmote(11,"1000580")==null,"dance confirmation");
+    Reload();
+    Need(!Report(choice) && !Trade(true) && !Trade(result:0) && !Trade(item:2000831) && !Trade(second:0) &&
+        !Trade(second:2000573) && !Trade(count:2) && Active().Vars[1]==17,"keep both gifts");
+    Need(Trade() && !Trade(),"one gift exchange");
+    Reload();
+    Need(Active().ReportTradeConfirmed==sylph && Active().Vars[1]==0 && !Trade() && !Report(choice,true) &&
+        !Report(-1) && !Report(3),"reward retry");
+    Reload();
+    Need(Report(choice) && (long?)reward?["gil"]==1109 && (int?)reward?["items"]?[0]?["item"]==4576+choice &&
+        (int?)reward?["items"]?[0]?["qty"]==3 && !Report(choice),"one optional reward");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Offer(),"contact saved");
+    feet=Ground(22.002f,-3.766f,209.979f);
+    Need(Send("accept",0,1006674,4250366,0,q:dances),"next dances");
+    string order=SpeechOrders()[index];
+    int heard=0;
+    foreach(char c in order)
+    {
+        var target=c switch
+        {
+            'a'=>("1000563",Ground(-3.759f,-5.86f,217.281f)),
+            'g'=>("1000576",Ground(21.469f,-4.563f,221.79f)),
+            _=>("1000587",Ground(-7.218f,-8.377f,268.238f))
+        };
+        feet=target.Item2;
+        Need(host.OnEmote(10,target.Item1)==null && host.OnEmote(11,"1000580")==null &&
+            host.OnEmote(11,target.Item1)!=null,"distinct dance");
+        Reload();
+        heard++;
+        var e=Active(dances);
+        Need(host.OnEmote(11,target.Item1)==null &&
+            (heard==3?e.Seq==255:e.Seq==1 && e.Vars[0]==heard),"dance persisted "+order);
+    }
+    feet=Ground(22.002f,-3.766f,209.979f);
+    Need(Send("complete",255,1006674,4250366,11,q:dances) && (long?)reward?["gil"]==1109 &&
+        !Send("complete",255,1006674,4250366,11,q:dances),"dance report once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(dances),"dance saved");
+    Console.WriteLine($"PASS contact {job} option={choice} dances={order}");
 }
 
 QuestCatalog MilkrootCatalog(bool chain)

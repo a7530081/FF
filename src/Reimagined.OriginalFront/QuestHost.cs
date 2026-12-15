@@ -55,6 +55,35 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool ContactTrial { get; init; }
+    private bool ContactNear(System.Numerics.Vector3 site) => ContactTrial && QuestRules.ContactEnabled &&
+        CurrentTerritory?.Invoke()==152 && FieldPosition?.Invoke() is {} feet &&
+        System.Numerics.Vector3.DistanceSquared(feet,site)<=36;
+    private static readonly System.Numerics.Vector3 ContactReceiver=new(25.66f,-3.682f,209.979f);
+
+    private bool ContactSite(string action,JsonObject m)
+    {
+        if ((bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eventItem"] is not (null or 0) || (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1000540,2339530,0)=>new(-238.149f,3.544f,283.739f),
+            ("talk",1,1006188,4249560,2)=>new(-236.907f,3.544f,283.513f),
+            ("talk",2,1000580,1146516,3)=>ContactReceiver,
+            ("hand-over",255,1000580,1146516,7) when I("result")==1 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:2} pair &&
+                (int?)pair[0]?["eventItemId"]==2000573 && (int?)pair[0]?["count"]==1 &&
+                (int?)pair[1]?["eventItemId"]==2000574 && (int?)pair[1]?["count"]==1=>ContactReceiver,
+            ("complete",255,1000580,1146516,9) when (int?)m["choice"] is 0 or 1 or 2=>ContactReceiver,
+            _=>null
+        };
+        return site.HasValue && ContactNear(site.Value) && (action=="accept" ||
+            runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66251 && e.Seq==seq));
+    }
+
     internal bool MilkrootTrial { get; init; }
     internal Func<IEnumerable<string>>? MilkrootCorpses { get; init; }
 
@@ -413,7 +442,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled
+    private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
+        e.Quest==66251 && QuestRules.ContactEnabled
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, reportTradeConfirmed=e.ReportTradeConfirmed }
         : new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
@@ -470,6 +500,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==66251 && name!="abandon" && !ContactSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-contact-site",null,false,false,null,[]),
                         _ when q==66246 && name!="abandon" && !MilkrootSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-milkroot-site",null,false,false,null,[]),
                         "interact" when q==66246 => runs.Milkroot(op("milkroot-use"),name,I("instance")),
@@ -784,6 +816,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         {
             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
             {
+                // No quest-op shortcut: only an observed, targeted emote at the receiver.
+                if (a.Quest==66251 && (a.Seq!=3 || npc!=1000580 || emote!=11 || !ContactNear(ContactReceiver))) continue;
                 if (OutsideRescueZone(LimsaRescueTrial, a.Quest, "emote", CurrentTerritory)) continue;
                 var o = runs.QuestEmote(op("quest-emote"), a.Quest, npc, emote);
                 if (o.Accepted && o.Entry is { } e) { RefreshSpawns(); say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }

@@ -236,6 +236,19 @@ public sealed class QuestCatalog
         var matches = rows.EnumerateArray().Where(r => Number(r,"actorId") == targets[0]).ToArray();
         if (matches.Length != 1) return 0;
         var row = matches[0];
+        // First Contact: the item exchange precedes a separate dialogue and reward.
+        // Keep the original single-scene definition (no trial) unchanged.
+        if (questId==66251)
+            return targets[0]==1000580 && Number(row,"headScene")==7 &&
+                row.TryGetProperty("handsOverItems",out var hands) && hands.ValueKind==JsonValueKind.True &&
+                row.TryGetProperty("tradeItems",out var pair) && pair.ValueKind==JsonValueKind.Array &&
+                pair.GetArrayLength()==2 && Number(pair[0],"eventItemId")==2000573 && Number(pair[1],"eventItemId")==2000574 &&
+                Number(pair[0],"count")==1 && Number(pair[1],"count")==1 &&
+                row.TryGetProperty("playPlan",out var scenes) && scenes.ValueKind==JsonValueKind.Array && scenes.GetArrayLength()==3 &&
+                Number(scenes[0],"scene")==7 && Number(scenes[1],"playAfter")==7 && Number(scenes[1],"scene")==8 &&
+                Number(scenes[2],"playAfter")==8 && Number(scenes[2],"scene")==9 &&
+                scenes[1].TryGetProperty("when",out var gate) && Number(gate,"returnIndex")==0 && Number(gate,"value")==1 &&
+                gate.TryGetProperty("op",out var compare) && compare.GetString()=="==" ? targets[0] : 0;
         // The extracted reports omit the trade before their sole reward scene.
         if (questId==65982 && Number(step,"seq")==255 && targets[0]==1000100 && Number(row,"headScene")==100)
             return targets[0]; // Scene 1 trades ITEM0 x1.
@@ -520,6 +533,21 @@ public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
 
+    public static bool ContactEnabled => ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        Environment.GetEnvironmentVariable("OF_CONTACT")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")=="1";
+
+    private static bool ContactReady(QuestDef q) => ContactEnabled && q.Id==66251 && q.IsTrial &&
+        q.Previous.SequenceEqual([66246]) && q.IssuerNpc==1000540 && q.ReceiverNpc==1000580 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1006188]} && q.Step(2) is {Type:"talk",TargetNpcs:[1000580]} &&
+        q.Step(3) is {Type:"use-emote",TargetNpcs:[1000580],EmoteIds:[11]} &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1000580} &&
+        q.Rewards.OptionalItems is [{ItemId:4576,Count:3},{ItemId:4577,Count:3},{ItemId:4578,Count:3}] &&
+        q.Trade==null && q.Vars?.At(3)?.Items is [{EventItemId:2000573,Var:"UI8BH"},{EventItemId:2000574,Var:"UI8BL"}];
+
+    private static bool HasContactItems(QuestProgress p) => p.Counters.GetValueOrDefault("UI8BH")==1 &&
+        p.Counters.GetValueOrDefault("UI8BL")==1;
+
     public static QuestEntry View(int questId, QuestProgress p)
     {
         var counters=new SortedDictionary<string,int>(p.Counters);
@@ -536,7 +564,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled) ? p.ReportTradeConfirmed : 0
+            ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
 
@@ -556,6 +584,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
         if (q.Id==66047 && q.IsTrial && !SpeechReady(q)) return "speech-unavailable";
         if (q.Id==65808 && ExchangeOn && !ExchangeReady(q)) return "exchange-unavailable";
         if (q.Id==65856 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
@@ -1015,6 +1044,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
         if (st.EmoteIds.Count == 0) return (false, "no-emote-data", null);
         if (!st.EmoteIds.Contains(emote)) return (false, "wrong-emote", null);
+        if (q.Id==66251 && q.IsTrial)
+        {
+            if (!ContactReady(q) || p.Seq!=3 || !HasContactItems(p)) return (false,"contact-items-required",null);
+            Advance(q,p);
+            p.Counters["UI8BH"]=p.Counters["UI8BL"]=1;
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==66057)
         {
             if (emote!=59 || !QuestVars.On || !QuestVars.SeedOn)
@@ -1132,6 +1168,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        // Trial assumption: Hawthorne hands over the new milkroot at acceptance.
+        if (q.Id==66251 && q.IsTrial && next==1)
+        {
+            p.Counters["UI8BH"]=1;
+            p.Counters["UI8BL"]=0;
+        }
         // SubWil064: GetEventItems identifies BH, the initial single ore is inferred.
         if (q.IsTrial && q.Id==65843 && q.Step(next) is { } ore && OreStep(ore) && QuestVars.On && QuestVars.SeedOn)
             p.Counters["UI8BH"]=1;
@@ -1401,6 +1443,16 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==66251 && q.IsTrial)
+        {
+            if (!ContactReady(q) || (p.Seq,npc) is not ((1,1006188) or (2,1000580)) ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=p.Seq-1)
+                return (false,"contact-briefing-required",null);
+            Advance(q,p);
+            // The second item, the letter, is issued at the travel briefing.
+            p.Counters["UI8BH"]=p.Counters["UI8BL"]=1;
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && (q.Id,p.Seq) is (65856,4) or (65950,3) or (66080,2) or (66087,1) or (66087,2) or (66196,4)) return (false,"instance-result-required",null);
         if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
             return (false,"workshop-ride-required",null);
@@ -1524,6 +1576,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==66251 && q.IsTrial)
+        {
+            if (!ContactReady(q) || p.Seq!=255 || st.ReportTradeNpc!=npc || p.ReportTradeConfirmed!=0 ||
+                !HasContactItems(p)) return (false,"contact-pair-required",null);
+            p.Counters["UI8BH"]=p.Counters["UI8BL"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66246 && q.IsTrial)
         {
             if (!RunService.MilkrootEnabled || p.Seq!=255 || npc!=1000540 || st.ReportTradeNpc!=npc ||
@@ -1706,6 +1766,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (q.Id==66047 && q.IsTrial && (!SpeechReady(q) || npc!=1005122)) return "speech-report-unavailable";
         if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
+        if (q.Id==66251 && q.IsTrial && (!ContactReady(q) || npc!=1000580 || p.ReportTradeConfirmed!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
         if (q.Id==66246 && q.IsTrial && (!RunService.MilkrootEnabled || p.ReportTradeConfirmed!=1000540 ||
             p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";

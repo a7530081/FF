@@ -299,6 +299,7 @@ class QuestMirror:
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
+                (q==66251 and os.environ.get('OF_CONTACT')=='1') or
                 (q==66246 and os.environ.get('OF_MILKROOT')=='1')):
             self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
         if q==66110 and self.active[q]['seq']==1:
@@ -830,6 +831,53 @@ _DISGUISE={
     (255,1005116):(4170055,[24],0)}
 
 
+_CONTACT_ITEMS=[dict(eventItemId=i,count=1) for i in (2000573,2000574)]
+_CONTACT={0:(1000540,2339530,[0,90]),1:(1006188,4249560,[2]),2:(1000580,1146516,[3]),
+          3:(1000580,1146516,[4]),255:(1000580,1146516,[7,8,9])}
+
+
+def _contact_route(flow,s,seq):
+    active=flow.mirror.active.get(66251) or {}
+    row=_CONTACT.get(seq)
+    if (not row or flow.table.territory!=152 or os.environ.get('OF_CONTACT')!='1'
+            or active.get('seq',0)!=seq or not (flow.plans.get(66251) or {}).get('trial')
+            or s.ctx.get('base')!=row[0]
+            or (s.target!=((1<<32)|row[1]) and flow.table.entity_of.get(('npc',row[1]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,66251))):
+        return None
+    if seq:
+        state=active['vars'][1],active.get('reportTradeConfirmed',0)
+        if state not in {1:[(16,0)],2:[(17,0)],3:[(17,0)],255:[(17,0),(0,1000580)]}[seq]:
+            return None
+    return row
+
+
+def _contact_feedback(flow,step,scene,emote):
+    # Never turn feedback into a second emote op. Only an authoritative 3->255
+    # transition triggers the success line; a different gesture cannot advance.
+    if flow.open or not flow.scene_docs:
+        return False
+    target=flow.table.entity_of.get(('npc',1146516),(1<<32)|1146516)
+    s=Session('Quest',66251,target,ev_type=ep.EVENT_TYPE['Emote'],arg=emote,
+              quest=66251,base=1000580,seq=3)
+    if not _contact_route(flow,s,255 if scene==5 else 3):
+        return False
+    row=_contact_scene(flow,3,[scene])
+    if not row or row['completesStep']:
+        return False
+    flow._start(s,step)
+    flow._scene_begin(s,step,row,'contact-feedback')
+    return True
+
+
+def _contact_scene(flow,seq,path):
+    doc=flow.scene_docs.get(66251) if flow.scene_docs else None
+    rows=[r for r in (doc or {}).get('interactions',[]) if r['sequence']==seq
+          and r['actor']['id']==_CONTACT[seq][0] and r['headScene']==path[0]
+          and [p['scene'] for p in r['playPlan']]==path and [p['scene'] for p in r['scenes']]==path]
+    return rows[0] if len(rows)==1 else None
+
+
 def _milkroot_route(flow,s,seq):
     active=flow.mirror.active.get(66246) or {}
     row={0:(1000540,2339530,[0,1]),1:(1000766,2332547,[2]),2:(2001902,4268415,[3]),
@@ -1161,6 +1209,20 @@ class EventFlow:
                 op.update(result=1)
             if seq==255:
                 op.update(choice=-1)
+        if s.ctx.get('quest')==66251 and sst.rules:
+            seq=s.ctx['seq']
+            route=_contact_route(self,s,seq)
+            op=sst.rules[0]
+            paid=(self.mirror.active.get(66251) or {}).get('reportTradeConfirmed')==1000580
+            action={0:'accept',1:'talk',2:'talk',255:'complete' if paid else 'hand-over'}.get(seq)
+            if (not route or not action or len(sst.rules)!=1
+                    or (op.get('questId'),op.get('op'),op.get('npc'))!=(66251,action,route[0])
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=_CONTACT_ITEMS))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[1],scene=9 if paid else route[2][0])
+            if action=='hand-over':
+                op.update(result=1)
         if s.ctx.get('quest')==66246 and sst.rules:
             seq=s.ctx['seq']
             route=_milkroot_route(self,s,seq)
@@ -1401,6 +1463,15 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('quest')==66251 and not run.done:
+            seq=s.ctx['seq']
+            expect={0:('accept',1,16,0),255:('hand-over',255,0,1000580)}.get(seq)
+            active=self.mirror.active.get(66251) or {}
+            e=msg.get('entry') or {}
+            if (not expect or e.get('quest')!=66251 or msg.get('questId')!=66251 or
+                    (msg.get('op'),e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expect):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66246 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66246) or {}
             e=msg.get('entry') or {}
@@ -1591,6 +1662,11 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if handler==66251 and s.ctx.get('quest')==66251 and (
+                        (scene in (0,7) and list(params)!=[1]) or (scene==8 and params)
+                        or (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2)))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66246 and s.ctx.get('quest')==66246 and (
                         (scene in (0,5) and list(params)!=[1])
                         or (scene==6 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
@@ -1658,7 +1734,12 @@ class EventFlow:
         step = Step()
         t = msg.get('type')
         if t == 'quest-update':
+            e=msg.get('entry') or {}
+            danced=(e.get('quest')==66251 and e.get('seq')==255 and msg.get('accepted',True)
+                    and (self.mirror.active.get(66251) or {}).get('seq')==3)
             self._apply_quest_msg(msg, step)
+            if danced:
+                _contact_feedback(self,step,5,11)
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         if t == 'quest-result':
@@ -1855,6 +1936,22 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid==66251 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_contact_route(self,s,seq)
+            it=_contact_scene(self,seq,route[2]) if route else None
+            if (not it or bool(it['completesStep'])!=(seq!=3) or
+                    (seq==255 and [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]
+                     !=[(2000573,1),(2000574,1)])):
+                self._finish(s,step)
+                return
+            if seq==255:
+                it=dict(it,tradeItems=[dict(x) for x in _CONTACT_ITEMS])
+                if act.get('reportTradeConfirmed')==1000580:
+                    it.update(headScene=9,scenes=it['scenes'][2:],playPlan=[dict(scene=9,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
             return
         if qid==66246 and plan.get('trial'):
             seq=act['seq'] if act else 0
@@ -2898,6 +2995,16 @@ class EventFlow:
             r = stn.on_other(self, d)
             if r is not None:
                 return r
+        if (k=='Emote?' and d.get('handler')==66251 and d.get('emote')
+                and d.get('target') in ((1<<32)|1146516,self.table.entity_of.get(('npc',1146516)))):
+            step=Step()
+            # A delayed duplicate after CT500 and the host answer must not
+            # abort the matching feedback scene through the generic fallback.
+            pending=self.open.get(66251)
+            if pending and pending.ctx.get('sceneMode')=='contact-feedback' and pending.arg==d['emote']:
+                return step
+            if d['emote']!=11 and _contact_feedback(self,step,6,d['emote']):
+                return step
         if k in ep.CLIENT_START_KINDS:
             # E14 Bug B safety net: every other client-initiated start (emote, range, territory, say...) has no route yet; never leave it unanswered
             if d.get('handler') in self.open:
