@@ -846,6 +846,22 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('quest') == 66082:
+            seq = s.ctx['seq']
+            active = self.mirror.active.get(66082)
+            if s.ctx.get('sceneMode')=='command-room-entry' and (active or self.table.territory!=129
+                    or not _available(self.plans,self.mirror,66082)):
+                sst.outcome.pop('guideConfirmed',None)
+            if sst.rules and seq in (5,255):
+                op=sst.rules[0]
+                letter,zone,recipient = (2000458,133,1000460) if seq==5 else (2000459,131,1001821)
+                trade=op.get('op')=='hand-over'
+                if (not active or active.get('seq')!=seq or self.table.territory!=zone or op.get('npc')!=recipient
+                        or len(sst.rules)!=1 or (not trade and (seq!=255 or op.get('op')!='complete'))
+                        or (trade and (op.get('raw')!=[1] or active['vars'][1]!=(17 if seq==5 else 16) or
+                            [(x.get('eventItemId'),x.get('count',1)) for x in op.get('items',[])]!=[(letter,1)]))):
+                    self._finish(s,step,result=0)
+                    return
         if s.ctx.get('quest') == 66081 and run.done:
             active = self.mirror.active.get(66081) or {}
             if s.ctx.get('seq') == 1 and sst.rules:
@@ -915,10 +931,11 @@ class EventFlow:
             else:
                 for rule in sst.rules:
                     rule['instance'] = s.ctx['finaleInstance']
-        if (s.ctx.get('sceneMode')=='envoy-flight' and s.ctx.get('quest')==66043 and run.done and sst.finished
+        if (s.ctx.get('sceneMode')=='envoy-flight' and s.ctx.get('quest') in (66043,66082) and run.done and sst.finished
                 and not sst.rules and sst.outcome.get('envoyArrival') and
-                (self.mirror.active.get(66043) or {}).get('seq')==s.ctx['seq']):
-            step.rules.append(dict(type='envoy-flight',questId=66043,instance=s.ctx['eobjInstance'],
+                self.table.territory == run.it['pendingArrival']['origin'] and
+                (self.mirror.active.get(s.ctx['quest']) or {}).get('seq')==s.ctx['seq']):
+            step.rules.append(dict(type='envoy-flight',questId=s.ctx['quest'],instance=s.ctx['eobjInstance'],
                                    scene=sst.outcome['envoyArrival']))
         if (s.ctx.get('sceneMode') == 'garuda-flight' and run.done and sst.finished and not sst.rules
                 and sst.outcome.get('flightConfirmed') and self.table.territory == 132
@@ -1537,12 +1554,30 @@ class EventFlow:
                     return
             self._finish(s,step)
             return
-        if qid in (65985,66043) and base==1000460:
+        if qid==66082 and plan.get('trial') and base!=1001029:
+            seq=act['seq'] if act else 0
+            route = {(0,1002694):(198,4087076,[0,1]), (1,1000972):(128,1673081,[3]),
+                     (2,1002695):(128,4081477,[4]), (4,1002830):(132,4081627,[11]),
+                     (5,1000460):(133,3854439,[16,17,18]), (6,1000106):(132,1141020,[24]),
+                     (8,1004336):(130,4087565,[35]), (255,1001821):(131,2621121,[42,43,44,45])}.get((seq,base))
+            st=self.plans.step(qid,seq)
+            it=scene_interaction(self.scene_docs,qid,st,base)
+            if (not route or not it or self.table.territory!=route[0] or s.target!=((1<<32)|route[1])
+                    or (not seq and not _available(self.plans,self.mirror,qid))
+                    or [x['scene'] for x in it['playPlan']]!=route[2]
+                    or [x['scene'] for x in it['scenes']]!=route[2]):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,st['type'])
+            return
+        if (qid in (65985,66043) and base==1000460) or (qid==66082 and base==1001029):
+            territory,site=(129,4054953) if qid==66082 else (133,3854439)
             seq,scene=(255,8) if qid==65985 else (0,2)
             it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs else None
             eligible=(act and act['seq']==255) if qid==65985 else (act is None and _available(self.plans,self.mirror,qid))
-            if (eligible and plan.get('trial') and self.table.territory==133 and
-                    (s.target & 0xffffffff)==3854439 and os.environ.get('OF_ROOM_WARP')=='1' and
+            if (eligible and plan.get('trial') and self.table.territory==territory and
+                    (s.target & 0xffffffff)==site and os.environ.get('OF_ROOM_WARP')=='1' and
                     it and it['headScene']==scene and len(it['scenes'])==1 and not it.get('completesStep')):
                 it=dict(it,scenes=[dict(it['scenes'][0],role='command-room-entry')])
                 s.ctx.update(quest=qid,seq=seq)

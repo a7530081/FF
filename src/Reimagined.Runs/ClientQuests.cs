@@ -1258,6 +1258,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==66082 && q.IsTrial && (string.IsNullOrEmpty(p.EnvoyAcceptance) ||
+            !QuestVars.On || !QuestVars.SeedOn || !ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
+            p.Counters.GetValueOrDefault("UI8BL")!=(p.Seq==5?1:0) ||
+            (p.Seq,npc) is not ((5,1000460) or (255,1001821))))
+            return (false,"envoy-letter-required",null);
         if (q.Id==65697 && q.IsTrial && (p.Seq!=5 || npc!=1000471 || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"relic-required",null);
         if (q.Id==65923 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc ||

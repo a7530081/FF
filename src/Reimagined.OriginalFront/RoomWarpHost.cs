@@ -141,9 +141,11 @@ public sealed class RoomWarpHost
             $"{quest} scene {scene} POPRANGE0",false,"entry",[],[]),territories);
     }
 
-    public RoomWarpDecision AdmiralEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories)
+    public RoomWarpDecision AdmiralEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int quest=66081)
     {
-        if (!SwitchOn || s.CompletedQuests.Contains(66081) || sequence!=255 || scene!=8)
+        if (!SwitchOn || s.CompletedQuests.Contains(quest) ||
+            !((quest==66081 && sequence==255 && scene==8) ||
+              (quest==66082 && sequence==0 && scene==2 && s.CompletedQuests.Contains(66081))))
             return new(false,"admiral-unavailable",null);
         if (Find(131123,4179320) is not {BaseId:2001835,Territory:198,DestTerritory:129,PopRange:4169071} exit ||
             !territories.Maps.ContainsKey(129) || !territories.Maps.TryGetValue(198,out var room) ||
@@ -152,8 +154,8 @@ public sealed class RoomWarpHost
             Vector3.Distance(exit.Dest,new Vector3(9.848f,20.999f,-11.898f))>.01f)
             return new(false,"admiral-route-missing",null);
         return Validate(s,new RoomWarpRecord(0,"ENpc",1001029,"Admiral's Bridge",129,4054953,
-            new Vector3(9.193f,20.981f,-15.184f),[66081],198,4146949,inside.Position,inside.Facing,
-            "66081 scene 8 PopRange 4146949",false,"entry",[],[]),territories);
+            new Vector3(9.193f,20.981f,-15.184f),[quest],198,4146949,inside.Position,inside.Facing,
+            $"{quest} scene {scene} PopRange 4146949",false,"entry",[],[]),territories);
     }
 
     public RoomWarpDecision LotusEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int quest=65985)
@@ -174,32 +176,44 @@ public sealed class RoomWarpHost
     }
 
     private RunService.EnvoyArrival? arrived;
-    public void AttachEnvoy(RunService runs) => runs.AttachEnvoyArrivals((_,qid)=>qid==66043 ? arrived : null,true);
+    public void AttachEnvoy(RunService runs) => runs.AttachEnvoyArrivals((_,qid)=>arrived?.Flight.Quest==qid ? arrived : null,true);
 
     // The front supplies only the clicked placement. The current log and city determine the leg.
     public QuestOutcome? FlyEnvoy(RunService runs,Operation op,QuestProgress progress,int site,int scene,
-        TerritoryCatalog territories,RoomWarpPorts ports)
+        TerritoryCatalog territories,RoomWarpPorts ports,int quest=66043)
     {
-        if (!SwitchOn || arrived!=null || string.IsNullOrEmpty(progress.EnvoyAcceptance) ||
-            RunService.EnvoyLeg(66043,progress.Seq) is not {} leg || site!=leg.Placement ||
+        if (!SwitchOn || arrived!=null || quest is not (66043 or 66082) || string.IsNullOrEmpty(progress.EnvoyAcceptance) ||
+            RunService.EnvoyLeg(quest,progress.Seq) is not {} leg || site!=leg.Placement ||
             scene!=(leg.Seq==3 ? 8 : 30)) return null;
-        var first=leg.Seq==3;
-        // TC Level 4103399 is absent from s1t1 markers. Both landing points are next to the receiving guard.
+        // Reject stale boarding before moving the character, including a new acceptance of the same quest.
+        var current=runs.GetCharacter(op.OwnerId,op.CharacterId).Career.ClientQuests?.Active.GetValueOrDefault(quest);
+        if (current?.Seq!=leg.Seq || current.EnvoyAcceptance!=progress.EnvoyAcceptance) return null;
+        Vector3 plank=site switch {
+            4103568=>new(7.179f,-21.938f,124.101f),
+            4103572=>new(7.179f,-21.938f,123.765f),
+            4103500 or 4103502=>new(-11.105f,92.043f,17.185f),
+            _=>throw new InvalidDataException("unknown envoy site")
+        };
+        // Warp 131106 confirms the forest landing. Only use its destination, not the later public fare.
+        (int pop,Vector3 point,double facing)=leg.To switch {
+            132=>(4103382,new Vector3(35.113f,-19f,104.571f),3.133),
+            128=>(4103399,new Vector3(-12.692f,91.5f,-7.603f),2.75875),
+            130=>(4103339,new Vector3(-17.537f,83f,3.712f),1.71808),
+            _=>throw new InvalidDataException("unknown envoy destination")
+        };
         var record=new RoomWarpRecord(0,"EObj",leg.Object,"Envoy boarding",leg.From,site,
-            first?new(7.179f,-21.938f,124.101f):new(-11.105f,92.043f,17.185f),[66043],leg.To,
-            first?4103399:4103339,first?new(-12.692f,91.5f,-7.603f):new(-17.537f,83f,3.712f),
-            first?2.75875:1.71808,"TC Level, landing INFERRED",false,"envoy",[],[]);
+            plank,[quest],leg.To,pop,point,facing,"TC Level, landing INFERRED",false,"envoy",[],[]);
         var state=ports.State();
         var check=Validate(state,record,territories);
         if (!check.Ok || !float.IsFinite(Vector3.Distance(state.Feet,record.Position)) || !territories.Maps.ContainsKey(leg.To))
         {
-            ports.Log($"66043 boarding refused {check.Reason}");
+            ports.Log($"{quest} boarding refused {check.Reason}");
             return null;
         }
-        if (!ports.Arrive(leg.To,record.Dest.X,record.Dest.Y,record.Dest.Z,record.DestFacing,$"66043 leg {leg.Seq}")) return null;
+        if (!ports.Arrive(leg.To,record.Dest.X,record.Dest.Y,record.Dest.Z,record.DestFacing,$"{quest} leg {leg.Seq}")) return null;
         // Scope this receipt to the synchronous server transfer. RunService checks persisted location and acceptance.
         arrived=new(op.OwnerId,op.CharacterId,progress.EnvoyAcceptance,leg,true);
-        try { return runs.QuestEnvoyArrival(op,66043); }
+        try { return runs.QuestEnvoyArrival(op,quest); }
         finally { arrived=null; }
     }
 

@@ -1,0 +1,1043 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66082,
+ "nativeId": "ManSea200_00546",
+ "name": "森都與沙都",
+ "level": 14,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1002694,
+    "define": "ACTOR0",
+    "name": "梅爾維布",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#4",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#4)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MERLWYB"
+     ],
+     "talkLines": 1,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT_EVENT_001",
+       "id": 212
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1001029,
+    "define": "ACTOR1",
+    "name": "贊特海爾",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "accept",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "other",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 3}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "Q11"
+     ],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "penalty:system-only-scene-for-npc"
+   ],
+   "alignCost": 2.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1000972,
+    "define": "ACTOR2",
+    "name": "巴德龍",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT_EVENT_002",
+       "id": 213
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002695,
+    "define": "ACTOR3",
+    "name": "黎・諾芙蘿",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "confirm",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: paired city route; explicit confirmation in offline replay only"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 2001668,
+    "define": "EOBJECT1",
+    "name": "飛空艇跳板",
+    "listenerKind": "eobj",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "wait-at-location",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "confirm",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 8,
+     "role": "cutscene",
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "id": 214
+      },
+      {
+       "id": 154
+      },
+      {
+       "id": 67
+      },
+      {
+       "id": 232
+      }
+     ],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: paired city route; explicit confirmation in offline replay only"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 8,
+     "playAfter": 7,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pendingArrival": {
+    "levelRow": 4103500,
+    "origin": 128,
+    "destination": 132
+   }
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002830,
+    "define": "ACTOR4",
+    "name": "雙蛇黨儀仗兵",
+    "listenerKind": "npc",
+    "listenerRow": 7,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 11,
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "talk",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "talkLines": 3
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: first greeting, SERPENT"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 5,
+   "playPlan": [
+    {
+     "scene": 11,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1000460,
+    "define": "ACTOR6",
+    "name": "寂靜的魔道士",
+    "listenerKind": "npc",
+    "listenerRow": 11,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 16,
+   "scenes": [
+    {
+     "scene": 16,
+     "role": "item-hand-over",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": true,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 17,
+     "role": "talk",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 18,
+     "role": "cutscene",
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "id": 99
+      },
+      {
+       "id": 156
+      }
+     ],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: paired city route; explicit confirmation in offline replay only"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 6,
+   "playPlan": [
+    {
+     "scene": 16,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 17,
+     "playAfter": 16,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1
+     }
+    },
+    {
+     "scene": 18,
+     "playAfter": 17,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1000106,
+    "define": "ACTOR7",
+    "name": "利翁內萊",
+    "listenerKind": "npc",
+    "listenerRow": 15,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 24,
+   "scenes": [
+    {
+     "scene": 24,
+     "role": "confirm",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: paired city route; explicit confirmation in offline replay only"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 7,
+   "playPlan": [
+    {
+     "scene": 24,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 7,
+   "actor": {
+    "id": 2001671,
+    "define": "EOBJECT3",
+    "name": "飛空艇跳板",
+    "listenerKind": "eobj",
+    "listenerRow": 18,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "wait-at-location",
+   "headScene": 29,
+   "scenes": [
+    {
+     "scene": 29,
+     "role": "confirm",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 30,
+     "role": "cutscene",
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "id": 231
+      },
+      {
+       "id": 228
+      }
+     ],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: paired city route; explicit confirmation in offline replay only"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 29,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 30,
+     "playAfter": 29,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "pendingArrival": {
+    "levelRow": 4103572,
+    "origin": 132,
+    "destination": 130
+   }
+  },
+  {
+   "sequence": 8,
+   "actor": {
+    "id": 1004336,
+    "define": "ACTOR8",
+    "name": "不滅隊儀仗兵",
+    "listenerKind": "npc",
+    "listenerRow": 22,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 35,
+   "scenes": [
+    {
+     "scene": 35,
+     "role": "talk",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "talkLines": 2
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: first greeting, FLAMEA"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 35,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1001821,
+    "define": "ACTOR10",
+    "name": "巴薩羅繆",
+    "listenerKind": "npc",
+    "listenerRow": 27,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 42,
+   "scenes": [
+    {
+     "scene": 42,
+     "role": "item-hand-over",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": true,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 43,
+     "role": "talk",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 44,
+     "role": "cutscene",
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "id": 100
+      },
+      {
+       "id": 159
+      }
+     ],
+     "handsOverItems": false,
+     "reward": false,
+     "startsQuestBattle": null
+    },
+    {
+     "scene": 45,
+     "role": "reward",
+     "isCutscene": false,
+     "cutscenes": [],
+     "handsOverItems": false,
+     "reward": true,
+     "startsQuestBattle": null
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "INFERRED: paired city route; explicit confirmation in offline replay only"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 42,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 43,
+     "playAfter": 42,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1
+     }
+    },
+    {
+     "scene": 44,
+     "playAfter": 43,
+     "when": null
+    },
+    {
+     "scene": 45,
+     "playAfter": 44,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 5,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 6,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 8,
+   "role": "cutscene"
+  },
+  {
+   "scene": 10,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 13,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 16,
+   "role": "item-hand-over"
+  },
+  {
+   "scene": 17,
+   "role": "talk"
+  },
+  {
+   "scene": 19,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 21,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 25,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 28,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 32,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 37,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 46,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 48,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": 7.5,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [],
+ "eventItemVars": [
+  {
+   "sequence": 0,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 1,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 2,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 3,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 4,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 5,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000458,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 6,
+   "items": [
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 7,
+   "items": [
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 8,
+   "items": [
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 255,
+   "items": [
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000459,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ]
+}

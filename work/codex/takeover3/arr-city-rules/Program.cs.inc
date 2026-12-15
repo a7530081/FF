@@ -52,11 +52,12 @@ if(args.Length==3 && args[2]=="--parallel-cities")
     return;
 }
 bool forestOnly=args.Length==3 && args[2]=="--forest";
+bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
 bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36";
-var selectedJobs=args.Length==2 || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
+var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
-if (!limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
+if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
 if (!tmp.StartsWith(Path.Combine(root, "work", "e27", "suite", "results") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
     || Path.GetFileName(tmp) != "tmp") throw new ArgumentException("Expected suite scratch path.");
@@ -238,6 +239,161 @@ if(limsaLightOnly)
         }
     }
     finally { foreach(var (k,v) in oldLight) Environment.SetEnvironmentVariable(k,v); }
+    return;
+}
+
+if(limsaEnvoyOnly)
+{
+    // Synthetic prerequisites and approach positions. The flight callback persists the town;
+    // the normal receipt, inventory, quest and return-fare logic must carry the rest.
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var flights=TravelCatalog.Load(Path.Combine(root,"data/original-client/travel"));
+    string[] keys=["OF_ROOM_WARP","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE",
+                   "OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_VARS_SEED"];
+    var previous=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        QuestCatalog EnvoyCatalog(string suffix)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"envoy-"+suffix),[66082,66043],Console.WriteLine),original);
+        foreach(var key in keys)
+        {
+            Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_SEED"?"off":"0");
+            var disabled=EnvoyCatalog(key);
+            Need(disabled.Find(66082)==null && disabled.Find(66043)==null,"envoy gate "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+        var cat82=EnvoyCatalog("both");
+        var desk82=RoomWarpHost.Load(root);
+        var guide82=new RoomWarpState(129,new(9.193f,20.981f,-15.184f),false,false,false,false,false,new HashSet<int>{66081});
+        Need(desk82.AdmiralEntry(guide82,0,2,manorMaps,66082) is {Ok:true,Record:{DestTerritory:198,PopRange:4146949}},
+             "66082 guide to issuer");
+        Need(!desk82.AdmiralEntry(guide82,1,2,manorMaps,66082).Ok &&
+             !desk82.AdmiralEntry(guide82,0,8,manorMaps,66082).Ok &&
+             !desk82.AdmiralEntry(guide82 with {CompletedQuests=new HashSet<int>()},0,2,manorMaps,66082).Ok &&
+             !desk82.AdmiralEntry(guide82 with {Feet=default},0,2,manorMaps,66082).Ok,"envoy guide gates");
+        foreach(var (job82,id,pick) in new[]{("MRD",66082,3026),("ACN",66082,5824),("ARC",66043,3024)})
+        {
+            bool sea=id==66082;
+            int issuer=sea?1002694:1003027, prereq=sea?66081:65985, firstRecipient=sea?1000460:1001029;
+            Need(plain.Find(id)==null && cat82.Find(id)?.IsTrial==true,"envoy isolation");
+            var run82=Fresh(job82,cat82,null);
+            RouteLevel(run82,job82,14);
+            run82.QuestGrant(Op(),[prereq]);
+            No(run82.QuestAccept(Op(),id,issuer),"flight service missing");
+            desk82.AttachEnvoy(run82);
+            No(run82.QuestAccept(Op(),66210,1001821),"envoy prerequisite");
+            Yes(run82.QuestAccept(Op(),id,issuer),"envoy audience");
+            Yes(run82.QuestTalk(Op(),id,sea?1000972:1000100),"briefing");
+            Yes(run82.QuestTalk(Op(),id,sea?1002695:1000106),"first check-in");
+            QuestEntry Active82()=>run82.GetQuestSnapshot(Op()).Active.Single(q=>q.Quest==id);
+            void Reload82()
+            {
+                run82=Fresh(job82,cat82,null,true);
+                desk82.AttachEnvoy(run82);
+            }
+            void Board82(int seq)
+            {
+                var leg=RunService.EnvoyLeg(id,seq)!;
+                var progress=run82.GetCharacter("test-owner","test-character").Career.ClientQuests!.Active[id];
+                int scene=seq==3?8:30;
+                var origin=new RoomWarpState(leg.From,leg.From==132?new(7.179f,-21.938f,sea?123.765f:124.101f):new(-11.105f,92.043f,17.185f),
+                    false,false,false,false,false,new HashSet<int>{prereq});
+                var target=seq==7?new TownLocation(130,-17.537,83,3.712,1.71808):
+                    sea?new TownLocation(132,35.113,-19,104.571,3.133):new TownLocation(128,-12.692,91.5,-7.603,2.75875);
+                int attempts=0;
+                bool travel=false;
+                var at=origin;
+                var ports=new RoomWarpPorts(()=>at,(dest,x,y,z,rot,why)=>{
+                    attempts++;
+                    Need(dest==target.TerritoryId && Math.Abs(x-target.X)<.001 && Math.Abs(y-target.Y)<.001 &&
+                        Math.Abs(z-target.Z)<.001 && Math.Abs(rot-target.Facing)<.001,"destination "+id+"/"+seq);
+                    return travel && run82.SaveTownLocation("test-owner","test-character",new TownLocation(dest,x,y,z,rot));
+                },_=>throw new Exception("same zone"),_=>{},_=>{});
+                QuestOutcome? Fly82(int site,int sc)=>desk82.FlyEnvoy(run82,Op(),progress,site,sc,manorMaps,ports,id);
+                int plank=leg.Placement;
+                No(run82.QuestInteract(Op(),id,leg.Object,plank),"click alone");
+                at=origin with {Feet=default};
+                Need(Fly82(plank,scene)==null,"distant boarding");
+                at=origin with {InCombat=true};
+                Need(Fly82(plank,scene)==null,"combat");
+                at=origin with {Territory=leg.To};
+                Need(Fly82(plank,scene)==null,"wrong town");
+                at=origin;
+                Need(Fly82(RunService.EnvoyLeg(sea?66043:66082,seq)!.Placement,scene)==null &&
+                     Fly82(plank,scene-1)==null && attempts==0,"wrong plank or scene");
+                Need(Fly82(plank,scene)==null && attempts==1 && Active82().Seq==seq,"arrival refused");
+                No(run82.QuestEnvoyArrival(Op(),id),"no client proof");
+                travel=true;
+                Need(Fly82(plank,scene)?.Accepted==true && attempts==2,"confirmed flight");
+                Reload82();
+                var arrived=Active82();
+                Need(arrived.Seq==seq+1 && arrived.Counters.GetValueOrDefault("UI8BH")==1 &&
+                    arrived.Counters.GetValueOrDefault("UI8BL")== (seq==3?1:0) &&
+                    run82.GetCharacter("test-owner","test-character").Career.TownLocation?.TerritoryId==leg.To,"saved flight");
+                No(run82.QuestEnvoyArrival(Op(),id),"consumed proof");
+                Need(Fly82(plank,scene)==null && attempts==2,"stale boarding cannot warp again");
+            }
+            void Letter82(int seq,int npc,int zone,int item)
+            {
+                if (!sea) { Yes(run82.QuestHandOver(Op(),id,npc),"forest letter"); return; }
+                int location=128;
+                var bridge=new QuestHost(run82,_=>Op(),_=>{}) {CurrentTerritory=()=>location};
+                bool Submit(int letter,int result=1)
+                {
+                    var m=new JsonObject {["type"]="quest-op",["questId"]=id,["op"]="hand-over",["seq"]=seq,["npc"]=npc,
+                        ["instance"]=seq==5?3854439:2621121,["scene"]=seq==5?16:42,["result"]=result,["raw"]=new JsonArray(result),
+                        ["items"]=new JsonArray(new JsonObject{["eventItemId"]=letter,["count"]=1})};
+                    return (bool?)JsonSerializer.SerializeToNode(bridge.Handle(m))?["accepted"]==true;
+                }
+                Need(!Submit(item),"wrong letter territory");
+                location=zone;
+                Need(!Submit(item,0) && !Submit(seq==5?2000459:2000458) && Active82().Seq==seq,"cancel and wrong letter");
+                Need(Submit(item),"given letter "+seq);
+            }
+            Board82(3);
+            Yes(run82.QuestTalk(Op(),id,sea?1002830:1002693),"first reception");
+            No(run82.QuestHandOver(Op(),id,1001821),"wrong first recipient");
+            Letter82(5,firstRecipient,133,2000458);
+            No(run82.QuestHandOver(Op(),id,firstRecipient),"duplicate first letter");
+            Reload82();
+            Need(Active82().Seq==6 && Active82().Counters.GetValueOrDefault("UI8BH")==1 &&
+                 Active82().Counters.GetValueOrDefault("UI8BL")==0,"one letter after reload");
+            Yes(run82.QuestTalk(Op(),id,sea?1000106:1002695),"second check-in");
+            Board82(7);
+            Yes(run82.QuestTalk(Op(),id,1004336),"flame reception");
+            No(run82.QuestComplete(Op(),id,1001821,-1),"report needs letter");
+            Letter82(255,1001821,131,2000459);
+            Reload82();
+            var pay=run82.QuestComplete(Op(),id,1001821,-1);
+            Yes(pay,"envoy reward");
+            Need(pay.Reward is {Gil:286,Exp:>0} && pay.Reward.Items.Contains(new QuestRewardItemDef(6213,1)),"model");
+            run82=Fresh(job82,plain,null,true);
+            Need(run82.GetQuestSnapshot(Op()).Completed.Contains(id),"envoy persisted");
+            Yes(run82.QuestAccept(Op(),66210,1001821),"converge");
+            run82.AttachTravel(flights);
+            var ticket=new TownLocation(130,-23.591,83.2,-2.275,0);
+            long wallet=run82.TravelSync(Op()).Gil;
+            Need(run82.CityFlight(Op(),131102,4077455,ticket,false) is {Accepted:true,Fee:120} &&
+                 run82.TravelSync(Op()).Gil==wallet,"quote");
+            var buy=Op();
+            for(int i=0;i<2;i++)
+                Need(run82.CityFlight(buy,131102,4077455,ticket,true) is {Accepted:true,Territory:128,Fee:120},"paid return");
+            run82=Fresh(job82,plain,null,true);
+            run82.AttachTravel(flights);
+            Need(run82.TravelSync(Op()).Gil==wallet-120 && run82.TravelSync(Op()).Territory==128,"one fare");
+            No(run82.QuestComplete(Op(),66210,1000972,-1),"choice required");
+            var paid=run82.QuestComplete(Op(),66210,1000972,pick);
+            Yes(paid,"sea work reward");
+            Need(paid.Reward is {Gil:286,Items.Count:2} && paid.Reward.Items.Contains(new QuestRewardItemDef(4570,3)) &&
+                 paid.Reward.Items.Contains(new QuestRewardItemDef(pick,pick==5824?4:1)),"sea work items");
+            run82=Fresh(job82,plain,null,true);
+            Need(run82.GetQuestSnapshot(Op()).Completed.Contains(66210),"sea work persisted");
+            No(run82.QuestComplete(Op(),66210,1000972,pick),"double claim");
+            Console.WriteLine($"PASS {id} {job82} two arrivals and letters, 6213, single fare 120, 66210 choice {pick}, reload");
+        }
+    }
+    finally {foreach(var (key,value) in previous) Environment.SetEnvironmentVariable(key,value);}
     return;
 }
 

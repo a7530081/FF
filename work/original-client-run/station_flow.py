@@ -323,7 +323,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65917,65923,65939,65951,65981,66002,66043,69391):
+    for qid in (65711,65917,65923,65939,65951,65981,66002,66043,66082,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -452,7 +452,7 @@ def ship_trial(plan):
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65917,65923,65939,65951,65981,66002,66043,69391):
+    if qid in (65711,65917,65923,65939,65951,65981,66002,66043,66082,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid==65981 and qid not in instance_quests()):
             return None
@@ -804,10 +804,12 @@ def route_quest_eobj(flow, s, step, entry):
         if (seq!=1 or flow.table.territory!=148 or not encounter_entry(flow.plans,qid) or
                 not any(o['eobjId']==base and o['levelRow']==inst for o in st['targetEobj'])):
             return stop('wrong survey placement')
-    elif qid == 66043:
-        if (not encounter_entry(flow.plans,qid) or st['type']!='envoy-flight' or
-                (seq,flow.table.territory,base,inst,[x['scene'] for x in scenes]) not in
-                ((3,132,2001666,4103568,[7,8]),(7,128,2001669,4103502,[29,30]))):
+    elif qid in (66043,66082):
+        leg = {(66043,3):(132,128,2001666,4103568,[7,8]), (66043,7):(128,130,2001669,4103502,[29,30]),
+               (66082,3):(128,132,2001668,4103500,[7,8]), (66082,7):(132,130,2001671,4103572,[29,30])}.get((qid,seq))
+        if (not leg or not encounter_entry(flow.plans,qid) or st['type']!='envoy-flight' or
+                it.get('pendingArrival') != dict(origin=flow.table.territory,destination=leg[1],levelRow=inst) or
+                (flow.table.territory,base,inst,[x['scene'] for x in scenes])!=(leg[0],leg[2],leg[3],leg[4])):
             return stop('wrong envoy leg')
     elif qid == 65981:
         if (not encounter_entry(flow.plans,qid) or flow.table.territory!=148 or len(scenes)!=1 or
