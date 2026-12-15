@@ -299,6 +299,7 @@ class QuestMirror:
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
+                (q==69396 and os.environ.get('OF_KEEPSAKE')=='1') or
                 (q==66255 and os.environ.get('OF_SUPPLY')=='1') or
                 (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
                 (q==66251 and os.environ.get('OF_CONTACT')=='1') or
@@ -539,6 +540,9 @@ def _available(plans, mirror, qid):
     # done (the rules refuse it too: RunService.QuestAccept "alias-taken"), so the reward cannot be paid twice
     if qid in (65644, 65645) and 65645 in getattr(plans, 'intro_quests', ()):
         if mirror.job_id != q['requirements']['startClassJobId']:
+            return False
+    if qid==69396 and os.environ.get('OF_KEEPSAKE')=='1':
+        if 66269 in mirror.active or not _keepsake_ready(plans):
             return False
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
@@ -894,6 +898,41 @@ _SUPPLY={(0,1000580):(1146516,[0,1],0),
          (1,1000585):(1146521,[2],1),(1,1000277):(2360718,[3],2),
          (1,1000553):(1146486,[4],4),(1,1000545):(2339532,[5],8),
          (2,1000580):(1146516,[6],0),(255,1000580):(1146516,[12,13],0)}
+
+
+# getNpcTradeItemInfo selects ITEM1 at sequence 2, ITEM0 at report.
+# The scene 3 metadata lists both references, not two simultaneous payments.
+_KEEPSAKE={
+    (0,1000590):(153,1146551,[0,1],0),
+    (1,1003272):(129,4069594,[2],0),
+    (2,1001208):(129,2073887,[3,4],2003007),
+    (3,1007721):(129,4489524,[5],0),
+    (4,1003393):(138,4147201,[6],0),
+    (4,1007721):(129,4489524,[7],0),
+    (255,1006193):(139,4250526,[8,9],2003008),
+}
+
+
+def _keepsake_ready(plans):
+    docs=getattr(plans,'scene_docs',None)
+    return (all(os.environ.get(k)=='1' for k in ('OF_KEEPSAKE','OF_SCENES_NEW','OF_QUEST_VARS',
+                'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE')) and os.environ.get('OF_QUEST_VARS_SEED')!='off'
+            and docs is not None and docs.get(69396) is not None)
+
+
+def _keepsake_route(flow,s,seq):
+    row=_KEEPSAKE.get((seq,s.ctx.get('base')))
+    active=flow.mirror.active.get(69396) or {}
+    if (not row or not _keepsake_ready(flow.plans) or flow.table.territory!=row[0]
+            or 69396 in flow.mirror.completed or active.get('seq',0)!=seq
+            or (s.target!=((1<<32)|row[1]) and flow.table.entity_of.get(('npc',row[1]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,69396))):
+        return None
+    if seq:
+        state=active['vars'][1],active.get('reportTradeConfirmed',0)
+        if state!=({1:1,2:17}.get(seq,16),0) and not (seq==255 and state==(0,1006193)):
+            return None
+    return row
 
 
 def _tavern_ready(plans):
@@ -1309,6 +1348,22 @@ class EventFlow:
                 op.update(result=1)
             if seq==255:
                 op.update(choice=-1)
+        if s.ctx.get('sceneMode')=='keepsake' and sst.rules:
+            seq=s.ctx['seq']
+            row=_keepsake_route(self,s,seq)
+            op=sst.rules[0]
+            paid=(self.mirror.active.get(69396) or {}).get('reportTradeConfirmed')==1006193
+            action='complete' if paid else {0:'accept',2:'hand-over',255:'hand-over'}.get(seq,'talk')
+            if (not row or len(sst.rules)!=1 or row[2]==[7]
+                    or (op.get('questId'),op.get('npc'),op.get('op'))!=(69396,s.ctx['base'],action)
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('seq')!=seq
+                        or op.get('items')!=[dict(eventItemId=row[3],count=1)]))
+                    or (paid and op.get('choice') not in (0,1,2,3))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=row[1],scene=9 if paid else row[2][0])
+            if action=='hand-over':
+                op.update(result=1,eventItem=row[3])
         if s.ctx.get('tavern') and sst.rules:
             seq=s.ctx['seq']
             op=sst.rules[0]
@@ -1650,6 +1705,14 @@ class EventFlow:
                     or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000540)):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('sceneMode')=='keepsake' and not run.done:
+            expected={0:('accept',1,1,0),2:('hand-over',3,16,0),255:('hand-over',255,0,1006193)}.get(s.ctx['seq'])
+            active=self.mirror.active.get(69396) or {}
+            e=msg.get('entry') or {}
+            if (not expected or e.get('quest')!=69396 or msg.get('questId')!=69396 or not active or
+                    (msg.get('op'),e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expected):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('sceneMode')=='exchange' and not run.done:
             active=self.mirror.active.get(65808) or {}
             e=msg.get('entry') or {}
@@ -1833,6 +1896,11 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if s.ctx.get('sceneMode')=='keepsake' and (
+                        (scene in (0,3,8) and list(params)!=[1]) or
+                        (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
+                    self._finish(s,step,result=0)
+                    return step
                 if s.ctx.get('tavern'):
                     step.notes.append('TAVERN scene=%d return-count=%d' % (scene,len(params)))
                     if ((scene==0 and list(params)!=[1]) or
@@ -2136,6 +2204,22 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid==69396 and os.environ.get('OF_KEEPSAKE')=='1':
+            seq=act['seq'] if act else 0
+            row=_keepsake_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row else None
+            if (not it or any([p['scene'] for p in it[k]]!=row[2] for k in ('scenes','playPlan'))
+                    or it['completesStep']!=(row[2]!=[7])
+                    or (row[3] and row[3] not in [x.get('eventItemId') for x in it['tradeItems']])):
+                self._finish(s,step,result=0)
+                return
+            if row[3]:
+                it=dict(it,tradeItems=[dict(eventItemId=row[3],count=1)])
+                if seq==255 and act.get('reportTradeConfirmed')==1006193:
+                    it.update(headScene=9,scenes=it['scenes'][1:],playPlan=[dict(scene=9,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'keepsake')
             return
         if qid==69395 and os.environ.get('OF_TAVERN')=='1':
             seq=act['seq'] if act else 0

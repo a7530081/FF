@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,33 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--keepsake")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    Environment.SetEnvironmentVariable("OF_KEEPSAKE",null);
+    var legacy=Fresh("PGL",plain,null);
+    RouteLevel(legacy,"PGL",23);
+    legacy.QuestGrant(Op(),[69395]);
+    Yes(legacy.QuestAccept(Op(),69396,1000590),"default keepsake");
+    Yes(legacy.QuestTalk(Op(),69396,1003272),"default dialogue unchanged");
+    var cat=KeepsakeCatalog(false);
+    var rules=new QuestRules(cat);
+    var q=cat.Find(69396)!;
+    var log=new ClientQuestLog{Completed=[69395]};
+    Need(rules.AcceptBlock(log,q,"PGL",23,2)==null,"keepsake available");
+    log.Active[66269]=new QuestProgress{Slot=1,Seq=1};
+    Need(rules.AcceptBlock(log,q,"PGL",23,2)!=null,"old keepsake quest active");
+    int index=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,23);
+        No(start.QuestAccept(Op(),69396,1000590),"missing tavern");
+        start.QuestGrant(Op(),[69395]);
+        KeepsakeRun(job,cat,index++);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--tavern")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -718,7 +745,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?TavernCatalog(true):null;
+    var extension=copper?KeepsakeCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -745,6 +772,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             SupplyRun(job4,extension!,routeIndex);
             ClaxioRun(job4,extension!);
             TavernRun(job4,extension!);
+            KeepsakeRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5534,6 +5562,107 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog KeepsakeCatalog(bool chain)
+{
+    string[] keys=["OF_KEEPSAKE","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+    var cat=chain?TavernCatalog(true):QuestCatalog.Load(original);
+    if(!chain)
+    {
+        var rules=new QuestRules(cat);
+        foreach(var key in keys.Skip(1))
+        {
+            Environment.SetEnvironmentVariable(key,"off");
+            Need(rules.AcceptBlock(new ClientQuestLog{Completed=[69395]},cat.Find(69396)!,"PGL",23,1)!=null,"unsafe keepsake "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    }
+    return cat;
+}
+
+void KeepsakeRun(string job,QuestCatalog cat,int index)
+{
+    const int id=69396,egg=2003007,ring=2003008;
+    int zone=153;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,23);
+    int[] zones=[153,129,129,129,138,139],npcs=[1000590,1003272,1001208,1007721,1003393,1006193],
+        sites=[1146551,4069594,2073887,4489524,4147201,4250526],seqs=[0,1,2,3,4,255],scenes=[0,2,3,5,6,8];
+    System.Numerics.Vector3[] points=[new(-165.911f,9.869f,-81.315f),new(-262.928f,16.159f,51.408f),
+        new(-228.168f,15.976f,50.645f),new(-191.341f,1f,212.976f),new(305.481f,-36.342f,351.786f),new(-334.035f,-.801f,148.943f)];
+    var feet=points[0];
+    void Approach(int i)
+    {
+        zone=zones[i];
+        feet=Reimagined.Server.FieldTerritory.Stand(manorMaps.Map(zone)!.Collision,points[i],1.5f,5f)
+            ?? throw new InvalidDataException("keepsake floor "+sites[i]);
+    }
+    QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Host();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    void Check(int seq,int vars,int paid=0)
+    {
+        var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        Need((e.Seq,e.Vars[1],e.ReportTradeConfirmed)==(seq,vars,paid),$"keepsake {job}: {e.Seq}/{e.Vars[1]}/{e.ReportTradeConfirmed} expected {seq}/{vars}/{paid}");
+    }
+    JsonNode? reward=null;
+    bool Send(int i,string op,int item=0,int count=1,bool cancel=false,int choice=-1,int scene=-1,int result=1,int place=0)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["seq"]=seqs[i],["op"]=op,["npc"]=npcs[i],
+            ["instance"]=place==0?sites[i]:place,["scene"]=scene<0?scenes[i]:scene,["cancelled"]=cancel,["eventItem"]=item,
+            ["choice"]=choice,["result"]=result,["raw"]=new JsonArray(result)};
+        if(op=="hand-over") req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+        var reply=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Report(int choice,bool cancel=false)=>Send(5,"complete",choice:choice,cancel:cancel,scene:9);
+    Approach(0);
+    Need(!Send(0,"accept",cancel:true) && Send(0,"accept") && !Send(0,"accept"),"keepsake offer");
+    Reload();
+    Check(1,1);
+    Need(!Send(1,"talk"),"remote market");
+    Approach(1);
+    Need(!Send(1,"talk",place:sites[2]) && Send(1,"talk") && !Send(1,"talk"),"market receives egg");
+    Reload();
+    Check(2,17);
+    Approach(2);
+    Need(!Send(2,"talk") && !Send(2,"hand-over",4772) && !Send(2,"hand-over",ring) &&
+        !Send(2,"hand-over",egg,count:2) && !Send(2,"hand-over",egg,cancel:true) &&
+        !Send(2,"hand-over",egg,result:0),"wrong egg or cancelled");
+    Reload();
+    Check(2,17);
+    Need(Send(2,"hand-over",egg) && !Send(2,"hand-over",egg),"only egg delivered");
+    Reload();
+    Check(3,16);
+    Approach(3);
+    Need(Send(3,"talk") && !Send(3,"talk",scene:7),"no repeat at docks");
+    Reload();
+    Check(4,16);
+    Approach(4);
+    Need(!Send(4,"talk",scene:7) && Send(4,"talk"),"Aleport scene 6");
+    Reload();
+    Check(255,16);
+    Approach(5);
+    int option=index%4;
+    Need(!Report(option) && !Send(5,"hand-over",egg) && !Send(5,"hand-over",ring,count:2) &&
+        !Send(5,"hand-over",ring,cancel:true),"keep earring");
+    Reload();
+    Check(255,16);
+    Need(Send(5,"hand-over",ring) && !Send(5,"hand-over",ring),"one earring");
+    Reload();
+    Check(255,0,npcs[5]);
+    Need(!Report(4) && !Report(-1) && !Report(option,true),"no early reward");
+    Reload();
+    Check(255,0,npcs[5]);
+    int[] awards=[27653,2725,2719,5825];
+    Need(Report(option) && (int?)reward?["items"]?[0]?["item"]==awards[option] &&
+        (int?)reward?["items"]?[0]?["qty"]==1 && !Report(option),"one keepsake reward "+job);
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Report(option),"keepsake persisted");
+    Console.WriteLine($"PASS keepsake {job} egg, earring, reload and reward {awards[option]}");
 }
 
 QuestCatalog TavernCatalog(bool chain)

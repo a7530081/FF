@@ -33,6 +33,31 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    private bool KeepsakeSite(string action,JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        System.Numerics.Vector3? site=(zone,action,I("seq"),I("npc"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            (153,"accept",0,1000590,1146551,0,0)=>new(-165.911f,9.869f,-81.315f),
+            (129,"talk",1,1003272,4069594,2,0)=>new(-262.928f,16.159f,51.408f),
+            (129,"hand-over",2,1001208,2073887,3,2003007)=>new(-228.168f,15.976f,50.645f),
+            (129,"talk",3,1007721,4489524,5,0)=>new(-191.341f,1f,212.976f),
+            (138,"talk",4,1003393,4147201,6,0)=>new(305.481f,-36.342f,351.786f),
+            (139,"hand-over",255,1006193,4250526,8,2003008) or
+            (139,"complete",255,1006193,4250526,9,0)=>new(-334.035f,-.801f,148.943f),
+            _=>null
+        };
+        if (!site.HasValue || !(System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36)) return false;
+        if (action=="complete") return (int?)m["choice"] is >=0 and <=3;
+        if (action!="hand-over") return true;
+        return I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+            (int?)item["count"]==1 && (int?)item["eventItemId"]==I("eventItem");
+    }
+
     private bool TavernSite(string action,JsonObject m)
     {
         if (CurrentTerritory?.Invoke()!=153 || FieldPosition?.Invoke() is not {} feet ||
@@ -544,7 +569,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
         e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
         e.Quest==66255 && RunService.SupplyEnabled
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
@@ -603,6 +628,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==69396 && QuestRules.KeepsakeOn && name!="abandon" && !KeepsakeSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-keepsake-site",null,false,false,null,[]),
                         _ when q==69395 && QuestRules.TavernOn && name!="abandon" && !TavernSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-tavern-site",null,false,false,null,[]),
                         "interact" when q==69395 && QuestRules.TavernOn =>

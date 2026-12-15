@@ -474,6 +474,10 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; set; }
 
+    // Bind this acceptance to the two-trade route across restarts.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool KeepsakeTrial { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ReportEmoteConfirmed { get; set; }
 
@@ -532,6 +536,30 @@ public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed,
 public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
+
+    public static bool KeepsakeOn => Environment.GetEnvironmentVariable("OF_KEEPSAKE")=="1";
+
+    private static bool KeepsakeReady(QuestDef q) => q.Id==69396 && KeepsakeOn && ReportTrades && QuestVars.On &&
+        QuestVars.SeedOn && q.Previous.SequenceEqual([69395]) && q.IssuerNpc==1000590 && q.ReceiverNpc==1006193 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1003272]} && q.Step(2) is {Type:"deliver-item",TargetNpcs:[1001208]} &&
+        q.Step(3) is {Type:"talk",TargetNpcs:[1007721]} && q.Step(4) is {Type:"talk",TargetNpcs:[1003393]} &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1006193} && q.Trade==null &&
+        q.Rewards.OptionalItems is [{ItemId:27653,Count:1},{ItemId:2725,Count:1},{ItemId:2719,Count:1},{ItemId:5825,Count:1}] &&
+        new[]{1,2}.All(seq=>q.Vars?.At(seq)?.Items is [{EventItemId:2003007,Var:"UI8BH"},{EventItemId:2003008,Var:"UI8BL"}]) &&
+        new[]{3,4,255}.All(seq=>q.Vars?.At(seq)?.Items is [{EventItemId:2003008,Var:"UI8BH"}]);
+
+    private static bool KeepsakeItems(QuestProgress p) => p.KeepsakeTrial && p.ReportTradeConfirmed==0 &&
+        p.Counters.GetValueOrDefault("UI8BL")== (p.Seq<=2 ? 1 : 0) &&
+        p.Counters.GetValueOrDefault("UI8BH")== (p.Seq==1 ? 0 : 1);
+
+    // The two item timelines suggest the earring at acceptance and the egg at
+    // scene 2. After the egg trade the earring changes from BL to BH.
+    private static void SetKeepsakeItems(QuestProgress p)
+    {
+        p.Counters["UI8BL"]=p.Seq<=2 ? 1 : 0;
+        p.Counters["UI8BH"]=p.Seq==1 ? 0 : 1;
+    }
 
     public static bool TavernOn => Environment.GetEnvironmentVariable("OF_TAVERN")=="1";
 
@@ -609,7 +637,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+            ReportTradeConfirmed = (questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
@@ -633,6 +661,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
         if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
+        if (q.Id==69396 && KeepsakeOn && (!KeepsakeReady(q) || log.Active.ContainsKey(66269))) return "keepsake-unavailable";
         if (TavernOn && TavernRoute(q) && (!TavernReady(q) || log.Active.ContainsKey(66262))) return "tavern-unavailable";
         if (q.Id==66047 && q.IsTrial && !SpeechReady(q)) return "speech-unavailable";
         if (q.Id==65808 && ExchangeOn && !ExchangeReady(q)) return "exchange-unavailable";
@@ -1067,6 +1096,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        if (q.Id==69396 && p.KeepsakeTrial) SetKeepsakeItems(p);
         // The keep variant must not restore the used bucket or its completed objective.
         if (TavernRoute(q) && TavernOn && p.Seq==255)
         {
@@ -1231,6 +1261,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        if (KeepsakeReady(q))
+        {
+            p.KeepsakeTrial=true;
+            SetKeepsakeItems(p);
+        }
         // ITEM0 is assigned to UI8BH. One usable item at acceptance is inferred.
         if (TavernReady(q)) p.Counters["UI8BH"]=1;
         // Trial assumption: Hawthorne hands over the new milkroot at acceptance.
@@ -1508,6 +1543,14 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial))
+        {
+            if (!KeepsakeReady(q) || !KeepsakeItems(p) ||
+                (p.Seq,npc) is not ((1,1003272) or (3,1007721) or (4,1003393)))
+                return (false,"invalid-keepsake-talk",null);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (TavernRoute(q) && (TavernOn || p.Station!=null)) return (false,"use-tavern-item",null);
         if (q.Id==66251 && q.IsTrial)
         {
@@ -1633,6 +1676,18 @@ public sealed class QuestRules(QuestCatalog catalog)
                 return (false,"swiftperch-letter-required",null);
             Advance(q,p);
             p.Counters.Remove("UI8BH");
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial))
+        {
+            if (!KeepsakeReady(q) || !KeepsakeItems(p) || (p.Seq,npc) is not ((2,1001208) or (255,1006193)))
+                return (false,"invalid-keepsake-trade",null);
+            if (p.Seq==2) Advance(q,p);
+            else
+            {
+                p.Counters["UI8BH"]=0;
+                p.ReportTradeConfirmed=npc;
+            }
             return (true,null,View(q.Id,p));
         }
         // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
@@ -1846,6 +1901,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial) && (!KeepsakeReady(q) || !p.KeepsakeTrial ||
+            npc!=1006193 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
+            p.Counters.GetValueOrDefault("UI8BL")!=0)) return "keepsake-trade-required";
         if (TavernRoute(q) && (TavernOn || p.Station!=null) && (!TavernReady(q) ||
             p.Station is not {History:[var use]} || use!=RunService.TavernProof ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "tavern-item-required";
