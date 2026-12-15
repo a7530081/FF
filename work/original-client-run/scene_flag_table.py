@@ -152,7 +152,7 @@ def _scene_doc(quest_id):
 
 
 def talk_flag_intro(quest_id, scene, role, fade_scenes=()):
-    """Mode-3 talk flags for an intro_tour scene, or None (mode is not 3, the intro role is not offer / talk, the scene is in
+    """Mode-3 talk flags for an intro_tour scene, or None (mode is below 3, the intro role is not offer / talk, the scene is in
     lastFadeIsFadeOut (OF_QUEST_INTRO_FADE_FLAGS owns those), the TC scene doc lacks the scene, or the doc scene fails talk_scene())."""
     if mode() < 3 or role not in INTRO_TALK_ROLES:
         return None

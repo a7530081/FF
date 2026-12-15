@@ -515,7 +515,7 @@ def all_flags():
             for role in ROLES_ALL]
 base_all = all_flags()
 same = []
-for v in (None, '1', '2', '4'):
+for v in (None, '1', '2', 'invalid'):
     for fade in (None, '0xC02'):
         if v is None:
             os.environ.pop('OF_QUEST_SCENE_FLAGS', None)
@@ -531,7 +531,7 @@ for v in (None, '1', '2', '4'):
         ref = all_flags()
         os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS', None)
         same.append(cur == ref)
-check('E27 talk stage off: OF_QUEST_SCENE_FLAGS unset / 1 / 2 / 4 leaves every intro scene flag (%d scene x role pairs, with and without FADE_FLAGS) unchanged' % len(base_all),
+check('E27 talk stage off: OF_QUEST_SCENE_FLAGS unset / 1 / 2 / invalid leaves every intro scene flag (%d scene x role pairs, with and without FADE_FLAGS) unchanged' % len(base_all),
       all(same) and not any(base_all), same)
 os.environ['OF_QUEST_SCENE_FLAGS'] = '3'
 w = World(completed=(66130,)); _, log = w.npc(66104, 'issuer'); _, log2 = w.npc(66104, 'guild')
@@ -542,6 +542,22 @@ flags3f = [ep.decode_event_play(bytes.fromhex(x[3]))['flags'] for x in log + log
 os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS')
 check('E27 OF_QUEST_SCENE_FLAGS=3: offer 0 and guild talk 3 send 0x800, accept 50 (fade) stays 0; with FADE_FLAGS=0xC02 accept 50 gets 0xC02 (compatible)',
       flags3 == [0x800, 0, 0x800] and flags3f == [0x800, 0xC02, 0x800], (flags3, flags3f))
+for fade in ('0', '0xC02'):
+    for talk in ('0x800', '0x2000'):
+        os.environ['OF_QUEST_INTRO_FADE_FLAGS'] = fade
+        os.environ['OF_QUEST_TALK_FLAGS'] = talk
+        os.environ['OF_QUEST_SCENE_FLAGS'] = '3'
+        expected = all_flags()
+        os.environ['OF_QUEST_SCENE_FLAGS'] = '4'
+        check('intro mode 4 inherits mode 3 on seven quests, fade=%s talk=%s' % (fade, talk), all_flags() == expected)
+        w = World(completed=(66130,))
+        _, start = w.npc(66104, 'issuer')
+        _, guild = w.npc(66104, 'guild')
+        actual = [ep.decode_event_play(bytes.fromhex(x[3]))['flags'] for x in start + guild if x[0] == 'pk' and x[1] == 'EventPlay']
+        check('mode 4 preserves offer, fade and guild flags', actual == [int(talk,0), int(fade,0), int(talk,0)], actual)
+os.environ.pop('OF_QUEST_INTRO_FADE_FLAGS')
+os.environ.pop('OF_QUEST_TALK_FLAGS')
+os.environ['OF_QUEST_SCENE_FLAGS'] = '3'
 on3 = {(q, sc, role): IT._flags(TABLE[q], sc, role) for q in SEVEN for role in ROLES_ALL
        for sc in sorted({x for v in TABLE[q]['scenes'].values() for x in (v if isinstance(v, list) else [v])})}
 leak = sorted(k for k, v in on3.items() if v and (k[2] not in ('offer', 'talk') or k[1] in TABLE[k[0]]['lastFadeIsFadeOut']))

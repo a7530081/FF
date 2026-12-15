@@ -130,7 +130,7 @@ def _flags(row, scene, role=None):
             return int(v, 0)
         except ValueError:
             return 0
-    # E27 talk stage (OF_QUEST_SCENE_FLAGS=3 only, default off): offer / guild-talk scenes that are plain dialogue in the TC scene doc get
+    # E27 talk stage (OF_QUEST_SCENE_FLAGS=3 or 4, default off): offer / guild-talk scenes that are plain dialogue in the TC scene doc get
     # OF_QUEST_TALK_FLAGS (default 0x800 HIDE_UI, INFERRED). Scenes of lastFadeIsFadeOut stay with OF_QUEST_INTRO_FADE_FLAGS (above, or 0).
     t = _talk_flags(row, scene, role)
     if t is not None:
@@ -139,7 +139,7 @@ def _flags(row, scene, role=None):
 
 
 def _talk_flags(row, scene, role):
-    if os.environ.get('OF_QUEST_SCENE_FLAGS', '').strip() != '3':
+    if os.environ.get('OF_QUEST_SCENE_FLAGS', '').strip() not in ('3', '4'):
         return None                           # off: scene_flag_table is not even imported
     try:
         import scene_flag_table as sft
