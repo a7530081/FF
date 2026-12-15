@@ -115,6 +115,41 @@ _COMPANY_ALLIES={
     48:[(4105799,1030,1003,'tank'),(4105800,1031,1002,'healer'),(4105801,1032,1004,'damage')]}
 
 
+def _claxio_binding(b,env):
+    # The disputed THM name is local to this trial. A global candidate token
+    # must not silently opt other routes into the Claxio rescue.
+    if not (capability_on(env) and env.get('OF_QB57')=='1' and env.get('OF_SCENES_NEW')=='1'
+            and env.get('OF_QB57_NAMES')=='candidate'
+            and '66260' in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+            and env.get('OF_QB_BIND','').strip().lower()!='strict'
+            and not {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))):
+        return False
+    try:
+        enemies=b['enemies']
+        waves=b['scriptWaves']
+        import math
+        def placed(actor):
+            return (isinstance(actor['position'],list) and len(actor['position'])==3
+                    and all(type(v) in (int,float) and math.isfinite(v) for v in (*actor['position'],actor['yaw'])))
+        expected=[(4255868,1582,583),(4255869,1584,69),(4255870,1584,69),(4255871,1584,69),
+                  (4255896,1583,68),(4255897,1658,67),(4255898,1658,67),(4255903,1585,2063),
+                  (4255904,1585,2063),(4261134,1585,2063),(4261155,1584,None)]
+        return (b['waive'] is True and (b['questBattleId'],b['hostTerritoryId'],b['territoryTypeId'],b['cfc'],
+                b['levelSync'],b['timeLimitMin'],b['promptSeq'],b['battleSeq'],b['promptScene'],b['requestKind'],b['resultSequence'])
+                ==(57,152,303,350,26,30,3,3,4,10,255)
+                and [(a['kind'],a['id'],a['levelRow']) for a in b['promptActors']]==[('npc',1002998,3853930)]
+                and [(e['levelRow'],e['bnpcBaseId'],e.get('bnpcNameId')) for e in enemies]==expected
+                and placed(b['start']) and all(placed(e) and e['candidate']['name'].strip() for e in enemies)
+                and all(e['status']=='bound' and e['candidate']['bnpcNameId']==e['bnpcNameId'] for e in enemies[:-1])
+                and enemies[-1]['status']=='candidate' and enemies[-1]['candidate']['bnpcNameId']==69
+                and [len(w) for w in waves]==[3,5,2,1]
+                and [p for wave in waves for p in wave]==[e['param'] for e in enemies[1:]+enemies[:1]]
+                and len({e['param'] for e in enemies})==11
+                and _script_allies(b['scriptAllies'],[(4255892,1586,619,'tank'),(4255894,1587,620,'healer')]))
+    except (TypeError,AttributeError,KeyError,OverflowError):
+        return False
+
+
 def _company_binding(b,env):
     qid=b['questId']
     qb,zone,npc,site,scene,inst,cfc=COMPANY_BATTLES[qid]
@@ -228,6 +263,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId')==66260:
+        return _claxio_binding(b,env)
     if b.get('questId') in COMPANY_BATTLES:
         return _company_binding(b,env)
     if b.get('questId')==65879:
@@ -406,6 +443,11 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.ctx.get('sceneMode')=='claxio':
+            if ((kind,qb,run.cur,run.npc,s.ctx.get('promptInstance'),flow.table.territory)!=(10,57,4,1002998,3853930,152)
+                    or t['check']=='none' or (flow.mirror.active.get(66260) or {}).get('seq')!=3):
+                unlock(b,s,'wrong Claxio rescue prompt')
+                return True
         if s.ctx.get('sceneMode')=='company-rescue':
             battle,zone,npc,site,scene,_,_=COMPANY_BATTLES[run.q]
             active=flow.mirror.active.get(run.q) or {}
@@ -442,7 +484,7 @@ def on_client_trigger(b, p):
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
         if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
-        if s.ctx.get('sceneMode')=='company-rescue':
+        if s.ctx.get('sceneMode') in ('company-rescue','claxio'):
             msg.update(instance=s.ctx['promptInstance'],scene=run.cur)
         if s.ctx.get('sceneMode')=='ifrit-qb45':
             msg['scene']=8

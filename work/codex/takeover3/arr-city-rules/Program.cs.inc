@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,20 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--claxio")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=ClaxioCatalog(false);
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,22);
+        No(start.QuestAccept(Op(),66260,1000580),"missing supply");
+        start.QuestGrant(Op(),[66255]);
+        ClaxioRun(job,cat);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--supply")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -678,7 +692,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?SupplyCatalog(true):null;
+    var extension=copper?ClaxioCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -703,6 +717,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             ContactRun(job4,extension!,routeIndex%6);
             MushroomRun(job4,extension!,routeIndex);
             SupplyRun(job4,extension!,routeIndex);
+            ClaxioRun(job4,extension!);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -2396,6 +2411,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
             }
             if(def.QuestBattleId is 46 or 47 or 48 && tick==2)
                 Need(!companions && field.Companions.Count==3 && story.Allies.Count==3,"three scripted rescue allies");
+            if(def.QuestBattleId==57 && tick==2)
+                Need(!companions && field.Companions.Count==2 && story.Allies.Count==2,"QB57 two scripted allies");
             if(def.QuestBattleId==45 && tick==2)
                 Need(!companions && field.Companions.Count==4 && story.Allies.Count==4,"QB45 four scripted allies");
             if(def.QuestBattleId==38)
@@ -5490,6 +5507,130 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog ClaxioCatalog(bool chain)
+{
+    if(chain) SupplyCatalog(true);
+    foreach(var key in new[]{"OF_QB57","OF_DUTY","OF_QB_PROMPT","OF_SCENES_NEW","OF_QUEST_VARS"})
+        Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+    Environment.SetEnvironmentVariable("OF_QB57_NAMES","candidate");
+    Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66260");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"claxio-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var (k,v) in new[]{("OF_QB57","0"),("OF_QB57_NAMES","off"),("OF_DUTY","0"),("OF_QB_PROMPT","0"),
+            ("OF_SCENES_NEW","0"),("OF_QUEST_BATTLE","off"),("OF_QB_BIND","strict"),("OF_QB_WIRE","seq=early"),("OF_QB_WIRE","noenemies")})
+        {
+            var old=Environment.GetEnvironmentVariable(k);
+            Environment.SetEnvironmentVariable(k,v);
+            Need(Read(k+v).Find(66260)==null,"unsafe QB57 "+k+"="+v);
+            Environment.SetEnvironmentVariable(k,old);
+        }
+    var cat=Read("on");
+    Need(plain.Find(66260)==null && cat.Find(66260) is {IsTrial:true} && cat.Battles.Served(66260)
+        && cat.Find(66261)!=null,"Claxio trial and handoff");
+    return cat;
+}
+
+void ClaxioRun(string job,QuestCatalog cat)
+{
+    const int id=66260,elder=1000580,desk=1146516,child=1002998,site=3853930;
+    int zone=152;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,22);
+    var office=new System.Numerics.Vector3(25.66f,-3.682f,209.979f);
+    var feet=office;
+    QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){ClaxioTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Host();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    int Seq(int quest=id)=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==quest).Seq;
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int placement,int scene,bool cancel=false,int battle=0,int q=id)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=q,["seq"]=seq,["op"]=op,["npc"]=npc,
+            ["instance"]=placement,["scene"]=scene,["cancelled"]=cancel,["questBattleId"]=battle,["choice"]=-1};
+        var reply=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Accept(bool cancel=false)=>Send("accept",0,elder,desk,0,cancel);
+    bool Report(bool cancel=false)=>Send("complete",255,elder,desk,11,cancel);
+    Need(!Accept(true) && Accept() && !Accept(),"Claxio offer");
+    Reload();
+    bool Brief()=>Send("talk",1,1002937,3775547,2);
+    Need(!Brief() && Seq()==1,"remote witness");
+    feet=new(-72.2203f,-2.5464f,187.873f);
+    zone=153;
+    Need(!Brief(),"wrong region");
+    zone=152;
+    Need(Brief() && !Brief() && Seq()==2,"Claxio witness");
+    feet=office;
+    Need(!Send("battle-enter",2,elder,desk,4,battle:57) && Send("talk",2,elder,desk,3) && !Report(),"no early rescue");
+    Reload();
+    Need(Seq()==3,"rescue checkpoint");
+    No(s.QuestBattleResult(Op(),id,57,true),"instance victory required");
+    feet=new(-283.9162f,12.3777f,-39.3652f);
+    var launch=new TownLocation(zone,feet.X,feet.Y,feet.Z,0);
+    var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    foreach(var result in new[]{"lost","timeout","abandoned","fight"})
+    {
+        Func<string>? finish=null;
+        var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,SourceTerritory=()=>zone,WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==303 && def.Cfc==350 && def.LevelSync==26 && def.HostTerritoryId==152 &&
+                    def.QuestBattleId==57 && story.Enemies.Count==11 && story.Allies.Count==2 &&
+                    story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{3,5,2,1}),"Claxio arena");
+                Need(story.Allies.Select(x=>x.LevelId).Order().SequenceEqual(new long[]{4255892,4255894}) &&
+                    story.Enemies.Single(x=>x.LevelId==4261155).BNpcNameId==69,"QB57 candidate and allies");
+                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
+            }
+        };
+        var station=new StationTrial(new(false,StationTrial.BattleInstance),cat,s,_=>Op(),Console.WriteLine){Instance=battle};
+        bridge.StationBattleCheck=station.BattleCheck;
+        bridge.StationBattleEnter=station.BattleEnter;
+        Need(!Send("talk",3,child,site,4) && !Send("battle-check",3,child,site,3,battle:57) &&
+            !Send("battle-enter",3,child,desk,4,battle:57) && !Send("battle-enter",3,child,site,4,battle:58) &&
+            Send("battle-check",3,child,site,4,battle:57) && battle.TakePendingEnter()==null,"Claxio prompt");
+        Need(Send("battle-enter",3,child,site,4,battle:57) && battle.TakePendingEnter()!=null,"Claxio entry");
+        bool win=result=="fight";
+        var outcome=win?finish!():result;
+        Need(!win || outcome=="won","QB57 outcome "+outcome+" "+job);
+        var answer=battle.Result(outcome)!.Value;
+        Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"single QB57 result");
+        var ret=JsonSerializer.SerializeToNode(battle.Return())!;
+        Need(battle.Return()==null && (int)ret["returnTerritory"]! ==zone && Math.Abs((double)ret["x"]!-launch.X)<.01,"rescue return");
+        Reload();
+        Need(Seq()==(win?255:3),"Claxio reload");
+        No(s.QuestAccept(Op(),66261,elder),"report first");
+    }
+    Need(!Report(),"remote rescue report");
+    feet=office;
+    Need(!Report(true) && Report() && (long?)reward?["gil"]==1624 && !Report(),"rescue reward once");
+    Reload();
+    Need(Send("accept",0,elder,desk,0,q:66261),"accept wandering elder");
+    zone=132;
+    feet=new(-75.481f,-.501f,-5.07f);
+    Need(!Send("talk",2,1000734,1317444,3,q:66261) && Send("talk",1,1000168,1141151,2,q:66261),"elder first");
+    Reload();
+    zone=148;
+    feet=new(-2.527f,-1.183f,39.972f);
+    Need(Seq(66261)==2 && Send("talk",2,1000734,1317444,3,q:66261),"elder second");
+    zone=153;
+    feet=new(-165.911f,9.869f,-81.315f);
+    bool Finish()=>Send("complete",255,1000590,1146551,4,q:66261);
+    Need(Finish() && (long?)reward?["gil"]==1140 && !Finish(),"elder reward once");
+    Reload();
+    Need(new[]{66260,66261}.All(q=>s.GetQuestSnapshot(Op()).Completed.Contains(q)),"elder persistence");
+    Console.WriteLine($"PASS Claxio {job} QB57, retries, report and 66261");
 }
 
 QuestCatalog SupplyCatalog(bool chain)

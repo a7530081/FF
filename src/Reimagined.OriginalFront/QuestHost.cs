@@ -55,6 +55,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool ClaxioTrial { get; init; }
+    private bool ClaxioSite(string action,JsonObject m)
+    {
+        if (!ClaxioTrial || !QuestBattlePrompt.ClaxioTrial || CurrentTerritory?.Invoke()!=152 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null ||
+            m["scene"]==null || (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0))
+            return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1000580,1146516,0) or ("talk",2,1000580,1146516,3)=>ContactReceiver,
+            ("talk",1,1002937,3775547,2)=>new(-72.22f,-2.546f,187.873f),
+            ("battle-check" or "battle-enter",3,1002998,3853930,4) when I("questBattleId")==57
+                =>new(-283.916f,12.378f,-39.365f),
+            ("complete",255,1000580,1146516,11) when (int?)m["choice"]==-1=>ContactReceiver,
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66260 && e.Seq==seq));
+    }
+
     internal bool SupplyTrial { get; init; }
     internal Func<IEnumerable<string>>? SupplyCorpses { get; init; }
 
@@ -565,6 +587,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==66260 && name!="abandon" && !ClaxioSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-claxio-site",null,false,false,null,[]),
                         _ when q==66255 && name!="abandon" && !SupplySite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-supply-site",null,false,false,null,[]),
                         "range" when q==66255 => runs.Supply(op("supply-range"),name,I("levelRow")),

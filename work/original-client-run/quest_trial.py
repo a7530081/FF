@@ -590,6 +590,13 @@ def apply(plans, log=None, root=None):
                     [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(5,44)]):
                 log('TRIAL 66196 needs post-duty QB44 and prompt support')
                 continue
+        if qid==66260:
+            import qb_prompt
+            if (not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66260.json'))
+                    or [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(3,57)]):
+                log('TRIAL 66260 needs the Claxio scene, battle and explicit QB57 candidate name')
+                continue
         if qid in (66216,66217,66218):
             import qb_prompt
             if (not qb_prompt.quest_served(qid)
@@ -662,6 +669,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==66260 and st['seq']==3:
+                continue  # The rescue is a battle prompt, not a talk completion.
             if qid in (66216,66217,66218) and st['seq']==2:
                 continue  # The crew prompt waits for the range; only battle victory can advance it.
             if qid==66047 and st['seq']==2:

@@ -987,6 +987,17 @@ _COMPANY_NPCS={
     66218:(1004883,4148861,130,1002391,3643460,18)}
 
 
+def _claxio_route(flow,s,seq):
+    row={0:(1000580,1146516,[0,90]),1:(1002937,3775547,[2]),2:(1000580,1146516,[3]),
+         3:(1002998,3853930,[4]),255:(1000580,1146516,[11])}.get(seq)
+    if (not row or flow.table.territory!=152 or (flow.mirror.active.get(66260) or {}).get('seq',0)!=seq
+            or not (flow.plans.get(66260) or {}).get('trial') or qbp is None or not qbp.quest_served(66260)
+            or (not seq and not _available(flow.plans,flow.mirror,66260)) or s.ctx.get('base')!=row[0]
+            or (s.target!=((1<<32)|row[1]) and flow.table.entity_of.get(('npc',row[1]))!=s.target)):
+        return None
+    return row
+
+
 def _company_route(flow,s,qid,seq):
     active=flow.mirror.active.get(qid) or {}
     if (active.get('seq',0)!=seq or not (flow.plans.get(qid) or {}).get('trial')
@@ -1222,6 +1233,21 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==66260 and sst.rules:
+            seq=s.ctx['seq']
+            route=_claxio_route(self,s,seq)
+            op=sst.rules[0]
+            reply=s.ctx.get('qbPrompt') or {}
+            action={0:'accept',1:'talk',2:'talk',3:'battle-enter',255:'complete'}.get(seq)
+            if (not route or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(66260,action,route[0])
+                    or (seq==3 and (reply.get('phase')!='replied' or not reply.get('accepted')
+                        or reply.get('ctx') is None or reply.get('kind')!=10 or reply.get('scene')!=4
+                        or reply.get('qb')!=57 or op.get('questBattleId')!=57 or s.ctx.get('promptInstance')!=3853930))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[1],scene=route[2][0])
+            if seq==255:
+                op.update(choice=-1)
         if s.ctx.get('quest') in _COMPANY_NPCS and sst.rules:
             qid,seq=s.ctx['quest'],s.ctx['seq']
             route=_company_route(self,s,qid,seq)
@@ -1792,6 +1818,10 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
+                if handler==66260 and s.ctx.get('quest')==66260 and (
+                        (scene in (0,4) and list(params)!=[1]) or (scene==11 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                    self._finish(s,step,result=0)
+                    return step
                 if (handler in _COMPANY_NPCS and s.ctx.get('quest')==handler
                         and ((s.ctx['seq'] in (0,2) and list(params)!=[1])
                              or (s.ctx['seq']==255 and list(params) not in ([1],[1,0],[1,0xffffffff])))):
@@ -2120,6 +2150,18 @@ class EventFlow:
                     it.update(headScene=6,scenes=it['scenes'][1:],playPlan=[dict(scene=6,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid==66260 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_claxio_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or it.get('completesStep')!=(seq!=3)
+                    or [x['scene'] for x in it['playPlan']]!=route[2] or [x['scene'] for x in it['scenes']]!=route[2]
+                    or (seq==3 and (stn is None or not stn.instance_prompt(qid,self.plans.step(qid,seq),it)))):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq,promptInstance=route[1])
+            self._scene_begin(s,step,it,'claxio' if seq==3 else it['stepType'])
             return
         if qid in _COMPANY_NPCS and plan.get('trial'):
             seq=act['seq'] if act else 0

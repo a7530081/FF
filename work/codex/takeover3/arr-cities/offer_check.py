@@ -85,10 +85,12 @@ def probe():
         configs[city+'-mushrooms']=dict(contact,OF_QUEST_TRIAL=contact['OF_QUEST_TRIAL']+',69394',OF_MUSHROOMS='1')
         forest=configs[city+'-mushrooms']
         configs[city+'-supply']=dict(forest,OF_QUEST_TRIAL=forest['OF_QUEST_TRIAL']+',66255',OF_SUPPLY='1')
+        supply=configs[city+'-supply']
+        configs[city+'-claxio']=dict(supply,OF_QUEST_TRIAL=supply['OF_QUEST_TRIAL']+',66260',OF_QB57='1',OF_QB57_NAMES='candidate')
     # First unsupported station to probe, including both introductory entries.
     # At the company fork keep every alternative instead of overwriting by position.
     shared_end={'sastasha':28,'tamtara':30,'copperbell':33,'recovery':35,'burial':36,
-                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41,'milkroot':41,'contact':41,'mushrooms':41,'supply':41}
+                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42,'companies':41,'milkroot':41,'contact':41,'mushrooms':41,'supply':41,'claxio':41}
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -124,11 +126,11 @@ def probe():
                         break
                     done.append(qid)
                 else:
-                    if suffix in ('milkroot','contact','mushrooms','supply'):
+                    if suffix in ('milkroot','contact','mushrooms','supply','claxio'):
                         assert done[-1]==66047
                         for branch in range(66216,66219):
                             completed=done+[branch,branch+3]
-                            tail={'milkroot':(),'contact':(66251,69393),'mushrooms':(66251,69393,69394),'supply':(66251,69393,69394,66255)}[suffix]
+                            tail={'milkroot':(),'contact':(66251,69393),'mushrooms':(66251,69393,69394),'supply':(66251,69393,69394,66255),'claxio':(66251,69393,69394,66255,66260,66261)}[suffix]
                             for station in (66049,69392,66245,66246)+tail:
                                 mirror.apply_sync(dict(active=[],completed=completed,attuned=[],level=50,jobId=job))
                                 assert ev._available(plans,mirror,station),(profile,job,branch,station)
@@ -139,6 +141,8 @@ def probe():
                             assert not ev._available(plans,mirror,69393)
                             assert not ev._available(plans,mirror,69394)
                             assert not ev._available(plans,mirror,66255)
+                            assert not ev._available(plans,mirror,66260)
+                            assert not ev._available(plans,mirror,66261)
                         checked+=1
                         continue
                     if suffix=='companies':
@@ -231,7 +235,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==172
-    print('PASS 172 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==180
+    print('PASS 180 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

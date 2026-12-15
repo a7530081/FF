@@ -47,7 +47,7 @@ public static class QuestBattlePrompt
         var rows = doc.RootElement.GetProperty("battles");
         foreach (var row in rows.EnumerateArray()) yield return row;
         if (Path.GetFileName(path) != "instance-bindings.json") yield break;
-        foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (46,66216), (47,66218), (48,66217), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
+        foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (46,66216), (47,66218), (48,66217), (57,66260), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
         {
             if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
                 (qb is 11 or 35 or 38 or 45 or 63 or 65 or 86 && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1") ||
@@ -58,6 +58,7 @@ public static class QuestBattlePrompt
             var entries = trial.RootElement.GetProperty("battles");
             if (entries.GetArrayLength() == 1 && entries[0].GetProperty("questId").GetInt32() == quest &&
                 entries[0].GetProperty("questBattleId").GetInt32() == qb && (qb!=45 || IfritData(entries[0])) &&
+                (qb!=57 || ClaxioTrial && ClaxioData(entries[0])) &&
                 (CompanyRescue.For(quest) is not {} route || route.Binding(entries[0])))
                 yield return entries[0];
         }
@@ -86,6 +87,54 @@ public static class QuestBattlePrompt
         Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66087") &&
         !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    // Scope the single disputed name to this explicit trial. Do not enable
+    // the global candidate token or promote the disputed placement to bound.
+    public static bool ClaxioTrial => On && !StrictBind && Environment.GetEnvironmentVariable("OF_QB57")=="1" &&
+        (Environment.GetEnvironmentVariable("OF_QB57_NAMES")??"").Trim().Equals("candidate",StringComparison.OrdinalIgnoreCase) &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66260") &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
+    private static bool ClaxioData(JsonElement b)
+    {
+        try
+        {
+            static int N(JsonElement e,string key)=>e.GetProperty(key).GetInt32();
+            static bool Placed(JsonElement e)=>double.IsFinite(e.GetProperty("yaw").GetDouble()) &&
+                e.GetProperty("position").GetArrayLength()==3 &&
+                e.GetProperty("position").EnumerateArray().All(n=>double.IsFinite(n.GetDouble()));
+            if (!b.GetProperty("waive").GetBoolean() || !Placed(b.GetProperty("start")) ||
+                (N(b,"hostTerritoryId"),N(b,"territoryTypeId"),N(b,"cfc"),N(b,"levelSync"),N(b,"timeLimitMin"))!=(152,303,350,26,30) ||
+                (N(b,"promptSeq"),N(b,"battleSeq"),N(b,"promptScene"),N(b,"requestKind"),N(b,"resultSequence"))!=(3,3,4,10,255))
+                return false;
+            var actor=b.GetProperty("promptActors").EnumerateArray().Single();
+            if (actor.GetProperty("kind").GetString()!="npc" || N(actor,"id")!=1002998 || N(actor,"levelRow")!=3853930)
+                return false;
+            var allies=b.GetProperty("scriptAllies").EnumerateArray().ToArray();
+            var enemies=b.GetProperty("enemies").EnumerateArray().ToArray();
+            var waves=b.GetProperty("scriptWaves").EnumerateArray().ToArray();
+            return allies.Select(a=>(N(a,"levelRow"),N(a,"bnpcBaseId"),N(a,"bnpcNameId"),a.GetProperty("role").GetString()))
+                    .SequenceEqual([(4255892,1586,619,"tank"),(4255894,1587,620,"healer")]) &&
+                allies.All(a=>Placed(a) && N(a,"wave")==1 && !string.IsNullOrWhiteSpace(a.GetProperty("name").GetString()) &&
+                    !string.IsNullOrWhiteSpace(a.GetProperty("param").GetString())) &&
+                enemies.Select(e=>(N(e,"levelRow"),N(e,"bnpcBaseId"),N(e.GetProperty("candidate"),"bnpcNameId")))
+                    .SequenceEqual([(4255868,1582,583),(4255869,1584,69),(4255870,1584,69),(4255871,1584,69),
+                        (4255896,1583,68),(4255897,1658,67),(4255898,1658,67),(4255903,1585,2063),(4255904,1585,2063),
+                        (4261134,1585,2063),(4261155,1584,69)]) &&
+                enemies.All(e=>Placed(e) && !string.IsNullOrWhiteSpace(e.GetProperty("candidate").GetProperty("name").GetString())) &&
+                enemies.Take(10).All(e=>e.GetProperty("status").GetString()=="bound" &&
+                    N(e,"bnpcNameId")==N(e.GetProperty("candidate"),"bnpcNameId")) &&
+                enemies[10].GetProperty("status").GetString()=="candidate" &&
+                (!enemies[10].TryGetProperty("bnpcNameId",out var disputed) || disputed.ValueKind==JsonValueKind.Null) &&
+                enemies.Select(e=>e.GetProperty("param").GetString()).Distinct().Count()==11 &&
+                waves.Select(w=>w.GetArrayLength()).SequenceEqual([3,5,2,1]) &&
+                waves.SelectMany(w=>w.EnumerateArray()).Select(p=>p.GetString())
+                    .SequenceEqual(enemies.Skip(1).Append(enemies[0]).Select(e=>e.GetProperty("param").GetString()));
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or FormatException)
+        { return false; }
+    }
 
     public static bool IfritTrial => On && !StrictBind && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
         new[]{"OF_QB45","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_SCENES_NEW","OF_QUEST_VARS","OF_ROOM_WARP"}
@@ -230,6 +279,7 @@ public static class QuestBattlePrompt
         public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
             (questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
              CompanyRescue.For(questId) is {} route ? route.Enabled && g.Waive && g.QuestBattleId==route.Battle && g.AllBound :
+             questId==66260 ? ClaxioTrial && g.Waive && g.QuestBattleId==57 && g.AllCandidate && !g.AllBound :
              questId==65879 ? IfritTrial && g.Waive && g.QuestBattleId==45 && g.AllBound :
              questId==66087 ? ShadowTrial && g.Waive && g.QuestBattleId==38 && g.AllBound :
              questId==65872 ? CaptainTrial && g.Waive && g.QuestBattleId==39 && g.AllBound :

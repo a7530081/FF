@@ -305,6 +305,19 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("emote", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("emote", questId, reason ?? "refused");
     });
 
+    public QuestOutcome ClaxioVictory(Operation operation,int battle,int launch,int territory,int npc,int site) =>
+        store.Mutate(operation,new {kind="claxio-victory",operation.CharacterId,battle,launch,territory,npc,site},state =>
+    {
+        var career=Own(state,operation);
+        var rules=QRules();
+        if ((battle,launch,territory,npc,site)!=(57,152,303,1002998,3853930) ||
+            rules.Catalog.Find(66260) is not {IsTrial:true} q || !rules.Catalog.Battles.Served(66260))
+            return Refuse("battle-result",66260,"wrong-claxio-instance");
+        var (ok,reason,entry)=rules.BattleResult(LogOf(career),q,battle,true);
+        return ok ? new QuestOutcome("battle-result",66260,true,null,entry,false,false,null,[],entry!.Slot)
+                  : Refuse("battle-result",66260,reason ?? "refused");
+    });
+
     public QuestOutcome CompanyVictory(Operation operation,int id,int battle,int launch,int territory,int npc,int site) =>
         store.Mutate(operation,new {kind="company-victory",operation.CharacterId,id,battle,launch,territory,npc,site},state =>
     {
@@ -353,7 +366,7 @@ public sealed partial class RunService
         var career = Own(state, operation);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
-        if (questId is 66196 or 65879 or 66216 or 66217 or 66218 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
+        if (questId is 66196 or 65879 or 66216 or 66217 or 66218 or 66260 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
                   : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);
