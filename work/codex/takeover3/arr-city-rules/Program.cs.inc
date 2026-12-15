@@ -500,6 +500,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         MarshalRun(pair.Item1,variant);
         PillarsRun(pair.Item1,variant);
         MarketRun(pair.Item1,variant);
+        CrateRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6894,6 +6895,100 @@ void CouncilRun(string job,int index)
         Follow(69422,1010010,[1010017,1010018,1010012],1010018,pick,658);
         Follow(69423,1010018,[1010020,1010037,1010038,1009987],1010147,-1,1025);
         Console.WriteLine($"PASS Council {job} through 69423 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void CrateRun(string job,int index)
+{
+    const int q=65901;
+    string[] gates=["OF_CRATE","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65901");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"crate-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe crate "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"crate opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65900),"market required");
+        int zone=145;
+        var feet=new System.Numerics.Vector3(192.4271f,-27.4823f,199.3513f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            CrateTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>zone==145?feet:null,
+            TownPosition=()=>zone is 131 or 351?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        var ops=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/codex/takeover3/arr-city-rules/crate-ops.json")))!;
+        JsonNode? reply=null;
+        bool Send(int seq,Action<JsonObject>? alter=null)
+        {
+            var req=ops[seq.ToString()]!.DeepClone().AsObject();
+            alter?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,int next)
+        {
+            int current=zone;
+            zone=156;
+            Need(!Send(seq),"crate wrong territory "+seq);
+            zone=current;
+            Need(!Send(seq,r=>r["instance"]=0) && !Send(seq,r=>r["cancelled"]=true) &&
+                !Send(seq,r=>r["scene"]=8) && !Send(seq,r=>r["result"]=0),"crate invalid site "+seq);
+            Need(Send(seq),"crate stage "+seq+" "+reply);
+            Reload();
+            Need(Entry().Seq==next && !Send(seq),"crate duplicate "+seq);
+        }
+        int Held()=>Entry().Counters.GetValueOrDefault("UI8BH");
+        Need(!Send(0,r=>r["raw"]=new JsonArray(0)) && !Send(0,r=>r.Remove("previousScene")),"crate offer");
+        Visit(0,1);
+        Need(Held()==0,"crate before pickup");
+        feet=new(192.9429f,-27.0728f,203.6034f);
+        Need(!Send(1,r=>{r["instance"]=5581764;r["eobj"]=2005114;r["scene"]=6;}) &&
+            !Send(1,r=>r["eventAction"]=1) && !Send(1,r=>r["instance"]=5581764),"crate passive object");
+        feet=new(192.9044f,-26.6516f,203.6162f);
+        Visit(1,2);
+        Need(Held()==1,"crate single pickup");
+        No(s.QuestHandOver(Op(),q,1010850),"crate no receipt");
+        No(s.QuestHandOver(Op(),q,1010850,2001498),"crate no scene");
+        No(s.QuestTalk(Op(),q,1010853),"crate skipped delivery");
+        zone=131;
+        Need(!Send(2),"crate far delivery");
+        feet=new(53.33f,9.995f,-10.208f);
+        Need(!Send(2,r=>r["scene"]=9) && !Send(2,r=>r.Remove("previousScene")) &&
+            !Send(2,r=>r["raw"]=new JsonArray(0)) && !Send(2,r=>r.Remove("items")) &&
+            !Send(2,r=>r["items"]![0]!["count"]=2) && !Send(2,r=>r["items"]![0]!["eventItemId"]=2001499) &&
+            !Send(2,r=>r["eventItem"]=2001499) && !Send(2,r=>r["cancelled"]=true),"crate malformed trade");
+        Reload();
+        Need(Entry().Seq==2 && Held()==1,"crate retained on refusal");
+        Visit(2,3);
+        Need(Held()==0,"crate consumed");
+        feet=new(137.255f,4,-20.554f);
+        Visit(3,255);
+        feet=new(-3.666f,.015f,-7.018f);
+        Need(!Send(255),"crate report territory");
+        zone=351;
+        Need(!Send(255,r=>r["choice"]=0) && !Send(255,r=>r["raw"]=new JsonArray(0,0)) &&
+            !Send(255,r=>r["scene"]=17) && Send(255),"crate report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==1077 && reply?["reward"]?["items"] is JsonArray {Count:0},"crate reward "+reply);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"crate repeated award");
+        Console.WriteLine($"PASS Crate {job} through 65901 pickup=1 delivery=1");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

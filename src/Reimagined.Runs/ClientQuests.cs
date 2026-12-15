@@ -169,6 +169,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="eobj-interact" && q.Id==65901 ? QuestRules.CrateReady(q) :
         capability=="instance-duty" && q.Id==65899 ? QuestRules.PillarsReady(q) :
         capability is "eobj-interact" or "instance-duty" && q is {Id:65879,IsTrial:true} ?
             Battles.Served(q.Id) && q.Step(2) is {Type:"quest-battle",QuestBattleId:45} wait &&
@@ -474,6 +475,8 @@ public sealed class QuestProgress
     public bool IceReturned { get; set; }
     public string? SnowRegistration { get; set; }
     public int SnowInstance { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CrateDelivered { get; set; }
     public bool CouncilConfirmed { get; set; }
     public bool SnowReturned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -710,6 +713,24 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(2) is {Status:"sheet-counted",Items:[{EventItemId:2003005,Var:"UI8CH",Seed:0}]} &&
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
+
+    public static bool CrateEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_CRATE")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1" && QuestBattlePrompt.TrialSelected("65901");
+
+    internal static bool CrateReady(QuestDef q) => CrateEnabled &&
+        q is {Id:65901,IsTrial:true,Level:50,Previous:[65900],IssuerNpc:1010849,ReceiverNpc:1010891,
+            Trade:null,InstanceCfcIds:[],QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1010849]},
+                {Seq:1,Type:"interact-eobj",TargetEobjs:[2005113]},
+                {Seq:2,Type:"deliver-item",TargetNpcs:[1010850]},
+                {Seq:3,Type:"talk",TargetNpcs:[1010853]},
+                {Seq:255,Type:"report",TargetNpcs:[1010891]}],
+            Rewards:{Gil:1077,ExpFactor:20,Items:[],OptionalItems:[]}} &&
+        q.Steps[1].TargetEobjPlacements.SetEquals([(2005113,5581649)]) &&
+        q.Capabilities.Contains("eobj-interact") && q.Capabilities.Contains("hand-over") &&
+        q.Vars?.At(2)?.Items is [{EventItemId:2001498,Var:"UI8BH",Seed:1}];
 
     public static bool PillarsEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_PILLARS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -1059,6 +1080,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65901 && !CrateReady(q)) return "crate-unavailable";
         if (q.Id==65899 && !PillarsReady(q)) return "pillars-unavailable";
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q))) return "marshal-unavailable";
         if (q.Id==66992 && (!Duel89.Ready(q) || log.Active.ContainsKey(66990) || log.Active.ContainsKey(66991)))
@@ -1186,6 +1208,13 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65901)
+        {
+            if (!CrateReady(q) || p.CrateDelivered || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
+                (p.Seq,eobj,instance,action,eventItem)!=(1,2005113,5581649,2,0)) return (false,"invalid-crate-site",null);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id is 66087 or 66196 or 65879 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
         if (q.Id==65900)
@@ -2073,6 +2102,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65901 && (!CrateReady(q) || p.Seq!=3 || npc!=1010853 || !p.CrateDelivered ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return (false,"crate-delivery-required",null);
         if (q.Id==65899 && (!PillarsReady(q) || p.Seq!=1 || npc!=1010844)) return (false,"pillars-talk-required",null);
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q) ||
             (p.Seq,npc) is not ((1,1010045) or (2,1010533)))) return (false,"marshal-talk-required",null);
@@ -2347,6 +2378,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,int eventItem=0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65901) return (false,"crate-scenes-required",null);
         if (q.Id==66996)
         {
             if (!UniformsReady(q) || p.Seq!=2 || eventItem!=2001315 || npc is <1009141 or >1009148)
@@ -2811,6 +2843,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.Id==65901 && (!CrateReady(q) || p.Seq!=255 || npc!=1010891 || !p.CrateDelivered ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "crate-report-required";
         if (q.Id==65899 && (!PillarsReady(q) || p.Seq!=255 || npc!=1010845)) return "pillars-report-required";
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q) || p.Seq!=255 ||
             !p.Marshal101Won || p.MarshalPrompt || npc!=1010063)) return "marshal-victory-required";

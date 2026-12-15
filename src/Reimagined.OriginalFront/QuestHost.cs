@@ -348,6 +348,39 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool CrateTrial { get; init; }
+
+    private bool CrateSite(string action,JsonObject m)
+    {
+        if (!CrateTrial || !QuestRules.CrateEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==145 ? FieldPosition?.Invoke() : TownPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || (action!="hand-over" && (I("eventItem")!=0 || m["items"]!=null)) ||
+            (action!="interact" && (I("eventAction")!=0 || I("eobj")!=0)) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65901 && e.Seq==seq)))
+            return false;
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        bool confirmed=m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",145,0,1010849,5580513,1) when (int?)m["previousScene"]==0 && confirmed
+                =>new(192.4271f,-27.4823f,199.3513f),
+            ("interact",145,1,0,5581649,5) when empty && I("eobj")==2005113 && I("eventAction")==2
+                =>new(192.9044f,-26.6516f,203.6162f),
+            ("hand-over",131,2,1010850,5578497,10) when confirmed && I("previousScene")==9 && I("eventItem")==2001498 &&
+                m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2001498 && (int?)items[0]?["count"]==1
+                =>new(53.33f,9.995f,-10.208f),
+            ("talk",131,3,1010853,5578355,15) when empty=>new(137.255f,4,-20.554f),
+            ("complete",351,255,1010891,5579029,16) when (int?)m["choice"]==-1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==0
+                =>new(-3.666f,.015f,-7.018f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool MarketTrial { get; init; }
     internal Func<IEnumerable<string>>? MarketCorpses { get; init; }
 
@@ -1774,6 +1807,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==65610 => runs.Strike(op("strike-range"),name,I("instance")),
                         "interact" when q==65610 => runs.QuestInteract(op("strike-search"),q,I("eobj"),I("instance"),I("eventAction")),
                         "hand-over" when q==65610 => runs.QuestHandOver(op("strike-trade"),q,npc,I("eventItem")),
+                        _ when q==65901 && name!="abandon" && !CrateSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-crate-site",null,false,false,null,[]),
+                        "interact" when q==65901 => runs.QuestInteract(op("crate-search"),q,I("eobj"),I("instance"),I("eventAction")),
+                        "hand-over" when q==65901 => runs.CrateTrade(op("crate-delivery"),npc,I("eventItem"),
+                            (int)m["items"]![0]!["count"]!,I("previousScene"),I("scene"),(int)m["raw"]![0]!),
                         _ when q==65900 && name!="abandon" && !MarketSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-market-site",null,false,false,null,[]),
                         "talk" when q==65900 && I("seq")==2 => runs.Market(op("market-trigger"),name,I("instance")),

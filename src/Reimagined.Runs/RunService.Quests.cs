@@ -726,6 +726,23 @@ public sealed partial class RunService
             moved.Select(m => m.Entry).ToList());
     });
 
+    // Scene 9 confirms a one-item trade. Credit only after scene 10 has returned.
+    public QuestOutcome CrateTrade(Operation operation,int npc,int item,int count,int previousScene,int scene,int result) =>
+        store.Mutate(operation,new {kind="crate-trade",operation.CharacterId,npc,item,count,previousScene,scene,result},state =>
+        {
+            var career=Own(state,operation);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if ((npc,item,count,previousScene,scene,result)!=(1010850,2001498,1,9,10,1) ||
+                QRules().Catalog.Find(65901) is not {} q || !QuestRules.CrateReady(q) || log.Completed.Contains(65901) ||
+                log.Active.GetValueOrDefault(65901) is not {Seq:2,CrateDelivered:false} p ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1) return Refuse("hand-over",65901,"invalid-crate-delivery");
+            p.Counters["UI8BH"]=0;
+            p.CrateDelivered=true;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome("hand-over",65901,true,null,QuestRules.View(65901,p),false,false,null,[],p.Slot);
+        });
+
     /// <summary>E16: hand-over step (QuestRules.HandOver). Receipted like every other quest op.</summary>
     // The two deliveries have different item identities. Preserve the original
     // three-argument operation and its replay key for all other quests.

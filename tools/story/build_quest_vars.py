@@ -645,6 +645,22 @@ def burial_item(qid, lua, definition, event_vars):
     return {(seq, item): int(seq == 2) for seq in (2, 3, 4)}
 
 
+def crate_counts(defs, definition, ev, record):
+    """65901 has two nearby objects but just one pickup and one hand-in."""
+    steps = {s['seq']: s for s in record['objectives']['sequences']}
+    pickup = step_of(definition, 1)
+    roles = {(t['id'], t['role'], t['todoIndex']) for t in steps[1]['listeners'] if t['kind'] == 'EObj'}
+    if (roles != {(2005113, 'area-target', 0), (2005114, 'present', 255)}
+            or [defs[k]['value'] for k in ('EOBJECT1', 'EOBJECT0', 'ITEM0')] != [2005113, 2005114, 2001498]
+            or pickup['type'] != 'interact-eobj' or 2005113 not in eobj_ids(pickup)
+            or [(t['index'], t['qty']) for t in pickup['todos']] != [(0, 1)]
+            or [t['id'] for t in steps[2]['listeners'] if t['role'] == 'target'] != [1010850]
+            or any([(t['eventItemId'], t['var']) for t in ev.get(seq, [])] != [(2001498, 'UI8BH')]
+                   for seq in (1, 2))):
+        raise ValueError('65901: check target, passive object and single crate hand-in')
+    return {(1, 2001498): 0, (2, 2001498): 1}
+
+
 def record_items(qid):
     """(eventItemIds of the quest record's itemsUsed (local-sheet ITEM# -> EventItem), record path) or (set(), None)."""
     for d in RECORD_DIRS:
@@ -692,6 +708,7 @@ def build_quest(qid, srcs, trade, intro):
     exchange = exchange_pair(qid, lua, defn, ev, inter)
     trow = trade.get(qid)
     used, rec_p = record_items(qid)
+    crate = crate_counts(defs, defn, ev, load(rec_p)) if qid == 65901 else {}
     out_seqs, refused = [], []
     for seq in seqs:
         st = step_of(defn, seq)
@@ -917,6 +934,13 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in coast:
                 r.update(seed=coast[seq, x['eventItemId']],
                          seedBasis='UI8BH changes from ITEM0 to ITEM1 at seq %d, trade x1 at report (held counts INFERRED)' % (3 if qid == 66358 else 2))
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in crate:
+                r.update(seed=crate[seq, x['eventItemId']],
+                         seedBasis='65901: only EOBJECT1 is a pickup, EOBJECT0 is passive (held count INFERRED)')
+                if seq == 1:
+                    r['perCredit'] = 1
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in rocks:
