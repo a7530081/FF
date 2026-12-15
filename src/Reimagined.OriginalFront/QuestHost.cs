@@ -31,6 +31,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public Func<int>? CurrentTerritory { get; set; }
     public bool StationEventEnemies { get; set; }
     internal bool LimsaRescueTrial { get; init; }
+    internal bool LimsaBetrayalTrial { get; init; }
     // The entire rescue chain stays in Middle La Noscea. Never trust a zone supplied by the request.
     internal static bool OutsideRescueZone(bool trial, int quest, string operation, Func<int>? territory) =>
         trial && quest == 66002 && operation is "accept" or "emote" or "talk" or "interact" or "hand-over" or "complete"
@@ -138,6 +139,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when LimsaBetrayalTrial && q==66005 && name is "accept" or "talk" or "battle-enter" or "battle-check" or "complete"
+                            && CurrentTerritory?.Invoke() != (name=="complete" ? 128 : 134) =>
+                            new QuestOutcome(name,q,false,"wrong-betrayal-zone",null,false,false,null,[]),
                         _ when OutsideRescueZone(LimsaRescueTrial, q, name, CurrentTerritory) =>
                             new QuestOutcome(name, q, false, "wrong-rescue-zone", null, false, false, null, []),
                         "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
@@ -150,7 +154,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "intro-todo" when runs.IntroHandles(q) => runs.QuestIntroTodo(op("quest-intro-todo"), q, (string?)m["kind"] ?? "", npc, I("aetheryte")),
                         "talk" when runs.IntroHandles(q) => new QuestOutcome(name, q, false, "intro-uses-todo-op", null, false, false, null, []),
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
-                        "talk" when (q==65665 && npc==1000740) || (q==65983 && npc==1000456) =>
+                        "talk" when (q==66005 && npc==1002647) || (q==65665 && npc==1000740) || (q==65983 && npc==1000456) =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
@@ -168,7 +172,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"wrong-qb11-phase",null,false,false,null,[]),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
-                        "battle-result" when q is 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
+                        "battle-result" when q is 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" when I("cfcId") is 16 or 830 &&

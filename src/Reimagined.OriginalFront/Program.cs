@@ -274,7 +274,8 @@ public sealed class Bridge : IDisposable
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
-                LimsaRescueTrial = quests.Find(66002)?.IsTrial == true
+                LimsaRescueTrial = quests.Find(66002)?.IsTrial == true,
+                LimsaBetrayalTrial = quests.Find(66005)?.IsTrial == true
             };
             if (quests.Find(66043)?.IsTrial==true) roomWarps?.AttachEnvoy(runs);
             questHost.CurrentTerritory = () => territory;
@@ -4072,6 +4073,68 @@ public static class SelfTest
             Console.WriteLine("  " + l);
     }
 
+    // Real trial catalog and quest handlers with a simulated world outcome, no sockets.
+    private static void CheckBetrayal(string root, string tmp, Action<bool,string> check)
+    {
+        var keys=new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND","OF_QB_WIRE"};
+        var old=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+        try
+        {
+            foreach(var k in keys)
+                Environment.SetEnvironmentVariable(k,k switch {"OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>"",_=>"1"});
+            var playable=Path.Combine(root,"data/original-client/quests/playable.json");
+            var merged=QuestTrial.Resolve(playable,root,tmp,[66005],_=>{});
+            var quests=QuestCatalog.LoadTrial(merged,playable);
+            var service=new RunService(JobData.LoadManifest(Path.Combine(root,"data/jobs")),Path.Combine(tmp,"qb29-career.json"));
+            service.AttachItems(ItemCatalog.Load(Path.Combine(root,"data/original-client/items/items.json")),StarterData.Load(root));
+            service.AttachQuests(quests);
+            int serial=0, zone=134;
+            Operation Op(string kind="step")=>new($"qb29-{kind}-{++serial}","owner","character");
+            service.CreateCharacter(Op(),"MRD");
+            service.GrantCareerExperience(Op(),"MRD",Enumerable.Range(1,8).Sum(RunService.CareerExperienceToNext));
+            service.QuestGrant(Op(),[66004]);
+            var table=QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
+            var instance=new QuestBattleInstanceHost(table,quests,service,Op,_=>{},new HashSet<string>())
+            {
+                DutyOn=()=>true, SourceTerritory=()=>zone, EnterWorld=(_,_,_)=>(null,new QuestBattleSpot(zone,0,0,0,0))
+            };
+            var station=new StationTrial(new(false,StationTrial.BattleInstance),quests,service,Op,_=>{}) { Instance=instance };
+            var host=new QuestHost(service,Op,_=>{}) { LimsaBetrayalTrial=true, CurrentTerritory=()=>zone,
+                StationBattleEnter=station.BattleEnter, StationBattleCheck=station.BattleCheck };
+            bool Send(string op, int npc=1002647, int layout=3949674, int qb=29)
+            {
+                var msg=new JsonObject {["type"]="quest-op",["op"]=op,["questId"]=66005,["npc"]=npc,
+                    ["instance"]=layout,["questBattleId"]=qb,["won"]=true,["choice"]=0};
+                return (bool?)JsonSerializer.SerializeToNode(host.Handle(msg))?["accepted"]==true;
+            }
+            int Stage()=>service.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66005).Seq;
+            check(Send("accept",1002626) && Send("talk",1002633) && Send("talk",1002645) &&
+                  !Send("battle-check") && Send("talk",1002646) && Stage()==4,"QB29: briefings reach prompt 4");
+            zone=128;
+            check(!Send("battle-check") && !Send("battle-enter"),"QB29: no entry from Limsa city");
+            zone=134;
+            check(!Send("talk") && !Send("battle-result") && !Send("battle-check",1002648) &&
+                  !Send("battle-enter",layout:3949676) && !Send("battle-enter",qb:15) && Send("battle-check") &&
+                  instance.Current==null && Stage()==4,"QB29: only exact prompt and placement can proceed; no direct credit");
+            foreach(var outcome in new[]{"lost","timeout","abandoned","won"})
+            {
+                bool win=outcome=="won";
+                check(Send("battle-enter") && instance.Current?.Def is {Cfc:333,TerritoryTypeId:272} &&
+                      !Send("battle-enter") && !Send("battle-result") && Stage()==4,"QB29: start with no credit before "+outcome);
+                var result=instance.Result(outcome);
+                check(result.HasValue && result.Value.Quest.Count==(win?2:0) && result.Value.Quest.All(x=>x.Accepted)
+                    && instance.Result("won")==null && instance.Return()!=null && Stage()==(win?6:4),
+                    "QB29: single result and return for "+outcome);
+            }
+            check(!Send("battle-enter") && Send("talk",1002626) && Stage()==7 &&
+                  Send("talk",1002626) && Stage()==255 && !Send("complete",1000972),"QB29: report requires return to city");
+            zone=128;
+            check(Send("complete",1000972) && !Send("complete",1000972),"QB29: one Baderon reward");
+        }
+        catch(Exception ex) { check(false,"QB29: "+ex.Message); }
+        finally { foreach(var (k,v) in old) Environment.SetEnvironmentVariable(k,v); }
+    }
+
     public static int Run(Args a)
     {
         var dir = Path.Combine(Path.GetTempPath(), "of-selftest-" + Guid.NewGuid().ToString("N")[..8]);
@@ -4570,6 +4633,7 @@ public static class SelfTest
             Check(cat.Reachable(1) && !cat.Reachable(2) && !cat.Reachable(3) && cat.Reachable(4) && !cat.Reachable(99),
                 "E24: QuestCatalog.Reachable = listed + front-served capabilities + reachable chain (quest-battle holds 2 and its follower 3)");
             var live = QuestCatalog.Load(Path.Combine(a.ProjectRoot, "data", "original-client", "quests", "playable.json"));
+            CheckBetrayal(a.ProjectRoot,Path.Combine(dir,"qb29"),Check);
             Check(new[] { "accept", "emote", "talk", "interact", "hand-over", "complete" }.All(name =>
                     QuestHost.OutsideRescueZone(true, 66002, name, null) &&
                     QuestHost.OutsideRescueZone(true, 66002, name, () => 128) &&

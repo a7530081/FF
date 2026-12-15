@@ -170,6 +170,13 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (id==65697 && (!q.IsTrial || entry.Seq!=3 || !atBattle || questBattleId!=14 ||
             npc!=1003002 || eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc)))
             return ("wrong-relic-prompt",null,"");
+        if (id==66005 && q.IsTrial && (atBattle || entry.Seq!=4 || step.Type!="talk" ||
+            !step.TargetNpcs.SequenceEqual([1002647]) || step.Qty>1 || npc!=1002647 || instance!=3949674 ||
+            eobj!=0 || SourceTerritory?.Invoke()!=134 || questBattleId!=29 ||
+            def is not {QuestId:66005, QuestBattleId:29, PromptSeq:4, BattleSeq:5, HostTerritoryId:134,
+                TerritoryTypeId:272, Cfc:333, LevelSync:13} || !def.AllBound ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
+            return ("wrong-betrayal-prompt",null,"");
         if (id==65665 && q.IsTrial && (entry.Seq!=3 || atBattle || questBattleId!=15 || npc!=1000740 ||
             eobj!=0 || SourceTerritory?.Invoke()!=148 || !def.AllBound || tokens.Contains(TokenNoEnemies) ||
             tokens.Contains(TokenSeqEarly))) return ("wrong-rescue-prompt",null,"");

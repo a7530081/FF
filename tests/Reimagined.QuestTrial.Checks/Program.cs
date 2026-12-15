@@ -301,6 +301,30 @@ foreach (var set in new[] { "S1", "S2" })
         True(a.QuestLockInterimList().Select(x => x.QuestId).SequenceEqual(b.QuestLockInterimList().Select(x => x.QuestId)), "interim skill lock list unchanged");
     });
 
+Check("66005_betrayal_trial_requires_the_bound_instance_and_exact_quest_steps", () =>
+{
+    var flags=new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND","OF_QB_WIRE"};
+    var old=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        string Value(string k)=>k switch {"OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>"",_=>"1"};
+        foreach(var k in flags) Environment.SetEnvironmentVariable(k,Value(k));
+        foreach(var k in flags)
+        {
+            Environment.SetEnvironmentVariable(k,k switch {"OF_QB_WIRE"=>"seq=early","OF_QB_BIND"=>"strict",_=>"0"});
+            True(QuestCatalog.Load(Merged("qb29-off",[],66005)).Find(66005)==null,"missing gate "+k);
+            Environment.SetEnvironmentVariable(k,Value(k));
+        }
+        var log=new List<string>();
+        var t=QuestCatalog.LoadTrial(Merged("qb29",log,66005),playable);
+        True(plain.Find(66005)==null && t.Find(66005) is {IsTrial:true},string.Join(" | ",log));
+        var q=t.Find(66005)!;
+        True(q.Step(4) is {Type:"talk",Qty:1} st && st.TargetNpcs.SequenceEqual([1002647]));
+        True(q.Step(5) is {Type:"quest-battle",QuestBattleId:29} && q.NextSeq(5)==6);
+    }
+    finally { foreach(var (k,v) in old) Environment.SetEnvironmentVariable(k,v); }
+});
+
 Check("66002_rescue_all_orders_exact_sack_and_two_separate_confirmations_before_66003", () =>
 {
     const int id=66002, farm=1002626, severin=1002640, soldier=1002630;

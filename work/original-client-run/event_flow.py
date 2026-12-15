@@ -844,6 +844,15 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('sceneMode') == 'limsa-qb29' and sst.rules:
+            reply = s.ctx.get('qbPrompt') or {}
+            if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
+                    or reply.get('qb') != 29 or reply.get('scene') != 19 or self.table.territory != 134
+                    or (self.mirror.active.get(66005) or {}).get('seq') != 4
+                    or [r.get('op') for r in sst.rules] != ['battle-enter']):
+                sst.rules.clear()
+            else:
+                sst.rules[0]['instance'] = s.ctx['promptInstance']
         if s.ctx.get('sceneMode') == 'finale-prompt' and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             if (reply.get('phase')!='replied' or not reply.get('accepted') or reply.get('kind')!=11
@@ -1238,6 +1247,36 @@ class EventFlow:
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            return
+        if qid == 66005 and plan.get('trial'):
+            # SubSea057: reject stale targets and the displaced seq 3 prompt in the original map.
+            # No flat fallback: a talk result can never stand in for QB29.
+            seq = act['seq'] if act else 0
+            st = self.plans.step(qid, seq)
+            if (not st or not self.scene_docs or self.table.territory != (128 if seq == 255 else 134)
+                    or base not in {n['enpcBaseId'] for n in st.get('targetEnpc', [])}
+                    or seq == 5 or (seq == 0 and not _available(self.plans, self.mirror, qid))):
+                self._finish(s, step)
+                return
+            it = scene_interaction(self.scene_docs, qid, st, base)
+            if not it or it.get('actor', {}).get('id') != base:
+                self._finish(s, step)
+                return
+            mode = st['type']
+            if seq == 4:
+                if (base != 1002647 or s.target != (3949674 | (1 << 32))
+                        or [(x.get('scene'), x.get('role'), (x.get('startsQuestBattle') or {}).get('questBattleId'))
+                            for x in it.get('scenes', [])] != [(19, 'quest-battle-prompt', 29)]
+                        or [p['scene'] for p in it.get('playPlan', [])] != [19]):
+                    self._finish(s, step)
+                    return
+                mode = 'limsa-qb29'
+                s.ctx['promptInstance'] = 3949674
+            elif any(sc.get('startsQuestBattle') for sc in it.get('scenes', [])):
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, mode)
             return
         if qid == 66002 and plan.get('trial'):
             # SubSea054: never fall back to the flat first-rescue scene or skip a trade window.

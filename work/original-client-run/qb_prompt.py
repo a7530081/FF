@@ -268,6 +268,8 @@ def on_client_trigger(b, p):
         # the same fields as the battle-enter the run sends after Yes (scene_flow.SceneRun.on_return + station_flow.rewrite_rules)
         msg = dict(type='quest-op', ctx=st['ctx'], op='battle-check', questId=run.q, questBattleId=qb, seq=run.it.get('sequence'), npc=run.npc or 0,
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
+        if s.ctx.get('sceneMode') == 'limsa-qb29':
+            msg['instance'] = s.ctx['promptInstance']
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
         if getattr(b, 'link', None) is not None:
             b.link.send(**msg)

@@ -46,9 +46,10 @@ if(args.Length==3 && args[2]=="--parallel-cities")
     return;
 }
 bool forestOnly=args.Length==3 && args[2]=="--forest";
-var selectedJobs=args.Length==2 || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
+bool limsaBattleOnly=args.Length==3 && args[2]=="--limsa-qb29";
+var selectedJobs=args.Length==2 || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
-OreCheck.Run(root);
+if (!limsaBattleOnly) OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
 if (!tmp.StartsWith(Path.Combine(root, "work", "e27", "suite", "results") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
     || Path.GetFileName(tmp) != "tmp") throw new ArgumentException("Expected suite scratch path.");
@@ -91,6 +92,79 @@ QuestOutcome ClassQuest(RunService s, string job)
     var report=s.QuestComplete(Op(),q,plan.Receiver,-1);
     Yes(report,"starter report");
     return report;
+}
+
+Reimagined.Server.TerritoryCatalog manorMaps;
+if(limsaBattleOnly)
+{
+    // Only the prerequisite, route level, equipment and approach positions are synthetic.
+    // Success must come from the field simulation and both result adapters.
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    string[] keys29=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND","OF_QB_WIRE"];
+    var previous29=keys29.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys29)
+            Environment.SetEnvironmentVariable(k,k switch {"OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>"",_=>"1"});
+        var catalog29=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"limsa-qb29"),[66005],Console.WriteLine),original);
+        Need(catalog29.Find(66005)?.IsTrial==true && plain.Find(66005)==null,"QB29 trial registration");
+        var dir29=Path.Combine(root,"data/original-client/quest-battles");
+        var data29=QuestBattleInstanceDef.Load(Path.Combine(dir29,"instance-bindings.json"));
+        foreach(var job29 in new[]{"MRD","ACN"})
+        foreach(var companions29 in new[]{false,true})
+        {
+            var s29=Fresh(job29,catalog29,null);
+            int Seq29()=>s29.GetQuestSnapshot(Op()).Active.Single(q=>q.Quest==66005).Seq;
+            RouteLevel(s29,job29,9);
+            s29.QuestGrant(Op(),[66004]);
+            Yes(s29.QuestAccept(Op(),66005,1002626),"QB29 offer");
+            foreach(var npc29 in new[]{1002633,1002645,1002646})
+                Yes(s29.QuestTalk(Op(),66005,npc29),"QB29 briefing");
+            Need(Seq29()==4,"QB29 prompt");
+            Func<string>? fight29=null;
+            var launch29=new TownLocation(134,-34.8364,10.8796,-432.1203,-1.23); // actor 3949674
+            var host29=new QuestBattleInstanceHost(data29,catalog29,s29,_=>Op(),Console.WriteLine,
+                QuestBattleInstanceHost.ParseTokens(companions29?"companions":""))
+            {
+                DutyOn=()=>true,SourceTerritory=()=>134,
+                WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir29,qb),
+                EnterWorld=(def,story,comp)=>{
+                    Need(def.TerritoryTypeId==272 && def.HostTerritoryId==134 && def.Cfc==333 && def.LevelSync==13 &&
+                        comp==companions29 && def.AllBound && story.Enemies.Count==1 &&
+                        story.Enemies.Single() is {LevelId:4082418,BNpcBaseId:549,BNpcNameId:30},"QB29 bound golem");
+                    fight29=StageWaves(s29,job29,def,story,comp,launch29);
+                    return (null,new QuestBattleSpot(134,launch29.X,launch29.Y,launch29.Z,launch29.Facing));
+                }
+            };
+            var station29=new StationTrial(new(false,StationTrial.BattleInstance),catalog29,s29,_=>Op(),Console.WriteLine){Instance=host29};
+            No(station29.BattleCheck(66005,29,1002648,0,3949676),"QB29 wrong actor");
+            Yes(station29.BattleCheck(66005,29,1002647,0,3949674),"QB29 check");
+            Need(fight29==null && host29.TakePendingEnter()==null && Seq29()==4,"QB29 check unchanged");
+            Yes(station29.BattleEnter(66005,29,1002647,0,3949674),"QB29 enter");
+            Need(host29.TakePendingEnter()!=null && Seq29()==4 && fight29!=null,"QB29 pending");
+            var outcome29=fight29!();
+            var credit29=host29.Result(outcome29)!.Value;
+            var back29=JsonSerializer.SerializeToElement(host29.Return());
+            Need(back29.GetProperty("returnTerritory").GetInt32()==134 &&
+                back29.GetProperty("x").GetDouble()==launch29.X && back29.GetProperty("y").GetDouble()==launch29.Y &&
+                back29.GetProperty("z").GetDouble()==launch29.Z && back29.GetProperty("rot").GetDouble()==launch29.Facing &&
+                host29.Return()==null && host29.Result(outcome29)==null,"QB29 return exactly once");
+            Need(outcome29=="won" && credit29.Quest.Count==2 && credit29.Quest.All(x=>x.Accepted) && Seq29()==6,
+                $"QB29 {job29} companions={companions29} outcome={outcome29}");
+            Yes(s29.QuestTalk(Op(),66005,1002626),"QB29 debrief");
+            Yes(s29.QuestTalk(Op(),66005,1002626),"QB29 instructions");
+            Need(Seq29()==255,"QB29 Baderon report");
+            var pay29=s29.QuestComplete(Op(),66005,1000972,-1);
+            Yes(pay29,"QB29 reward");
+            Need(pay29.Reward is {Gil:177,Exp:>0},"QB29 rewarded");
+            No(s29.QuestComplete(Op(),66005,1000972,-1),"QB29 duplicate reward");
+            Need(Fresh(job29,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(66005),"QB29 persisted");
+            Console.WriteLine($"PASS QB29 {job29} companions={companions29} territory=272 return=134 gil=177 exp={pay29.Reward!.Exp} reload");
+        }
+    }
+    finally { foreach(var (k,v) in previous29) Environment.SetEnvironmentVariable(k,v); }
+    Console.WriteLine("PASS 4 Limsa QB29 field battles, trial credit, return and rewards");
+    return;
 }
 
 Need(plain.Find(66207)==null && plain.Battles.ByQuest.ContainsKey(66086), "review changed catalog");
@@ -502,7 +576,7 @@ Need(!dutyData.Duties.ContainsKey(830),"Ultima opt-in only");
 Need(!dutyData.Duties.ContainsKey(16) && !praetorium.Duties.ContainsKey(15),"Praetorium opt-in only");
 var castrumCatalog=DutyCatalog.Load(dutyRoot,false,castrumTrial:true);
 var manorCatalog=DutyCatalog.Load(dutyRoot,true);
-var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
 if (args.Length==3 && args[2]=="--qb37-hold")
 {
     var dir37=Path.Combine(root,"data/original-client/quest-battles");
@@ -1260,7 +1334,7 @@ void CheckGuardian(string job,string order,QuestCatalog trial)
 
 // Exercise the companion trial with a level-appropriate test kit. Stage beside each target.
 // The full walk-graph coverage probe is optional and separate from the combat assertions.
-Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions)
+Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin=null)
 {
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
         Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
@@ -1280,7 +1354,7 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
         s.Equip(Op(),item.AsEquipment());
     }
     var career=s.GetCharacter("test-owner",who).Career;
-    var launch=new TownLocation(def.HostTerritoryId,1,2,3,.5);
+    var launch=origin ?? new TownLocation(def.HostTerritoryId,1,2,3,.5);
     long tick=1;
     world.StartQuestBattleInstance(career,story,manorMaps.FieldMaps[def.HostTerritoryId],launch,tick,companions);
     return ()=>

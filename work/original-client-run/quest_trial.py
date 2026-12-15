@@ -244,6 +244,17 @@ def apply(plans, log=None, root=None):
                            or os.environ.get('OF_QUEST_VARS_SEED')=='off'):
             log('TRIAL 65697 needs QB14 and seeded handover')
             continue
+        if qid == 66005:
+            import qb_prompt, station_flow
+            battle = station_flow.instance_quests().get(qid) or {}
+            if (os.environ.get('OF_SCENES_NEW') != '1' or os.environ.get('OF_QUEST_VARS') != '1'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
+                    or {'noenemies','seq=early'}.intersection(v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(','))
+                    or battle.get('questBattleId') != 29 or not qb_prompt.quest_served(qid)
+                    or not all(e.get('status') == 'bound' and e.get('bnpcNameId') for e in battle['enemies'])
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66005.json'))):
+                log('TRIAL 66005 requires bound QB29, scenes, counters and victory-only credit')
+                continue
         if qid in (65665,65697):
             import qb_prompt
             if (os.environ.get('OF_SCENES_NEW')!='1' or os.environ.get('OF_QUEST_VARS')!='1'

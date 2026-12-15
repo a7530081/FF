@@ -57,6 +57,10 @@ def verify_stations(rows, listed):
         ensure(pos == j % 10 + 1 and rows[qid]['cities'].get(city) == pos + 2,
                f'{city} station {pos}: {qid} out of order')
         trial = (ROOT / QUESTS / 'trial' / f'{qid}.json').is_file()
+        if qid == 65981:
+            trial = load('data/original-client/quest-battles/instance-qb11.json')['questTrial']['questId']==qid
+        if qid == 65665:
+            trial = load(QUESTS/'e27-gap-order-4/65665.json')['questId']==qid
         expected = 'P' if qid in listed else f'T{qid}' if trial else '未列'
         ensure(label.startswith(expected), f'{city} {qid} expected {expected}, found {label}')
 
@@ -165,6 +169,11 @@ def main():
     full.add(65575)
     rows[65575]['liveEvidence'] = 'E28 live3 C，work/e28/live3.md:155–158，接取、場景 5、QuestCompleteFlag、LNC Lv2。交付過場未呈現。'
     notes = {
+        66002:'試驗限定。三人救援六種順序及兩段交易有離線測試，場景與敵人時機待實機。',
+        66005:'試驗限定。依角色、任務監聽及唯一詢問，將第 4 段 1002647 對應場景 19。過場 26 時機與戰鬥名牌待實機。',
+        66086:'第四場首次失敗，重試成功交件。修正過場計時後仍待完整過場複驗。',
+        65839:'第四場兩段交付取消後重談完成。未驗無輔助前置。',
+        69388:'第四場補齊頭部裝備後交件。伺服器五部位品級檢查待核對。',
         65643:'live3 C:142–148 試驗 65643 有接取、升降梯、回報及下一站提供。未列正式清單，需核對 HUD 與過場。',
         65644:'live3 C:147 試驗前置後已接受並換區，未見本任務完整回報。',
         66069:'live3 B:25–33 由既有進度開始，第三種怪使用定位輔助，驗到升級與回報。',
@@ -173,7 +182,7 @@ def main():
         66207:'live3 B:64–75 試驗名單下三名守衛與回報均完成，標記未清。',
         66079:'live3 B:77–88 舊提示模式卡住，非目前 instance 路徑實測。',
         69389:'live3 B:89–99 試驗事件敵人生成、擊殺與回報。',
-        69393:'live3 B:105–111 計數完成，回報被阻擋。'}
+        69393:'live3 B:105–111 計數完成，回報被阻擋。第四場已交件，未計為同場完整通過。'}
     no_switch = set()
     for i, r in rows.items():
         q = listed.get(i)
@@ -230,7 +239,7 @@ def main():
                                       else 'needs-live-measurement')
                         r['remaining'][0] = '本任務戰鬥綁定符合預設檢查。尚未正式登記，入口場景與交付待驗。'
                     if i == 66005:
-                        r['remaining'].append('QB29 的提示段落 3 與步驟段落 4 不一致。')
+                        r['remaining'].append('原始提示段落 3 與步驟段落 4 不一致，正式清單仍未登記。')
                 elif battles.get(i,{}).get('waive') is False:
                     r['remaining'].append('waive=false，綁定存在仍不開放任務戰鬥。')
                 else:
