@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,21 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--ambush")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=AmbushCatalog(false);
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,27);
+        No(start.QuestAccept(Op(),66311,1000332),"beacon required");
+        start.QuestGrant(Op(),[66310]);
+        AmbushRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--beacon")
 {
@@ -855,7 +870,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?BeaconCatalog(true):null;
+    var extension=copper?AmbushCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -889,6 +904,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             TotoRun(job4,extension!,routeIndex);
             LetterRun(job4,extension!,routeIndex);
             BeaconRun(job4,extension!,routeIndex);
+            AmbushRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5680,6 +5696,199 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog AmbushCatalog(bool chain)
+{
+    if(chain) BeaconCatalog(true);
+    string[] flags=["OF_AMBUSH","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW",
+        "OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var key in flags.Append("OF_QUEST_VARS_SEED")) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+    var prior=chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"";
+    QuestCatalog Read(string label,string ids="66311,66314")
+    {
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",prior+ids);
+        return QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"ambush-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    }
+    if(!chain)
+    {
+        void Disabled(QuestCatalog c,string label)=>Need(c.Find(66311)==null && c.Find(66314)==null,"ambush requires "+label);
+        foreach(var key in flags.Append("OF_QUEST_VARS_SEED").Append("OF_QUEST_VARS_COMPLETE"))
+        {
+            var old=Environment.GetEnvironmentVariable(key);
+            Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":"off");
+            Disabled(Read(key),key);
+            Environment.SetEnvironmentVariable(key,old);
+        }
+        Disabled(Read("rescue","66311"),"pair");
+        Disabled(Read("wilred","66314"),"pair");
+    }
+    var cat=Read("on");
+    Need(plain.Find(66311)==null && plain.Find(66314)==null && cat.Find(66311) is {IsTrial:true} &&
+        cat.Find(66314) is {IsTrial:true} && cat.Find(66312)!=null && cat.Find(66313)!=null,"two ambushes");
+    return cat;
+}
+
+void AmbushRun(string job,QuestCatalog cat,int index)
+{
+    const string actor="test-character";
+    const int giver=1000332,desk=2366523,elder=1006215,table=4251866;
+    int zone=153;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,27);
+    EquipTrialKit(s,job,27);
+    var office=new System.Numerics.Vector3(207.782f,6.088f,-39.536f);
+    var camp=new System.Numerics.Vector3(-227.317f,26.168f,-352.97f);
+    var feet=office;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        AmbushTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        AmbushCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
+        OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    JsonNode? reward=null;
+    bool Send(int id,string op,int seq,int npc,int site,int scene,int choice=-1,bool cancel=false,int count=1,int result=1)
+    {
+        var req=new JsonObject {["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["choice"]=choice,["cancelled"]=cancel,["result"]=result};
+        if(op=="hand-over")
+        {
+            req["eventItem"]=2000614;
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000614,["count"]=count});
+            req["raw"]=new JsonArray(result);
+        }
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Accept(int id,int npc,int site)=>Send(id,"accept",0,npc,site,0);
+    bool Report(int id,int npc,int site,int scene,int choice=-1,bool cancel=false)=>
+        Send(id,"complete",255,npc,site,scene,choice,cancel);
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    void Fight(int id,int seq,int npc,int where,int scene,int name,int[] rows)
+    {
+        bool Talk(int delta=0,bool cancel=false)=>Send(id,"talk",seq,npc,where+delta,scene,cancel:cancel);
+        bool Finish()=>Send(id,"talk",seq+1,npc,where,scene+1);
+        var location=feet;
+        Need(!Talk(1) && !Talk(cancel:true) && !Finish() && s.QuestFieldSpawns(Op()).Count==0,"contact required");
+        No(s.QuestEventEnemyKill(Op(),id,rows[0],name),"premature ambush credit");
+        Need(Talk() && !Talk() && !Finish() && Active(id).Seq==seq,"ambush begins once");
+        Reload();
+        var remaining=rows.ToHashSet();
+        int mask=0;
+        long tick=1;
+        int seen=0;
+        while(remaining.Count>0)
+        {
+            var target=(index%2==0?rows:rows.Reverse()).First(remaining.Contains);
+            if(field==null)
+            {
+                field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
+                    skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+                    area=>area==zone?Path.Combine(root,$"data/original-client/spawns/{zone}.json"):null)
+                    {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+                    NonceSource=()=>"ambush-"+job+"-"+Op().Id};
+                field.EnterAt(s.GetCharacter("test-owner",actor).Career,zone,feet,0,tick);
+                host.RefreshSpawns();
+                seen=0;
+            }
+            var state=Active(id);
+            Need(state.Counters["ambushStarted"]==1 && state.Counters["ambushMask"]==mask && !Finish(),"ambush journal");
+            var mobs=field.QuestMonsters(actor);
+            Need(field.QuestSpawnIssues.Count==0 && mobs.Count==remaining.Count && mobs.All(m=>m.BNpcNameId==name &&
+                QuestHost.TryEventIdentity(m.Id,out int q,out int stage,out int row) && q==id && stage==seq && remaining.Contains(row)),
+                "survivor identity "+string.Join(",",field.QuestSpawnIssues));
+            var mob=mobs.Single(m=>QuestHost.TryEventIdentity(m.Id,out _,out _,out var row) && row==target);
+            foreach(var live in mobs)
+            {
+                Need(live.State!="Dead" && !host.OnEnemyDefeated(name,"ambient-"+live.Id).Any() &&
+                    !host.OnEnemyDefeated(name,"live-"+live.Id,live.Id).Any(),"no ambient or live credit "+job+" "+live.State);
+            }
+            No(s.QuestEventEnemyKill(Op(),id,target,name),"no raw ambush kill");
+            var career=s.GetCharacter("test-owner",actor).Career;
+            bool killed=false;
+            long end=tick+60*180;
+            while(tick<end && !killed)
+            {
+                field.Tick(++tick);
+                if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+                    field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+                foreach(var death in field.KillEvents.Skip(seen).ToArray())
+                {
+                    seen++;
+                    if(!QuestHost.TryEventIdentity(death.MonsterId,out var qid,out var step,out var actual) ||
+                        qid!=id || step!=seq) continue;
+                    var key=death.MonsterId+"-"+death.Generation;
+                    Need(remaining.Remove(actual) && host.OnEnemyDefeated(name,key,death.MonsterId).Count==1 &&
+                        !host.OnEnemyDefeated(name,key,death.MonsterId).Any(),"one ambush death "+actual);
+                    mask|=1<<Array.IndexOf(rows,actual);
+                    Console.WriteLine($"Ambush credit {job} {actual} mask={mask}");
+                    killed=true;
+                }
+            }
+            Need(killed && field.QuestMonsters(actor).Count==remaining.Count &&
+                Active(id).Seq==(remaining.Count==0?seq+1:seq),"field defeat "+target+" "+job);
+            if(remaining.Count==0 || index%4<2)
+            {
+                field.Leave(actor,"ambush-reload",tick);
+                field=null;
+                Reload();
+            }
+        }
+        feet=location;
+        Need(!s.QuestFieldSpawns(Op()).Any() && !Talk() && Finish() && !Finish() && Active(id).Seq==255,"follow-up after ambush");
+    }
+    Need(Accept(66311,giver,desk),"rescue assignment");
+    feet=new(193.542f,7.855f,-25.835f);
+    Need(Send(66311,"talk",1,1006219,4255714,1),"Albreda");
+    feet=office;
+    Need(Send(66311,"talk",2,giver,desk,2),"missing friend");
+    feet=new(352.5012f,-2.3455f,51.5903f);
+    Fight(66311,3,1006679,4255747,3,2001,[4278416]);
+    feet=office;
+    Need(!Report(66311,giver,desk,5,3) && Report(66311,giver,desk,5,index%3) &&
+        reward!["items"]!.AsArray().Any(x=>(int)x!["item"]! ==21800) && !Report(66311,giver,desk,5,0),"rescue reward");
+    Need(Accept(66312,giver,desk) && Active(66312).Vars[1]==16,"letter issued");
+    zone=146;
+    feet=camp;
+    bool Trade(int count=1)=>Send(66312,"hand-over",255,elder,table,2,count:count);
+    Need(!Report(66312,elder,table,3) && !Trade(2) && Trade() && !Trade() &&
+        !Report(66312,elder,table,3,cancel:true),"one letter");
+    Reload();
+    Need(Active(66312).ReportTradeConfirmed==elder && Active(66312).Vars[1]==0 && !Trade() &&
+        Report(66312,elder,table,3) && (long?)reward?["gil"]==260,"delivery after reload");
+    Need(Accept(66313,elder,table),"interviews");
+    int[] sites=[4251884,4251887,4251956,4251957];
+    System.Numerics.Vector3[] people=[new(-219.636f,26.208f,-337.779f),new(-207.167f,27.385f,-331.325f),
+        new(-85.059f,26.223f,-348.483f),new(-77.721f,27.698f,-325.405f)];
+    int n=0;
+    foreach(char c in new[]{"0123","1230","2301","3012","3210","2103","1032","0321"}[index])
+    {
+        int i=c-'0';
+        feet=people[i];
+        bool Ask()=>Send(66313,"talk",1,1006221+i,sites[i],2+i);
+        Need(Ask() && !Ask() && Active(66313).Seq==(++n==4?255:1),"interview "+i);
+        if(n==2) Reload();
+    }
+    feet=camp;
+    Need(Report(66313,elder,table,6,index%3),"interview report");
+    feet=new(-225.953f,26.139f,-355.041f);
+    Need(Accept(66314,1006226,4251868),"Wilred offer");
+    feet=new(-194.7369f,19.02f,-557.8292f);
+    Fight(66314,1,1006228,4253223,2,1984,[4279871,4279874]);
+    feet=camp;
+    Need(!Report(66314,elder,table,4,4) && Report(66314,elder,table,4,index%4) &&
+        !Report(66314,elder,table,4,0),"Wilred reward");
+    Reload();
+    Need(new[]{66311,66312,66313,66314}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"ambush route persisted");
+    Console.WriteLine($"PASS Ambush {job} reload={index%4<2} reverse={index%2==1}");
 }
 
 QuestCatalog BeaconCatalog(bool chain)

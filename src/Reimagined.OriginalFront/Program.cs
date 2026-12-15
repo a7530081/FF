@@ -307,6 +307,8 @@ public sealed class Bridge : IDisposable
                 TownPosition = ()=>!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null,
                 TotoTrial = totoTrial && quests.Find(66050)?.IsTrial==true,
                 TotoOutsideDuty = ()=>dutyHost?.Active==null && !fields.InInstance(CharacterId),
+                AmbushTrial = quests.Find(66311)?.IsTrial==true && quests.Find(66314)?.IsTrial==true,
+                AmbushCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId is 2001 or 1984).Select(m=>m.Id),
                 PursuitTrial = quests.Find(69398)?.IsTrial == true,
                 PursuitCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead" && m.BNpcNameId==59).Select(m=>m.Id),
                 ClaxioTrial = quests.Find(66260)?.IsTrial == true,

@@ -199,6 +199,41 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==2000595;
     }
 
+    internal bool AmbushTrial { get; init; }
+    internal Func<IEnumerable<string>>? AmbushCorpses { get; init; }
+
+    private bool AmbushSite(int id,string action,JsonObject m)
+    {
+        if (!AmbushTrial || !RunService.AmbushEnabled || !EventEnemiesOn ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null ||
+            m["scene"]==null || (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (CurrentTerritory?.Invoke()!=(id==66311 || id==66312 && seq==0 ? 153 : 146)) return false;
+        if (action!="hand-over" && I("eventItem")!=0) return false;
+        System.Numerics.Vector3? site=(id,action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            (66311 or 66312,"accept",0,1000332,2366523,0)=>new(207.782f,6.088f,-39.536f),
+            (66311,"talk",1,1006219,4255714,1)=>new(193.542f,7.855f,-25.835f),
+            (66311,"talk",2,1000332,2366523,2)=>new(207.782f,6.088f,-39.536f),
+            (66311,"talk",3,1006679,4255747,3) when I("result")==1=>new(352.501f,-2.345f,51.59f),
+            (66311,"talk",4,1006679,4255747,4)=>new(352.501f,-2.345f,51.59f),
+            (66311,"complete",255,1000332,2366523,5) when (int?)m["choice"] is >=0 and <3=>new(207.782f,6.088f,-39.536f),
+            (66312,"hand-over",255,1006215,4251866,2) when I("eventItem")==2000614 && I("result")==1 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2000614 && (int?)items[0]?["count"]==1
+                =>new(-227.317f,26.168f,-352.97f),
+            (66312,"complete",255,1006215,4251866,3) when (int?)m["choice"]==-1=>new(-227.317f,26.168f,-352.97f),
+            (66314,"accept",0,1006226,4251868,0)=>new(-225.953f,26.139f,-355.041f),
+            (66314,"talk",1,1006228,4253223,2) when I("result")==1=>new(-194.737f,19.02f,-557.829f),
+            (66314,"talk",2,1006228,4253223,3)=>new(-194.737f,19.02f,-557.829f),
+            (66314,"complete",255,1006215,4251866,4) when (int?)m["choice"] is >=0 and <4=>new(-227.317f,26.168f,-352.97f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==id && e.Seq==seq));
+    }
+
     internal bool PursuitTrial { get; init; }
     internal Func<IEnumerable<string>>? PursuitCorpses { get; init; }
 
@@ -753,7 +788,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest==66312 && RunService.AmbushEnabled ||
+        e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
         e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
         e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
         e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
@@ -828,6 +864,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when (q==66050 || q==66279 && TotoTrial) && name!="abandon" && !TotoSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-toto-site",null,false,false,null,[]),
                         "scene-finished" when q==66050 => runs.TotoScene(op("toto-scene"),TotoOutsideDuty?.Invoke()==true ? totoClearedAtLogin : null),
+                        _ when (q is 66311 or 66314 || q==66312 && AmbushTrial) && name!="abandon" && !AmbushSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-ambush-site",null,false,false,null,[]),
+                        "talk" when (q,I("seq")) is (66311,3) or (66314,1) => runs.Ambush(op("ambush-talk"),q,name,I("instance")),
                         _ when q==69398 && name!="abandon" && !PursuitSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-pursuit-site",null,false,false,null,[]),
                         "talk" when q==69398 && I("seq")==2 => runs.Pursuit(op("pursuit-guard"),name,I("instance")),
@@ -1235,10 +1274,16 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest is 66311 or 66314 && (!AmbushTrial ||
+                        (quest,seq,row,bnpcNameId,CurrentTerritory?.Invoke()) is not
+                            ((66311,3,4278416,2001,153) or (66314,1,4279871 or 4279874,1984,146)) ||
+                        monsterId==null || AmbushCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==69398 ? runs.Pursuit(op("pursuit-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    var outcome = quest is 66311 or 66314 ? runs.Ambush(op("ambush-kill"),quest,"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==69398 ? runs.Pursuit(op("pursuit-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66274 ? runs.Survey(op("survey-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66255 ? runs.Supply(op("supply-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66292 ? runs.Beacon(op("beacon-kill"),"event-enemy-kill",row,life)

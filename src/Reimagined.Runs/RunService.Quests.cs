@@ -25,6 +25,19 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (log.Active.GetValueOrDefault(66311) is {Seq:3} rescue && rules.Catalog.Find(66311) is {} goblin &&
+            AmbushReady(goblin) && AmbushRemaining(66311,rescue.Station)==1)
+            result.Add(new(66311,3,4278416,2001,"\u54e5\u5e03\u6797\u4f0f\u5175",1909,27,153,
+                353.458,-3.223,56.478,-2.7843,null,"TC Level 4278416; legacyQuest name and level, timing inferred"));
+        if (log.Active.GetValueOrDefault(66314) is {Seq:1} youth && rules.Catalog.Find(66314) is {} wilred && AmbushReady(wilred))
+        {
+            int remaining=AmbushRemaining(66314,youth.Station);
+            const string label="\u963f\u62c9\u7c73\u683c\u7684\u5e74\u8f15\u4eba";
+            if((remaining&1)!=0) result.Add(new(66314,1,4279871,1984,label,2257,27,146,
+                -187.714,18.789,-553.975,-2.2077,null,"TC Level 4279871; legacyQuest name and level, timing inferred"));
+            if((remaining&2)!=0) result.Add(new(66314,1,4279874,1984,label,2258,27,146,
+                -195.718,18.918,-550.314,2.5704,null,"TC Level 4279874; legacyQuest name and level, timing inferred"));
+        }
         if (rules.Catalog.Find(69398) is {} pursuit && PursuitReady(pursuit) &&
             log.Active.GetValueOrDefault(69398) is {Seq:2,Station.History:[{Kind:StationObjectives.ActionKind.Talk,
                 Target:1006201,Instance:4250811}]})
@@ -183,6 +196,8 @@ public sealed partial class RunService
         if (sylphLetter && !SylphLetterReady(q)) return Refuse("accept",questId,"sylph-not-configured");
         bool toto=q.Id==66050 && q.IsTrial;
         if (toto && !TotoReady(q)) return Refuse("accept",questId,"toto-not-configured");
+        bool ambush=q.Id is 66311 or 66314 && q.IsTrial;
+        if (ambush && !AmbushReady(q)) return Refuse("accept",questId,"ambush-not-configured");
         bool pursuit=q.Id==69398 && q.IsTrial;
         if (pursuit && (!PursuitReady(q) || !rules.Catalog.Battles.Served(69398)))
             return Refuse("accept",questId,"pursuit-not-configured");
@@ -190,7 +205,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -215,7 +230,7 @@ public sealed partial class RunService
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
         // The first reply must expose the same zero masks as a subsequent sync.
-        if (station && questId==66274 && q.IsTrial) entry=QuestRules.View(questId,p);
+        if (station && questId is 66274 or 66314 && q.IsTrial) entry=QuestRules.View(questId,p);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 

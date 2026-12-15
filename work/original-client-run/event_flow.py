@@ -311,6 +311,9 @@ class QuestMirror:
         if q==66255 and os.environ.get('OF_SUPPLY')=='1':
             self.active[q]['supplyMask']=(e.get('counters') or {}).get('supplyMask')
             self.active[q]['supplyStarted']=(e.get('counters') or {}).get('supplyStarted',0)
+        if (q,self.active[q]['seq']) in ((66311,3),(66314,1)) and os.environ.get('OF_AMBUSH')=='1':
+            for key in ('ambushStarted','ambushMask'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
         if q==66274 and self.active[q]['seq']==1 and os.environ.get('OF_SURVEY')=='1':
@@ -937,22 +940,25 @@ def _trade_ready(plans,qid,switch):
 
 # Report territory, recipient, level, event item, required stack.
 _REPORT_ITEMS={69397:(139,1006193,4250526,2003009,3),66273:(153,1000590,1146551,2000594,1),
-               66279:(152,1000576,1146512,2000595,1)}
+               66279:(152,1000576,1146512,2000595,1),66312:(146,1006215,4251866,2000614,1)}
+_REPORT_ISSUERS={69397:(139,1006193,4250526),66273:(139,1006193,4250526),
+                 66279:(153,1000590,1146551),66312:(153,1000332,2366523)}
 
 
 def _report_switch(qid):
-    return 'OF_DUTY_TOTO_TRIAL' if qid==66279 else 'OF_WINE'
+    return {66279:'OF_DUTY_TOTO_TRIAL',66312:'OF_AMBUSH'}.get(qid,'OF_WINE')
 
 
 def _report_enabled(plans,qid):
     return (qid in _REPORT_ITEMS and os.environ.get(_report_switch(qid))=='1'
-            and (qid!=66279 or bool((plans.get(66050) or {}).get('trial'))))
+            and (qid!=66279 or bool((plans.get(66050) or {}).get('trial')))
+            and (qid!=66312 or all((plans.get(i) or {}).get('trial') for i in (66311,66314))))
 
 
 def _report_item_route(flow,s,seq):
     qid=s.handler
     active=flow.mirror.active.get(qid) or {}
-    row=_REPORT_ITEMS[qid if seq else (66273 if qid==66279 else 69397)]
+    row=_REPORT_ITEMS[qid] if seq else _REPORT_ISSUERS[qid]
     if (seq not in (0,255) or active.get('seq',0)!=seq or qid in flow.mirror.completed
             or not _report_enabled(flow.plans,qid) or not _trade_ready(flow.plans,qid,_report_switch(qid))
             or flow.table.territory!=row[0] or s.ctx.get('base')!=row[1]
@@ -1179,6 +1185,28 @@ def _toto_route(flow,s,seq):
     if (not row or not _toto_ready(flow,seq) or s.ctx.get('base')!=row[0]
             or (not seq and not _available(flow.plans,flow.mirror,66050))
             or s.target not in ((1<<32)|row[1],flow.table.entity_of.get(('npc',row[1])))):
+        return None
+    return row
+
+
+_AMBUSH_SITES={
+    66311:{0:(1000332,2366523,[0]),1:(1006219,4255714,[1]),2:(1000332,2366523,[2]),
+           3:(1006679,4255747,[3]),4:(1006679,4255747,[4]),255:(1000332,2366523,[5])},
+    66314:{0:(1006226,4251868,[0,1]),1:(1006228,4253223,[2]),2:(1006228,4253223,[3]),255:(1006215,4251866,[4])}}
+_AMBUSH_STAGE={66311:3,66314:1}
+
+
+def _ambush_route(flow,s,seq):
+    qid=s.handler
+    row=_AMBUSH_SITES[qid].get(seq)
+    active=flow.mirror.active.get(qid) or {}
+    if (not row or flow.table.territory!=(153 if qid==66311 else 146) or active.get('seq',0)!=seq
+            or s.ctx.get('base')!=row[0] or os.environ.get('OF_AMBUSH')!='1'
+            or not all((flow.plans.get(i) or {}).get('trial') for i in _AMBUSH_SITES)
+            or (not seq and not _available(flow.plans,flow.mirror,qid))
+            or s.target not in ((1<<32)|row[1],flow.table.entity_of.get(('npc',row[1])))):
+        return None
+    if seq==_AMBUSH_STAGE[qid] and (active.get('ambushStarted'),active.get('ambushMask'))!=(0,0):
         return None
     return row
 
@@ -1467,6 +1495,17 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,instance=row[1],scene=row[2][0])
+        if s.ctx.get('sceneMode')=='ambush' and sst.rules:
+            qid,seq=s.handler,s.ctx['seq']
+            row=_ambush_route(self,s,seq)
+            op=sst.rules[0]
+            action={0:'accept',255:'complete'}.get(seq,'talk')
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(qid,action,row[0])):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=row[1],scene=row[2][0])
+            if seq==_AMBUSH_STAGE[qid]:
+                op.update(result=1)
         if s.ctx.get('quest')==69398 and sst.rules:
             seq=s.ctx['seq']
             route=_pursuit_route(self,s,seq)
@@ -1546,7 +1585,7 @@ class EventFlow:
             op.update(seq=seq,instance=row[2],scene=0 if not seq else 3 if paid else 2)
             if action=='hand-over':
                 op.update(result=1,eventItem=row[3])
-            elif paid and qid==69397:
+            elif paid and qid in (69397,66312):
                 op.update(choice=-1)
         if s.ctx.get('sceneMode')=='keepsake' and sst.rules:
             seq=s.ctx['seq']
@@ -2163,7 +2202,7 @@ class EventFlow:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
                 if s.ctx.get('sceneMode')=='report-item' and (
                         (scene in (0,2) and list(params)!=[1]) or
-                        (scene==3 and handler==69397 and list(params) not in ([1],[1,0],[1,0xffffffff])) or
+                        (scene==3 and handler in (69397,66312) and list(params) not in ([1],[1,0],[1,0xffffffff])) or
                         (scene==3 and handler in (66273,66279) and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
                     self._finish(s,step,result=0)
                     return step
@@ -2222,6 +2261,13 @@ class EventFlow:
                         or (scene==5 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
                     self._finish(s,step,result=0)
                     return step
+                if s.ctx.get('sceneMode')=='ambush':
+                    seq=s.ctx['seq']
+                    if ((scene==0 and list(params)!=[1]) or (seq not in (0,255) and params)
+                            or (seq==255 and (len(params)!=2 or params[0]!=1
+                                or params[1] not in range(3 if handler==66311 else 4)))):
+                        self._finish(s,step,result=0)
+                        return step
                 if handler==69398 and s.ctx.get('quest')==69398 and (
                         (scene in (0,8) and list(params)!=[1]) or (scene in (2,3,6) and params)
                         or (scene==11 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
@@ -2524,7 +2570,7 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             if seq:
-                # 66273 and 66279 each reference ITEM0 twice but request one unit.
+                # Duplicate script references to ITEM0 do not multiply the trade quantity.
                 it=dict(it,tradeItems=[dict(eventItemId=row[3],count=row[4])])
                 if act.get('reportTradeConfirmed')==base:
                     it.update(headScene=3,scenes=it['scenes'][1:],playPlan=[dict(scene=3,playAfter=None,when=None)])
@@ -2685,6 +2731,17 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'toto')
+            return
+        if qid in _AMBUSH_SITES and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            row=_ambush_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and row else None
+            if (not it or any([x['scene'] for x in it[k]]!=row[2] for k in ('playPlan','scenes'))):
+                self._finish(s,step,result=0)
+                return
+            # Request a talk on the ambush scene. The host keeps the same sequence until every defeat.
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,dict(it,completesStep=True),'ambush')
             return
         if qid==69398 and plan.get('trial'):
             seq=act['seq'] if act else 0

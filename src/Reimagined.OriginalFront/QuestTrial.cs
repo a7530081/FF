@@ -447,6 +447,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66251 requires First Contact, emote, item and report switches");
                 continue;
             }
+            if (id is 66311 or 66314 && (!RunService.AmbushEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66311.json")) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66314.json"))))
+            {
+                say($"QUEST TRIAL: {id} needs both ambush quests, enemy, scene, variable and report switches");
+                continue;
+            }
             if (id==66292 && (!RunService.BeaconEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66292.json"))))
             {

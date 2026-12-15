@@ -263,6 +263,58 @@ public sealed partial class RunService
             return result;
         });
 
+    public static bool AmbushEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")!="first" &&
+        Environment.GetEnvironmentVariable("OF_AMBUSH")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
+        (Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")??"").Split(',',StringSplitOptions.TrimEntries) is var ids &&
+        ids.Contains("66311") && ids.Contains("66314");
+
+    internal static bool AmbushReady(QuestDef q) => q.IsTrial && AmbushEnabled && IsReceiptStation(q) &&
+        q.Trade==null && q.Step(255) is {Type:"report",ReportTradeNpc:0} && q.Id switch
+        {
+            66311=>q.Rewards.OptionalItems.Count==3,
+            66314=>q.Rewards.OptionalItems.Count==4,
+            _=>false
+        };
+
+    private static Stage AmbushStage(int id)=>id==66311 ? new(1,13,66311,3,153) : new(1,14,66314,1,146);
+
+    internal static bool AmbushCleared(int id,StationJournal? journal) => journal!=null &&
+        Project(AmbushStage(id),journal.History,true) is {Supported:true,ThresholdReached:true};
+
+    private static int AmbushRemaining(int id,StationJournal? journal)
+    {
+        if (journal==null || Project(AmbushStage(id),journal.History,true) is not {Supported:true,ThresholdReached:false})
+            return 0;
+        return (id==66311 ? 1 : 3) & ~AmbushMask(journal);
+    }
+
+    internal static int AmbushMask(StationJournal journal) =>
+        journal.History.Where(h=>h.Kind==ActionKind.Defeat).Aggregate(0,(mask,h)=>mask|h.Slot);
+
+    public QuestOutcome Ambush(Operation op,int id,string kind,int row,int name=0,long life=0) =>
+        store.Mutate(op,new {kind="ambush",op.CharacterId,id,action=kind,row,name,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            var stage=AmbushStage(id);
+            if (QRules().Catalog.Find(id) is not {} q || !AmbushReady(q) || !log.Active.TryGetValue(id,out var p) ||
+                p.Seq!=stage.Sequence || log.Completed.Contains(id) || p.Station is not {} journal)
+                return Refuse(kind,id,"ambush-not-current");
+            if (kind=="talk" && journal.History.Length==0 && life==0 && name==0)
+                return ApplyStationProof(q,p,journal,new(stage,1,true,ActionKind.Talk,0,id==66311?1006679:1006228,row),kind);
+            var slot=row==4279874 ? 2 : 1;
+            if (kind!="event-enemy-kill" || life<=0 || life>long.MaxValue/2 || (AmbushRemaining(id,journal)&slot)==0)
+                return Refuse(kind,id,"invalid-ambush-proof");
+            // FieldWorld restarts its suffix counter at login. Encode the placement
+            // slot as well so the survivor's first life cannot alias its sibling.
+            var identity=(life-1)*2+slot;
+            return ApplyStationProof(q,p,journal,new(stage,journal.History.Length+1,true,ActionKind.Defeat,
+                slot,id==66311?1909:2256+slot,row,name,Life:identity),kind);
+        });
+
     internal static bool PursuitReady(QuestDef q) => q.Id==69398 && q.IsTrial &&
         QuestBattlePrompt.PursuitTrial && IsReceiptStation(q) && q.Trade==null &&
         q.Step(255) is {Type:"report",TargetNpcs:[1000590],ReportTradeNpc:0} &&
@@ -513,7 +565,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 66292 or 66311 or 66314 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||

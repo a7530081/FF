@@ -582,6 +582,18 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66251.json'))):
                 log('TRIAL 66251 needs the dance, inventory, trade and contact scenes')
                 continue
+        if qid in (66311,66314):
+            required=('OF_AMBUSH','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS','OF_SCENES_NEW',
+                      'OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')
+            enemies={66311:[(1909,2001,4278416)],66314:[(2257,1984,4279871),(2258,1984,4279874)]}
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not set(enemies).issubset(ids())
+                    or any(not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',f'{i}.json')) for i in enemies)
+                    or [(e.get('bnpcBaseId'),e.get('bnpcNameId'),(e.get('eventEnemy') or {}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=enemies[qid]):
+                log('TRIAL ambush pair requires both quests, scenes, trade and distinct field attackers')
+                continue
         if qid==66292:
             required=('OF_BEACON','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_EVENT_ENEMIES',
                       'OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
@@ -746,6 +758,8 @@ def apply(plans, log=None, root=None):
                 continue  # Three individually credited mushrooms and two field kills.
             if qid==66251 and st['seq']==3 and st['type']=='use-emote':
                 continue  # Talk is only a reminder. The host confirms the targeted dance.
+            if (qid,st['seq']) in ((66311,3),(66314,1)) and st['type']=='station-proof':
+                continue  # NPC triggers the ambush. Only host defeats can clear it.
             if qid==66292 and st['seq']==1 and st['type']=='station-proof':
                 continue  # Ignition and enemy defeat belong to the field host.
             if qid==66246 and st['seq']==2 and st['type']=='station-proof':

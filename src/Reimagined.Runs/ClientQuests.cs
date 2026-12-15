@@ -486,6 +486,9 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool TotoGift { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AmbushLetter { get; set; }
+
     // Empty on acceptance, then one field generation per whisker. Null denotes
     // the unmodified route; a switch change must not bypass either trade.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -556,6 +559,12 @@ public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed,
 public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
+
+    private bool AmbushRoute => Catalog.Find(66311)?.IsTrial==true && Catalog.Find(66314)?.IsTrial==true;
+    private bool AmbushLetterReady(QuestDef q) => q.Id==66312 && AmbushRoute && RunService.AmbushEnabled &&
+        q.Previous.SequenceEqual([66311]) && q.IssuerNpc==1000332 && q.ReceiverNpc==1006215 && q.NextSeq(0)==255 &&
+        q.Trade==null && q.Step(255) is {Type:"report",ReportTradeNpc:1006215} &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2000614,Var:"UI8BH",Seed:1}];
 
     private bool GiftRoute => Catalog.Find(66050) is {IsTrial:true};
     private bool GiftReady(QuestDef q) => GiftRoute && RunService.TotoEnabled && ReportTrades &&
@@ -673,6 +682,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if ((questId,p.Seq) is (66311,3) or (66314,1) && RunService.AmbushEnabled && p.Station is {} ambush)
+        {
+            counters["ambushStarted"]=ambush.History.Length>0 ? 1 : 0;
+            counters["ambushMask"]=RunService.AmbushMask(ambush);
+        }
         if (questId==69398 && QuestBattlePrompt.PursuitTrial && p.Seq==2 && p.Station is {} pursuit)
             counters["pursuitStarted"]=pursuit.History.Length==1 ? 1 : 0;
         if (questId==66274 && RunService.SurveyEnabled && p.Seq==1 && p.Station is {} investigation)
@@ -718,7 +732,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = (questId is 66292 or 66310 && RunService.BeaconEnabled ||
-                questId==66280 && RunService.SylphLetterEnabled || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+                questId==66280 && RunService.SylphLetterEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
@@ -745,6 +759,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             return "beacon-unavailable";
         if (q.Id==66310 && HornRoute && !HornReady(q)) return "horns-unavailable";
         if (q.Id is 66280 or 66282 && q.IsTrial && !RunService.SylphLetterReady(q)) return "sylph-unavailable";
+        if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
+        if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
         if (q.Id==66050 && q.IsTrial && !RunService.TotoReady(q)) return "toto-unavailable";
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) || !Catalog.Battles.Served(69398) ||
@@ -1180,7 +1196,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id==69398 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1357,6 +1373,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (q.Id==66292 && q.IsTrial) p.Counters["UI8BH"]=1;
         if (q.Id==66310 && HornReady(q)) p.AntelopeDeaths=[];
+        if (q.Id==66312 && AmbushLetterReady(q)) p.AmbushLetter=true;
         if (q.Id==66279 && GiftReady(q)) p.TotoGift=true;
         if (q.Id is 69397 or 66273 && WineReady(q))
         {
@@ -1659,6 +1676,10 @@ public sealed class QuestRules(QuestCatalog catalog)
             (q.Id,p.Seq,npc)!=(66282,1,1003785))) return (false,"wrong-sylph-talk",null);
         if (q.Id==66050 && q.IsTrial && (!RunService.TotoReady(q) || p.Seq!=1 || npc!=1000393))
             return (false,"wrong-toto-briefing",null);
+        if (q.Id is 66311 or 66314 && q.IsTrial && (!RunService.AmbushReady(q) ||
+            (q.Id,p.Seq,npc) is not ((66311,1,1006219) or (66311,2,1000332) or (66311,4,1006679) or (66314,2,1006228)) ||
+            (p.Seq>RunService.ReceiptRoute(q.Id)!.Value.Seq && !RunService.AmbushCleared(q.Id,p.Station))))
+            return (false,"invalid-ambush-talk",null);
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) ||
             (p.Seq,npc) is not ((1,1006199) or (3,1006201)) ||
             (p.Seq==3 && !RunService.PursuitGuard(p.Station)))) return (false,"wrong-pursuit-talk",null);
@@ -1835,6 +1856,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             if (!RunService.SylphLetterReady(q) || p.Seq!=255 || p.ReportTradeConfirmed!=0 || npc!=1000168 ||
                 p.Station is not {History:[var look]} || look!=RunService.SylphLook ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"letter-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66312 && (p.AmbushLetter || AmbushRoute))
+        {
+            if (!p.AmbushLetter || !AmbushLetterReady(q) || npc!=1006215 || p.Seq!=255 || p.ReportTradeConfirmed!=0 ||
                 p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"letter-required",null);
             p.Counters["UI8BH"]=0;
             p.ReportTradeConfirmed=npc;
@@ -2106,6 +2135,10 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66282 && q.IsTrial && (!RunService.SylphLetterReady(q) || npc!=1006688 ||
             p.Station is not {History:[var arrival,var cutscene]} || arrival!=RunService.SandsEnter ||
             cutscene!=RunService.SandsScene)) return "sands-scene-required";
+        if (q.Id is 66311 or 66314 && q.IsTrial && (!RunService.AmbushReady(q) ||
+            !RunService.AmbushCleared(q.Id,p.Station))) return "ambush-incomplete";
+        if (q.Id==66312 && (p.AmbushLetter || AmbushRoute) && (!p.AmbushLetter || !AmbushLetterReady(q) ||
+            npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
         if (q.Id==66050 && q.IsTrial && (!RunService.TotoReady(q) || !p.TotoReturned || !p.TotoCleared || p.TotoRun==null ||
