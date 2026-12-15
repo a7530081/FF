@@ -978,13 +978,14 @@ def _trade_ready(plans,qid,switch):
 
 # Report territory, recipient, level, event item, required stack.
 _REPORT_ITEMS={69397:(139,1006193,4250526,2003009,3),66273:(153,1000590,1146551,2000594,1),
-               66279:(152,1000576,1146512,2000595,1),66312:(146,1006215,4251866,2000614,1)}
+               66279:(152,1000576,1146512,2000595,1),66312:(146,1006215,4251866,2000614,1),
+               66898:(129,1008694,4629228,2001216,1)}
 _REPORT_ISSUERS={69397:(139,1006193,4250526),66273:(139,1006193,4250526),
-                 66279:(153,1000590,1146551),66312:(153,1000332,2366523)}
+                 66279:(153,1000590,1146551),66312:(153,1000332,2366523),66898:(129,1001029,4054953)}
 
 
 def _report_switch(qid):
-    return {66279:'OF_DUTY_TOTO_TRIAL',66312:'OF_AMBUSH'}.get(qid,'OF_WINE')
+    return {66279:'OF_DUTY_TOTO_TRIAL',66312:'OF_AMBUSH',66898:'OF_UNDERGROUND'}.get(qid,'OF_WINE')
 
 
 def _report_enabled(plans,qid):
@@ -1143,7 +1144,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1861,9 +1862,11 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,instance=row[2],scene=0 if not seq else 3 if paid else 2)
+            if qid==66898:
+                op.update(result=1)
             if action=='hand-over':
                 op.update(result=1,eventItem=row[3])
-            elif paid and qid in (69397,66312):
+            elif paid and qid in (69397,66312,66898):
                 op.update(choice=-1)
         if s.ctx.get('sceneMode')=='keepsake' and sst.rules:
             seq=s.ctx['seq']
@@ -2655,7 +2658,7 @@ class EventFlow:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
                 if s.ctx.get('sceneMode')=='report-item' and (
                         (scene in (0,2) and list(params)!=[1]) or
-                        (scene==3 and handler in (69397,66312) and list(params) not in ([1],[1,0],[1,0xffffffff])) or
+                        (scene==3 and handler in (69397,66312,66898) and list(params) not in ([1],[1,0],[1,0xffffffff])) or
                         (scene==3 and handler in (66273,66279) and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
                     self._finish(s,step,result=0)
                     return step
@@ -3082,6 +3085,11 @@ class EventFlow:
         if _report_enabled(self.plans,qid):
             seq=act['seq'] if act else 0
             row=_report_item_route(self,s,seq)
+            if row and seq and (qid,3) in _UNVERIFIED_TERMINAL_FADE:
+                # The final FadeOut follows FadeIn. Stop before spending the letter, including on relog.
+                step.notes.append('quest %d scene 3: terminal FadeOut recovery OPEN, offline only' % qid)
+                self._finish(s,step,result=0)
+                return
             it=self.scene_docs.interaction(qid,seq,actor_id=base) if row else None
             if (not it or any([p['scene'] for p in it[k]]!=([2,3] if seq else [0,1]) for k in ('scenes','playPlan'))
                     or (seq and {x.get('eventItemId') for x in it['tradeItems']}!={row[3]})):

@@ -190,6 +190,75 @@ Check("66726 CFC 66 needs a cleared contract and advances only 7 to 8", () =>
     Eq(8, progress.Seq);
 });
 
+Check("66897 CFC 72 requires a matching cleared session and advances only 1 to report", () =>
+{
+    const int id = 66897, cfc = 72, territory = 281, instance = 19;
+    var source = Path.Combine(project, "data/original-client/quests/e27-gap-cap-2/66897.json");
+    var copy = Path.Combine(Dir("leviathan-result"), "playable.json");
+    File.WriteAllText(copy, JsonSerializer.Serialize(new { quests = new[] { JsonNode.Parse(File.ReadAllBytes(source)) } }));
+    var catalog = QuestCatalog.Load(copy);
+    var quest = catalog.Find(id)!;
+    var entry = quest.Step(1)!;
+    Eq("instance-entry", entry.Type);
+    True(entry.DutyClearCfcId is null, "source has no result authority");
+    Eq("report", quest.Step(255)!.Type);
+    var contracts = new DutyQuestResults(Path.Combine(project, "data/original-client/duties/result-contracts"));
+    var log = new ClientQuestLog();
+    var progress = new QuestProgress { Seq = 1 };
+    log.Active.Add(id, progress);
+    QuestCatalog Replace(QuestStepDef replacement) => new QuestCatalog(
+        new[] { quest with { Steps = quest.Steps.Select(s => s.Seq == replacement.Seq ? replacement : s).ToList() } },
+        new Dictionary<int, HashSet<int>>());
+    Eq(0, new QuestRules(catalog).DutyCleared(log, cfc).Count, "raw CFC");
+    Eq(0, new QuestRules(Replace(entry with { DutyClearCfcId = cfc })).DutyCleared(log, cfc).Count, "raw explicit CFC");
+    Eq(1, progress.Seq);
+
+    // Simulate Cleared only. Boss 1 is not a binding for the live trial.
+    var def = new DutyDef(cfc, "fixture", territory, 8, 1, 1, 10, 0, [new DutyBoss("final", 1, "fixture")], [], null, null, 0);
+    var session = new DutySession(def, instance, [], (1,2,3,4,5));
+    void Reject(string reason, DutySession attempt, int zone = territory, int run = instance, QuestCatalog? alternative = null)
+    {
+        int before = progress.Seq;
+        Eq(0, contracts.Apply(alternative ?? catalog, log, attempt, zone, run).Count, reason);
+        Eq(before, progress.Seq, reason);
+    }
+    Reject("registration only", session);
+    session.Enter(0);
+    Reject("entry alone", session);
+    session.BossDown(2);
+    Reject("unknown boss", session);
+    var abandoned = new DutySession(def, instance, [], (1,2,3,4,5));
+    abandoned.Enter(0);
+    abandoned.Leave();
+    Reject("withdrawn", abandoned);
+    session.BossDown(1);
+    Eq(DutyPhase.Cleared, session.Phase);
+    Reject("wrong observed instance", session, run: instance + 1);
+    Reject("wrong observed territory", session, zone: territory + 1);
+    foreach (var (wrong, run) in new[] { (def with { Cfc = 66 }, instance), (def with { Territory = 282 }, instance),
+        (def with { TotalPlayers = 4 }, instance), (def, 0) })
+    {
+        var other = new DutySession(wrong, run, [], (1,2,3,4,5));
+        other.Enter(0);
+        other.BossDown(1);
+        Eq(DutyPhase.Cleared, other.Phase);
+        Reject("invalid duty or zero instance", other, wrong.Territory, run);
+    }
+    foreach (int assigned in new[] { 0, 66 })
+        Reject("existing result authority", session, alternative: Replace(entry with { DutyClearCfcId = assigned }));
+    Reject("wrong entry type", session, alternative: Replace(entry with { Type = "talk" }));
+    Reject("wrong destination", session, alternative: Replace(quest.Step(255)! with { Type = "talk" }));
+    progress.Seq = 0;
+    Reject("not at entry step", session);
+    progress.Seq = 1;
+    Eq(id, contracts.Apply(catalog, log, session, territory, instance).Single().QuestId);
+    Eq(255, progress.Seq);
+    Reject("duplicate result", session);
+    session.Leave();
+    progress.Seq = 1;
+    Reject("left after clear", session);
+});
+
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }

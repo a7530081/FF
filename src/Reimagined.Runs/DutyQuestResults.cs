@@ -35,16 +35,24 @@ public sealed class DutyQuestResults
     }
 
     public List<(int QuestId, QuestEntry Entry)> Apply(QuestCatalog catalog, ClientQuestLog log,
-        DutySession session, int observedTerritory)
+        DutySession session, int observedTerritory) =>
+        // Trusted callers already hold the session which produced the result.
+        Apply(catalog, log, session, observedTerritory, session.Instance);
+
+    public List<(int QuestId, QuestEntry Entry)> Apply(QuestCatalog catalog, ClientQuestLog log,
+        DutySession session, int observedTerritory, int observedInstance)
     {
         var duty = session.Duty;
-        if (session.Phase != DutyPhase.Cleared || duty.Territory != observedTerritory) return [];
+        if (observedInstance <= 0 || session.Instance != observedInstance
+            || session.Phase != DutyPhase.Cleared || duty.Territory != observedTerritory) return [];
         var projected = new List<QuestDef>();
         foreach (var (id, progress) in log.Active)
         {
             if (!contracts.TryGetValue((duty.Cfc, id), out var match) || match.Territory != observedTerritory
                 || !match.Sequences.Contains(progress.Seq) || catalog.Find(id) is not { } quest
-                || !quest.InstanceCfcIds.Contains(duty.Cfc)) continue;
+                || !quest.InstanceCfcIds.Contains(duty.Cfc) || quest.Step(progress.Seq) is not { } source
+                || (source.DutyClearCfcId is int specified && specified != duty.Cfc)
+                || (id == 66897 && (source.Type != "instance-entry" || duty.TotalPlayers != 8))) continue;
             projected.Add(quest with { Steps = quest.Steps.Select(step => step.Seq == progress.Seq
                 ? step with { Type = "instance-entry", DutyClearCfcId = duty.Cfc } : step).ToList() });
         }

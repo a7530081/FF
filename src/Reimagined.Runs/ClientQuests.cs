@@ -497,6 +497,8 @@ public sealed class QuestProgress
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool AmbushLetter { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UndergroundLetter { get; set; }
 
     // Empty on acceptance, then one field generation per whisker. Null denotes
     // the unmodified route; a switch change must not bypass either trade.
@@ -568,6 +570,12 @@ public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed,
 public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
+
+    public static bool UndergroundOn => Environment.GetEnvironmentVariable("OF_UNDERGROUND")=="1";
+    private static bool UndergroundReady(QuestDef q) => UndergroundOn && ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        q.Previous.SequenceEqual([66897]) && q.IssuerNpc==1001029 && q.ReceiverNpc==1008694 && q.NextSeq(0)==255 &&
+        q.Trade==null && q.Step(255) is {Type:"report",ReportTradeNpc:1008694} &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2001216,Var:"UI8BH",Seed:1}];
 
     private bool AmbushRoute => Catalog.Find(66311)?.IsTrial==true && Catalog.Find(66314)?.IsTrial==true;
     private bool AmbushLetterReady(QuestDef q) => q.Id==66312 && AmbushRoute && RunService.AmbushEnabled &&
@@ -778,7 +786,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
+            ReportTradeConfirmed = (questId==66898 && p.UndergroundLetter || questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
                 questId is 66292 or 66310 && RunService.BeaconEnabled ||
                 questId==66280 && RunService.SylphLetterEnabled || questId==66323 && RunService.FloatingEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
@@ -811,6 +819,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             Catalog.Find(q.Id==66322 ? 66323 : 66322) is not {IsTrial:true})) return "floating-unavailable";
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !Catalog.Battles.Served(q.Id))) return "wilred-unavailable";
         if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
+        if (q.Id==66898 && UndergroundOn && !UndergroundReady(q)) return "underground-unavailable";
         if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
         // 69415 scene 0 checks the active legacy quest, not its completion.
@@ -1434,6 +1443,9 @@ public sealed class QuestRules(QuestCatalog catalog)
                 // result. The second waits for a separate return to territory 152.
                 && (qid != 66726 || (p.Seq == 7 && cfcId == 66 && clearedTerritory == 1067
                     && step.DutyClearCfcId == 66 && q.NextSeq(7) == 8))
+                // 66897 requires the projected result, never just a CFC notification.
+                && (qid != 66897 || (p.Seq == 1 && cfcId == 72 && clearedTerritory == 281
+                    && step.DutyClearCfcId == 72 && q.NextSeq(1) == 255 && q.Step(255)?.Type == "report"))
                 && q.InstanceCfcIds.Contains(cfcId) && (step.DutyClearCfcId is null || step.DutyClearCfcId == cfcId))
             {
                 Advance(q, p);
@@ -1455,6 +1467,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66318 && q.IsTrial) p.Counters.Clear();
         if (q.Id==66292 && q.IsTrial) p.Counters["UI8BH"]=1;
         if (q.Id==66310 && HornReady(q)) p.AntelopeDeaths=[];
+        if (q.Id==66898 && UndergroundReady(q)) p.UndergroundLetter=true;
         if (q.Id==66312 && AmbushLetterReady(q)) p.AmbushLetter=true;
         if (q.Id==66279 && GiftReady(q)) p.TotoGift=true;
         if (q.Id is 69397 or 66273 && WineReady(q))
@@ -2079,6 +2092,15 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66898 && (p.UndergroundLetter || UndergroundOn))
+        {
+            if (!p.UndergroundLetter || !UndergroundReady(q) || p.Seq!=255 || npc!=1008694 || eventItem!=2001216 ||
+                p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BH")!=1)
+                return (false,"underground-letter-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66312 && (p.AmbushLetter || AmbushRoute))
         {
             if (!p.AmbushLetter || !AmbushLetterReady(q) || npc!=1006215 || p.Seq!=255 || p.ReportTradeConfirmed!=0 ||
@@ -2360,6 +2382,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             return "floating-incomplete";
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
             !Catalog.Battles.Served(q.Id))) return "wilred-incomplete";
+        if (q.Id==66898 && (p.UndergroundLetter || UndergroundOn) &&
+            (!p.UndergroundLetter || !UndergroundReady(q) || npc!=1008694 || p.ReportTradeConfirmed!=npc ||
+             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "underground-letter-required";
         if (q.Id==66312 && (p.AmbushLetter || AmbushRoute) && (!p.AmbushLetter || !AmbushLetterReady(q) ||
             npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||

@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,12 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--underground")
+{
+    int variant=0;
+    foreach(var pair in copperJobs) UndergroundRun(pair.Item1,variant++);
+    return;
 }
 if(limsaBattleOnly && args[2]=="--gates")
 {
@@ -6111,6 +6117,93 @@ void InquiryRun(string job,int index,bool isolated)
         Console.WriteLine($"PASS Inquiry {job} order={index%2} reward={pick} children through 69417 isolated={isolated}");
     }
     finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
+}
+
+// This is a separate checkpoint. It MUST NOT turn a simulated CFC 72 result into live quest credit.
+void UndergroundRun(string job,int variant)
+{
+    const int q=66898, giver=1001029, recipient=1008694;
+    var keys=new[]{"OF_UNDERGROUND","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"};
+    var old=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        var cat=QuestCatalog.Load(original);
+        var s=Fresh(job,cat,null);
+        RouteLevel(s,job,50);
+        int territory=129;
+        var feet=new System.Numerics.Vector3(9.193f,20.981f,-15.184f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>territory,TownPosition=()=>feet};
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? response=null;
+        bool Send(string op,int scene,int count=1,int item=2001216,bool cancel=false)
+        {
+            var offer=op=="accept";
+            var m=new JsonObject{["type"]="quest-op",["questId"]=q,["op"]=op,["npc"]=offer?giver:recipient,
+                ["seq"]=offer?0:255,["scene"]=scene,["instance"]=offer?4054953:4629228,["choice"]=-1,["result"]=1,["cancelled"]=cancel};
+            if(op=="hand-over")
+            {
+                m["raw"]=new JsonArray(1);m["eventItem"]=item;
+                m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+            }
+            response=JsonSerializer.SerializeToNode(host.Handle(m));
+            return (bool?)response?["accepted"]==true;
+        }
+        Need(!Send("accept",0),"missing Leviathan");
+        s.QuestGrant(Op(),[66897]);
+        No(s.QuestAccept(Op(),66899,1008696),"no letter yet");
+        foreach(var k in keys.Skip(1))
+        {
+            Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_SEED"?"off":"0");
+            No(s.QuestAccept(Op(),q,giver),"disabled "+k);
+            Environment.SetEnvironmentVariable(k,"1");
+        }
+        Need(!Send("accept",0,cancel:true) && Send("accept",0),"letter offer "+response);
+        Reload();
+        Need(Entry().Seq==255 && Entry().Vars[1]==16 && !Send("hand-over",2),"letter seed and range");
+        feet=new(-117.259f,10,154.761f);territory=128;
+        Need(!Send("hand-over",2),"wrong territory");
+        territory=129;
+        No(s.QuestHandOver(Op(),q,recipient),"untyped trade");
+        No(s.QuestHandOver(Op(),q,recipient,2001215),"different event item");
+        Need(!Send("complete",3) && !Send("hand-over",2,2) && !Send("hand-over",2,cancel:true) &&
+            !Send("hand-over",2,item:2001215) && !Send("hand-over",3) && Send("hand-over",2),"letter trade "+response);
+        Reload();
+        Need(Entry().Vars[1]==0 && Entry().ReportTradeConfirmed==recipient && !Send("hand-over",2),"trade persisted");
+        Environment.SetEnvironmentVariable("OF_UNDERGROUND","0");
+        No(s.QuestComplete(Op(),q,recipient,-1),"no switch bypass");
+        Environment.SetEnvironmentVariable("OF_UNDERGROUND","1");
+        Need(!Send("complete",3,cancel:true) && Send("complete",3),"report "+response);
+        Need((long?)response?["reward"]?["gil"]==1517 && response?["reward"]?["items"] is JsonArray {Count:1} rewards &&
+            (int?)rewards[0]?["item"]==31696 && (int?)rewards[0]?["qty"]==1,"coffer "+response);
+        Reload();
+        Need(!Send("complete",3),"no duplicate");
+        void Reward(int id,int npc,int gil,int[] choices)
+        {
+            int pick=variant%choices.Length;
+            No(s.QuestComplete(Op(),id,npc,-1),"missing choice");
+            No(s.QuestComplete(Op(),id,npc,choices.Length),"bad choice");
+            var result=s.QuestComplete(Op(),id,npc,pick);
+            Yes(result,"reward "+id);
+            Need(result.Reward?.Gil==gil && result.Reward.Items is [var item] && item.ItemId==choices[pick] &&
+                item.Count==(item.ItemId==5825?2:1),"reward mismatch "+id);
+            Reload();
+            No(s.QuestComplete(Op(),id,npc,pick),"duplicate "+id);
+        }
+        Yes(s.QuestAccept(Op(),66899,1008696),"accept 66899");
+        Reload();
+        Reward(66899,1008579,7000,[7301,7317,7327,5825]);
+        Yes(s.QuestAccept(Op(),66978,1008579),"accept 66978");
+        No(s.QuestComplete(Op(),66978,1008623,0),"missing talk");
+        Yes(s.QuestTalk(Op(),66978,1009239),"talk 66978");
+        Reload();
+        Reward(66978,1008623,658,[7337,7347,5825]);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66978),"persisted");
+        Console.WriteLine($"PASS Underground {job} synthetic 66897 through 66978 variant={variant}");
+    }
+    finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void GatesRun(string job,int index,bool isolated)

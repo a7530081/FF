@@ -524,12 +524,13 @@ public sealed partial class RunService
     // The two deliveries have different item identities. Preserve the original
     // three-argument operation and its replay key for all other quests.
     public QuestOutcome QuestHandOver(Operation operation,int questId,int npc,int eventItem) =>
-        store.Mutate(operation,new {kind="inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
+        store.Mutate(operation,new {kind=questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
         {
             var career=Own(state,operation);
             RequireOutsideRunOrField(state,career);
             var rules=QRules();
-            if (questId!=66883 || rules.Catalog.Find(questId) is not {IsTrial:true} q)
+            if (rules.Catalog.Find(questId) is not {} q ||
+                !(questId==66883 && q.IsTrial || questId==66898 && QuestRules.UndergroundOn))
                 return Refuse("hand-over",questId,"not-inquiry");
             var (ok,reason,entry)=rules.HandOver(LogOf(career),q,npc,eventItem);
             return ok ? new QuestOutcome("hand-over",questId,true,null,entry,false,false,null,[],entry!.Slot)

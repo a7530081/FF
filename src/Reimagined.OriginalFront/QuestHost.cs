@@ -228,6 +228,23 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
     }
 
+    private bool UndergroundSite(string action, JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke()!=129 || QuestFeet(129) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1) return false;
+        System.Numerics.Vector3? site=(action,(int?)m["seq"],(int?)m["npc"],(int?)m["instance"],(int?)m["scene"]) switch
+        {
+            ("accept",0,1001029,4054953,0)=>new(9.193f,20.981f,-15.184f),
+            ("hand-over",255,1008694,4629228,2) when (int?)m["eventItem"]==2001216 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+                (int?)item["eventItemId"]==2001216 && (int?)item["count"]==1 => new(-117.259f,10,154.761f),
+            ("complete",255,1008694,4629228,3) when (int?)m["choice"]==-1=>new(-117.259f,10,154.761f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool GatesTrial { get; init; }
     internal Func<IEnumerable<string>>? GatesCorpses { get; init; }
 
@@ -1161,6 +1178,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private static object Entry(QuestEntry e) => e.Quest==66894 && RunService.ScoutsEnabled ||
         e.Quest==66335 && RunService.JoinEnabled ||
         e.Quest==66336 && RunService.ManorEnabled || e.Quest==66323 && RunService.FloatingEnabled ||
+        e.Quest==66898 && QuestRules.UndergroundOn ||
         e.Quest==66312 && RunService.AmbushEnabled ||
         e.Quest is 66292 or 66310 && RunService.BeaconEnabled ||
         e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
@@ -1241,6 +1259,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66883 => runs.QuestRange(op("inquiry-range"),q,I("levelRow"),
                             CurrentTerritory?.Invoke() ?? 0,InquiryFeet(131)),
                         "hand-over" when q==66883 => runs.QuestHandOver(op("inquiry-trade"),q,npc,I("eventItem")),
+                        _ when q==66898 && QuestRules.UndergroundOn && name!="abandon" && !UndergroundSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
+                        "hand-over" when q==66898 && QuestRules.UndergroundOn =>
+                            runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
                         _ when q==66895 && name!="abandon" && !GatesSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-gate-site",null,false,false,null,[]),
                         "range" when q==66895 => runs.Gates(op("gate-range"),name,I("instance")),
