@@ -46,7 +46,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
     return;
 }
 bool forestOnly=args.Length==3 && args[2]=="--forest";
-var selectedJobs=args.Length==2 ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
+var selectedJobs=args.Length==2 || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
@@ -503,6 +503,34 @@ Need(!dutyData.Duties.ContainsKey(16) && !praetorium.Duties.ContainsKey(15),"Pra
 var castrumCatalog=DutyCatalog.Load(dutyRoot,false,castrumTrial:true);
 var manorCatalog=DutyCatalog.Load(dutyRoot,true);
 var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+if (args.Length==3 && args[2]=="--qb37-hold")
+{
+    var dir37=Path.Combine(root,"data/original-client/quest-battles");
+    var def37=QuestBattleInstanceDef.Load(Path.Combine(dir37,"instance-bindings.json"))[66086];
+    var story37=QuestBattleInstanceHost.Story(def37,"bound",QuestBattleInstanceHost.FileWaves(dir37,37));
+    var run37=Fresh("PGL",plain,oldTable);
+    var field37=new Reimagined.Server.FieldWorlds(manorMaps,run37,skills,
+        new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+            Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json"))),
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[])
+        {ClientLoadingHold=false,AutoAttacks=false};
+    var actor37=run37.GetCharacter("test-owner","test-character").Career;
+    field37.LevelSync[270]=8;
+    field37.StartQuestBattleInstance(actor37,story37,manorMaps.FieldMaps[141],new TownLocation(141,201.10,14.21,536.91,0),22889,false);
+    // Live scene hold 22931..30878. Neither loading nor the intro advances combat.
+    field37.Tick(22931); // FinishZoning before the director starts the intro
+    foreach(long t in new long[]{30879,30880,39900})
+    {
+        // The live host polls View during the hold, keeping the session active without advancing combat.
+        Need(field37.View(actor37,t-1)?.QuestBattle?.SecondsSinceDamage is >=0 and <=0.1,"held clock");
+        field37.Tick(t);
+        var battle=field37.View(actor37,t)!.QuestBattle!;
+        Need(battle.Outcome==null && battle.SecondsSinceDamage is >=0 and <=0.1 && battle.Wave==1,"QB37 hold "+t);
+    }
+    Console.WriteLine("PASS QB37 after 132s intro and second hold, still on wave 1");
+    return;
+}
+
 Need(manorMaps.RegisterInstance(1043,"w1d4","Castrum"),"Castrum terrain");
 var fortEntrance=castrumCatalog.Duties[15].Entrance!;
 Need(Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[1043].Collision,

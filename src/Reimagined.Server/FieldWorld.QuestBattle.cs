@@ -54,7 +54,7 @@ public sealed partial class FieldWorlds
         public bool Instance;      // E27 quest-battle: set only by StartQuestBattleInstance (FieldWorld.QuestBattleInstance.cs)
         public string? Outcome, OutcomeReason;
         public long EndsAt = -1, StartedAt;
-        /// <summary>Stalemate guard: tick of the last health loss on either side, and the side totals seen on the previous tick.</summary>
+        /// <summary>Stalemate guard: combat tick (excludes loading and cutscenes) of the last health loss on either side, and the side totals seen on the previous tick.</summary>
         public long LastDamageAt = -1;
         public int LastPartyHealth = -1, LastFoeHealth = -1;
         public bool Reported;
@@ -234,7 +234,7 @@ public sealed partial class FieldWorlds
         }
         foreach (var ally in def.Allies.Where(a => a.Wave == wave.Wave && wave.Wave > 1)) AddBattleAlly(s, def, ally, tick);
         foreach (var line in def.Talk.Where(t => t.Trigger == "wave:" + wave.Wave)) Say(b, line, tick);
-        b.LastDamageAt = tick; // a new wave restarts the stalemate clock
+        b.LastDamageAt = s.World.Tick; // a new wave restarts the stalemate clock
     }
 
     private static void Say(QuestBattleRun b, StoryBattleTalk line, long tick)
@@ -279,9 +279,9 @@ public sealed partial class FieldWorlds
         // Stalemate guard (qb-stalemate-v1): any health loss on either side (player, party NPC, duty enemies, kills included) keeps the duty going.
         var party = Math.Max(0, health) + s.Companions.Sum(c => s.World.TryGetActor(c.Id, out _, out var h, out _) ? Math.Max(0, h) : 0);
         var foes = s.QuestMonsters.Values.Sum(m => m.State == MonsterState.Dead ? 0 : Math.Max(0, m.Health));
-        if (b.LastDamageAt < 0 || (b.LastPartyHealth >= 0 && party < b.LastPartyHealth) || (b.LastFoeHealth >= 0 && foes < b.LastFoeHealth)) b.LastDamageAt = tick;
+        if (b.LastDamageAt < 0 || (b.LastPartyHealth >= 0 && party < b.LastPartyHealth) || (b.LastFoeHealth >= 0 && foes < b.LastFoeHealth)) b.LastDamageAt = s.World.Tick;
         b.LastPartyHealth = party; b.LastFoeHealth = foes;
-        if (tick - b.LastDamageAt >= QuestBattleStalemateSeconds * (long)CombatWorld.TicksPerSecond)
+        if (s.World.Tick - b.LastDamageAt >= QuestBattleStalemateSeconds * (long)CombatWorld.TicksPerSecond)
         {
             Finish(s, b, "stalemate", tick);
             b.OutcomeReason = $"{QuestBattleStalemateRule}: 雙方 {QuestBattleStalemateSeconds} 秒內都沒有造成傷害，戰鬥中止。已返回出發地點，沒有懲罰；再和發起戰鬥的人物對話即可重試。 " +
@@ -347,7 +347,7 @@ public sealed partial class FieldWorlds
             }).ToArray(),
             b.Talk.ToArray(), def.Cutscenes, def.Ally?.DisplayName, def.Ally?.Kit, def.LoseRule, null, def.TimeLimitNote, def.StartBasis, def.LevelBasis,
             def.NotUsed, def.Sources, b.OutcomeReason, QuestBattleStalemateSeconds,
-            b.Outcome is null && b.LastDamageAt >= 0 ? Math.Round((tick - b.LastDamageAt) / (double)CombatWorld.TicksPerSecond, 1) : null,
+            b.Outcome is null && b.LastDamageAt >= 0 ? Math.Round((s.World.Tick - b.LastDamageAt) / (double)CombatWorld.TicksPerSecond, 1) : null,
             def.Allies.Count == 0 ? QuestBattleCompanionRule + ": regular companions recruited for this duty" : QuestBattleCompanionRule + ": script allies only",
             def.Allies.Count == 0 && s.Companions.Count > 0,
             def.Allies.Count == 0 && s.Companions.Count > 0 ? "leave when the duty ends (their runs end with it: companion-<reason>)" : null);
