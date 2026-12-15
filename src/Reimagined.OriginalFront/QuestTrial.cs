@@ -473,7 +473,7 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65923 needs two cargo sites, event enemy and report trade");
                 continue;
             }
-            if (id is 66043 or 66082 && (new[]{"OF_ROOM_WARP","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE",
+            if (id is 66043 or 66064 or 66082 && (new[]{"OF_ROOM_WARP","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE",
                 "OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
                 Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,$"scenes/{id}.json"))))

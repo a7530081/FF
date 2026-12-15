@@ -260,7 +260,7 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
                 continue
-        if qid in (66043,66082) and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_QUEST_ALLOW_HANDOVER',
+        if qid in (66043,66064,66082) and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_QUEST_ALLOW_HANDOVER',
                 'OF_QUEST_REPORT_TRADE','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_VARS')) or
                 os.environ.get('OF_QUEST_VARS_SEED')=='off' or
                 not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',f'{qid}.json'))):
@@ -568,7 +568,7 @@ def apply(plans, log=None, root=None):
                 continue  # Inventory confirmation triggers the ambush. The popup grants nothing.
             if qid==65939 and st['seq'] in (2,3):
                 continue  # Object selection and ignition have separate, non-dialogue receipts.
-            if qid in (66043,66082) and st['type']=='envoy-flight':
+            if qid in (66043,66064,66082) and st['type']=='envoy-flight':
                 continue  # Only the host confirms arrival after the boarding scene.
             if qid == 69391 and st['seq']==1:
                 continue  # Object plus ambient kills, not an NPC interaction.

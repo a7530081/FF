@@ -267,12 +267,12 @@ if(limsaEnvoyOnly)
     {
         foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
         QuestCatalog EnvoyCatalog(string suffix)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
-            Path.Combine(sandbox,"envoy-"+suffix),[66082,66043],Console.WriteLine),original);
+            Path.Combine(sandbox,"envoy-"+suffix),[66082,66043,66064],Console.WriteLine),original);
         foreach(var key in keys)
         {
             Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_SEED"?"off":"0");
             var disabled=EnvoyCatalog(key);
-            Need(disabled.Find(66082)==null && disabled.Find(66043)==null,"envoy gate "+key);
+            Need(disabled.Find(66082)==null && disabled.Find(66043)==null && disabled.Find(66064)==null,"envoy gate "+key);
             Environment.SetEnvironmentVariable(key,"1");
         }
         var cat82=EnvoyCatalog("both");
@@ -417,7 +417,7 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         Environment.SetEnvironmentVariable(k,"1");
     Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
     Environment.SetEnvironmentVariable("OF_QB_BIND",null);
-    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66087,66088");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66087,66088,66064");
     Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
     Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
     var file38=Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json");
@@ -528,6 +528,7 @@ if(limsaBattleOnly && args[2]=="--uldah-shadow")
         No(runs38.QuestComplete(Op(),66087,1004003,-1),"shadow paid once");
         CheckDinner(job38,cat38);
         CheckBanquet(job38,cat38);
+        CheckUldahEnvoy(job38,cat38);
         Console.WriteLine($"PASS QB38 offline {job38} five waves, 16 deaths, 5 allies, report and 66177/66088");
     }
     return;
@@ -5253,6 +5254,125 @@ void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> batt
         Yes(s.QuestAccept(Op(),link,issuer),"next city");
         Yes(s.QuestComplete(Op(),link,id==65781?1000100:1001353,-1),"next city report");
     }
+}
+
+// Run from the persisted banquet reward. Only approach and the travel callback are synthetic.
+void CheckUldahEnvoy(string job,QuestCatalog cat)
+{
+    const int id=66064;
+    Need(plain.Find(id)==null && cat.Find(id)?.IsTrial==true,"envoy trial isolated");
+    var desk=RoomWarpHost.Load(root);
+    var travel=TravelCatalog.Load(Path.Combine(root,"data/original-client/travel"));
+    var run=Fresh(job,cat,null,true);
+    QuestEntry Entry()=>run.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    void Attach()
+    {
+        desk.AttachEnvoy(run);
+        run.AttachTravel(travel);
+    }
+    void Reload()
+    {
+        run=Fresh(job,cat,null,true);
+        Attach();
+    }
+    No(run.QuestAccept(Op(),id,1004004),"ship host required");
+    Attach();
+    No(run.QuestAccept(Op(),66209,1002829),"no early sea work");
+    Yes(run.QuestAccept(Op(),id,1004004),"Raubahn");
+    void Fly(int seq)
+    {
+        var leg=RunService.EnvoyLeg(id,seq)!;
+        int scene=seq==3?8:30;
+        var start=new RoomWarpState(leg.From,seq==3?new(-45.336f,84.112f,-.783f):new(-11.105f,92.043f,17.185f),
+            false,false,false,false,false,new HashSet<int>{66088});
+        var at=start;
+        var target=seq==3?new TownLocation(128,-12.692,91.5,-7.603,2.75875):new TownLocation(132,35.113,-19,104.571,3.133);
+        var stamp=run.GetCharacter("test-owner","test-character").Career.ClientQuests!.Active[id];
+        long wallet=run.TravelSync(Op()).Gil;
+        int attempts=0;
+        var ports=new RoomWarpPorts(()=>at,(dest,x,y,z,rot,why)=>{
+            Need(dest==target.TerritoryId && Math.Abs(x-target.X)<.001 && Math.Abs(y-target.Y)<.001 &&
+                 Math.Abs(z-target.Z)<.001 && Math.Abs(rot-target.Facing)<.001,"wrong arrival");
+            return ++attempts>1 && run.SaveTownLocation("test-owner","test-character",new TownLocation(dest,x,y,z,rot));
+        },_=>throw new Exception("same zone"),_=>{},_=>{});
+        QuestOutcome? Send(int site,int sc)=>desk.FlyEnvoy(run,Op(),stamp,site,sc,manorMaps!,ports,id);
+        int plank=leg.Placement;
+        No(run.QuestInteract(Op(),id,leg.Object,plank),"click is not arrival");
+        foreach(var bad in new[]{start with {Feet=default},start with {InCombat=true},start with {Mounted=true},
+            start with {ZonePending=true},start with {Territory=leg.To}})
+        {
+            at=bad;
+            Need(Send(plank,scene)==null,"invalid boarding state");
+        }
+        at=start;
+        Need(Send(plank,scene-1)==null && Send(seq==3?4103568:4103502,scene)==null && attempts==0,"wrong plank");
+        Need(Send(plank,scene)==null && attempts==1 && Entry().Seq==seq,"failed transfer");
+        No(run.QuestEnvoyArrival(Op(),id),"no receipt after refusal");
+        Need(Send(plank,scene)?.Accepted==true && attempts==2,"confirmed transfer");
+        Reload();
+        var entry=Entry();
+        Need(entry.Seq==seq+1 && entry.Counters["UI8BL"]==1 && entry.Counters["UI8BH"]==(seq==3?1:0) &&
+            run.GetCharacter("test-owner","test-character").Career.TownLocation?.TerritoryId==leg.To &&
+            run.TravelSync(Op()).Gil==wallet,"persisted free trip");
+        No(run.QuestEnvoyArrival(Op(),id),"no replay");
+        Need(Send(plank,scene)==null && attempts==2,"stale boarding");
+    }
+    void Deliver(int seq,int npc,int zone,int item,int site,int scene)
+    {
+        int current=130;
+        var bridge=new QuestHost(run,_=>Op(),_=>{}){CurrentTerritory=()=>current};
+        bool Send(int letter,int answer=1,bool cancel=false,int offset=0)
+        {
+            var msg=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]="hand-over",["seq"]=seq,["npc"]=npc,
+                ["instance"]=site+offset,["scene"]=scene,["cancelled"]=cancel,["raw"]=new JsonArray(answer),
+                ["items"]=new JsonArray(new JsonObject{["eventItemId"]=letter,["count"]=1})};
+            return (bool?)JsonSerializer.SerializeToNode(bridge.Handle(msg))?["accepted"]==true;
+        }
+        Need(!Send(item),"wrong city");
+        current=zone;
+        Need(!Send(item,0) && !Send(item,cancel:true) && !Send(item,offset:1) &&
+            !Send(seq==5?2000446:2000445) && Entry().Seq==seq,"wrong letter or cancelled");
+        Need(Send(item) && !Send(item),"exactly one letter");
+        Reload();
+        var saved=Entry();
+        Need(saved.Seq==(seq==5?6:255) && saved.Counters.GetValueOrDefault("UI8BH")==0 &&
+            saved.Counters["UI8BL"]==(seq==5?1:0),"saved letter counters");
+    }
+    Yes(run.QuestTalk(Op(),id,1001353),"briefing");
+    Yes(run.QuestTalk(Op(),id,1004433),"first desk");
+    Fly(3);
+    Yes(run.QuestTalk(Op(),id,1002693),"storm");
+    No(run.QuestTalk(Op(),id,1001029),"no skipped appraisal");
+    Deliver(5,1001029,129,2000445,4054953,16);
+    Yes(run.QuestTalk(Op(),id,1002695),"second desk");
+    Fly(7);
+    Yes(run.QuestTalk(Op(),id,1002830),"serpent");
+    No(run.QuestComplete(Op(),id,1000460,-1),"final letter required");
+    var deskFeet=new TownLocation(132,29.038,-19.028,105.486,0);
+    Need(!run.CityFlight(Op(),131104,1141020,deskFeet,true).Accepted,"no early pass");
+    Deliver(255,1000460,133,2000446,3854439,42);
+    var pay=run.QuestComplete(Op(),id,1000460,-1);
+    Yes(pay,"envoy report");
+    Need(pay.Reward is {Gil:286,Exp:>0} && pay.Reward.Items.Contains(new QuestRewardItemDef(6213,1)),"model");
+    Reload();
+    Yes(run.QuestAccept(Op(),66209,1002829),"sea work");
+    long balance=run.TravelSync(Op()).Gil;
+    Need(run.CityFlight(Op(),131104,1141020,deskFeet,false) is {Accepted:true,Fee:120} &&
+        run.TravelSync(Op()).Gil==balance,"quote");
+    var buy=Op();
+    for(int n=0;n<2;n++) Need(run.CityFlight(buy,131104,1141020,deskFeet,true) is {Accepted:true,Territory:128,Fee:120},"paid flight");
+    Reload();
+    Need(run.TravelSync(Op()).Gil==balance-120 && run.TravelSync(Op()).Territory==128,"one fare");
+    int pick=job switch {"GLA"=>3026,"PGL"=>3022,_=>3024};
+    No(run.QuestComplete(Op(),66209,1000972,-1),"choice required");
+    var result=run.QuestComplete(Op(),66209,1000972,pick);
+    Yes(result,"sea work reward");
+    Need(result.Reward is {Gil:286,Items.Count:2} && result.Reward.Items.Contains(new QuestRewardItemDef(4570,3)) &&
+        result.Reward.Items.Contains(new QuestRewardItemDef(pick,1)),"sea work items");
+    Reload();
+    No(run.QuestComplete(Op(),66209,1000972,pick),"one reward");
+    Need(run.GetQuestSnapshot(Op()).Completed.ToHashSet().IsSupersetOf(new[]{66087,66177,66088,66064,66209}),"chain saved");
+    Console.WriteLine($"PASS 66064 {job} free legs 130/128/132, both letters, return fare 120, 66209 reward {pick}");
 }
 
 void CheckEnvoy(string job)

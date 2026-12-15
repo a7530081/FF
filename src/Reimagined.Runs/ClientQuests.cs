@@ -1399,6 +1399,22 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==66064 && q.IsTrial)
+        {
+            if (string.IsNullOrEmpty(p.EnvoyAcceptance) || !QuestVars.On || !QuestVars.SeedOn || !ReportTrades ||
+                p.Counters.GetValueOrDefault("UI8BH")!=(p.Seq==5?1:0) || p.Counters.GetValueOrDefault("UI8BL")!=1 ||
+                (p.Seq,npc) is not ((5,1001029) or (255,1000460)) || p.ReportTradeConfirmed!=0)
+                return (false,"envoy-letter-required",null);
+            if (p.Seq==255)
+            {
+                p.ReportTradeConfirmed=npc;
+                p.Counters["UI8BL"]=0;
+                return (true,null,View(q.Id,p));
+            }
+            Advance(q,p);
+            p.Counters["UI8BH"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66082 && q.IsTrial && (string.IsNullOrEmpty(p.EnvoyAcceptance) ||
             !QuestVars.On || !QuestVars.SeedOn || !ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
             p.Counters.GetValueOrDefault("UI8BL")!=(p.Seq==5?1:0) ||

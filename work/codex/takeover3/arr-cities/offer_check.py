@@ -44,6 +44,8 @@ def probe():
     configs['uldah-baron'] = dict(configs['uldah-stone'], OF_QUEST_TRIAL='66207,65843,65856,66039,69389')
     configs['uldah-captain'] = dict(configs['uldah-baron'], OF_QUEST_TRIAL='66207,65843,65856,66039,69389,65872',
         OF_QB39='1')
+    configs['uldah-envoy'] = dict(configs['uldah-captain'],
+        OF_QUEST_TRIAL='66207,65843,65856,66039,69389,65872,66087,66088,66064', OF_QB38='1', OF_ROOM_WARP='1')
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -59,7 +61,7 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
+                route=[seq[1],intro]+[seq[x] for x in range(3,27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -95,6 +97,9 @@ def probe():
                 if profile=='uldah-baron':
                     assert done[-4:]==[69389,65868,65869,65870],done
                     want=(18,65872)
+                if profile=='uldah-envoy':
+                    assert done[-7:]==[65872,66164,66087,66177,66088,66064,66209],done
+                    want=(25,65781)
                 if profile=='uldah-captain':
                     assert done[-2:]==[65872,66164],done
                     want=(20,66087)
@@ -118,7 +123,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==49
-    print('PASS 49 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==52
+    print('PASS 52 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

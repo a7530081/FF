@@ -282,7 +282,7 @@ public sealed class Bridge : IDisposable
                 LimsaRescueTrial = quests.Find(66002)?.IsTrial == true,
                 LimsaBetrayalTrial = quests.Find(66005)?.IsTrial == true
             };
-            if (quests.Find(66043)?.IsTrial==true || quests.Find(66082)?.IsTrial==true) roomWarps?.AttachEnvoy(runs);
+            if (quests.Find(66043)?.IsTrial==true || quests.Find(66064)?.IsTrial==true || quests.Find(66082)?.IsTrial==true) roomWarps?.AttachEnvoy(runs);
             questHost.CurrentTerritory = () => territory;
             questHost.FieldPosition = StudyPlayerFeet;
             bool lighthouse=quests.Find(65939)?.IsTrial==true;
@@ -1032,7 +1032,7 @@ public sealed class Bridge : IDisposable
             case "envoy-flight" when roomWarps is not null && questHost is not null:
             {
                 int envoyId=(int?)m["questId"] ?? 0;
-                if (envoyId is not (66043 or 66082) || quests?.Find(envoyId)?.IsTrial!=true ||
+                if (envoyId is not (66043 or 66064 or 66082) || quests?.Find(envoyId)?.IsTrial!=true ||
                     Career().ClientQuests?.Active.GetValueOrDefault(envoyId) is not {} envoy) break;
                 var result=roomWarps.FlyEnvoy(runs,Op("envoy-arrival"),envoy,(int?)m["instance"] ?? 0,
                     (int?)m["scene"] ?? -1,territories,new RoomWarpPorts(RoomWarpNow,ArriveTravel,RoomWarpInside,Say,Console.WriteLine),envoyId);

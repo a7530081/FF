@@ -245,7 +245,7 @@ class SceneRun:
                 self._finish(step, FINISH_OK)
                 return step
             self.outcome['selectedEventItem'] = params[0]
-        if self.q in (66043,66082) and self.it.get('pendingArrival'):
+        if self.q in (66043,66064,66082) and self.it.get('pendingArrival'):
             if role=='confirm' and params!=[1]:
                 self._finish(step, FINISH_OK)
                 return step

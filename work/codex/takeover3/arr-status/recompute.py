@@ -50,7 +50,7 @@ def write(path, obj, check):
 def verify_stations(rows, listed):
     guide = text(HERE.parent / 'arr-cities/live-checklist.md')
     lines = [line.split('|') for line in guide.splitlines() if re.match(r'^\|\d+', line)]
-    layout = [(city, pos) for city, count in [('uldah',21),('gridania',10),('limsa',10)]
+    layout = [(city, pos) for city, count in [('uldah',23),('gridania',10),('limsa',10)]
               for pos in range(1, count+1)]
     ensure(len(lines) == len(layout), 'station checklist length changed')
     for (city, number), fields in zip(layout, lines, strict=True):
@@ -195,6 +195,8 @@ def main():
         66003:'live3 B:43–61 前置使用 questgrant，有物件與交付證據。',
         66207:'live3 B:64–75 試驗名單下三名守衛與回報均完成，標記未清。',
         66079:'live3 B:77–88 舊提示模式卡住，非目前 instance 路徑實測。',
+        66064:'試驗限定。三職離線驗過兩段免費登船、抵達回呼與交信，落點推定，原版過場待驗。',
+        66209:'三職接續 66064 驗過付費回海都、選獎與重載，前端確認場景待實機。',
         66087:'試驗限制下三職各完成五波 16 殺、一次交付與重載。友軍和戰後場景 10 時機待實機。',
         66177:'三職接續 66087 驗過對話順序、交貨與耳飾入袋。未驗實機。',
         66088:'試驗限定。三職接續 66177，驗過耳飾裝卸、重載與入場。晚宴過場待實機。',

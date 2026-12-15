@@ -865,6 +865,31 @@ class EventFlow:
             if not valid:
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('quest')==66064 and sst.rules:
+            seq=s.ctx['seq']
+            active=self.mirror.active.get(66064)
+            valid=(self.table.territory==s.ctx['envoyArea'] and s.target==((1<<32)|s.ctx['envoySite'])
+                   and len(sst.rules)==1 and not sst.travel)
+            op=sst.rules[0]
+            valid=valid and op.get('npc')==s.ctx['base']
+            if seq==0:
+                valid=valid and not active and op.get('op')=='accept' and _available(self.plans,self.mirror,66064)
+            else:
+                valid=valid and active and active.get('seq')==seq
+                if seq in (5,255):
+                    letter=2000445 if seq==5 else 2000446
+                    if op.get('op')=='hand-over':
+                        valid=(valid and op.get('seq')==seq and op.get('raw')==[1]
+                               and active['vars'][1]==(17 if seq==5 else 1)
+                               and [(i.get('eventItemId'),i.get('count',1)) for i in op.get('items',[])]==[(letter,1)])
+                        op.update(instance=s.ctx['envoySite'],scene=16 if seq==5 else 42,items=[dict(eventItemId=letter,count=1)])
+                    else:
+                        valid=valid and seq==255 and op.get('op')=='complete' and active['vars'][1]==0
+                else:
+                    valid=valid and op.get('op')=='talk'
+            if not valid:
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest') == 66082:
             seq = s.ctx['seq']
             active = self.mirror.active.get(66082)
@@ -1003,7 +1028,7 @@ class EventFlow:
             else:
                 for rule in sst.rules:
                     rule['instance'] = s.ctx['finaleInstance']
-        if (s.ctx.get('sceneMode')=='envoy-flight' and s.ctx.get('quest') in (66043,66082) and run.done and sst.finished
+        if (s.ctx.get('sceneMode')=='envoy-flight' and s.ctx.get('quest') in (66043,66064,66082) and run.done and sst.finished
                 and not sst.rules and sst.outcome.get('envoyArrival') and
                 self.table.territory == run.it['pendingArrival']['origin'] and
                 (self.mirror.active.get(s.ctx['quest']) or {}).get('seq')==s.ctx['seq']):
@@ -1055,6 +1080,14 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('quest')==66064 and s.ctx.get('seq') in (5,255) and not run.done:
+            seq=s.ctx['seq']
+            if ((msg.get('questId'),msg.get('op'),(msg.get('entry') or {}).get('seq')) !=
+                    (66064,'hand-over',6 if seq==5 else 255) or
+                    66064 not in self.mirror.active or
+                    self.mirror.active[66064]['vars'][1]!=(1 if seq==5 else 0)):
+                self._finish(s,step,result=0)
+                return
         if ((s.ctx.get('baronTrade') or s.ctx.get('quest')==66039) and s.ctx.get('seq')==255 and not run.done and
                 (msg.get('questId')!=s.ctx['quest'] or msg.get('op')!='hand-over' or
                  (msg.get('entry') or {}).get('seq')!=255 or self.mirror.active[s.ctx['quest']]['vars'][1]>>4!=0)):
@@ -1769,6 +1802,27 @@ class EventFlow:
                     self._scene_begin(s,step,it,'finale-prompt')
                     return
             self._finish(s,step)
+            return
+        if qid==66064 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route={(0,1004004):(130,4077648,[0,1]), (1,1001353):(130,3146810,[2]),
+                   (2,1004433):(130,4077455,[4]), (4,1002693):(128,4081264,[11]),
+                   (5,1001029):(129,4054953,[16,17,18]), (6,1002695):(128,4081477,[24]),
+                   (8,1002830):(132,4081627,[35]), (255,1000460):(133,3854439,[42,43,44,45])}.get((seq,base))
+            st=self.plans.step(qid,seq)
+            it=scene_interaction(self.scene_docs,qid,st,base)
+            if (not route or not it or self.table.territory!=route[0] or s.target!=((1<<32)|route[1])
+                    or (not seq and not _available(self.plans,self.mirror,qid))
+                    or [x['scene'] for x in it['playPlan']]!=route[2]
+                    or [x['scene'] for x in it['scenes']]!=route[2]):
+                self._finish(s,step)
+                return
+            if seq==255 and act['vars'][1]==0:
+                # The host consumed BL at scene 42. Reopening a declined reward must not trade again.
+                it=dict(it,headScene=45,scenes=it['scenes'][-1:],tradeItems=[],handsOverItems=False,
+                        playPlan=[dict(scene=45,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq,envoyArea=route[0],envoySite=route[1])
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid==66082 and plan.get('trial') and base!=1001029:
             seq=act['seq'] if act else 0

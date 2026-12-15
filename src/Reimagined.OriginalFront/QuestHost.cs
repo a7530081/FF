@@ -286,6 +286,17 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
                         "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
+                        _ when q==66064 && name is "accept" or "talk" or "hand-over" or "complete" &&
+                            ((bool?)m["cancelled"]==true || CurrentTerritory?.Invoke()!=(npc switch {
+                                1004004 or 1001353 or 1004433=>130,1002693 or 1002695=>128,1001029=>129,
+                                1002830=>132,1000460=>133,_=>-1})) =>
+                            new QuestOutcome(name,q,false,"wrong-envoy-zone-or-cancelled",null,false,false,null,[]),
+                        "hand-over" when q==66064 && (m["raw"] is not JsonArray {Count:1} raw64 || (int?)raw64[0]!=1 ||
+                            m["items"] is not JsonArray {Count:1} letters64 || letters64[0] is not JsonObject letter64 ||
+                            (int?)letter64["count"]!=1 ||
+                            (I("seq"),npc,I("instance"),I("scene"),(int?)letter64["eventItemId"]) is not
+                                ((5,1001029,4054953,16,2000445) or (255,1000460,3854439,42,2000446))) =>
+                            new QuestOutcome(name,q,false,"wrong-envoy-letter",null,false,false,null,[]),
                         _ when q==66082 && name is "accept" or "talk" or "hand-over" or "complete" &&
                             CurrentTerritory?.Invoke()!=(npc switch {
                                 1002694=>198,1000972 or 1002695=>128,1002830 or 1000106=>132,1000460=>133,

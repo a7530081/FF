@@ -201,19 +201,20 @@ public sealed class RoomWarpHost
     public QuestOutcome? FlyEnvoy(RunService runs,Operation op,QuestProgress progress,int site,int scene,
         TerritoryCatalog territories,RoomWarpPorts ports,int quest=66043)
     {
-        if (!SwitchOn || arrived!=null || quest is not (66043 or 66082) || string.IsNullOrEmpty(progress.EnvoyAcceptance) ||
+        if (!SwitchOn || arrived!=null || quest is not (66043 or 66064 or 66082) || string.IsNullOrEmpty(progress.EnvoyAcceptance) ||
             RunService.EnvoyLeg(quest,progress.Seq) is not {} leg || site!=leg.Placement ||
             scene!=(leg.Seq==3 ? 8 : 30)) return null;
         // Reject stale boarding before moving the character, including a new acceptance of the same quest.
         var current=runs.GetCharacter(op.OwnerId,op.CharacterId).Career.ClientQuests?.Active.GetValueOrDefault(quest);
         if (current?.Seq!=leg.Seq || current.EnvoyAcceptance!=progress.EnvoyAcceptance) return null;
         Vector3 plank=site switch {
+            4103454=>new(-45.336f,84.112f,-.783f),
             4103568=>new(7.179f,-21.938f,124.101f),
             4103572=>new(7.179f,-21.938f,123.765f),
-            4103500 or 4103502=>new(-11.105f,92.043f,17.185f),
+            4103492 or 4103500 or 4103502=>new(-11.105f,92.043f,17.185f),
             _=>throw new InvalidDataException("unknown envoy site")
         };
-        // Warp 131106 confirms the forest landing. Only use its destination, not the later public fare.
+        // 66064: Level 4103454 / 4103492. Infer landings from Warp 131102 / 131106, never its fare or unlock.
         (int pop,Vector3 point,double facing)=leg.To switch {
             132=>(4103382,new Vector3(35.113f,-19f,104.571f),3.133),
             128=>(4103399,new Vector3(-12.692f,91.5f,-7.603f),2.75875),
