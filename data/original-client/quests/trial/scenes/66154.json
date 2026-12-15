@@ -1,0 +1,849 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66154,
+ "nativeId": "SubWil110_00618",
+ "name": "背後的同謀",
+ "level": 17,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1003929,
+    "define": "ACTOR0",
+    "name": "伊桑巴德",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ISEMBARD"
+     ],
+     "talkLines": 6,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 145,
+    "levelRow": 3967311
+   }
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 2001663,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 6,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "station-proof",
+   "headScene": 10,
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "other",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "POP_MESSAGE"
+     ],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 10,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 2001664,
+    "define": "EOBJECT1",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 7,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "station-proof",
+   "headScene": 22,
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 22,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 2001665,
+    "define": "EOBJECT2",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 8,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "station-proof",
+   "headScene": 23,
+   "scenes": [
+    {
+     "scene": 23,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 23,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 2001866,
+    "define": "EOBJECT3",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 9,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "station-proof",
+   "headScene": 24,
+   "scenes": [
+    {
+     "scene": 24,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 24,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1003929,
+    "define": "ACTOR0",
+    "name": "伊桑巴德",
+    "listenerKind": "npc",
+    "listenerRow": 10,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 19,
+   "scenes": [
+    {
+     "scene": 19,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#9 == 1",
+       "args": "[{\"result\": 9}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ISEMBARD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 20,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 8}, {\"expr\": \"ret#8[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ISEMBARD"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": 0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 19,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 20,
+     "playAfter": 19,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000399,
+     "name": "悽慘的遺體",
+     "count": 3
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 145,
+    "levelRow": 3967311
+   }
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001663,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 11,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "report",
+   "headScene": 25,
+   "scenes": [
+    {
+     "scene": 25,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 25,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001664,
+    "define": "EOBJECT1",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 12,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "report",
+   "headScene": 26,
+   "scenes": [
+    {
+     "scene": 26,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 26,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 2001665,
+    "define": "EOBJECT2",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 13,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "report",
+   "headScene": 27,
+   "scenes": [
+    {
+     "scene": 27,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 27,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1003942,
+    "define": "ACTOR1",
+    "name": "悽慘的遺體",
+    "listenerKind": "npc"
+   },
+   "stepType": "station-proof",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1003943,
+    "define": "ACTOR2",
+    "name": "悽慘的遺體",
+    "listenerKind": "npc"
+   },
+   "stepType": "station-proof",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1003944,
+    "define": "ACTOR3",
+    "name": "悽慘的遺體",
+    "listenerKind": "npc"
+   },
+   "stepType": "station-proof",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 5000000,
+    "define": null,
+    "name": null,
+    "listenerKind": "other"
+   },
+   "stepType": "station-proof",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 166,
+    "define": null,
+    "name": null,
+    "listenerKind": "area"
+   },
+   "stepType": "station-proof",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 166,
+    "define": null,
+    "name": null,
+    "listenerKind": "area"
+   },
+   "stepType": "station-proof",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  }
+ ],
+ "unusedScenes": [
+  {
+   "scene": 2,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 3,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 4,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 5,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 6,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 7,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 8,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 9,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 11,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 12,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 13,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 14,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 15,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 16,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 17,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 18,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 21,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 14.75,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {
+  "0": [
+   1
+  ],
+  "19": [
+   20
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": [
+  {
+   "sequence": 1,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000399,
+     "var": "UI8CH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 255,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000399,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ]
+}

@@ -122,6 +122,37 @@ public sealed partial class RunService
         };
     }
 
+    // Actor inspection, not a kill or an area marker, is the sole source of recovery
+    // credit. Build each proof against the current acceptance inside the transaction.
+    public QuestOutcome RecoverSite(Operation op,int npc,int instance) =>
+        store.Mutate(op,new {kind="recover-site",op.CharacterId,npc,instance},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66154) is not {IsTrial:true} q || !IsReceiptStation(q) ||
+                !QuestRules.ReportTrades || !log.Active.TryGetValue(66154,out var p) || p.Seq!=1 ||
+                p.Station is not {History.Length:<3} journal || log.Completed.Contains(66154))
+                return Refuse("talk",66154,"recovery-not-current");
+            var context=new Stage(1,1,66154,1,145);
+            var proof=new Proof(context,journal.History.Length+1,true,ActionKind.Recover,
+                npc-1003942,npc,instance,Item:2000399);
+            return ApplyStationProof(q,p,journal,proof,"talk");
+        });
+
+    // The two Level placements belong to the ambush, not the three-body objective.
+    // Retain the exact defeat rows across reconnects until the step ends.
+    public QuestOutcome RecoveryDefeat(Operation op,int row,int name) =>
+        store.Mutate(op,new {kind="recovery-defeat",op.CharacterId,row,name},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (QRules().Catalog.Find(66154) is not {IsTrial:true} q || !IsReceiptStation(q) ||
+                !log.Active.TryGetValue(66154,out var p) || p.Seq!=1 || p.Station==null ||
+                name!=1177 || row is not (4100865 or 4100866) || !(p.Credited??=[]).Add(row))
+                return Refuse("event-enemy-kill",66154,"wrong-recovery-actor");
+            return new QuestOutcome("event-enemy-kill",66154,true,null,QuestRules.View(66154,p),false,false,null,[],p.Slot);
+        });
+
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
@@ -142,34 +173,44 @@ public sealed partial class RunService
                 QRules().Catalog.Find(questId) is not { } q || !IsReceiptStation(q))
                 return Refuse(kind,questId,"station-not-current");
 
-            Proof[] history = [..journal.History, receipt.Evidence];
-            var result = Project(receipt.Evidence.Context,history,true);
-            if (!result.Supported || (questId == 65843 && !result.PlacedOre))
-                return Refuse(kind,questId,"invalid-station-proof");
-
-            // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
-            p.Station = journal with { History = history };
-            if (questId is not (66157 or 66255 or 69398 or 66050 or 66337 or 66282 or 66311 or 66314)) p.Counters["UI8AL"] = result.AL;
-            if (questId is 66274 or 66318)
-            {
-                p.Counters["UI8BH"] = result.BH;
-                p.Counters["UI8BL"] = result.BL;
-                p.Counters["UI8AH"] = System.Numerics.BitOperations.PopCount((uint)result.Seen);
-            }
-            if (questId == 66318)
-            {
-                p.Counters["UI8CH"] = (result.Seen>>3)&1;
-                p.Counters["UI8CL"] = (result.Seen>>4)&1;
-            }
-            if (questId == 66246) p.Counters["UI8BH"] = result.BH;
-            if (questId is 66039 or 66154)
-            {
-                p.Counters["UI8BH"] = result.BH;
-                p.Counters["UI8BL"] = result.BL;
-                p.Counters["UI8AH"] = p.Counters["UI8CH"] = result.AL + result.BH + result.BL;
-            }
-            if (result.ThresholdReached) QuestRules.Advance(q,p);
-            return new QuestOutcome(kind,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
+            return ApplyStationProof(q,p,journal,receipt.Evidence,kind);
         });
+    }
+
+    private static QuestOutcome ApplyStationProof(QuestDef q,QuestProgress p,StationJournal journal,Proof evidence,string kind)
+    {
+        int questId=q.Id;
+        Proof[] history = [..journal.History, evidence];
+        var result = Project(evidence.Context,history,true);
+        if (!result.Supported || (questId == 65843 && !result.PlacedOre))
+            return Refuse(kind,questId,"invalid-station-proof");
+
+        // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
+        p.Station = journal with { History = history };
+        if (questId is not (66157 or 66255 or 69398 or 66050 or 66337 or 66282 or 66311 or 66314)) p.Counters["UI8AL"] = result.AL;
+        if (questId is 66274 or 66318)
+        {
+            p.Counters["UI8BH"] = result.BH;
+            p.Counters["UI8BL"] = result.BL;
+            p.Counters["UI8AH"] = System.Numerics.BitOperations.PopCount((uint)result.Seen);
+        }
+        if (questId == 66318)
+        {
+            p.Counters["UI8CH"] = (result.Seen>>3)&1;
+            p.Counters["UI8CL"] = (result.Seen>>4)&1;
+        }
+        if (questId == 66246) p.Counters["UI8BH"] = result.BH;
+        if (questId is 66039 or 66154)
+        {
+            p.Counters["UI8BH"] = result.BH;
+            p.Counters["UI8BL"] = result.BL;
+            p.Counters["UI8AH"] = p.Counters["UI8CH"] = result.AL + result.BH + result.BL;
+        }
+        if (result.ThresholdReached)
+        {
+            QuestRules.Advance(q,p);
+            if(q.IsTrial && q.Id==66154) p.Counters["UI8BH"]=3;
+        }
+        return new QuestOutcome(kind,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
     }
 }

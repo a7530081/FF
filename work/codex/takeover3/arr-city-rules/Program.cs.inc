@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,22 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--recovery")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var rec=RecoveryCatalog();
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,rec,null);
+        RouteLevel(start,job,18);
+        No(start.QuestAccept(Op(),66154,1003929),"missing 66046");
+        start.QuestGrant(Op(),[66046]);
+        EquipTrialKit(start,job,17);
+        RecoveryRun(job,rec,n++);
+    }
+    return;
+}
 if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"))
 {
     bool copper=args[2]=="--copperbell";
@@ -461,6 +477,8 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
+    var extension=copper?RecoveryCatalog():null;
+    int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
         var run4=Fresh(job4,cat4,null);
@@ -471,7 +489,11 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
         No(run4.QuestAccept(Op(),66196,1001353),"missing desert work");
         CheckFirstDungeon(job4,cat4,4);
         if(chain) CheckFirstDungeon(job4,cat4,2);
-        if(copper) CheckFirstDungeon(job4,cat4,3);
+        if(copper)
+        {
+            CheckFirstDungeon(job4,cat4,3);
+            RecoveryRun(job4,extension!,permutation++);
+        }
     }
     if(chain)
     {
@@ -6071,6 +6093,144 @@ void CheckBurial(string job)
     No(s.QuestComplete(Op(),id,giver,-1),"choose burial reward");
     Yes(s.QuestComplete(Op(),id,giver,0),"burial report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"burial persisted");
+}
+
+QuestCatalog RecoveryCatalog()
+{
+    foreach(var key in new[]{"OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_TRADE_MULTI","OF_QUEST_VARS"})
+        Environment.SetEnvironmentVariable(key,"1");
+    var previous=Environment.GetEnvironmentVariable("OF_QUEST_TRIAL");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",previous is "65781,66213,66196"?previous+",66154":"66154");
+    QuestCatalog ReadRecovery(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
+    Need(plain.Find(66154)==null && ReadRecovery("recovery-off").Find(66154)==null,"recovery disabled");
+    Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    var catalog=ReadRecovery("recovery-on");
+    Need(catalog.Find(66154) is {IsTrial:true} def && def.Step(1) is {Type:"station-proof",Kills.Count:0},"recovery enabled");
+    return catalog;
+}
+
+void RecoveryRun(string job,QuestCatalog cat,int permutation)
+{
+    const int q=66154, giver=1003929, desk=3967311;
+    const string actor="test-character";
+    var s=Fresh(job,cat,null,true);
+    var order=new[]{"012","021","102","120","201","210","012","210"}[permutation];
+    int zone=145;
+    var issuer=new System.Numerics.Vector3(-378.6526f,-55.7717f,106.7979f);
+    System.Numerics.Vector3[] points=[new(-341.8008f,-37.6058f,243.4504f),new(-335.1472f,-37.2144f,242.2197f),new(-335.7137f,-37.3806f,245.3222f)];
+    var feet=issuer;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,RecoveryTrial=true,
+         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]};
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+    int Count(string key)=>Entry().Counters.GetValueOrDefault(key);
+    bool Send(string op,int seq,int npc,int site,int? scene=null,bool cancel=false,int count=3,int result=1)
+    {
+        var m=new JsonObject {["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["cancelled"]=cancel,["choice"]=-1};
+        if(scene!=null) m["scene"]=scene.Value;
+        if(op=="hand-over")
+        {
+            m["raw"]=new JsonArray(result);
+            m["items"]=new JsonArray(new JsonObject {["eventItemId"]=2000399,["count"]=count});
+        }
+        return (bool?)JsonSerializer.SerializeToNode(host.Handle(m))?["accepted"]==true;
+    }
+    bool Take(int i,int? site=null,bool cancel=false)=>Send("talk",1,1003942+i,site??3975199+i,cancel:cancel);
+    bool Trade(int count=3,int result=1)=>Send("hand-over",255,giver,desk,19,count:count,result:result);
+    bool Report()=>Send("complete",255,giver,desk,20);
+    Need(!Send("accept",0,giver,desk+1,0) && Send("accept",0,giver,desk,0),"recovery offer");
+    No(s.QuestAccept(Op(),66155,giver),"letter locked");
+    Need(!Take(0) && !Trade() && !Report(),"distance and stage");
+    if(permutation<6)
+    {
+        var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+            Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+        field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
+            skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+            id=>id==145?Path.Combine(root,"data/original-client/spawns/145.json"):null)
+            {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+             NonceSource=()=>"recovery-"+job};
+        var career=s.GetCharacter("test-owner",actor).Career;
+        long tick=1;
+        feet=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[145].Collision,points[1],1.5f,6f)
+            ?? throw new InvalidDataException("no floor at recovery site");
+        field.EnterAt(career,145,feet,0,tick);
+        host.RefreshSpawns();
+        var mobs=field.QuestMonsters(actor);
+        Need(mobs.Count==2 && field.QuestSpawnIssues.Count==0,"two recovery mobs "+string.Join(",",field.QuestSpawnIssues));
+        HashSet<int> dead=[];
+        int seen=0;
+        foreach(var mob in mobs)
+        {
+            Need(QuestHost.TryEventIdentity(mob.Id,out var quest,out var seq,out var row) &&
+                quest==q && seq==1 && row is 4100865 or 4100866 && mob.BNpcNameId==1177,"recovery enemy identity");
+            No(s.QuestEventEnemyKill(Op(),q,row,1177),"no raw kill credit");
+            while(tick<60*180 && !dead.Contains(row))
+            {
+                field.Tick(++tick);
+                if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+                    field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+                foreach(var death in field.KillEvents.Skip(seen).ToArray())
+                {
+                    seen++;
+                    if(!mobs.Any(m=>m.Id==death.MonsterId)) continue;
+                    Need(QuestHost.TryEventIdentity(death.MonsterId,out _,out _,out var target) && dead.Add(target),"distinct enemy");
+                    var key=death.MonsterId+"-"+death.Generation;
+                    host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId);
+                    Need(!host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"duplicate kill");
+                }
+            }
+        }
+        Need(dead.SetEquals([4100865,4100866]) && Count("UI8AH")==0 && Entry().Seq==1,"kills do not recover "+job);
+        field.Leave(actor,"recovery",tick);
+        field=null;
+        Reload();
+        Need(!s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==q),"no defeated respawns");
+    }
+    int n=0;
+    foreach(char digit in order)
+    {
+        int i=digit-'0';
+        feet=points[i];
+        zone=140;
+        Need(!Take(i),"wrong zone");
+        zone=145;
+        Need(!Take(i,3975203) && !Take(i,3975199+(i+1)%3) && !Take(i,cancel:true),"wrong site or cancelled");
+        Need(Take(i),"confirm site "+i);
+        Reload();
+        Need(!Take(i),"repeated site after reload");
+        if(++n<3)
+            Need(Entry().Seq==1 && Count("UI8AH")==n && Count("UI8CH")==n &&
+                Count(new[]{"UI8BL","UI8AL","UI8BH"}[i])==1,"partial items");
+    }
+    Need(Entry().Seq==255 && Count("UI8BH")==3 && !Trade() && !s.QuestFieldSpawns(Op()).Any(),"three items");
+    feet=issuer;
+    Need(!Report() && !Trade(2) && !Trade(result:0) && Count("UI8BH")==3,"bad handover");
+    Need(Trade(),"trade three");
+    Reload();
+    Need(Count("UI8BH")==0 && !Trade() && Report() && !Report(),"report once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(q),"recovery persisted");
+    Yes(s.QuestAccept(Op(),66155,giver),"letter offer");
+    Yes(s.QuestHandOver(Op(),66155,1003964),"letter trade");
+    foreach(char digit in order)
+    {
+        int target=1003965+digit-'0';
+        Yes(s.QuestTalk(Op(),66155,target),"interview");
+        Reload();
+        No(s.QuestTalk(Op(),66155,target),"duplicate interview");
+    }
+    Yes(s.QuestTalk(Op(),66155,1003964),"return letter");
+    Yes(s.QuestComplete(Op(),66155,giver,0),"letter reward");
+    Reload();
+    Need(new[]{66046,66154,66155}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"letters saved");
+    Console.WriteLine($"PASS recovery {job} order={order} combat={permutation<6} through 66155");
 }
 
 void CheckRecovery(string job,string order)

@@ -386,6 +386,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==66154 && (new[]{"OF_QUEST_EVENT_ENEMIES","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66154.json"))))
+            {
+                say("QUEST TRIAL: 66154 requires recovery actors, event enemies and report trade");
+                continue;
+            }
             if (id==66196 && (Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" || Environment.GetEnvironmentVariable("OF_QB44")!="1" ||
                 QuestBattlePrompt.StrictBind || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||

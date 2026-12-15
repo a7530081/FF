@@ -33,6 +33,22 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    internal bool RecoveryTrial { get; init; }
+    private bool RecoverySite(string action,int seq,int npc,int instance,int scene)
+    {
+        if (!RecoveryTrial || !EventEnemiesOn || CurrentTerritory?.Invoke()!=145 || FieldPosition?.Invoke() is not {} feet)
+            return false;
+        System.Numerics.Vector3? site=(action,seq,npc,instance,scene) switch
+        {
+            ("accept",0,1003929,3967311,0) or ("hand-over",255,1003929,3967311,19) or
+                ("complete",255,1003929,3967311,20)=>new(-378.653f,-55.772f,106.798f),
+            ("talk",1,1003942,3975199,0)=>new(-341.8008f,-37.6058f,243.4504f),
+            ("talk",1,1003943,3975200,0)=>new(-335.1472f,-37.2144f,242.2197f),
+            ("talk",1,1003944,3975201,0)=>new(-335.7137f,-37.3806f,245.3222f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
     private bool StoneSite(int obj,int instance,int scene)
     {
         if (FieldPosition?.Invoke() is not {} feet) return false;
@@ -260,6 +276,16 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                                 ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381) or
                                  (66164,130,1001353,3146810,1,2000396))) =>
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
+                        _ when q==66154 && name is "accept" or "talk" or "complete" or "interact" or "hand-over" &&
+                            ((bool?)m["cancelled"]==true || I("eobj")!=0 ||
+                                !RecoverySite(name,I("seq"),npc,I("instance"),I("scene"))) =>
+                            new QuestOutcome(name,q,false,"invalid-recovery-site",null,false,false,null,[]),
+                        "talk" when q==66154 => runs.RecoverSite(op("recover-site"),npc,I("instance")),
+                        "hand-over" when q==66154 && (m["raw"] is not JsonArray {Count:>0} receipt54 ||
+                            (int?)receipt54[0]!=1 || m["items"] is not JsonArray {Count:1} items54 ||
+                            items54[0] is not JsonObject body54 || (int?)body54["eventItemId"]!=2000399 ||
+                            (int?)body54["count"]!=3) =>
+                            new QuestOutcome(name,q,false,"invalid-recovery-trade",null,false,false,null,[]),
                         _ when q==66039 && name is "accept" or "complete" or "interact" or "hand-over" &&
                             (!StoneTrial || !EventEnemiesOn || CurrentTerritory?.Invoke()!=140 || (bool?)m["cancelled"]==true) =>
                             new QuestOutcome(name,q,false,"stone-route-unavailable",null,false,false,null,[]),
@@ -542,7 +568,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
                     if (quest==65951 && ShipPartsTrial && (CurrentTerritory?.Invoke()!=135 ||
                         monsterId==null || ShipPartActors?.Invoke().Contains(monsterId)!=true)) return res;
-                    var outcome = quest==65917 && nest is { } session && monsterId!=null
+                    if (quest==66154 && (!RecoveryTrial || CurrentTerritory?.Invoke()!=145 ||
+                        monsterId==null || OreActors?.Invoke().Contains(monsterId)!=true)) return res;
+                    var outcome = quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)
+                        : quest==65917 && nest is { } session && monsterId!=null
                         ? runs.StationFieldKill(op("quest-nest-kill"),new(session,row,12,bnpcNameId,monsterId,true,true,true,null,null))
                         : quest==65939 && lighthouseTrial && ignition is { } fuse && monsterId!=null
                         ? runs.StationFieldKill(op("quest-lighthouse-kill"),new(fuse.Session,row,17,bnpcNameId,monsterId,true,true,true,2000344,1))

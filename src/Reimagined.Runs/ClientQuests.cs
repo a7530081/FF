@@ -1426,6 +1426,15 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==66154 && q.IsTrial)
+        {
+            if (!ReportTrades || p.Seq!=255 || npc!=1003929 || st.ReportTradeNpc!=npc ||
+                p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BH")!=3)
+                return (false,"three-recoveries-required",null);
+            p.ReportTradeConfirmed=npc;
+            p.Counters["UI8BH"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66064 && q.IsTrial)
         {
             if (string.IsNullOrEmpty(p.EnvoyAcceptance) || !QuestVars.On || !QuestVars.SeedOn || !ReportTrades ||
@@ -1574,6 +1583,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==66154 && q.IsTrial && (!ReportTrades || p.ReportTradeConfirmed!=1003929 ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if (StoneRoute(q) && (!StoneReady(q) || p.ReportTradeConfirmed!=1002061 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if(q.ShipParts && p.ShipParts is not {Delivered:true}) return "ship-receipt-required";

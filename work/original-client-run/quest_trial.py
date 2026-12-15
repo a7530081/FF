@@ -172,6 +172,11 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
             log('TRIAL 65951 needs all ship part gates and scenes')
             continue
+        if qid == 66154 and (any(os.environ.get(key)!='1' for key in
+                ('OF_QUEST_EVENT_ENEMIES','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66154.json'))):
+            log('TRIAL 66154 requires recovery encounters, handover, report trade and scenes')
+            continue
         if qid == 66039 and (any(os.environ.get(key)!='1' for key in ('OF_SCENES_NEW','OF_QUEST_VARS',
                 'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))
                 or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -576,6 +581,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==66154 and st['seq']==1 and st['type']=='station-proof':
+                continue  # The three body placements have no client dialogue.
             if qid==66039 and st['seq']==1:
                 continue  # Site searches start ambushes. Field deaths grant stones.
             if qid==65843 and st['seq']==1:

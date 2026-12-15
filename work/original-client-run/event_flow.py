@@ -967,6 +967,23 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==66154 and sst.rules:
+            seq=s.ctx['seq']
+            active=self.mirror.active.get(66154) or {}
+            op=sst.rules[0]
+            trade=op.get('op')=='hand-over'
+            expected='accept' if not seq else 'hand-over' if trade else 'complete'
+            if (len(sst.rules)!=1 or op.get('op')!=expected or op.get('questId')!=66154
+                    or op.get('npc')!=1003929 or self.table.territory!=145 or active.get('seq',0)!=seq
+                    or (not seq and not _available(self.plans,self.mirror,66154))
+                    or (seq and active['vars'][1]>>4!=(3 if trade else 0))
+                    or (trade and (op.get('seq')!=255 or (op.get('raw') or [])[:1]!=[1]
+                        or [(x.get('eventItemId'),x.get('count')) for x in op.get('items',[])]!=[(2000399,3)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=3967311,scene=0 if not seq else 19 if trade else 20)
+            if trade:
+                op.update(result=1)
         if s.ctx.get('quest')==66039 and sst.rules:
             seq=s.ctx['seq']
             active=self.mirror.active.get(66039) or {}
@@ -1110,7 +1127,7 @@ class EventFlow:
                     self.mirror.active[66064]['vars'][1]!=(1 if seq==5 else 0)):
                 self._finish(s,step,result=0)
                 return
-        if ((s.ctx.get('baronTrade') or s.ctx.get('quest')==66039) and s.ctx.get('seq')==255 and not run.done and
+        if ((s.ctx.get('baronTrade') or s.ctx.get('quest') in (66039,66154)) and s.ctx.get('seq')==255 and not run.done and
                 (msg.get('questId')!=s.ctx['quest'] or msg.get('op')!='hand-over' or
                  (msg.get('entry') or {}).get('seq')!=255 or self.mirror.active[s.ctx['quest']]['vars'][1]>>4!=0)):
             self._finish(s,step,result=0)
@@ -1580,6 +1597,46 @@ class EventFlow:
                 it.update(headScene=scene+1,scenes=it['scenes'][1:],playPlan=[dict(scene=scene+1,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=255,baronTrade=(zone,npc,site,scene))
             self._scene_begin(s,step,it,'report')
+            return
+        if qid==66154 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            st=self.plans.step(qid,seq)
+            npc=s.ctx.get('npc') or {}
+            site=npc.get('instanceId')
+            if (not st or self.table.territory!=145 or not npc or
+                    not (s.target==((1<<32)|site) or self.table.spawned.get(s.target)==('npc',npc))):
+                self._finish(s,step)
+                return
+            if seq==1:
+                # ACTOR1..3 have no aligned dialogue. The host checks proximity and owns the receipt.
+                if (base in (1003942,1003943,1003944) and site==3975199+(base-1003942)
+                        and st['type']=='station-proof' and any(n['enpcBaseId']==base and n['levelRow']==site
+                            for n in st.get('targetEnpc',[]))):
+                    i=base-1003942
+                    if qv and not qv.nibble(act['vars'],('UI8BL','UI8AL','UI8BH')[i]):
+                        s.ctx.update(quest=qid,seq=seq)
+                        self._rules(s,step,dict(type='quest-op',op='talk',questId=qid,seq=seq,npc=base,instance=site))
+                        return
+                self._finish(s,step)
+                return
+            it=scene_interaction(self.scene_docs,qid,st,base)
+            expected={0:[0,1],255:[19,20]}.get(seq)
+            if (not expected or not it or base!=1003929 or site!=3967311
+                    or (not seq and not _available(self.plans,self.mirror,qid))
+                    or [x['scene'] for x in it['playPlan']]!=expected
+                    or [x['scene'] for x in it['scenes']]!=expected):
+                self._finish(s,step)
+                return
+            if seq==255:
+                amount=act['vars'][1]>>4
+                if (amount not in (0,3) or [x['role'] for x in it['scenes']]!=['item-hand-over','reward']
+                        or [(x.get('eventItemId'),x.get('count')) for x in it.get('tradeItems',[])]!=[(2000399,3)]):
+                    self._finish(s,step)
+                    return
+                if not amount:
+                    it=dict(it,headScene=20,scenes=it['scenes'][1:],playPlan=[dict(scene=20,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid==66039 and plan.get('trial'):
             seq=act['seq'] if act else 0

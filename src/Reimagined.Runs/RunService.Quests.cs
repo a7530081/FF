@@ -25,6 +25,17 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (rules.Catalog.Find(66154) is {IsTrial:true} recovery && IsReceiptStation(recovery) &&
+            log.Active.GetValueOrDefault(66154) is {Seq:1,Station:not null} active &&
+            Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1")
+        {
+            // spawns/145.json separate.levelSheet and matching legacyQuest rows.
+            foreach (var (row,x,y,z,yaw) in new[]{(4100865,-332.257,-37.0154,242.573,-1.55524),
+                                                  (4100866,-331.106,-37.058,246.13,-1.64517)})
+                if (active.Credited?.Contains(row)!=true)
+                    result.Add(new(66154,1,row,1177,"\u8725\u8734\u4eba\u7834\u58de\u8005",166,12,145,x,y,z,yaw,null,
+                        "TC Level 145; legacy matching row name and level, timing inferred"));
+        }
         foreach (var (id, progress) in log.Active)
         {
             if (rules.Catalog.Find(id) is not { } q || q.Step(progress.Seq) is not { } step || (!QuestRules.IsK1Step(step) && !QuestRules.RiderAmbush(q,step))) continue;
@@ -106,7 +117,11 @@ public sealed partial class RunService
         bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
         if (envoy && (envoyRead is null || !EnvoyDefinition(q))) return Refuse("accept",questId,"envoy-not-configured");
         bool station = q.Steps.Any(step => step.Type == "station-proof");
-        if (station && (stationRead is null || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        bool recovery=q.Id==66154 && q.IsTrial;
+        if(recovery && (!station || !QuestRules.ReportTrades || q.Step(255)?.ReportTradeNpc!=1003929 ||
+            Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")!="1"))
+            return Refuse("accept",questId,"recovery-not-configured");
+        if (station && ((!recovery && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
