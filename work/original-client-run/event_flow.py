@@ -384,7 +384,13 @@ class NpcTable:
         """Entries to spawn now. standing: always; decor: only when asked; quest-gated: while one of the entry's quests is available, active
         or ready to be reported (implementation_choice; the raw layer-set ids are not interpreted)."""
         out = []
+        # Two Minfilia placements share coordinates. Only switch the trial's own phase.
+        speeches=self.territory==212 and plans is not None and (plans.get(66047) or {}).get('trial')
         for n in self.npcs:
+            if speeches:
+                report=(mirror.active.get(66047) or {}).get('seq')==255
+                if n['instanceId']==(4170055 if report else 4170056):
+                    continue
             p = n['spawn']['policy']
             if p == 'standing' or (p == 'decor' and decor):
                 out.append(n)
@@ -841,6 +847,26 @@ def _exchange_route(flow,s,seq):
     return row
 
 
+# 66047: the gridanian wait site has a Level row but no territorial placement.
+_SPEECHES={(0,1005116):(212,4170055,[0,1]), (1,1003785):(140,3985698,[2]),
+           (2,2001690):(133,4106969,[7]), (2,2001691):(131,4106943,[9]),
+           (2,1001029):(129,4054953,[10,11]), (255,1005122):(212,4170056,[33])}
+
+
+def speech_ready(flow,s,seq,actor,site,head):
+    route=_SPEECHES.get((seq,actor))
+    active=flow.mirror.active.get(66047) or {}
+    kind='eobj' if actor in (2001690,2001691) else 'npc'
+    if (not route or not (flow.plans.get(66047) or {}).get('trial')
+            or (flow.table.territory,site,head)!=(route[0],route[1],route[2][0])
+            or (s.target!=((1<<32)|site) and flow.table.entity_of.get((kind,site))!=s.target)
+            or active.get('seq',0)!=seq):
+        return False
+    if not seq:
+        return _available(flow.plans,flow.mirror,66047)
+    return seq!=2 or (qv is not None and qv.target_done(active,66047,actor) is False)
+
+
 def _disguise_route(flow,session,seq):
     route=_DISGUISE.get((seq,session.ctx['base']))
     active=flow.mirror.active.get(66110) or {}
@@ -1054,6 +1080,22 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==66047 and sst.rules:
+            seq=s.ctx['seq']
+            actor=s.ctx.get('eobj') or s.ctx['base']
+            site=s.ctx.get('eobjInstance') or s.ctx.get('speechSite')
+            op=sst.rules[0]
+            action={0:'accept',255:'complete'}.get(seq,'interact' if s.ctx.get('eobj') else 'talk')
+            if (len(sst.rules)!=1 or not speech_ready(self,s,seq,actor,site,run.it['headScene'])
+                    or (op.get('questId'),op.get('op'),op.get('eobj') or op.get('npc'))!=(66047,action,actor)
+                    or (actor==1001029 and (not s.ctx.get('speechYes') or not run.done))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=site,scene=run.it['headScene'])
+            if seq==2:
+                op.update(result=1)
+            if seq==255:
+                op.update(choice=-1)
         if s.ctx.get('sceneMode')=='exchange' and sst.rules:
             seq=s.ctx['seq']
             route=_exchange_route(self,s,seq)
@@ -1460,6 +1502,13 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
+                if handler==66047 and s.ctx.get('quest')==66047:
+                    if ((scene==10 and list(params)!=[1]) or (scene in (7,9,11) and params)
+                            or (scene==33 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                        self._finish(s,step,result=0)
+                        return step
+                    if scene==10:
+                        s.ctx['speechYes']=True
                 if handler==65879 and scene==51 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
@@ -1695,6 +1744,17 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid==66047 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_SPEECHES.get((seq,base))
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or not it.get('completesStep') or not speech_ready(self,s,seq,base,route[1],it['headScene'])
+                    or [x['scene'] for x in it['playPlan']]!=route[2] or [x['scene'] for x in it['scenes']]!=route[2]):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq,speechSite=route[1])
+            self._scene_begin(s,step,it,it['stepType'])
             return
         if qid==66110 and plan.get('trial'):
             # Five listeners share one count, so consult the host mask before generic counter retalk.

@@ -418,6 +418,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66154 requires recovery actors, event enemies and report trade");
                 continue;
             }
+            if (id==66047 && (!QuestRules.SpeechEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66047.json"))))
+            {
+                say("QUEST TRIAL: 66047 requires all three speech counters, scenes, object interactions and room access");
+                continue;
+            }
             if (id==65879 && (!QuestBattlePrompt.IfritTrial ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65879.json")) ||

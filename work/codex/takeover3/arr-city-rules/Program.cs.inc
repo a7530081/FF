@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,22 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--speeches")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=SpeechCatalog(false);
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+        foreach(var order in SpeechOrders())
+        {
+            var start=Fresh(job,cat,null);
+            RouteLevel(start,job,20);
+            No(start.QuestAccept(Op(),66047,1005116),"missing Ifrit");
+            start.QuestGrant(Op(),[65879]);
+            Environment.SetEnvironmentVariable(QuestVars.AdvanceSwitch,order.StartsWith('g')?"keep":null);
+            SpeechRun(job,cat,order);
+        }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--ifrit")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -553,7 +569,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?IfritCatalog(true):null;
+    var extension=copper?SpeechCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -570,6 +586,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             CheckFirstDungeon(job4,cat4,3);
             RecoveryRun(job4,extension!,permutation++);
             IfritRun(job4,extension!);
+            SpeechRun(job4,extension!,SpeechOrders()[(permutation-1)%6]);
         }
     }
     if(chain)
@@ -5268,6 +5285,129 @@ void CheckSpeeches(string job,string order)
     No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
     Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
+static string[] SpeechOrders()=>["agm","amg","gam","gma","mag","mga"];
+
+QuestCatalog SpeechCatalog(bool chain)
+{
+    if(chain) IfritCatalog(true);
+    string[] switches=["OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_ROOM_WARP","OF_QUEST_VARS"];
+    foreach(var k in switches) Environment.SetEnvironmentVariable(k,"1");
+    Environment.SetEnvironmentVariable(QuestVars.CompleteSwitch,null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66047");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"speeches-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+    {
+        foreach(var k in switches)
+        {
+            Environment.SetEnvironmentVariable(k,"0");
+            Need(Read(k).Find(66047)==null,"speech requires "+k);
+            Environment.SetEnvironmentVariable(k,"1");
+        }
+        Environment.SetEnvironmentVariable(QuestVars.CompleteSwitch,"first");
+        Need(Read("first").Find(66047)==null,"all three speeches required");
+        Environment.SetEnvironmentVariable(QuestVars.CompleteSwitch,null);
+    }
+    var cat=Read("on");
+    Need(plain.Find(66047)==null && cat.Find(66047) is {IsTrial:true,Vars:not null},"speech trial");
+    return cat;
+}
+
+void SpeechRun(string job,QuestCatalog cat,string order)
+{
+    const int id=66047;
+    var s=Fresh(job,cat,null,true);
+    int zone=212;
+    System.Numerics.Vector3 desk=new(39.3147f,1.2148f,.823f),feet=desk;
+    QuestHost Bind()=>new(s,_=>Op(),Console.WriteLine){SpeechTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Bind();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Bind();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int place,int scene,int obj=0,bool cancel=false,int result=1,int choice=-1)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,["eobj"]=obj,
+            ["instance"]=place,["scene"]=scene,["cancelled"]=cancel,["result"]=result,["choice"]=choice};
+        var r=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=r?["reward"];
+        return (bool?)r?["accepted"]==true;
+    }
+    bool Accept(bool cancel=false)=>Send("accept",0,1005116,4170055,0,cancel:cancel);
+    bool Report(bool cancel=false)=>Send("complete",255,1005122,4170056,33,cancel:cancel);
+    Need(!Accept(true) && !Send("accept",0,1005122,4170056,0) && Accept() && !Accept(),"speech offer");
+    Reload();
+    Need(Active().Seq==1 && !Report(),"Tataru required");
+    zone=140;
+    feet=new(-489.8032f,21.4894f,-381.9595f);
+    Need(!Send("talk",1,1003785,3985698,2,cancel:true) && Send("talk",1,1003785,3985698,2),"Tataru");
+    Need(Active().Seq==2 && Active().Vars.Take(2).All(b=>b==0),"briefing must not count as Limsa");
+    var heard=new HashSet<char>();
+    foreach(char c in order)
+    {
+        (int area,int npc,int obj,int site,int scene,System.Numerics.Vector3 point)=c switch
+        {
+            'a'=>(129,1001029,0,4054953,10,new System.Numerics.Vector3(9.193f,20.9808f,-15.1844f)),
+            'g'=>(133,0,2001690,4106969,7,new System.Numerics.Vector3(-49.755f,7.021f,-114.816f)),
+            'm'=>(131,0,2001691,4106943,9,new System.Numerics.Vector3(-5.29f,30f,20.6811f)),
+            _=>throw new InvalidDataException(order)
+        };
+        bool Hear(int? row=null,int? head=null,bool cancel=false,int result=1)=>
+            Send(obj==0?"talk":"interact",2,npc,row??site,head??scene,obj,cancel,result);
+        feet=point;
+        Need(!Hear(),"wrong city");
+        zone=area;
+        feet=point+new System.Numerics.Vector3(9,0,0);
+        Need(!Hear(),"remote speech");
+        var terrain=manorMaps.Map(area)!.Collision;
+        feet=Reimagined.Server.FieldTerritory.Stand(terrain,point,1.5f,2f)
+            ?? throw new InvalidDataException("missing speech floor "+site);
+        if(area==133 && order=="agm" && job=="PGL")
+        {
+            // Test a local approach to the Level-only point using the same movement collision.
+            var floor=feet;
+            bool reached=false;
+            foreach(var dir in new[]{System.Numerics.Vector3.UnitX,-System.Numerics.Vector3.UnitX,
+                System.Numerics.Vector3.UnitZ,-System.Numerics.Vector3.UnitZ})
+            {
+                if(Reimagined.Server.FieldTerritory.Stand(terrain,floor+dir*3,1.5f,2f) is not {} from) continue;
+                var walk=from;
+                for(int i=0;i<60;i++) walk=terrain.Mover.Move(walk,-dir*.05f).Position;
+                if(System.Numerics.Vector3.Distance(walk,floor)>.5f) continue;
+                feet=walk;
+                Console.WriteLine($"PASS speech 4106969 local approach from={from} to={walk} floor={floor}");
+                reached=true;
+                break;
+            }
+            Need(reached,"cannot approach Gridania speech");
+        }
+        Need(!Hear(row:site==4106969?4106943:4106969) && !Hear(head:scene+1) &&
+            !Hear(cancel:true) && !Hear(result:0),"wrong speech confirmation "+c);
+        Need(Active().Seq==2 && Hear(),"valid speech "+c);
+        heard.Add(c);
+        Reload();
+        Need(!Hear(),"duplicate speech "+c);
+        var e=Active();
+        if(heard.Count<3)
+        {
+            int low=heard.Contains('a')?1:0,second=(heard.Contains('g')?16:0)+(heard.Contains('m')?1:0);
+            Need(e.Seq==2 && e.Vars[0]==low && e.Vars[1]==second,"three independent city flags "+order);
+            zone=212;
+            feet=desk;
+            Need(!Report(),"incomplete speech route");
+        }
+        else Need(e.Seq==255,"all speeches heard");
+    }
+    zone=212;
+    feet=desk;
+    Need(!Send("complete",255,1005116,4170055,33) && !Send("complete",255,1005122,4170056,33,choice:0)
+        && !Report(true) && Active().Seq==255,"co-located receiver and cancel");
+    Reload();
+    Need(Report() && (long?)reward?["gil"]==968 && !Report(),"speech report once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Accept(),"speech completion persisted");
+    Console.WriteLine($"PASS speeches {job} order={order} flags, reload and reward");
 }
 
 QuestCatalog IfritCatalog(bool chain)

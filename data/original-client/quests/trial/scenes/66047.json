@@ -1,0 +1,720 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66047,
+ "nativeId": "ManFst300_00511",
+ "name": "英雄之卵",
+ "level": 20,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1005116,
+    "define": "ACTOR0",
+    "name": "敏菲利亞",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT0",
+       "id": 89
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 212,
+    "levelRow": 4170055
+   }
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1003785,
+    "define": "ACTOR1",
+    "name": "塔塔露",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "TATARU"
+     ],
+     "talkLines": 8,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 140,
+    "levelRow": 3985698
+   }
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1001029,
+    "define": "ACTOR5",
+    "name": "贊特海爾",
+    "listenerKind": "npc"
+   },
+   "stepType": "interact-eobj",
+   "trigger": "talk",
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "tradeItems": [],
+   "handsOverItems": false,
+   "startsQuestBattle": null,
+   "needsFadeOrZoneMove": false,
+   "basis": [
+    "SEQ_2/ACTOR5",
+    "speech cutscene identity, empty lead-in omitted if present"
+   ],
+   "confidence": "inferred-objective",
+   "label": "INFERRED timing, live OPEN",
+   "alignCost": null,
+   "headScene": 10,
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": "ret#4 == true",
+       "args": "[1]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "Q1",
+      "ZANTHAEL"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 11,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT5",
+       "id": 92
+      },
+      {
+       "define": "NCUT6",
+       "id": 153
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "playPlan": [
+    {
+     "scene": 10,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 11,
+     "playAfter": 10,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "YesNo confirmed"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "placement": {
+    "territoryId": 129,
+    "levelRow": 4054953
+   }
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 2001690,
+    "define": "EOBJECT0",
+    "name": "指定地點",
+    "listenerKind": "eobj",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "interact-eobj",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT3",
+       "id": 91
+      },
+      {
+       "define": "NCUT4",
+       "id": 152
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "inferred-objective",
+   "basis": [
+    "SEQ_2/EOBJECT0",
+    "speech cutscene identity, empty lead-in omitted if present"
+   ],
+   "alignCost": null,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "INFERRED timing, live OPEN",
+   "placement": {
+    "territoryId": 133,
+    "levelRow": 4106969
+   }
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 2001691,
+    "define": "EOBJECT1",
+    "name": "指定地點",
+    "listenerKind": "eobj",
+    "listenerRow": 5,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "interact-eobj",
+   "headScene": 9,
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "NCUT1",
+       "id": 90
+      },
+      {
+       "define": "NCUT2",
+       "id": 151
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "inferred-objective",
+   "basis": [
+    "SEQ_2/EOBJECT1",
+    "speech cutscene identity, empty lead-in omitted if present"
+   ],
+   "alignCost": null,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 9,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "INFERRED timing, live OPEN",
+   "placement": {
+    "territoryId": 131,
+    "levelRow": 4106943
+   }
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1005122,
+    "define": "ACTOR24",
+    "name": "敏菲利亞",
+    "listenerKind": "npc",
+    "listenerRow": 28,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 33,
+   "scenes": [
+    {
+     "scene": 33,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 6}, {\"expr\": \"ret#6[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 33,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "placement": {
+    "territoryId": 212,
+    "levelRow": 4170056
+   }
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 3,
+   "role": "outside trial"
+  },
+  {
+   "scene": 4,
+   "role": "outside trial"
+  },
+  {
+   "scene": 5,
+   "role": "outside trial"
+  },
+  {
+   "scene": 6,
+   "role": "outside trial"
+  },
+  {
+   "scene": 8,
+   "role": "outside trial"
+  },
+  {
+   "scene": 12,
+   "role": "outside trial"
+  },
+  {
+   "scene": 13,
+   "role": "outside trial"
+  },
+  {
+   "scene": 14,
+   "role": "outside trial"
+  },
+  {
+   "scene": 15,
+   "role": "outside trial"
+  },
+  {
+   "scene": 16,
+   "role": "outside trial"
+  },
+  {
+   "scene": 17,
+   "role": "outside trial"
+  },
+  {
+   "scene": 18,
+   "role": "outside trial"
+  },
+  {
+   "scene": 19,
+   "role": "outside trial"
+  },
+  {
+   "scene": 20,
+   "role": "outside trial"
+  },
+  {
+   "scene": 21,
+   "role": "outside trial"
+  },
+  {
+   "scene": 22,
+   "role": "outside trial"
+  },
+  {
+   "scene": 23,
+   "role": "outside trial"
+  },
+  {
+   "scene": 24,
+   "role": "outside trial"
+  },
+  {
+   "scene": 25,
+   "role": "outside trial"
+  },
+  {
+   "scene": 26,
+   "role": "outside trial"
+  },
+  {
+   "scene": 27,
+   "role": "outside trial"
+  },
+  {
+   "scene": 28,
+   "role": "outside trial"
+  },
+  {
+   "scene": 29,
+   "role": "outside trial"
+  },
+  {
+   "scene": 30,
+   "role": "outside trial"
+  },
+  {
+   "scene": 31,
+   "role": "outside trial"
+  },
+  {
+   "scene": 32,
+   "role": "outside trial"
+  },
+  {
+   "scene": 34,
+   "role": "outside trial"
+  },
+  {
+   "scene": 35,
+   "role": "outside trial"
+  },
+  {
+   "scene": 36,
+   "role": "outside trial"
+  },
+  {
+   "scene": 37,
+   "role": "outside trial"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": null,
+ "previousBuildDisagreements": [],
+ "override": "66047 trial only. Scene 34 has no confirmed trigger.",
+ "sapphireReferenceChain": {
+  "0": [
+   1
+  ],
+  "10": [
+   11
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": [],
+ "e25cStaticRefinement": {
+  "tool": "work/e25c/tools/scene_event_order.py",
+  "refined": 0,
+  "created": 0,
+  "completesStepByAreaTarget": 0,
+  "readinessBefore": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    2
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "rules": [
+   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
+   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
+   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
+   "completesStep also for role area-target"
+  ],
+  "note": "see e25cPrevious / e25cCreated per interaction"
+ }
+}

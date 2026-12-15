@@ -173,6 +173,7 @@ public sealed class QuestCatalog
             Battles.Served(q.Id) && q.Step(2) is {Type:"quest-battle",QuestBattleId:45} wait &&
             wait.TargetEobjPlacements.SetEquals([(2001592,4092602)]) &&
             q.Step(4) is {Type:"instance-entry",DutyClearCfcId:56} && q.InstanceCfcIds.SequenceEqual([56]) :
+        capability=="eobj-interact" && q is {Id:66047,IsTrial:true} ? QuestRules.SpeechReady(q) :
         capability=="eobj-interact" && q is {Id:66158,IsTrial:true} ? LeafletReady(q) :
         capability=="eobj-interact" && q is {Id:66156,IsTrial:true} ? BurialReady(q) :
         capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
@@ -555,6 +556,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==66047 && q.IsTrial && !SpeechReady(q)) return "speech-unavailable";
         if (q.Id==65808 && ExchangeOn && !ExchangeReady(q)) return "exchange-unavailable";
         if (q.Id==65856 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
             q.Trade?.At(2) is not {PerNpc:true,Need:4,ItemVar:"UI8CL",Counter:"UI8AH"} ||
@@ -986,6 +988,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        // Tataru and Limsa both use UI8AL. Never carry briefing credit into a speech.
+        if (q.Id==66047 && q.IsTrial && p.Seq==2)
+            p.Counters["UI8AL"]=p.Counters["UI8BH"]=p.Counters["UI8BL"]=0;
         // GetEventItems switches from BL to BH after both objectives. BH was the defeat count.
         if (q.IsTrial && q.Id==69391 && p.Seq is 2 or 255) p.Counters["UI8BH"]=1;
         // Only the pouch is collected. The other object is a repeatable clue.
@@ -1372,6 +1377,16 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     // The Limsa speech is addressed to an NPC. The other two use event objects.
     // Reject missing or disabled rule 8 data instead of treating the first speech as all three.
+    public static bool SpeechEnabled => QuestVars.On && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_ROOM_WARP")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1";
+
+    internal static bool SpeechReady(QuestDef q) =>
+        SpeechEnabled && q.Previous.SequenceEqual([65879]) && q.IssuerNpc==1005116 && q.ReceiverNpc==1005122 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,255]) && q.Step(1) is {Type:"talk",TargetNpcs:[1003785]} &&
+        q.Step(2) is {} speech && SpeechTargets(q,speech) && q.Step(255) is {Type:"report",TargetNpcs:[1005122]} &&
+        q.Rewards.OptionalItems.Count==0;
+
     private static bool SpeechTargets(QuestDef q, QuestStepDef st) =>
         st.Type == "interact-eobj" && st.TargetNpcs.SequenceEqual([1001029]) &&
         st.TargetEobjPlacements.SetEquals([(2001690,4106969),(2001691,4106943)]) &&
@@ -1677,6 +1692,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==66047 && q.IsTrial && (!SpeechReady(q) || npc!=1005122)) return "speech-report-unavailable";
         if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
         if (q.Id==66154 && q.IsTrial && (!ReportTrades || p.ReportTradeConfirmed!=1003929 ||

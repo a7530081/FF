@@ -69,6 +69,12 @@ def probe():
         exchange=configs[city+'-exchange']
         configs[city+'-ifrit']=dict(exchange,OF_QUEST_TRIAL=exchange['OF_QUEST_TRIAL']+',65879',OF_QB45='1',
             OF_QB_PROMPT='1',OF_QUEST_BATTLE='instance',OF_DUTY='1',OF_DUTY_COMBAT='1')
+        ifrit=configs[city+'-ifrit']
+        configs[city+'-speeches']=dict(ifrit,OF_QUEST_TRIAL=ifrit['OF_QUEST_TRIAL']+',66047')
+    # First unsupported station to probe, including both introductory entries.
+    # At the company fork keep every alternative instead of overwriting by position.
+    shared_end={'sastasha':28,'tamtara':30,'copperbell':33,'recovery':35,'burial':36,
+                'camp':38,'disguise':40,'exchange':40,'ifrit':41,'speeches':42}
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -84,7 +90,16 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,(42 if city=="uldah" else 41) if profile.endswith("-ifrit") else (41 if city=="uldah" else 40) if profile.endswith(("-disguise","-exchange")) else (39 if city=="uldah" else 38) if profile.endswith("-camp") else (37 if city=="uldah" else 36) if profile.endswith("-burial") else (36 if city=="uldah" else 35) if profile.endswith("-recovery") else (34 if city=="uldah" else 33) if profile.endswith("-copperbell") else (31 if city=="uldah" else 30) if profile.endswith("-tamtara") else (29 if city=="uldah" else 28) if profile.endswith("-sastasha") else 27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
+                suffix=profile.split('-',1)[-1]
+                if suffix in shared_end:
+                    end=shared_end[suffix]+int(city=='uldah')
+                else:
+                    end=27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13
+                route=[seq[1],intro]+[seq[x] for x in range(3,end)]
+                if suffix=='speeches':
+                    fork=sorted(x['id'] for x in rows if x['cities'].get(city)==end-1)
+                    assert fork==[66216,66217,66218],fork
+                    route[-1]=fork[0]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -120,6 +135,10 @@ def probe():
                 if profile=='uldah-baron':
                     assert done[-4:]==[69389,65868,65869,65870],done
                     want=(18,65872)
+                if suffix=='speeches':
+                    assert done[-3:]==[65808,65879,66047],done
+                    assert all(not plans.get(i) and not ev._available(plans,mirror,i) for i in fork)
+                    want=(41 if city=='uldah' else 40,66216)
                 if profile.endswith('-ifrit'):
                     assert done[-3:]==[66110,65808,65879],done
                     want=(40 if city=='uldah' else 39,66047)
@@ -170,7 +189,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==124
-    print('PASS 124 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==132
+    print('PASS 132 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 65917, 65923, 65939, 65951, 66002, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -328,7 +328,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -405,6 +405,10 @@ def spawn_objects(front):
             for o in entry.get('eventObjects', []):
                 if o['seq'] != act['seq']:
                     continue
+                if qid==66047:
+                    import quest_vars
+                    if quest_vars.target_done(act,qid,o['eobjBaseId']) is not False:
+                        continue
                 if ship:
                     row = SHIP_PARTS.get(o['eobjBaseId'])
                     if not row or act['vars'][row[4]] & (15 * row[5]):
@@ -478,7 +482,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -874,6 +878,12 @@ def route_quest_eobj(flow, s, step, entry):
                 it.get('pendingArrival') != dict(origin=flow.table.territory,destination=leg[1],levelRow=inst) or
                 (flow.table.territory,base,inst,[x['scene'] for x in scenes])!=(leg[0],leg[2],leg[3],leg[4])):
             return stop('wrong envoy leg')
+    elif qid==66047:
+        if (not encounter_entry(flow.plans,qid) or st['type']!='interact-eobj' or seq!=2
+                or not it.get('completesStep') or len(scenes)!=1 or scenes[0]['role']!='cutscene'
+                or [p['scene'] for p in it['playPlan']]!=[scenes[0]['scene']]
+                or not evf.speech_ready(flow,s,seq,base,inst,scenes[0]['scene'])):
+            return stop('wrong speech site or already credited')
     elif qid == 65879:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(145,2,2001592,4092602)
                 or st['type']!='quest-battle' or act['vars'][0]&15 or it.get('completesStep')

@@ -172,6 +172,12 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
             log('TRIAL 65951 needs all ship part gates and scenes')
             continue
+        if qid==66047 and (any(os.environ.get(k)!='1' for k in (
+                'OF_ROOM_WARP','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))
+                or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66047.json'))):
+            log('TRIAL 66047 requires all three speeches and both waiting sites')
+            continue
         if qid==66110 and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_SCENES_NEW','OF_QUEST_VARS'))
                 or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66110.json'))):
@@ -613,6 +619,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==66047 and st['seq']==2:
+                continue  # Two waiting sites plus the Limsa NPC, not a single mandatory NPC.
             if qid==66158 and st['seq']==2 and st['type']=='interact-eobj':
                 continue
             if qid==66156 and st['seq'] in (2,3) and st['type']=='interact-eobj':

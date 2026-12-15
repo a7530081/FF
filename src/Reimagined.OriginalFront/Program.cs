@@ -293,6 +293,7 @@ public sealed class Bridge : IDisposable
                 OreTrial = quests.Find(65843)?.IsTrial == true,
                 StoneTrial = quests.Find(66039)?.IsTrial == true,
                 RecoveryTrial = quests.Find(66154)?.IsTrial == true,
+                SpeechTrial = quests.Find(66047)?.IsTrial==true,
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
                 CampRescueTrial = quests.Find(66157)?.IsTrial == true,

@@ -55,6 +55,31 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool SpeechTrial { get; init; }
+
+    private bool SpeechSite(string action,JsonObject m)
+    {
+        if (!SpeechTrial || !QuestRules.SpeechEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eventItem"] is not (null or 0) || action=="complete" && (int?)m["choice"]!=-1) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        if (seq==2 && I("result")!=1) return false;
+        System.Numerics.Vector3? point=(zone,action,seq,I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            (212,"accept",0,1005116,0,4170055,0) or (212,"complete",255,1005122,0,4170056,33)
+                =>new(39.315f,1.215f,.823f),
+            (140,"talk",1,1003785,0,3985698,2)=>new(-489.803f,21.489f,-381.96f),
+            (133,"interact",2,0,2001690,4106969,7)=>new(-49.755f,7.021f,-114.816f),
+            (131,"interact",2,0,2001691,4106943,9)=>new(-5.29f,30f,20.681f),
+            (129,"talk",2,1001029,0,4054953,10)=>new(9.193f,20.981f,-15.184f),
+            _=>null
+        };
+        // All orders share the same sequence. Credit checks the persistent target set.
+        return point.HasValue && System.Numerics.Vector3.DistanceSquared(feet,point.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66047 && e.Seq==seq));
+    }
+
     internal bool IfritTrial { get; init; }
     private bool IfritSite(string action,JsonObject m)
     {
@@ -413,6 +438,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
                         _ when q==65808 && QuestRules.ExchangeOn && name!="abandon" && !ExchangeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-exchange-site-or-item",null,false,false,null,[]),
+                        _ when q==66047 && name!="abandon" && !SpeechSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-speech-site",null,false,false,null,[]),
                         _ when q==65879 && name!="abandon" && !IfritSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-ifrit-site",null,false,false,null,[]),
                         _ when q==66110 && name!="abandon" && !DisguiseSite(name,m) =>

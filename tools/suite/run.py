@@ -208,6 +208,8 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp)])
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
+    dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
+           [ROOT, os.path.abspath(tmp), '--speeches'])
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
     dotnet('ArrExchange', 'Reimagined.ArrCities.Checks', 'fast', '65808 two different trade items, room and reload after turn-in',
@@ -220,7 +222,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--burial'])
     dotnet('ArrRecovery', 'Reimagined.ArrCities.Checks', 'fast', '66154 site orders, encounter deaths, trade and 66155',
            [ROOT, os.path.abspath(tmp), '--recovery'])
-    dotnet('ArrCopperbell', 'Reimagined.ArrCities.Checks', 'fast', 'Three dungeons, Copperbell and post-duty QB44 through 66046',
+    dotnet('ArrCopperbell', 'Reimagined.ArrCities.Checks', 'fast', 'Three dungeons, camp, QB45, Ifrit and three city speeches through 66047',
            [ROOT, os.path.abspath(tmp), '--copperbell'])
     dotnet('ArrTamTara', 'Reimagined.ArrCities.Checks', 'fast', 'Carry Sastasha party through 66213, field credit and 66214',
            [ROOT, os.path.abspath(tmp), '--tam-tara'])
@@ -637,7 +639,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',
