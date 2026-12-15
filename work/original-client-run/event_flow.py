@@ -298,6 +298,10 @@ class QuestMirror:
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
+        if q==66110 and self.active[q]['seq']==1:
+            # Host-only deduplication mask, never packed into the client's six variable bytes.
+            self.active[q]['campTalkMask']=(e.get('counters') or {}).get('campTalkMask',0)
+
     def clear(self, qid):
         self.active.pop(qid, None)
 
@@ -803,6 +807,36 @@ def _camp_ready(flow,qid,seq,target,site):
     return active['vars'][1]>>4==int(seq in (3,4))
 
 
+# (sequence, actor) -> placement, scene path when equipped, host-only credit bit.
+_DISGUISE={
+    (0,1003929):(3967311,[0,1],0),
+    (1,1003947):(3994670,[2,3],1), (1,1004325):(4102245,[5,6],2),
+    (1,1004327):(4102248,[8,9],4), (1,1004506):(4091628,[11,12],8),
+    (1,1004556):(4092796,[14,15],16),
+    (2,1004324):(4102241,[19],0), (3,1004330):(4102255,[20,21],0),
+    (255,1005116):(4170055,[24],0)}
+
+
+def _disguise_route(flow,session,seq):
+    route=_DISGUISE.get((seq,session.ctx['base']))
+    active=flow.mirror.active.get(66110) or {}
+    if (not route or flow.table.territory!=(212 if seq==255 else 145)
+            or active.get('seq',0)!=seq or not (flow.plans.get(66110) or {}).get('trial')
+            or (not seq and not _available(flow.plans,flow.mirror,66110))):
+        return None
+    site,path,bit=route
+    if session.target!=((1<<32)|site) and flow.table.entity_of.get(('npc',site))!=session.target:
+        return None
+    if bit:
+        mask=active.get('campTalkMask',0)
+        if (type(mask)!=int or not 0<=mask<32 or mask&bit
+                or mask.bit_count()!=(active['vars'][0]&15)):
+            return None
+    equipped=getattr(flow,'equipped_item',lambda slot:0)
+    wearing=seq not in (1,3) or (equipped(3),equipped(6))==(2995,3306)
+    return site,path,wearing
+
+
 class EventFlow:
     """One per zone connection. Feed it client events; it returns Steps."""
 
@@ -992,6 +1026,18 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==66110 and sst.rules:
+            seq=s.ctx['seq']
+            route=_disguise_route(self,s,seq)
+            op=sst.rules[0]
+            action={0:'accept',255:'complete'}.get(seq,'talk')
+            if (not route or not route[2] or not run.it['completesStep'] or run.it['headScene']!=route[1][0]
+                    or len(sst.rules)!=1 or (op.get('questId'),op.get('npc'),op.get('op'))!=(66110,s.ctx['base'],action)):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[0],scene=route[1][0])
+            if seq==255:
+                op.update(choice=-1)
         if s.ctx.get('quest') in _CAMP_ROUTES and sst.rules:
             qid,seq=s.ctx['quest'],s.ctx['seq']
             action,actor,site,plan=_CAMP_ROUTES[qid][seq]
@@ -1351,6 +1397,9 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if handler==66110 and scene==24 and list(params) not in ([1],[1,0],[1,0xffffffff]):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler in _CAMP_ROUTES and ((handler==66158 and scene==2 and params)
                         or (scene==17 and len(params)!=2)):
                     self._finish(s,step,result=0)
@@ -1564,6 +1613,28 @@ class EventFlow:
             return
         act = self.mirror.active.get(qid)
         if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
+            return
+        if qid==66110 and plan.get('trial'):
+            # Five listeners share one count, so consult the host mask before generic counter retalk.
+            seq=act['seq'] if act else 0
+            route=_disguise_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and route else None
+            if (not it or not it['completesStep'] or [x['scene'] for x in it['playPlan']]!=route[1]
+                    or [x['scene'] for x in it['scenes']]!=route[1]):
+                self._finish(s,step)
+                return
+            if not route[2]:
+                path=it.get('undressedPlan') or []
+                reminders=it.get('undressedScenes') or []
+                expected=[route[1][0],route[1][1]+1]
+                if ([x['scene'] for x in path]!=expected or [x['scene'] for x in reminders]!=expected
+                        or any(x['role']!='talk' for x in reminders)):
+                    self._finish(s,step)
+                    return
+                it=dict(it,playPlan=path,scenes=reminders,completesStep=False,
+                        nextSequenceOnComplete=None,hasCutscene=False)
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,self.plans.step(qid,seq)['type'])
             return
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return

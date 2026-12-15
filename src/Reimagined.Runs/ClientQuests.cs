@@ -513,7 +513,21 @@ public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
 
-    public static QuestEntry View(int questId, QuestProgress p) => new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), new(p.Counters)) { ReportEmoteConfirmed = p.ReportEmoteConfirmed };
+    public static QuestEntry View(int questId, QuestProgress p)
+    {
+        var counters=new SortedDictionary<string,int>(p.Counters);
+        // UI8AL is shared. Rebuild the private front-end mask on every sync without
+        // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66110 && p.Seq==1)
+        {
+            int mask=0;
+            int[] villagers=[1003947,1004325,1004327,1004506,1004556];
+            for (int i=0;i<villagers.Length;i++)
+                if (p.Credited?.Contains(villagers[i])==true) mask|=1<<i;
+            counters["campTalkMask"]=mask;
+        }
+        return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters) { ReportEmoteConfirmed = p.ReportEmoteConfirmed };
+    }
 
     // Initial enlistment only. A transfer or conflicting history cannot be inferred from these flags.
     public static int InitialCompany(IEnumerable<int>? completed)

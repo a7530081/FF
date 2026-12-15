@@ -386,6 +386,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==66110 && (!Reimagined.Runs.QuestVars.On || !Reimagined.Runs.QuestVars.CompleteAll ||
+                Environment.GetEnvironmentVariable("OF_ROOM_WARP")!="1" || Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66110.json"))))
+            {
+                say("QUEST TRIAL: 66110 requires room access, scenes and distinct villager counters");
+                continue;
+            }
             if (id is 66157 or 66158 &&
                 (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                  !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json")) ||

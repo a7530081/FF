@@ -366,6 +366,7 @@ public sealed partial class RunService
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
         if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
+        if (q.Id==66110 && !DisguiseReady(q)) return Refuse("complete",questId,"disguise-not-configured");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("complete",questId,"severin-not-configured");
         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
         var optional = q.Rewards.OptionalItems;

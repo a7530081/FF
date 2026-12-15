@@ -33,6 +33,35 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    internal bool DisguiseTrial { get; init; }
+
+    // The trial uses the first scene in each inferred conversation. Only the current
+    // placement in reach can grant credit. RunService checks both equipped slots.
+    private bool DisguiseSite(string action,JsonObject m)
+    {
+        if (!DisguiseTrial || FieldPosition?.Invoke() is not {} feet || CurrentTerritory?.Invoke() is not {} zone ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is >0 || (int?)m["eventItem"] is >0 ||
+            (action=="complete" && (int?)m["choice"]!=-1)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? point=(zone,action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            (145,"accept",0,1003929,3967311,0)=>new(-378.653f,-55.772f,106.798f),
+            (145,"talk",1,1003947,3994670,2)=>new(-369.192f,-57.08f,140.07f),
+            (145,"talk",1,1004325,4102245,5)=>new(-402.457f,-57.084f,131.823f),
+            (145,"talk",1,1004327,4102248,8)=>new(-412.026f,-48.173f,102.626f),
+            (145,"talk",1,1004506,4091628,11)=>new(-416.624f,-54.154f,96.434f),
+            (145,"talk",1,1004556,4092796,14)=>new(-394.858f,-57.3f,173.327f),
+            (145,"talk",2,1004324,4102241,19)=>new(-377.648f,-55.754f,108.197f),
+            (145,"talk",3,1004330,4102255,20)=>new(-221.451f,-30.073f,200.164f),
+            (212,"complete",255,1005116,4170055,24)=>new(39.315f,1.215f,.823f),
+            _=>null
+        };
+        return point.HasValue && System.Numerics.Vector3.DistanceSquared(feet,point.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66110 && e.Seq==seq));
+    }
+
     internal bool CampRescueTrial { get; init; }
     internal bool LeafletTrial { get; init; }
     private bool CampSite(int q,string action,JsonObject m)
@@ -333,6 +362,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                                 ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381) or
                                  (66164,130,1001353,3146810,1,2000396))) =>
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
+                        _ when q==66110 && name!="abandon" && !DisguiseSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-disguise-site",null,false,false,null,[]),
                         _ when q is 66157 or 66158 && name is "accept" or "talk" or "interact" or "hand-over" or "complete" or "range" &&
                             !CampSite(q,name,m) => new QuestOutcome(name,q,false,"invalid-camp-site",null,false,false,null,[]),
                         "range" when q==66157 => runs.CampRescue(op("camp-range"),name,I("levelRow")),

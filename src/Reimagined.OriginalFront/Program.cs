@@ -282,11 +282,14 @@ public sealed class Bridge : IDisposable
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
+            bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
+            if (disguiseTrial) runs.EnableDisguiseTrial();
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
                 OreTrial = quests.Find(65843)?.IsTrial == true,
                 StoneTrial = quests.Find(66039)?.IsTrial == true,
                 RecoveryTrial = quests.Find(66154)?.IsTrial == true,
+                DisguiseTrial = disguiseTrial,
                 CampRescueTrial = quests.Find(66157)?.IsTrial == true,
                 LeafletTrial = quests.Find(66158)?.IsTrial == true,
                 BurialTrial = quests.Find(66156)?.IsTrial == true,

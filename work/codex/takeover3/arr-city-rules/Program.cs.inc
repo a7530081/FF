@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -420,6 +420,22 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--disguise")
+{
+    var cat=RecoveryCatalog(false);
+    CheckOutfitCapacity(cat);
+    int index=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,19);
+        start.EnableDisguiseTrial();
+        No(start.QuestAccept(Op(),66110,1003929),"missing leaflet");
+        start.QuestGrant(Op(),[66158]);
+        DisguiseRun(job,cat,index++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--camp-rescue")
 {
@@ -6097,6 +6113,124 @@ void CheckRescue(string job,string order)
     Need(saved.Completed.Contains(id) && saved.Completed.Contains(next) && saved.Active.Count==0,"rescue persisted");
 }
 
+void CheckOutfitCapacity(QuestCatalog cat)
+{
+    var s=Fresh("PGL",cat,null);
+    RouteLevel(s,"PGL",19);
+    s.QuestGrant(Op(),[66158]);
+    s.EnableDisguiseTrial();
+    int Empty(int c)=>InvContainers.Capacity(c)-s.GetInventorySnapshot(Op()).Slots.Count(x=>x.Container==c && x.ItemId!=0);
+    int Filler(int slot)=>items.Rows.Values.First(r=>r.Slots.Count==1 && r.Slots[0]==slot && !r.Unique &&
+        r.Stack==1 && r.Id is not (2995 or 3306)).Id;
+    foreach(int slot in new[]{3,6})
+        Need(s.GrantItem(Op(),Filler(slot),Empty(InvContainers.ArmouryForSlot(slot))).Result.Accepted,"fill armoury");
+    Need(s.GrantItem(Op(),Filler(3),InvContainers.Bags.Sum(Empty)-1).Result.Accepted,"leave one space");
+    Need(InvContainers.Bags.Sum(Empty)==1 && s.QuestAccept(Op(),66110,1003929).Reason=="disguise-bag-full","outfit capacity");
+    s=Fresh("PGL",cat,null,true);
+    Need(!s.GetInventorySnapshot(Op()).Slots.Any(x=>x.ItemId is 2995 or 3306) &&
+        !s.GetQuestSnapshot(Op()).Active.Any(x=>x.Quest==66110),"no partial outfit or quest");
+    Console.WriteLine("PASS outfit atomic with one bag slot and both armoury tabs full");
+}
+
+void DisguiseRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66110;
+    var s=Fresh(job,cat,null,true);
+    int zone=145;
+    (int npc,int site,int seq,int scene,System.Numerics.Vector3 point)[] stops=[
+        (1003929,3967311,0,0,new(-378.6526f,-55.7717f,106.7979f)),
+        (1003947,3994670,1,2,new(-369.192f,-57.08f,140.0703f)),
+        (1004325,4102245,1,5,new(-402.4567f,-57.0841f,131.8226f)),
+        (1004327,4102248,1,8,new(-412.0263f,-48.1727f,102.6255f)),
+        (1004506,4091628,1,11,new(-416.6237f,-54.1543f,96.4339f)),
+        (1004556,4092796,1,14,new(-394.8577f,-57.3001f,173.3271f)),
+        (1004324,4102241,2,19,new(-377.6485f,-55.7541f,108.1974f)),
+        (1004330,4102255,3,20,new(-221.4508f,-30.0727f,200.1641f)),
+        (1005116,4170055,255,24,new(39.3147f,1.2148f,.823f))];
+    var feet=stops[0].point;
+    QuestHost Bind()
+    {
+        s.EnableDisguiseTrial();
+        return new QuestHost(s,_=>Op(),Console.WriteLine){DisguiseTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    }
+    var host=Bind();
+    void Reload(){s=Fresh(job,cat,null,true);host=Bind();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(int n,int? scene=null,bool cancel=false,int? site=null,int choice=-1)
+    {
+        var p=stops[n];
+        var msg=new JsonObject{["type"]="quest-op",["op"]=n==0?"accept":n==8?"complete":"talk",["questId"]=id,
+            ["seq"]=p.seq,["npc"]=p.npc,["instance"]=site??p.site,["scene"]=scene??p.scene,["choice"]=choice,["cancelled"]=cancel};
+        var result=JsonSerializer.SerializeToNode(host.Handle(msg));
+        reward=result?["reward"];
+        return (bool?)result?["accepted"]==true;
+    }
+    SlotChange Find(int item)=>s.GetInventorySnapshot(Op()).Slots.Single(x=>x.ItemId==item);
+    void Wear(int item,int slot)
+    {
+        var src=Find(item);
+        var worn=s.GetInventorySnapshot(Op()).Slots.SingleOrDefault(x=>x.Container==1000 && x.Slot==slot)?.ItemId ?? 0;
+        var move=s.InventoryOperate(Op(),new InventoryRequest(worn==0 ? "move" : "exchange",src.Container,src.Slot,
+            SrcItem:item,DstContainer:1000,DstSlot:slot,DstItem:worn));
+        Need(move.Result.Accepted,"wear outfit: "+move.Result.Reason);
+    }
+    void RemoveShirt()
+    {
+        var used=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId!=0).Select(x=>(x.Container,x.Slot)).ToHashSet();
+        var empty=InvContainers.Bags.SelectMany(bag=>Enumerable.Range(0,InvContainers.BagSize).Select(i=>(bag,i)))
+            .First(cell=>!used.Contains(cell));
+        Need(s.InventoryOperate(Op(),new InventoryRequest("move",1000,3,SrcItem:2995,
+            DstContainer:empty.bag,DstSlot:empty.i)).Result.Accepted,"remove disguise");
+    }
+    Need(!Send(0,cancel:true) && !Send(0,site:4102241) && Send(0),"accept disguise");
+    Need(reward?["loot"]?["changed"]?.AsArray().Select(x=>(int)x!["item"]!).Order().SequenceEqual([2995,3306])==true,
+        "two inventory changes");
+    Reload();
+    Need(!Send(0) && Active().Seq==1 && Find(2995).Quantity==1 && Find(3306).Quantity==1,"no reissue");
+    var order=Enumerable.Range(0,5).Select(i=>1+(4+index+i*(index%4+1))%5).ToArray();
+    feet=stops[order[0]].point;
+    Need(!Send(order[0]),"outfit only owned");
+    Wear(2995,3);
+    Need(!Send(order[0]),"no trousers");
+    Wear(3306,6);
+    int mask=0;
+    for(int i=0;i<5;i++)
+    {
+        int n=order[i];
+        feet=stops[n].point+new System.Numerics.Vector3(8,0,0);
+        Need(!Send(n),"far interview");
+        feet=stops[n].point;
+        if(i==2)
+        {
+            RemoveShirt();
+            Need(!Send(n),"shirt removed after reload");
+            Wear(2995,3);
+        }
+        Need(!Send(n,stops[n].scene+2) && !Send(n,cancel:true) && Send(n),"interview "+n);
+        mask|=1<<(n-1);
+        if(i==1) Reload();
+        Need(!Send(n),"repeat interview");
+        var e=Active();
+        Need(i==4 ? e.Seq==2 : e.Seq==1 && e.Counters["UI8AL"]==i+1 && e.Counters["campTalkMask"]==mask,"interview credit");
+    }
+    RemoveShirt();
+    feet=stops[6].point;
+    Need(Send(6),"briefing does not require outfit");
+    feet=stops[7].point;
+    Need(!Send(7,22) && !Send(7),"second meeting needs outfit");
+    Wear(2995,3);
+    Need(!Send(7,22) && !Send(7,cancel:true) && Send(7) && Active().Seq==255,"meeting");
+    Reload();
+    feet=stops[8].point;
+    Need(!Send(8),"wrong territory");
+    zone=212;
+    Need(!Send(8,choice:0) && !Send(8,cancel:true) && Send(8) && (long?)reward?["gil"]==453,"report");
+    Reload();
+    Need(!Send(8) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"one report");
+    Console.WriteLine($"PASS disguise {job} order={string.Join(",",order)} reload, outfit, interviews, report");
+}
+
 void CampRun(string job,QuestCatalog cat,int index)
 {
     const int rescue=66157, leaflet=66158, giver=1003929, desk=3967311;
@@ -6400,7 +6534,8 @@ QuestCatalog RecoveryCatalog(bool includeDungeons)
 {
     foreach(var key in new[]{"OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_TRADE_MULTI","OF_QUEST_VARS"})
         Environment.SetEnvironmentVariable(key,"1");
-    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(includeDungeons?"65781,66213,66196,":"")+"66154,66156,66157,66158");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(includeDungeons?"65781,66213,66196,":"")+"66154,66156,66157,66158,66110");
+    Environment.SetEnvironmentVariable("OF_ROOM_WARP","1");
     Environment.SetEnvironmentVariable("OF_QUEST_RANGE","1");
     Environment.SetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK","1");
     Environment.SetEnvironmentVariable("OF_QUEST_EOBJ","1");
@@ -6420,7 +6555,11 @@ QuestCatalog RecoveryCatalog(bool includeDungeons)
     Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","0");
     Need(plain.Find(66158)==null && ReadRecovery("leaflet-off").Find(66158)==null,"handover required");
     Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","1");
+    Environment.SetEnvironmentVariable("OF_ROOM_WARP","0");
+    Need(plain.Find(66110)==null && ReadRecovery("disguise-off").Find(66110)==null,"room required");
+    Environment.SetEnvironmentVariable("OF_ROOM_WARP","1");
     var catalog=ReadRecovery("recovery-on");
+    Need(catalog.Find(66110) is {IsTrial:true,Vars:not null},"disguise trial");
     Need(catalog.Find(66157) is {IsTrial:true} && catalog.Find(66158) is {IsTrial:true},"camp trials");
     Need(catalog.Find(66156) is {IsTrial:true,Vars:not null},"burial enabled");
     Need(catalog.Find(66154) is {IsTrial:true} def && def.Step(1) is {Type:"station-proof",Kills.Count:0},"recovery enabled");
@@ -6549,6 +6688,7 @@ void RecoveryRun(string job,QuestCatalog cat,int permutation)
     Console.WriteLine($"PASS recovery {job} order={order} combat={permutation<6} through 66155");
     BurialRun(job,cat,permutation);
     CampRun(job,cat,permutation);
+    DisguiseRun(job,cat,permutation);
 }
 
 void CheckRecovery(string job,string order)

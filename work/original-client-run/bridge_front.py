@@ -1104,6 +1104,14 @@ class BridgeConn(e3.E3):
     def _events_rules(self, m):
         if self.evflow is None:
             return
+        # EventFlow already emits loot packets. Mirror the accepted disguise grant without sending it twice.
+        if (m.get('type')=='quest-result' and m.get('questId')==66110 and m.get('op')=='accept'
+                and m.get('accepted') and (self.evflow.plans.get(66110) or {}).get('trial')
+                and self.inv_mirror is not None):
+            loot=(m.get('reward') or {}).get('loot') or {}
+            if loot.get('accepted',True):
+                # Quest grants carry a placeholder itemLevel=0. Nothing was equipped.
+                self.inv_mirror.apply(loot.get('changed',[]))
         self._events_apply(self.evflow.on_rules(m))
         if qtr is not None and qtr.enabled():      # E26-testplay: trial after-step move (after the EventFinish release)
             qtr.after_rules(self, m)

@@ -172,6 +172,11 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
             log('TRIAL 65951 needs all ship part gates and scenes')
             continue
+        if qid==66110 and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_SCENES_NEW','OF_QUEST_VARS'))
+                or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66110.json'))):
+            log('TRIAL 66110 needs all five conversations, disguise scenes and room warp')
+            continue
         if qid in (66157,66158):
             required = ('OF_SCENES_NEW','OF_QUEST_VARS') + (
                 ('OF_QUEST_EVENT_ENEMIES','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK') if qid==66157 else
