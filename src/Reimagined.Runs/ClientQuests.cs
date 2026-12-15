@@ -533,6 +533,17 @@ public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
 
+    public static bool TavernOn => Environment.GetEnvironmentVariable("OF_TAVERN")=="1";
+
+    // Keep the original playable catalog entry. The older isolated proof fixture
+    // uses a different step type and still receives its own simulated receipts.
+    internal static bool TavernRoute(QuestDef q) => q.Id==69395 && q.Step(1)?.Type=="talk";
+    internal static bool TavernReady(QuestDef q) => TavernOn && TavernRoute(q) && QuestVars.On && QuestVars.SeedOn &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" && q.Previous.SequenceEqual([66261]) &&
+        q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,255]) &&
+        q.Step(1) is {TargetNpcs:[1002934]} && q.Step(255) is {Type:"report",TargetNpcs:[1000590]} &&
+        q.Vars?.At(1)?.Items is [{EventItemId:2003006,Var:"UI8BH"}] && q.Trade==null;
+
     public static bool MushroomsEnabled => ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         Environment.GetEnvironmentVariable("OF_MUSHROOMS")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1";
@@ -622,6 +633,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
         if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
+        if (TavernOn && TavernRoute(q) && (!TavernReady(q) || log.Active.ContainsKey(66262))) return "tavern-unavailable";
         if (q.Id==66047 && q.IsTrial && !SpeechReady(q)) return "speech-unavailable";
         if (q.Id==65808 && ExchangeOn && !ExchangeReady(q)) return "exchange-unavailable";
         if (q.Id==65856 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
@@ -1055,6 +1067,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        // The keep variant must not restore the used bucket or its completed objective.
+        if (TavernRoute(q) && TavernOn && p.Seq==255)
+        {
+            p.Counters.Remove("UI8BH");
+            p.Counters.Remove("UI8AL");
+        }
         if (q.Id==66255 && q.IsTrial && p.Seq is 2 or 3) p.Counters["UI8AL"]=0;
         // BH tracks species 2157 during the hunt and the three red mushrooms on report.
         if (q.Id==69394 && q.IsTrial && p.Seq==255)
@@ -1213,6 +1231,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
+        // ITEM0 is assigned to UI8BH. One usable item at acceptance is inferred.
+        if (TavernReady(q)) p.Counters["UI8BH"]=1;
         // Trial assumption: Hawthorne hands over the new milkroot at acceptance.
         if (q.Id==66251 && q.IsTrial && next==1)
         {
@@ -1488,6 +1508,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (TavernRoute(q) && (TavernOn || p.Station!=null)) return (false,"use-tavern-item",null);
         if (q.Id==66251 && q.IsTrial)
         {
             if (!ContactReady(q) || (p.Seq,npc) is not ((1,1006188) or (2,1000580)) ||
@@ -1825,6 +1846,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (TavernRoute(q) && (TavernOn || p.Station!=null) && (!TavernReady(q) ||
+            p.Station is not {History:[var use]} || use!=RunService.TavernProof ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "tavern-item-required";
         if (q.Id==66047 && q.IsTrial && (!SpeechReady(q) || npc!=1005122)) return "speech-report-unavailable";
         if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";

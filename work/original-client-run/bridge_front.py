@@ -2211,6 +2211,11 @@ class BridgeConn(e3.E3):
         if op != e3.C_ACTION or not self.link:
             return False
         d = e3.decode_action(op, p)
+        if d and d['action']==2003006 and os.environ.get('OF_TAVERN')=='1':
+            # Observe without interpreting the event item as an HQ stack of 3006.
+            self.L('TAVERN 473 type=%d event item observed' % d['type'])
+            if d['type']==2:
+                return True
         if d is None or d.get('type') != 2:
             return False
         raw = d['action']; item = raw % 1000000; arg = d.get('arg', 0) & 0xFFFFFFFF

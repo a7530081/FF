@@ -540,6 +540,9 @@ def _available(plans, mirror, qid):
     if qid in (65644, 65645) and 65645 in getattr(plans, 'intro_quests', ()):
         if mirror.job_id != q['requirements']['startClassJobId']:
             return False
+    if qid==69395 and os.environ.get('OF_TAVERN')=='1':
+        if 66262 in mirror.active or not _tavern_ready(plans):
+            return False
     if qid==69394 and q.get('trial') and 66254 in mirror.active:
         return False
     if qid==65697 and q.get('trial') and 65692 in mirror.active:
@@ -891,6 +894,31 @@ _SUPPLY={(0,1000580):(1146516,[0,1],0),
          (1,1000585):(1146521,[2],1),(1,1000277):(2360718,[3],2),
          (1,1000553):(1146486,[4],4),(1,1000545):(2339532,[5],8),
          (2,1000580):(1146516,[6],0),(255,1000580):(1146516,[12,13],0)}
+
+
+def _tavern_ready(plans):
+    docs=getattr(plans,'scene_docs',None)
+    return (os.environ.get('OF_TAVERN')=='1' and os.environ.get('OF_SCENES_NEW')=='1'
+            and os.environ.get('OF_QUEST_VARS')=='1' and os.environ.get('OF_QUEST_VARS_SEED')!='off'
+            and docs is not None and docs.get(69395) is not None)
+
+
+def _tavern_interaction(flow,s,seq,use=False):
+    base=s.ctx.get('base')
+    route={(0,1000590):(1146551,[0,1]),(1,1002934):(3767183,[3 if use else 2]),
+           (1,1002935):(3767199,[4]),(255,1002935):(3767199,[6]),(255,1000590):(1146551,[5])}.get((seq,base))
+    active=flow.mirror.active.get(69395) or {}
+    if (not route or not _tavern_ready(flow.plans) or flow.table.territory!=153
+            or 69395 in flow.mirror.completed or active.get('seq',0)!=seq
+            or (s.target!=((1<<32)|route[0]) and flow.table.entity_of.get(('npc',route[0]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,69395))
+            or (seq and active['vars'][1]!=(16 if seq==1 else 0))):
+        return None
+    # Inventory and WalkOut share actor and sequence. Neither return proves use.
+    for it in flow.scene_docs.get(69395)['interactions']:
+        if (it['sequence']==seq and it['actor']['id']==base and it['headScene']==route[1][0]
+                and all([p['scene'] for p in it[k]]==route[1] for k in ('playPlan','scenes'))):
+            return dict(it,completesStep=route[1][0] in (0,5))
 
 
 def _supply_route(flow,s,seq):
@@ -1280,6 +1308,16 @@ class EventFlow:
             if seq==2:
                 op.update(result=1)
             if seq==255:
+                op.update(choice=-1)
+        if s.ctx.get('tavern') and sst.rules:
+            seq=s.ctx['seq']
+            op=sst.rules[0]
+            if (len(sst.rules)!=1 or seq not in (0,255) or not _tavern_interaction(self,s,seq)
+                    or (op.get('questId'),op.get('op'),op.get('npc'))!=(69395,'complete' if seq else 'accept',1000590)):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,scene=run.it['headScene'],instance=1146551)
+            if seq:
                 op.update(choice=-1)
         if s.ctx.get('quest')==66255 and sst.rules:
             seq=s.ctx['seq']
@@ -1795,6 +1833,12 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if s.ctx.get('tavern'):
+                    step.notes.append('TAVERN scene=%d return-count=%d' % (scene,len(params)))
+                    if ((scene==0 and list(params)!=[1]) or
+                            (scene==5 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                        self._finish(s,step,result=0)
+                        return step
                 if handler==66255 and s.ctx.get('quest')==66255 and (
                         (scene in (0,12) and list(params)!=[1]) or (scene==8 and params)
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
@@ -1907,6 +1951,15 @@ class EventFlow:
                     self._scene_begin(s, step, notice, 'ship-ambush')
                 else:
                     self._finish(s, step, result=int(bool(msg.get('accepted'))))
+            elif 'tavernNotice' in s.ctx:
+                it=s.ctx.pop('tavernNotice')
+                e=msg.get('entry') or {}
+                if (t=='quest-result' and msg.get('accepted') and msg.get('op')=='interact'
+                        and msg.get('questId')==e.get('quest')==69395 and self.table.territory==153
+                        and e.get('seq')==255 and self.mirror.active[69395]['vars'][1]==0):
+                    self._scene_begin(s,step,it,'tavern-walk')
+                else:
+                    self._finish(s,step,result=0)
             elif 'milkrootNotice' in s.ctx:
                 notice=s.ctx.pop('milkrootNotice')
                 e=msg.get('entry') or {}
@@ -2083,6 +2136,15 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid==69395 and os.environ.get('OF_TAVERN')=='1':
+            seq=act['seq'] if act else 0
+            it=_tavern_interaction(self,s,seq)
+            if not it:
+                self._finish(s,step,result=0)
+                return
+            s.ctx.update(quest=qid,seq=seq,tavern=True)
+            self._scene_begin(s,step,it,'tavern')
             return
         if qid==66255 and plan.get('trial'):
             seq=act['seq'] if act else 0
@@ -3184,6 +3246,28 @@ class EventFlow:
         terr = int(getattr(self.table, 'territory', 0) or 0)
         if k == 'EnterTerritory?' and (d.get('handler', 0) >> 16) == 0x13 and opening_enter_mode() in ('scene40', 'scene0'):
             return self._opening_enter(d, opening_enter_mode(), terr)     # E26-enter F2 (TEST switch OF_OPENING_ENTER, default off)
+        if k=='ActionResult?' and d.get('handler')==69395 and os.environ.get('OF_TAVERN')=='1':
+            # INFERRED 953 carrier. No item use on a Talk, Inventory return or generic item request.
+            step=Step()
+            s=Session('Quest',69395,d['target'],ev_type=ep.EVENT_TYPE['ActionResult'],arg=d['arg'],
+                      quest=69395,seq=1,base=1002934,tavern=True)
+            it=_tavern_interaction(self,s,1,use=True)
+            valid=len(payload)==24 and d['arg']==2003006 and d['value']==1
+            note='TAVERN inferred 953 route=%s item=%s success=%s busy=%s' % (
+                bool(it),d['arg']==2003006,d['value']==1,bool(self.open))
+            if 69395 in self.open:
+                step.notes.append(note)
+                return step
+            if not valid or not it or self.open:
+                step=unhandled_start_step(d,self.player_id,terr)
+                step.notes.append(note)
+                return step
+            step.notes.append(note)
+            s.ctx['tavernNotice']=it
+            self._start(s,step)
+            self._rules(s,step,dict(type='quest-op',op='interact',questId=69395,seq=1,scene=3,
+                                    npc=1002934,instance=3767183,eventItem=2003006,result=1))
+            return step
         if stn is not None and k in ('ActionResult?', 'Emote?') and stn.carriers():   # E27-eobj (OF_QUEST_EOBJ_CARRIER=953|994): C3 / C4 on a quest EObj
             r = stn.on_other(self, d)
             if r is not None:

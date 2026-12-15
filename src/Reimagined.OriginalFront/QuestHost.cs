@@ -33,6 +33,22 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    private bool TavernSite(string action,JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke()!=153 || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        System.Numerics.Vector3? site=(action,I("seq"),I("npc"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",0,1000590,1146551,0,0)=>new(-165.911f,9.869f,-81.315f),
+            ("interact",1,1002934,3767183,3,2003006) when I("result")==1=>new(-164.393f,8.399f,-63.589f),
+            ("complete",255,1000590,1146551,5,0) when (int?)m["choice"]==-1=>new(-165.911f,9.869f,-81.315f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
+
     private bool ExchangeSite(string action,JsonObject m)
     {
         if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
@@ -587,6 +603,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==69395 && QuestRules.TavernOn && name!="abandon" && !TavernSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-tavern-site",null,false,false,null,[]),
+                        "interact" when q==69395 && QuestRules.TavernOn =>
+                            runs.TavernUse(op("tavern-use"),npc,I("instance"),I("eventItem")),
                         _ when q==66260 && name!="abandon" && !ClaxioSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-claxio-site",null,false,false,null,[]),
                         _ when q==66255 && name!="abandon" && !SupplySite(name,m) =>

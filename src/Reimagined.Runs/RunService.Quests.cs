@@ -181,7 +181,7 @@ public sealed partial class RunService
         }
         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
         if (envoy) p.EnvoyAcceptance = operation.Id;
-        if (station) p.Station = new StationJournal(operation.Id, []);
+        if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 

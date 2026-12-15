@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,32 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--tavern")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    Environment.SetEnvironmentVariable("OF_TAVERN",null);
+    var legacy=Fresh("PGL",plain,null);
+    RouteLevel(legacy,"PGL",22);
+    legacy.QuestGrant(Op(),[66261]);
+    Yes(legacy.QuestAccept(Op(),69395,1000590),"default tavern");
+    Yes(legacy.QuestTalk(Op(),69395,1002934),"default dialogue unchanged");
+    var cat=TavernCatalog(false);
+    var rules=new QuestRules(cat);
+    var q=cat.Find(69395)!;
+    var log=new ClientQuestLog{Completed=[66261]};
+    Need(rules.AcceptBlock(log,q,"PGL",22,2)==null,"tavern available");
+    log.Active[66262]=new QuestProgress{Slot=1,Seq=1};
+    Need(rules.AcceptBlock(log,q,"PGL",22,2)!=null,"old tavern quest active");
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,22);
+        No(start.QuestAccept(Op(),69395,1000590),"missing elder");
+        start.QuestGrant(Op(),[66261]);
+        TavernRun(job,cat);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--claxio")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -692,7 +718,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?ClaxioCatalog(true):null;
+    var extension=copper?TavernCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -718,6 +744,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             MushroomRun(job4,extension!,routeIndex);
             SupplyRun(job4,extension!,routeIndex);
             ClaxioRun(job4,extension!);
+            TavernRun(job4,extension!);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5507,6 +5534,87 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog TavernCatalog(bool chain)
+{
+    Environment.SetEnvironmentVariable("OF_TAVERN","1");
+    Environment.SetEnvironmentVariable("OF_SCENES_NEW","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_SEED","1");
+    var cat=chain?ClaxioCatalog(true):QuestCatalog.Load(original);
+    if(!chain)
+    {
+        var rules=new QuestRules(cat);
+        foreach(var key in new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED"})
+        {
+            Environment.SetEnvironmentVariable(key,"off");
+            Need(rules.AcceptBlock(new ClientQuestLog{Completed=[66261]},cat.Find(69395)!,"PGL",22,1)!=null,"unsafe tavern "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    }
+    return cat;
+}
+
+void TavernRun(string job,QuestCatalog cat)
+{
+    const int id=69395,giver=1000590,desk=1146551,drunk=1002934,site=3767183,bucket=2003006;
+    int zone=153;
+    var s=Fresh(job,cat,null,true);
+    var counter=new System.Numerics.Vector3(-165.9114f,9.8692f,-81.3154f);
+    var target=new System.Numerics.Vector3(-164.3933f,8.3989f,-63.5893f);
+    var terrain=manorMaps.FieldMaps[153].Collision;
+    counter=Reimagined.Server.FieldTerritory.Stand(terrain,counter,1.5f,5f) ?? throw new InvalidDataException("tavern floor");
+    target=Reimagined.Server.FieldTerritory.Stand(terrain,target,1.5f,5f) ?? throw new InvalidDataException("drunk floor");
+    var feet=counter;
+    QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var bridge=Host();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int placement,int scene,int item=0,bool cancel=false,int result=1,int choice=-1)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["seq"]=seq,["op"]=op,["npc"]=npc,
+            ["instance"]=placement,["scene"]=scene,["cancelled"]=cancel,["eventItem"]=item,
+            ["choice"]=choice,["result"]=result};
+        var reply=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Accept(bool cancel=false)=>Send("accept",0,giver,desk,0,cancel:cancel);
+    bool Use(int npc=drunk,int placement=site,int scene=3,int item=bucket,bool cancel=false,int result=1)=>
+        Send("interact",1,npc,placement,scene,item,cancel,result);
+    bool Report(bool cancel=false,int choice=-1)=>Send("complete",255,giver,desk,5,cancel:cancel,choice:choice);
+    Need(!Accept(true) && Accept() && !Accept() && !Report() && !Use(),"tavern offer and range");
+    Reload();
+    Need(Active().Seq==1 && Active().Vars[1]==16,"one bucket after reload");
+    Yes(s.QuestAbandon(Op(),id),"abandon bucket");
+    Reload();
+    Need(!s.GetQuestSnapshot(Op()).Active.Any(e=>e.Quest==id) && Accept() && Active().Vars[1]==16,"one replacement bucket");
+    feet=target;
+    zone=152;
+    Need(!Use(),"wrong tavern region");
+    zone=153;
+    No(s.QuestTalk(Op(),id,drunk),"inventory is not use");
+    Need(!Send("talk",1,drunk,site,2) && !Use(scene:2) && !Use(npc:1002935,placement:3767199) &&
+        !Use(placement:3767199) && !Use(item:2003007) && !Use(cancel:true) && !Use(result:0),"invalid bucket");
+    Environment.SetEnvironmentVariable("OF_TAVERN",null);
+    Reload();
+    No(s.QuestTalk(Op(),id,drunk),"cannot bypass after switching off");
+    Environment.SetEnvironmentVariable("OF_TAVERN","1");
+    Reload();
+    var mode=Environment.GetEnvironmentVariable("OF_QUEST_VARS_ADVANCE");
+    if(job=="PGL") Environment.SetEnvironmentVariable("OF_QUEST_VARS_ADVANCE","keep");
+    Need(Active().Seq==1 && Active().Vars[1]==16 && Use() && !Use() && !Report(),"targeted use once");
+    Environment.SetEnvironmentVariable("OF_QUEST_VARS_ADVANCE",mode);
+    Reload();
+    Need(Active().Seq==255 && Active().Vars[1]==0 && !Use(),"bucket consumed after reload");
+    feet=counter;
+    Need(!Report(true) && !Report(choice:0) && Report() && (long?)reward?["gil"]==1109 &&
+        (int?)reward?["items"]?[0]?["item"]==4772 && (int?)reward?["items"]?[0]?["qty"]==1 && !Report(),"egg once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Report(),"tavern persisted");
+    Console.WriteLine($"PASS tavern {job} bucket, cancel, abandon, reload and egg");
 }
 
 QuestCatalog ClaxioCatalog(bool chain)

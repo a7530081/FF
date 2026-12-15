@@ -122,6 +122,26 @@ public sealed partial class RunService
         };
     }
 
+    internal static readonly Proof TavernProof=new(new Stage(1,1,69395,1,153),1,true,
+        ActionKind.UseOnNpc,0,1002934,3767183,Item:2003006);
+
+    public QuestOutcome TavernUse(Operation op,int npc,int instance,int item) =>
+        store.Mutate(op,new {kind="tavern-use",op.CharacterId,npc,instance,item},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if ((npc,instance,item)!=(TavernProof.Target,TavernProof.Instance,TavernProof.Item) ||
+                QRules().Catalog.Find(69395) is not {} q || !QuestRules.TavernReady(q) ||
+                !log.Active.TryGetValue(69395,out var p) || p.Seq!=1 || log.Completed.Contains(69395) ||
+                p.Station is not {History.Length:0} journal || p.Counters.GetValueOrDefault("UI8BH")!=1)
+                return Refuse("interact",69395,"invalid-tavern-use");
+            var result=ApplyStationProof(q,p,journal,TavernProof,"interact");
+            // Retain this acceptance's proof across reloads until the report.
+            if (result.Accepted) p.Station=journal with {History=[TavernProof]};
+            return result;
+        });
+
     public static bool SupplyEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         QuestVars.CompleteAll && QuestRangeTable.SwitchOn &&
         new[]{"OF_SUPPLY","OF_QUEST_EVENT_ENEMIES","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
