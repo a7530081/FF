@@ -504,6 +504,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         TowerRun(pair.Item1,variant);
         InterceptRun(pair.Item1,variant);
         RiftRun(pair.Item1,variant);
+        OathRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6898,6 +6899,143 @@ void CouncilRun(string job,int index)
         Follow(69422,1010010,[1010017,1010018,1010012],1010018,pick,658);
         Follow(69423,1010018,[1010020,1010037,1010038,1009987],1010147,-1,1025);
         Console.WriteLine($"PASS Council {job} through 69423 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void OathRun(string job,int index)
+{
+    const int q=65965;
+    string[] gates=["OF_OATH","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_FLOWERS").Append("OF_QUEST_ALLOW_HANDOVER").Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65965");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"oath-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe oath "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"oath opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65905),"rift required");
+        int zone=351;
+        var feet=new System.Numerics.Vector3(-.046f,-1.999f,-42.252f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            OathTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>zone==156?feet:null,
+            TownPosition=()=>zone is 131 or 351?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reply=null;
+        bool Send(int seq,Action<JsonObject>? alter=null)
+        {
+            var req=new JsonObject {["type"]="quest-op",["questId"]=q,["seq"]=seq,["result"]=1};
+            var (name,npc,instance,scene)=seq switch
+            {
+                0=>("accept",1011000,5580856,1),
+                1=>("interact",0,5580959,7),
+                255=>("complete",1010897,5579058,13),
+                _=>throw new ArgumentOutOfRangeException(nameof(seq))
+            };
+            req["op"]=name;req["npc"]=npc;req["instance"]=instance;req["scene"]=scene;
+            if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+            if(seq==1){req["previousScene"]=6;req["eobj"]=2005045;req["eventAction"]=0;}
+            if(seq==255){req["choice"]=-1;req["raw"]=new JsonArray(1,0);}
+            alter?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        No(s.QuestAccept(Op(),65906,1010897),"flowers before oath");
+        Need(!Send(0,r=>r["raw"]=new JsonArray(0)) && !Send(0,r=>r["cancelled"]=true) && Send(0),"oath offer "+reply);
+        Reload();
+        Need(Entry().Seq==1 && !Send(255) && !Send(1),"oath premature report");
+        No(s.QuestInteract(Op(),q,2005045,5580959,0),"oath direct");
+        No(s.OathScene(Op(),2005045,5580959,6,6),"oath unfinished");
+        zone=156;feet=new(-145.4104f,43.656f,-188.6168f);
+        Need(!Send(1),"oath outside object");
+        feet=new(-146.4104f,43.656f,-188.6168f);
+        Need(!Send(1,r=>r["instance"]=0) && !Send(1,r=>r["previousScene"]=5) &&
+            !Send(1,r=>r["cancelled"]=true) && !Send(1,r=>r["result"]=0) && Send(1),"oath interaction "+reply);
+        Reload();
+        Need(Entry().Seq==255 && !Send(1) && !Send(255),"oath return");
+        zone=351;feet=new(.97f,-1.996f,-45.6f);
+        Need(!Send(255,r=>r["scene"]=14) && !Send(255,r=>r["choice"]=0) &&
+            !Send(255,r=>r["raw"]=new JsonArray(0,0)) && Send(255),"oath report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==7000 && reply?["reward"]?["items"] is JsonArray {Count:0},"oath reward "+reply);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"oath repeated award");
+
+        Environment.SetEnvironmentVariable("OF_FLOWERS","1");
+        Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","1");
+        cat=plain;Reload();
+        void Start(int id,int npc)=>Yes(s.QuestAccept(Op(),id,npc),"start "+id);
+        void Talk(int id,int npc)=>Yes(s.QuestTalk(Op(),id,npc),"talk "+id+" "+npc);
+        void Finish(int id,int npc,int gil)
+        {
+            Reload();
+            var paid=s.QuestComplete(Op(),id,npc,-1);
+            Yes(paid,"report "+id);
+            Need(paid.Reward is {Items.Count:0} pay && pay.Gil==gil,"reward "+id);
+            Reload();
+            Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"persist "+id);
+            No(s.QuestComplete(Op(),id,npc,-1),"double reward "+id);
+        }
+        void Interview(int id,int first,int receiver)
+        {
+            for(int i=0;i<4;i++)
+            {
+                int person=first+(index+(index<4?i:4-i))%4;
+                No(s.QuestComplete(Op(),id,receiver,-1),"incomplete interviews");
+                Talk(id,person);
+                Reload();
+                No(s.QuestTalk(Op(),id,person),"duplicate interview");
+            }
+        }
+        Start(65906,1010897);Talk(65906,1010903);
+        var ops=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/codex/takeover3/arr-city-rules/flowers-ops.json")))!;
+        foreach(var (stage,npc,item) in new[]{(2,1001304,2001546),(3,1010929,2001547)})
+        {
+            bool Trade(Action<JsonObject>? change=null)
+            {
+                var request=ops[stage.ToString()]!.DeepClone().AsObject();
+                change?.Invoke(request);
+                reply=JsonSerializer.SerializeToNode(host.Handle(request));
+                return (bool?)reply?["accepted"]==true;
+            }
+            Reload();
+            No(s.QuestHandOver(Op(),65906,npc),"empty delivery");
+            No(s.QuestHandOver(Op(),65906,npc,4003093-item),"wrong delivery");
+            Environment.SetEnvironmentVariable("OF_FLOWERS","0");
+            try {No(s.QuestHandOver(Op(),65906,npc),"flag change");}
+            finally {Environment.SetEnvironmentVariable("OF_FLOWERS","1");}
+            Need(!Trade(r=>r["cancelled"]=true) && !Trade(r=>r["raw"]=new JsonArray(0)) &&
+                !Trade(r=>r.Remove("items")) && !Trade(r=>r["items"]![0]!["count"]=2) &&
+                !Trade(r=>r["items"]!.AsArray().Add(new JsonObject {["eventItemId"]=4003093-item})),"bad flowers");
+            Reload();
+            var entry=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65906);
+            Need(entry.Seq==stage && entry.Counters.GetValueOrDefault("UI8BH")==1 &&
+                entry.Counters.GetValueOrDefault("UI8BL")==0,"flower inventory "+stage);
+            Need(Trade(),"trade "+stage+" "+reply);
+            Need(!Trade(),"trade replay");
+        }
+        Finish(65906,1010930,658);
+        Start(65907,1010930);Talk(65907,1010931);Interview(65907,1010939,1010951);Finish(65907,1010951,617);
+        Start(65908,1010951);Talk(65908,1006384);Talk(65908,1009974);Finish(65908,1010953,767);
+        Start(65909,1010953);Finish(65909,1010896,517);
+        Start(65927,1010896);Talk(65927,1010911);Talk(65927,1006530);Talk(65927,1010954);
+        Interview(65927,1010955,1010961);Finish(65927,1010961,901);
+        Console.WriteLine($"PASS Oath {job} through 65927 two trades and two groups of four interviews");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

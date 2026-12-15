@@ -446,7 +446,14 @@ OF_QUEST_TRIAL 含 65618，OF_SCHOLAR、OF_QUEST_EOBJ、OF_QUEST_EOBJ_SPAWN、OF
 ## 2.5 迎戰尊嚴王 65905
 
 僅伺服器離線。OF_QUEST_TRIAL 含 65905，OF_RIFT、OF_QUEST_VARS、OF_QUEST_VARS_SEED、OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT 設 1，保留完整判定。
-區 147 場 0→1、2，初抵 351。八人 CFC 84、區 426、IC 20029 同場通關後返回 351。核對尾王、過場 702 至 704 與場 7 解鎖時機、場 18 尾淡出與三選一。下一站 65965。
+區 147 場 0→1、2，初抵 351。八人 CFC 84、區 426、IC 20029 同場通關後返回 351。核對尾王、過場 702 至 704 與場 7 解鎖時機、場 18 尾淡出與三選一。
+
+## 2.5 犧牲與誓言 65965 至 65927
+
+65965 限離線。OF_QUEST_TRIAL=65965，OF_OATH、OF_QUEST_EOBJ、OF_QUEST_EOBJ_SPAWN、OF_SCENES_NEW、OF_QUEST_VARS、OF_QUEST_VARS_SEED 設 1，保留完整判定。
+351 接取後，156 的 2005045@5580959 需核對場 6→7、互動距離與讀條。351 場 13 領獎，場 14 暫無綁定。
+65906 離線另開 OF_FLOWERS 與 OF_QUEST_ALLOW_HANDOVER。第 2 段羅薇娜只收錢 2001546，第 3 段伊達只收花 2001547。原始場景表混列兩件，需先修正前端輸入才能實測。
+65907、65927 各訪談四人，觀察重複訪談與重登後計數。65908 跨區演出待驗。下一站 65954。
 
 ## 格里達尼亞
 

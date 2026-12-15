@@ -169,6 +169,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="eobj-interact" && q.Id==65965 ? QuestRules.OathReady(q) :
         capability=="eobj-interact" && q.Id==65901 ? QuestRules.CrateReady(q) :
         capability=="instance-duty" && q.Id==65899 ? QuestRules.PillarsReady(q) :
         capability is "eobj-interact" or "instance-duty" && q is {Id:65879,IsTrial:true} ?
@@ -493,6 +494,12 @@ public sealed class QuestProgress
     public int SnowInstance { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CrateDelivered { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OathWitnessed { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FlowersTrial { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int FlowerTrades { get; set; }
     public bool CouncilConfirmed { get; set; }
     public bool SnowReturned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -729,6 +736,33 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(2) is {Status:"sheet-counted",Items:[{EventItemId:2003005,Var:"UI8CH",Seed:0}]} &&
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
+
+    public static bool FlowersOn => Environment.GetEnvironmentVariable("OF_FLOWERS")=="1";
+    public static bool FlowersEnabled => FlowersOn && QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1";
+    private static bool FlowersReady(QuestDef q) => FlowersEnabled &&
+        q is {Id:65906,Previous:[65965],IssuerNpc:1010897,ReceiverNpc:1010930,Trade:null,
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1010897]},
+                {Seq:1,Type:"talk",TargetNpcs:[1010903]},
+                {Seq:2,Type:"deliver-item",TargetNpcs:[1001304]},
+                {Seq:3,Type:"deliver-item",TargetNpcs:[1010929]},
+                {Seq:255,Type:"report",TargetNpcs:[1010930]}]} &&
+        q.Vars?.At(2)?.Items is [{EventItemId:2001546,Var:"UI8BH",Seed:1},{EventItemId:2001547,Var:"UI8BL"}] &&
+        q.Vars?.At(3)?.Items is [{EventItemId:2001547,Var:"UI8BH",Seed:1}];
+    public static bool OathEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_OATH")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        QuestBattlePrompt.TrialSelected("65965");
+
+    internal static bool OathReady(QuestDef q) => OathEnabled &&
+        q is {Id:65965,IsTrial:true,Level:50,Previous:[65905],IssuerNpc:1011000,ReceiverNpc:1010897,
+            Trade:null,InstanceCfcIds:[],QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1011000]},
+                {Seq:1,Type:"interact-eobj",TargetEobjs:[2005045]},
+                {Seq:255,Type:"report",TargetNpcs:[1010897]}],
+            Rewards:{Gil:7000,ExpFactor:20,Items:[],OptionalItems:[]}} &&
+        q.Steps[1].TargetEobjPlacements.SetEquals([(2005045,5580959)]) &&
+        q.Capabilities.Contains("eobj-interact") && q.Capabilities.Contains("scene-zone-move");
 
     public static bool CrateEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_CRATE")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -1132,6 +1166,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
+        if (q.Id==65965 && !OathReady(q)) return "oath-unavailable";
         if (q.Id==65901 && !CrateReady(q)) return "crate-unavailable";
         if (q.Id==65899 && !PillarsReady(q)) return "pillars-unavailable";
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q))) return "marshal-unavailable";
@@ -1263,6 +1299,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65965) return (false,"oath-scenes-required",null);
         if (q.Id==65901)
         {
             if (!CrateReady(q) || p.CrateDelivered || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
@@ -1675,6 +1712,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        if (q.Id==65906 && p.FlowersTrial)
+        {
+            // The inferred sequence 2 seed lists both the payment and its purchase.
+            // Only the payment is held until the florist hands over the flowers.
+            p.Counters["UI8BL"]=0;
+            p.Counters["UI8BH"]=p.Seq is 2 or 3 ? 1 : 0;
+        }
         if (q.Id==69396 && p.KeepsakeTrial) SetKeepsakeItems(p);
         // The keep variant must not restore the used bucket or its completed objective.
         if (TavernRoute(q) && TavernOn && p.Seq==255)
@@ -1876,6 +1920,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             // UI8BH seed and one trade support a single bottle.
             p.Counters["UI8BH"]=q.Id==69397 ? 0 : 1;
         }
+        if (q.Id==65906 && FlowersReady(q)) p.FlowersTrial=true;
         if (KeepsakeReady(q))
         {
             p.KeepsakeTrial=true;
@@ -2157,6 +2202,9 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65906 && (FlowersOn || p.FlowersTrial) &&
+            (!FlowersReady(q) || !p.FlowersTrial || p.Seq!=1 || p.FlowerTrades!=0 || npc!=1010903))
+            return (false,"invalid-flowers-talk",null);
         if (q.Id==65901 && (!CrateReady(q) || p.Seq!=3 || npc!=1010853 || !p.CrateDelivered ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return (false,"crate-delivery-required",null);
         if (q.Id==65899 && (!PillarsReady(q) || p.Seq!=1 || npc!=1010844)) return (false,"pillars-talk-required",null);
@@ -2446,6 +2494,16 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,int eventItem=0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65906 && (FlowersOn || p.FlowersTrial))
+        {
+            if (!FlowersReady(q) || !p.FlowersTrial ||
+                (p.Seq,p.FlowerTrades,npc,eventItem) is not ((2,0,1001304,2001546) or (3,1,1010929,2001547)) ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=0)
+                return (false,"invalid-flowers-delivery",null);
+            p.FlowerTrades++;
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65901) return (false,"crate-scenes-required",null);
         if (q.Id==66996)
         {
@@ -2911,6 +2969,11 @@ public sealed class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.Id==65906 && (FlowersOn || p.FlowersTrial) && (!FlowersReady(q) || !p.FlowersTrial ||
+            p.Seq!=255 || npc!=1010930 || p.FlowerTrades!=2 || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
+            p.Counters.GetValueOrDefault("UI8BL")!=0)) return "flowers-delivery-required";
+        if (q.Id==65965 && (!OathReady(q) || p.Seq!=255 || npc!=1010897 || !p.OathWitnessed))
+            return "oath-report-required";
         if (q.Id==65901 && (!CrateReady(q) || p.Seq!=255 || npc!=1010891 || !p.CrateDelivered ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "crate-report-required";
         if (q.Id==65899 && (!PillarsReady(q) || p.Seq!=255 || npc!=1010845)) return "pillars-report-required";

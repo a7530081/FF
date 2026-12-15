@@ -557,6 +557,23 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
     });
 
+    // Offline candidate. The interaction at scene 6 fades out. Only a return
+    // from the proposed continuation (scene 7) may mark this site witnessed.
+    public QuestOutcome OathScene(Operation op,int eobj,int instance,int previousScene,int scene) =>
+        store.Mutate(op,new {kind="oath-scene",op.CharacterId,eobj,instance,previousScene,scene},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if ((eobj,instance,previousScene,scene)!=(2005045,5580959,6,7) ||
+                QRules().Catalog.Find(65965) is not {} q || !QuestRules.OathReady(q) ||
+                log.Completed.Contains(65965) || log.Active.GetValueOrDefault(65965) is not {Seq:1,OathWitnessed:false} p)
+                return Refuse("interact",65965,"invalid-oath-scene");
+            p.OathWitnessed=true;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome("interact",65965,true,null,QuestRules.View(65965,p),false,false,null,[],p.Slot);
+        });
+
     // Scene 6 defaults to No. The positive response is a trial convention, not
     // inferred from a successful end to scene 7 or a bare conversation.
     public QuestOutcome CouncilScene(Operation op,int npc,int previousScene,int answer,int scene) =>
@@ -797,13 +814,13 @@ public sealed partial class RunService
     // The two deliveries have different item identities. Preserve the original
     // three-argument operation and its replay key for all other quests.
     public QuestOutcome QuestHandOver(Operation operation,int questId,int npc,int eventItem) =>
-        store.Mutate(operation,new {kind=questId==65610?"strike-delivery":questId==66996?"uniform-delivery":questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
+        store.Mutate(operation,new {kind=questId==65906?"flowers-delivery":questId==65610?"strike-delivery":questId==66996?"uniform-delivery":questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
         {
             var career=Own(state,operation);
             RequireOutsideRunOrField(state,career);
             var rules=QRules();
             if (rules.Catalog.Find(questId) is not {} q ||
-                !(questId is 66883 or 66996 or 65610 && q.IsTrial || questId==66898 && QuestRules.UndergroundOn))
+                !(questId is 66883 or 66996 or 65610 && q.IsTrial || questId==65906 && QuestRules.FlowersEnabled || questId==66898 && QuestRules.UndergroundOn))
                 return Refuse("hand-over",questId,"not-inquiry");
             var (ok,reason,entry)=rules.HandOver(LogOf(career),q,npc,eventItem);
             return ok ? new QuestOutcome("hand-over",questId,true,null,entry,false,false,null,[],entry!.Slot)

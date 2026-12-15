@@ -348,6 +348,50 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    private static int FlowerItem(JsonObject m)
+    {
+        int expected=((int?)m["seq"],(int?)m["npc"]) switch
+        {
+            (2,1001304)=>2001546,
+            (3,1010929)=>2001547,
+            _=>0
+        };
+        if (expected==0 || (bool?)m["cancelled"]==true || (m.ContainsKey("result") && (int?)m["result"]!=1) ||
+            m["raw"] is not JsonArray {Count:1} raw || (int?)raw[0]!=1 ||
+            m["items"] is not JsonArray {Count:1} items || items[0] is not JsonObject item ||
+            (int?)item["eventItemId"]!=expected || (item.ContainsKey("count") && (int?)item["count"]!=1) ||
+            (m.ContainsKey("count") && (int?)m["count"]!=1) || (m.ContainsKey("eventItem") && (int?)m["eventItem"]!=expected) ||
+            ((int?)m["eobj"]??0)!=0 || ((int?)m["action"]??0)!=0 || ((int?)m["emote"]??0)!=0 ||
+            ((int?)m["eventAction"]??0)!=0) return 0;
+        return expected;
+    }
+    internal bool OathTrial { get; init; }
+
+    private bool OathSite(string action,JsonObject m)
+    {
+        if (!OathTrial || !QuestRules.OathEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==156 ? FieldPosition?.Invoke() : TownPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || I("eventItem")!=0 || I("eventAction")!=0 || m["items"]!=null ||
+            (action!="interact" && I("eobj")!=0) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65965 && e.Seq==seq)))
+            return false;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1011000,5580856,1) when (int?)m["previousScene"]==0 &&
+                m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1=>new(-.046f,-1.999f,-42.252f),
+            ("interact",156,1,0,5580959,7) when I("previousScene")==6 && I("eobj")==2005045 &&
+                m["raw"] is null or JsonArray {Count:0}=>new(-146.4104f,43.656f,-188.6168f),
+            ("complete",351,255,1010897,5579058,13) when (int?)m["choice"]==-1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==0
+                =>new(.97f,-1.996f,-45.6f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=(seq==1 ? .992f*.992f : 36f);
+    }
+
     internal bool CrateTrial { get; init; }
 
     private bool CrateSite(string action,JsonObject m)
@@ -1922,6 +1966,14 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==65610 => runs.Strike(op("strike-range"),name,I("instance")),
                         "interact" when q==65610 => runs.QuestInteract(op("strike-search"),q,I("eobj"),I("instance"),I("eventAction")),
                         "hand-over" when q==65610 => runs.QuestHandOver(op("strike-trade"),q,npc,I("eventItem")),
+                        "hand-over" when q==65906 && QuestRules.FlowersOn =>
+                            QuestRules.FlowersEnabled && FlowerItem(m) is >0 and var flower
+                                ? runs.QuestHandOver(op("flowers-delivery"),q,npc,flower)
+                                : new QuestOutcome(name,q,false,"invalid-flowers-delivery",null,false,false,null,[]),
+                        _ when q==65965 && name!="abandon" && !OathSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-oath-site",null,false,false,null,[]),
+                        "interact" when q==65965 => runs.OathScene(op("oath-scene"),I("eobj"),I("instance"),
+                            I("previousScene"),I("scene")),
                         _ when q==65901 && name!="abandon" && !CrateSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-crate-site",null,false,false,null,[]),
                         "interact" when q==65901 => runs.QuestInteract(op("crate-search"),q,I("eobj"),I("instance"),I("eventAction")),
