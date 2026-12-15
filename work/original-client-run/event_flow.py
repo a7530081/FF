@@ -309,6 +309,8 @@ class QuestMirror:
         if q==66255 and os.environ.get('OF_SUPPLY')=='1':
             self.active[q]['supplyMask']=(e.get('counters') or {}).get('supplyMask')
             self.active[q]['supplyStarted']=(e.get('counters') or {}).get('supplyStarted',0)
+        if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
+            self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
         if q==66274 and self.active[q]['seq']==1 and os.environ.get('OF_SURVEY')=='1':
             for key in ('surveyMask','surveyKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -554,6 +556,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==69398 and q.get('trial') and 66276 in mirror.active:
+        return False
     if qid==69394 and q.get('trial') and 66254 in mirror.active:
         return False
     if qid==65697 and q.get('trial') and 65692 in mirror.active:
@@ -1087,6 +1091,19 @@ _COMPANY_NPCS={
     66218:(1004883,4148861,130,1002391,3643460,18)}
 
 
+def _pursuit_route(flow,s,seq):
+    row={0:(1000590,1146551,[0,1]),1:(1006199,4250806,[2]),2:(1006201,4250811,[3]),
+         3:(1006201,4250811,[6]),4:(1006203,4250774,[8]),255:(1000590,1146551,[11])}.get(seq)
+    active=flow.mirror.active.get(69398) or {}
+    if (not row or flow.table.territory!=153 or active.get('seq',0)!=seq or s.ctx.get('base')!=row[0]
+            or not (flow.plans.get(69398) or {}).get('trial') or qbp is None or not qbp.quest_served(69398)
+            or (not seq and not _available(flow.plans,flow.mirror,69398))
+            or (seq==2 and active.get('pursuitStarted')!=0)
+            or s.target not in ((1<<32)|row[1],flow.table.entity_of.get(('npc',row[1])))):
+        return None
+    return row
+
+
 def _claxio_route(flow,s,seq):
     row={0:(1000580,1146516,[0,90]),1:(1002937,3775547,[2]),2:(1000580,1146516,[3]),
          3:(1002998,3853930,[4]),255:(1000580,1146516,[11])}.get(seq)
@@ -1333,6 +1350,23 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest')==69398 and sst.rules:
+            seq=s.ctx['seq']
+            route=_pursuit_route(self,s,seq)
+            op=sst.rules[0]
+            reply=s.ctx.get('qbPrompt') or {}
+            action={0:'accept',4:'battle-enter',255:'complete'}.get(seq,'talk')
+            if (not route or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(69398,action,route[0])
+                    or (seq==4 and (reply.get('phase')!='replied' or not reply.get('accepted')
+                        or reply.get('ctx') is None or reply.get('kind')!=10 or reply.get('scene')!=8
+                        or reply.get('qb')!=13 or op.get('questBattleId')!=13 or s.ctx.get('promptInstance')!=4250774))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[1],scene=route[2][0])
+            if seq==2:
+                op.update(result=1)
+            elif seq==255:
+                op.update(choice=-1)
         if s.ctx.get('quest')==66260 and sst.rules:
             seq=s.ctx['seq']
             route=_claxio_route(self,s,seq)
@@ -2018,6 +2052,11 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
+                if handler==69398 and s.ctx.get('quest')==69398 and (
+                        (scene in (0,8) and list(params)!=[1]) or (scene in (2,3,6) and params)
+                        or (scene==11 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66260 and s.ctx.get('quest')==66260 and (
                         (scene in (0,4) and list(params)!=[1]) or (scene==11 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
                     self._finish(s,step,result=0)
@@ -2409,6 +2448,18 @@ class EventFlow:
                     it.update(headScene=6,scenes=it['scenes'][1:],playPlan=[dict(scene=6,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid==69398 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_pursuit_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or any([x['scene'] for x in it[k]]!=route[2] for k in ('scenes','playPlan'))
+                    or (seq==4 and (stn is None or not stn.instance_prompt(qid,self.plans.step(qid,seq),it)))):
+                self._finish(s,step,result=0)
+                return
+            s.ctx.update(quest=qid,seq=seq,promptInstance=route[1])
+            # Scene 3 requests an ambush. Only the host can credit the defeat.
+            self._scene_begin(s,step,dict(it,completesStep=seq!=4),'pursuit' if seq==4 else it['stepType'])
             return
         if qid==66260 and plan.get('trial'):
             seq=act['seq'] if act else 0

@@ -393,6 +393,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66110 requires room access, scenes and distinct villager counters");
                 continue;
             }
+            if (id==69398 && (!QuestBattlePrompt.PursuitTrial ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69398.json"))))
+            {
+                say("QUEST TRIAL: 69398 requires a field guard, QB13, scenes and bound enemies");
+                continue;
+            }
             if (id==66260 && (!QuestBattlePrompt.ClaxioTrial ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66260.json"))))

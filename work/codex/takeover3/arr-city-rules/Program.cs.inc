@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -448,6 +448,20 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--pursuit")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=PursuitCatalog(false);
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,23);
+        No(start.QuestAccept(Op(),69398,1000590),"missing survey");
+        start.QuestGrant(Op(),[66274]);
+        PursuitRun(job,cat);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--survey")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -789,7 +803,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?SurveyCatalog(true):null;
+    var extension=copper?PursuitCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -819,6 +833,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             KeepsakeRun(job4,extension!,routeIndex);
             WineRun(job4,extension!,routeIndex);
             SurveyRun(job4,extension!,routeIndex);
+            PursuitRun(job4,extension!);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -2512,6 +2527,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
             }
             if(def.QuestBattleId is 46 or 47 or 48 && tick==2)
                 Need(!companions && field.Companions.Count==3 && story.Allies.Count==3,"three scripted rescue allies");
+            if(def.QuestBattleId==13 && def.ScriptAllies.Count>0)
+                Need(!companions && field.Companions.Count==(view.Wave==1?2:5),"QB13 ally count "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(def.QuestBattleId==57 && tick==2)
                 Need(!companions && field.Companions.Count==2 && story.Allies.Count==2,"QB57 two scripted allies");
             if(def.QuestBattleId==45 && tick==2)
@@ -5608,6 +5625,167 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog PursuitCatalog(bool chain)
+{
+    if(chain) SurveyCatalog(true);
+    foreach(var key in new[]{"OF_QB13","OF_DUTY","OF_QB_PROMPT","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS_SEED"})
+        Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+    Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"69398");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"pursuit-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var (k,v) in new[]{("OF_QB13","0"),("OF_QUEST_EVENT_ENEMIES","0"),("OF_DUTY","0"),("OF_QB_PROMPT","0"),
+            ("OF_SCENES_NEW","0"),("OF_QUEST_BATTLE","off"),("OF_QB_BIND","strict"),("OF_QB_WIRE","seq=early"),("OF_QB_WIRE","noenemies")})
+        {
+            var old=Environment.GetEnvironmentVariable(k);
+            Environment.SetEnvironmentVariable(k,v);
+            Need(Read(k+v).Find(69398)==null,"unsafe QB13 "+k+"="+v);
+            Environment.SetEnvironmentVariable(k,old);
+        }
+    var cat=Read("on");
+    Need(plain.Find(69398)==null && cat.Find(69398) is {IsTrial:true} && cat.Battles.Served(69398),"Pursuit trial");
+    return cat;
+}
+
+void PursuitRun(string job,QuestCatalog cat)
+{
+    const int id=69398,giver=1000590,desk=1146551,guardNpc=1006201,spot=4250811,child=1006203,site=4250774;
+    const string actor="test-character";
+    int zone=153;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,23);
+    EquipTrialKit(s,job,23);
+    var terrain=manorMaps.FieldMaps[zone].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"pursuit floor missing {x},{y},{z}");
+    var office=Ground(-165.911f,9.869f,-81.315f);
+    var feet=office;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        PursuitTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        PursuitCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
+        OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
+    };
+    var bridge=Host();
+    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    int Seq()=>Entry().Seq;
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int placement,int scene,bool cancel=false,int battle=0)
+    {
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["seq"]=seq,["op"]=op,["npc"]=npc,
+            ["instance"]=placement,["scene"]=scene,["cancelled"]=cancel,["questBattleId"]=battle,["choice"]=-1,["result"]=1};
+        var reply=JsonSerializer.SerializeToNode(bridge.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Report(bool cancel=false)=>Send("complete",255,giver,desk,11,cancel);
+    bool Sight()=>Send("talk",1,1006199,4250806,2);
+    bool Call(int where=spot,bool cancel=false)=>Send("talk",2,guardNpc,where,3,cancel);
+    bool Continue()=>Send("talk",3,guardNpc,spot,6);
+    Need(!Send("accept",0,giver,desk,0,true) && Send("accept",0,giver,desk,0) && !Sight(),"pursuit accept");
+    feet=Ground(-141.7101f,6.568f,-23.1727f);
+    zone=152;
+    Need(!Sight(),"wrong zone");
+    zone=153;
+    Need(Sight() && !Sight() && !Call(),"first sight");
+    feet=Ground(-65.4647f,4.3281f,-27.2212f);
+    Need(!Call(site) && !Call(cancel:true) && Call() && !Call() && Seq()==2,"single challenge");
+    Reload();
+    Need(Entry().Counters["pursuitStarted"]==1 && !Continue() && !Call(),"guard survives reload");
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==153?Path.Combine(root,"data/original-client/spawns/153.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"pursuit-"+job+"-"+Op().Id};
+    field=World();
+    feet=Ground(-69.358f,3.838f,-34.245f);
+    var career=s.GetCharacter("test-owner",actor).Career;
+    long tick=1;
+    field.EnterAt(career,zone,feet,0,tick);
+    bridge.RefreshSpawns();
+    var mob=field.QuestMonsters(actor).Single();
+    Need(field.QuestSpawnIssues.Count==0 && mob.BNpcNameId==59 && QuestHost.TryEventIdentity(mob.Id,out var q,out var step,out var row)
+        && q==id && step==2 && row==4293402,"guard identity");
+    No(s.QuestEventEnemyKill(Op(),id,4293402,59),"raw pursuit kill");
+    Need(!bridge.OnEnemyDefeated(59,"ambient").Any() && !bridge.OnEnemyDefeated(59,"live",mob.Id).Any(),"guard still alive");
+    bool killed=false;
+    int deathIndex=0;
+    while(tick<60*180 && !killed)
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+        foreach(var death in field.KillEvents.Skip(deathIndex).ToArray())
+        {
+            deathIndex++;
+            if(death.MonsterId!=mob.Id) continue;
+            var key=death.MonsterId+"-"+death.Generation;
+            Need(bridge.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                !bridge.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+            killed=true;
+        }
+    }
+    field.Leave(actor,"pursuit-reload",tick);
+    field=null;
+    Reload();
+    Need(killed && Seq()==3 && !s.QuestFieldSpawns(Op()).Any(),"guard defeat "+job);
+    feet=Ground(-65.4647f,4.3281f,-27.2212f);
+    Need(!Send("battle-enter",3,guardNpc,spot,8,battle:13) && Continue() && !Continue(),"interview after guard");
+    Reload();
+    Need(Seq()==4,"pursuit checkpoint");
+    No(s.QuestBattleResult(Op(),id,13,true),"instance victory required");
+    feet=Ground(32.7084f,10.6927f,-12.983f);
+    var launch=new TownLocation(zone,feet.X,feet.Y,feet.Z,0);
+    var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    foreach(var result in new[]{"lost","timeout","abandoned","fight"})
+    {
+        Func<string>? finish=null;
+        var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,SourceTerritory=()=>zone,WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==232 && def.Cfc==311 && def.LevelSync==27 && def.HostTerritoryId==153 &&
+                    def.QuestBattleId==13 && story.Enemies.Count==8 && story.Allies.Count==5 &&
+                    story.Allies.Select(a=>a.LevelId).Order().SequenceEqual(new long[]{4293097,4293098,4293125,4293126,4293127}) &&
+                    story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,4}),"pursuit arena");
+                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
+            }
+        };
+        var station=new StationTrial(new(false,StationTrial.BattleInstance),cat,s,_=>Op(),Console.WriteLine){Instance=battle};
+        bridge.StationBattleCheck=station.BattleCheck;
+        bridge.StationBattleEnter=station.BattleEnter;
+        Need(!Send("talk",4,child,site,8) && !Send("battle-check",4,child,site,3,battle:13) &&
+            !Send("battle-enter",4,child,desk,8,battle:13) && !Send("battle-enter",4,child,site,8,battle:14) &&
+            Send("battle-check",4,child,site,8,battle:13) && battle.TakePendingEnter()==null,"Pursuit prompt");
+        Need(Send("battle-enter",4,child,site,8,battle:13) && battle.TakePendingEnter()!=null,"Pursuit entry");
+        bool win=result=="fight";
+        var outcome=win?finish!():result;
+        Need(!win || outcome=="won","QB13 outcome "+outcome+" "+job);
+        var answer=battle.Result(outcome)!.Value;
+        Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"single QB13 result");
+        var ret=JsonSerializer.SerializeToNode(battle.Return())!;
+        Need(battle.Return()==null && (int)ret["returnTerritory"]! ==zone && Math.Abs((double)ret["x"]!-launch.X)<.01,"pursuit return");
+        Reload();
+        Need(Seq()==(win?255:4),"Pursuit reload");
+    }
+    Need(!Report(),"remote pursuit report");
+    feet=office;
+    Need(!Report(true) && Report() && (long?)reward?["gil"]==238 && !Report(),"pursuit reward once");
+    Reload();
+    Need(!Report() && !Send("accept",0,giver,desk,0),"pursuit durable completion");
 }
 
 QuestCatalog SurveyCatalog(bool chain)

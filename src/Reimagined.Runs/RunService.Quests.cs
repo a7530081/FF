@@ -25,6 +25,11 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (rules.Catalog.Find(69398) is {} pursuit && PursuitReady(pursuit) &&
+            log.Active.GetValueOrDefault(69398) is {Seq:2,Station.History:[{Kind:StationObjectives.ActionKind.Talk,
+                Target:1006201,Instance:4250811}]})
+            result.Add(new(69398,2,4293402,59,"\u7b2c\u4e09\u5927\u968a\u9a0e\u58eb",62,23,153,
+                -69.358,3.838,-34.245,.331,null,"TC Level 4293402; legacyQuest name and level, timing inferred"));
         if (rules.Catalog.Find(66274) is {} survey && SurveyReady(survey) &&
             log.Active.GetValueOrDefault(66274) is {Seq:1,Station:{} investigation})
         {
@@ -168,11 +173,14 @@ public sealed partial class RunService
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
         bool milkroot=q.Id==66246 && q.IsTrial;
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
+        bool pursuit=q.Id==69398 && q.IsTrial;
+        if (pursuit && (!PursuitReady(q) || !rules.Catalog.Battles.Served(69398)))
+            return Refuse("accept",questId,"pursuit-not-configured");
         bool survey=q.Id==66274 && q.IsTrial;
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -321,6 +329,19 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("emote", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("emote", questId, reason ?? "refused");
     });
 
+    public QuestOutcome PursuitVictory(Operation operation,int battle,int launch,int territory,int npc,int site) =>
+        store.Mutate(operation,new {kind="pursuit-victory",operation.CharacterId,battle,launch,territory,npc,site},state =>
+    {
+        var career=Own(state,operation);
+        var rules=QRules();
+        if ((battle,launch,territory,npc,site)!=(13,153,232,1006203,4250774) ||
+            rules.Catalog.Find(69398) is not {} q || !PursuitReady(q) || !rules.Catalog.Battles.Served(69398))
+            return Refuse("battle-result",69398,"wrong-pursuit-instance");
+        var (ok,reason,entry)=rules.BattleResult(LogOf(career),q,battle,true);
+        return ok ? new QuestOutcome("battle-result",69398,true,null,entry,false,false,null,[],entry!.Slot)
+                  : Refuse("battle-result",69398,reason ?? "refused");
+    });
+
     public QuestOutcome ClaxioVictory(Operation operation,int battle,int launch,int territory,int npc,int site) =>
         store.Mutate(operation,new {kind="claxio-victory",operation.CharacterId,battle,launch,territory,npc,site},state =>
     {
@@ -382,7 +403,7 @@ public sealed partial class RunService
         var career = Own(state, operation);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
-        if (questId is 66196 or 65879 or 66216 or 66217 or 66218 or 66260 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
+        if (questId is 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 69398 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
                   : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);

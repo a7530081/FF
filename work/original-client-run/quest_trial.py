@@ -600,6 +600,15 @@ def apply(plans, log=None, root=None):
                     [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(5,44)]):
                 log('TRIAL 66196 needs post-duty QB44 and prompt support')
                 continue
+        if qid==69398:
+            import qb_prompt
+            if (not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','69398.json'))
+                    or [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(4,13)]
+                    or [(x.get('bnpcBaseId'),x.get('bnpcNameId'),(x.get('eventEnemy') or {}).get('levelRow'))
+                        for x in q['trial'].get('eventEnemies',[])]!=[(62,59,4293402)]):
+                log('TRIAL 69398 needs the pursuit scenes, ambush and QB13')
+                continue
         if qid==66260:
             import qb_prompt
             if (not qb_prompt.quest_served(qid)
@@ -679,6 +688,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if qid==69398 and st['seq'] in (2,4):
+                continue  # Wait for host confirmation of the field defeat and battle result.
             if qid==66260 and st['seq']==3:
                 continue  # The rescue is a battle prompt, not a talk completion.
             if qid in (66216,66217,66218) and st['seq']==2:

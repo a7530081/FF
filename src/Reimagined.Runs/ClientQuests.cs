@@ -636,6 +636,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==69398 && QuestBattlePrompt.PursuitTrial && p.Seq==2 && p.Station is {} pursuit)
+            counters["pursuitStarted"]=pursuit.History.Length==1 ? 1 : 0;
         if (questId==66274 && RunService.SurveyEnabled && p.Seq==1 && p.Station is {} investigation)
         {
             int mask=0,kills=0;
@@ -701,6 +703,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
+        if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) || !Catalog.Battles.Served(69398) ||
+            log.Active.ContainsKey(66276))) return "pursuit-unavailable";
         if (q.Id==66274 && q.IsTrial && !RunService.SurveyReady(q)) return "survey-unavailable";
         if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
         if (q.Id is 69397 or 66273 && WineOn && (!WineReady(q) ||
@@ -1132,7 +1136,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id==69398 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1210,6 +1214,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) || !RunService.PursuitGuard(p.Station) ||
+            !Catalog.Battles.Served(q.Id) || p.Seq!=4 || questBattleId!=13)) return (false,"wrong-pursuit-instance",null);
         if (q.Id==65856 && q.IsTrial)
         {
             if (!Catalog.Battles.Served(q.Id) || questBattleId!=18 || p.Seq!=4 || st?.Type!="talk" ||
@@ -1602,6 +1608,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             Advance(q,p);
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) ||
+            (p.Seq,npc) is not ((1,1006199) or (3,1006201)) ||
+            (p.Seq==3 && !RunService.PursuitGuard(p.Station)))) return (false,"wrong-pursuit-talk",null);
         if (TavernRoute(q) && (TavernOn || p.Station!=null)) return (false,"use-tavern-item",null);
         if (q.Id==66251 && q.IsTrial)
         {
@@ -1975,6 +1984,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) ||
+            !RunService.PursuitGuard(p.Station))) return "pursuit-incomplete";
         if (q.Id==66274 && q.IsTrial && (!RunService.SurveyReady(q) ||
             !RunService.SurveyComplete(p.Station))) return "survey-incomplete";
         if (WineRoute(q,p) && (!WineReport(q,p,npc) || p.ReportTradeConfirmed!=npc ||

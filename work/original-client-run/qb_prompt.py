@@ -115,6 +115,39 @@ _COMPANY_ALLIES={
     48:[(4105799,1030,1003,'tank'),(4105800,1031,1002,'healer'),(4105801,1032,1004,'damage')]}
 
 
+def _pursuit_binding(b,env):
+    if (not capability_on(env) or any(env.get(k)!='1' for k in (
+            'OF_QB13','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EVENT_ENEMIES'))
+            or env.get('OF_QUEST_VARS_SEED')=='off'
+            or '69398' not in (x.strip() for x in env.get('OF_QUEST_TRIAL','').split(','))
+            or env.get('OF_QB_BIND','').strip().lower()=='strict'
+            or {'noenemies','seq=early'}.intersection(x.strip().lower() for x in env.get('OF_QB_WIRE','').split(','))):
+        return False
+    try:
+        import math
+        enemies=b['enemies']
+        waves=b['scriptWaves']
+        expected=[(4293092,1642,546),(4293093,1642,546),(4293095,1642,546),(4293096,1639,2064),
+                  (4293099,1645,57),(4293109,1642,546),(4293110,1643,2065),(4293111,1644,2066)]
+        return (b['waive'] is True and (b['questBattleId'],b['hostTerritoryId'],b['territoryTypeId'],b['cfc'],
+                b['levelSync'],b['timeLimitMin'],b['promptSeq'],b['battleSeq'],b['promptScene'],b['requestKind'],b['resultSequence'])
+                ==(13,153,232,311,27,30,4,4,8,10,255)
+                and [(a['kind'],a['id'],a['levelRow']) for a in b['promptActors']]==[('npc',1006203,4250774)]
+                and [(e['levelRow'],e['bnpcBaseId'],e['bnpcNameId']) for e in enemies]==expected
+                and all(e['status']=='bound' and e['bindingLevel']=='data' and e['name'].strip() for e in enemies)
+                and all(len(a['position'])==3 and all(type(x) in (int,float) and math.isfinite(x)
+                        for x in (*a['position'],a['yaw'])) for a in [b['start'],*enemies])
+                and [len(w) for w in waves]==[4,4]
+                and _script_allies(b['scriptAllies'],[(4293097,1646,80,'tank'),(4293098,1640,122,'damage'),
+                    (4293125,1641,139,'damage'),(4293126,1641,139,'damage'),(4293127,1641,139,'damage')],[1,1,2,2,2])
+                and [a['param'] for a in b['scriptAllies']]==['INIT_P_POP_1_RED_LEADER','INIT_P_POP_1_RED_LNC',
+                    'INIT_P_POP_2_ARC_01','INIT_P_POP_2_ARC_02','INIT_P_POP_2_ARC_03']
+                and [p for wave in waves for p in wave]==[e['param'] for e in enemies]
+                and len({e['param'] for e in enemies})==8)
+    except (TypeError,AttributeError,KeyError,OverflowError):
+        return False
+
+
 def _claxio_binding(b,env):
     # The disputed THM name is local to this trial. A global candidate token
     # must not silently opt other routes into the Claxio rescue.
@@ -184,17 +217,21 @@ def _ifrit_allies(party):
     return _script_allies(party,expected)
 
 
-def _script_allies(party,expected):
+def _script_allies(party,expected,waves=None):
     import math
     if not isinstance(party,list) or len(party)!=len(expected):
         return False
-    for ally,row in zip(party,expected):
+    if waves is None:
+        waves=[1]*len(expected)
+    if len(waves)!=len(party):
+        return False
+    for ally,row,wave in zip(party,expected,waves):
         if not isinstance(ally,dict):
             return False
         coords=ally.get('position')
         if (not all(type(ally.get(k)) is int for k in ('levelRow','bnpcBaseId','bnpcNameId','wave'))
                 or (ally['levelRow'],ally['bnpcBaseId'],ally['bnpcNameId'],ally.get('role'))!=row
-                or ally['wave']!=1 or not all(isinstance(ally.get(k),str) and ally[k].strip() for k in ('name','param'))
+                or ally['wave']!=wave or not all(isinstance(ally.get(k),str) and ally[k].strip() for k in ('name','param'))
                 or not isinstance(coords,list) or len(coords)!=3):
             return False
         try:
@@ -263,6 +300,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId')==69398:
+        return _pursuit_binding(b,env)
     if b.get('questId')==66260:
         return _claxio_binding(b,env)
     if b.get('questId') in COMPANY_BATTLES:
@@ -443,6 +482,11 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.ctx.get('sceneMode')=='pursuit':
+            if ((kind,qb,run.cur,run.npc,s.ctx.get('promptInstance'),flow.table.territory)!=(10,13,8,1006203,4250774,153)
+                    or t['check']=='none' or (flow.mirror.active.get(69398) or {}).get('seq')!=4):
+                unlock(b,s,'wrong pursuit prompt')
+                return True
         if s.ctx.get('sceneMode')=='claxio':
             if ((kind,qb,run.cur,run.npc,s.ctx.get('promptInstance'),flow.table.territory)!=(10,57,4,1002998,3853930,152)
                     or t['check']=='none' or (flow.mirror.active.get(66260) or {}).get('seq')!=3):
@@ -484,7 +528,7 @@ def on_client_trigger(b, p):
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
         if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
-        if s.ctx.get('sceneMode') in ('company-rescue','claxio'):
+        if s.ctx.get('sceneMode') in ('company-rescue','claxio','pursuit'):
             msg.update(instance=s.ctx['promptInstance'],scene=run.cur)
         if s.ctx.get('sceneMode')=='ifrit-qb45':
             msg['scene']=8

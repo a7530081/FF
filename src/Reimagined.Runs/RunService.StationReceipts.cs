@@ -142,6 +142,35 @@ public sealed partial class RunService
             return result;
         });
 
+    internal static bool PursuitReady(QuestDef q) => q.Id==69398 && q.IsTrial &&
+        QuestBattlePrompt.PursuitTrial && IsReceiptStation(q) && q.Trade==null &&
+        q.Step(255) is {Type:"report",TargetNpcs:[1000590],ReportTradeNpc:0} &&
+        q.Rewards is {Gil:238,OptionalItems.Count:0};
+
+    internal static bool PursuitGuard(StationJournal? journal) => journal is {History.Length:2} &&
+        Project(new Stage(1,9,69398,2,153),journal.History,true) is {Supported:true,ThresholdReached:true};
+
+    public QuestOutcome Pursuit(Operation op,string kind,int row,int name=0,long life=0) =>
+        store.Mutate(op,new {kind="pursuit",op.CharacterId,action=kind,row,name,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(69398) is not {} q || !PursuitReady(q) ||
+                !log.Active.TryGetValue(69398,out var p) || p.Seq!=2 || log.Completed.Contains(69398) ||
+                p.Station is not {History.Length:<2} journal)
+                return Refuse(kind,69398,"pursuit-not-current");
+            var stage=new Stage(1,9,69398,2,153);
+            Proof? proof=(kind,journal.History.Length,row,name) switch
+            {
+                ("talk",0,4250811,0) when life==0 => new Proof(stage,1,true,ActionKind.Talk,0,1006201,row),
+                ("event-enemy-kill",1,4293402,59) when life>0 => new Proof(stage,2,true,ActionKind.Defeat,1,62,row,name,Life:life),
+                _=>null
+            };
+            return proof is {} accepted ? ApplyStationProof(q,p,journal,accepted,kind)
+                : Refuse(kind,69398,"invalid-pursuit-proof");
+        });
+
     public static bool SurveyEnabled => QuestVars.On && QuestVars.SeedOn &&
         new[]{"OF_SURVEY","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
             .All(k=>Environment.GetEnvironmentVariable(k)=="1");
@@ -323,7 +352,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66246 or 66255 or 66274 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66246 or 66255 or 66274 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
