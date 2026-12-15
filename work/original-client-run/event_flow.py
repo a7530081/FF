@@ -614,6 +614,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==65899 and _PILLARS_OFFLINE_ONLY:
+        return False
     if qid==65624 and _MARSHAL_OFFLINE_ONLY:
         return False
     if qid==66894 and q.get('trial') and 66893 in mirror.active:
@@ -1381,10 +1383,13 @@ _SCHOLAR_NPCS={0:(351,1010147,5034809,[0,1]),2:(156,1010039,5035260,[9]),
 _ICE_NPCS={0:(351,1008969,4725177,[0,1]),1:(155,1009996,5036018,[2,3]),
            2:(155,1009996,5036018,[5]),3:(155,1010054,5041719,[7]),255:(155,1010042,5036060,[13])}
 # No verified QB101 instance. Only the synthetic replay opts into the prompt.
+# The client has not confirmed the three prerequisite clears or recovery from scene 3.
+_PILLARS_OFFLINE_ONLY=True
+_PILLARS_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010844,5580789,[3]),255:(145,1010845,5572612,[6])}
 _MARSHAL_OFFLINE_ONLY=True
 _MARSHAL_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010045,5041832,[2]),
                2:(147,1010533,5110417,[5]),3:(147,1010046,5041818,[6]),255:(147,1010063,5041822,[11,12])}
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS,65624:_MARSHAL_NPCS}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS,65624:_MARSHAL_NPCS,65899:_PILLARS_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -2211,6 +2216,8 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if s.handler==65899 and seq==0:
+                op.update(previousScene=0,scene=1)
             if s.handler==65624 and seq==255:
                 op.update(scene=12,previousScene=11)
             if s.handler==65620 and seq==1:
@@ -2938,6 +2945,12 @@ class EventFlow:
                                   % (status, handler, scene, list(params)))
                 self._finish(s, step, result=0)
                 return step
+            if handler==65899 and s.waiting!='rules':
+                if (_PILLARS_OFFLINE_ONLY or len(params)!={0:3,1:2,3:2,6:4}.get(scene)
+                        or any(type(x) is not int or not 0<=x<=0xffffffff for x in params)
+                        or not _trial_dialogue_site(self,s,s.ctx.get('seq'))):
+                    self._finish(s,step,result=0)
+                    return step
             if handler==65624 and s.waiting!='rules':
                 expected={0:3,1:2,2:2,5:2,6:3,11:4,12:2}
                 if (_MARSHAL_OFFLINE_ONLY or len(params)!=expected.get(scene)
@@ -3554,6 +3567,10 @@ class EventFlow:
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
             return
+        if qid==65899 and _PILLARS_OFFLINE_ONLY:
+            step.notes.append('PILLARS offline only: prior clears and fade recovery unverified')
+            self._finish(s,step,result=0)
+            return
         if qid==65624 and _MARSHAL_OFFLINE_ONLY:
             step.notes.append('MARSHAL offline only: no verified QB101 transition')
             self._finish(s,step,result=0)
@@ -3568,6 +3585,13 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==65899 and seq==0 and it:
+                tail=it['playPlan'][-1] if it['playPlan'] else {}
+                gate=tail.get('when') or {}
+                if (tail.get('playAfter')!=0 or (gate.get('returnIndex'),gate.get('op'),gate.get('value'))!=(0,'==',1)
+                        or [(sc['scene'],c['id']) for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[(1,694)]):
+                    self._finish(s,step,result=0)
+                    return
             if qid==65624 and seq==3 and row and self.scene_docs:
                 it=self.scene_docs.interaction(qid,seq,actor_id=base)
                 if (not it or [(sc.get('role'),(sc.get('startsQuestBattle') or {}).get('questBattleId'))

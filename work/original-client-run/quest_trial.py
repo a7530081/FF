@@ -696,6 +696,19 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65899:
+            if (any(os.environ.get(k)!='1' for k in ('OF_PILLARS','OF_SCENES_NEW','OF_QUEST_VARS'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65899.json'))
+                    or q['requirements']['previous']!=[65625] or q['level']!=50
+                    or q.get('capabilities')!=['cutscene','instance-duty']
+                    or q['trial'].get('requiredClears')!=[59,60,61]
+                    or [r.get('cfcId') for r in q.get('instances',[])]!=[59,60,61]
+                    or [(s['seq'],s['type']) for s in q['steps']]!=[(0,'accept'),(1,'talk'),(255,'report')]
+                    or q['rewards'].get('optionalItems')):
+                log('TRIAL 65899 requires three prior duty checks on the host and the exact talk route')
+                continue
         if qid==65624:
             if (any(os.environ.get(k)!='1' for k in ('OF_MARSHAL','OF_SCENES_NEW','OF_QUEST_VARS'))
                     or os.environ.get('OF_QUEST_VARS_SEED')=='off'

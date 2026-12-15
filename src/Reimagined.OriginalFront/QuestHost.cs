@@ -963,6 +963,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool PillarsTrial { get; init; }
+
+    private bool PillarsSite(string action,JsonObject m)
+    {
+        if (!PillarsTrial || !QuestRules.PillarsEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==351 ? TownPosition?.Invoke() : FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??-1;
+        System.Numerics.Vector3? site=(action,zone,I("seq"),I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1008969,4725177,1) when I("previousScene")==0 && m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1
+                =>new(.992f,-1.996f,-45.701f),
+            ("talk",351,1,1010844,5580789,3) when m["raw"] is null or JsonArray {Count:0}
+                =>new(3.067f,.01f,-4.288f),
+            ("complete",145,255,1010845,5572612,6) when I("choice")==-1 && m["raw"] is JsonArray {Count:2} reward &&
+                (int?)reward[0]==1 && (int?)reward[1]==0 =>new(-17.218f,-10.015f,-18.482f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool MarshalTrial { get; init; }
 
     private bool MarshalSite(string action,JsonObject m)
@@ -1680,6 +1702,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==65605 && name!="abandon" && !TraitorSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-traitor-site",null,false,false,null,[]),
                         "interact" when q==65605 => runs.QuestInteract(op("traitor-site"),q,I("eobj"),I("instance"),I("eventAction")),
+                        _ when q==65899 && name!="abandon" && !PillarsSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-pillars-site",null,false,false,null,[]),
                         _ when q==65624 && name!="abandon" && !MarshalSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-marshal-site",null,false,false,null,[]),
                         "battle-check" when q==65624 => runs.MarshalCheck(op("marshal-check"),npc,I("instance"),

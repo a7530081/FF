@@ -498,6 +498,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         ScholarRun(pair.Item1,variant);
         IceRun(pair.Item1,variant);
         MarshalRun(pair.Item1,variant);
+        PillarsRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6685,6 +6686,95 @@ void MarshalRun(string job,int index)
         Reload();
         No(s.QuestComplete(Op(),65625,1008969,-1),"follow duplicate");
         Console.WriteLine($"PASS Marshal {job} through 65625");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void PillarsRun(string job,int index)
+{
+    const int id=65899;
+    string[] keys=["OF_PILLARS","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65899");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"pillars-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe pillars "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"pillars opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65625),"missing 65625");
+        int zone=351;
+        var feet=new System.Numerics.Vector3(.992f,-1.996f,-45.701f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            PillarsTrial=true,CurrentTerritory=()=>zone,
+            FieldPosition=()=>zone==145?feet:null,TownPosition=()=>zone==145?null:feet
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,int choice=-1,bool cancel=false,int previous=-1,int[]? answer=null,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",255=>"complete",_=>"talk"},
+                ["questId"]=id,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,["choice"]=choice,
+                ["cancelled"]=cancel,["result"]=result};
+            if(previous>=0) req["previousScene"]=previous;
+            if(answer!=null) req["raw"]=JsonSerializer.SerializeToNode(answer);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        bool Offer()=>Send(0,1008969,4725177,1,previous:0,answer:[1]);
+        void Clear(int cfc)
+        {
+            s.AttachStore(new StoreCatalog([],[],new Dictionary<int,StoreUnlockDef>()));
+            s.StoreAwardDuty(Op(),"trial",50,cfc,"synthetic-"+cfc);
+            Reload();
+        }
+        int[] cfcs=[59,60,61];
+        int last=index%3;
+        Need(!Offer(),"no credit history");
+        Clear(79);
+        Clear(20004);
+        Clear(cfcs[(last+1)%3]);
+        Clear(cfcs[(last+1)%3]);
+        Clear(cfcs[(last+2)%3]);
+        Need(!Offer(),"missing "+cfcs[last]);
+        No(s.QuestAccept(Op(),id,1008969),"incomplete history");
+        Clear(cfcs[last]);
+        Need(!Send(0,1008969,4725177,0) && !Send(0,1008969,4725177,1) &&
+            !Send(0,1008969,4725177,1,previous:0,answer:[]) && !Send(0,1008969,4725177,1,previous:0,answer:[0]) &&
+            !Send(0,1008969,4725177,1,answer:[1]) && !Send(0,1008969,4725177,1,previous:0,cancel:true,answer:[1]) && Offer(),"pillars accept "+reply);
+        Reload();
+        Need(Seq()==1 && !Offer(),"pillars active");
+        Clear(59);
+        Need(Seq()==1 && !Send(1,1010844,5580789,3),"unexpected advance or distant talk");
+        feet=new(3.067f,.01f,-4.288f);
+        Need(!Send(1,1010844,5580789,4) && !Send(1,1010844,5580788,3) && !Send(1,1010844,5580789,3,answer:[1])
+            && Send(1,1010844,5580789,3,answer:[]),"pillars talk "+reply);
+        Reload();
+        Need(Seq()==255 && !Send(1,1010844,5580789,3),"pillars duplicate");
+        feet=new(-17.218f,-10.015f,-18.482f);
+        bool Finish()=>Send(255,1010845,5572612,6,answer:[1,0]);
+        Need(!Finish(),"pillars zone");
+        zone=145;
+        Need(!Send(255,1010845,5572612,6,answer:[0,0]) && !Send(255,1010845,5572612,7,answer:[1,0])
+            && Finish(),"pillars reward "+reply);
+        Need((long?)reply?["reward"]?["gil"]==802 && reply?["reward"]?["items"] is JsonArray {Count:0},"pillars gil "+reply);
+        Reload();
+        Need(!Finish() && s.GetQuestSnapshot(Op()).Completed.Contains(id),"duplicate pillars award");
+        Console.WriteLine($"PASS Pillars {job} through 65899 last={cfcs[last]}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

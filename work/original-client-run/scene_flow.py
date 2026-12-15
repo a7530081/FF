@@ -236,6 +236,20 @@ class SceneRun:
         step.outcome = self.outcome
         stop = False
         declined = False
+        if self.q==65899:
+            # The host owns the clear history. Never accept on the offer alone.
+            if scene==0 and role=='offer' and params==[1]:
+                self.outcome['offerAccepted']=True
+                if self._next(step,scene,params):
+                    return step
+            elif scene==1 and role=='accepted' and not params and self.outcome.get('offerAccepted'):
+                step.rules.append(dict(type='quest-op',op='accept',questId=self.q,npc=self.npc,raw=[1]))
+            elif scene==3 and role=='talk' and not params:
+                step.rules.append(dict(type='quest-op',op='talk',questId=self.q,npc=self.npc))
+            elif scene==6 and role=='reward' and params==[1,0]:
+                step.rules.append(dict(type='quest-op',op='complete',questId=self.q,npc=self.npc,raw=params,choice=-1))
+            self._finish(step,FINISH_OK if step.rules else FINISH_ABORT)
+            return step
         if self.q==65624 and scene in (6,11,12):
             # QB101 is not runnable. A positive prompt can only ask the host to check.
             if scene==6 and role=='quest-battle-prompt' and params==[1]:

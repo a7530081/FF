@@ -169,6 +169,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="instance-duty" && q.Id==65899 ? QuestRules.PillarsReady(q) :
         capability is "eobj-interact" or "instance-duty" && q is {Id:65879,IsTrial:true} ?
             Battles.Served(q.Id) && q.Step(2) is {Type:"quest-battle",QuestBattleId:45} wait &&
             wait.TargetEobjPlacements.SetEquals([(2001592,4092602)]) &&
@@ -710,6 +711,17 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool PillarsEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_PILLARS")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        QuestBattlePrompt.TrialSelected("65899");
+
+    internal static bool PillarsReady(QuestDef q) => PillarsEnabled &&
+        q is {Id:65899,IsTrial:true,Level:50,Previous:[65625],IssuerNpc:1008969,ReceiverNpc:1010845,
+            Trade:null,InstanceCfcIds:[59,60,61],QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1008969]},{Seq:1,Type:"talk",TargetNpcs:[1010844]},
+                {Seq:255,Type:"report",TargetNpcs:[1010845]}],
+            Rewards:{Gil:802,ExpFactor:20,Items:[],OptionalItems:[]}} && q.Capabilities.Contains("instance-duty");
+
     public static bool MarshalEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_MARSHAL")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         QuestBattlePrompt.TrialSelected("65624");
@@ -1042,6 +1054,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65899 && !PillarsReady(q)) return "pillars-unavailable";
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q))) return "marshal-unavailable";
         if (q.Id==66992 && (!Duel89.Ready(q) || log.Active.ContainsKey(66990) || log.Active.ContainsKey(66991)))
             return "duel-unavailable";
@@ -2047,6 +2060,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65899 && (!PillarsReady(q) || p.Seq!=1 || npc!=1010844)) return (false,"pillars-talk-required",null);
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q) ||
             (p.Seq,npc) is not ((1,1010045) or (2,1010533)))) return (false,"marshal-talk-required",null);
         if (q.Id==66992 && (!Duel89.Ready(q) || p.Seq!=1 || npc!=1008980)) return (false,"duel-required",null);
@@ -2777,6 +2791,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.Id==65899 && (!PillarsReady(q) || p.Seq!=255 || npc!=1010845)) return "pillars-report-required";
         if (q.Id==65624 && (!MarshalEnabled || !Marshal101.Ready(q) || p.Seq!=255 ||
             !p.Marshal101Won || p.MarshalPrompt || npc!=1010063)) return "marshal-victory-required";
         if (q.Id==66992 && (!Duel89.Ready(q) || !p.Duel89Won || npc!=1009021)) return "duel-required";

@@ -440,6 +440,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65605 requires traitor scenes, event objects and seeded quest variables");
                 continue;
             }
+            if (id==65899 && (!QuestRules.PillarsEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65899.json"))))
+            {
+                say("QUEST TRIAL: 65899 requires pillars scenes and seeded quest variables");
+                continue;
+            }
             if (id==65624 && (!QuestRules.MarshalEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65624.json"))))
             {

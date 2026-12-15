@@ -379,6 +379,9 @@ public sealed partial class RunService
         if (OriginalSoulCrystals && SoulPromotion(questId) is { } promotion &&
             (career.SelectedJobId != promotion.BaseJobId || !SoulRequirements(career, promotion)))
             return Refuse("accept", questId, "promotion-requirements");
+        // TC InstanceContentJoin=1. Interpret as three historical clears, never as active objectives.
+        if (questId==65899 && (!QuestRules.PillarsReady(q) || career.ClientStore?.ClearedDuties is not {} clears ||
+            !clears.IsSupersetOf(q.InstanceCfcIds))) return Refuse("accept",questId,"pillars-clears-required");
         // E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed; only one of them may ever be taken (IC-QUEST-ALIAS)
         if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
