@@ -696,6 +696,20 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66995:
+            required=('OF_FROST','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS','OF_QUEST_RANGE',
+                      'OF_QUEST_RANGE_FALLBACK')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66995.json'))
+                    or q['requirements']['previous']!=[66994] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[*range(8),255]
+                    or q['steps'][3]['type']!='station-proof'
+                    or q['steps'][3].get('eventRange',{}).get('levelRow')!=4867918
+                    or [(e.get('seq'),e.get('bnpcBaseId'),e.get('bnpcNameId'),e.get('eventEnemy',{}).get('levelRow'))
+                        for e in q['trial'].get('eventEnemies',[])]!=[(3,3119,2875,4867904),(3,3120,2875,4867905)]):
+                log('TRIAL 66995 requires the ice wall trigger and two distinct host enemies')
+                continue
         if qid==66993:
             # The host assigns bits in targetEnpc order, not in scene-number order.
             groups={2:[1009133,1003282,1000915,1000918,1001000],5:[1009138,1009139,1000248,1006263],
@@ -935,6 +949,8 @@ def apply(plans, log=None, root=None):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
             if qid==69419 and st['seq']==1:
                 continue  # Opening talk only starts the battle.
+            if qid==66995 and st['seq']==3:
+                continue  # The cylinder, not an NPC or object, triggers the fight.
             if qid in (66894,66895) and st['seq'] in (1,2,3):
                 continue  # Scouts and gates use dedicated triggers.
             if qid==66883 and st['seq'] in (2,6):

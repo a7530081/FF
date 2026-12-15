@@ -321,6 +321,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66995 and os.environ.get('OF_FROST')=='1':
+            for key in ('frostStarted','frostKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66993 and os.environ.get('OF_RECRUITMENT')=='1':
             self.active[q]['recruitmentMask']=(e.get('counters') or {}).get('recruitmentMask')
         if q==69419 and os.environ.get('OF_UPRISING')=='1':
@@ -1262,7 +1265,17 @@ def _recruitment_site(flow,s,seq):
             return zone,npc['enpcBaseId'],site,[scene]
 
 
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS}
+_FROST_NPCS={
+    0:(155,1006384,4261335,[0,1]),
+    1:(155,1006444,4261568,[2]),
+    2:(155,1009081,4867875,[4]),
+    4:(155,1009087,4867906,[18,19]),
+    5:(155,1009087,4867906,[29]),
+    6:(155,1006444,4261568,[39]),
+    7:(155,1006384,4261335,[49]),
+    255:(156,1006530,4264514,[51]),
+}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):

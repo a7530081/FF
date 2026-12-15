@@ -2685,6 +2685,20 @@ class BridgeConn(e3.E3):
                         self._events_apply(self.evflow.ambush_notice(66895,site,scene))
                 else:
                     sent.pop(key,None)
+        if (rgf is not None and self.evflow is not None and m.get('questId')==66995
+                and m.get('op')=='range' and self.evflow.table.territory==155
+                and (self.evflow.plans.get(66995) or {}).get('trial')):
+            sent=rgf.tracker_of(self.evflow).sent
+            key=(66995,3,4867918)
+            active=self.evflow.mirror.active.get(66995) or {}
+            if sent.get(key)=='server-pos':
+                if (m.get('accepted') and (m.get('entry') or {}).get('quest')==66995 and active.get('seq')==3
+                        and active.get('frostStarted')==1 and active.get('frostKills')==0):
+                    sent[key]='confirmed'
+                    if not self.evflow.open:
+                        self._events_apply(self.evflow.ambush_notice(66995,4867918,6))
+                else:
+                    sent.pop(key,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==66894
                 and m.get('op')=='range' and self.evflow.table.territory==138
                 and (self.evflow.plans.get(66894) or {}).get('trial')):

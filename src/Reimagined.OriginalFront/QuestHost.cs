@@ -316,6 +316,36 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool FrostTrial { get; init; }
+    internal Func<IEnumerable<string>>? FrostCorpses { get; init; }
+
+    private bool FrostSite(string action,JsonObject m)
+    {
+        if (!FrostTrial || !RunService.FrostEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke() is not {} zone ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (zone!=(seq==255 ? 156 : 155) || I("eventItem")!=0 || I("eobj")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66995 && e.Seq==seq)))
+            return false;
+        // EVENTRANGE0 matrix, not the broad ToDo map circle (4867919).
+        if (action=="range")
+            return seq==3 && I("listener")==5000000 && I("npc")==0 && I("instance")==4867918 &&
+                I("levelRow")==4867918 && I("scene")==6 && Math.Abs(feet.Y-224.2313)<=7.5 &&
+                Math.Pow(feet.X+701.4115,2)+Math.Pow(feet.Z+31.6625,2)<=7.5*7.5;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006384,4261335,0) or ("talk",7,1006384,4261335,49)=>new(263.6f,303.1f,-199.969f),
+            ("talk",1,1006444,4261568,2) or ("talk",6,1006444,4261568,39)=>new(-432.944f,233.448f,-199.634f),
+            ("talk",2,1009081,4867875,4)=>new(-413.903f,225f,-298.294f),
+            ("talk",4,1009087,4867906,18) or ("talk",5,1009087,4867906,29)=>new(-868.126f,226.169f,8.141f),
+            ("complete",255,1006530,4264514,51) when (int?)m["choice"] is >=0 and <=3=>new(21.927f,20.747f,-682.063f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
+
     internal bool UprisingTrial { get; init; }
     internal Func<IEnumerable<string>>? UprisingCorpses { get; init; }
 
@@ -1342,6 +1372,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66894 => runs.Scouts(op("scouts-range"),name,I("instance")),
                         "talk" or "interact" or "hand-over" when q==66894 =>
                             runs.ScoutAction(op("scout-action"),name,npc,I("instance"),I("eventItem")),
+                        _ when q==66995 && name!="abandon" && !FrostSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-frost-site",null,false,false,null,[]),
+                        "range" when q==66995 => runs.Frost(op("frost-range"),name,I("instance")),
                         _ when q==69419 && name!="abandon" && !UprisingSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-uprising-site",null,false,false,null,[]),
                         "talk" when q==69419 && I("seq")==1 => runs.Uprising(op("uprising-start"),name,I("instance")),
@@ -1794,6 +1827,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || ScoutsCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq66894.{seq}.{row}.{life}")) return res;
+                    if (quest==66995 && (!FrostTrial || CurrentTerritory?.Invoke()!=155 || seq!=3 ||
+                        monsterId==null || FrostCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq66995.{seq}.{row}.{life}")) return res;
                     if (quest==69419 && (!UprisingTrial || CurrentTerritory?.Invoke()!=141 || seq!=1 ||
                         monsterId==null || UprisingCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -1829,6 +1866,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66995 ? runs.Frost(op("frost-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69419 ? runs.Uprising(op("uprising-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66888 ? runs.Caravan(op("caravan-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)

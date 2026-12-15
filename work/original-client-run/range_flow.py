@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k[0] in (66728,66883,66895) and (flow.plans.get(k[0]) or {}).get('trial'):
+        if k[0] in (66728,66883,66895,66995) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
         if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399),(66894,2,4628585)):
             # This is a server-position encounter, never a client range credit.
@@ -402,6 +402,16 @@ def _evaluate(bridge, pos, now, table):
     if territory==138 and (flow.plans.get(66895) or {}).get('trial'):
         _gates(bridge,rows,pos)
         rows=[r for r in rows if r['questId']!=66895]
+    if territory==155 and (flow.plans.get(66995) or {}).get('trial'):
+        active=flow.mirror.active.get(66995) or {}
+        key=(66995,3,4867918)
+        point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+        if (not flow.open and point and point.get('_inv') and point.get('shape')=='cylinder' and contains(point,pos)
+                and active.get('frostStarted')==active.get('frostKills')==0 and key not in tracker_of(flow).sent):
+            tracker_of(flow).sent[key]='server-pos'
+            bridge.link.send(type='quest-op',op='range',questId=66995,seq=3,levelRow=4867918,listener=5000000,
+                             instance=4867918,scene=6,npc=0,result=1,source='server-pos',ctx=0)
+        rows=[r for r in rows if r['questId']!=66995]
     if (territory==138 and not flow.open and (flow.plans.get(66894) or {}).get('trial')
             and (flow.mirror.active.get(66894) or {}).get('scoutsStarted')==0):
         key=(66894,2,4628585)

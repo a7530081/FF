@@ -92,6 +92,34 @@ public sealed partial class RunService
     private sealed record FieldTrail(int Quest,int LastStage,StoryQuestSpawn[] Enemies,string Trigger,
         Func<QuestDef,bool> Ready,Func<int,int,Proof> Start,int FirstStage=2);
 
+    public static bool FrostEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
+        Environment.GetEnvironmentVariable("OF_FROST")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" && QuestBattlePrompt.TrialSelected("66995");
+
+    internal static bool FrostReady(QuestDef q) => q.Id==66995 && q.IsTrial && FrostEnabled &&
+        q.Previous.SequenceEqual([66994]) && q.IssuerNpc==1006384 && q.ReceiverNpc==1006530 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,6,7,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1006444]} && q.Step(2) is {Type:"talk",TargetNpcs:[1009081]} &&
+        q.Step(3) is {Type:"station-proof",Kills:[],Qty:2,TodoCounter:"UI8AL"} &&
+        q.Step(4) is {Type:"talk",TargetNpcs:[1009087]} && q.Step(5) is {Type:"talk",TargetNpcs:[1009087]} &&
+        q.Step(6) is {Type:"talk",TargetNpcs:[1006444]} && q.Step(7) is {Type:"talk",TargetNpcs:[1006384]} &&
+        q.Step(255) is {Type:"report",TargetNpcs:[1006530]} &&
+        q.Rewards is {Gil:827,Items:[],OptionalItems:[{ItemId:7294,Count:1},{ItemId:7304,Count:1},
+            {ItemId:7310,Count:1},{ItemId:5825,Count:2}]};
+
+    private static readonly FieldTrail FrostRoute = new(66995,3,
+        [
+            new(66995,3,4867904,2875,"\u8001\u7df4\u7684\u7570\u7aef\u8005",3119,50,155,-715.8541,225.6986,-20.3888,2.0356,null,"QST_GaiUse318 candidate"),
+            new(66995,3,4867905,2875,"\u8001\u7df4\u7684\u7570\u7aef\u8005",3120,50,155,-708.1117,225.1727,-21.9868,2.2316,null,"QST_GaiUse318 candidate")
+        ],"range",FrostReady,(seq,n)=>new(new Stage(1,1,66995,seq,155),n,true,ActionKind.EnterRange,0,5000000,4867918),FirstStage:3);
+
+    internal static bool FrostComplete(QuestProgress p) =>
+        p.Station is {History:{} log} && TrailProgress(FrostRoute,log,4,out _,out _);
+
+    public QuestOutcome Frost(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(FrostRoute,op,kind,row,name,life);
+
     public static bool UprisingEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_UPRISING")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")=="1" &&
@@ -307,7 +335,7 @@ public sealed partial class RunService
                 p.Counters.Clear();
             }
             // 66882 todo index 1 returns [0,0]. Keep its kill count in the journal only.
-            else if (route==WhiteRoute) p.Counters["UI8AL"]=kills.Count;
+            else if (route==WhiteRoute || route==FrostRoute) p.Counters["UI8AL"]=kills.Count;
             return new QuestOutcome(kind,route.Quest,true,null,QuestRules.View(route.Quest,p),false,false,null,[],p.Slot);
         });
 }

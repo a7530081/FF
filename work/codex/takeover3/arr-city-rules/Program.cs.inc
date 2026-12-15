@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -451,6 +451,13 @@ if(limsaEnvoyOnly)
 if(limsaBattleOnly && args[2]=="--unrest")
 {
     for(int i=0;i<4;i++) UnrestRun("PGL",i,true);
+    return;
+}
+if(limsaBattleOnly && args[2]=="--frost")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    int variant=0;
+    foreach(var pair in copperJobs) FrostRun(pair.Item1,variant++);
     return;
 }
 if(limsaBattleOnly && args[2]=="--uprising")
@@ -6441,6 +6448,152 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void FrostRun(string job,int index)
+{
+    const int q=66995,leader=1006384;
+    const string actor="test-character";
+    string[] gates=["OF_FROST","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
+        "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_RECRUITMENT").Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66995");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"frost-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe frost "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        Environment.SetEnvironmentVariable("OF_RECRUITMENT","1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66993,66995");
+        var cat=Read("on-"+job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"frost opt-in");
+        // Use the same isolated QB89 candidate as StationTrial, never the production catalog.
+        var source=Path.Combine(root,"data/original-client/quests/e27-gap-data-4/66992.json");
+        var copy=Path.Combine(sandbox,"duel-frost-"+job+".json");
+        File.WriteAllText(copy,JsonSerializer.Serialize(new {quests=new[]{JsonNode.Parse(File.ReadAllBytes(source))}}));
+        var duel=QuestCatalog.Load(copy).Find(66992)! with {IsTrial=true};
+        cat=new QuestCatalog(cat.Quests.Values.Append(duel),new Dictionary<int,HashSet<int>>());
+        var s=Fresh(job,cat,null);
+        RouteLevel(s,job,50);
+        EquipTrialKit(s,job,50);
+        No(s.QuestAccept(Op(),q,leader),"frost prerequisite");
+        s.QuestGrant(Op(),[69421]);
+        int zone=155;
+        var start=new System.Numerics.Vector3(263.6f,303.1f,-199.969f);
+        var feet=start;
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            FrostTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            FrostCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reward=null;
+        bool Send(string op,int stage,int npc,int site,int scene,int choice=-1,bool cancel=false,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=stage,["npc"]=npc,
+                ["instance"]=site,["scene"]=scene,["result"]=result,["choice"]=choice,["cancelled"]=cancel};
+            if(op=="range"){req["listener"]=5000000;req["levelRow"]=site;}
+            var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        Yes(s.QuestAccept(Op(),66989,1009097),"after Ramuh");
+        Yes(s.QuestTalk(Op(),66989,1003027),"briefing");
+        Yes(s.QuestTalk(Op(),66989,1009096),"report");
+        Yes(s.QuestComplete(Op(),66989,1008969,-1),"66989");
+        Reload();
+        Yes(s.QuestAccept(Op(),66992,1008969),"duel");
+        Yes(s.QuestTalk(Op(),66992,1008980),"briefing");
+        var battle=QuestBattleDef.Load(Path.Combine(root,"data/original-client/quest-battles/89.json"));
+        Yes(s.ReplayDuel89(Op(),battle,156,1009282,4759661,4,true,
+            [new(1,379,false,"INIT_POP_1ST_01"),new(2,379,false,"INIT_POP_2ST_01")]),"adapted duel");
+        Reload();
+        Yes(s.QuestComplete(Op(),66992,1009021,index%3),"duel award");
+        Yes(s.QuestAccept(Op(),66993,1009021),"recruit");
+        foreach(var step in cat.Find(66993)!.Steps.Where(st=>st.Type=="talk"))
+        {
+            foreach(int npc in step.TargetNpcs.Skip(index%step.TargetNpcs.Count).Concat(step.TargetNpcs.Take(index%step.TargetNpcs.Count)))
+                Yes(s.QuestTalk(Op(),66993,npc),"recruit "+npc);
+            Reload();
+        }
+        Yes(s.QuestComplete(Op(),66993,1009021,-1),"recruit award");
+        Yes(s.QuestAccept(Op(),66994,1008969),"66994");
+        Yes(s.QuestTalk(Op(),66994,1006530),"66994 talk");
+        Yes(s.QuestComplete(Op(),66994,leader,-1),"66994 award");
+        Reload();
+        Need(!Send("accept",0,leader,4261335,0,cancel:true) && Send("accept",0,leader,4261335,0),"frost offer");
+        void Talk(int stage,int npc,int row,int scene,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            Need(!Send("talk",stage,npc,row,scene,cancel:true) && !Send("talk",stage,npc,row+1,scene) &&
+                Send("talk",stage,npc,row,scene),"frost talk "+stage);
+            Reload();
+            Need(!Send("talk",stage,npc,row,scene),"stale "+stage);
+        }
+        var post=new System.Numerics.Vector3(-432.944f,233.448f,-199.634f);
+        Talk(1,1006444,4261568,2,post);
+        Talk(2,1009081,4867875,4,new(-413.903f,225,-298.294f));
+        bool Reach()=>Send("range",3,0,4867918,6);
+        Need(!Reach() && !s.QuestFieldSpawns(Op()).Any(),"no distant ambush");
+        var centre=new System.Numerics.Vector3(-701.4115f,224.2313f,-31.6625f);
+        feet=centre;
+        zone=156;
+        Need(!Reach(),"wrong map");
+        zone=155;
+        feet=centre+new System.Numerics.Vector3(7.6f,0,0);
+        Need(!Reach(),"outside radius");
+        feet=centre;
+        Need(!Send("range",3,0,4867919,6) && Reach(),"range");
+        Reload();
+        Need(!Reach(),"repeated range");
+        int[] rows=index%2==0?[4867904,4867905]:[4867905,4867904];
+        for(int i=0;i<2;i++)
+        {
+            var mobs=s.QuestFieldSpawns(Op());
+            Need(Entry().Seq==3 && Entry().Counters["frostStarted"]==1 &&
+                Entry().Counters["frostKills"]==i && Entry().Vars[0]==i &&
+                mobs.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(rows.Skip(i).Order()),"pending frost "+i);
+            int row=rows[i];
+            var mob=mobs.Single(m=>m.LayoutInstanceId==row);
+            Need(mob.BNpcNameId==2875 && mob.BNpcBaseId==3119+row-4867904,"frost actor");
+            feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+            field=WesternWorld(s,job,155);
+            string dead=ConfirmFieldDeath(s,field,host,job,feet,q,3,row,2875,155);
+            field=null;
+            Reload();
+            Need(!host.OnEnemyDefeated(2875,"old",dead).Any(),"duplicate frost");
+        }
+        Need(Entry().Seq==4 && !s.QuestFieldSpawns(Op()).Any(),"ambush resolved");
+        var cavalry=new System.Numerics.Vector3(-868.126f,226.169f,8.141f);
+        Talk(4,1009087,4867906,18,cavalry);
+        Talk(5,1009087,4867906,29,cavalry);
+        Talk(6,1006444,4261568,39,post);
+        Talk(7,leader,4261335,49,start);
+        zone=156;
+        feet=new(21.927f,20.747f,-682.063f);
+        int pick=index%4;
+        int[] choices=[7294,7304,7310,5825];
+        bool Finish(int choice)=>Send("complete",255,1006530,4264514,51,choice);
+        Need(!Finish(-1) && !Finish(4) && Finish(pick),"frost report");
+        Need((long?)reward?["gil"]==827 && (int?)reward?["items"]?[0]?["item"]==choices[pick] &&
+            (int?)reward?["items"]?[0]?["qty"]==(pick==3?2:1),"frost award "+reward);
+        Reload();
+        Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"one award");
+        Console.WriteLine($"PASS Frost {job} from synthetic 69421 through 66995, choice {pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void GatesRun(string job,int index,bool isolated)

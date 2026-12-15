@@ -774,6 +774,11 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             if (p.Seq==3) counters["scoutsMask"]=RunService.ScoutMask(scouts.History);
         }
+        if (questId==66995 && RunService.FrostEnabled && p.Seq==3 && p.Station is {} frost)
+        {
+            counters["frostStarted"]=frost.History.Length>0 ? 1 : 0;
+            counters["frostKills"]=frost.History.Count(h=>h.Kind==StationObjectives.ActionKind.Defeat);
+        }
         if (questId==69419 && RunService.UprisingEnabled && p.Seq==1 && p.Station is {} uprising)
         {
             counters["uprisingStarted"]=uprising.History.Length>0 ? 1 : 0;
@@ -913,6 +918,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
+        if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
         if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
         if (q.Id==66979 && !UnrestReady(q)) return "unrest-unavailable";
@@ -1367,7 +1373,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 66995 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -1892,6 +1898,16 @@ public sealed class QuestRules(QuestCatalog catalog)
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66894 && q.IsTrial) return (false,"scout-action-required",null);
+        if (q.Id==66995)
+        {
+            if (!RunService.FrostReady(q) || st is not {Type:"talk"} || !st.TargetNpcs.Contains(npc) ||
+                (p.Seq<3 ? p.Station is not {History.Length:0} : !RunService.FrostComplete(p)))
+                return (false,"invalid-frost-talk",null);
+            Advance(q,p);
+            p.Counters.Clear();
+            if (p.Seq==3) p.Counters["UI8AL"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==69419)
         {
             if (!RunService.UprisingReady(q) || p.Seq!=2 || npc!=1009050 || !RunService.UprisingComplete(p))
@@ -2547,6 +2563,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || npc!=1006614 ||
             p.Station is not {History:{} scoutProof} || RunService.ScoutMask(scoutProof)!=3 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "scouts-incomplete";
+        if (q.Id==66995 && (!RunService.FrostReady(q) || npc!=1006530 || !RunService.FrostComplete(p)))
+            return "frost-incomplete";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || npc!=1009049 || !RunService.UprisingComplete(p)))
             return "uprising-incomplete";
         if (q.Id==66888 && (!RunService.CaravanReady(q) || !RunService.CaravanComplete(p) ||
