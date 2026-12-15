@@ -55,6 +55,35 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool MushroomTrial { get; init; }
+    internal Func<string,int,string,bool>? MushroomDeath { get; init; }
+
+    private bool MushroomSite(string action,JsonObject m)
+    {
+        if (!MushroomTrial || !QuestRules.MushroomsEnabled || CurrentTerritory?.Invoke()!=152 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null)
+            return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        if (action=="interact" && I("result")!=1) return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",0,1006675,0,4250368,0,0)=>new(23.13f,-3.713f,209.79f),
+            ("talk",1,1000584,0,1146520,2,0)=>new(44.785f,-2.172f,231.861f),
+            ("interact",2,0,2001913,4268626,3,0)=>new(29.3209f,.8728f,359.2683f),
+            ("interact",2,0,2001914,4268627,4,0)=>new(-32.6142f,-3.773f,321.3343f),
+            ("interact",2,0,2001915,4268628,8,0)=>new(-42.4265f,-8.5504f,281.2714f),
+            ("hand-over",255,1000580,0,1146516,9,2003005) when I("result")==1 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2003005 &&
+                (int?)items[0]?["count"]==3=>ContactReceiver,
+            ("complete",255,1000580,0,1146516,10,0) when (int?)m["choice"]==-1=>ContactReceiver,
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
+    }
+
     internal bool ContactTrial { get; init; }
     private bool ContactNear(System.Numerics.Vector3 site) => ContactTrial && QuestRules.ContactEnabled &&
         CurrentTerritory?.Invoke()==152 && FieldPosition?.Invoke() is {} feet &&
@@ -443,7 +472,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
     private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
-        e.Quest==66251 && QuestRules.ContactEnabled
+        e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, reportTradeConfirmed=e.ReportTradeConfirmed }
         : new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
@@ -500,6 +529,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==69394 && name!="abandon" && !MushroomSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-mushroom-site",null,false,false,null,[]),
                         _ when q==66251 && name!="abandon" && !ContactSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-contact-site",null,false,false,null,[]),
                         _ when q==66246 && name!="abandon" && !MilkrootSite(name,m) =>
@@ -831,7 +862,15 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     {
         var res = new List<object>();
         if (!killKeys.Add(killKey)) return res;
-        try { foreach (var e in runs.QuestKill(op("quest-kill"), bnpcNameId)) res.Add(new { type = "quest-update", entry = Entry(e) }); }
+        try
+        {
+            bool forest=MushroomTrial && QuestRules.MushroomsEnabled && bnpcNameId is 223 or 2157 &&
+                CurrentTerritory?.Invoke()==152 && !string.IsNullOrEmpty(monsterId) &&
+                !monsterId.StartsWith("qq",StringComparison.Ordinal) && MushroomDeath?.Invoke(monsterId,bnpcNameId,killKey)==true;
+            var entries=forest ? runs.MushroomFieldDefeat(op("mushroom-death"),bnpcNameId,killKey)
+                : runs.QuestKill(op("quest-kill"),bnpcNameId);
+            foreach (var e in entries) res.Add(new { type = "quest-update", entry = Entry(e) });
+        }
         catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
         if (EventEnemiesOn && TryEventIdentity(monsterId, out var quest, out var seq, out var row))
         {

@@ -299,9 +299,12 @@ class QuestMirror:
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
+                (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
                 (q==66251 and os.environ.get('OF_CONTACT')=='1') or
                 (q==66246 and os.environ.get('OF_MILKROOT')=='1')):
             self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
+        if q==69394 and self.active[q]['seq']==2 and os.environ.get('OF_MUSHROOMS')=='1':
+            self.active[q]['mushroomMask']=(e.get('counters') or {}).get('mushroomMask')
         if q==66110 and self.active[q]['seq']==1:
             # Host-only deduplication mask, never packed into the client's six variable bytes.
             self.active[q]['campTalkMask']=(e.get('counters') or {}).get('campTalkMask',0)
@@ -533,6 +536,8 @@ def _available(plans, mirror, qid):
     if qid in (65644, 65645) and 65645 in getattr(plans, 'intro_quests', ()):
         if mirror.job_id != q['requirements']['startClassJobId']:
             return False
+    if qid==69394 and q.get('trial') and 66254 in mirror.active:
+        return False
     if qid==65697 and q.get('trial') and 65692 in mirror.active:
         return False
     if qid == 65939 and q.get('trial') and 65940 in mirror.active:
@@ -878,6 +883,20 @@ def _contact_scene(flow,seq,path):
     return rows[0] if len(rows)==1 else None
 
 
+def _mushroom_route(flow,s,seq):
+    active=flow.mirror.active.get(69394) or {}
+    row={0:(1006675,4250368,[0,1]),1:(1000584,1146520,[2]),255:(1000580,1146516,[9,10])}.get(seq)
+    if (not row or flow.table.territory!=152 or os.environ.get('OF_MUSHROOMS')!='1'
+            or active.get('seq',0)!=seq or not (flow.plans.get(69394) or {}).get('trial')
+            or s.ctx.get('base')!=row[0]
+            or (s.target!=((1<<32)|row[1]) and flow.table.entity_of.get(('npc',row[1]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,69394))):
+        return None
+    if seq==255 and (active['vars'][1],active.get('reportTradeConfirmed')) not in ((48,0),(0,1000580)):
+        return None
+    return row
+
+
 def _milkroot_route(flow,s,seq):
     active=flow.mirror.active.get(66246) or {}
     row={0:(1000540,2339530,[0,1]),1:(1000766,2332547,[2]),2:(2001902,4268415,[3]),
@@ -1209,6 +1228,30 @@ class EventFlow:
                 op.update(result=1)
             if seq==255:
                 op.update(choice=-1)
+        if s.ctx.get('quest')==69394 and sst.rules:
+            seq=s.ctx['seq']
+            op=sst.rules[0]
+            if seq==2:
+                base=s.ctx.get('eobj')
+                if (not stn.mushroom_ready(self,base) or len(sst.rules)!=1
+                        or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
+                        !=(69394,'interact',base,stn.MUSHROOMS[base][0],2)):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(scene=stn.MUSHROOMS[base][1],result=1)
+            else:
+                route=_mushroom_route(self,s,seq)
+                paid=(self.mirror.active.get(69394) or {}).get('reportTradeConfirmed')==1000580
+                action={0:'accept',1:'talk',255:'complete' if paid else 'hand-over'}.get(seq)
+                if (not route or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(69394,action,route[0])
+                        or (action=='hand-over' and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2003005,count=3)]))):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(seq=seq,instance=route[1],scene=10 if paid else route[2][0])
+                if action=='hand-over':
+                    op.update(eventItem=2003005,result=1)
+                elif paid:
+                    op.update(choice=-1)
         if s.ctx.get('quest')==66251 and sst.rules:
             seq=s.ctx['seq']
             route=_contact_route(self,s,seq)
@@ -1472,6 +1515,13 @@ class EventFlow:
                     (msg.get('op'),e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expect):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('quest')==69394 and s.ctx['seq']==255 and not run.done:
+            active=self.mirror.active.get(69394) or {}
+            e=msg.get('entry') or {}
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(69394,'hand-over',69394,255)
+                    or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000580)):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66246 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66246) or {}
             e=msg.get('entry') or {}
@@ -1662,6 +1712,11 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if handler==69394 and s.ctx.get('quest')==69394 and (
+                        (scene in (0,9) and list(params)!=[1]) or (scene in (3,4,8) and params)
+                        or (scene==10 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66251 and s.ctx.get('quest')==66251 and (
                         (scene in (0,7) and list(params)!=[1]) or (scene==8 and params)
                         or (scene==9 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2)))):
@@ -1936,6 +1991,23 @@ class EventFlow:
                     it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'exchange')
+            return
+        if qid==69394 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            route=_mushroom_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route and self.scene_docs else None
+            if (not it or [x['scene'] for x in it['playPlan']]!=route[2]
+                    or [x['scene'] for x in it['scenes']]!=route[2]
+                    or (seq==255 and [(x.get('eventItemId'),x.get('count'))
+                                      for x in it['tradeItems']]!=[(2003005,3)])):
+                self._finish(s,step)
+                return
+            if seq==255:
+                it=dict(it,tradeItems=[dict(eventItemId=2003005,count=3)])
+                if act.get('reportTradeConfirmed')==1000580:
+                    it.update(headScene=10,scenes=it['scenes'][1:],playPlan=[dict(scene=10,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
             return
         if qid==66251 and plan.get('trial'):
             seq=act['seq'] if act else 0

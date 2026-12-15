@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,22 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--mushrooms")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=MushroomCatalog(false);
+    MushroomOrders(cat);
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,21);
+        No(start.QuestAccept(Op(),69394,1006675),"missing dances");
+        start.QuestGrant(Op(),[69393]);
+        MushroomRun(job,cat,n++);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--forest-sites")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -621,7 +637,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?ContactCatalog(true):null;
+    var extension=copper?MushroomCatalog(true):null;
     int permutation=0;
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -643,6 +659,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             CheckHawthorne(job4,SpeechOrders()[(permutation-1)%6]);
             MilkrootRun(job4,extension!);
             ContactRun(job4,extension!,(permutation-1)%6);
+            MushroomRun(job4,extension!,permutation-1);
         }
     }
     if(chain)
@@ -5350,7 +5367,7 @@ void CheckSpeeches(string job,string order)
 void CheckForestSites()
 {
     const int id=69394,zone=152;
-    const string actor="test-character",job="PGL";
+    const string job="PGL";
     Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
     Environment.SetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER","1");
     Environment.SetEnvironmentVariable("OF_SCENES_NEW","1");
@@ -5369,38 +5386,9 @@ void CheckForestSites()
     Yes(s.QuestAccept(Op(),id,1006675),"forest sites offer");
     Yes(s.QuestTalk(Op(),id,1000584),"forest sites briefing");
     var map=manorMaps.FieldMaps[zone];
-    var path=Path.Combine(root,"data/original-client/spawns/152.json");
-    var area=Reimagined.Server.FieldTerritory.Load(map,root,[],datasetPath:path);
-    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
-        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
     var host=new QuestHost(s,_=>Op(),Console.WriteLine);
     foreach(var (basis,name) in new[]{(7,7),(7,2157),(179,223)})
-    {
-        var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
-        Need(matches.Length>0,"no grounded forest target "+name);
-        var target=matches[0];
-        var field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
-            skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
-            z=>z==zone?path:null)
-            {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
-             NonceSource=()=>"mushrooms-"+name+"-"+Op().Id};
-        var career=s.GetCharacter("test-owner",actor).Career;
-        long tick=1;
-        field.EnterAt(career,zone,target.Home,0,tick);
-        while(tick<60*180 && !field.KillEvents.Any(k=>k.MonsterId==target.Id))
-        {
-            field.Tick(++tick);
-            if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==target.Id))
-                field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=target.Id}),tick,out _);
-        }
-        var death=field.KillEvents.SingleOrDefault(k=>k.MonsterId==target.Id);
-        Need(death!=null && death.BNpcNameId==name && death.TerritoryId==zone,"field death "+name);
-        var key=target.Id+"-"+death!.Generation;
-        var updates=host.OnEnemyDefeated(name,key,target.Id);
-        Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
-        field.Leave(actor,"forest-sites",tick);
-        Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
-    }
+        ForestFight(s,job,basis,name,(_,_)=>host,false);
     var objects=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/npcs/152.json")))!["eobjs"]!.AsArray();
     for(int i=0;i<3;i++)
     {
@@ -5420,6 +5408,193 @@ void CheckForestSites()
     Yes(s.QuestHandOver(Op(),id,1000580),"forest delivery");
     Yes(s.QuestComplete(Op(),id,1000580,-1),"forest report");
     Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(id),"forest report persisted");
+}
+
+void ForestFight(RunService s,string job,int basis,int name,
+    Func<Reimagined.Server.FieldWorlds,System.Numerics.Vector3,QuestHost> bind,bool trial)
+{
+    const int zone=152;
+    const string actor="test-character";
+    var map=manorMaps.FieldMaps[zone];
+    var path=Path.Combine(root,"data/original-client/spawns/152.json");
+    var area=Reimagined.Server.FieldTerritory.Load(map,root,[],datasetPath:path);
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
+    Need(matches.Length>0,"no grounded forest target "+name);
+    var target=matches[0];
+    var field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        z=>z==zone?path:null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"mushrooms-"+name+"-"+Op().Id};
+    var career=s.GetCharacter("test-owner",actor).Career;
+    long tick=1;
+    field.EnterAt(career,zone,target.Home,0,tick);
+    while(tick<60*180 && !field.KillEvents.Any(k=>k.MonsterId==target.Id))
+    {
+        field.Tick(++tick);
+        if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==target.Id))
+            field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=target.Id}),tick,out _);
+    }
+    var death=field.KillEvents.SingleOrDefault(k=>k.MonsterId==target.Id);
+    Need(death!=null && death.BNpcNameId==name && death.TerritoryId==zone,"field death "+name);
+    var key=target.Id+"-"+death!.Generation;
+    var host=bind(field,target.Home);
+    Need(!trial || !host.OnEnemyDefeated(name,key+"x",target.Id).Any(),"invalid death key");
+    var updates=host.OnEnemyDefeated(name,key,target.Id);
+    Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
+    field.Leave(actor,"forest-sites",tick);
+    Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog MushroomCatalog(bool chain)
+{
+    if(chain) ContactCatalog(true);
+    string[] switches=["OF_MUSHROOMS","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER",
+        "OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"];
+    foreach(var key in switches) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"69394");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"mushrooms-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var key in switches)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            Need(Read(key).Find(69394)==null,"forest requires "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(69394)==null && cat.Find(69394) is {IsTrial:true},"forest trial");
+    return cat;
+}
+
+void MushroomState(QuestEntry e,string done)
+{
+    int mask=(done.Contains('a')?1:0)|(done.Contains('g')?2:0)|(done.Contains('m')?4:0);
+    int count=System.Numerics.BitOperations.PopCount((uint)mask);
+    int kills=(done.Contains('f')?16:0)+(done.Contains('b')?1:0);
+    if(done.Length==5) Need(e.Seq==255 && e.Vars[1]==48,"three mushrooms at report "+done);
+    else Need(e.Seq==2 && e.Vars[0]==count && e.Vars[1]==kills && e.Vars[2]==16*count &&
+        e.Counters.GetValueOrDefault("mushroomMask")==mask,"mixed counters "+done);
+}
+
+void MushroomOrders(QuestCatalog cat)
+{
+    var rules=new QuestRules(cat);
+    var q=cat.Find(69394)!;
+    var log=new ClientQuestLog{Completed=[69393]};
+    Need(rules.AcceptBlock(log,q,"PGL",21,2)==null,"forest available");
+    log.Active[66254]=new QuestProgress{Slot=1,Seq=1};
+    Need(rules.AcceptBlock(log,q,"PGL",21,2)!=null,"old forest quest active");
+    int n=0;
+    void Visit(string order)
+    {
+        if(order.Length<5)
+        {
+            foreach(char c in "agmfb") if(!order.Contains(c)) Visit(order+c);
+            return;
+        }
+        var state=new ClientQuestLog{Completed=[69393]};
+        var p=rules.Accept(state,q,2).Progress;
+        Need(rules.Talk(state,q,1000584).Ok,"forest objectives");
+        string done="";
+        foreach(char c in order)
+        {
+            int i="agm".IndexOf(c);
+            bool Credit()=>i<0?rules.Kill(state,c=='f'?2157:223).Count==1:
+                rules.Interact(state,q,2001913+i,4268626+i).Ok;
+            Need(Credit() && !Credit(),"one credit "+order+"/"+c);
+            done+=c;
+            MushroomState(QuestRules.View(q.Id,p),done);
+        }
+        n++;
+    }
+    Visit("");
+    Need(n==120,"all five-objective permutations");
+    Console.WriteLine($"PASS forest permutations {n}");
+}
+
+void MushroomRun(string job,QuestCatalog cat,int index)
+{
+    const int id=69394,receiver=1000580,desk=1146516;
+    int zone=152;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,21);
+    EquipTrialKit(s,job,21);
+    var map=manorMaps.FieldMaps[zone];
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(map.Collision,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"forest floor missing {x},{y},{z}");
+    var feet=Ground(23.13f,-3.713f,209.79f);
+    QuestHost Host(Reimagined.Server.FieldWorlds? field=null)=>new(s,_=>Op(),Console.WriteLine)
+    {
+        MushroomTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        MushroomDeath=(monster,name,key)=>field?.KillEvents.Any(k=>k.TerritoryId==152 &&
+            k.MonsterId==monster && k.BNpcNameId==name && key==monster+"-"+k.Generation)==true
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int site,int scene,int obj=0,int result=1,bool cancel=false,
+        int item=2003005,int count=3,int choice=-1)
+    {
+        var m=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["eobj"]=obj,["result"]=result,["cancelled"]=cancel,["choice"]=choice};
+        if(op=="hand-over")
+        {
+            m["eventItem"]=item;
+            m["raw"]=new JsonArray(result);
+            m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+        }
+        var r=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=r?["reward"];
+        return (bool?)r?["accepted"]==true;
+    }
+    bool Pick(int i,int delta=0,bool cancel=false,int result=1)=>Send("interact",2,0,4268626+i+delta,
+        i==2?8:3+i,2001913+i,result,cancel);
+    bool Trade(int item=2003005,int count=3,bool cancel=false)=>Send("hand-over",255,receiver,desk,9,item:item,count:count,cancel:cancel);
+    bool Report(bool cancel=false,int choice=-1)=>Send("complete",255,receiver,desk,10,cancel:cancel,choice:choice);
+    Need(!Send("accept",0,1006675,4250368,0,cancel:true) && Send("accept",0,1006675,4250368,0),"forest offer");
+    Need(!Send("talk",1,1000584,1146520,2),"remote briefing");
+    feet=Ground(44.785f,-2.172f,231.861f);
+    Need(Send("talk",1,1000584,1146520,2) && !Pick(0),"briefing");
+    Reload();
+    Need(!s.QuestKill(Op(),223).Any(x=>x.Quest==id) && !host.OnEnemyDefeated(2157,"ambient").Any(),"no direct credit");
+    ForestFight(s,job,7,7,(field,pos)=>{feet=pos;return Host(field);},true);
+    string done="";
+    MushroomState(Active(),done);
+    string order=new[]{"agmfb","gmbfa","mfagb","fbgam","bafmg","fmgba","fbmag","amgbf"}[index];
+    foreach(char c in order)
+    {
+        int i="agm".IndexOf(c);
+        if(i>=0)
+        {
+            feet=i switch {0=>Ground(29.321f,.873f,359.268f),1=>Ground(-32.614f,-3.773f,321.334f),
+                _=>Ground(-42.427f,-8.55f,281.271f)};
+            zone=153;
+            Need(!Pick(i),"wrong area");
+            zone=152;
+            Need(!Pick(i,1) && !Pick(i,cancel:true) && !Pick(i,result:0) && Pick(i),"valid mushroom "+i);
+        }
+        else ForestFight(s,job,c=='f'?7:179,c=='f'?2157:223,(field,pos)=>{feet=pos;return Host(field);},true);
+        done+=c;
+        Reload();
+        MushroomState(Active(),done);
+        if(i>=0) Need(!Pick(i),"duplicate mushroom after reload");
+    }
+    Need(!Trade(),"cannot trade remotely");
+    feet=Ground(25.66f,-3.682f,209.979f);
+    Need(!Report() && !Trade(count:2) && !Trade(count:4) && !Trade(2000573) && !Trade(cancel:true) &&
+        Active().Vars[1]==48 && Trade() && !Trade(),"three mushroom trade");
+    Reload();
+    Need(Active().ReportTradeConfirmed==receiver && Active().Vars[1]==0 && !Trade() && !Report(true) && !Report(choice:0),"one receipt");
+    Reload();
+    Need(Report() && (long?)reward?["gil"]==1285 && !Report(),"forest reward");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"forest completion");
+    Console.WriteLine($"PASS mushrooms {job} order={order}");
 }
 
 QuestCatalog ContactCatalog(bool chain)

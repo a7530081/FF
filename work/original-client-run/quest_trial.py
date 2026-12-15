@@ -546,6 +546,16 @@ def apply(plans, log=None, root=None):
         if qid in plans.quests:
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
+        if qid==69394:
+            required=('OF_MUSHROOMS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER',
+                      'OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','69394.json'))
+                    or sorted((o.get('eobjId',0),o.get('layoutInstanceId'),o.get('territoryId'))
+                              for st in q['steps'] if st['seq']==2 for o in st.get('targetEobj',[]))
+                       !=[(2001913+i,4268626+i,152) for i in range(3)]):
+                log('TRIAL 69394 needs all three mushroom sites, inventory and report trade')
+                continue
         if qid==66251:
             required=('OF_CONTACT','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER',
                       'OF_QUEST_EMOTE','OF_QUEST_VARS','OF_SCENES_NEW')
@@ -651,6 +661,8 @@ def apply(plans, log=None, root=None):
                 continue
             if qid==66156 and st['seq'] in (2,3) and st['type']=='interact-eobj':
                 continue  # Only the two consecutive object interactions advance these stages.
+            if qid==69394 and st['seq']==2 and st['type']=='kill':
+                continue  # Three individually credited mushrooms and two field kills.
             if qid==66251 and st['seq']==3 and st['type']=='use-emote':
                 continue  # Talk is only a reminder. The host confirms the targeted dance.
             if qid==66246 and st['seq']==2 and st['type']=='station-proof':

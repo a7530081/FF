@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 69394, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,69394,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -368,12 +368,25 @@ def name_object(flow, target):
     return None
 
 
+MUSHROOMS={2001913+i:(4268626+i,scene,1<<i) for i,scene in enumerate((3,4,8))}
+
+
+def mushroom_ready(flow,base):
+    row=MUSHROOMS.get(base)
+    act=flow.mirror.active.get(69394) or {}
+    mask=act.get('mushroomMask')
+    return (row is not None and flow.table.territory==152 and os.environ.get('OF_MUSHROOMS')=='1'
+            and bool((flow.plans.get(69394) or {}).get('trial')) and act.get('seq')==2
+            and type(mask) is int and 0<=mask<=7 and not mask & row[2]
+            and (act['vars'][0]&15)==(act['vars'][2]>>4)==mask.bit_count())
+
+
 def spawn_objects(front):
     """OF_QUEST_EOBJ=1 + OF_QUEST_EOBJ_SPAWN=1 (bridge_front._events_spawn): 786 ObjectSpawn for the event objects of the current step of
     every active allow-listed quest placed in this territory and not spawned yet. INFERRED values: byte 2 = 0 (REFERENCE Kawari: the byte
     is not_targetable; work/e26/ref/eobj-area.md 3b), event id = the quest id (OF_QUEST_EOBJ_SPAWN_HANDLER=0 sends 0, the value that made the
     duty exit window appear, E25). Spawn index and entity id come from the same pools as every other actor of this connection. A spawned
-    object is registered in the placement table, so its click (entity id target) takes the event-object route. Only the overlapping 66156 objects are retired here."""
+    object is registered in the placement table, so its click (entity id target) takes the event-object route. Retire overlapping 66156 objects and collected trial mushrooms."""
     try:
         flow = getattr(front, 'evflow', None)
         if flow is None or not eobj_spawn_on() or not getattr(front, 'in_world', False) or getattr(front, 'zoning', False):
@@ -381,12 +394,9 @@ def spawn_objects(front):
         import event_packets as ep
         import e3_exp as e3
         table, terr, done = flow.table, int(front.a.territory), 0
-        # The two burial objects overlap. Retire only allocations made here on this table.
-        current=(flow.mirror.active.get(66156) or {}).get('seq')
-        burial=getattr(table,'burial_spawn',None)
-        if burial and (current!=burial[0] or terr!=145 or not (flow.plans.get(66156) or {}).get('trial')):
+        # Only retire allocations made on this table. Keep other spawns intact.
+        def retire(inst,aid,idx):
             import time
-            _,inst,aid,idx=burial
             row=table.spawned.get(aid)
             if (table.entity_of.get(('eobj',inst))==aid and row and row[0]=='eobj'
                     and row[1].get('instanceId')==inst):
@@ -396,7 +406,15 @@ def spawn_objects(front):
                 if idx not in front.free:
                     front.free.append(idx)
                 front.__dict__.setdefault('freed_at',{})[idx]=time.time()
+        current=(flow.mirror.active.get(66156) or {}).get('seq')
+        burial=getattr(table,'burial_spawn',None)
+        if burial and (current!=burial[0] or terr!=145 or not (flow.plans.get(66156) or {}).get('trial')):
+            retire(*burial[1:])
             table.burial_spawn=None
+        for base,allocation in list(getattr(table,'mushroom_spawns',{}).items()):
+            if terr!=152 or not mushroom_ready(flow,base):
+                retire(*allocation)
+                del table.mushroom_spawns[base]
         rows = {o['instanceId']: o for o in table.doc.get('eobjs', [])}
         for qid, act in sorted(flow.mirror.active.items()):
             if qid==69391 and act['seq']==1 and int(act['vars'][0]) & 15:
@@ -407,6 +425,8 @@ def spawn_objects(front):
                 continue
             for o in entry.get('eventObjects', []):
                 if o['seq'] != act['seq']:
+                    continue
+                if qid==69394 and not mushroom_ready(flow,o['eobjBaseId']):
                     continue
                 if qid==66047:
                     import quest_vars
@@ -436,6 +456,8 @@ def spawn_objects(front):
                     table.entity_of[('eobj', inst)] = aid
                     if qid==66156:
                         table.burial_spawn=(act['seq'],inst,aid,idx)
+                    if qid==69394:
+                        table.__dict__.setdefault('mushroom_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     done += 1
                     front.L('STATION object spawn %r base %d layout %d for quest %d seq %d (index %d entity %#x, byte2 0, event id %d; %s=1, INFERRED values)'
                             % (row.get('name'), row['eobjBaseId'], inst, qid, act['seq'], idx, aid, event_id, SPAWN_SWITCH))
@@ -485,7 +507,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,69394,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -498,7 +520,7 @@ def encounter_entry(plans, qid):
         objects = [dict(seq=s['seq'], eobjBaseId=o['eobjId'], name=o['name'],
                         placements=[dict(territoryId=o['territoryId'], instanceId=o.get('layoutInstanceId') or o['levelRow'], position=o['position'],
                                          yaw=o['yaw'], layer=o.get('layer'))])
-                   for s in q['steps'] if (qid!=66156 or s['seq'] in (2,3)) and (qid not in (66158,66246) or s['seq']==2)
+                   for s in q['steps'] if (qid!=66156 or s['seq'] in (2,3)) and (qid not in (66158,66246,69394) or s['seq']==2)
                    for o in s.get('targetEobj', [])]
         return dict(questId=qid, listed=False, eventObjects=objects)
     if qid == 66393:
@@ -816,6 +838,14 @@ def route_quest_eobj(flow, s, step, entry):
         it=dict(rows[1],completesStep=True,scenes=[dict(rows[1]['scenes'][0],
                                                        role='select-event-item',requiredItem=2000212)])
         s.ctx['oreNotice']=dict(rows[2],completesStep=False)
+    elif qid==69394:
+        if (not mushroom_ready(flow,base) or not encounter_entry(flow.plans,qid)
+                or inst!=MUSHROOMS[base][0] or prompt or it.get('handsOverItems')
+                or [p['scene'] for p in it['playPlan']]!=[MUSHROOMS[base][1]]
+                or [p['scene'] for p in scenes]!=[MUSHROOMS[base][1]]):
+            return stop('wrong or already picked mushroom')
+        # The mapped scene has an empty return. Only the host credits this site.
+        it=dict(it,completesStep=True)
     elif qid==66246:
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(152,2,2001902,4268415)
                 or act['vars'][1]!=16 or prompt or it.get('handsOverItems')):

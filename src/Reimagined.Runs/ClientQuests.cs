@@ -533,6 +533,18 @@ public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
 
+    public static bool MushroomsEnabled => ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        Environment.GetEnvironmentVariable("OF_MUSHROOMS")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1";
+
+    private static bool MushroomsReady(QuestDef q) => MushroomsEnabled && q.Id==69394 && q.IsTrial &&
+        q.Previous.SequenceEqual([69393]) && q.IssuerNpc==1006675 && q.ReceiverNpc==1000580 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,255]) && q.Step(1) is {Type:"talk",TargetNpcs:[1000584]} &&
+        q.Step(2) is {} mix && MushroomStage(mix) && q.Step(255) is {Type:"report",ReportTradeNpc:1000580} &&
+        q.Vars?.At(2) is {Status:"sheet-counted",Items:[{EventItemId:2003005,Var:"UI8CH",Seed:0}]} &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
+        q.Trade==null && q.Rewards.OptionalItems.Count==0;
+
     public static bool ContactEnabled => ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         Environment.GetEnvironmentVariable("OF_CONTACT")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")=="1";
 
@@ -553,6 +565,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==69394 && p.Seq==2 && MushroomsEnabled)
+        {
+            int mask=0;
+            for (int i=0;i<3;i++)
+                if (p.Credited?.Contains(2001913+i)==true) mask|=1<<i;
+            counters["mushroomMask"]=mask;
+        }
         if (questId==66110 && p.Seq==1)
         {
             int mask=0;
@@ -564,7 +583,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled) ? p.ReportTradeConfirmed : 0
+            ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+                questId==69394 && MushroomsEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
 
@@ -584,6 +604,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
+        if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
         if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
         if (q.Id==66047 && q.IsTrial && !SpeechReady(q)) return "speech-unavailable";
         if (q.Id==65808 && ExchangeOn && !ExchangeReady(q)) return "exchange-unavailable";
@@ -916,6 +938,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id == 69394 && p.Seq == 2)
         {
+            if (q.IsTrial && !MushroomsReady(q)) return (false,"forest-unavailable",null);
             if (st is null || !MushroomStage(st) || eobj is < 2001913 or > 2001915 ||
                 instance != 4268626 + (eobj - 2001913))
                 return (false, "wrong-mushroom-site", null);
@@ -1017,6 +1040,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        // BH tracks species 2157 during the hunt and the three red mushrooms on report.
+        if (q.Id==69394 && q.IsTrial && p.Seq==255)
+        {
+            p.Counters["UI8BH"]=3;
+            p.Counters["UI8BL"]=p.Counters["UI8CH"]=p.Counters["UI8AL"]=0;
+        }
         // Tataru and Limsa both use UI8AL. Never carry briefing credit into a speech.
         if (q.Id==66047 && q.IsTrial && p.Seq==2)
             p.Counters["UI8AL"]=p.Counters["UI8BH"]=p.Counters["UI8BL"]=0;
@@ -1576,6 +1605,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==69394 && q.IsTrial)
+        {
+            if (!MushroomsReady(q) || p.Seq!=255 || st.ReportTradeNpc!=npc || p.ReportTradeConfirmed!=0 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=3) return (false,"three-red-mushrooms-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66251 && q.IsTrial)
         {
             if (!ContactReady(q) || p.Seq!=255 || st.ReportTradeNpc!=npc || p.ReportTradeConfirmed!=0 ||
@@ -1767,6 +1804,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66047 && q.IsTrial && (!SpeechReady(q) || npc!=1005122)) return "speech-report-unavailable";
         if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
+        if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || npc!=1000580 || p.ReportTradeConfirmed!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if (q.Id==66251 && q.IsTrial && (!ContactReady(q) || npc!=1000580 || p.ReportTradeConfirmed!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
         if (q.Id==66246 && q.IsTrial && (!RunService.MilkrootEnabled || p.ReportTradeConfirmed!=1000540 ||

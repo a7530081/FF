@@ -91,17 +91,25 @@ public sealed partial class RunService
     }
 
     // Name-only kills still work normally for all unrelated quests. Use the original per-counter logic.
-    private List<QuestEntry> AmbientFieldKill(ClientQuestLog log,int name)
+    private List<QuestEntry> AmbientFieldKill(ClientQuestLog log,int name,bool mushroomDeath=false)
     {
-        if(stationField!=null)
+        bool skipForest=log.Active.ContainsKey(69394) && QRules().Catalog.Find(69394)?.IsTrial==true &&
+            (!mushroomDeath || !QuestRules.MushroomsEnabled);
+        if(stationField!=null || skipForest)
         {
             var ambient=new ClientQuestLog();
             foreach(var (id,progress) in log.Active)
-                if(id is not (65917 or 65939))ambient.Active.Add(id,progress);
+                if((stationField==null || id is not (65917 or 65939)) && (!skipForest || id!=69394))
+                    ambient.Active.Add(id,progress);
             log=ambient;
         }
         return QRules().Kill(log,name).Select(k=>k.Entry).ToList();
     }
+
+    // Only QuestHost can match the actor, territory and generation to the field death log.
+    public List<QuestEntry> MushroomFieldDefeat(Operation op,int name,string killKey) =>
+        store.Mutate(op,new {kind="mushroom-death",op.CharacterId,name,killKey},state =>
+            AmbientFieldKill(LogOf(Own(state,op)),name,true));
 
     public QuestOutcome StationFieldKill(Operation op,FieldDeath? d)
     {
