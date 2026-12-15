@@ -176,7 +176,7 @@ def on_client(b, op, p, tk):
 
 def register_guide(b, cfc, tk):
     """Called under the event bridge lock. Require the regular manual ready check."""
-    if (cfc not in (4,15,16,830) or 'finder' not in tk or 'finder-auto' in tk
+    if (cfc not in (2,4,15,16,830) or 'finder' not in tk or 'finder-auto' in tk
             or b.__dict__.get('duty_director') is not None or state(b)!=IDLE
             or getattr(b,'link',None) is None or getattr(b,'zoning',False)):
         return False

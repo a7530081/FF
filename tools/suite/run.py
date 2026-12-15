@@ -208,6 +208,8 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp)])
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
+    dotnet('ArrTamTara', 'Reimagined.ArrCities.Checks', 'fast', 'Carry Sastasha party through 66213, field credit and 66214',
+           [ROOT, os.path.abspath(tmp), '--tam-tara'])
     dotnet('ArrSastasha', 'Reimagined.ArrCities.Checks', 'fast', 'Trial 65781, entrance follow, field boss and quest award',
            [ROOT, os.path.abspath(tmp), '--sastasha'])
     dotnet('ArrUldahShadow', 'Reimagined.ArrCities.Checks', 'fast', 'Ul dah shadow, banquet, envoy flights, letters and sea work',
@@ -621,7 +623,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',

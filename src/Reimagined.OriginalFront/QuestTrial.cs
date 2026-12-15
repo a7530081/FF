@@ -386,6 +386,17 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==66213 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66213.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-2.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/encounters/1037.json")) ||
+                File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/1037.json"))))
+            {
+                say("QUEST TRIAL: 66213 requires Tam-Tara combat, scenes and a single encounter source");
+                continue;
+            }
             if (id==65781 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||

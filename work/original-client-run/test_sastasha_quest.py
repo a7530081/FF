@@ -15,11 +15,11 @@ DATA = Path(__file__).resolve().parents[2] / 'data' / 'original-client'
 SW = dict(OF_QUEST_TRIAL=str(Q), OF_DUTY='1', OF_SCENES_NEW='1')
 
 
-def entry(seq):
-    return dict(quest=Q,slot=0,seq=seq,vars=[0]*6)
+def entry(seq,quest=Q):
+    return dict(quest=quest,slot=0,seq=seq,vars=[0]*6)
 
 
-def flow(area,seq=0,done=(66209,),level=15):
+def flow(area,seq=0,done=(66209,),level=15,quest=Q):
     plans=ev.QuestPlans.load(DATA/'quests/playable.json')
     qt.apply(plans)
     st.apply(plans,ev.served_capabilities())
@@ -27,7 +27,7 @@ def flow(area,seq=0,done=(66209,),level=15):
     mirror=ev.QuestMirror()
     mirror.level,mirror.completed=level,set(done)
     if seq:
-        mirror.apply_entry(entry(seq))
+        mirror.apply_entry(entry(seq,quest))
     return ev.EventFlow(ev.NpcTable.load(DATA/f'npcs/{area}.json'),plans,mirror,scene_docs=docs)
 
 

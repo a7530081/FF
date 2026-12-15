@@ -286,6 +286,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
                         "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
+                        _ when q==66213 && name is "accept" or "talk" or "complete" &&
+                            ((bool?)m["cancelled"]==true || (name,I("seq"),CurrentTerritory?.Invoke(),npc,I("instance"),I("scene")) is not
+                             (("accept",0,132,1000100,1140490,0) or ("talk",1,148,1004612,4084697,2) or
+                              ("complete",255,132,1000100,1140490,14))) =>
+                            new QuestOutcome(name,q,false,"wrong-tam-tara-route",null,false,false,null,[]),
                         _ when q==65781 && name is "accept" or "talk" or "complete" &&
                             ((bool?)m["cancelled"]==true || (name,I("seq"),CurrentTerritory?.Invoke(),npc,I("instance"),I("scene")) is not
                              (("accept",0,128,1000972,1673081,0) or ("talk",1,129,1003621,4203677,2) or
@@ -366,9 +371,15 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "duty-cleared" when I("cfcId") is 16 or 830 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.UnlockQuest:70058} || session.Duty.Cfc!=I("cfcId"))
                             => new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==2 &&
+                            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:2,Duty.Territory:1037,Duty.UnlockQuest:66213}
+                             || !session.BossesDown.Contains(73)
+                             || !session.Duty.Bosses.Any(b=>b is {Role:"final",BNpcNameId:73,RequiredSpawn:(1332316,76)}))
+                            => new QuestOutcome(name,q,false,"tam-tara-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==4 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:4,Duty.Territory:1036,Duty.UnlockQuest:65781}
-                             || !session.BossesDown.Contains(1206))
+                             || !session.BossesDown.Contains(1206)
+                             || !session.Duty.Bosses.Any(b=>b is {Role:"final",BNpcNameId:1206,RequiredSpawn:(3978771,417)}))
                             => new QuestOutcome(name,q,false,"sastasha-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==15 &&
                             session is not {Phase:DutyPhase.Cleared,Duty.Cfc:15,Duty.Territory:1043,Duty.UnlockQuest:69409}

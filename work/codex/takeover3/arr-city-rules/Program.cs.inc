@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -409,19 +409,36 @@ if(limsaEnvoyOnly)
     return;
 }
 
-if(limsaBattleOnly && args[2]=="--sastasha")
+(QuestCatalog catalog,JsonNode?[] rows) OpeningFixture()
 {
+    var dutyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+    var dutyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+        ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 65781 or 66213 or 66196).ToArray();
+    Need(dutyRows.Length==3,"three opening duties");
+    foreach(var row in dutyRows) dutyDoc["quests"]!.AsArray().Add(row!.DeepClone());
+    var dutyPath=Path.Combine(sandbox,"opening-duties.json");
+    File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
+    var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
+    return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara"))
+{
+    bool chain=args[2]=="--tam-tara";
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     Need(manorMaps.RegisterInstance(1036,"s1d1","Sastasha"),"Sastasha terrain");
     Environment.SetEnvironmentVariable("OF_DUTY","1");
     Environment.SetEnvironmentVariable("OF_SCENES_NEW","1");
     Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","0");
-    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65781");
+    if(chain) Need(manorMaps.RegisterInstance(1037,"f1d1","Tam-Tara"),"Tam-Tara terrain");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",chain?"65781,66213":"65781");
     QuestCatalog Trial4(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
         Path.Combine(sandbox,label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
-    Need(plain.Find(65781)==null && Trial4("off").Find(65781)==null,"Sastasha disabled");
+    var disabled=Trial4("off");
+    Need(plain.Find(65781)==null && disabled.Find(65781)==null && disabled.Find(66213)==null,"combat required");
     Environment.SetEnvironmentVariable("OF_DUTY_COMBAT","1");
     var cat4=Trial4("on");
+    if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
+        cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
     foreach(var (job4,prior) in new[]{("PGL",66209),("MRD",66210),("CNJ",66210),("GLA",66209),("THM",66209),("ACN",66210),("ARC",66210),("LNC",66210)})
     {
@@ -429,7 +446,18 @@ if(limsaBattleOnly && args[2]=="--sastasha")
         RouteLevel(run4,job4,18);
         No(run4.QuestAccept(Op(),65781,1000972),"missing sea work");
         run4.QuestGrant(Op(),[prior]);
-        CheckSastasha(job4,cat4);
+        No(run4.QuestAccept(Op(),66213,1000100),"missing forest work");
+        CheckFirstDungeon(job4,cat4,false);
+        if(chain) CheckFirstDungeon(job4,cat4,true);
+    }
+    if(chain)
+    {
+        Environment.SetEnvironmentVariable("OF_QB44","1");
+        var (legacy,_)=OpeningFixture();
+        var fixture=Fresh("GLA",legacy,oldTable);
+        fixture.QuestGrant(Op(),[66209]);
+        CheckDuties("GLA",QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json")),legacy);
+        Console.WriteLine("PASS legacy three-duty fixture through QB44");
     }
     return;
 }
@@ -1003,7 +1031,6 @@ File.WriteAllText(envoyPath,envoyDoc.ToJsonString());
 var envoyCat=QuestCatalog.LoadTrial(envoyPath,original);
 
 var dutyData=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
-var dutyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
 var burialDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
 var burialRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
     ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66156)!;
@@ -1043,13 +1070,9 @@ var disguisePath=Path.Combine(sandbox,"disguise.json");
 File.WriteAllText(disguisePath,disguiseDoc.ToJsonString());
 var disguiseTrial=QuestCatalog.LoadTrial(disguisePath,original);
 Need(plain.Find(66110)==null && disguiseTrial.Find(66110)?.Vars!=null,"isolated disguise catalog");
-var dutyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
-    ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 65781 or 66213 or 66196).ToArray();
-Need(dutyRows.Length==3,"three opening duties");
-foreach(var row in dutyRows) dutyDoc["quests"]!.AsArray().Add(row!.DeepClone());
-var dutyPath=Path.Combine(sandbox,"opening-duties.json");
-File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
-var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
+
+
+var (dutyTrial,dutyRows)=OpeningFixture();
 
 // The ambush and the Ifrit duty have separate completion signals. Keep the disputed trigger isolated.
 var ifritDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
@@ -2869,8 +2892,8 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var sas=territoryId==1036;
-    var hp=sas?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
+    var earlyDungeon=territoryId is 1036 or 1037;
+    var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==15?"castrum-test":"praet-test";
     long clock=3;
@@ -2883,10 +2906,10 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var world=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
         id=>id==territoryId?Path.Combine(root,"data/original-client/spawns/encounters/"+territoryId+".json"):null)
-        {ClientLoadingHold=false,NonceSource=()=>nonce,AutoAttacks=true,CompanionFormation=sas,CompanionOpenOnPlayerCast=sas,
-         EngageSameGround=sas,SpecRotations=sas,OriginalCastMovement=sas,NaturalRegen=sas,LevelHealth=sas?Health:null};
+        {ClientLoadingHold=false,NonceSource=()=>nonce,AutoAttacks=true,CompanionFormation=earlyDungeon,CompanionOpenOnPlayerCast=earlyDungeon,
+         EngageSameGround=earlyDungeon,SpecRotations=earlyDungeon,OriginalCastMovement=earlyDungeon,NaturalRegen=earlyDungeon,LevelHealth=earlyDungeon?Health:null};
     var spawns=world.Territories[territoryId].Spawns;
-    var targets=run.Duty.Bosses.Where(b=>territoryId!=1036 || b.Role=="final").Select(b=>(b.RequiredSpawn!.Value.Instance,b.BNpcNameId,b.RequiredSpawn.Value.Base)).ToArray();
+    var targets=run.Duty.Bosses.Where(b=>!earlyDungeon || b.Role=="final").Select(b=>(b.RequiredSpawn!.Value.Instance,b.BNpcNameId,b.RequiredSpawn.Value.Base)).ToArray();
     foreach(var (site,nameId,baseId) in targets)
         Need(spawns.Count(x=>x.InstanceId==site && x.BNpcNameId==nameId && x.BNpcBaseId==baseId)==1,"Duty missing "+site);
     world.HeldPlacements[territoryId]=held;
@@ -2944,7 +2967,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
             Need(Math.Abs(who.X-checkpoint.X)<.01 && Math.Abs(who.Y-checkpoint.Y)<.01 &&
                 Math.Abs(who.Z-checkpoint.Z)<.01 && world.LivingMonsters(actor).Single().InstanceId==4305719,"second arena arrival");
         }
-        if(sas)
+        if(earlyDungeon)
         {
             var dead=world.DefeatedSpawn(actor,mob.Id) ?? throw new InvalidDataException("missing field death");
             recordKill(dead.InstanceId,dead.BNpcNameId,dead.BNpcBaseId);
@@ -5202,14 +5225,17 @@ void CheckIfrit(string job)
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && Duty().Unlocked().Contains(56),"Ifrit stays unlocked");
 }
 
-void CheckSastasha(string job,QuestCatalog cat)
+void CheckFirstDungeon(string job,QuestCatalog cat,bool tomb)
 {
-    const int id=65781;
+    int id=tomb?66213:65781, cfc=tomb?2:4, territory=tomb?1037:1036, wait=tomb?2:4;
+    int nameId=tomb?73:1206, placement=tomb?1332316:3978771, basisId=tomb?76:417;
+    int issuer=tomb?1000100:1000972, desk=tomb?1140490:1673081, reportScene=tomb?14:21;
+    int city=tomb?132:128, outside=tomb?148:138;
     var s=Fresh(job,cat,null,true);
-    EquipTrialKit(s,job,15);
-    int zone=128;
+    if(!tomb) EquipTrialKit(s,job,15);
+    int zone=city;
     long tick=0;
-    var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,sastashaTrial:true);
+    var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,sastashaTrial:true,tamTaraTrial:tomb);
     var host=new DutyHost(duties,s,_=>Op(),Console.WriteLine,()=>
     {
         var snap=s.GetQuestSnapshot(Op());
@@ -5218,52 +5244,83 @@ void CheckSastasha(string job,QuestCatalog cat)
     var bridge=new QuestHost(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone};
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
-        {["type"]="duty-op",["op"]=name,["cfc"]=4,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=1206},++tick))!;
+        {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=nameId},++tick))!;
     bool Scene(string op,int seq,int npc,int site,int scene)
     {
         var request=new JsonObject {["type"]="quest-op",["op"]=op,["seq"]=seq,["questId"]=id,["npc"]=npc,
             ["instance"]=site,["scene"]=scene,["choice"]=-1};
         return (bool?)JsonSerializer.SerializeToNode(bridge.Handle(request))?["accepted"]==true;
     }
-    Need(Scene("accept",0,1000972,1673081,0),"Sastasha offer");
-    foreach(var (seq,npc,site,scene,area) in new[]{(1,1003621,4203677,2,129),(2,1017075,6238941,3,138),(3,1004472,4082815,5,138)})
+    Need(Scene("accept",0,issuer,desk,0),"dungeon offer "+id);
+    foreach(var (seq,npc,site,scene,area) in tomb?new[]{(1,1004612,4084697,2,148)}:new[]{(1,1003621,4203677,2,129),(2,1017075,6238941,3,138),(3,1004472,4082815,5,138)})
     {
         zone=area;
         Need((string?)Send("register")["reason"]=="duty-locked" && !Scene("talk",seq,npc,site+1,scene) &&
             Seq()==seq && Scene("talk",seq,npc,site,scene),"briefing "+seq);
     }
-    bool Credit()=> (bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(4,host.Active))!["accepted"]!;
-    Need(Seq()==4 && !Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
-        {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=4}))!["accepted"]!,"no direct clear");
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(cfc,host.Active))!["accepted"]!;
+    var unbound=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties")).Duties[cfc];
+    var unrelated=new DutySession(unbound,1,[],(outside,0,0,0,0));
+    Need(unrelated.Enter(++tick)==null && unrelated.BossDown(nameId)==null && unrelated.Phase==DutyPhase.Cleared &&
+        !(bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(cfc,unrelated))!["accepted"]!,"unbound clear blocked");
+    Need(Seq()==wait && !Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=cfc}))!["accepted"]!,"no direct clear");
     Need((string?)Send("register")["action"]=="ready" && (bool)Send("commence","withdraw")["accepted"]! &&
-        host.Active==null && Seq()==4,"withdraw");
+        host.Active==null && Seq()==wait,"withdraw");
     void Enter()
     {
         Need((string?)Send("register")["action"]=="ready","ready");
         var entered=Send("commence");
-        Need((int)entered["territory"]! ==1036 && entered["party"]!.AsArray().Count==4 && !Credit(),"Sastasha start");
+        Need((int)entered["territory"]! ==territory && entered["party"]!.AsArray().Count==4 && !Credit(),"dungeon start");
     }
     Enter();
-    Need((int)Send("abandon")["returnTerritory"]! ==138 && Seq()==4,"abandon");
+    Need((int)Send("abandon")["returnTerritory"]! ==outside && Seq()==wait,"abandon");
     Enter();
-    Need((string?)Send("event")["reason"]=="sastasha-placement-required" &&
-        host.OnInstanceDefeat(1036,1206,true,++tick,3978771,417)==null &&
-        host.OnInstanceDefeat(1037,1206,false,++tick,3978771,417)==null &&
-        host.OnInstanceDefeat(1036,1206,false,++tick,3978772,417)==null &&
-        host.OnInstanceDefeat(1036,1206,false,++tick,3978771,418)==null &&
-        host.Active!.BossDown(1206)!=null && !Credit() && Seq()==4,"reject unverified final");
-    using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/duties/director-4.json")));
-    var held=doc.RootElement.GetProperty("held").EnumerateArray().Select(x=>x.GetInt64()).ToHashSet();
-    Need(held.Count==17 && held.Contains(3978771),"director roster");
-    FightTrial(s,job,host.Active!,4,held,(site,name,basis)=>{
-        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1036,name,false,++tick,site,basis));
+    Need((string?)Send("event")["reason"]==(tomb?"tam-tara-placement-required":"sastasha-placement-required") &&
+        host.OnInstanceDefeat(territory,nameId,true,++tick,placement,basisId)==null &&
+        host.OnInstanceDefeat(tomb?1036:1037,nameId,false,++tick,placement,basisId)==null &&
+        host.OnInstanceDefeat(territory,nameId,false,++tick,placement+1,basisId)==null &&
+        host.OnInstanceDefeat(territory,nameId,false,++tick,placement,basisId+1)==null &&
+        host.Active!.BossDown(nameId)!=null && !Credit() && Seq()==wait,"reject unverified final");
+    HashSet<long> held=[];
+    if(!tomb)
+    {
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/duties/director-4.json")));
+        held=doc.RootElement.GetProperty("held").EnumerateArray().Select(x=>x.GetInt64()).ToHashSet();
+        Need(held.Count==17 && held.Contains(3978771),"director roster");
+    }
+    FightTrial(s,job,host.Active!,cfc,held,(site,name,basis)=>{
+        Need(site==placement && name==nameId && basis==basisId,"exact final");
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,name,false,++tick,site,basis));
         Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==255,"terminal award once");
     });
-    Need((int)Send("leave")["returnTerritory"]! ==138 && !Credit() && !Scene("complete",255,1000972,1673081,21),"exit");
-    zone=128;
-    Need(Scene("complete",255,1000972,1673081,21) && !Scene("complete",255,1000972,1673081,21),"report once");
+    bool Report()=>Scene("complete",255,issuer,desk,reportScene);
+    Need((int)Send("leave")["returnTerritory"]! ==outside && !Credit() && !Report(),"exit");
+    zone=city;
+    Need(Report() && !Report(),"report once");
     s=Fresh(job,cat,null,true);
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"persisted");
+    if(tomb)
+    {
+        Yes(s.QuestAccept(Op(),66214,1000100),"desert work offer");
+        s.AttachTravel(TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")));
+        var feet=new TownLocation(132,29.038,-19.028,105.486,0);
+        long gil=s.TravelSync(Op()).Gil;
+        var paid=Op();
+        for(int i=0;i<2;i++)
+            Need(s.CityFlight(paid,131103,1141020,feet,true) is {Accepted:true,Territory:130,Fee:120},"desert flight");
+        Need(s.TravelSync(Op()).Gil==gil-120,"desert fare once");
+        No(s.QuestComplete(Op(),66214,1000100,-1),"wrong desert recipient");
+        var reward=s.QuestComplete(Op(),66214,1001353,-1);
+        Yes(reward,"desert work");
+        Need(reward.Reward is {Gil:197,Items.Count:0},"desert rewards");
+        s=Fresh(job,cat,null,true);
+        var saved=s.GetQuestSnapshot(Op());
+        Need(new[]{65781,66212,66213,66214}.All(saved.Completed.Contains) &&
+            !s.QuestComplete(Op(),66214,1001353,-1).Accepted,"dungeon chain persisted");
+        Console.WriteLine($"PASS Tam-Tara {job} verified death, exit, report and 66214");
+        return;
+    }
     Yes(s.QuestAccept(Op(),66212,1000972),"next city offer");
     s.AttachTravel(TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")));
     var ticket=new TownLocation(128,-25.925,92.002,-3.677,0);
@@ -5285,8 +5342,9 @@ void CheckSastasha(string job,QuestCatalog cat)
     Console.WriteLine($"PASS Sastasha {job} verified death, exit, report and 66212");
 }
 
-void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> battles)
+void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> battles,QuestCatalog dutyTrial)
 {
+    var opening=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,sastashaTrial:true,tamTaraTrial:true);
     var s=Fresh(job,dutyTrial,oldTable,true);
     s.GrantCareerExperience(Op(),job,Enumerable.Range(1,16).Sum(RunService.CareerExperienceToNext));
     long tick=0;
@@ -5295,7 +5353,7 @@ void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> batt
         (66213,2,1000100,new[]{1004612},148,1037,73,255),
         (66196,3,1001353,new[]{1004621,1002285},140,1038,101,4)})
     {
-        var host=new DutyHost(dutyData,s,_=>Op(),_=>{},()=>
+        var host=new DutyHost(opening,s,_=>Op(),_=>{},()=>
         {
             var snap=s.GetQuestSnapshot(Op());
             return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
@@ -5323,18 +5381,19 @@ void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> batt
             enter["party"]!.AsArray().Count==4,"duty entry");
         Need(host.OnInstanceDefeat(territory+1,boss,false,++tick)==null &&
             host.OnInstanceDefeat(territory,boss,true,++tick)==null,"wrong territory and retreat");
-        foreach(var mid in dutyData.Duties[cfc].Bosses.Where(b=>b.Role=="mid"))
+        foreach(var mid in opening.Duties[cfc].Bosses.Where(b=>b.Role=="mid"))
         {
             var status=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,mid.BNpcNameId,false,++tick));
             Need((string?)status?["action"]=="state" && Seq()==waiting,"mid boss");
         }
-        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,boss,false,++tick))!;
+        var final=opening.Duties[cfc].Bosses.Single(b=>b.Role=="final").RequiredSpawn;
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,boss,false,++tick,final?.Instance??0,final?.Base??0))!;
         Need((string?)award["action"]=="award" && (string?)award["op"]=="event" &&
              (int)award["cfc"]! == cfc && host.Active?.Phase==DutyPhase.Cleared,"boss award");
         var quests=new QuestHost(s,_=>Op(),_=>{});
         JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
             {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
-        var credit=cfc==4?JsonSerializer.SerializeToNode(quests.OnDutyAward(cfc,host.Active))!:Credit();
+        var credit=cfc is 2 or 4?JsonSerializer.SerializeToNode(quests.OnDutyAward(cfc,host.Active))!:Credit();
         Need((bool)credit["accepted"]! && credit["updated"]!.AsArray().Count==1 && Seq()==next,"award advances "+id);
         Need(host.OnInstanceDefeat(territory,boss,false,++tick)==null && !(bool)Credit()["accepted"]!,"one clear");
         var exit=Send("leave");
@@ -7496,7 +7555,7 @@ try
             CheckShadow(job);
             CheckBanquet(job,banquetTrial);
             CheckEnvoy(job);
-            CheckDuties(job,bindings);
+            CheckDuties(job,bindings,dutyTrial);
             CheckRecovery(job,order);
             CheckBurial(job);
             CheckRescue(job,order);
