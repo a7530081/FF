@@ -642,6 +642,64 @@ Check("e25b_credit_set_is_not_written_for_older_save_shapes", () =>
     True(Js(p).Contains("Credited"), "written while a step is half done");
 });
 
+// 66597: independently verify the two world interactions and the *adapted* battle.
+// No synthetic quest step is allowed to count as a measured transition to territory 314.
+Check("mnk_66597_measurement_recovery_trade_and_adapted_qb70", () =>
+{
+    JsonNode Read(string file) => JsonNode.Parse(File.ReadAllBytes(Path.Combine(project, "data", file)))!;
+    var doc = Read("story/scenes/66597.json");
+    var defs = doc["defines"]!;
+    int Id(string key) => (int)defs[key]!["value"]!;
+    var world = Read("original-client/npcs/141.json")["eobjs"]!.AsArray();
+    foreach (var (key, obj, row) in new[]{("EOBJECT0",2002439,4308108),("EOBJECT1",2002440,4308110)})
+    {
+        Eq(obj, Id(key));
+        var site = world.Single(x => (int)x!["instanceId"]! == row && (int)x["eobjBaseId"]! == obj)!;
+        Eq("QST_JobMnk300_002", (string)site["layer"]!);
+        True((double)site["position"]![0]! == -232.8 && (double)site["position"]![2]! == 125.32, "same XZ, distinct identities");
+    }
+    var hooks = doc["hooks"]!;
+    var use = hooks["IsEventItemUsable"]!["steps"]![0]!;
+    var condition = (string)use["condition"]!;
+    True((bool)use["args"]![0]! && new[]{"== SEQ_2", "== EOBJECT0", "== ITEM0"}.All(condition.Contains), "placement conditions");
+    Eq(2000951, Id("ITEM0"));
+    Eq(2000816, Id("ITEM1"));
+    Eq(2001061, Id("ITEM2"));
+    var trade = hooks["GetNpcTradeItemInfo"]!["steps"]![0]!;
+    var item = (string)trade["args"]![0]!["expr"]!;
+    True(item.Contains("1=ITEM2, 2=1,") && !item.Contains("ITEM1") &&
+        ((string)trade["condition"]!).EndsWith("p2 == SEQ_FINISH and p3 == ACTOR1"), "only recovered instrument is handed in");
+    JsonArray Steps(int n) => doc["scenes"]!.AsArray().Single(x => (int)x!["scene"]! == n)!["steps"]!.AsArray();
+    Eq("Inventory", (string)Steps(4)[0]!["method"]!);
+    var prompt = Steps(5).Single(x => (string?)x!["method"] == "YesNoQuestBattle");
+    Eq(70, Id((string)prompt!["args"]![0]!["define"]!));
+    var dir = Path.Combine(project, "data/original-client/quest-battles");
+    var def = QuestBattleDef.Load(Path.Combine(dir, "70.json"), QuestBattleDef.GatingNames(dir)[70]);
+    True(def.Complete && def.QuestId == 66597 && def.TerritoryTypeId == 314 && def.LevelSync == 34 &&
+        def.TimeLimitSeconds == 1800 && def.Waves.Select(w => w.Count).SequenceEqual(new[]{6,3,1}), "QB70 proposal");
+    var run = new QuestBattleRun(def, 0);
+    Eq(6, run.Start().Spawn.Count);
+    var boss = def.Waves.Last().Single();
+    Eq("not-in-current-wave", run.Defeated(boss.Param).Reason);
+    foreach (var wave in def.Waves)
+    {
+        foreach (var mob in wave.Reverse())
+        {
+            run.Defeated(mob.Param);
+            if (!mob.Boss)
+            {
+                Eq("running", run.Phase);
+                run.Defeated(mob.Param);
+            }
+        }
+    }
+    Eq("won",run.Phase);
+    var timeout = new QuestBattleRun(def,0);
+    Eq("running",timeout.Tick(1799).Phase);
+    Eq("lost",timeout.Tick(1800).Phase);
+    Eq("lost",new QuestBattleRun(def,0).PlayerDown().Phase);
+});
+
 Check("e25b_quest_battle_7_waves_boss_last_win_lose_and_time_limit", () =>
 {
     var def = QuestBattleDef.Load(Path.Combine(project, "data/original-client/quest-battles/7.json"));
