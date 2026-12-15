@@ -125,6 +125,29 @@ public sealed partial class RunService
 
     public bool RangeAttached => questRanges is not null;
 
+    public static bool InquiryEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        QuestRangeTable.SwitchOn && new[]{"OF_INQUIRY","OF_SCENES_NEW","OF_QUEST_RANGE_FALLBACK","OF_QUEST_ALLOW_HANDOVER"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66883");
+
+    internal static bool InquiryReady(QuestDef q) => q.Id==66883 && q.IsTrial && InquiryEnabled &&
+        q.IssuerNpc==1008597 && q.ReceiverNpc==1008616 && q.Previous.SequenceEqual([66882]) &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,6,7,8,255]) && q.Step(2)?.Type=="enter-area" &&
+        q.Step(6) is {Type:"deliver-item"} trade && trade.TargetNpcs.Order().SequenceEqual([1001966,1001968]) &&
+        q.Trade==null && QuestVars.Rule8(q,6) is {Kind:"per-target",Targets.Count:2,
+            Items:[{EventItemId:2001202,Var:"UI8BL",Seed:1},{EventItemId:2001203,Var:"UI8CH",Seed:1}]} row &&
+        row.Target(1001966) is {Var:"UI8BH",Threshold:1} && row.Target(1001968) is {Var:"UI8AL",Threshold:1} &&
+        q.Rewards is {Gil:0,Items:[],OptionalItems:[{ItemId:5736,Count:3},{ItemId:5766,Count:3},
+            {ItemId:5750,Count:3},{ItemId:5824,Count:3}]};
+
+    // Invert the XZ basis from EVENTRANGE0. The map pin 4663960 is not the trigger.
+    private static bool InquiryBox(System.Numerics.Vector3 feet)
+    {
+        const double ax=7.727406,az=2.070552,bx=-1.552914,bz=5.795555,det=ax*bz-az*bx;
+        double x=feet.X+22.45782,z=feet.Z-84.0106;
+        return Math.Abs(feet.Y-39.92665)<=6 && Math.Abs(x*bz-z*bx)<=det && Math.Abs(z*ax-x*az)<=det;
+    }
+
     /// <summary>The player is inside the range <paramref name="levelRow"/> of an active quest (the front decided that: a client 434, or its
     /// own position check). TRIAL effect (INFERRED): the range's gate counter is set to its threshold, once; the sequence never changes here.
     /// Refusals: range-not-attached, unknown-range, unknown-quest, not-active, wrong-seq, no-server-effect (an outside-range row, a range
@@ -148,6 +171,16 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
+        if (questId==66883 && q.IsTrial)
+        {
+            if (!InquiryReady(q) || p.Seq!=2 || territory!=131 || levelRow!=4663959 ||
+                atSeq is not [{EventType:QuestRangeTable.WithinRange,Territory:131,Counter:"UI8AL",Threshold:1,ServerEffect:"set-counter"}] ||
+                feet is not {} player || !InquiryBox(player))
+                return Refuse(name,questId,"outside-inquiry-box");
+            QuestRules.Advance(q,p);
+            p.Counters.Clear();
+            return new QuestOutcome(name,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
+        }
         if (q.IsTrial && CompanyRescue.For(questId) is {} route)
         {
             if (!route.Enabled || !route.Matches(q) || p.Seq!=2 || levelRow!=route.Range || territory!=route.Zone ||

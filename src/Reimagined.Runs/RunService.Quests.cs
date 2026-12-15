@@ -194,6 +194,9 @@ public sealed partial class RunService
             questRanges==null || !questRanges.Find(questId,route.Range).Any(r=>r is {Seq:2,EventType:QuestRangeTable.WithinRange,
                 Counter:"UI8BH",Threshold:1,ServerEffect:"set-counter"} && r.Territory==route.Zone)))
             return Refuse("accept",questId,"company-rescue-unavailable");
+        if (q.Id==66883 && q.IsTrial && (questRanges==null || questRanges.Find(questId,4663959).ToArray() is not
+            [{Seq:2,EventType:QuestRangeTable.WithinRange,Territory:131,Counter:"UI8AL",Threshold:1,ServerEffect:"set-counter"}]))
+            return Refuse("accept",questId,"inquiry-range-unavailable");
         if (q.Id==65939 && q.IsTrial && (stationField==null || log.Active.ContainsKey(65940)))
             return Refuse("accept",questId,"lighthouse-unavailable");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("accept",questId,"severin-not-configured");
@@ -506,6 +509,21 @@ public sealed partial class RunService
     });
 
     /// <summary>E16: hand-over step (QuestRules.HandOver). Receipted like every other quest op.</summary>
+    // The two deliveries have different item identities. Preserve the original
+    // three-argument operation and its replay key for all other quests.
+    public QuestOutcome QuestHandOver(Operation operation,int questId,int npc,int eventItem) =>
+        store.Mutate(operation,new {kind="inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
+        {
+            var career=Own(state,operation);
+            RequireOutsideRunOrField(state,career);
+            var rules=QRules();
+            if (questId!=66883 || rules.Catalog.Find(questId) is not {IsTrial:true} q)
+                return Refuse("hand-over",questId,"not-inquiry");
+            var (ok,reason,entry)=rules.HandOver(LogOf(career),q,npc,eventItem);
+            return ok ? new QuestOutcome("hand-over",questId,true,null,entry,false,false,null,[],entry!.Slot)
+                      : Refuse("hand-over",questId,reason ?? "refused");
+        });
+
     public QuestOutcome QuestHandOver(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-hand-over", operation.CharacterId, questId, npc }, state =>
     {
         var career = Own(state, operation);

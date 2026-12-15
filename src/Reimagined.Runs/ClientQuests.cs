@@ -803,6 +803,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
+        if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
         if (q.Id==66882 && !RunService.CrystalTheftReady(q)) return "theft-unavailable";
         if (q.Id==66728 && !RunService.WhiteTrailReady(q)) return "trail-unavailable";
         // The scene checks 66712. The second define (66713) alone is not a rejection.
@@ -1738,6 +1739,15 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id is 66280 or 66282 && q.IsTrial && (!RunService.SylphLetterReady(q) ||
             (q.Id,p.Seq,npc)!=(66282,1,1003785))) return (false,"wrong-sylph-talk",null);
+        if (q.Id==66883 && q.IsTrial)
+        {
+            if (!RunService.InquiryReady(q) || (p.Seq,npc) is not ((1,1008600) or (3,1008604) or
+                (4,1008608) or (5,1001353) or (7,1001353) or (8,1008608)))
+                return (false,"invalid-inquiry-talk",null);
+            Advance(q,p);
+            if (p.Seq!=6) p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==66882)
         {
             if (!RunService.CrystalTheftReady(q) || (p.Seq,npc) switch
@@ -1860,9 +1870,29 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// without a change (the reward scene's complete op finishes the quest). implementation_choice: the handed items are quest event items
     /// (EventItem 2000xxx, e.g. 65839) that the TC inventory model does not hold, so nothing is removed; the answer carrier of the client's trade
     /// window is unmeasured (M2).</summary>
-    public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc)
+    public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,int eventItem=0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66883 && q.IsTrial)
+        {
+            if (!RunService.InquiryReady(q) || p.Seq!=6 ||
+                (npc,eventItem) is not ((1001966,2001202) or (1001968,2001203)) ||
+                QuestVars.Rule8(q,6) is not {} delivery)
+                return (false,"invalid-inquiry-trade",null);
+            string itemVar=npc==1001966 ? "UI8BL" : "UI8CH";
+            if (p.Counters.GetValueOrDefault(itemVar)!=1 || p.Counters.GetValueOrDefault(delivery.Target(npc)!.Var)!=0 ||
+                p.Credited?.Contains(npc)==true)
+                return (false,"inquiry-item-not-held",null);
+            (p.Credited??=[]).Add(npc);
+            p.Counters[itemVar]=0;
+            QuestVars.MarkTarget(q,p,npc);
+            if (QuestVars.StepDone(delivery,p))
+            {
+                Advance(q,p);
+                p.Counters.Clear();
+            }
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65808 && ExchangeOn)
         {
             if (!ExchangeReady(q) || p.ReportTradeConfirmed!=0) return (false,"exchange-unavailable",null);
@@ -2295,6 +2325,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             npc!=1006215 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
+        if (q.Id==66883 && q.IsTrial && (!RunService.InquiryReady(q) || npc!=1008616))
+            return "inquiry-incomplete";
         if (q.Id==66882 && (!RunService.CrystalTheftReady(q) || !RunService.TheftComplete(p) ||
             npc!=1002058)) return "theft-incomplete";
         if (q.Id==66728 && (!RunService.WhiteTrailReady(q) || !RunService.TrailComplete(p) ||

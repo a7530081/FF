@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,11 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--inquiry")
+{
+    for(int i=0;i<6;i++) InquiryRun("PGL",i,true);
+    return;
 }
 if(limsaBattleOnly && args[2]=="--crystal-theft")
 {
@@ -5945,6 +5950,152 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     return mob.Id;
 }
 
+void InquiryRun(string job,int index,bool isolated)
+{
+    const int q=66883;
+    string[] gates=["OF_INQUIRY","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER",
+        "OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66883");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"inquiry-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(isolated && index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe inquiry "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read("on");
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"inquiry opt-in");
+        var s=Fresh(job,cat,null,!isolated);
+        if(isolated)
+        {
+            RouteLevel(s,job,50);
+            No(s.QuestAccept(Op(),q,1008597),"needs 66882");
+            s.QuestGrant(Op(),[66882]);
+        }
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66882),"theft to inquiry");
+        int zone=140;
+        var feet=new System.Numerics.Vector3(57.693f,44.999f,-220.918f);
+        var ranges=QuestRangeTable.Load(root);
+        QuestHost Host()
+        {
+            s.AttachQuestRange(ranges);
+            return new(s,_=>Op(),Console.WriteLine)
+            {
+                InquiryTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>zone==140?feet:null,
+                TownPosition=()=>zone is 130 or 131?feet:null
+            };
+        }
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reward=null;
+        bool Send(string op,int stage,int npc,int site,int scene,int choice=-1,bool cancel=false,int item=0,int qty=1)
+        {
+            var m=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=q,["seq"]=stage,["npc"]=npc,
+                ["instance"]=site,["scene"]=scene,["result"]=1,["choice"]=choice,["cancelled"]=cancel};
+            if(op=="range"){m["listener"]=5000000;m["levelRow"]=site;}
+            if(op=="hand-over")
+            {
+                m["eventItem"]=item;
+                m["raw"]=new JsonArray(1);
+                m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=qty});
+            }
+            var reply=JsonSerializer.SerializeToNode(host.Handle(m));
+            reward=reply?["reward"];
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Talk(int step,int npc,int site,int scene,System.Numerics.Vector3 pos)
+        {
+            feet=pos;
+            Need(!Send("talk",step,npc,site,scene,cancel:true) && !Send("talk",step,npc,site,scene+1) &&
+                Send("talk",step,npc,site,scene) && !Send("talk",step,npc,site,scene),"inquiry talk "+step);
+        }
+        Need(!Send("accept",0,1008597,4620221,0,cancel:true) && Send("accept",0,1008597,4620221,0),"inquiry offer");
+        Talk(1,1008600,4620866,2,new(-516.321f,14.934f,-370.45f));
+        Reload();
+        zone=131;
+        bool Reach(int site=4663959)=>Send("range",2,0,site,4);
+        feet=new(-20.829f,27.892f,77.591f);
+        Need(!Reach() && !Reach(4663960),"lower floor and marker");
+        var center=new System.Numerics.Vector3(-22.45782f,39.92665f,84.0106f);
+        feet=center+new System.Numerics.Vector3(-1.552914f,0,5.795555f)*1.01f;
+        Need(!Reach(),"outside short rotated axis");
+        feet=center+new System.Numerics.Vector3(0,6.1f,0);
+        Need(!Reach(),"above gate");
+        feet=center+new System.Numerics.Vector3(7.727406f,0,2.070552f)*.96f+
+            new System.Numerics.Vector3(-1.552914f,0,5.795555f)*.96f;
+        zone=130;
+        Need(!Reach(),"wrong town");
+        zone=131;
+        Need(!Reach(4663960) && Reach() && !Reach(),"inside rotated corner");
+        zone=130;
+        Talk(3,1008604,4620867,9,new(34.803f,7.2f,-93.913f));
+        Talk(4,1008608,4620898,13,new(33.201f,7.187f,-95.381f));
+        Talk(5,1001353,3146810,16,new(21.073f,7.45f,-78.782f));
+        zone=131;
+        Reload();
+        Need(Entry().Seq==6 && Entry().Vars.Take(3).SequenceEqual([0,1,16]),"inquiry inventory "+string.Join(",",Entry().Vars));
+        foreach(var first in index%2==0 ? new[]{true,false} : new[]{false,true})
+        {
+            int npc=first?1001966:1001968,site=first?3642870:3642872,item=first?2001202:2001203;
+            feet=first?new(126.757f,3.983f,-83.848f):new(136.095f,3.983f,-67.857f);
+            bool Give(int delta=0,int count=1,bool cancelled=false)=>Send("hand-over",6,npc,site,first?20:22,
+                cancel:cancelled,item:item+delta,qty:count);
+            No(s.QuestHandOver(Op(),q,npc),"unverified delivery");
+            Need(!Give(first?1:-1) && !Give(count:2) && !Give(cancelled:true) && Give(),"delivery "+npc);
+            Reload();
+            Need(!Give(),"no second delivery");
+            if(first==(index%2==0))
+                Need(Entry().Seq==6 && Entry().Vars.Take(3).SequenceEqual(first?new[]{0,16,16}:new[]{1,1,0}),
+                    "only one delivered "+string.Join(",",Entry().Vars));
+        }
+        Need(Entry().Seq==7 && Entry().Vars.Take(3).All(v=>v==0),"delivery clear");
+        zone=130;
+        Talk(7,1001353,3146810,27,new(21.073f,7.45f,-78.782f));
+        Talk(8,1008608,4620898,31,new(33.201f,7.187f,-95.381f));
+        zone=131;
+        feet=new(-18.254f,36.01f,57.967f);
+        int pick=index%4;
+        bool Pay(int option,int scene=37)=>Send("complete",255,1008616,4620632,scene,option);
+        Need(!Pay(pick,35) && !Pay(pick,36) && !Pay(-1) && !Pay(4) && Pay(pick),"inquiry report");
+        Need(reward?["items"] is JsonArray {Count:1} grants && (int?)grants[0]?["item"]==new[]{5736,5766,5750,5824}[pick] &&
+            (int?)grants[0]?["qty"]==3 && (bool?)reward?["loot"]?["accepted"]==true,"inquiry loot");
+        Reload();
+        Need(!Pay(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"inquiry persisted");
+        s=Fresh(job,plain,null,true);
+        Yes(s.QuestAccept(Op(),69416,1008616),"refuge");
+        Yes(s.QuestTalk(Op(),69416,1008700),"refuge talk");
+        Yes(s.QuestComplete(Op(),69416,1008623,pick),"refuge report");
+        Yes(s.QuestAccept(Op(),69417,1008623),"children");
+        Yes(s.QuestTalk(Op(),69417,1008639),"children first");
+        Yes(s.QuestTalk(Op(),69417,1008628),"children second");
+        int[] kids=[1008635,1008636,1008637];
+        if(index%2==1) Array.Reverse(kids);
+        for(int n=0;n<3;n++)
+        {
+            int npc=kids[(index/2+n)%3];
+            No(s.QuestComplete(Op(),69417,1008639,0),"missing child");
+            Yes(s.QuestTalk(Op(),69417,npc),"child "+npc);
+            s=Fresh(job,plain,null,true);
+            No(s.QuestTalk(Op(),69417,npc),"child twice");
+            var child=s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==69417);
+            Need(n==2?child.Seq==255:child.Seq==3 && child.Vars[0]==n+1,"child progress");
+        }
+        Yes(s.QuestComplete(Op(),69417,1008639,index%3),"children report");
+        Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(69417),"children persisted");
+        Console.WriteLine($"PASS Inquiry {job} order={index%2} reward={pick} children through 69417 isolated={isolated}");
+    }
+    finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
+}
+
 void CrystalRun(string job,int index,bool isolated)
 {
     const int q=66882,seq=2;
@@ -6152,6 +6303,7 @@ void WhiteTrailRun(string job,QuestCatalog cat,int index)
     Console.WriteLine($"PASS WhiteTrail {job} after synthetic 66726, 66727 -> 10 field kills -> 69414");
     MissionRun(job,MissionCatalog(),index%4,false);
     CrystalRun(job,index,false);
+    InquiryRun(job,index,false);
     Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66728");
 }
 

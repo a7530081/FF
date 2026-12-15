@@ -1097,12 +1097,38 @@ _THEFT_NPCS={
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
 _UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14)))
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS}
+_INQUIRY_NPCS={
+    0:(140,1008597,4620221,[0,1]),
+    1:(140,1008600,4620866,[2]),
+    3:(130,1008604,4620867,[9]),
+    4:(130,1008608,4620898,[13]),
+    5:(130,1001353,3146810,[16]),
+    7:(130,1001353,3146810,[27]),
+    8:(130,1008608,4620898,[31]),
+    255:(131,1008616,4620632,[37]),
+}
+# Receiver -> (site and scenes, single trade, remaining vars after this receipt).
+_INQUIRY_DELIVERIES={
+    1001966:((131,1001966,3642870,[20,21]),2001202,(0,16,16)),
+    1001968:((131,1001968,3642872,[22,23]),2001203,(1,1,0)),
+}
+_INQUIRY_FULL=(0,1,16)
+
+
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid==66883 and seq==6:
+        recipient=_INQUIRY_DELIVERIES.get(s.ctx.get('base'))
+        if not recipient:
+            return None
+        row,item,delivered=recipient
+        cur=tuple((flow.mirror.active.get(qid) or {}).get('vars',[])[:3])
+        if cur==delivered or (cur!=_INQUIRY_FULL and cur not in [x[2] for x in _INQUIRY_DELIVERIES.values()]):
+            return None
     if (not row or (flow.mirror.active.get(qid) or {}).get('seq',0)!=seq
             or not (flow.plans.get(qid) or {}).get('trial')
             or (flow.table.territory,s.ctx.get('base'))!=row[:2]
@@ -1839,11 +1865,20 @@ class EventFlow:
             seq=s.ctx['seq']
             row=_trial_dialogue_site(self,s,seq)
             op=sst.rules[0]
-            action={0:'accept',255:'complete'}.get(seq,'talk')
+            delivery=s.handler==66883 and seq==6
+            action='hand-over' if delivery else {0:'accept',255:'complete'}.get(seq,'talk')
             if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(s.handler,action,row[1])):
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if delivery:
+                item=_INQUIRY_DELIVERIES[row[1]][1]
+                cur=tuple(self.mirror.active[66883]['vars'][:3])
+                if (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=item,count=1)]
+                        or cur!=s.ctx.get('inquiryBefore')):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(eventItem=item)
             if seq==255 and not self.plans.get(s.handler)['rewards'].get('optionalItems'):
                 op.update(choice=-1)
         if s.ctx.get('quest')==69410 and sst.rules:
@@ -2220,6 +2255,14 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('quest')==66883 and s.ctx['seq']==6 and not run.done:
+            e=msg.get('entry') or {}
+            active=self.mirror.active.get(66883) or {}
+            expected=(6,_INQUIRY_DELIVERIES[s.ctx['base']][2]) if s.ctx.get('inquiryBefore')==_INQUIRY_FULL else (7,(0,0,0))
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'))!=(66883,'hand-over',66883)
+                    or (e.get('seq'),tuple(active.get('vars',[])[:3]))!=expected):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66251 and not run.done:
             seq=s.ctx['seq']
             expect={0:('accept',1,16,0),255:('hand-over',255,0,1000580)}.get(seq)
@@ -2514,7 +2557,7 @@ class EventFlow:
                     self._finish(s,step,result=0)
                     return step
                 if handler in _TRIAL_DIALOGUES and s.ctx.get('quest')==handler:
-                    if scene==0:
+                    if scene==0 or (handler==66883 and scene in (20,22)):
                         valid=list(params)==[1]
                     elif s.ctx['seq']==255:
                         options=self.plans.get(handler)['rewards'].get('optionalItems') or []
@@ -2973,6 +3016,13 @@ class EventFlow:
                     or any([p['scene'] for p in it[k]]!=row[3] for k in ('scenes','playPlan'))):
                 self._finish(s,step,result=0)
                 return
+            if qid==66883 and seq==6:
+                item=_INQUIRY_DELIVERIES[base][1]
+                if not it.get('handsOverItems') or [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(item,1)]:
+                    self._finish(s,step,result=0)
+                    return
+                it=dict(it,tradeItems=[dict(eventItemId=item,count=1)])
+                s.ctx['inquiryBefore']=tuple(act['vars'][:3])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,st['type'])
             return
@@ -4005,6 +4055,13 @@ class EventFlow:
                     step.notes.append('offer declined (return %s)' % (params,))
                     s.scenes = []
                 self._play_next(s, step)
+            elif mode=='inquiry-replay' and s.handler==66883:
+                if (cur['scene']!=4 or params or self.table.territory!=131
+                        or (self.mirror.active.get(66883) or {}).get('seq')!=2 or self.mirror.active[66883]['vars'][0]&15):
+                    self._finish(s,step,result=0)
+                    return
+                self._rules(s,step,dict(type='quest-op',op='range',questId=66883,seq=2,scene=4,npc=0,
+                                        listener=5000000,levelRow=4663959,instance=4663959,result=1,source='server-pos'))
             elif mode=='white-trail-replay' and s.handler==66728:
                 if (cur['scene']!=4 or params or self.table.territory!=140
                         or (self.mirror.active.get(66728) or {}).get('seq')!=2):
@@ -4280,6 +4337,16 @@ class EventFlow:
                 return step.extend(unhandled_start_step(d, self.player_id, terr))
             return unhandled_start_step(d, self.player_id, terr)
         return None
+
+    def inquiry_replay(self):
+        # Offline only: the final visual transition in scene 4 is FadeOut (i=111).
+        step=Step()
+        s=Session('Quest',66883,self.player_id,ev_type=ep.EVENT_TYPE['WithinRange'],arg=4663959)
+        s.ctx.update(mode='inquiry-replay',quest=66883,seq=2)
+        self._start(s,step)
+        s.scenes=[dict(scene=4)]
+        self._play_next(s,step)
+        return step
 
     def white_trail_replay(self):
         # Offline only. Lua ends in FadeOut even though the scene map also sees an earlier FadeIn.

@@ -193,6 +193,41 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return target is {} site && feet is {} player && System.Numerics.Vector3.DistanceSquared(player,site)<=36;
     }
 
+    internal bool InquiryTrial { get; init; }
+    private System.Numerics.Vector3? InquiryFeet(int zone) =>
+        zone is 130 or 131 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke();
+
+    private bool InquirySite(string action,JsonObject m)
+    {
+        if (!InquiryTrial || !RunService.InquiryEnabled || !runs.RangeAttached ||
+            CurrentTerritory?.Invoke() is not {} zone || InquiryFeet(zone) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eobj")!=0 || (action!="hand-over" && I("eventItem")!=0) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66883 && e.Seq==seq)))
+            return false;
+        if (action=="range")
+            return zone==131 && seq==2 && I("npc")==0 && I("scene")==4 && I("listener")==5000000 &&
+                I("instance")==4663959 && I("levelRow")==4663959;
+        if (action=="hand-over" && !(m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==I("eventItem") &&
+            (int?)items[0]?["count"]==1)) return false;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",140,0,1008597,4620221,0,0)=>new(57.6933f,44.9988f,-220.9181f),
+            ("talk",140,1,1008600,4620866,2,0)=>new(-516.3212f,14.9335f,-370.4501f),
+            ("talk",130,3,1008604,4620867,9,0)=>new(34.8034f,7.2f,-93.9127f),
+            ("talk",130,4 or 8,1008608,4620898,13 or 31,0) when I("scene")== (seq==4 ? 13 : 31)=>new(33.2005f,7.187f,-95.3814f),
+            ("talk",130,5 or 7,1001353,3146810,16 or 27,0) when I("scene")== (seq==5 ? 16 : 27)=>new(21.0726f,7.45f,-78.7823f),
+            ("hand-over",131,6,1001966,3642870,20,2001202)=>new(126.7566f,3.9826f,-83.8484f),
+            ("hand-over",131,6,1001968,3642872,22,2001203)=>new(136.0951f,3.9825f,-67.8569f),
+            ("complete",131,255,1008616,4620632,37,0) when (int?)m["choice"] is >=0 and <4=>new(-18.2538f,36.0099f,57.9666f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
+
     internal bool CrystalTheftTrial { get; init; }
     internal Func<IEnumerable<string>>? CrystalTheftCorpses { get; init; }
 
@@ -1104,6 +1139,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "scene-finished" when q==66282 => runs.SylphObjective(op("sylph-scene"),name),
                         _ when q==69415 && name!="abandon" && !MissionSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-mission-site",null,false,false,null,[]),
+                        _ when q==66883 && name!="abandon" && !InquirySite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-inquiry-site",null,false,false,null,[]),
+                        "range" when q==66883 => runs.QuestRange(op("inquiry-range"),q,I("levelRow"),
+                            CurrentTerritory?.Invoke() ?? 0,InquiryFeet(131)),
+                        "hand-over" when q==66883 => runs.QuestHandOver(op("inquiry-trade"),q,npc,I("eventItem")),
                         _ when q==66882 && name!="abandon" && !CrystalTheftSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-theft-site",null,false,false,null,[]),
                         "interact" when q==66882 => runs.CrystalTheft(op("theft-interact"),name,I("instance")),

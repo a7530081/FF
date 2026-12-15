@@ -696,6 +696,21 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66883:
+            required=('OF_INQUIRY','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE',
+                      'OF_QUEST_RANGE_FALLBACK','OF_QUEST_ALLOW_HANDOVER')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66883.json'))
+                    or q['requirements']['previous']!=[66882] or q['level']!=50
+                    or [(s['type'],s.get('eventRange',{}).get('levelRow')) for s in q['steps']
+                        if s['seq']==2]!=[('enter-area',4663959)]
+                    or [(i['actorId'],i['headScene'],[(x.get('eventItemId'),x.get('count')) for x in i['tradeItems']])
+                        for s in q['steps'] if s['seq']==6 and s['type']=='deliver-item'
+                        for i in s['interactions'] if i.get('handsOverItems')]!=[
+                            (1001966,20,[(2001202,1)]),(1001968,22,[(2001203,1)])]):
+                log('TRIAL 66883 requires the Royal Promenade trigger and two distinct deliveries')
+                continue
         if qid==66882:
             required=('OF_CRYSTAL_THEFT','OF_SCENES_NEW','OF_QUEST_EVENT_ENEMIES','OF_QUEST_VARS',
                       'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
@@ -834,6 +849,8 @@ def apply(plans, log=None, root=None):
                 continue  # Pickup and ambush notices are driven by the host receipt.
             if (qid,st['seq']) in ((66280,1),(66282,2)):
                 continue  # Targetless lookout and territory arrival are not NPC dialogue.
+            if qid==66883 and st['seq'] in (2,6):
+                continue  # Area and two individually routed deliveries.
             if qid==66882 and st['seq']==2:
                 continue  # One lookout starts the ambush. Only the host counts its four defeats.
             if qid==66728 and 2<=st['seq']<=6:

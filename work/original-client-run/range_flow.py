@@ -243,7 +243,7 @@ def on_client(bridge, op, payload, table=None):
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
             return
-        if k[0]==66728 and (flow.plans.get(66728) or {}).get('trial'):
+        if k[0] in (66728,66883) and (flow.plans.get(k[0]) or {}).get('trial'):
             return  # Only server-position entries may request the trail.
         if k in ((66255,3,4289786),(66335,1,4299594),(69410,5,8308399)):
             # This is a server-position encounter, never a client range credit.
@@ -303,6 +303,24 @@ def recheck(bridge, now=None, table=None):
 WHITE_TRAIL={2:(4502916,4),3:(4502918,9),4:(4502919,14),5:(4502920,19),6:(4502921,24)}
 
 
+def _inquiry(bridge,rows,pos,*,offline=False):
+    flow=bridge.evflow
+    active=flow.mirror.active.get(66883) or {}
+    if (active.get('seq')!=2 or active['vars'][0]&15 or flow.open or flow.table.territory!=131
+            or int(bridge.a.territory)!=131 or not (flow.plans.get(66883) or {}).get('trial')):
+        return
+    key=(66883,2,4663959)
+    point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+    if not point or point.get('shape')!='box' or not point.get('_inv') or not contains(point,pos):
+        return
+    if offline:
+        return flow.inquiry_replay()
+    tracker=tracker_of(flow)
+    if key not in tracker.sent:
+        tracker.sent[key]='fade-open'
+        bridge.L('INQUIRY 66883 scene 4 ends with FadeOut; offline only, no progress sent')
+
+
 def _white_trail(bridge,rows,pos,*,offline=False):
     flow=bridge.evflow
     act=flow.mirror.active.get(66728) or {}
@@ -350,6 +368,9 @@ def _evaluate(bridge, pos, now, table):
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
     rows = [r for r in rows if r['questId'] != 66541]
+    if territory==131 and (flow.plans.get(66883) or {}).get('trial'):
+        _inquiry(bridge,rows,pos)
+        rows=[r for r in rows if r['questId']!=66883]
     if territory==140 and (flow.plans.get(66728) or {}).get('trial'):
         _white_trail(bridge,rows,pos)
         # The generic seq2 set-counter record must not bypass the scene or the typed range op.

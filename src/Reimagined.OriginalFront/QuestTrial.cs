@@ -421,6 +421,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69415 requires the mission dialogue map");
                 continue;
             }
+            if (id==66883 && (!RunService.InquiryEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66883.json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say("QUEST TRIAL: 66883 requires inquiry, scenes, ranges, seeds and both deliveries");
+                continue;
+            }
             if (id==66882 && (!RunService.CrystalTheftEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66882.json"))))
             {
