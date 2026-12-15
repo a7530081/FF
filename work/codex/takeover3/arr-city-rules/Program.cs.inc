@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -448,6 +448,12 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--caravan")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    for(int i=0;i<4;i++) WatchRun("PGL",i,true,true);
+    return;
+}
 if(limsaBattleOnly && args[2]=="--inquiry")
 {
     for(int i=0;i<6;i++) InquiryRun("PGL",i,true);
@@ -456,7 +462,7 @@ if(limsaBattleOnly && args[2]=="--inquiry")
 if(limsaBattleOnly && args[2]=="--crystal-theft")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
-    for(int i=0;i<3;i++) CrystalRun("PGL",i,true);
+    for(int i=0;i<3;i++) WatchRun("PGL",i,true,false);
     return;
 }
 if(limsaBattleOnly && args[2]=="--mission")
@@ -6096,20 +6102,21 @@ void InquiryRun(string job,int index,bool isolated)
     finally { foreach(var (key,value) in env) Environment.SetEnvironmentVariable(key,value); }
 }
 
-void CrystalRun(string job,int index,bool isolated)
+void WatchRun(string job,int index,bool isolated,bool caravan)
 {
-    const int q=66882,seq=2;
+    int q=caravan?66888:66882,previous=caravan?69417:69415;
+    const int seq=2;
     const string actor="test-character";
-    string[] gates=["OF_CRYSTAL_THEFT","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW",
+    string[] gates=[caravan?"OF_CARAVAN":"OF_CRYSTAL_THEFT","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW",
         "OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS_SEED"];
     var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
     try
     {
         foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
         Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
-        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66882");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",q.ToString());
         QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
-            Path.Combine(sandbox,"crystal-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+            Path.Combine(sandbox,"watch-"+q+"-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
         if(isolated && index==0)
             foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
             {
@@ -6125,16 +6132,18 @@ void CrystalRun(string job,int index,bool isolated)
         {
             RouteLevel(s,job,50);
             EquipTrialKit(s,job,50);
-            No(s.QuestAccept(Op(),q,1008597),"needs 69415");
-            s.QuestGrant(Op(),[69415]);
+            No(s.QuestAccept(Op(),q,caravan?1008639:1008597),"needs "+previous);
+            s.QuestGrant(Op(),[previous]);
         }
-        Need(s.GetQuestSnapshot(Op()).Completed.Contains(69415),"mission to theft");
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(previous),"requires "+previous);
         int zone=140;
         var feet=new System.Numerics.Vector3(57.693f,44.999f,-220.918f);
         Reimagined.Server.FieldWorlds? field=null;
         QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
         {
-            CrystalTheftTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+            CrystalTheftTrial=!caravan,CaravanTrial=caravan,StationEventEnemies=true,CurrentTerritory=()=>zone,
+            FieldPosition=()=>zone==140?feet:null,TownPosition=()=>zone==130?feet:null,
+            CaravanCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
             CrystalTheftCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
         };
         var host=Host();
@@ -6148,6 +6157,74 @@ void CrystalRun(string job,int index,bool isolated)
                 ["result"]=1,["choice"]=choice,["cancelled"]=cancel}));
             reward=reply?["reward"];
             return (bool?)reply?["accepted"]==true;
+        }
+        if(caravan)
+        {
+            var old=new ClientQuestLog();
+            old.Completed.Add(69417);
+            old.Active.Add(66887,new QuestProgress{Seq=1});
+            var rules=new QuestRules(cat);
+            Need(rules.AcceptBlock(old,cat.Find(q)!,job,50,2)!=null,"active legacy conflict");
+            old.Active.Clear();
+            old.Completed.Add(66887);
+            Need(rules.AcceptBlock(old,cat.Find(q)!,job,50,2)==null,"completed legacy compatible");
+            bool Spot(int obj=2003573,int site=4622363,bool cancel=false)=>Send("interact",2,0,site,10,cancel:cancel,obj:obj);
+            bool Driver()=>Send("talk",3,1008640,4622378,17);
+            bool Reward(int pick)=>Send("complete",255,1008623,4620907,26,pick);
+            feet=new(-497.943f,19.051f,-354.741f);
+            Need(!Send("accept",0,1008639,4622302,0,cancel:true) && Send("accept",0,1008639,4622302,0),"caravan offer");
+            feet=new(-388.676f,22.995f,-350.931f);
+            Need(!Send("talk",1,1008640,4622201,3) && Send("talk",1,1008632,4622201,3) && !Spot(),"first driver");
+            Reload();
+            feet=new(184.656f,52.146f,29.071f);
+            zone=141;
+            Need(!Spot(),"wrong zone");
+            zone=140;
+            Need(!Spot(2003570,4677129) && !Spot(2003570,4677130) && !Spot(site:4677130) &&
+                !Spot(cancel:true) && !s.QuestFieldSpawns(Op()).Any() && Spot() && !Spot(),"unique lookout");
+            Reload();
+            feet=new(126.199f,49.265f,-173.212f);
+            Need(!Driver() && Entry().Seq==2 && Entry().Counters["caravanStarted"]==1,"requires field death");
+            var target=s.QuestFieldSpawns(Op()).Single();
+            Need((target.LayoutInstanceId,target.BNpcBaseId,target.BNpcNameId)==(4622373,2848,2672),"eye identity");
+            feet=new((float)target.X,(float)target.Y,(float)target.Z);
+            Need(Math.Abs(target.X-194.879)<.01 && Math.Abs(target.Y-52.368)<.01 && Math.Abs(target.Z-18.414)<.01,"eye Level coordinates");
+            field=WesternWorld(s,job);
+            string eye=ConfirmFieldDeath(s,field,host,job,feet,q,seq,4622373,2672);
+            field=null;
+            Reload();
+            Need(!host.OnEnemyDefeated(2672,"stale",eye).Any() && Entry().Seq==3 && !s.QuestFieldSpawns(Op()).Any(),"no stale eye");
+            feet=new(126.199f,49.265f,-173.212f);
+            Need(!Send("talk",3,1008632,4622378,17) && !Send("talk",3,1008640,4622378,18)
+                && Driver() && !Driver() && !Reward(0),"second driver");
+            Reload();
+            zone=130;
+            feet=new(24.895f,6.973f,-80.022f);
+            int option=index%4;
+            Need(!Reward(-1) && !Reward(4) && Reward(option),"caravan payment");
+            Need((long?)reward?["gil"]==1220 && reward?["items"] is JsonArray {Count:1} loot &&
+                (int?)loot[0]?["item"]==new[]{6242,6243,6244,5825}[option] && (int?)loot[0]?["qty"]==(option==3?2:1)
+                && (bool?)reward?["loot"]?["accepted"]==true,"caravan loot");
+            Reload();
+            Need(!Reward(option) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"caravan persisted");
+            s=Fresh(job,plain,null,true);
+            Yes(s.QuestAccept(Op(),69418,1008623),"settlers");
+            foreach(int npc in new[]{1006530,1008659,1008547})
+            {
+                No(s.QuestComplete(Op(),69418,1008554,-1),"settlers early");
+                Yes(s.QuestTalk(Op(),69418,npc),"settlers "+npc);
+                s=Fresh(job,plain,null,true);
+            }
+            Yes(s.QuestComplete(Op(),69418,1008554,-1),"settlers report");
+            Yes(s.QuestAccept(Op(),66892,1008542),"leaders");
+            Yes(s.QuestTalk(Op(),66892,1002694),"leaders talk");
+            No(s.QuestComplete(Op(),66892,1006614,-1),"leaders missing choice");
+            Yes(s.QuestComplete(Op(),66892,1006614,index%3),"leaders report");
+            s=Fresh(job,plain,null,true);
+            No(s.QuestComplete(Op(),66892,1006614,index%3),"leaders paid once");
+            Need(s.GetQuestSnapshot(Op()).Completed.Contains(66892),"leaders persisted");
+            Console.WriteLine($"PASS Caravan {job} through 66892 option={option} isolated={isolated}");
+            return;
         }
         bool Watch(int obj=2003561,int site=4620227,bool cancel=false)=>Send("interact",2,0,site,7,cancel:cancel,obj:obj);
         bool Speak()=>Send("talk",3,1008598,4620226,11);
@@ -6302,8 +6379,9 @@ void WhiteTrailRun(string job,QuestCatalog cat,int index)
     Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(69414),"69414 persisted");
     Console.WriteLine($"PASS WhiteTrail {job} after synthetic 66726, 66727 -> 10 field kills -> 69414");
     MissionRun(job,MissionCatalog(),index%4,false);
-    CrystalRun(job,index,false);
+    WatchRun(job,index,false,false);
     InquiryRun(job,index,false);
+    WatchRun(job,index,false,true);
     Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66728");
 }
 

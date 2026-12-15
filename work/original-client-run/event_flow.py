@@ -319,6 +319,8 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66888 and self.active[q]['seq']==2 and os.environ.get('OF_CARAVAN')=='1':
+            self.active[q]['caravanStarted']=(e.get('counters') or {}).get('caravanStarted')
         if q==66882 and self.active[q]['seq']==2 and os.environ.get('OF_CRYSTAL_THEFT')=='1':
             for key in ('theftStarted','theftKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -580,6 +582,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==66888 and q.get('trial') and 66887 in mirror.active:
+        return False
     if qid==69415 and q.get('trial') and 66881 in mirror.active:
         return False
     if qid==69410 and q.get('trial') and 66712 in mirror.active:
@@ -1115,7 +1119,13 @@ _INQUIRY_DELIVERIES={
 _INQUIRY_FULL=(0,1,16)
 
 
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS}
+_CARAVAN_NPCS={
+    0:(140,1008639,4622302,[0,1]),
+    1:(140,1008632,4622201,[3]),
+    3:(140,1008640,4622378,[17]),
+    255:(130,1008623,4620907,[26]),
+}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -1853,14 +1863,15 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
-        if s.ctx.get('quest')==66882 and s.ctx.get('seq')==2 and sst.rules:
+        if s.ctx.get('quest') in (66882,66888) and s.ctx.get('seq')==2 and sst.rules:
             op=sst.rules[0]
-            if (not stn.theft_ready(self) or len(sst.rules)!=1
+            base,site,scene=stn.LOOKOUTS[s.handler]
+            if (not stn.lookout_ready(self,s.handler) or len(sst.rules)!=1
                     or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
-                    !=(66882,'interact',2003561,4620227,2) or op.get('eventItem')):
+                    !=(s.handler,'interact',base,site,2) or op.get('eventItem')):
                 self._finish(s,step,result=0)
                 return
-            op.update(npc=0,scene=7,result=1)
+            op.update(npc=0,scene=scene,result=1)
         elif s.ctx.get('quest') in _TRIAL_DIALOGUES and sst.rules:
             seq=s.ctx['seq']
             row=_trial_dialogue_site(self,s,seq)

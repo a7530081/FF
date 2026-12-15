@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -390,10 +390,16 @@ FLOATING={2001982:(66322,1,4273283,3),2001983:(66323,1,4273290,2),
               zip((4273291,4273292,4273293,4273294,4273296),(4,5,6,12,13)))}}
 
 
-def theft_ready(flow):
-    act=flow.mirror.active.get(66882) or {}
-    return (flow.table.territory==140 and act.get('seq')==2 and act.get('theftStarted')==0
-            and act.get('theftKills')==0 and encounter_entry(flow.plans,66882) is not None)
+LOOKOUTS={66882:(2003561,4620227,7),66888:(2003573,4622363,10)}
+
+
+def lookout_ready(flow,qid):
+    act=flow.mirror.active.get(qid) or {}
+    if flow.table.territory!=140 or act.get('seq')!=2 or not encounter_entry(flow.plans,qid):
+        return False
+    if qid==66888:
+        return act.get('caravanStarted')==0
+    return qid==66882 and act.get('theftStarted')==0 and act.get('theftKills')==0
 
 
 def floating_ready(flow,qid,base):
@@ -482,9 +488,10 @@ def spawn_objects(front):
             if terr!=146 or not wilred_ready(flow,base):
                 retire(*allocation)
                 del table.wilred_spawns[base]
-        if getattr(table,'theft_lookout',None) and (terr!=140 or not theft_ready(flow)):
-            retire(*table.theft_lookout)
-            table.theft_lookout=None
+        for qid,allocation in list(getattr(table,'trial_lookouts',{}).items()):
+            if terr!=140 or not lookout_ready(flow,qid):
+                retire(*allocation)
+                del table.trial_lookouts[qid]
         if getattr(table,'manor_gate',None) and (terr!=148 or (flow.mirror.active.get(66337) or {}).get('seq')!=1):
             retire(*table.manor_gate)
             table.manor_gate=None
@@ -511,7 +518,7 @@ def spawn_objects(front):
             for o in entry.get('eventObjects', []):
                 if o['seq'] != act['seq']:
                     continue
-                if qid==66882 and not theft_ready(flow):
+                if qid in LOOKOUTS and not lookout_ready(flow,qid):
                     continue
                 if qid==66318 and not wilred_ready(flow,o['eobjBaseId']):
                     continue
@@ -553,8 +560,8 @@ def spawn_objects(front):
                         table.supply_spawn=(inst,aid,idx)
                     if qid==66318:
                         table.__dict__.setdefault('wilred_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
-                    if qid==66882:
-                        table.theft_lookout=(inst,aid,idx)
+                    if qid in LOOKOUTS:
+                        table.__dict__.setdefault('trial_lookouts',{})[qid]=(inst,aid,idx)
                     if qid==66337:
                         table.manor_gate=(inst,aid,idx)
                     if qid in (66322,66323):
@@ -612,7 +619,7 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -627,7 +634,7 @@ def encounter_entry(plans, qid):
                                          yaw=o['yaw'], layer=o.get('layer'))])
                    for s in q['steps'] if (qid!=66156 or s['seq'] in (2,3)) and (qid not in (66158,66246,69394) or s['seq']==2)
                    for o in s.get('targetEobj', [])
-                   if qid!=66882 or (s['seq']==2 and o['eobjId']==2003561 and o['levelRow']==4620227)
+                   if qid not in LOOKOUTS or (s['seq']==2 and (o['eobjId'],o['levelRow'])==LOOKOUTS[qid][:2])
                    if qid!=66255 or (s['seq']==3 and o['eobjId']==2001918)]
         return dict(questId=qid, listed=False, eventObjects=objects)
     if qid == 66393:
@@ -968,9 +975,9 @@ def route_quest_eobj(flow, s, step, entry):
                 or prompt or it.get('handsOverItems') or it.get('completesStep')
                 or any([p['scene'] for p in it[k]]!=[10] for k in ('scenes','playPlan'))):
             return stop('wrong chase denial object')
-    elif qid==66882:
-        if (not theft_ready(flow) or (base,inst)!=(2003561,4620227) or prompt or it.get('handsOverItems')
-                or any([p['scene'] for p in it[k]]!=[7] for k in ('scenes','playPlan'))):
+    elif qid in LOOKOUTS:
+        if (not lookout_ready(flow,qid) or (base,inst)!=LOOKOUTS[qid][:2] or prompt or it.get('handsOverItems')
+                or any([p['scene'] for p in it[k]]!=[LOOKOUTS[qid][2]] for k in ('scenes','playPlan'))):
             return stop('wrong lookout or ambush in progress')
         it=dict(it,completesStep=True)  # Submit a start request only, never an enemy defeat.
     elif qid==66337:

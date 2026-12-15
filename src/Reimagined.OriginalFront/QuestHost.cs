@@ -228,6 +228,31 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
     }
 
+    internal bool CaravanTrial { get; init; }
+    internal Func<IEnumerable<string>>? CaravanCorpses { get; init; }
+
+    private bool CaravanSite(string action,JsonObject m)
+    {
+        if (!CaravanTrial || !RunService.CaravanEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke() is not {} zone ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eventItem")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66888 && e.Seq==seq)))
+            return false;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            ("accept",140,0,1008639,0,4622302,0)=>new(-497.9428f,19.0513f,-354.7406f),
+            ("talk",140,1,1008632,0,4622201,3)=>new(-388.6756f,22.9953f,-350.9306f),
+            ("interact",140,2,0,2003573,4622363,10)=>new(184.6563f,52.1465f,29.0706f),
+            ("talk",140,3,1008640,0,4622378,17)=>new(126.1986f,49.2655f,-173.212f),
+            ("complete",130,255,1008623,0,4620907,26) when (int?)m["choice"] is >=0 and <4=>new(24.8945f,6.9733f,-80.0217f),
+            _=>null
+        };
+        var feet=zone==130 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke();
+        return site is {} target && feet is {} player && System.Numerics.Vector3.DistanceSquared(player,target)<=36;
+    }
+
     internal bool CrystalTheftTrial { get; init; }
     internal Func<IEnumerable<string>>? CrystalTheftCorpses { get; init; }
 
@@ -1144,6 +1169,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q==66883 => runs.QuestRange(op("inquiry-range"),q,I("levelRow"),
                             CurrentTerritory?.Invoke() ?? 0,InquiryFeet(131)),
                         "hand-over" when q==66883 => runs.QuestHandOver(op("inquiry-trade"),q,npc,I("eventItem")),
+                        _ when q==66888 && name!="abandon" && !CaravanSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-caravan-site",null,false,false,null,[]),
+                        "interact" when q==66888 => runs.Caravan(op("caravan-interact"),name,I("instance")),
                         _ when q==66882 && name!="abandon" && !CrystalTheftSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-theft-site",null,false,false,null,[]),
                         "interact" when q==66882 => runs.CrystalTheft(op("theft-interact"),name,I("instance")),
@@ -1581,6 +1609,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
                         monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    if (quest==66888 && (!CaravanTrial || CurrentTerritory?.Invoke()!=140 || seq!=2 ||
+                        monsterId==null || CaravanCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq66888.{seq}.{row}.{life}")) return res;
                     if (quest==66882 && (!CrystalTheftTrial || CurrentTerritory?.Invoke()!=140 || seq!=2 ||
                         monsterId==null || CrystalTheftCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -1606,7 +1638,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    var outcome = quest==66888 ? runs.Caravan(op("caravan-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66882 ? runs.CrystalTheft(op("theft-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66728 ? runs.WhiteTrail(op("trail-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==69410 ? runs.Chase(op("chase-kill"),"event-enemy-kill",row,life)
                         : quest==66335 ? runs.JoinEvidence(op("join-kill"),"event-enemy-kill",row,life)

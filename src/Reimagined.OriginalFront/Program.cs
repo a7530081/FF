@@ -311,6 +311,8 @@ public sealed class Bridge : IDisposable
                 SylphLetterTrial = quests.Find(66280)?.IsTrial==true && quests.Find(66282)?.IsTrial==true,
                 TownPosition = ()=>!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null,
                 InquiryTrial = quests.Find(66883)?.IsTrial==true,
+                CaravanTrial = quests.Find(66888)?.IsTrial==true,
+                CaravanCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 CrystalTheftTrial = quests.Find(66882)?.IsTrial==true,
                 CrystalTheftCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 WhiteTrailTrial = quests.Find(66728)?.IsTrial==true,

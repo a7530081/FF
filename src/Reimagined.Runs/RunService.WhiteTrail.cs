@@ -34,6 +34,20 @@ public sealed partial class RunService
         TrailPoint(6,4502932,2481,697,"\u7121\u5f71\u5492\u8853\u58eb",-327.9777,14.8581,-790.8214)
     ];
 
+    public static bool CaravanEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        new[]{"OF_CARAVAN","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66888");
+
+    internal static bool CaravanReady(QuestDef q) => q.Id==66888 && q.IsTrial && CaravanEnabled &&
+        q.Previous.SequenceEqual([69417]) && q.IssuerNpc==1008639 && q.ReceiverNpc==1008623 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,255]) &&
+        q.Step(1)?.TargetNpcs.Contains(1008632)==true && q.Step(3)?.TargetNpcs.Contains(1008640)==true &&
+        q.Step(2) is {Type:"station-proof",Kills:[],TargetEobjs:[2003573]} watch &&
+        watch.TargetEobjPlacements.Contains((2003573,4622363)) && q.Trade==null &&
+        q.Rewards is {Gil:1220,Items:[],OptionalItems:[{ItemId:6242,Count:1},{ItemId:6243,Count:1},
+            {ItemId:6244,Count:1},{ItemId:5825,Count:2}]};
+
     public static bool CrystalTheftEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         new[]{"OF_CRYSTAL_THEFT","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
             .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
@@ -59,6 +73,13 @@ public sealed partial class RunService
 
     private sealed record FieldTrail(int Quest,int LastStage,StoryQuestSpawn[] Enemies,string Trigger,
         Func<QuestDef,bool> Ready,Func<int,int,Proof> Start);
+
+    // Level 4622373 supplies the position (spawn-groups-e25d). The legacy
+    // placement disagrees, so use that reference only for the candidate name.
+    private static readonly FieldTrail CaravanRoute = new(66888,2,
+        [new(66888,2,4622373,2672,"\u5f98\u5f8a\u4e4b\u773c",2848,50,140,194.879,52.368,18.414,-.758,null,
+            "TC Level 4622373, QST_GaiUse208 candidate name")],
+        "interact",CaravanReady,(seq,n)=>new(new Stage(1,1,66888,seq,140),n,true,ActionKind.Search,0,2003573,4622363));
 
     private static readonly FieldTrail WhiteRoute = new(66728,6,TrailEnemies,"range",WhiteTrailReady,
         (seq,n)=>new(new Stage(1,1,66728,seq,140),n,true,ActionKind.EnterRange,0,5000000,
@@ -101,6 +122,8 @@ public sealed partial class RunService
 
     internal static bool TrailComplete(QuestProgress p) =>
         p.Station is {History:{} log} && TrailProgress(WhiteRoute,log,7,out _,out _);
+    internal static bool CaravanComplete(QuestProgress p) =>
+        p.Station is {History:{} log} && TrailProgress(CaravanRoute,log,3,out _,out _);
     internal static bool TheftComplete(QuestProgress p) =>
         p.Station is {History:{} log} && TrailProgress(TheftRoute,log,3,out _,out _);
 
@@ -112,6 +135,8 @@ public sealed partial class RunService
 
     public QuestOutcome WhiteTrail(Operation op,string kind,int row,int name=0,long life=0) =>
         FieldTrailEvent(WhiteRoute,op,kind,row,name,life);
+    public QuestOutcome Caravan(Operation op,string kind,int row,int name=0,long life=0) =>
+        FieldTrailEvent(CaravanRoute,op,kind,row,name,life);
     public QuestOutcome CrystalTheft(Operation op,string kind,int row,int name=0,long life=0) =>
         FieldTrailEvent(TheftRoute,op,kind,row,name,life);
 
