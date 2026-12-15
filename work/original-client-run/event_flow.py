@@ -298,6 +298,8 @@ class QuestMirror:
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
+        if q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1':
+            self.active[q]['reportTradeConfirmed']=e.get('reportTradeConfirmed',0)
         if q==66110 and self.active[q]['seq']==1:
             # Host-only deduplication mask, never packed into the client's six variable bytes.
             self.active[q]['campTalkMask']=(e.get('counters') or {}).get('campTalkMask',0)
@@ -512,6 +514,10 @@ def _available(plans, mirror, qid):
     q = plans.get(qid)
     if q is None or qid in mirror.completed or qid in mirror.active:
         return False
+    if qid==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1':
+        docs=getattr(plans,'scene_docs',None)
+        if not docs or not sf.exchange_enabled() or not docs.get(qid):
+            return False
     if mirror.level < q['level']:
         return False
     # E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed now; never offer one while the other is active or
@@ -817,6 +823,24 @@ _DISGUISE={
     (255,1005116):(4170055,[24],0)}
 
 
+# 65808: item 0 exchanges for item 1. Only a host-confirmed report can reopen just the reward.
+def _exchange_route(flow,s,seq):
+    if not sf.exchange_enabled() or not flow.scene_docs:
+        return None
+    row={0:(212,1005116,4170055,[0],None),1:(141,1001425,2465082,[1,2],2000461),
+         255:(212,1005116,4170055,[3,4],2000462)}.get(seq)
+    active=flow.mirror.active.get(65808) or {}
+    if (not row or active.get('seq',0)!=seq or flow.table.territory!=row[0] or s.ctx.get('base')!=row[1]
+            or (s.target!=((1<<32)|row[2]) and flow.table.entity_of.get(('npc',row[2]))!=s.target)
+            or (not seq and not _available(flow.plans,flow.mirror,65808))):
+        return None
+    if seq:
+        pair=active['vars'][1],active.get('reportTradeConfirmed',0)
+        if pair not in ([(16,0)] if seq==1 else [(1,0),(0,1005116)]):
+            return None
+    return row
+
+
 def _disguise_route(flow,session,seq):
     route=_DISGUISE.get((seq,session.ctx['base']))
     active=flow.mirror.active.get(66110) or {}
@@ -1026,6 +1050,23 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('sceneMode')=='exchange' and sst.rules:
+            seq=s.ctx['seq']
+            route=_exchange_route(self,s,seq)
+            op=sst.rules[0]
+            paid=(self.mirror.active.get(65808) or {}).get('reportTradeConfirmed')==1005116
+            action='accept' if not seq else 'complete' if paid else 'hand-over'
+            if (not route or len(sst.rules)!=1
+                    or (op.get('questId'),op.get('npc'),op.get('op'))!=(65808,route[1],action)
+                    or (action=='hand-over' and (op.get('raw')!=[1] or op.get('seq')!=seq
+                        or op.get('items')!=[dict(eventItemId=route[4],count=1)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=route[2],scene=4 if paid else route[3][0])
+            if paid:
+                op.update(choice=-1)
+            elif seq:
+                op.update(result=1)
         if s.ctx.get('quest')==66110 and sst.rules:
             seq=s.ctx['seq']
             route=_disguise_route(self,s,seq)
@@ -1224,6 +1265,14 @@ class EventFlow:
             s.ctx['ruleQueue'] = []
             self._finish(s, step, result=0)
             return
+        if s.ctx.get('sceneMode')=='exchange' and not run.done:
+            active=self.mirror.active.get(65808) or {}
+            e=msg.get('entry') or {}
+            expected=(1,0) if s.ctx['seq']==1 else (0,1005116)
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(65808,'hand-over',65808,255)
+                    or (active['vars'][1],active['reportTradeConfirmed'])!=expected):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66064 and s.ctx.get('seq') in (5,255) and not run.done:
             seq=s.ctx['seq']
             if ((msg.get('questId'),msg.get('op'),(msg.get('entry') or {}).get('seq')) !=
@@ -1397,6 +1446,9 @@ class EventFlow:
                 return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
+                if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66110 and scene==24 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
@@ -1613,6 +1665,22 @@ class EventFlow:
             return
         act = self.mirror.active.get(qid)
         if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
+            return
+        if qid==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1':
+            seq=act['seq'] if act else 0
+            route=_exchange_route(self,s,seq)
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if route else None
+            if (not it or it.get('placement')!=dict(territoryId=route[0],levelRow=route[2])
+                    or [x['scene'] for x in it['playPlan']]!=route[3] or [x['scene'] for x in it['scenes']]!=route[3]
+                    or (seq and [(x.get('eventItemId'),x.get('count')) for x in it['tradeItems']]!=[(route[4],1)])):
+                self._finish(s,step)
+                return
+            if seq:
+                it=dict(it,tradeItems=[dict(eventItemId=route[4],count=1)])
+                if seq==255 and act.get('reportTradeConfirmed')==1005116:
+                    it.update(headScene=4,scenes=it['scenes'][1:],playPlan=[dict(scene=4,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'exchange')
             return
         if qid==66110 and plan.get('trial'):
             # Five listeners share one count, so consult the host mask before generic counter retalk.

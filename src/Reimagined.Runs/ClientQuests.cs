@@ -493,6 +493,8 @@ public sealed class ClientQuestLog
 /// <summary>JSON-safe views (the save store round-trips operation results through JSON).</summary>
 public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int AcceptJob, int[] Vars, SortedDictionary<string, int> Counters)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ReportTradeConfirmed { get; init; }
     public bool ReportEmoteConfirmed { get; init; }
 }
 /// <summary>E25-D: one uncredited event enemy of the current step (JSON-safe view for the front).</summary>
@@ -526,7 +528,11 @@ public sealed class QuestRules(QuestCatalog catalog)
                 if (p.Credited?.Contains(villagers[i])==true) mask|=1<<i;
             counters["campTalkMask"]=mask;
         }
-        return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters) { ReportEmoteConfirmed = p.ReportEmoteConfirmed };
+        return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
+        {
+            ReportEmoteConfirmed = p.ReportEmoteConfirmed,
+            ReportTradeConfirmed = questId==65808 && ExchangeOn ? p.ReportTradeConfirmed : 0
+        };
     }
 
     // Initial enlistment only. A transfer or conflicting history cannot be inferred from these flags.
@@ -545,6 +551,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65808 && ExchangeOn && !ExchangeReady(q)) return "exchange-unavailable";
         if (q.Id==65856 && q.IsTrial && (!Catalog.Battles.Served(q.Id) ||
             q.Trade?.At(2) is not {PerNpc:true,Need:4,ItemVar:"UI8CL",Counter:"UI8AH"} ||
             q.Step(3) is not {Type:"talk",TargetNpcs:[1002947]} ||
@@ -1432,6 +1439,26 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65808 && ExchangeOn)
+        {
+            if (!ExchangeReady(q) || p.ReportTradeConfirmed!=0) return (false,"exchange-unavailable",null);
+            // The scene lists both items. Only one is held at a time. The receipt
+            // stays in the quest log until the reward commits, including on cancel.
+            switch (p.Seq,npc,p.Counters.GetValueOrDefault("UI8BH"),p.Counters.GetValueOrDefault("UI8BL"))
+            {
+                case (1,1001425,1,0):
+                    Advance(q,p);
+                    p.Counters["UI8BH"]=0;
+                    p.Counters["UI8BL"]=1;
+                    break;
+                case (255,1005116,0,1):
+                    p.Counters["UI8BL"]=0;
+                    p.ReportTradeConfirmed=npc;
+                    break;
+                default: return (false,"wrong-exchange-item",null);
+            }
+            return (true,null,View(q.Id,p));
+        }
         if(q.ShipParts || p.ShipParts!=null) return (false,"ship-receipt-required",null);
         if (StoneRoute(q))
         {
@@ -1621,6 +1648,17 @@ public sealed class QuestRules(QuestCatalog catalog)
         return res;
     }
 
+    public static bool ExchangeOn => Environment.GetEnvironmentVariable("OF_QUEST_EXCHANGE")=="1";
+
+    private static bool ExchangeReady(QuestDef q) =>
+        ReportTrades && QuestVars.On && QuestVars.SeedOn && q.Previous.SequenceEqual([66110]) &&
+        q.IssuerNpc==1005116 && q.ReceiverNpc==1005116 && q.Rewards.OptionalItems.Count==0 &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,255]) &&
+        q.Step(1) is {Type:"deliver-item",TargetNpcs:[1001425]} &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1005116} &&
+        q.Vars?.At(1)?.Items is [{EventItemId:2000461,Var:"UI8BH",Seed:1},{EventItemId:2000462,Var:"UI8BL",Seed:0}] &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2000461,Var:"UI8BH",Seed:0},{EventItemId:2000462,Var:"UI8BL",Seed:1}];
+
     internal static bool ReportTrades => Environment.GetEnvironmentVariable("OF_QUEST_REPORT_TRADE")=="1"
         && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1"
         && Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1";
@@ -1631,6 +1669,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
         if (q.Id==66154 && q.IsTrial && (!ReportTrades || p.ReportTradeConfirmed!=1003929 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if (StoneRoute(q) && (!StoneReady(q) || p.ReportTradeConfirmed!=1002061 ||

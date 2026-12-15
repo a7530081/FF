@@ -33,6 +33,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool LimsaRescueTrial { get; init; }
     internal bool OreTrial { get; init; }
     internal bool StoneTrial { get; init; }
+    private bool ExchangeSite(string action,JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? point=(zone,action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            (212,"accept",0,1005116,4170055,0) or (212,"hand-over",255,1005116,4170055,3) or
+            (212,"complete",255,1005116,4170055,4)=>new(39.315f,1.215f,.823f),
+            (141,"hand-over",1,1001425,2465082,1)=>new(115.156f,31.9f,-392.182f),
+            _=>null
+        };
+        if (point is not {} site || !(System.Numerics.Vector3.DistanceSquared(feet,site)<=36)) return false;
+        if (action=="complete") return (int?)m["choice"]==-1;
+        if (action=="accept") return true;
+        return (int?)m["result"] is null or 1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+            (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
+    }
+
     internal bool DisguiseTrial { get; init; }
 
     // The trial uses the first scene in each inferred conversation. Only the current
@@ -280,7 +302,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
+    private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn
+        ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
+            counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, reportTradeConfirmed=e.ReportTradeConfirmed }
+        : new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
 
     private static object State(QuestSnapshot s) => new
     {
@@ -362,6 +387,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                                 ((65866,141,1001605,3955852,3,2000377) or (65868,140,1002058,3629823,1,2000381) or
                                  (66164,130,1001353,3146810,1,2000396))) =>
                             new QuestOutcome(name,q,false,"invalid-courier-item",null,false,false,null,[]),
+                        _ when q==65808 && QuestRules.ExchangeOn && name!="abandon" && !ExchangeSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-exchange-site-or-item",null,false,false,null,[]),
                         _ when q==66110 && name!="abandon" && !DisguiseSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-disguise-site",null,false,false,null,[]),
                         _ when q is 66157 or 66158 && name is "accept" or "talk" or "interact" or "hand-over" or "complete" or "range" &&

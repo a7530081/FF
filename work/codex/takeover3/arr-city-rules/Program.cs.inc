@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -421,6 +421,21 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--exchange")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=RecoveryCatalog(false);
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,19);
+        No(start.QuestAccept(Op(),65808,1005116),"missing disguise");
+        start.QuestGrant(Op(),[66045,66110]);
+        ExchangeRun(job,cat,n++);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--disguise")
 {
     var cat=RecoveryCatalog(false);
@@ -478,7 +493,7 @@ if(limsaBattleOnly && args[2]=="--recovery")
         var start=Fresh(job,rec,null);
         RouteLevel(start,job,18);
         No(start.QuestAccept(Op(),66154,1003929),"missing 66046");
-        start.QuestGrant(Op(),[66046]);
+        start.QuestGrant(Op(),[66045,66046]);
         EquipTrialKit(start,job,17);
         RecoveryRun(job,rec,n++);
     }
@@ -6132,6 +6147,100 @@ void CheckOutfitCapacity(QuestCatalog cat)
     Console.WriteLine("PASS outfit atomic with one bag slot and both armoury tabs full");
 }
 
+void ExchangeRun(string job,QuestCatalog cat,int index)
+{
+    const int q=65808,desk=1005116,artisan=1001425;
+    Environment.SetEnvironmentVariable("OF_QUEST_EXCHANGE","1");
+    var s=Fresh(job,cat,null,true);
+    var rooms=RoomWarpHost.Load(root,true);
+    int zone=212;
+    System.Numerics.Vector3 report=new(39.3147f,1.2148f,.823f), shop=new(115.156f,31.9f,-392.182f);
+    var feet=report;
+    QuestHost Bind()=>new(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone,FieldPosition=()=>feet};
+    var host=Bind();
+    void Reload(){s=Fresh(job,cat,null,true);host=Bind();}
+    void Door(int row,int dest)
+    {
+        var door=rooms.Records.Single(x=>x.WarpRow==row);
+        var state=new RoomWarpState(zone,door.Position,false,false,false,false,false,s.GetQuestSnapshot(Op()).Completed.ToHashSet());
+        RoomWarpDecision Go(RoomWarpState st)=>rooms.Resolve(st,row,door.InstanceId,manorMaps);
+        Need(!Go(state with {InCombat=true}).Ok,"combat door");
+        if(row==131090) Need(!Go(state with {CompletedQuests=new HashSet<int>()}).Ok,"inner room gate");
+        var result=Go(state);
+        Need(result.Ok && result.Record!.DestTerritory==dest,"room "+row+" "+result.Reason);
+        feet=door.Dest;
+        zone=dest;
+    }
+    void Check(int seq,int outgoing,int returned,int confirmed)
+    {
+        var entry=JsonSerializer.SerializeToNode(host.Sync())!["active"]!.AsArray().Single(e=>(int)e!["quest"]! ==q)!;
+        Need((int)entry["seq"]! ==seq && (int)entry["vars"]![1]! ==16*outgoing+returned &&
+            (int?)entry["reportTradeConfirmed"]==confirmed,"exchange sync "+entry.ToJsonString());
+    }
+    JsonNode? reward=null;
+    bool Send(int scene,int? item=null,int count=1,bool cancelled=false,int result=1,int? place=null,int choice=-1,int? play=null,int? extra=null)
+    {
+        var m=new JsonObject{["type"]="quest-op",["op"]=scene switch {0=>"accept",4=>"complete",_=>"hand-over"},
+            ["questId"]=q,["seq"]=scene switch {0=>0,1=>1,_=>255},["npc"]=scene==1?artisan:desk,
+            ["instance"]=place??(scene==1?2465082:4170055),["scene"]=play??scene,["cancelled"]=cancelled};
+        if(scene==4) m["choice"]=choice;
+        if(scene is 1 or 3)
+        {
+            m["raw"]=new JsonArray(result);
+            if(extra.HasValue) m["result"]=extra.Value;
+            m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item??(scene==1?2000461:2000462),["count"]=count});
+        }
+        var reply=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    if(index==0)
+    {
+        foreach(var key in new[]{"OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS","OF_QUEST_VARS_SEED"})
+        {
+            Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_SEED"?"off":"0");
+            Need(!Send(0),"missing exchange requirement "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    }
+    Need(!Send(0,cancelled:true) && !Send(0,place:2465082) && Send(0) && !Send(0),"exchange accept");
+    Reload();
+    Check(1,1,0,0);
+    Need(!Send(3) && !Send(4),"premature return");
+    Door(131091,212);
+    Door(131089,140);
+    feet=shop;
+    Need(!Send(1),"wrong territory");
+    zone=141;
+    feet=shop+new System.Numerics.Vector3(9,0,0);
+    Need(!Send(1),"too far");
+    feet=shop;
+    Need(!Send(1,2000462) && !Send(1,count:2) && !Send(1,play:2) && !Send(1,result:0) &&
+        !Send(1,extra:0) && !Send(1,cancelled:true),"refuse wrong exchange");
+    Check(1,1,0,0);
+    Need(Send(1) && !Send(1),"first handover once");
+    Reload();
+    Check(255,0,1,0);
+    zone=140;
+    Door(131088,212);
+    Door(131090,212);
+    feet=report;
+    Need(!Send(4) && !Send(3,2000461) && !Send(3,count:2) && !Send(3,play:4) &&
+        !Send(3,result:0) && !Send(3,cancelled:true),"refuse wrong return");
+    Check(255,0,1,0);
+    Need(Send(3) && !Send(3) && !Send(4,cancelled:true),"return once cancel reward");
+    Reload();
+    Check(255,0,0,desk);
+    Need(!Send(3) && !Send(4,play:3) && !Send(4,choice:0),"no second turn-in or bogus choice");
+    if(index%2==0) Reload();
+    int Boxes()=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==31329).Sum(x=>x.Quantity);
+    int before=Boxes();
+    Need(Send(4) && (long?)reward?["gil"]==215 && Boxes()==before+1,"exchange reward "+job);
+    Reload();
+    Need(!Send(4) && !Send(0) && Boxes()==before+1 && s.GetQuestSnapshot(Op()).Completed.Contains(q),"paid once");
+    Console.WriteLine($"PASS exchange {job} 2000461 -> 2000462, room gates, cancel, reload, 215 gil and 31329");
+}
+
 void DisguiseRun(string job,QuestCatalog cat,int index)
 {
     const int id=66110;
@@ -6689,6 +6798,7 @@ void RecoveryRun(string job,QuestCatalog cat,int permutation)
     BurialRun(job,cat,permutation);
     CampRun(job,cat,permutation);
     DisguiseRun(job,cat,permutation);
+    ExchangeRun(job,cat,permutation);
 }
 
 void CheckRecovery(string job,string order)

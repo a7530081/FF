@@ -73,6 +73,12 @@ class SceneStep:
 
 
 # ---------------------------------------------------------------- data
+def exchange_enabled():
+    return (all(os.environ.get(k)=='1' for k in ('OF_QUEST_EXCHANGE','OF_SCENES_NEW','OF_QUEST_VARS',
+                                                 'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE'))
+            and os.environ.get('OF_QUEST_VARS_SEED','').strip().lower()!='off')
+
+
 class SceneDocs:
     """Loader for the per-quest scene maps."""
 
@@ -83,6 +89,9 @@ class SceneDocs:
     def get(self, quest_id):
         if quest_id not in self._cache:
             p = os.path.join(self.root, '%d.json' % quest_id)
+            if quest_id==65808 and exchange_enabled():
+                # Only the trial scene path changes. Keep the ordinary playable quest and its requirements.
+                p = os.path.join(self.root, '..', 'trial', 'scenes', '65808.json')
             self._cache[quest_id] = json.load(open(p, encoding='utf-8')) if os.path.isfile(p) else None
             if (quest_id in (65916,65982) and self._cache[quest_id] and all(os.environ.get(k)=='1'
                     for k in ('OF_SCENES_NEW','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))):
