@@ -25,6 +25,18 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        if (rules.Catalog.Find(66274) is {} survey && SurveyReady(survey) &&
+            log.Active.GetValueOrDefault(66274) is {Seq:1,Station:{} investigation})
+        {
+            for(int i=0;i<SurveyGroup.Length;i++)
+            {
+                var m=SurveyGroup[i];
+                if (investigation.History.Any(h=>h.Instance==(i==0 ? 4268899 : 4268900)) &&
+                    !investigation.History.Any(h=>h.Instance==m.Row))
+                    result.Add(new(66274,1,m.Row,m.Name,m.Label,m.Base,m.Level,153,m.X,m.Y,m.Z,m.Yaw,null,
+                        "TC Level 153 and legacyQuest row; search grouping inferred"));
+            }
+        }
         if (rules.Catalog.Find(66255) is {} supply && SupplyReady(supply) &&
             log.Active.GetValueOrDefault(66255) is {Seq:3,Station:{History.Length:>0} forest} &&
             forest.History[0].Instance==4289786)
@@ -156,9 +168,11 @@ public sealed partial class RunService
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
         bool milkroot=q.Id==66246 && q.IsTrial;
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
+        bool survey=q.Id==66274 && q.IsTrial;
+        if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -182,6 +196,8 @@ public sealed partial class RunService
         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station || QuestRules.TavernReady(q)) p.Station = new StationJournal(operation.Id, []);
+        // The first reply must expose the same zero masks as a subsequent sync.
+        if (station && questId==66274 && q.IsTrial) entry=QuestRules.View(questId,p);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 

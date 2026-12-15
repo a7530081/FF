@@ -555,6 +555,16 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66255.json'))):
                 log('TRIAL 66255 needs the witnesses, ambush, supply chest and report trade')
                 continue
+        if qid==66274:
+            required=('OF_SURVEY','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66274.json'))
+                    or [(x.get('eventEnemy') or {}).get('levelRow') for x in q['trial'].get('eventEnemies',[])]!=[4278548,4278551,4278555]
+                    or sorted((o.get('eobjId',0),o.get('layoutInstanceId'),o.get('levelRow'),o.get('territoryId'))
+                              for st in q['steps'] if st['seq']==1 for o in st.get('targetEobj',[]))
+                       !=[(2001949+i,4268899+i,4268899+i,153) for i in range(5)]):
+                log('TRIAL 66274 needs five survey sites and both ambushes')
+                continue
         if qid==69394:
             required=('OF_MUSHROOMS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER',
                       'OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
@@ -681,6 +691,8 @@ def apply(plans, log=None, root=None):
                 continue  # Only the two consecutive object interactions advance these stages.
             if qid==66255 and st['seq']==3 and st['type']=='station-proof':
                 continue  # Only the field can confirm four deaths before chest recovery.
+            if qid==66274 and st['seq']==1 and st['type']=='station-proof':
+                continue  # Survey and ambush receipts, not NPC talk.
             if qid==69394 and st['seq']==2 and st['type']=='kill':
                 continue  # Three individually credited mushrooms and two field kills.
             if qid==66251 and st['seq']==3 and st['type']=='use-emote':

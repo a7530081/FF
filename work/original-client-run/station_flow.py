@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 69394, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 69394, 66274, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,69394,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -366,6 +366,23 @@ def name_object(flow, target):
                     return dict(eobjBaseId=e['eobjId'], name=e.get('name'), instanceId=oid, position=e.get('position'), targetType=typ,
                                 resolvedBy='quest %d seq %s targetEobj Level row (not the current step)' % (qid, st.get('seq')))
     return None
+
+
+SURVEY={2001949+i:(4268899+i,scene,1<<i) for i,scene in enumerate((3,5,6,10,11))}
+
+
+def survey_ready(flow,base):
+    row=SURVEY.get(base)
+    act=flow.mirror.active.get(66274) or {}
+    mask,kills=act.get('surveyMask'),act.get('surveyKills')
+    if (not row or flow.table.territory!=153 or os.environ.get('OF_SURVEY')!='1'
+            or not (flow.plans.get(66274) or {}).get('trial') or act.get('seq')!=1
+            or type(mask) is not int or not 0<=mask<=31 or mask & row[2]
+            or type(kills) is not int or not 0<=kills<=7
+            or (kills&1 and not mask&1) or (kills&6 and not mask&2)):
+        return False
+    cleared=(mask>>2).bit_count()+(kills&1)+int(kills&6==6)
+    return act['vars'][:2]==[16*cleared+((mask>>2)&1),16*((mask>>3)&1)+(mask>>4)]
 
 
 MUSHROOMS={2001913+i:(4268626+i,scene,1<<i) for i,scene in enumerate((3,4,8))}
@@ -416,6 +433,10 @@ def spawn_objects(front):
                       or not (flow.plans.get(66255) or {}).get('trial')):
             retire(*chest)
             table.supply_spawn=None
+        for base,allocation in list(getattr(table,'survey_spawns',{}).items()):
+            if terr!=153 or not survey_ready(flow,base):
+                retire(*allocation)
+                del table.survey_spawns[base]
         for base,allocation in list(getattr(table,'mushroom_spawns',{}).items()):
             if terr!=152 or not mushroom_ready(flow,base):
                 retire(*allocation)
@@ -430,6 +451,8 @@ def spawn_objects(front):
                 continue
             for o in entry.get('eventObjects', []):
                 if o['seq'] != act['seq']:
+                    continue
+                if qid==66274 and not survey_ready(flow,o['eobjBaseId']):
                     continue
                 if qid==69394 and not mushroom_ready(flow,o['eobjBaseId']):
                     continue
@@ -463,6 +486,8 @@ def spawn_objects(front):
                         table.burial_spawn=(act['seq'],inst,aid,idx)
                     if qid==66255:
                         table.supply_spawn=(inst,aid,idx)
+                    if qid==66274:
+                        table.__dict__.setdefault('survey_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==69394:
                         table.__dict__.setdefault('mushroom_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     done += 1
@@ -514,13 +539,13 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,69394,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,69394,66274,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
         if qid == 65951 and not (ship_trial(q) and on('event-enemies')):
             return None
-        if qid in (65843,65939,66039,66255) and not on('event-enemies'):
+        if qid in (65843,65939,66039,66255,66274) and not on('event-enemies'):
             return None
         if qid == 66002 and not on('emote'):
             return None
@@ -857,6 +882,13 @@ def route_quest_eobj(flow, s, step, entry):
         # The access warning in scene 8 is conditional on UI8AL < 4. Never
         # upgrade a warning in flight if the final kill arrives while open.
         it=dict(rows[0],completesStep=(act['vars'][0]&15)==4)
+    elif qid==66274:
+        if (not survey_ready(flow,base) or not encounter_entry(flow.plans,qid)
+                or inst!=SURVEY[base][0] or prompt or it.get('handsOverItems')
+                or [p['scene'] for p in it['playPlan']]!=[SURVEY[base][1]]
+                or [p['scene'] for p in scenes]!=[SURVEY[base][1]]):
+            return stop('invalid or already investigated survey site')
+        it=dict(it,completesStep=True)
     elif qid==69394:
         if (not mushroom_ready(flow,base) or not encounter_entry(flow.plans,qid)
                 or inst!=MUSHROOMS[base][0] or prompt or it.get('handsOverItems')

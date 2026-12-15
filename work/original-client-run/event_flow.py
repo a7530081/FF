@@ -309,6 +309,9 @@ class QuestMirror:
         if q==66255 and os.environ.get('OF_SUPPLY')=='1':
             self.active[q]['supplyMask']=(e.get('counters') or {}).get('supplyMask')
             self.active[q]['supplyStarted']=(e.get('counters') or {}).get('supplyStarted',0)
+        if q==66274 and self.active[q]['seq']==1 and os.environ.get('OF_SURVEY')=='1':
+            for key in ('surveyMask','surveyKills'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69394 and self.active[q]['seq']==2 and os.environ.get('OF_MUSHROOMS')=='1':
             self.active[q]['mushroomMask']=(e.get('counters') or {}).get('mushroomMask')
         if q==66110 and self.active[q]['seq']==1:
@@ -999,6 +1002,14 @@ def _supply_route(flow,s,seq):
     return row
 
 
+def _survey_npc(flow,s,seq):
+    active=flow.mirror.active.get(66274) or {}
+    return (seq in (0,255) and flow.table.territory==153 and os.environ.get('OF_SURVEY')=='1'
+            and (flow.plans.get(66274) or {}).get('trial') and active.get('seq',0)==seq
+            and s.ctx.get('base')==1000590 and s.target in ((1<<32)|1146551,flow.table.entity_of.get(('npc',1146551)))
+            and (active['vars'][:2]==[0,0] if seq else _available(flow.plans,flow.mirror,66274)))
+
+
 def _mushroom_route(flow,s,seq):
     active=flow.mirror.active.get(69394) or {}
     row={0:(1006675,4250368,[0,1]),1:(1000584,1146520,[2]),255:(1000580,1146516,[9,10])}.get(seq)
@@ -1435,6 +1446,23 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
+        if s.ctx.get('quest')==66274 and sst.rules:
+            seq=s.ctx['seq']
+            op=sst.rules[0]
+            if seq==1:
+                base=s.ctx.get('eobj')
+                if (not stn.survey_ready(self,base) or len(sst.rules)!=1
+                        or (op.get('questId'),op.get('op'),op.get('eobj'),op.get('instance'),op.get('seq'))
+                        !=(66274,'interact',base,stn.SURVEY[base][0],1)):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(scene=stn.SURVEY[base][1],result=1)
+            else:
+                if (not _survey_npc(self,s,seq) or len(sst.rules)!=1
+                        or (op.get('questId'),op.get('op'),op.get('npc'))!=(66274,'complete' if seq else 'accept',1000590)):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(seq=seq,scene=12 if seq else 0,instance=1146551)
         if s.ctx.get('quest')==69394 and sst.rules:
             seq=s.ctx['seq']
             op=sst.rules[0]
@@ -1967,6 +1995,11 @@ class EventFlow:
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
                     self._finish(s,step,result=0)
                     return step
+                if handler==66274 and s.ctx.get('quest')==66274 and (
+                        (scene==0 and list(params)!=[1]) or (scene in (3,5,6,10,11) and params)
+                        or (scene==12 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==69394 and s.ctx.get('quest')==69394 and (
                         (scene in (0,9) and list(params)!=[1]) or (scene in (3,4,8) and params)
                         or (scene==10 and list(params) not in ([1],[1,0],[1,0xffffffff]))):
@@ -2315,6 +2348,15 @@ class EventFlow:
                 it=dict(it,tradeItems=[dict(eventItemId=2000578,count=1)])
                 if act.get('reportTradeConfirmed')==1000580:
                     it.update(headScene=13,scenes=it['scenes'][1:],playPlan=[dict(scene=13,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid==66274 and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and _survey_npc(self,s,seq) else None
+            if not it or any([p['scene'] for p in it[k]]!=([12] if seq else [0,1]) for k in ('scenes','playPlan')):
+                self._finish(s,step,result=0)
+                return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
             return

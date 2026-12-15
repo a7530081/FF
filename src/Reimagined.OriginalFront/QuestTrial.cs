@@ -400,6 +400,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66260 requires QB57, scenes and OF_QB57_NAMES=candidate (4261155 remains OPEN)");
                 continue;
             }
+            if (id==66274 && (!RunService.SurveyEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66274.json"))))
+            {
+                say("QUEST TRIAL: 66274 requires forest survey, event enemies and search placements");
+                continue;
+            }
             if (id==66255 && (!RunService.SupplyEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66255.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))

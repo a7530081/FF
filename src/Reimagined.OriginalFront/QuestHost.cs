@@ -142,6 +142,30 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66260 && e.Seq==seq));
     }
 
+    internal bool SurveyTrial { get; init; }
+    internal Func<IEnumerable<string>>? SurveyCorpses { get; init; }
+
+    private bool SurveySite(string action,JsonObject m)
+    {
+        if (!SurveyTrial || !RunService.SurveyEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=153 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null ||
+            m["scene"]==null || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        if (action=="interact" && I("result")!=1) return false;
+        if (action=="complete" && (int?)m["choice"] is not (>=0 and <=3)) return false;
+        System.Numerics.Vector3? site=(action,I("seq"),I("npc"),I("eobj"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1000590,0,1146551,0) or ("complete",255,1000590,0,1146551,12)=>new(-165.911f,9.869f,-81.315f),
+            ("interact",1,0,2001949,4268899,3)=>new(-142.779f,14.47f,-130.114f),
+            ("interact",1,0,2001950,4268900,5)=>new(63.554f,13.489f,-32.334f),
+            ("interact",1,0,2001951,4268901,6)=>new(-83.329f,7.133f,-21.561f),
+            ("interact",1,0,2001952,4268902,10)=>new(18.723f,7.641f,-43.137f),
+            ("interact",1,0,2001953,4268903,11)=>new(-116.411f,11.038f,-84.978f),
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36;
+    }
+
     internal bool SupplyTrial { get; init; }
     internal Func<IEnumerable<string>>? SupplyCorpses { get; init; }
 
@@ -663,6 +687,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             runs.TavernUse(op("tavern-use"),npc,I("instance"),I("eventItem")),
                         _ when q==66260 && name!="abandon" && !ClaxioSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-claxio-site",null,false,false,null,[]),
+                        _ when q==66274 && name!="abandon" && !SurveySite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-survey-site",null,false,false,null,[]),
+                        "interact" when q==66274 => runs.Survey(op("survey-search"),name,I("instance")),
                         _ when q==66255 && name!="abandon" && !SupplySite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-supply-site",null,false,false,null,[]),
                         "range" when q==66255 => runs.Supply(op("supply-range"),name,I("levelRow")),
@@ -1038,7 +1065,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66255 && (!SupplyTrial || CurrentTerritory?.Invoke()!=152 || seq!=3 ||
                         monsterId==null || SupplyCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66255 ? runs.Supply(op("supply-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    if (quest==66274 && (!SurveyTrial || CurrentTerritory?.Invoke()!=153 || seq!=1 ||
+                        monsterId==null || SurveyCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    var outcome = quest==66274 ? runs.Survey(op("survey-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66255 ? runs.Supply(op("supply-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66246 ? runs.Milkroot(op("milkroot-kill"),"event-enemy-kill",row,life)
                         : quest==66157 ? runs.CampRescue(op("camp-defeat"),"event-enemy-kill",row,bnpcNameId)
                         : quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)

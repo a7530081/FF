@@ -636,6 +636,15 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66274 && RunService.SurveyEnabled && p.Seq==1 && p.Station is {} investigation)
+        {
+            int mask=0,kills=0;
+            foreach(var receipt in investigation.History)
+                if (receipt.Kind==StationObjectives.ActionKind.Search) mask|=1<<receipt.Slot;
+                else if (receipt.Kind==StationObjectives.ActionKind.Defeat) kills|=1<<receipt.Slot;
+            counters["surveyMask"]=mask;
+            counters["surveyKills"]=kills;
+        }
         if (questId==66255 && RunService.SupplyEnabled)
         {
             if (p.Seq==1)
@@ -692,6 +701,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
+        if (q.Id==66274 && q.IsTrial && !RunService.SurveyReady(q)) return "survey-unavailable";
         if (q.Id==66251 && q.IsTrial && !ContactReady(q)) return "contact-unavailable";
         if (q.Id is 69397 or 66273 && WineOn && (!WineReady(q) ||
             q.Id==69397 && log.Active.ContainsKey(66270))) return "wine-unavailable";
@@ -1965,6 +1975,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==66274 && q.IsTrial && (!RunService.SurveyReady(q) ||
+            !RunService.SurveyComplete(p.Station))) return "survey-incomplete";
         if (WineRoute(q,p) && (!WineReport(q,p,npc) || p.ReportTradeConfirmed!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "wine-trade-required";
         if (q.Id==69396 && (KeepsakeOn || p.KeepsakeTrial) && (!KeepsakeReady(q) || !p.KeepsakeTrial ||

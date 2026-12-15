@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -140,6 +140,7 @@ QuestOutcome ClassQuest(RunService s, string job)
     return report;
 }
 
+int[] forestIds=[4278548,4278551,4278555], forestBases=[55,61,64], forestNames=[57,58,61];
 Reimagined.Server.TerritoryCatalog manorMaps;
 if(limsaLightOnly)
 {
@@ -446,6 +447,22 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--survey")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=SurveyCatalog(false);
+    SurveyOrders();
+    int index=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,23);
+        No(start.QuestAccept(Op(),66274,1000590),"missing friendship");
+        start.QuestGrant(Op(),[66273]);
+        SurveyRun(job,cat,index++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--wine")
 {
@@ -772,7 +789,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?WineCatalog(true):null;
+    var extension=copper?SurveyCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -801,6 +818,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             TavernRun(job4,extension!);
             KeepsakeRun(job4,extension!,routeIndex);
             WineRun(job4,extension!,routeIndex);
+            SurveyRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -1641,7 +1659,7 @@ for(int i=0;i<5;i++)
             && (bool)x["args"]![0]! ==false),"survey flags");
     }
 }
-int[] forestIds=[4278548,4278551,4278555], forestBases=[55,61,64], forestNames=[57,58,61];
+
 for(int i=0;i<3;i++)
 {
     var enemy=surveyStep["kills"]![i]!;
@@ -5590,6 +5608,165 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog SurveyCatalog(bool chain)
+{
+    if(chain) WineCatalog(true);
+    string[] gates=["OF_SURVEY","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES"];
+    foreach(var gate in gates) Environment.SetEnvironmentVariable(gate,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66274");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"survey-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var gate in gates)
+        {
+            Environment.SetEnvironmentVariable(gate,"off");
+            Need(Read(gate).Find(66274)==null,"survey requires "+gate);
+            Environment.SetEnvironmentVariable(gate,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(66274)==null && cat.Find(66274) is {IsTrial:true},"survey trial");
+    return cat;
+}
+
+void SurveyRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66274,giver=1000590,desk=1146551;
+    const string actor="test-character";
+    int zone=153;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,23);
+    EquipTrialKit(s,job,23);
+    var terrain=manorMaps.FieldMaps[zone].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"survey floor missing {x},{y},{z}");
+    var office=Ground(-165.911f,9.869f,-81.315f);
+    var sites=new[]{Ground(-142.779f,14.47f,-130.114f),Ground(63.554f,13.489f,-32.334f),
+        Ground(-83.329f,7.133f,-21.561f),Ground(18.723f,7.641f,-43.137f),Ground(-116.411f,11.038f,-84.978f)};
+    var positions=new[]{Ground(-142.897f,12.557f,-135.642f),Ground(59.03f,13.049f,-30.984f),Ground(64.878f,13.533f,-24.776f)};
+    var feet=office;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        SurveyTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        SurveyCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
+        OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    int[] scenes=[3,5,6,10,11];
+    JsonNode? reward=null;
+    bool Send(string op,int i=0,int delta=0,bool cancel=false,int choice=-1,int result=1)
+    {
+        bool find=op=="interact",accept=op=="accept";
+        var req=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=find?1:accept?0:255,
+            ["npc"]=find?0:giver,["instance"]=find?4268899+i+delta:desk,["eobj"]=find?2001949+i:0,
+            ["scene"]=find?scenes[i]:accept?0:12,["choice"]=choice,["result"]=result,["cancelled"]=cancel};
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        if(accept && !cancel && (bool?)reply?["accepted"]==true)
+        {
+            var counters=reply?["entry"]?["counters"];
+            Need((int?)counters?["surveyMask"]==0 && (int?)counters?["surveyKills"]==0,"initial survey masks");
+        }
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    Need(!Send("accept",cancel:true) && Send("accept") && !Send("interact"),"survey start");
+    feet=sites[0];
+    zone=152;
+    Need(!Send("interact"),"wrong survey zone");
+    zone=153;
+    int mask=0,kills=0;
+    var remaining=new HashSet<int>();
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==153?Path.Combine(root,"data/original-client/spawns/153.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"survey-"+job+"-"+Op().Id};
+    string route=new[]{"01234567","17065234","23405176","10576243","41607253","30512674","20517634","10236745"}[index];
+    foreach(char c in route)
+    {
+        int action=c-'0';
+        if(action<5)
+        {
+            feet=sites[action];
+            Need(!Send("interact",action,1) && !Send("interact",action,cancel:true) &&
+                !Send("interact",action,result:0) && Send("interact",action),"survey object "+action);
+            mask|=1<<action;
+            if(action==0) remaining.Add(forestIds[0]);
+            if(action==1){remaining.Add(forestIds[1]);remaining.Add(forestIds[2]);}
+            Reload();
+            Need(!Send("interact",action),"survey double use");
+        }
+        else
+        {
+            int i=action-5;
+            field=World();
+            feet=positions[i];
+            var career=s.GetCharacter("test-owner",actor).Career;
+            long tick=1;
+            field.EnterAt(career,zone,feet,0,tick);
+            host.RefreshSpawns();
+            var mobs=field.QuestMonsters(actor);
+            Need(mobs.Count==remaining.Count && field.QuestSpawnIssues.Count==0,"survey spawns "+string.Join(",",field.QuestSpawnIssues));
+            foreach(var m in mobs)
+                Need(QuestHost.TryEventIdentity(m.Id,out var q,out var step,out var row) && q==id && step==1 &&
+                    remaining.Contains(row) && forestIds[Array.IndexOf(forestNames,m.BNpcNameId)]==row,"survey survivors");
+            var mob=mobs.Single(m=>m.BNpcNameId==forestNames[i]);
+            No(s.QuestEventEnemyKill(Op(),id,forestIds[i],forestNames[i]),"raw survey kill");
+            Need(!host.OnEnemyDefeated(forestNames[i],"ambient").Any() && !host.OnEnemyDefeated(forestNames[i],"live",mob.Id).Any(),"no unconfirmed deaths");
+            bool killed=false;
+            int deathIndex=0;
+            while(tick<60*180 && !killed)
+            {
+                field.Tick(++tick);
+                if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+                    field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+                foreach(var death in field.KillEvents.Skip(deathIndex).ToArray())
+                {
+                    deathIndex++;
+                    if(death.MonsterId!=mob.Id) continue;
+                    var key=death.MonsterId+"-"+death.Generation;
+                    Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                        !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+                    killed=true;
+                }
+            }
+            field.Leave(actor,"survey-reload",tick);
+            field=null;
+            Reload();
+            remaining.Remove(forestIds[i]);
+            Need(killed,"survey defeat "+job+"/"+i);
+            kills|=1<<i;
+        }
+        int seen=(mask&28)|(kills&1)|((kills&6)==6?2:0);
+        var e=Active();
+        Need(s.QuestFieldSpawns(Op()).Count==remaining.Count,"survey pending "+c);
+        if(seen==31)
+            Need(e.Seq==255 && e.Vars[0]==0 && e.Vars[1]==0,"survey done");
+        else
+        {
+            int count=System.Numerics.BitOperations.PopCount((uint)seen);
+            Need(e.Seq==1 && e.Counters.GetValueOrDefault("surveyMask")==mask &&
+                e.Counters.GetValueOrDefault("surveyKills")==kills && e.Vars[0]==count*16+((seen>>2)&1) &&
+                e.Vars[1]==((seen>>3)&1)*16+(seen>>4),"survey state "+job+"/"+c);
+            No(s.QuestComplete(Op(),id,giver,0),"survey incomplete");
+        }
+    }
+    int choice=index%4;
+    int[] rewards=[3347,3345,3343,5825];
+    feet=office;
+    Need(!Send("complete",choice:4) && !Send("complete",choice:choice,cancel:true) &&
+        Send("complete",choice:choice) && (int?)reward?["items"]?[0]?["item"]==rewards[choice] &&
+        !Send("complete",choice:choice),"survey report once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"survey persisted");
+    Console.WriteLine($"PASS survey {job} {route} five sites, three deaths, reward {rewards[choice]}");
 }
 
 QuestCatalog WineCatalog(bool chain)

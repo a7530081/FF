@@ -142,6 +142,51 @@ public sealed partial class RunService
             return result;
         });
 
+    public static bool SurveyEnabled => QuestVars.On && QuestVars.SeedOn &&
+        new[]{"OF_SURVEY","OF_SCENES_NEW","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1");
+
+    internal static bool SurveyReady(QuestDef q) => SurveyEnabled && q.IsTrial && q.Id==66274 &&
+        IsReceiptStation(q) && q.Step(255) is {Type:"report",TargetNpcs:[1000590],ReportTradeNpc:0} &&
+        q.Trade==null && q.Rewards.OptionalItems is
+            [{ItemId:3347,Count:1},{ItemId:3345,Count:1},{ItemId:3343,Count:1},{ItemId:5825,Count:1}];
+
+    // The first search is paired with the nearest lone enemy, the second
+    // with the pair. The timing is a trial assumption, not a sheet field.
+    private static readonly (int Row,int Base,int Name,string Label,int Level,double X,double Y,double Z,double Yaw)[] SurveyGroup=[
+        (4278548,55,57,"\u7b2c\u4e09\u5927\u968a\u5341\u592b\u9577",23,-142.897,12.557,-135.642,0),
+        (4278551,61,58,"\u7b2c\u4e09\u5927\u968a\u7e69\u9b25\u58eb",22,59.03,13.049,-30.984,1.9666),
+        (4278555,64,61,"\u7b2c\u4e09\u5927\u968a\u65d7\u624b",21,64.878,13.533,-24.776,2.9386)];
+
+    public QuestOutcome Survey(Operation op,string kind,int row,int name=0,long life=0) =>
+        store.Mutate(op,new {kind="survey",op.CharacterId,action=kind,row,name,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66274) is not {} q || !SurveyReady(q) ||
+                !log.Active.TryGetValue(66274,out var p) || p.Seq!=1 || log.Completed.Contains(66274) ||
+                p.Station is not {History.Length:<8} journal)
+                return Refuse(kind,66274,"survey-not-current");
+            var stage=new Stage(1,1,66274,1,153);
+            int n=journal.History.Length+1;
+            int slot=Array.FindIndex(SurveyGroup,x=>x.Row==row);
+            Proof? proof=kind switch
+            {
+                "interact" when row is >=4268899 and <=4268903 && name==0 && life==0 =>
+                    new Proof(stage,n,true,ActionKind.Search,row-4268899,2001949+(row-4268899),row),
+                "event-enemy-kill" when slot>=0 && name==SurveyGroup[slot].Name && life is >0 and <=uint.MaxValue =>
+                    new Proof(stage,n,true,ActionKind.Defeat,slot,SurveyGroup[slot].Base,row,name,Life:((long)row<<32)|life),
+                _=>null
+            };
+            return proof is {} accepted ? ApplyStationProof(q,p,journal,accepted,kind)
+                : Refuse(kind,66274,"invalid-survey-proof");
+        });
+
+    internal static bool SurveyComplete(StationJournal? station) =>
+        station is {History.Length:8} && Project(new Stage(1,1,66274,1,153),station.History,true) is
+            {Supported:true,ThresholdReached:true};
+
     public static bool SupplyEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         QuestVars.CompleteAll && QuestRangeTable.SwitchOn &&
         new[]{"OF_SUPPLY","OF_QUEST_EVENT_ENEMIES","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
@@ -278,7 +323,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66246 or 66255 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66246 or 66255 or 66274 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
@@ -336,6 +381,11 @@ public sealed partial class RunService
         if (result.ThresholdReached)
         {
             QuestRules.Advance(q,p);
+            if(q.IsTrial && q.Id==66274)
+            {
+                p.Station=journal with {History=history};
+                foreach(var key in new[]{"UI8AL","UI8AH","UI8BH","UI8BL"}) p.Counters.Remove(key);
+            }
             if(q.IsTrial && q.Id==66154) p.Counters["UI8BH"]=3;
             // Advance clears completed stations. Keep this recovery proof until the item is traded.
             if(q.IsTrial && q.Id==66246) p.Station=journal with { History=history };

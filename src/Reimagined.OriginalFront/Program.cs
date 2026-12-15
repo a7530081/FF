@@ -299,6 +299,8 @@ public sealed class Bridge : IDisposable
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
                 ClaxioTrial = quests.Find(66260)?.IsTrial == true,
+                SurveyTrial = quests.Find(66274)?.IsTrial == true,
+                SurveyCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 SupplyTrial = quests.Find(66255)?.IsTrial == true,
                 SupplyCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 MushroomTrial = quests.Find(69394)?.IsTrial == true,
