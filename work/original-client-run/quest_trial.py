@@ -993,6 +993,21 @@ def apply(plans, log=None, root=None):
                         !=[(3,148,[5020000],[4])]):
                 log('TRIAL 66337 requires 66336, manor gate, CFC6 and return scene')
                 continue
+        if qid==65620:
+            if (any(os.environ.get(k)!='1' for k in ('OF_ICE','OF_DUTY','OF_SCENES_NEW','OF_QUEST_VARS'))
+                    or os.environ.get('OF_DUTY_COMBAT')=='0' or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65620.json'))
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..','duties','cfc-79.json'))
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..','duties','result-contracts','27.json'))
+                    or q['requirements']['previous']!=[65618] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,3,4,5,255]
+                    or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[(4,79),(5,None)]
+                    or q['steps'][5].get('arrivalTerritory')!=155
+                    or [r.get('actorId') for r in q['steps'][5]['interactions']]!=[5020000]
+                    or [r.get('scene') for r in q['steps'][5]['scenes']]!=[12]):
+                log('TRIAL 65620 requires CFC79 and a distinct host-confirmed return')
+                continue
         if qid==65611:
             if (any(os.environ.get(k)!='1' for k in ('OF_SNOW','OF_DUTY','OF_SCENES_NEW','OF_QUEST_VARS'))
                     or os.environ.get('OF_DUTY_COMBAT')=='0' or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -1101,7 +1116,7 @@ def apply(plans, log=None, root=None):
                 continue  # The field host confirms the kill. Neither warning nor denial is a receipt.
             if (qid==66335 and st['seq']==1) or (qid==66337 and st['seq'] in (1,2,3)):
                 continue  # Range and recovery, gate, duty and return are not NPC dialogue.
-            if qid==65611 and st['seq'] in (4,5):
+            if qid in (65611,65620) and st['seq'] in (4,5):
                 continue  # No local clear. Only a host-issued seq 5 can play the return.
             if qid==66050 and st['seq'] in (2,3):
                 continue  # Duty clear and return scene, never generic NPC credit.

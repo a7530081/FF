@@ -1360,11 +1360,12 @@ def _snow_clip(it,scene,clip):
             and [c.get('id') for c in it['scenes'][0].get('cutscenes',[])]==[clip])
 
 
-def _snow_return(flow):
-    active=flow.mirror.active.get(65611) or {}
-    return (flow.table.territory==155 and active.get('seq')==5 and 65611 not in flow.mirror.completed
-            and (flow.plans.get(65611) or {}).get('trial') and flow.scene_docs
-            and _snow_clip(flow.scene_docs.interaction(65611,5,actor_id=5020000,trigger='duty-entry'),26,612))
+def _snow_return(flow,qid=65611):
+    scene,clip=(26,612) if qid==65611 else (12,623)
+    active=flow.mirror.active.get(qid) or {}
+    return (flow.table.territory==155 and active.get('seq')==5 and qid not in flow.mirror.completed
+            and (flow.plans.get(qid) or {}).get('trial') and flow.scene_docs
+            and _snow_clip(flow.scene_docs.interaction(qid,5,actor_id=5020000,trigger='duty-entry'),scene,clip))
 
 
 _HARRIERS_NPCS={0:(155,1009996,5036018,[0,1,2]),1:(155,1009997,5036019,[5]),
@@ -1375,7 +1376,9 @@ _COUNCIL_NPCS={0:(155,1010191,5040743,[0,1]),1:(155,1010191,5040743,[2]),
                4:(133,1009130,4867572,[10]),255:(132,1010010,5054069,[11])}
 _SCHOLAR_NPCS={0:(351,1010147,5034809,[0,1]),2:(156,1010039,5035260,[9]),
                255:(351,1010147,5034809,[15,16])}
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS}
+_ICE_NPCS={0:(351,1008969,4725177,[0,1]),1:(155,1009996,5036018,[2,3]),
+           2:(155,1009996,5036018,[5]),3:(155,1010054,5041719,[7]),255:(155,1010042,5036060,[13])}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS,65620:_ICE_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -2200,6 +2203,11 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if s.handler==65620 and seq==1:
+                if not s.ctx.pop('iceTalk',False):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(previousScene=2,scene=3)
             if s.handler==65618 and seq==255:
                 if not s.ctx.pop('scholarFilm',False):
                     self._finish(s,step,result=0)
@@ -2920,6 +2928,18 @@ class EventFlow:
                                   % (status, handler, scene, list(params)))
                 self._finish(s, step, result=0)
                 return step
+            if handler==65620 and s.waiting!='rules' and s.ctx.get('seq') in (1,5):
+                if (len(params)!=2 or any(type(x) is not int or not 0<=x<=0xffffffff for x in params)):
+                    self._finish(s,step,result=0)
+                    return step
+                if s.ctx['seq']==1:
+                    run=s.ctx.get('run')
+                    if (not run or run.cur!=scene or scene not in (2,3)
+                            or not _trial_dialogue_site(self,s,1) or (scene==3 and not s.ctx.get('iceTalk'))):
+                        self._finish(s,step,result=0)
+                        return step
+                    if scene==2:
+                        s.ctx['iceTalk']=True
             if handler==65618 and s.ctx.get('seq')==255 and s.waiting!='rules':
                 run=s.ctx.get('run')
                 if (not run or run.cur!=scene or scene not in (15,16)
@@ -3540,6 +3560,11 @@ class EventFlow:
                     self._finish(s,step,result=0)
                     return
             if qid==65613 and not seq and it and [c['id'] for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[613]:
+                self._finish(s,step,result=0)
+                return
+            if qid==65620 and it and (any(sc.get('fadeOutWithoutFadeIn') for sc in it['scenes'])
+                    or (seq==1 and (not it['playPlan'] or it['playPlan'][-1].get('playAfter')!=2
+                        or [c['id'] for sc in it['scenes'] if sc['scene']==3 for c in sc.get('cutscenes',[])]!=[621]))):
                 self._finish(s,step,result=0)
                 return
             if qid==65611 and it and (any(sc.get('fadeOutWithoutFadeIn') for sc in it['scenes'])
@@ -4641,6 +4666,12 @@ class EventFlow:
                     return
                 self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66337,seq=3,
                                         scene=4,npc=0,listener=5020000,instance=1040,result=1))
+            elif mode=='trial-arrival' and s.handler==65620:
+                if cur['scene']!=12 or params or not _snow_return(self,65620):
+                    self._finish(s,step,result=0)
+                    return
+                self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=65620,seq=5,
+                                        scene=12,npc=0,listener=5020000,instance=377,result=1))
             elif mode=='trial-arrival' and s.handler==65611:
                 if cur['scene']!=26 or params or not _snow_return(self):
                     self._finish(s,step,result=0)
@@ -4989,6 +5020,10 @@ class EventFlow:
     def manor_arrival(self):
         if os.environ.get('OF_DUTY_MANOR_TRIAL')=='1':
             return self._trial_arrival(66337,148,3,4)
+
+    def ice_arrival(self):
+        if _snow_return(self,65620):
+            return self._trial_arrival(65620,155,5,12)
 
     def snow_arrival(self):
         if _snow_return(self):

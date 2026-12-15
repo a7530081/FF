@@ -440,6 +440,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65605 requires traitor scenes, event objects and seeded quest variables");
                 continue;
             }
+            if (id==65620 && (!QuestRules.IceEnabled ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-79.json")) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65620.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/result-contracts/79.json"))))
+            {
+                say("QUEST TRIAL: 65620 requires offline ice scenes and CFC 79 result contract");
+                continue;
+            }
             if (id==65611 && (!QuestRules.SnowEnabled ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-27.json")) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65611.json")) ||

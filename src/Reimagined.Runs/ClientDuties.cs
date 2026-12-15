@@ -132,7 +132,7 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
@@ -151,6 +151,7 @@ public sealed class DutyCatalog
         if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
         // Offline only. No live encounter or reliable death binding exists for 1062 yet.
         if (snowTrial && !files.Contains("cfc-27.json")) files.Add("cfc-27.json");
+        if (iceTrial && !files.Contains("cfc-79.json")) files.Add("cfc-79.json");
         foreach (var file in files)
         {
             using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,file)));
@@ -267,6 +268,12 @@ public sealed class DutyCatalog
                  I(r.GetProperty("entrance").GetProperty("marker"),"instanceId")!=4725485 ||
                  !def.Entrance.All(double.IsFinite)))
                 throw new InvalidDataException("CFC 27 trial data changed");
+            if (iceTrial && file=="cfc-79.json" &&
+                (def is not {Cfc:79,Territory:377,UnlockQuest:65620,TotalPlayers:8,LevelRequired:50,LevelSync:50,
+                    TimeLimitMin:60,Entrance.Length:3,Bosses:[]} || I(duty,"instanceContentRow")!=20024 ||
+                 I(r.GetProperty("entrance").GetProperty("marker"),"instanceId")!=4738602 ||
+                 !def.Entrance.All(double.IsFinite)))
+                throw new InvalidDataException("CFC 79 trial data changed");
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);
@@ -304,6 +311,7 @@ public sealed class DutySession
     public DutyDef Duty { get; }
     public int Instance { get; }
     internal string? SnowRegistration { get; set; }
+    internal string? IceRegistration { get; set; }
     internal string? ManorRegistration { get; set; }
     public bool ManorBound => Duty is {Cfc:6,Territory:1040,UnlockQuest:66337,
         Bosses:[{Role:"final",BNpcNameId:422,RequiredSpawn:(3632938,255)}]};
@@ -321,17 +329,30 @@ public sealed class DutySession
 
     public DutySession(DutyDef duty, int instance, List<DutySlot> party, (int, double, double, double, double) launch) { Duty = duty; Instance = instance; Party = party; Launch = launch; }
 
+    // The party list can change between registration, the director result and quest credit.
+    internal bool HasFullParty()
+    {
+        int size=Duty.TotalPlayers;
+        return size is 4 or 8 && Party.Count==size &&
+            Party.All(p=>p.Party==0 && p.Slot>=0 && p.Slot<size) && Party.Select(p=>p.Slot).Distinct().Count()==size &&
+            Party.Count(p=>p.Player)==1 && Party.Count(p=>p.Role=="tank")==size/4 &&
+            Party.Count(p=>p.Role=="healer")==size/4 && Party.Count(p=>p.Role=="damage")==size/2;
+    }
+
     // Only the server-side encounter controller may report a clear.
     // ContentFinderCondition and InstanceContent IDs differ for both 70058 duties.
     public bool DirectorCleared(int instance, int territory, int content)
     {
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
-            Duty.TotalPlayers!=4 || territory!=Duty.Territory ||
+            Duty.TotalPlayers!=(Duty.Cfc==79?8:4) || territory!=Duty.Territory ||
             (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
-            ((27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
-        if (Duty.Cfc==27 && (string.IsNullOrEmpty(SnowRegistration) || Duty.Bosses.Count!=0 ||
-            Party.Count!=4 || Party.Count(p=>p.Player)!=1 || Party.Count(p=>p.Role=="tank")!=1 ||
-            Party.Count(p=>p.Role=="healer")!=1 || Party.Count(p=>p.Role=="damage")!=2)) return false;
+            ((79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
+        if (Duty.Cfc is 27 or 79)
+        {
+            // No death binding. A trusted result must refer to the registered full party.
+            var token=Duty.Cfc==79 ? IceRegistration : SnowRegistration;
+            if (string.IsNullOrEmpty(token) || Duty.Bosses.Count!=0 || !HasFullParty()) return false;
+        }
         if (Duty.Cfc==830 && Duty.Bosses.Count>0 && (!UltimaSecondPhase || !BossesDown.Contains(2137))) return false;
         Phase=DutyPhase.Cleared;
         return true;

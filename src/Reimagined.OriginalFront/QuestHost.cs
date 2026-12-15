@@ -963,6 +963,33 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool IceTrial { get; init; }
+    internal Func<bool>? IceOutsideDuty { get; init; }
+
+    private bool IceSite(string action,JsonObject m)
+    {
+        if (!IceTrial || !QuestRules.IceEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            IceOutsideDuty?.Invoke()!=true || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null || (int?)m["eobj"] is not (null or 0) ||
+            (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (action=="scene-finished")
+            return zone==155 && seq==5 && I("scene")==12 && I("listener")==5020000 && I("instance")==377 && I("npc")==0;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1008969,4725177,0)=>new(.992f,-1.996f,-45.701f),
+            ("talk",155,1,1009996,5036018,3) when I("previousScene")==2=>new(-902.586f,229.206f,-9.69f),
+            ("talk",155,2,1009996,5036018,5)=>new(-902.586f,229.206f,-9.69f),
+            ("talk",155,3,1010054,5041719,7)=>new(-916.655f,229.328f,-6.394f),
+            ("complete",155,255,1010042,5036060,13) when (int?)m["choice"]==-1=>new(-905.73f,229.267f,-10.147f),
+            _=>null
+        };
+        return site is {} target && (zone==351 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke()) is {} feet &&
+            System.Numerics.Vector3.DistanceSquared(feet,target)<=36 &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65620 && e.Seq==seq));
+    }
+
     internal bool SnowTrial { get; init; }
     internal Func<bool>? SnowOutsideDuty { get; init; }
 
@@ -1628,6 +1655,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==65605 && name!="abandon" && !TraitorSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-traitor-site",null,false,false,null,[]),
                         "interact" when q==65605 => runs.QuestInteract(op("traitor-site"),q,I("eobj"),I("instance"),I("eventAction")),
+                        _ when q==65620 && name!="abandon" && !IceSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-ice-site",null,false,false,null,[]),
+                        "talk" when q==65620 && I("seq")==1 => runs.IceTalk(op("ice-talk"),npc,I("previousScene"),I("scene")),
+                        "scene-finished" when q==65620 => runs.IceScene(op("ice-scene"),155),
                         _ when q==65611 && name!="abandon" && !SnowSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-snow-site",null,false,false,null,[]),
                         "scene-finished" when q==65611 => runs.SnowScene(op("snow-scene"),155),

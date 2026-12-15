@@ -496,6 +496,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         HarriersRun(pair.Item1,variant);
         CouncilRun(pair.Item1,variant);
         ScholarRun(pair.Item1,variant);
+        IceRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6797,6 +6798,168 @@ void HarriersRun(string job,int index)
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
+void CheckRegisteredResult(RunService service,int cfc,int territory,int content,int candidate,Func<int> seq,Func<bool> back,
+    Func<int,DutySession> attempt,Action reload,Func<DutySession,bool> register,Func<DutySession,int,int,QuestOutcome> clear,Action enter)
+{
+    Need(seq()==4 && !back(),$"CFC {cfc} no result");
+    No(service.QuestDutyCleared(Op(),cfc),$"CFC {cfc} bare notice");
+    var foreign=attempt(101);
+    Need(foreign.Enter(1)==null && !foreign.DirectorCleared(101,territory,content) && !register(foreign),$"CFC {cfc} foreign");
+    var withdrawn=attempt(102);
+    Need(register(withdrawn) && withdrawn.Leave()==null,$"CFC {cfc} withdraw");
+    No(clear(withdrawn,territory,102),$"CFC {cfc} withdrawn");
+    var stale=attempt(103);
+    Need(register(stale) && stale.Enter(3)==null && stale.DirectorCleared(103,territory,content),$"CFC {cfc} old result");
+    reload();
+    var badRoster=attempt(107);
+    badRoster.Party[1]=badRoster.Party[1] with {Slot=0};
+    Need(!register(badRoster),"duplicate slot at registration");
+    var changed=attempt(108);
+    Need(register(changed) && changed.Enter(5)==null && changed.DirectorCleared(108,territory,content),"late roster change");
+    changed.Party.RemoveAt(0);
+    No(clear(changed,territory,108),"short party before applying result");
+    var malformed=attempt(104);
+    Need(register(malformed) && malformed.Enter(4)==null,"party fixture");
+    malformed.Party.RemoveAt(0);
+    Need(!malformed.DirectorCleared(104,territory,content),"short party");
+    var duplicate=attempt(105);
+    Need(register(duplicate) && duplicate.Enter(5)==null,"slot fixture");
+    duplicate.Party[1]=duplicate.Party[1] with {Slot=0};
+    Need(!duplicate.DirectorCleared(105,territory,content),"duplicate party slot");
+    var wrongRole=attempt(106);
+    Need(register(wrongRole) && wrongRole.Enter(6)==null,"role fixture");
+    wrongRole.Party[0]=wrongRole.Party[0] with {Role="damage"};
+    Need(!wrongRole.DirectorCleared(106,territory,content),"invalid party roles");
+    var run=attempt(103);
+    Need(register(run) && run.Enter(10)==null && run.Wipe()==null,$"CFC {cfc} retry");
+    No(clear(stale,territory,103),$"CFC {cfc} reused instance, old registration");
+    enter();
+    Need(!run.DirectorCleared(103,territory+1,content) && !run.DirectorCleared(103,territory,content+1) &&
+        !run.DirectorCleared(102,territory,content) && run.BossDown(candidate)!=null,$"CFC {cfc} invalid signal");
+    No(clear(run,territory,103),$"CFC {cfc} wipe");
+    if(cfc!=content) Need(!run.DirectorCleared(103,territory,cfc),"content id required");
+    Need(run.DirectorCleared(103,territory,content) && !run.DirectorCleared(103,territory,content),$"CFC {cfc} simulated director");
+    No(clear(run,territory,102),$"CFC {cfc} wrong session");
+    No(clear(run,155,103),$"CFC {cfc} wrong territory");
+    Yes(clear(run,territory,103),$"CFC {cfc} clear");
+    No(clear(run,territory,103),$"CFC {cfc} replay");
+    Need(run.Leave()==null && seq()==5,$"CFC {cfc} leave");
+    reload();
+}
+
+void IceRun(string job,int index)
+{
+    const int q=65620;
+    string[] keys=["OF_ICE","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_DUTY","OF_DUTY_COMBAT"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65620");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"ice-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe ice "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        var dir=Path.Combine(root,"data/original-client/duties");
+        var contracts=new DutyQuestResults(Path.Combine(dir,"result-contracts"));
+        Need(!DutyCatalog.Load(dir).Duties.ContainsKey(79) && plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"ice opt-in");
+        var duty=DutyCatalog.Load(dir,false,iceTrial:true).Duties[79];
+        Need(duty.Entrance is [9.7177,0.0,14.5224],"ice entrance candidate changed");
+        var s=Fresh(job,cat,null,true);
+        s.AttachIceResults(contracts);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65618),"scholar required");
+        int zone=351;
+        bool outside=true;
+        var feet=new System.Numerics.Vector3(.992f,-1.996f,-45.701f);
+        var receiver=new System.Numerics.Vector3(-905.73f,229.267f,-10.147f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            IceTrial=true,IceOutsideDuty=()=>outside,CurrentTerritory=()=>zone,TownPosition=()=>zone==351?feet:null,FieldPosition=()=>zone==155?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);s.AttachIceResults(contracts);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,bool cancel=false,int pick=-1,int previous=0)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",5=>"scene-finished",255=>"complete",_=>"talk"},
+                ["questId"]=q,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,
+                ["choice"]=pick,["result"]=1,["cancelled"]=cancel};
+            if(previous!=0) req["previousScene"]=previous;
+            if(seq==5) req["listener"]=5020000;
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        DutySession Attempt(int id)=>new(duty,id,DutyParty.Plan(8,job switch{"GLA" or "MRD"=>"tank","CNJ"=>"healer",_=>"damage"})!,
+            (155,-916.655,229.328,-6.394,0));
+        bool Back()=>Send(5,0,377,12);
+        bool Report()=>Send(255,1010042,5036060,13);
+        Need(!Send(0,1008969,4725177,0,true) && Send(0,1008969,4725177,0),"ice accept "+reply);
+        Reload();
+        Need(!s.RegisterIce(Op(),Attempt(100)) && !Send(1,1009996,5036018,3,previous:2),"ice early");
+        zone=155;
+        feet=new(-902.586f,229.206f,-9.69f);
+        No(s.QuestTalk(Op(),q,1009996),"ice skip scene");
+        Need(!Send(1,1009996,5036018,2) && !Send(1,1009996,5036018,3) && !Send(1,1009996,5036018,3,previous:1) &&
+            !Send(1,1009996,5036018,3,true,previous:2) && Send(1,1009996,5036018,3,previous:2),"ice briefing "+reply);
+        Reload();
+        Need(Seq()==2 && !Send(1,1009996,5036018,3,previous:2) && !Send(2,1009996,5036018,3) &&
+            Send(2,1009996,5036018,5),"ice briefing 2 "+reply);
+        Reload();
+        Need(!s.RegisterIce(Op(),Attempt(100)) && !Send(3,1010054,5041719,7),"ice before unlock");
+        feet=new(-916.655f,229.328f,-6.394f);
+        Need(!Send(3,1010054,5041719,7,true) && Send(3,1010054,5041719,7),"ice unlock "+reply);
+        Reload();
+        Need(duty.TotalPlayers==8 && Attempt(100).Party.Count==8,"ice party");
+        CheckRegisteredResult(s,79,377,20024,2994,Seq,Back,Attempt,Reload,
+            run=>s.RegisterIce(Op(),run),(run,t,n)=>s.IceClear(Op(),run,t,n),
+            ()=>{outside=false;zone=duty.Territory;});
+        Need(!Back(),"ice inside");
+        zone=155;
+        Need(!Back(),"ice still in duty");
+        outside=true;
+        feet=receiver;
+        Need(!Report() && !Send(5,0,1062,12) && !Send(5,0,377,12,true) && Back(),"ice return "+reply);
+        Reload();
+        Need(Seq()==255 && !Back() && !Send(255,1010042,5036060,13,pick:1) && Report(),"ice award "+reply);
+        Need((long?)reply?["reward"]?["gil"]==3108,"ice gil "+reply);
+        Reload();
+        Need(!Report() && s.GetQuestSnapshot(Op()).Completed.Contains(q),"duplicate ice");
+        cat=plain;
+        Reload();
+        No(s.QuestAccept(Op(),65623,1009976),"ice follow-up order");
+        Yes(s.QuestAccept(Op(),65622,1010042),"silver offer");
+        No(s.QuestTalk(Op(),65622,1006384),"silver wrong order");
+        Yes(s.QuestTalk(Op(),65622,1009984),"silver first");
+        Reload();
+        No(s.QuestComplete(Op(),65622,1007603,-1),"silver early");
+        Yes(s.QuestTalk(Op(),65622,1006384),"silver second");
+        void Finish(int id,int npc,int gil)
+        {
+            var result=s.QuestComplete(Op(),id,npc,-1);
+            Yes(result,"ice follow-up "+id);
+            Need(result.Reward is {} r && r.Gil==gil && r.Items.Count==0,"follow-up award "+id);
+            Reload();
+            No(s.QuestComplete(Op(),id,npc,-1),"duplicate "+id);
+            Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"ice missing "+id);
+        }
+        Finish(65622,1007603,758);
+        Yes(s.QuestAccept(Op(),65623,1009976),"clouds offer");
+        Reload();
+        Finish(65623,1008969,760);
+        Console.WriteLine($"PASS Ice {job} through 65623 simulated director, eight slots");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
 void SnowRun(string job,int index)
 {
     const int q=65611;
@@ -6865,31 +7028,9 @@ void SnowRun(string job,int index)
         Talk(2,1009996,5036018,8,receiver);
         Talk(3,1010054,5041719,14,new(-916.655f,229.328f,-6.394f));
         Reload();
-        Need(Seq()==4 && !Back(),"snow no result");
-        No(s.QuestDutyCleared(Op(),27),"snow bare notice");
-        var foreign=Attempt(101);
-        Need(foreign.Enter(1)==null && !foreign.DirectorCleared(101,1062,27) && !s.RegisterSnow(Op(),foreign),"snow foreign");
-        var withdrawn=Attempt(102);
-        Need(s.RegisterSnow(Op(),withdrawn) && withdrawn.Leave()==null,"snow withdraw");
-        No(s.SnowClear(Op(),withdrawn,1062,102),"snow withdrawn");
-        var stale=Attempt(103);
-        Need(s.RegisterSnow(Op(),stale) && stale.Enter(3)==null && stale.DirectorCleared(103,1062,27),"snow old result");
-        Reload();
-        var run=Attempt(103);
-        Need(s.RegisterSnow(Op(),run) && run.Enter(10)==null && run.Wipe()==null,"snow retry");
-        No(s.SnowClear(Op(),stale,1062,103),"snow reused instance, old registration");
-        outside=false;
-        zone=1062;
-        Need(!run.DirectorCleared(103,1063,27) && !run.DirectorCleared(103,1062,32) &&
-            !run.DirectorCleared(102,1062,27) && run.BossDown(3038)!=null,"snow invalid signal");
-        No(s.SnowClear(Op(),run,1062,103),"snow wipe");
-        Need(run.DirectorCleared(103,1062,27) && !run.DirectorCleared(103,1062,27),"snow simulated director");
-        No(s.SnowClear(Op(),run,1062,102),"snow wrong session");
-        No(s.SnowClear(Op(),run,155,103),"snow wrong territory");
-        Yes(s.SnowClear(Op(),run,1062,103),"snow clear");
-        No(s.SnowClear(Op(),run,1062,103),"snow replay");
-        Need(run.Leave()==null && Seq()==5,"snow leave");
-        Reload();
+        CheckRegisteredResult(s,27,1062,27,3038,Seq,Back,Attempt,Reload,
+            run=>s.RegisterSnow(Op(),run),(run,t,n)=>s.SnowClear(Op(),run,t,n),
+            ()=>{outside=false;zone=duty.Territory;});
         Need(!Back(),"snow still inside");
         zone=155;
         Need(!Back(),"snow still in duty");
