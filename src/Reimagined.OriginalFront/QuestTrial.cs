@@ -386,6 +386,18 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
                 continue;
             }
+            if (id==66196 && (Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" || Environment.GetEnvironmentVariable("OF_QB44")!="1" ||
+                QuestBattlePrompt.StrictBind || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66196.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-3.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/encounters/1038.json")) ||
+                File.Exists(Path.Combine(projectRoot,"data/original-client/spawns/1038.json"))))
+            {
+                say("QUEST TRIAL: 66196 requires Copperbell combat, scenes and QB44 with a late prompt");
+                continue;
+            }
             if (id==66213 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||

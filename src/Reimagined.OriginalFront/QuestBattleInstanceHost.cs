@@ -206,6 +206,15 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 .SequenceEqual([(4093955L,954,1381),(4093957L,955,1380),(4093961L,956,1277),(4093962L,956,1277)]) ||
             tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
             return ("wrong-captain-prompt",null,"");
+        if (id==66196 && q.IsTrial && (!quests.Battles.Served(id) || atBattle || entry.Seq!=4 ||
+            step.Type!="talk" || !step.TargetNpcs.SequenceEqual([1004621]) || step.Qty>1 || npc!=1004621 ||
+            instance!=4088929 || eobj!=0 || SourceTerritory?.Invoke()!=130 || questBattleId!=44 ||
+            def is not {QuestId:66196,QuestBattleId:44,PromptSeq:4,BattleSeq:5,HostTerritoryId:130,
+                TerritoryTypeId:274,Cfc:338,LevelSync:21,PromptScene:10,RequestKind:10} || !def.AllBound ||
+            !def.Enemies.Select(e=>(e.LevelRow,e.BNpcBaseId,e.BNpcNameId)).Order().SequenceEqual(
+                new[]{(4094987L,960,991),(4094990L,961,989),(4094992L,962,990)}) ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
+            return ("wrong-copperbell-prompt",null,"");
         if (id==66080 && (!q.IsTrial || atBattle || entry.Seq!=2 || step.Type!="talk" ||
             !step.TargetNpcs.SequenceEqual([1003283]) || step.Qty>1 || npc!=1003283 || instance!=4102420 ||
             eobj!=0 || SourceTerritory?.Invoke()!=138 || questBattleId!=36 ||
@@ -333,7 +342,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
         var story = Story(def, enemies, WavesOf?.Invoke(def.QuestBattleId));
         // Keep 5061 solo even when earlier adapted battles used the companion option.
-        bool companions=story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061);
+        bool companions=story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061) && (id,questBattleId)!=(66196,44);
         var (refused, launch) = EnterWorld!(def, story, companions);
         if (refused is not null) return No(id, refused);
         var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies, StartedAt = Now(), Nonce = (++nonce).ToString() };
@@ -383,9 +392,11 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 b.Phase=outcome="lost";
             else if (q is not null && entry is not null)
             {
-                if (q.Id is 65856 or 65872 or 65950 or 66080 or 66087 && q.IsTrial)
+                if (q.Id is 65856 or 65872 or 65950 or 66080 or 66087 or 66196 && q.IsTrial)
                 {
-                    var answer=runs.QuestBattleResult(op("quest-battle-result"),q.Id,b.Def.QuestBattleId,true);
+                    var answer=q.Id==66196
+                        ? runs.CopperbellVictory(op("copperbell-victory"),b.Def.QuestBattleId,b.Launch.Territory,b.Def.TerritoryTypeId,b.Npc,b.Instance)
+                        : runs.QuestBattleResult(op("quest-battle-result"),q.Id,b.Def.QuestBattleId,true);
                     if (answer.Accepted) applied.Add(answer);
                     else b.Phase=outcome="lost";
                 }

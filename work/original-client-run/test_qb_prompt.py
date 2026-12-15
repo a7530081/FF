@@ -497,6 +497,27 @@ for selection in (0,1):
     ret(b,66196,10,[selection])
     check('QB44 selection %d' % selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'))
     check('QB44 preserves original guard binding', b.evflow.scene_docs.interaction(66196,3,actor_id=1002285)['headScene']==9)
+env(**dict(TRIAL, QB44='1', QUEST_TRIAL='66196'))
+for trial44 in ('no-check','kind','refused','cancel','stale','yes'):
+    b=bridge(130, active=[(66196,4)], completed=[66214], level=17)
+    talk(b,obj(4088929),66196)
+    check('trial copper prompt '+trial44,plays(b)==[10],b.logs[-4:])
+    if trial44=='kind':
+        client_ct(b,ct(qb=44,kind=11))
+        check('trial copper wrong kind',not qops(b,'battle-check'))
+    elif trial44!='no-check':
+        client_ct(b,ct(slot=0,kind=10,qb=44,p4=1))
+        query44=qops(b,'battle-check')
+        check('trial copper check '+trial44,[(r['questId'],r['seq'],r['npc'],r['instance'],r['questBattleId'])
+              for r in query44]==[(66196,4,1004621,4088929,44)] and not qops(b,'battle-enter'),b.logs[-4:])
+        if not query44: continue
+        check_answer(b,trial44!='refused')
+    if trial44=='stale':
+        b.evmirror.active[66196]['seq']=5
+    if b.evflow.open:
+        ret(b,66196,10,[int(trial44!='cancel')])
+    check('trial copper enter '+trial44,[r.get('instance') for r in qops(b,'battle-enter')]==(
+        [4088929] if trial44=='yes' else []) and not qops(b,'talk'),b.logs[-4:])
 shadow38 = dict(TRIAL,QB38='1',QUEST_TRIAL='66087',ROOM_WARP='1',QUEST_EOBJ='1',QUEST_EOBJ_SPAWN='1')
 for change in ([{k:None} for k in ('QUEST_TRIAL','QB38','DUTY','QB_PROMPT','QUEST_BATTLE','SCENES_NEW',
                                    'ROOM_WARP','QUEST_EOBJ','QUEST_EOBJ_SPAWN','QUEST_VARS','QUEST_ALLOW_HANDOVER')]

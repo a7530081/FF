@@ -519,8 +519,14 @@ def apply(plans, log=None, root=None):
         q = copy.deepcopy(q)
         if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
-        if qid in (65781,66213):
-            required=(4,4) if qid==65781 else (2,2)
+        if qid==66196:
+            import qb_prompt
+            if (os.environ.get('OF_QB44')!='1' or not qb_prompt.quest_served(qid) or
+                    [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(5,44)]):
+                log('TRIAL 66196 needs post-duty QB44 and prompt support')
+                continue
+        if qid in (65781,66213,66196):
+            required={65781:(4,4),66213:(2,2),66196:(3,3)}[qid]
             if (os.environ.get('OF_DUTY')!='1' or os.environ.get('OF_DUTY_COMBAT')=='0'
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',str(qid)+'.json'))
                     or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[required]):
@@ -582,7 +588,7 @@ def apply(plans, log=None, root=None):
                 continue  # Object plus ambient kills, not an NPC interaction.
             if qid == 65981 and st['seq']==2:
                 continue  # The instance host owns the result, no NPC scene.
-            if (qid,st['seq']) in ((65781,4),(66213,2)):
+            if (qid,st['seq']) in ((65781,4),(66213,2),(66196,3),(66196,5)):
                 continue  # During a dungeon step, dialogue is reminder-only.
             if qid == 69409 and st['seq'] == 2:
                 continue  # Duty guide only, no talk credit.

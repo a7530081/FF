@@ -169,9 +169,11 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
-        capability=="instance-duty" && q is {Id:65781 or 66213,IsTrial:true}
+        capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
             ? Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
-              (q.Id==66213
+              (q.Id==66196
+                  ? q.Step(3) is {Type:"instance-entry",DutyClearCfcId:3} && q.InstanceCfcIds.SequenceEqual([3])
+                  : q.Id==66213
                   ? q.Step(2) is {Type:"instance-entry",DutyClearCfcId:2} && q.InstanceCfcIds.SequenceEqual([2])
                   : q.Step(4) is {Type:"instance-entry",DutyClearCfcId:4} && q.InstanceCfcIds.SequenceEqual([4]))
             : Served(capability) && (capability != QuestBattlePrompt.Capability || Battles.Served(q.Id));
@@ -509,6 +511,10 @@ public sealed class QuestRules(QuestCatalog catalog)
             q.Step(4) is not {Type:"talk",TargetNpcs:[1002955]} ||
             q.Step(5) is not {Type:"quest-battle",QuestBattleId:18} ||
             q.Step(6) is not {Type:"talk",TargetNpcs:[1002947]})) return "cookie-route-unavailable";
+        if (q.Id==66196 && q.IsTrial && (!Catalog.ServedFor(q,"instance-duty") || !Catalog.Battles.Served(q.Id) ||
+            q.NextSeq(3)!=4 || q.Step(4) is not {Type:"talk",TargetNpcs:[1004621]} ||
+            q.NextSeq(4)!=5 || q.Step(5) is not {Type:"quest-battle",QuestBattleId:44} || q.NextSeq(5)!=255))
+            return "copperbell-unavailable";
         if (q.Id==66213 && q.IsTrial && (!Catalog.ServedFor(q,"instance-duty") || q.NextSeq(2)!=255))
             return "tam-tara-unavailable";
         if (q.Id==65781 && q.IsTrial && (!Catalog.ServedFor(q,"instance-duty") || q.NextSeq(4)!=255))
@@ -563,7 +569,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
-        if (q.Id==66087 && q.IsTrial) return (false,"instance-result-required",null);
+        if (q.Id is 66087 or 66196 && q.IsTrial) return (false,"instance-result-required",null);
         var st = q.Step(p.Seq);
         if (StoneRoute(q))
         {
@@ -990,6 +996,17 @@ public sealed class QuestRules(QuestCatalog catalog)
             Advance(q,p);
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==66196 && q.IsTrial)
+        {
+            if (!Catalog.Battles.Served(q.Id) || p.Seq!=4 || st is not {Type:"talk",TargetNpcs:[1004621]} ||
+                q.NextSeq(4)!=5 || q.Step(5) is not {Type:"quest-battle",QuestBattleId:44} ||
+                q.NextSeq(5)!=255 || questBattleId!=44) return (false,"wrong-copperbell-battle",null);
+            if (!won) return (false,"battle-lost",View(q.Id,p));
+            // Only the victory advances the prompt and the battle, in one transaction.
+            Advance(q,p);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         // Only the instance victory can advance both the Swiftperch prompt and the result listener.
         if (q.Id==66080 && q.IsTrial)
         {
@@ -1308,7 +1325,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
-        if (q.IsTrial && (q.Id,p.Seq) is (65856,4) or (65950,3) or (66080,2) or (66087,1) or (66087,2)) return (false,"instance-result-required",null);
+        if (q.IsTrial && (q.Id,p.Seq) is (65856,4) or (65950,3) or (66080,2) or (66087,1) or (66087,2) or (66196,4)) return (false,"instance-result-required",null);
         if (q.Id==66541 && q.IsTrial && p.Seq is >=4 and <=7)
             return (false,"workshop-ride-required",null);
         if (q.Id==66422 && q.IsTrial && p.Seq==1)

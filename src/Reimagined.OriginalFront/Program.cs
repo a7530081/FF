@@ -249,6 +249,10 @@ public sealed class Bridge : IDisposable
             !File.Exists(Path.Combine(project,"data/original-client/spawns/1042.json")) &&
             territories.RegisterInstance(1042,"r1d1","Stone Vigil");
         if (QuestTrialIds.Contains(66488) && !vigilTrial) Say("QUEST TRIAL: 66488 disabled, check duty switches, encounter and r1d1 terrain");
+        bool copperbellTrial=QuestTrialIds.Contains(66196) && DutyCombat && a.SpawnDataset &&
+            Environment.GetEnvironmentVariable("OF_DUTY")=="1" && territories.QuestBattleHost(66196,44,274,130)!=null &&
+            territories.RegisterInstance(1038,"w1d1","Copperbell Mines");
+        if (QuestTrialIds.Contains(66196) && !copperbellTrial) Say("QUEST TRIAL: 66196 disabled, check duty combat, Ul'dah and w1d1 terrain");
         bool tamTaraTrial=QuestTrialIds.Contains(66213) && DutyCombat && a.SpawnDataset &&
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && territories.RegisterInstance(1037,"f1d1","Tam-Tara Deepcroft");
         if (QuestTrialIds.Contains(66213) && !tamTaraTrial) Say("QUEST TRIAL: 66213 disabled, check duty combat and f1d1 terrain");
@@ -273,7 +277,7 @@ public sealed class Bridge : IDisposable
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -383,7 +387,8 @@ public sealed class Bridge : IDisposable
             bool finaleEnabled=finaleTrial && quests?.Find(70058)?.IsTrial==true;
             dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
                 castrumTrial && quests?.Find(69409)?.IsTrial==true,finaleEnabled,finaleEnabled,quests?.Find(65781)?.IsTrial==true,
-                tamTaraTrial && quests?.Find(66213)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+                tamTaraTrial && quests?.Find(66213)?.IsTrial==true,
+                copperbellTrial && quests?.Find(66196)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -2541,10 +2546,16 @@ public sealed class Bridge : IDisposable
         var none = new QuestBattleSpot(territory, 0, 0, 0, 0);
         if (def.QuestBattleId==5061 && (companions || territory!=1053 || territories.FinaleReturn(7,867,1052)==null))
             return ("quest-battle-finale-unavailable",none);
-        if (!territories.FieldMaps.TryGetValue(def.HostTerritoryId, out var host)) return ("quest-battle-not-served", none);
+        bool cityBattle=def is {QuestId:66196,QuestBattleId:44,TerritoryTypeId:274,HostTerritoryId:130};
+        if (cityBattle && (territory!=130 || companions || fields.Present(CharacterId) || quests?.Find(66196)?.IsTrial!=true))
+            return ("quest-battle-city-unavailable",none);
+        if (territories.QuestBattleHost(def.QuestId,def.QuestBattleId,def.TerritoryTypeId,def.HostTerritoryId) is not {} host)
+            return ("quest-battle-not-served", none);
         if (fields.InQuestBattle(CharacterId)) return ("quest-battle-busy", none);
         // E28 (E27 review S3): refuse BEFORE the field is left, so a refusal never leaves the character outside every world; the launch point is
         // the one Leave saves (the current position), falling back to the saved location read before it
+        // Town movement updates townFeet, not the persisted arrival point. Save the conversation position for return.
+        if (cityBattle) runs.SaveTownLocation(Owner, CharacterId,new TownLocation(130,townFeet.X,townFeet.Y,townFeet.Z,townFacing));
         if (runs.GetCharacter(Owner, CharacterId).Career.TownLocation is not { } before) return ("quest-battle-no-launch", none);
         if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle", tick);
         var career = runs.GetCharacter(Owner, CharacterId).Career;
@@ -3100,7 +3111,7 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(string slain, int nameId)
     {
         var spawn = fields.DefeatedSpawn(CharacterId,slain);
-        if (dutyHost!.Active?.Duty.Cfc is 4 or 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn?.BNpcNameId!=nameId) return null;
+        if (dutyHost!.Active?.Duty.Cfc is 2 or 3 or 4 or 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn?.BNpcNameId!=nameId) return null;
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
             spawn!=null && trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId) &&
             !fields.RetreatedIds.Contains(slain))

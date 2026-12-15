@@ -286,6 +286,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
                         "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
+                        _ when q==66196 && name is "accept" or "talk" or "complete" &&
+                            ((bool?)m["cancelled"]==true || (name,I("seq"),CurrentTerritory?.Invoke(),npc,I("instance"),I("scene")) is not
+                             (("accept",0,130,1001353,3146810,0) or ("talk",1,130,1004621,4088929,2) or
+                              ("talk",2,140,1002285,3921235,3) or ("complete",255,130,1001353,3146810,13))) =>
+                            new QuestOutcome(name,q,false,"wrong-copperbell-route",null,false,false,null,[]),
                         _ when q==66213 && name is "accept" or "talk" or "complete" &&
                             ((bool?)m["cancelled"]==true || (name,I("seq"),CurrentTerritory?.Invoke(),npc,I("instance"),I("scene")) is not
                              (("accept",0,132,1000100,1140490,0) or ("talk",1,148,1004612,4084697,2) or
@@ -365,12 +370,17 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"wrong-qb11-phase",null,false,false,null,[]),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
-                        "battle-result" when q is 66087 or 65856 or 65872 or 66080 or 65950 or 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
+                        "battle-result" when q is 66196 or 66087 or 65856 or 65872 or 66080 or 65950 or 66005 or 65983 or 65665 or 65697 or 65981 or 70057 or 70058 =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" when I("cfcId") is 16 or 830 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.UnlockQuest:70058} || session.Duty.Cfc!=I("cfcId"))
                             => new QuestOutcome(name,q,false,"director-result-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId")==3 &&
+                            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:3,Duty.Territory:1038,Duty.UnlockQuest:66196}
+                             || !session.BossesDown.Contains(101)
+                             || !session.Duty.Bosses.Any(b=>b is {Role:"final",BNpcNameId:101,RequiredSpawn:(2790304,112)}))
+                            => new QuestOutcome(name,q,false,"copperbell-clear-required",null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==2 &&
                             (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:2,Duty.Territory:1037,Duty.UnlockQuest:66213}
                              || !session.BossesDown.Contains(73)

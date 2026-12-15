@@ -92,6 +92,11 @@ public sealed class TerritoryCatalog
 
     /// <summary>Any served map (town, indoor or field) by TerritoryType.</summary>
     public TerritoryMap? Map(int territoryId) => maps.GetValueOrDefault(territoryId) ?? fieldMaps.GetValueOrDefault(territoryId);
+    // The Copperbell follow-up fights in a private copy of Ul'dah. Never add the town to FieldMaps.
+    public TerritoryMap? QuestBattleHost(int questId,int battleId,int territoryId,int hostId) =>
+        (questId,battleId,territoryId,hostId)==(66196,44,274,130)
+            ? maps.GetValueOrDefault(130) : fieldMaps.GetValueOrDefault(hostId);
+
     public IEnumerable<TerritoryMap> AllMaps => maps.Values.Concat(fieldMaps.Values);
     public int CollisionsLoaded => collisions.Values.Count(c => c.IsValueCreated);
 

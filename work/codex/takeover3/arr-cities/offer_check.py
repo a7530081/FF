@@ -51,6 +51,8 @@ def probe():
                                        OF_DUTY_COMBAT='1',OF_DUTY='1')
         sea=configs[city+'-sastasha']
         configs[city+'-tamtara']=dict(sea,OF_QUEST_TRIAL=sea['OF_QUEST_TRIAL']+',66213')
+        forest=configs[city+'-tamtara']
+        configs[city+'-copperbell']=dict(forest,OF_QUEST_TRIAL=forest['OF_QUEST_TRIAL']+',66196',OF_QB44='1')
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):
@@ -66,7 +68,7 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,(31 if city=="uldah" else 30) if profile.endswith("-tamtara") else (29 if city=="uldah" else 28) if profile.endswith("-sastasha") else 27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
+                route=[seq[1],intro]+[seq[x] for x in range(3,(34 if city=="uldah" else 33) if profile.endswith("-copperbell") else (31 if city=="uldah" else 30) if profile.endswith("-tamtara") else (29 if city=="uldah" else 28) if profile.endswith("-sastasha") else 27 if profile=="uldah-envoy" else 25 if profile in ('uldah-stone','uldah-baron','uldah-captain','gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner','limsa-envoy') else 13)]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -102,6 +104,9 @@ def probe():
                 if profile=='uldah-baron':
                     assert done[-4:]==[69389,65868,65869,65870],done
                     want=(18,65872)
+                if profile.endswith('-copperbell'):
+                    assert done[-7:]==[65781,66212,66213,66214,66196,66045,66046],done
+                    want=(32 if city=='uldah' else 31,66154)
                 if profile.endswith('-tamtara'):
                     assert done[-4:]==[65781,66212,66213,66214],done
                     want=(29 if city=='uldah' else 28,66196)
@@ -134,7 +139,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==68
-    print('PASS 68 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==76
+    print('PASS 76 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

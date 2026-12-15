@@ -321,6 +321,9 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.ctx.get('sceneMode')=='uldah-qb44' and (kind!=10 or qb!=44 or run.cur!=10):
+            unlock(b, s, 'wrong Copperbell prompt')
+            return True
         if s.ctx.get('sceneMode')=='uldah-qb38' and (kind!=10 or qb!=38 or run.cur!=8):
             unlock(b, s, 'wrong shadow prompt')
             return True
@@ -341,7 +344,7 @@ def on_client_trigger(b, p):
         # the same fields as the battle-enter the run sends after Yes (scene_flow.SceneRun.on_return + station_flow.rewrite_rules)
         msg = dict(type='quest-op', ctx=st['ctx'], op='battle-check', questId=run.q, questBattleId=qb, seq=run.it.get('sequence'), npc=run.npc or 0,
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39'):
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
         b.__dict__.setdefault('qbp_pending', {})[st['ctx']] = s
         if getattr(b, 'link', None) is not None:

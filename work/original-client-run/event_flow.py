@@ -411,6 +411,10 @@ def copper_prompt(docs):
     """QB44 trial only. Separate the guard's pre-clear reminder from the post-clear prompt."""
     if docs is None or os.environ.get('OF_QB44') != '1':
         return None
+    trial = docs.interaction(66196, 4, actor_id=1004621)
+    if trial and [s['scene'] for s in trial['scenes']]==[10] and not trial.get('completesStep') and (
+            trial['scenes'][0].get('startsQuestBattle') or {}).get('questBattleId')==44:
+        return trial
     source = docs.interaction(66196, 3, actor_id=1002285)
     if source is None or [s['scene'] for s in source['scenes']] != [9, 10]:
         return None
@@ -865,7 +869,7 @@ class EventFlow:
             if not valid:
                 self._finish(s,step,result=0)
                 return
-        if s.ctx.get('quest') in (65781,66213) and sst.rules:
+        if 'dungeonSite' in s.ctx and sst.rules:
             dungeon=s.ctx['quest']
             seq=s.ctx['seq']
             active=self.mirror.active.get(dungeon)
@@ -1013,12 +1017,13 @@ class EventFlow:
             if not valid:
                 self._finish(s, step, result=0)
                 return
-        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb38', 'uldah-qb39') and sst.rules:
+        if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb38', 'uldah-qb39', 'uldah-qb44') and sst.rules:
             reply = s.ctx.get('qbPrompt') or {}
             qid, seq, battle, scene, zone = {
                 'uldah-qb18': (65856, 4, 18, 17, 141),
                 'uldah-qb38': (66087, 2, 38, 8, 141),
                 'uldah-qb39': (65872, 1, 39, 2, 140),
+                'uldah-qb44': (66196, 4, 44, 10, 130),
                 'limsa-qb24': (65950, 3, 24, 4, 135),
                 'limsa-qb29': (66005, 4, 29, 19, 134),
                 'limsa-qb36': (66080, 2, 36, 4, 138),
@@ -1027,6 +1032,8 @@ class EventFlow:
             if (reply.get('phase') != 'replied' or not reply.get('accepted') or reply.get('ctx') is None
                     or reply.get('qb') != battle or reply.get('scene') != scene or self.table.territory != zone
                     or active.get('seq') != seq or (qid in (65856,65872,65950,66080,66087) and active['vars'][0] & 15)
+                    or (qid==66196 and (reply.get('kind')!=10 or s.target!=((1<<32)|4088929)
+                        or s.ctx.get('base')!=1004621 or s.ctx.get('promptInstance')!=4088929))
                     or (qid==66087 and (reply.get('kind')!=10 or s.ctx.get('eobj')!=2001427
                         or s.ctx.get('eobjInstance')!=3978247 or s.ctx.get('promptInstance')!=3978247))
                     or [r.get('op') for r in sst.rules] != ['battle-enter']):
@@ -1187,7 +1194,9 @@ class EventFlow:
         # or its ArrayEventHandler. No quest credit or automatic commencement.
         # EObj 2002696 -> ArrayEventHandler 852725. The second guide 1900605 is for content 28.
         # 2002697 -> 852626 slot 0; slot 1 (1900592) opens content 24.
-        guide = {1900546:(66213,2,148,4374469,2002697,2),
+        # 2002698 -> 852467 slot 0. Slot 1 opens content 18.
+        guide = {1900547:(66196,3,140,4374438,2002698,3),
+                 1900546:(66213,2,148,4374469,2002697,2),
                  1900548:(65781,4,138,4374460,2002696,4),
                  1900559:(69409,2,147,4374399,2002710,15),
                  1900806:(70058,2,147,4374400,2002711,16),
@@ -1476,9 +1485,18 @@ class EventFlow:
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
-        if qid in (65781,66213) and plan.get('trial'):
+        if qid in (65781,66213,66196) and plan.get('trial'):
             seq=act['seq'] if act else 0
-            if qid==66213:
+            if qid==66196:
+                route={(0,1001353):(130,3146810,[0,1]),(1,1004621):(130,4088929,[2]),
+                       (2,1002285):(140,3921235,[3]),(255,1001353):(130,3146810,[13])}.get((seq,base))
+                advances=bool(route)
+                if not route:
+                    route={(2,1004623):(140,4088938,[4]),(2,1004624):(140,4088939,[5]),
+                           (2,1004621):(130,4088929,[6]),(3,1004623):(140,4088938,[7]),
+                           (3,1004624):(140,4088939,[8]),(3,1002285):(140,3921235,[9]),
+                           (4,1004621):(130,4088929,[10])}.get((seq,base))
+            elif qid==66213:
                 route={(0,1000100):(132,1140490,[0,1]),(1,1004612):(148,4084697,[2]),
                        (255,1000100):(132,1140490,[14])}.get((seq,base))
                 advances=bool(route)
@@ -1507,6 +1525,13 @@ class EventFlow:
                     or it.get('completesStep') is not advances or [x['scene'] for x in it['playPlan']]!=route[2]
                     or [x['scene'] for x in it['scenes']]!=route[2]):
                 self._finish(s,step)
+                return
+            if qid==66196 and seq==4:
+                if stn is None or not stn.instance_prompt(qid,self.plans.step(qid,seq),it):
+                    self._finish(s,step)
+                    return
+                s.ctx.update(quest=qid,seq=seq,promptInstance=route[1])
+                self._scene_begin(s,step,it,'uldah-qb44')
                 return
             s.ctx.update(quest=qid,seq=seq,dungeonZone=route[0],dungeonSite=route[1],
                          dungeonAdvances=advances,dungeonHead=route[2][0])
