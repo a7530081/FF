@@ -968,6 +968,29 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65611 && e.Seq==seq));
     }
 
+    internal bool CouncilTrial { get; init; }
+
+    private bool CouncilSite(string action,JsonObject m)
+    {
+        if (!CouncilTrial || !QuestRules.CouncilEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==155 ? FieldPosition?.Invoke() : TownPosition?.Invoke() ?? FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",155,0,1010191,5040743,0) or ("talk",155,1,1010191,5040743,2)=>new(229.48f,221.973f,347.31f),
+            ("talk",133,2,1009130,4867572,4) or ("talk",133,4,1009130,4867572,10)=>new(-156.981f,4f,-20.171f),
+            ("talk",133,3,1000460,3854439,7) when I("previousScene")==6 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1=>new(-159.387f,4.03f,-4.094f),
+            ("complete",132,255,1010010,5054069,11) when (int?)m["choice"] is >=0 and <=3=>new(-50.95f,-3.464f,20.584f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36 &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65614 && e.Seq==seq));
+    }
+
     internal bool ScribeTrial { get; init; }
 
     private bool ScribeSite(string action,JsonObject m)
@@ -1582,6 +1605,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==65611 && name!="abandon" && !SnowSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-snow-site",null,false,false,null,[]),
                         "scene-finished" when q==65611 => runs.SnowScene(op("snow-scene"),155),
+                        _ when q==65614 && name!="abandon" && !CouncilSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-council-site",null,false,false,null,[]),
+                        "talk" when q==65614 && I("seq")==3 => runs.CouncilScene(op("council-scene"),npc,
+                            I("previousScene"),(int)m["raw"]![0]!,I("scene")),
                         _ when q==65588 && name!="abandon" && !ScribeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-scribe-site",null,false,false,null,[]),
                         _ when q==66996 && name!="abandon" && !UniformsSite(name,m) =>

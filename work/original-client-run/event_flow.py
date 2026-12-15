@@ -1180,7 +1180,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22),(65613,2),(65613,36)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22),(65613,2),(65613,36),(65614,1)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1370,7 +1370,10 @@ def _snow_return(flow):
 _HARRIERS_NPCS={0:(155,1009996,5036018,[0,1,2]),1:(155,1009997,5036019,[5]),
                 2:(155,1010148,5040252,[8]),4:(155,1010149,5040285,[19]),
                 6:(155,1010150,5040289,[33]),7:(155,1010151,5040290,[36]),255:(155,1010191,5040743,[41])}
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS}
+_COUNCIL_NPCS={0:(155,1010191,5040743,[0,1]),1:(155,1010191,5040743,[2]),
+               2:(133,1009130,4867572,[4]),3:(133,1000460,3854439,[6,7]),
+               4:(133,1009130,4867572,[10]),255:(132,1010010,5054069,[11])}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -2195,6 +2198,11 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if s.handler==65614 and seq==3:
+                if not s.ctx.pop('councilConfirmed',False):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(previousScene=6,raw=[1],scene=7)
             if uniforms:
                 if (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2001315,count=1)]
                         or self.mirror.active[66996].get('uniformMask')!=s.ctx.get('uniformBefore')):
@@ -2905,6 +2913,20 @@ class EventFlow:
                                   % (status, handler, scene, list(params)))
                 self._finish(s, step, result=0)
                 return step
+            if handler==65614 and s.ctx.get('seq')==3 and s.waiting!='rules':
+                # The local Lua cancels on No and returns []. An explicit yes on the
+                # wire is unverified. Never treat status=0 or the quest tail as yes.
+                run=s.ctx.get('run')
+                if (not run or run.cur!=scene or scene not in (6,7)
+                        or len(params)!=(3 if scene==6 else 2)
+                        or any(type(x) is not int or not 0<=x<=0xffffffff for x in params)
+                        or (scene==6 and params[0]!=1)
+                        or (scene==7 and not s.ctx.get('councilConfirmed'))
+                        or not _trial_dialogue_site(self,s,3)):
+                    self._finish(s,step,result=0)
+                    return step
+                if scene==6:
+                    s.ctx['councilConfirmed']=True
             # Quest handlers (vf 0x148 = 0xc663d0) append the qword at handler+0x5c8 as two dwords: Lua count + 2 on the wire (accept =
             # [1, f, f] on 486). Strip by position (the tail can be non-zero); other handler kinds are not affected.
             if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
@@ -2955,7 +2977,7 @@ class EventFlow:
                     if handler==66979 and s.ctx['sceneMode']=='unrest-hint':
                         self._finish(s,step,result=0 if params else 1)
                         return step
-                    if scene==0 or (handler==66883 and scene in (20,22)) or (
+                    if scene==0 or (handler==65614 and scene==6) or (handler==66883 and scene in (20,22)) or (
                             handler==66996 and s.ctx['seq']==2 and scene==s.ctx['run'].it['headScene']):
                         valid=list(params)==[1]
                     elif s.ctx['seq']==255:
@@ -3483,6 +3505,14 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==65614 and seq==3 and it:
+                plan=it['playPlan']
+                gate=plan[1].get('when') or {} if len(plan)==2 else {}
+                if (not it['scenes'] or it['scenes'][0].get('role')!='confirm' or len(plan)!=2
+                        or plan[1].get('playAfter')!=6 or (gate.get('returnIndex'),gate.get('op'),gate.get('value'))!=(0,'==',1)
+                        or [c['id'] for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[615,616,617]):
+                    self._finish(s,step,result=0)
+                    return
             if qid==65613 and not seq and it and [c['id'] for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[613]:
                 self._finish(s,step,result=0)
                 return

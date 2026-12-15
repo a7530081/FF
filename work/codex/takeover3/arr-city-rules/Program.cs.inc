@@ -494,6 +494,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         StrikeRun(pair.Item1,variant);
         SnowRun(pair.Item1,variant);
         HarriersRun(pair.Item1,variant);
+        CouncilRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6486,6 +6487,124 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void CouncilRun(string job,int index)
+{
+    const int id=65614;
+    string[] keys=["OF_COUNCIL","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65614");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"council-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe council "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"council opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65613),"missing 65613");
+        int zone=155;
+        var feet=new System.Numerics.Vector3(229.48f,221.973f,347.31f);
+        var plaza=new System.Numerics.Vector3(-156.981f,4,-20.171f);
+        var door=new System.Numerics.Vector3(-159.387f,4.03f,-4.094f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            CouncilTrial=true,CurrentTerritory=()=>zone,
+            FieldPosition=()=>zone==155?feet:null,TownPosition=()=>zone==155?null:feet
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,int choice=-1,bool cancel=false,int previous=0,int[]? answer=null,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",255=>"complete",_=>"talk"},
+                ["questId"]=id,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,["choice"]=choice,
+                ["cancelled"]=cancel,["result"]=result};
+            if(previous!=0) req["previousScene"]=previous;
+            if(answer!=null) req["raw"]=JsonSerializer.SerializeToNode(answer);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,int npc,int row,int scene)
+        {
+            Need(!Send(seq,npc,row,scene,cancel:true) && !Send(seq,npc,row+1,scene) &&
+                !Send(seq,npc,row,scene+1) && Send(seq,npc,row,scene),"council stage "+seq+" "+reply);
+            Reload();
+            Need(!Send(seq,npc,row,scene),"council duplicate "+seq);
+        }
+        Visit(0,1010191,5040743,0);
+        Visit(1,1010191,5040743,2);
+        feet=plaza;
+        Need(!Send(2,1009130,4867572,4),"wrong town");
+        zone=133;
+        Visit(2,1009130,4867572,4);
+        bool Admit(int[]? raw,int previous=6,int scene=7,bool cancel=false,int result=1)=>
+            Send(3,1000460,3854439,scene,cancel:cancel,previous:previous,answer:raw,result:result);
+        Need(!Admit([1]),"distant doorman");
+        feet=door;
+        No(s.QuestTalk(Op(),id,1000460),"council direct talk");
+        Need(!Admit(null) && !Admit([]) && !Admit([0]) && !Admit([2]) && !Admit([1,0]) &&
+            !Admit([1],previous:5) && !Admit([1],scene:6) && !Admit([1],cancel:true) && !Admit([1],result:0),"council no consent");
+        Reload();
+        Need(Seq()==3 && Admit([1]),"council confirmation "+reply);
+        Reload();
+        Need(Seq()==4 && !Admit([1]),"council stale confirmation");
+        feet=plaza;
+        Need(!Send(4,1009130,4867572,4),"earlier plaza scene");
+        Visit(4,1009130,4867572,10);
+        zone=132;
+        feet=new(-50.95f,-3.464f,20.584f);
+        int pick=index%4;
+        int[] options=[7295,7305,7311,5825];
+        bool Finish(int choice)=>Send(255,1010010,5054069,11,choice);
+        Need(Seq()==255 && !Finish(-1) && !Finish(4) && Finish(pick),"council report "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==1101 && reward?["items"] is JsonArray {Count:2} awards &&
+            awards.Any(v=>(int?)v?["item"]==9334 && (int?)v?["qty"]==1) &&
+            awards.Any(v=>(int?)v?["item"]==options[pick] && (int?)v?["qty"]==(pick==3?2:1)),"council award "+reward);
+        Reload();
+        Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"council duplicate award");
+        cat=plain;
+        Reload();
+        No(s.QuestAccept(Op(),69423,1010018),"missing 69422");
+        void Follow(int q,int issuer,int[] npcs,int receiver,int choice,int gil)
+        {
+            Yes(s.QuestAccept(Op(),q,issuer),"accept "+q);
+            foreach(int npc in npcs)
+            {
+                Reload();
+                No(s.QuestComplete(Op(),q,receiver,choice),"early "+q);
+                Yes(s.QuestTalk(Op(),q,npc),"talk "+npc);
+                No(s.QuestTalk(Op(),q,npc),"repeated "+npc);
+            }
+            Reload();
+            if(choice>=0) No(s.QuestComplete(Op(),q,receiver,-1),"choose "+q);
+            var outcome=s.QuestComplete(Op(),q,receiver,choice);
+            Yes(outcome,"complete "+q);
+            int[] gear=[7321,7331,7341,5825];
+            Need(outcome.Reward is {} r && r.Gil==gil &&
+                (q==69423?r.Items.Count==0:r.Items.Count==2 && r.Items.Any(a=>a.ItemId==9330 && a.Count==1) &&
+                r.Items.Any(a=>a.ItemId==gear[pick] && a.Count==(pick==3?2:1))),"award "+q);
+            Reload();
+            No(s.QuestComplete(Op(),q,receiver,choice),"duplicate "+q);
+            Need(s.GetQuestSnapshot(Op()).Completed.Contains(q),"missing completion "+q);
+        }
+        Follow(69422,1010010,[1010017,1010018,1010012],1010018,pick,658);
+        Follow(69423,1010018,[1010020,1010037,1010038,1009987],1010147,-1,1025);
+        Console.WriteLine($"PASS Council {job} through 69423 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void HarriersRun(string job,int index)

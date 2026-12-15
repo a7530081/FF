@@ -392,6 +392,23 @@ public sealed partial class RunService
         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
     });
 
+    // Scene 6 defaults to No. The positive response is a trial convention, not
+    // inferred from a successful end to scene 7 or a bare conversation.
+    public QuestOutcome CouncilScene(Operation op,int npc,int previousScene,int answer,int scene) =>
+        store.Mutate(op,new {kind="council-confirmation",op.CharacterId,npc,previousScene,answer,scene},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if ((npc,previousScene,answer,scene)!=(1000460,6,1,7) ||
+                QRules().Catalog.Find(65614) is not {} q || !QuestRules.CouncilReady(q) ||
+                log.Completed.Contains(65614) || log.Active.GetValueOrDefault(65614) is not {Seq:3,CouncilConfirmed:false} p)
+                return Refuse("talk",65614,"invalid-council-confirmation");
+            p.CouncilConfirmed=true;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome("talk",65614,true,null,QuestRules.View(65614,p),false,false,null,[],p.Slot);
+        });
+
     // The territory comes from the rules host, never from the scene return payload.
     public QuestOutcome QuestRoomArrival(Operation operation, int questId, int territory) => store.Mutate(operation,
         new { kind = "quest-room-arrival", operation.CharacterId, questId, territory }, state =>

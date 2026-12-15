@@ -466,6 +466,7 @@ public sealed class QuestProgress
     public DutyReturnReceipt? PendingDutyReturn { get; set; }
     public string? SnowRegistration { get; set; }
     public int SnowInstance { get; set; }
+    public bool CouncilConfirmed { get; set; }
     public bool SnowReturned { get; set; }
     // Only a running server attempt can produce a receipt. Reload permits a new attempt.
     [System.Text.Json.Serialization.JsonIgnore]
@@ -723,6 +724,18 @@ public sealed class QuestRules(QuestCatalog catalog)
             {Seq:5,Type:"instance-entry",DutyClearCfcId:null,ArrivalTerritory:155},
             {Seq:255,Type:"report",TargetNpcs:[1009996]}] &&
         q.Rewards is {Gil:2908,Items:[],OptionalItems:[]};
+
+    public static bool CouncilEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_COUNCIL")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        QuestBattlePrompt.TrialSelected("65614");
+
+    internal static bool CouncilReady(QuestDef q) => q.Id==65614 && q.IsTrial && CouncilEnabled &&
+        q.Previous.SequenceEqual([65613]) && q.IssuerNpc==1010191 && q.ReceiverNpc==1010010 && q.Trade==null &&
+        q.Steps is [{Seq:0,Type:"accept",TargetNpcs:[1010191]}, {Seq:1,Type:"talk",TargetNpcs:[1010191]},
+            {Seq:2,Type:"talk",TargetNpcs:[1009130]}, {Seq:3,Type:"talk",TargetNpcs:[1000460]},
+            {Seq:4,Type:"talk",TargetNpcs:[1009130]}, {Seq:255,Type:"report",TargetNpcs:[1010010]}] &&
+        q.Rewards is {Gil:1101,Items:[{ItemId:9334,Count:1}],OptionalItems:[{ItemId:7295,Count:1},{ItemId:7305,Count:1},
+            {ItemId:7311,Count:1},{ItemId:5825,Count:2}]};
 
     public static bool ScribeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_SCRIBE")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -1008,6 +1021,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
         if (q.Id==65611 && q.IsTrial && !SnowReady(q)) return "snow-unavailable";
+        if (q.Id==65614 && q.IsTrial && !CouncilReady(q)) return "council-unavailable";
         if (q.Id==65588 && !ScribeReady(q)) return "scribe-unavailable";
         if (q.Id==66996 && !UniformsReady(q)) return "uniforms-unavailable";
         if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
@@ -2007,6 +2021,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || (p.Seq,npc) is not ((1,1010001) or (2,1009996) or (3,1010054))))
             return (false,"invalid-snow-talk",null);
+        if (q.Id==65614 && q.IsTrial && (!CouncilReady(q) ||
+            (p.Seq,npc,p.CouncilConfirmed) is not ((1,1010191,false) or (2,1009130,false) or (4,1009130,true))))
+            return (false,"invalid-council-talk",null);
         if (q.Id==65588 && (!ScribeReady(q) || (p.Seq,npc) is not ((1,1010078) or (2,1009959))))
             return (false,"invalid-scribe-talk",null);
         if (q.Id==66996)
@@ -2793,6 +2810,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
         if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || p.Seq!=255 || npc!=1009996 || !p.SnowReturned ||
             p.SnowRegistration==null || p.SnowInstance<=0 || p.PendingDutyReturn!=null)) return "snow-incomplete";
+        if (q.Id==65614 && q.IsTrial && (!CouncilReady(q) || p.Seq!=255 || npc!=1010010 || !p.CouncilConfirmed))
+            return "council-incomplete";
         if (q.Id==65588 && (!ScribeReady(q) || p.Seq!=255 || npc!=1008700)) return "scribe-incomplete";
         if (q.Id==66996 && (!UniformsReady(q) || p.Seq!=255 || npc!=1008969)) return "uniforms-incomplete";
         if (q.Id==66993 && (!RecruitmentReady(q) || p.Seq!=255 || npc!=1009021)) return "recruitment-incomplete";

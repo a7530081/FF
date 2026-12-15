@@ -696,6 +696,16 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65614:
+            if (any(os.environ.get(k)!='1' for k in ('OF_COUNCIL','OF_SCENES_NEW','OF_QUEST_VARS'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65614.json'))
+                    or q['requirements']['previous']!=[65613] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,3,4,255]
+                    or [sc.get('scene') for it in q['steps'][3]['interactions'] if it['actorId']==1000460 for sc in it['playPlan']]!=[6,7]):
+                log('TRIAL 65614 requires the council confirmation and scene 7')
+                continue
         if qid==65613:
             if (any(os.environ.get(k)!='1' for k in ('OF_HARRIERS','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE',
                         'OF_QUEST_RANGE_FALLBACK','OF_QUEST_EVENT_ENEMIES','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))

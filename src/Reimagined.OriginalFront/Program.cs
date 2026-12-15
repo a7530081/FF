@@ -313,6 +313,7 @@ public sealed class Bridge : IDisposable
                 TownPosition = ()=>!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null,
                 InquiryTrial = quests.Find(66883)?.IsTrial==true,
                 TraitorTrial = quests.Find(65605)?.IsTrial==true,
+                CouncilTrial = quests.Find(65614)?.IsTrial==true,
                 ScribeTrial = quests.Find(65588)?.IsTrial==true,
                 UniformsTrial = quests.Find(66996)?.IsTrial==true,
                 RecruitmentTrial = quests.Find(66993)?.IsTrial==true,

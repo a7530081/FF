@@ -442,6 +442,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65611 requires offline snow scenes and CFC 27 result contract");
                 continue;
             }
+            if (id==65614 && (!QuestRules.CouncilEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65614.json"))))
+            {
+                say("QUEST TRIAL: 65614 requires council scenes and seeded quest variables");
+                continue;
+            }
             if (id==65588 && (!QuestRules.ScribeEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65588.json"))))
             {
