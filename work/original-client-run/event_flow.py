@@ -1180,7 +1180,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22),(65613,2),(65613,36),(65614,1)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2),(66993,1),(66993,35),(65588,1),(65589,2),(65589,12),(65589,40),(65605,3),(65605,22),(65610,22),(65613,2),(65613,36),(65614,1),(65618,15)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1373,7 +1373,9 @@ _HARRIERS_NPCS={0:(155,1009996,5036018,[0,1,2]),1:(155,1009997,5036019,[5]),
 _COUNCIL_NPCS={0:(155,1010191,5040743,[0,1]),1:(155,1010191,5040743,[2]),
                2:(133,1009130,4867572,[4]),3:(133,1000460,3854439,[6,7]),
                4:(133,1009130,4867572,[10]),255:(132,1010010,5054069,[11])}
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS}
+_SCHOLAR_NPCS={0:(351,1010147,5034809,[0,1]),2:(156,1010039,5035260,[9]),
+               255:(351,1010147,5034809,[15,16])}
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS,65613:_HARRIERS_NPCS,65614:_COUNCIL_NPCS,65618:_SCHOLAR_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -1786,7 +1788,7 @@ class EventFlow:
         self.open[s.handler] = s
 
     def _finish(self, s, step, result=FINISH_RESULT):
-        if s.handler in (65605,65610,65613) and s.waiting=='cast' and s.ctx.get('stationCast'):
+        if s.handler in (65605,65610,65613,65618) and s.waiting=='cast' and s.ctx.get('stationCast'):
             step.packets.append(stn.cast_packet(s.ctx.pop('stationCast')['row'],False))
             result=0
         if s.ctx.pop('attune_pending', None) is not None:
@@ -2176,7 +2178,7 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(npc=0,scene=scene,result=1)
-        elif s.ctx.get('quest') in (65605,65610,65613) and s.ctx.get('eobj') and sst.rules:
+        elif s.ctx.get('quest') in (65605,65610,65613,65618) and s.ctx.get('eobj') and sst.rules:
             seq=s.ctx.get('seq')
             base,site,chain,action,_=stn.FIELD_CASTS[s.handler][seq]
             op=sst.rules[0]
@@ -2198,6 +2200,11 @@ class EventFlow:
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
+            if s.handler==65618 and seq==255:
+                if not s.ctx.pop('scholarFilm',False):
+                    self._finish(s,step,result=0)
+                    return
+                op.update(previousScene=15,scene=16)
             if s.handler==65614 and seq==3:
                 if not s.ctx.pop('councilConfirmed',False):
                     self._finish(s,step,result=0)
@@ -2829,7 +2836,7 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
-        if handler in (65605,65610,65613) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
+        if handler in (65605,65610,65613,65618) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
         if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
@@ -2913,6 +2920,17 @@ class EventFlow:
                                   % (status, handler, scene, list(params)))
                 self._finish(s, step, result=0)
                 return step
+            if handler==65618 and s.ctx.get('seq')==255 and s.waiting!='rules':
+                run=s.ctx.get('run')
+                if (not run or run.cur!=scene or scene not in (15,16)
+                        or len(params) not in ((2,) if scene==15 else (3,4))
+                        or any(type(x) is not int or not 0<=x<=0xffffffff for x in params)
+                        or (scene==16 and not s.ctx.get('scholarFilm'))
+                        or not _trial_dialogue_site(self,s,255)):
+                    self._finish(s,step,result=0)
+                    return step
+                if scene==15:
+                    s.ctx['scholarFilm']=True
             if handler==65614 and s.ctx.get('seq')==3 and s.waiting!='rules':
                 # The local Lua cancels on No and returns []. An explicit yes on the
                 # wire is unverified. Never treat status=0 or the quest tail as yes.
@@ -2932,7 +2950,7 @@ class EventFlow:
             if (s.kind == 'Quest' or (handler >> 16) == 1) and len(params) >= 2:
                 step.notes.append('quest return tail %s stripped' % (list(params[-2:]),))
                 params = list(params)[:-2]
-            if handler in (65605,65610,65613) and s.waiting=='cast':
+            if handler in (65605,65610,65613,65618) and s.waiting=='cast':
                 return step  # A scene return cannot bypass the event-action timer.
             if s.waiting == 'attune':
                 return step
@@ -2980,6 +2998,8 @@ class EventFlow:
                     if scene==0 or (handler==65614 and scene==6) or (handler==66883 and scene in (20,22)) or (
                             handler==66996 and s.ctx['seq']==2 and scene==s.ctx['run'].it['headScene']):
                         valid=list(params)==[1]
+                    elif handler==65618 and scene==15:
+                        valid=not params
                     elif s.ctx['seq']==255:
                         options=self.plans.get(handler)['rewards'].get('optionalItems') or []
                         valid=(len(params)==2 and params[0]==1 and params[1] in range(len(options))) if options else (
@@ -3505,6 +3525,12 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==65618 and seq==255 and it and (
+                    [c['id'] for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[620]
+                    or [sc['role'] for sc in it['scenes']]!=['cutscene','reward']
+                    or it['playPlan'][-1].get('playAfter')!=15):
+                self._finish(s,step,result=0)
+                return
             if qid==65614 and seq==3 and it:
                 plan=it['playPlan']
                 gate=plan[1].get('when') or {} if len(plan)==2 else {}

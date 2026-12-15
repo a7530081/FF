@@ -495,6 +495,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         SnowRun(pair.Item1,variant);
         HarriersRun(pair.Item1,variant);
         CouncilRun(pair.Item1,variant);
+        ScholarRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6487,6 +6488,91 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void ScholarRun(string job,int index)
+{
+    const int id=65618;
+    string[] keys=["OF_SCHOLAR","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65618");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"scholar-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(id)==null,"unsafe scholar "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"scholar opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(69423),"missing 69423");
+        int zone=351;
+        var office=new System.Numerics.Vector3(.8385f,-1.9957f,-45.6557f);
+        var place=new System.Numerics.Vector3(83.1757f,31.2094f,-741.1638f);
+        var feet=office;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            ScholarTrial=true,CurrentTerritory=()=>zone,
+            TownPosition=()=>zone==351?feet:null,FieldPosition=()=>zone==156?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        JsonNode? reply=null;
+        bool Send(int seq,int scene,int previous=0,int pick=-1,int offset=0,int action=12,bool cancel=false,int result=1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",1=>"interact",2=>"talk",_=>"complete"},
+                ["questId"]=id,["seq"]=seq,["npc"]=seq switch{1=>0,2=>1010039,_=>1010147},
+                ["instance"]=(seq switch{1=>5035253,2=>5035260,_=>5034809})+offset,["scene"]=scene,
+                ["choice"]=pick,["cancelled"]=cancel,["result"]=result};
+            if(seq==1){req["eobj"]=2004661;req["eventAction"]=action;}
+            if(previous!=0) req["previousScene"]=previous;
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        Need(!Send(0,0,cancel:true) && !Send(0,0,offset:1) && Send(0,0),"scholar accept "+reply);
+        Reload();
+        Need(Entry().Seq==1 && Entry().Vars[0]==0 && !Send(255,16,15),"scholar initial");
+        feet=place;
+        Need(!Send(1,3),"scholar wrong map");
+        zone=156;
+        feet=place+new System.Numerics.Vector3(20,0,0);
+        Need(!Send(1,3),"scholar distant");
+        feet=place;
+        No(s.QuestInteract(Op(),id,2004661,5035253),"scholar missing wait");
+        Need(!Send(1,3,action:1) && !Send(1,3,offset:1) && !Send(1,2) &&
+            !Send(1,3,cancel:true) && !Send(1,3,result:0) && !Send(2,9),"scholar invalid wait");
+        Reload();
+        Need(Entry().Seq==1 && Send(1,3),"scholar wait "+reply);
+        Reload();
+        Need(Entry().Seq==2 && !Send(1,3),"scholar duplicate wait");
+        feet=new(83.8274f,31.216f,-744.6278f);
+        Need(!Send(2,9,offset:1) && !Send(2,9,cancel:true) && !Send(2,10) && Send(2,9),"scholar talk "+reply);
+        Reload();
+        Need(Entry().Seq==255 && !Send(2,9) && !Send(255,16,15),"scholar before return");
+        feet=office;
+        zone=351;
+        No(s.QuestComplete(Op(),id,1010147,-1),"scholar missing transition");
+        Need(!Send(255,15) && !Send(255,16) && !Send(255,16,14) && !Send(255,16,15,1) &&
+            !Send(255,16,15,cancel:true) && !Send(255,16,15,result:0),"scholar invalid handoff");
+        Reload();
+        Need(Entry().Seq==255 && Send(255,16,15),"scholar report "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==658 && reward?["items"] is JsonArray {Count:1} awards &&
+            (int?)awards[0]?["item"]==9335 && (int?)awards[0]?["qty"]==1,"scholar reward "+reward);
+        Reload();
+        Need(!Send(255,16,15) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"duplicate scholar report");
+        Console.WriteLine($"PASS Scholar {job} through 65618 wait and paired report");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void CouncilRun(string job,int index)

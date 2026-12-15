@@ -695,6 +695,18 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool ScholarEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_SCHOLAR")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        QuestBattlePrompt.TrialSelected("65618");
+
+    internal static bool ScholarReady(QuestDef q) => q.Id==65618 && q.IsTrial && ScholarEnabled &&
+        q.Previous.SequenceEqual([69423]) && q.IssuerNpc==1010147 && q.ReceiverNpc==1010147 && q.Trade==null &&
+        q.Steps is [{Seq:0,Type:"accept",TargetNpcs:[1010147]}, {Seq:1,Type:"wait-at-location",TargetEobjs:[2004661]} wait,
+            {Seq:2,Type:"talk",TargetNpcs:[1010039]}, {Seq:255,Type:"report",TargetNpcs:[1010147]}] &&
+        wait.TargetEobjPlacements.SetEquals([(2004661,5035253)]) &&
+        q.Rewards is {Gil:658,Items:[{ItemId:9335,Count:1}],OptionalItems:[]};
+
     public static bool TraitorEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_TRAITOR")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
@@ -1019,6 +1031,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65613 && !RunService.HarriersReady(q)) return "harriers-unavailable";
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
+        if (q.Id==65618 && q.IsTrial && !ScholarReady(q)) return "scholar-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
         if (q.Id==65611 && q.IsTrial && !SnowReady(q)) return "snow-unavailable";
         if (q.Id==65614 && q.IsTrial && !CouncilReady(q)) return "council-unavailable";
@@ -1133,6 +1146,13 @@ public sealed class QuestRules(QuestCatalog catalog)
                 !RunService.SearchStrike(p)) return (false,"invalid-strike-search",null);
             Advance(q,p);
             p.Counters["UI8BH"]=1;
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==65618 && q.IsTrial)
+        {
+            if (!ScholarReady(q) || (p.Seq,eobj,instance,action,eventItem)!=(1,2004661,5035253,12,0) ||
+                p.Counters.GetValueOrDefault("UI8AL")!=0) return (false,"invalid-scholar-wait",null);
+            Advance(q,p);
             return (true,null,View(q.Id,p));
         }
         if (q.Id==65605)
@@ -2024,6 +2044,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65614 && q.IsTrial && (!CouncilReady(q) ||
             (p.Seq,npc,p.CouncilConfirmed) is not ((1,1010191,false) or (2,1009130,false) or (4,1009130,true))))
             return (false,"invalid-council-talk",null);
+        if (q.Id==65618 && q.IsTrial && (!ScholarReady(q) || (p.Seq,npc)!=(2,1010039)))
+            return (false,"invalid-scholar-talk",null);
         if (q.Id==65588 && (!ScribeReady(q) || (p.Seq,npc) is not ((1,1010078) or (2,1009959))))
             return (false,"invalid-scribe-talk",null);
         if (q.Id==66996)
@@ -2807,6 +2829,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if (q.Id==65618 && q.IsTrial && (!ScholarReady(q) || p.Seq!=255 || npc!=1010147)) return "scholar-incomplete";
         if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
         if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || p.Seq!=255 || npc!=1009996 || !p.SnowReturned ||
             p.SnowRegistration==null || p.SnowInstance<=0 || p.PendingDutyReturn!=null)) return "snow-incomplete";

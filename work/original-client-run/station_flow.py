@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65610, 65613, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65610, 65613, 65618, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65605,65610,65613,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65605,65610,65613,65618,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -474,6 +474,10 @@ def spawn_objects(front):
                 if idx not in front.free:
                     front.free.append(idx)
                 front.__dict__.setdefault('freed_at',{})[idx]=time.time()
+        tail=getattr(table,'scholar_spawn',None)
+        if tail and ((flow.mirror.active.get(65618) or {}).get('seq')!=tail[0] or terr!=156 or not (flow.plans.get(65618) or {}).get('trial')):
+            retire(*tail[1:])
+            table.scholar_spawn=None
         tail=getattr(table,'harriers_spawn',None)
         if tail and ((flow.mirror.active.get(65613) or {}).get('seq')!=tail[0] or terr!=155 or not (flow.plans.get(65613) or {}).get('trial')):
             retire(*tail[1:])
@@ -566,6 +570,8 @@ def spawn_objects(front):
                     front.c.ipc('ObjectSpawn', pl, opcode=opc, src=aid)
                     table.spawned[aid] = ('eobj', row)
                     table.entity_of[('eobj', inst)] = aid
+                    if qid==65618:
+                        table.scholar_spawn=(act['seq'],inst,aid,idx)
                     if qid==65613:
                         table.harriers_spawn=(act['seq'],inst,aid,idx)
                     if qid==65610:
@@ -641,19 +647,22 @@ TRAITOR_SITES={1:(2004652,5033626,[3,4],12,5),2:(2004653,5033627,[12],12,5),
                3:(2004654,5033628,[17],12,5),4:(2004655,5033631,[22],41,10)}
 
 
-FIELD_CASTS={65605:TRAITOR_SITES,65610:{2:(2005002,5391928,[19],1,2)},65613:{3:(2004657,5040259,[12],1,2)}}
+FIELD_CASTS={65605:TRAITOR_SITES,65610:{2:(2005002,5391928,[19],1,2)},65613:{3:(2004657,5040259,[12],1,2)},
+             65618:{1:(2004661,5035253,[3],12,5)}}
 
 
 def field_cast_ready(flow,s):
     seq=s.ctx.get('seq')
     row=FIELD_CASTS[s.handler].get(seq)
-    return (row and flow.table.territory==155 and (flow.mirror.active.get(s.handler) or {}).get('seq')==seq
+    active=flow.mirror.active.get(s.handler) or {}
+    return (row and flow.table.territory==(156 if s.handler==65618 else 155) and active.get('seq')==seq
+            and (s.handler!=65618 or not active['vars'][0]&15)
             and (s.ctx.get('eobj'),s.ctx.get('eobjInstance'))==row[:2] and encounter_entry(flow.plans,s.handler)
             and s.target in ((1<<32)|row[1],flow.table.entity_of.get(('eobj',row[1]))))
 
 
 def encounter_entry(plans, qid):
-    if qid in (65605,65610,65613,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65605,65610,65613,65618,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
@@ -940,7 +949,10 @@ def route_quest_eobj(flow, s, step, entry):
             return stop('waiting action or scene mismatch')
         if any((qid,n) in evf._UNVERIFIED_TERMINAL_FADE for n in chain):
             return stop('terminal FadeOut recovery OPEN; offline only')
-        if seq==1:  # Offline replay pairs the fade in 3 with the FadeIn in 4.
+        if qid==65618 and (scenes[0].get('fadeOutWithoutFadeIn')
+                or [c.get('id') for c in scenes[0].get('cutscenes',[])]!=[619]):
+            return stop('wrong scholar arrival scene')
+        if qid==65605 and seq==1:  # Offline replay pairs the fade in 3 with the FadeIn in 4.
             it=dict(it,scenes=[dict(sc,fadeOutWithoutFadeIn=False) for sc in scenes])
         return cast_start(flow,s,step,it,st['type'],(seconds,action))
     if qid == 66538:

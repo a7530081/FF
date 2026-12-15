@@ -917,6 +917,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
     }
 
+    internal bool ScholarTrial { get; init; }
+    private bool ScholarSite(string action,JsonObject m)
+    {
+        if (!ScholarTrial || !QuestRules.ScholarEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==351 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eventItem")!=0 || I("action")!=0 || I("emote")!=0 ||
+            (seq!=0 && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65618 && e.Seq==seq))) return false;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("eobj"),I("instance"),I("eventAction"),I("scene")) switch
+        {
+            ("accept",351,0,1010147,0,5034809,0,0)=>new(.8385f,-1.9957f,-45.6557f),
+            ("interact",156,1,0,2004661,5035253,12,3)=>new(83.1757f,31.2094f,-741.1638f),
+            ("talk",156,2,1010039,0,5035260,0,9)=>new(83.8274f,31.216f,-744.6278f),
+            ("complete",351,255,1010147,0,5034809,0,16) when I("previousScene")==15 &&
+                (int?)m["choice"]==-1=>new(.8385f,-1.9957f,-45.6557f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool TraitorTrial { get; init; }
     private bool TraitorSite(string action,JsonObject m)
     {
@@ -1599,6 +1621,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
                         "hand-over" when q==66898 && QuestRules.UndergroundOn =>
                             runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
+                        _ when q==65618 && name!="abandon" && !ScholarSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-scholar-site",null,false,false,null,[]),
+                        "interact" when q==65618 => runs.QuestInteract(op("scholar-wait"),q,I("eobj"),I("instance"),I("eventAction")),
+                        "complete" when q==65618 => runs.ScholarReport(op("scholar-report"),npc,I("previousScene"),I("scene"),I("choice")),
                         _ when q==65605 && name!="abandon" && !TraitorSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-traitor-site",null,false,false,null,[]),
                         "interact" when q==65605 => runs.QuestInteract(op("traitor-site"),q,I("eobj"),I("instance"),I("eventAction")),

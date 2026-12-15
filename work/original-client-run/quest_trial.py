@@ -696,6 +696,18 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==65618:
+            if (any(os.environ.get(k)!='1' for k in ('OF_SCHOLAR','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65618.json'))
+                    or q['requirements']['previous']!=[69423] or q['level']!=50
+                    or [s['seq'] for s in q['steps']]!=[0,1,2,255] or q['steps'][1]['type']!='wait-at-location'
+                    or q['steps'][1].get('eventActionId')!=12 or q['steps'][1].get('eventAction',{}).get('CastTime')!=5
+                    or [(o['eobjId'],o['levelRow'],o['territoryId']) for o in q['steps'][1].get('targetEobj',[])]!=[(2004661,5035253,156)]
+                    or q['rewards'].get('optionalItems') or [(i['itemId'],i['count']) for i in q['rewards']['items']]!=[(9335,1)]):
+                log('TRIAL 65618 requires the wait action, scene 3 and the fixed reward')
+                continue
         if qid==65614:
             if (any(os.environ.get(k)!='1' for k in ('OF_COUNCIL','OF_SCENES_NEW','OF_QUEST_VARS'))
                     or os.environ.get('OF_QUEST_VARS_SEED')=='off'
@@ -1065,6 +1077,8 @@ def apply(plans, log=None, root=None):
                 continue  # Opening talk only starts the battle.
             if qid==66996 and st['seq']==2:
                 continue  # Each volunteer has a separate conditional trade.
+            if qid==65618 and st['seq']==1:
+                continue  # Only the timed interaction at 5035253 can start scene 3.
             if qid==65613 and st['seq'] in (3,5):
                 continue  # Search and range are not NPC dialogue.
             if qid==65610 and st['seq'] in (1,2):

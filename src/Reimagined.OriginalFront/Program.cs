@@ -312,6 +312,7 @@ public sealed class Bridge : IDisposable
                 SylphLetterTrial = quests.Find(66280)?.IsTrial==true && quests.Find(66282)?.IsTrial==true,
                 TownPosition = ()=>!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null,
                 InquiryTrial = quests.Find(66883)?.IsTrial==true,
+                ScholarTrial = quests.Find(65618)?.IsTrial==true,
                 TraitorTrial = quests.Find(65605)?.IsTrial==true,
                 CouncilTrial = quests.Find(65614)?.IsTrial==true,
                 ScribeTrial = quests.Find(65588)?.IsTrial==true,

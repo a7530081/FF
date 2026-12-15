@@ -666,14 +666,25 @@ public sealed partial class RunService
     /// to the selected job's track; the sheet gives only ExpFactor) is paid only when the quest id was not already in Career.RewardedQuestIds (the older
     /// StoryQuests paid marker), so a quest paid by the rules route is never paid twice.
     /// </summary>
-    public QuestOutcome QuestComplete(Operation operation, int questId, int npc, int choice) => store.Mutate(operation,
-        new { kind = "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
+    public QuestOutcome QuestComplete(Operation operation, int questId, int npc, int choice) =>
+        QuestCompleteCore(operation,questId,npc,choice,false);
+
+    // Scene 15 plays cutscene 620. Only the following reward scene can settle it.
+    public QuestOutcome ScholarReport(Operation operation,int npc,int previousScene,int scene,int choice) =>
+        (npc,previousScene,scene,choice)==(1010147,15,16,-1)
+            ? QuestCompleteCore(operation,65618,npc,choice,true)
+            : Refuse("complete",65618,"invalid-scholar-report");
+
+    private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport) => store.Mutate(operation,
+        new { kind = scholarReport ? "scholar-report" : "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
+        if (q.Id==65618 && (q.IsTrial || scholarReport) && (!scholarReport || !QuestRules.ScholarReady(q)))
+            return Refuse("complete",65618,"scholar-scene-required");
         if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
         if (q.Id==66110 && !DisguiseReady(q)) return Refuse("complete",questId,"disguise-not-configured");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("complete",questId,"severin-not-configured");
