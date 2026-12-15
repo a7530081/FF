@@ -757,6 +757,35 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69394 && e.Seq==seq));
     }
 
+    internal bool UnrestTrial { get; init; }
+    private static readonly System.Numerics.Vector3 UnrestReceiver=new(187.569f,-1f,-302.911f);
+    private bool UnrestNear(int zone,System.Numerics.Vector3 site) => UnrestTrial && QuestRules.UnrestEnabled &&
+        CurrentTerritory?.Invoke()==zone && InquiryFeet(zone) is {} feet &&
+        System.Numerics.Vector3.DistanceSquared(feet,site)<=36;
+
+    private bool UnrestSite(string action,JsonObject m)
+    {
+        if ((bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eventItem"] is not (null or 0) || (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        // Speaker identities in the scene script disambiguate the first visits from repeat hints.
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1008623,4620907,0)=>new(24.895f,6.973f,-80.022f),
+            ("talk",1,1008700,4620906,2)=>new(-132.516f,4.074f,-111.922f),
+            ("talk",2,1004576,4101490,3)=>new(-141.637f,4.1f,-114.663f),
+            ("talk",3,1001484,2464927,4)=>new(93.248f,.341f,-272.572f),
+            ("talk",3,1001605,3955852,6)=>new(94.488f,.32f,-272.576f),
+            ("talk",4,1006359,4264496,9)=>new(177.219f,-1f,-317.835f),
+            ("talk",5,1009049,4841545,13)=>UnrestReceiver,
+            ("complete",255,1009049,4841545,16) when (int?)m["choice"] is >=0 and <=3=>UnrestReceiver,
+            _=>null
+        };
+        return site.HasValue && UnrestNear(seq<=2 ? 130 : 141,site.Value) && (action=="accept" ||
+            runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66979 && e.Seq==seq));
+    }
+
     internal bool ContactTrial { get; init; }
     private bool ContactNear(System.Numerics.Vector3 site) => ContactTrial && QuestRules.ContactEnabled &&
         CurrentTerritory?.Invoke()==152 && FieldPosition?.Invoke() is {} feet &&
@@ -1263,6 +1292,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-underground-site",null,false,false,null,[]),
                         "hand-over" when q==66898 && QuestRules.UndergroundOn =>
                             runs.QuestHandOver(op("underground-trade"),q,npc,I("eventItem")),
+                        _ when q==66979 && name!="abandon" && !UnrestSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-unrest-site",null,false,false,null,[]),
                         _ when q==66895 && name!="abandon" && !GatesSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-gate-site",null,false,false,null,[]),
                         "range" when q==66895 => runs.Gates(op("gate-range"),name,I("instance")),
@@ -1649,6 +1680,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
             {
                 // No quest-op shortcut: only an observed, targeted emote at the receiver.
+                if (a.Quest==66979 && (a.Seq!=255 || npc!=1009049 || emote!=35 || !UnrestNear(141,UnrestReceiver))) continue;
                 if (a.Quest==66251 && (a.Seq!=3 || npc!=1000580 || emote!=11 || !ContactNear(ContactReceiver))) continue;
                 if (OutsideRescueZone(LimsaRescueTrial, a.Quest, "emote", CurrentTerritory)) continue;
                 var o = runs.QuestEmote(op("quest-emote"), a.Quest, npc, emote);

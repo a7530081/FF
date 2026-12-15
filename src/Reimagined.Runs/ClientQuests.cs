@@ -679,6 +679,20 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.Vars?.At(255)?.Items is [{EventItemId:2003005,Var:"UI8BH",Seed:3}] &&
         q.Trade==null && q.Rewards.OptionalItems.Count==0;
 
+    public static bool UnrestEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_UNREST")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")=="1" &&
+        QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("66979");
+
+    private static bool UnrestReady(QuestDef q) => q.Id==66979 && q.IsTrial && UnrestEnabled &&
+        q.Previous.SequenceEqual([66978]) && q.IssuerNpc==1008623 && q.ReceiverNpc==1009049 && q.Trade==null &&
+        q.Steps.Select(s=>s.Seq).SequenceEqual([0,1,2,3,4,5,255]) &&
+        q.Step(1) is {Type:"talk",TargetNpcs:[1008700]} && q.Step(2) is {Type:"talk",TargetNpcs:[1004576]} &&
+        q.Step(3) is {Type:"talk",Qty:2,TodoCounter:"UI8AL",TargetNpcs:[1001484,1001605]} &&
+        q.Step(4) is {Type:"talk",TargetNpcs:[1006359]} && q.Step(5) is {Type:"talk",TargetNpcs:[1009049]} &&
+        q.Step(255) is {Type:"report",TargetNpcs:[1009049],EmoteIds:[35]} &&
+        q.Rewards is {Gil:517,Items:[],OptionalItems:[{ItemId:7303,Count:1},{ItemId:7319,Count:1},{ItemId:7329,Count:1},{ItemId:5825,Count:2}]};
+
     public static bool ContactEnabled => ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         Environment.GetEnvironmentVariable("OF_CONTACT")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")=="1";
 
@@ -720,6 +734,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             counters["trailStarted"]=trail.History.Any(h=>h.Context.Sequence==p.Seq) ? 1 : 0;
             counters["trailKills"]=trail.History.Count(h=>h.Context.Sequence==p.Seq && h.Kind==StationObjectives.ActionKind.Defeat);
+        }
+        if (questId==66979 && UnrestEnabled)
+        {
+            if (p.Seq==3) counters["guardMask"]=(p.Credited?.Contains(1001484)==true ? 1 : 0) |
+                (p.Credited?.Contains(1001605)==true ? 2 : 0);
+            if (p.Seq==255) counters["soothed"]=p.ReportEmoteConfirmed ? 1 : 0;
         }
         if (questId==69410 && RunService.ChaseEnabled && p.Station is {} chase)
         {
@@ -825,6 +845,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         // 69415 scene 0 checks the active legacy quest, not its completion.
         if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66883 && q.IsTrial && !RunService.InquiryReady(q)) return "inquiry-unavailable";
+        if (q.Id==66979 && !UnrestReady(q)) return "unrest-unavailable";
         if (q.Id==66895 && q.IsTrial && !RunService.GatesReady(q)) return "gates-unavailable";
         if (q.Id==66894 && q.IsTrial && (!RunService.ScoutsReady(q) || log.Active.ContainsKey(66893))) return "scouts-unavailable";
         if (q.Id==66888 && (!RunService.CaravanReady(q) || log.Active.ContainsKey(66887))) return "caravan-unavailable";
@@ -1312,6 +1333,14 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==66979)
+        {
+            if (!UnrestReady(q) || p.Seq!=255 || npc!=1009049 || emote!=35 || p.ReportEmoteConfirmed)
+                return (false,"invalid-unrest-emote",null);
+            p.ReportEmoteConfirmed=true;
+            p.Counters["UI8AL"]=1;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==69399 && p.Seq==255 && st?.Type=="report")
         {
             if (npc!=1006240 || !st.TargetNpcs.SequenceEqual([npc])) return (false,"wrong-npc",null);
@@ -1821,6 +1850,24 @@ public sealed class QuestRules(QuestCatalog catalog)
                 }) return (false,"invalid-trail-talk",null);
             Advance(q,p);
             p.Counters.Clear();
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66979)
+        {
+            if (!UnrestReady(q) || (p.Seq,npc) is not ((1,1008700) or (2,1004576) or
+                (3,1001484 or 1001605) or (4,1006359) or (5,1009049))) return (false,"invalid-unrest-talk",null);
+            if (p.Seq==3)
+            {
+                // The guards share a UI counter. Persist their distinct identities across reconnects.
+                p.Credited??=[];
+                if (p.Credited.Any(id=>id is not (1001484 or 1001605)) || !p.Credited.Add(npc))
+                    return (false,"already-credited",null);
+                p.Counters["UI8AL"]=p.Credited.Count;
+                if (p.Credited.Count<2) return (true,null,View(q.Id,p));
+            }
+            Advance(q,p);
+            p.Counters.Clear();
+            if (p.Seq==3) p.Counters["UI8AL"]=0;
             return (true,null,View(q.Id,p));
         }
         if (q.Id==69410 && q.IsTrial)
@@ -2443,6 +2490,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if (q.Id==66979 && (!UnrestReady(q) || p.Seq!=255 || npc!=1009049 ||
+            !p.ReportEmoteConfirmed || p.Counters.GetValueOrDefault("UI8AL")!=1)) return "soothe-first";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

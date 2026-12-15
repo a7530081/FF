@@ -1338,6 +1338,15 @@ def emote_target(front, tgt):
         if flow is None or not tgt:
             return old
         got = flow.table.resolve_target(tgt) or flow.table.resolve_target((tgt & 0xFFFFFFFF) | (1 << 32))
+        # The generic resolver also accepts a base id or a truncated layout. Neither proves
+        # that the player targeted the particular man at No Hope for the Unrest trial.
+        if (os.environ.get('OF_UNREST')=='1' and (flow.plans.get(66979) or {}).get('trial')
+                and (flow.mirror.active.get(66979) or {}).get('seq')==255
+                and ((got and got[0]=='npc' and got[1].get('enpcBaseId')==1009049) or str(old)=='1009049')):
+            if (flow.table.territory!=141 or not got or got[0]!='npc' or got[1].get('enpcBaseId')!=1009049
+                    or got[1].get('instanceId')!=4841545
+                    or tgt not in ((1<<32)|4841545,flow.table.entity_of.get(('npc',4841545)))):
+                return None
         if got and got[0] == 'npc' and got[1].get('enpcBaseId'):
             front.L('STATION emote target %#x -> ENpcBase %d %s (%s=1, INFERRED target form)' % (tgt, got[1]['enpcBaseId'], got[1].get('name'), SWITCH['emote']))
             return str(got[1]['enpcBaseId'])

@@ -352,7 +352,11 @@ Lv50，完成 66711。OF_QUEST_TRIAL 追加 69410，OF_CHASE、OF_SCENES_NEW、O
 
 ## 2.2 超越之力與不滅之人 66895
 
-前置 66894。OF_QUEST_TRIAL 含 66895、OF_GATES、OF_QUEST_EVENT_ENEMIES、OF_QUEST_VARS、OF_SCENES_NEW、OF_QUEST_RANGE、OF_QUEST_RANGE_FALLBACK 設 1。只供離線。場 1 尾淡出恢復未明，前端擋接。區域 138，第一關 4628666/67、第二關 4628668/69 各選一路，第三關 4628672，分別 2/4/3 敵。選路互斥與第二路舊位置均為推定。場 43 對話，場 44 同有尾淡出，觸發時機待驗。場 50 三選一。66896 正式表接續三人對話並交件，只驗規則，未驗換區或實戰。下一站 66897。
+前置 66894。OF_QUEST_TRIAL 含 66895、OF_GATES、OF_QUEST_EVENT_ENEMIES、OF_QUEST_VARS、OF_SCENES_NEW、OF_QUEST_RANGE、OF_QUEST_RANGE_FALLBACK 設 1。只供離線。場 1 尾淡出恢復未明，前端擋接。區域 138，第一關 4628666/67、第二關 4628668/69 各選一路，第三關 4628672，分別 2/4/3 敵。選路互斥與第二路舊位置均為推定。場 43 對話，場 44 同有尾淡出，觸發時機待驗。場 50 三選一。66896 正式表接續三人對話並交件，只驗規則，未驗換區或實戰。66897 戰果仍缺，另以合成完成 66897 續到 66978。
+
+## 2.3 66979
+
+前置 66978。OF_QUEST_TRIAL 含 66979，OF_UNREST、OF_QUEST_EMOTE、OF_QUEST_VARS、OF_SCENES_NEW 設 1，保留初始變數。010905-fast 三組離線通過，八職續接與四選一。勞班場 2 尾淡出未驗，僅離線。斯威夫特場 3，兩名衛兵場 4、6 可互換，重談不多算。區域 141 對 1009049 安撫 35，再交件。下一站 69419。
 
 ## 格里達尼亞
 

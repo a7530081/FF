@@ -696,6 +696,16 @@ def apply(plans, log=None, root=None):
                         !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
                 log('TRIAL sylph letter needs the emote, trade and both scene files')
                 continue
+        if qid==66979:
+            if (any(os.environ.get(k)!='1' for k in ('OF_UNREST','OF_SCENES_NEW','OF_QUEST_EMOTE','OF_QUEST_VARS'))
+                    or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66979.json'))
+                    or q['requirements']['previous']!=[66978] or q['level']!=50
+                    or [st['seq'] for st in q['steps']]!=[0,1,2,3,4,5,255]
+                    or q['steps'][-1].get('emoteIds')!=[35]):
+                log('TRIAL 66979 requires the two guards and targeted soothe')
+                continue
         if qid==66895:
             required=('OF_GATES','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK',
                       'OF_QUEST_EVENT_ENEMIES')

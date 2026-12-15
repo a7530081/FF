@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,11 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--unrest")
+{
+    for(int i=0;i<4;i++) UnrestRun("PGL",i,true);
+    return;
 }
 if(limsaBattleOnly && args[2]=="--underground")
 {
@@ -6120,6 +6125,102 @@ void InquiryRun(string job,int index,bool isolated)
 }
 
 // This is a separate checkpoint. It MUST NOT turn a simulated CFC 72 result into live quest credit.
+void UnrestRun(string job,int variant,bool isolated)
+{
+    const int q=66979;
+    string[] keys=["OF_UNREST","OF_QUEST_EMOTE","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66979");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"unrest-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(isolated && variant==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe unrest "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read("on");
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"unrest opt-in");
+        var s=Fresh(job,cat,null,!isolated);
+        if(isolated)
+        {
+            RouteLevel(s,job,50);
+            No(s.QuestAccept(Op(),q,1008623),"storm required");
+            s.QuestGrant(Op(),[66978]);
+        }
+        int zone=130;
+        int[] npc=[1008623,1008700,1004576,1001484,1001605,1006359,1009049,1009049];
+        int[] id=[4620907,4620906,4101490,2464927,3955852,4264496,4841545,4841545];
+        int[] scene=[0,2,3,4,6,9,13,16],seq=[0,1,2,3,3,4,5,255];
+        System.Numerics.Vector3[] spots=[new(24.895f,6.973f,-80.022f),new(-132.516f,4.074f,-111.922f),
+            new(-141.637f,4.1f,-114.663f),new(93.248f,.341f,-272.572f),new(94.488f,.32f,-272.576f),
+            new(177.219f,-1,-317.835f),new(187.569f,-1,-302.911f)];
+        var feet=spots[0];
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){UnrestTrial=true,CurrentTerritory=()=>zone,
+            TownPosition=()=>zone==130?feet:null,FieldPosition=()=>zone==141?feet:null};
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? response=null;
+        bool Send(int n,int pick=-1,int? sc=null,int? instance=null,bool cancel=false)
+        {
+            var op=n==0?"accept":n==7?"complete":"talk";
+            var m=new JsonObject{["type"]="quest-op",["questId"]=q,["op"]=op,["npc"]=npc[n],["seq"]=seq[n],
+                ["scene"]=sc??scene[n],["instance"]=instance??id[n],["choice"]=pick,["result"]=1,["cancelled"]=cancel};
+            response=JsonSerializer.SerializeToNode(host.Handle(m));
+            return (bool?)response?["accepted"]==true;
+        }
+        foreach(int n in new[]{0,1,2})
+        {
+            feet=spots[n];
+            Need(!Send(n,cancel:true) && !Send(n,sc:scene[n]+1) && Send(n),"unrest city "+n+" "+response);
+            Reload();
+        }
+        int first=3+variant%2,second=7-first;
+        feet=spots[first];
+        Need(!Send(first),"outside field");
+        zone=141;
+        Need(!Send(first,instance:id[second]) && !Send(first,sc:scene[first]+1) && Send(first),"guard one "+response);
+        Reload();
+        Need(Entry().Seq==3 && Entry().Vars[0]==1 && Entry().Counters["guardMask"]==(1<<(first-3)) &&
+            !Send(first) && !Send(first,sc:scene[first]+1),"one unique guard");
+        feet=spots[5];
+        Need(!Send(5) && !Send(second),"missing guard and too far");
+        feet=spots[second];
+        Need(Send(second),"guard two");
+        Reload();
+        feet=spots[5];
+        Need(Entry().Seq==4 && Send(5),"guard report");
+        feet=spots[6];
+        Need(host.OnEmote(35,"1009049")==null && Send(6),"trembling man");
+        Reload();
+        int pick=variant%4;
+        No(s.QuestComplete(Op(),q,1009049,pick),"missing emote");
+        Need(!Send(7,pick) && host.OnEmote(35,null)==null && host.OnEmote(35,"1006359")==null &&
+            host.OnEmote(11,"1009049")==null,"targeted soothe only");
+        feet=spots[5];
+        Need(host.OnEmote(35,"1009049")==null,"distant emote");
+        feet=spots[6];
+        Need(host.OnEmote(35,"1009049")!=null && host.OnEmote(35,"1009049")==null,"one soothe");
+        Reload();
+        Need(Entry().Seq==255 && Entry().ReportEmoteConfirmed && Entry().Counters["soothed"]==1,"soothe persisted");
+        Need(!Send(7,pick,15) && !Send(7,pick,17) && !Send(7,pick,cancel:true) && !Send(7) && !Send(7,4) &&
+            Send(7,pick),"unrest choice "+response);
+        Need((long?)response?["reward"]?["gil"]==517 && response?["reward"]?["items"] is JsonArray {Count:1} loot &&
+            (int?)loot[0]?["item"]==new[]{7303,7319,7329,5825}[pick] && (int?)loot[0]?["qty"]==(pick==3?2:1),"unrest reward "+response);
+        Reload();
+        Need(!Send(7,pick) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"unrest once");
+        Console.WriteLine($"PASS Unrest {job} through 66979 guard={first} choice={pick} isolated={isolated}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
 void UndergroundRun(string job,int variant)
 {
     const int q=66898, giver=1001029, recipient=1008694;
@@ -6202,6 +6303,7 @@ void UndergroundRun(string job,int variant)
         Reward(66978,1008623,658,[7337,7347,5825]);
         Need(s.GetQuestSnapshot(Op()).Completed.Contains(66978),"persisted");
         Console.WriteLine($"PASS Underground {job} synthetic 66897 through 66978 variant={variant}");
+        UnrestRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

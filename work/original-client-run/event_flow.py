@@ -321,6 +321,9 @@ class QuestMirror:
                 self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==69398 and self.active[q]['seq']==2 and os.environ.get('OF_QB13')=='1':
             self.active[q]['pursuitStarted']=(e.get('counters') or {}).get('pursuitStarted')
+        if q==66979 and os.environ.get('OF_UNREST')=='1':
+            for key in ('guardMask','soothed'):
+                self.active[q][key]=(e.get('counters') or {}).get(key)
         if q==66895 and os.environ.get('OF_GATES')=='1':
             for key in ('gateRange','gateKills'):
                 self.active[q][key]=(e.get('counters') or {}).get(key)
@@ -1144,7 +1147,7 @@ _THEFT_NPCS={
 }
 # Scene metadata sees a preceding FadeIn but Lua ends in FadeOut at i=166/103/88.
 # No runtime switch. Only the isolated replay may substitute an empty set.
-_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3)))
+_UNVERIFIED_TERMINAL_FADE=frozenset(((66882,3),(66882,11),(66882,14),(66895,1),(66895,44),(66898,3),(66979,2)))
 _INQUIRY_NPCS={
     0:(140,1008597,4620221,[0,1]),
     1:(140,1008600,4620866,[2]),
@@ -1174,12 +1177,53 @@ _GATE_NPCS={
     4:(138,1008706,4628697,[43]),
     255:(138,1008803,4629167,[50]),
 }
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS}
+_UNREST_NPCS={
+    0:(130,1008623,4620907,[0,1]),
+    1:(130,1008700,4620906,[2]),
+    2:(130,1004576,4101490,[3]),
+    4:(141,1006359,4264496,[9]),
+    5:(141,1009049,4841545,[13]),
+    255:(141,1009049,4841545,[16]),
+}
+_UNREST_GUARDS={1001484:(1,2464927,4),1001605:(2,3955852,6)}
+
+
+def _unrest_site(flow,s,seq):
+    active=flow.mirror.active.get(66979) or {}
+    row=_UNREST_NPCS.get(seq)
+    if seq==3:
+        guard=_UNREST_GUARDS.get(s.ctx.get('base'))
+        mask=active.get('guardMask')
+        if not guard or mask not in (0,1,2) or active['vars'][0]!=int(bool(mask)):
+            return None
+        bit,site,scene=guard
+        row=(141,s.ctx['base'],site,[scene+int(bool(mask & bit))])
+    elif seq==255:
+        status=(active.get('soothed'),active.get('reportEmoteConfirmed'),active['vars'][0])
+        if status==(0,False,0):
+            return (*row[:3],[15])
+        if status!=(1,True,1):
+            return None
+    return row
+
+
+def _unrest_scene(flow,seq,row):
+    doc=flow.scene_docs.get(66979) if flow.scene_docs else None
+    matches=[i for i in (doc or {}).get('interactions',[]) if i['sequence']==seq
+             and i['actor']['id']==row[1] and i['headScene']==row[3][0]
+             and all([p['scene'] for p in i[k]]==row[3] for k in ('scenes','playPlan'))]
+    if len(matches)==1 and matches[0].get('completesStep')==(row[3][0] not in (5,7,15,17)):
+        return matches[0]
+
+
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
     qid=s.handler
     row=_TRIAL_DIALOGUES[qid].get(seq)
+    if qid==66979:
+        row=_unrest_site(flow,s,seq)
     if qid==66883 and seq==6:
         recipient=_INQUIRY_DELIVERIES.get(s.ctx.get('base'))
         if not recipient:
@@ -1945,7 +1989,8 @@ class EventFlow:
             op=sst.rules[0]
             delivery=s.handler==66883 and seq==6
             action='hand-over' if delivery else {0:'accept',255:'complete'}.get(seq,'talk')
-            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(s.handler,action,row[1])):
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(s.handler,action,row[1])
+                    or (s.handler==66979 and (row[3][0] in (5,7,15,17) or row[3][0]!=s.ctx['run'].it['headScene']))):
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
@@ -2684,6 +2729,9 @@ class EventFlow:
                     self._finish(s,step,result=0)
                     return step
                 if handler in _TRIAL_DIALOGUES and s.ctx.get('quest')==handler:
+                    if handler==66979 and s.ctx['sceneMode']=='unrest-hint':
+                        self._finish(s,step,result=0 if params else 1)
+                        return step
                     if scene==0 or (handler==66883 and scene in (20,22)):
                         valid=list(params)==[1]
                     elif s.ctx['seq']==255:
@@ -3184,6 +3232,12 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==66979 and row:
+                it=_unrest_scene(self,seq,row)
+                if it and not it['completesStep']:
+                    s.ctx.update(quest=qid,seq=seq)
+                    self._scene_begin(s,step,it,'unrest-hint')
+                    return
             # Exact chains only. In particular, 69415 has no verified transition to scenes 5 or 6.
             if (not it or not it.get('completesStep')
                     or any([p['scene'] for p in it[k]]!=row[3] for k in ('scenes','playPlan'))):
@@ -4530,6 +4584,21 @@ class EventFlow:
             pending=self.open.get(66280)
             if pending and pending.ctx.get('sceneMode')=='lookout-feedback':
                 return Step()
+        if (k=='Emote?' and d.get('handler')==66979 and d.get('emote')
+                and (self.plans.get(66979) or {}).get('trial')):
+            if 66979 in self.open:
+                return Step()  # A duplicate cannot interrupt a reward or emit another receipt.
+            if d['emote']!=35 and not self.open and (self.mirror.active.get(66979) or {}).get('seq')==255:
+                s=Session('Quest',66979,d['target'],ev_type=ep.EVENT_TYPE['Emote'],arg=d['emote'],
+                          quest=66979,base=1009049,seq=255)
+                row=_trial_dialogue_site(self,s,255)
+                if row and row[3]==[15]:
+                    it=_unrest_scene(self,255,(*row[:3],[17]))
+                    if it:
+                        step=Step()
+                        self._start(s,step)
+                        self._scene_begin(s,step,it,'unrest-hint')
+                        return step
         if (k=='Emote?' and d.get('handler')==66251 and d.get('emote')
                 and d.get('target') in ((1<<32)|1146516,self.table.entity_of.get(('npc',1146516)))):
             step=Step()
