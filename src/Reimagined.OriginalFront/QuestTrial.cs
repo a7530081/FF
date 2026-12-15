@@ -415,6 +415,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69398 requires a field guard, QB13, scenes and bound enemies");
                 continue;
             }
+            if (id==69415 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69415.json"))))
+            {
+                say("QUEST TRIAL: 69415 requires the mission dialogue map");
+                continue;
+            }
             if (id==66728 && (!RunService.WhiteTrailEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66728.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))

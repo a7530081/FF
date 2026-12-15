@@ -796,6 +796,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id is 66311 or 66314 && q.IsTrial && (!AmbushRoute || !RunService.AmbushReady(q))) return "ambush-unavailable";
         if (q.Id==66312 && AmbushRoute && !AmbushLetterReady(q)) return "letter-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
+        // 69415 scene 0 checks the active legacy quest, not its completion.
+        if (q.Id==69415 && q.IsTrial && log.Active.ContainsKey(66881)) return "legacy-mission-active";
         if (q.Id==66728 && !RunService.WhiteTrailReady(q)) return "trail-unavailable";
         // The scene checks 66712. The second define (66713) alone is not a rejection.
         if (q.Id==69410 && q.IsTrial && (!RunService.ChaseReady(q) || log.Active.ContainsKey(66712)))

@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,12 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--mission")
+{
+    var missions=MissionCatalog();
+    for(int pick=0;pick<4;pick++) MissionRun("PGL",missions,pick,true);
+    return;
 }
 if(limsaBattleOnly && args[2]=="--white-trail")
 {
@@ -5792,6 +5798,75 @@ void ForestFight(RunService s,string job,int basis,int name,
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
 }
 
+QuestCatalog MissionCatalog()
+{
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","69415");
+    QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"mission-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    Environment.SetEnvironmentVariable("OF_SCENES_NEW","0");
+    Need(Read("off").Find(69415)==null && plain.Find(69415)==null,"mission off");
+    Environment.SetEnvironmentVariable("OF_SCENES_NEW","1");
+    var cat=Read("on");
+    Need(cat.Find(69415) is {IsTrial:true},"mission trial");
+    var log=new ClientQuestLog();
+    log.Completed.Add(69414);
+    log.Active.Add(66881,new QuestProgress {Seq=1});
+    var rules=new QuestRules(cat);
+    Need(rules.AcceptBlock(log,cat.Find(69415)!,"PGL",50,2)=="legacy-mission-active","legacy active blocks mission");
+    log.Active.Clear();
+    log.Completed.Add(66881);
+    Need(rules.AcceptBlock(log,cat.Find(69415)!,"PGL",50,2)==null,"completed legacy allowed");
+    return cat;
+}
+
+void MissionRun(string job,QuestCatalog cat,int choice,bool isolated)
+{
+    var s=Fresh(job,cat,null,!isolated);
+    if(isolated)
+    {
+        RouteLevel(s,job,50);
+        No(s.QuestAccept(Op(),69415,1007724),"needs 69414");
+        s.QuestGrant(Op(),[69414]);
+    }
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(69414),"mission handoff");
+    int zone=351;
+    var feet=new System.Numerics.Vector3(1.043f,-2,-45.766f);
+    QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+    {
+        CurrentTerritory=()=>zone,TownPosition=()=>zone==351?feet:null,FieldPosition=()=>zone==140?feet:null
+    };
+    var host=Host();
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int site,int scene,int pick=-1,bool cancel=false)
+    {
+        var reply=JsonSerializer.SerializeToNode(host.Handle(new JsonObject{["type"]="quest-op",["op"]=op,
+            ["questId"]=69415,["seq"]=seq,["npc"]=npc,["instance"]=site,["scene"]=scene,
+            ["result"]=1,["choice"]=pick,["cancelled"]=cancel}));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    Need(!Send("accept",0,1007724,4498513,0,cancel:true) && Send("accept",0,1007724,4498513,0),"mission accept");
+    zone=140;
+    Need(!Send("talk",1,1008595,4620020,2),"mission distance");
+    feet=new(79.611f,46.311f,-251.668f);
+    Need(!Send("talk",1,1008595,4620020,3) && Send("talk",1,1008595,4620020,2),"mission first");
+    s=Fresh(job,cat,null,true);
+    host=Host();
+    feet=new(59.617f,45.145f,-215.9f);
+    Need(!Send("talk",2,1002058,3629824,4) && Send("talk",2,1002058,3629823,4),"mission Fufulupa");
+    feet=new(57.693f,44.999f,-220.918f);
+    bool Pay(int pick,int scene=7)=>Send("complete",255,1008597,4620221,scene,pick);
+    Need(!Pay(-1) && !Pay(4) && !Pay(choice,5) && !Pay(choice,6) && Pay(choice),"mission report");
+    int expected=new[]{6237,6238,6239,5825}[choice];
+    Need((long?)reward?["gil"]==1220 && reward?["items"] is JsonArray {Count:1} grants &&
+        (int?)grants[0]?["item"]==expected && (int?)grants[0]?["qty"]==(choice==3?2:1) &&
+        (bool?)reward?["loot"]?["accepted"]==true,"mission reward "+reward);
+    s=Fresh(job,plain,null,true);
+    host=Host();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(69415) && !Pay(choice),"mission persisted");
+    Console.WriteLine($"PASS Mission {job} choice={choice} isolated={isolated}");
+}
+
 void WhiteTrailBatch()
 {
     string[] gates=["OF_WHITE_TRAIL","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
@@ -5951,6 +6026,8 @@ void WhiteTrailRun(string job,QuestCatalog cat,int index)
     No(s.QuestComplete(Op(),69414,1007724,-1),"69414 once");
     Need(Fresh(job,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(69414),"69414 persisted");
     Console.WriteLine($"PASS WhiteTrail {job} after synthetic 66726, 66727 -> 10 field kills -> 69414");
+    MissionRun(job,MissionCatalog(),index%4,false);
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","66728");
 }
 
 void ChaseBatch(string? continuing=null,int routeIndex=0)

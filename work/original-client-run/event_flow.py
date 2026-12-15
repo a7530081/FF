@@ -577,6 +577,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid==69415 and q.get('trial') and 66881 in mirror.active:
+        return False
     if qid==69410 and q.get('trial') and 66712 in mirror.active:
         return False
     if qid==66292 and q.get('trial') and 66288 in mirror.active:
@@ -1067,8 +1069,14 @@ def _mushroom_route(flow,s,seq):
     return row
 
 
-# Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
-# report scene mentions ITEM0 too, but accepts only the single ITEM1.
+_MISSION_NPCS={
+    0:(351,1007724,4498513,[0,1]),
+    1:(140,1008595,4620020,[2]),
+    2:(140,1002058,3629823,[4]),
+    255:(140,1008597,4620221,[7]),
+}
+
+
 _WHITE_TRAIL_NPCS={
     0:(212,1006693,4497337,[0,1]),
     1:(212,1007478,4330030,[2]),
@@ -1077,13 +1085,17 @@ _WHITE_TRAIL_NPCS={
 }
 
 
-def _white_trail_npc(flow,s,seq):
-    row=_WHITE_TRAIL_NPCS.get(seq)
-    if (not row or (flow.mirror.active.get(66728) or {}).get('seq',0)!=seq
-            or not (flow.plans.get(66728) or {}).get('trial')
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS}
+
+
+def _trial_dialogue_site(flow,s,seq):
+    qid=s.handler
+    row=_TRIAL_DIALOGUES[qid].get(seq)
+    if (not row or (flow.mirror.active.get(qid) or {}).get('seq',0)!=seq
+            or not (flow.plans.get(qid) or {}).get('trial')
             or (flow.table.territory,s.ctx.get('base'))!=row[:2]
             or s.target not in ((1<<32)|row[2],flow.table.entity_of.get(('npc',row[2])))
-            or (not seq and not _available(flow.plans,flow.mirror,66728))):
+            or (not seq and not _available(flow.plans,flow.mirror,qid))):
         return None
     return row
 
@@ -1173,6 +1185,8 @@ def _floating_npc(flow,s,seq):
     return npc,site,end if seq else [0,1]
 
 
+# Item counts are per recipient from getNpcTradeItemInfo. In 66310 the
+# report scene mentions ITEM0 too, but accepts only the single ITEM1.
 _BEACON_ROUTES={
     (66292,0):(145,1006196,4250571,[0,1],0,0,0),
     (66292,1):(145,2001965,4269998,[2],2000604,1,16),
@@ -1801,16 +1815,16 @@ class EventFlow:
                 op.update(seq=seq,instance=route[0],scene=13 if paid else route[1][0])
                 if action=='hand-over':
                     op.update(eventItem=2000578,result=1)
-        if s.ctx.get('quest')==66728 and sst.rules:
+        if s.ctx.get('quest') in _TRIAL_DIALOGUES and sst.rules:
             seq=s.ctx['seq']
-            row=_white_trail_npc(self,s,seq)
+            row=_trial_dialogue_site(self,s,seq)
             op=sst.rules[0]
             action={0:'accept',255:'complete'}.get(seq,'talk')
-            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(66728,action,row[1])):
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(s.handler,action,row[1])):
                 self._finish(s,step,result=0)
                 return
             op.update(seq=seq,scene=row[3][0],instance=row[2],result=1)
-            if seq==255:
+            if seq==255 and not self.plans.get(s.handler)['rewards'].get('optionalItems'):
                 op.update(choice=-1)
         if s.ctx.get('quest')==69410 and sst.rules:
             seq=s.ctx['seq']
@@ -2479,12 +2493,18 @@ class EventFlow:
                         or (scene==13 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1)))):
                     self._finish(s,step,result=0)
                     return step
-                if handler==66728 and s.ctx.get('quest')==66728 and (
-                        (scene==0 and list(params)!=[1])
-                        or (scene==34 and list(params) not in ([1],[1,0],[1,0xffffffff]))
-                        or (scene not in (0,34) and params)):
-                    self._finish(s,step,result=0)
-                    return step
+                if handler in _TRIAL_DIALOGUES and s.ctx.get('quest')==handler:
+                    if scene==0:
+                        valid=list(params)==[1]
+                    elif s.ctx['seq']==255:
+                        options=self.plans.get(handler)['rewards'].get('optionalItems') or []
+                        valid=(len(params)==2 and params[0]==1 and params[1] in range(len(options))) if options else (
+                            list(params) in ([1],[1,0],[1,0xffffffff]))
+                    else:
+                        valid=not params
+                    if not valid:
+                        self._finish(s,step,result=0)
+                        return step
                 if handler==69410 and s.ctx.get('quest')==69410 and (
                         (scene==0 and list(params)!=[1])
                         or (scene==14 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))
@@ -2919,16 +2939,18 @@ class EventFlow:
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
             return
-        if qid==66728 and plan.get('trial'):
+        if qid in _TRIAL_DIALOGUES and plan.get('trial'):
             seq=act['seq'] if act else 0
-            row=_white_trail_npc(self,s,seq)
-            it=self.scene_docs.interaction(qid,seq,actor_id=base) if row and self.scene_docs else None
+            row=_trial_dialogue_site(self,s,seq)
+            st=self.plans.step(qid,seq)
+            it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            # Exact chains only. In particular, 69415 has no verified transition to scenes 5 or 6.
             if (not it or not it.get('completesStep')
                     or any([p['scene'] for p in it[k]]!=row[3] for k in ('scenes','playPlan'))):
                 self._finish(s,step,result=0)
                 return
             s.ctx.update(quest=qid,seq=seq)
-            self._scene_begin(s,step,it,it['stepType'])
+            self._scene_begin(s,step,it,st['type'])
             return
         if qid==69410 and plan.get('trial'):
             seq=act['seq'] if act else 0

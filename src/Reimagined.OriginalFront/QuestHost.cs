@@ -172,6 +172,27 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             saved is {Seq:3,ManorCleared:true,ManorReturned:false,Station.History.Length:0} ? saved.ManorRun : null;
     }
 
+    private bool MissionSite(string action, JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke() is not {} zone || (bool?)m["cancelled"]==true ||
+            (int?)m["result"]!=1 || m["seq"] is null || m["scene"] is null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("eobj")!=0 || I("eventItem")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==69415 && e.Seq==seq)))
+            return false;
+        System.Numerics.Vector3? target=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1007724,4498513,0)=>new(1.043f,-2,-45.766f),
+            ("talk",140,1,1008595,4620020,2)=>new(79.611f,46.311f,-251.668f),
+            ("talk",140,2,1002058,3629823,4)=>new(59.617f,45.145f,-215.9f),
+            ("complete",140,255,1008597,4620221,7) when (int?)m["choice"] is >=0 and <4=>new(57.693f,44.999f,-220.918f),
+            _=>null
+        };
+        var feet=zone==351 ? TownPosition?.Invoke() ?? FieldPosition?.Invoke() : FieldPosition?.Invoke();
+        return target is {} site && feet is {} player && System.Numerics.Vector3.DistanceSquared(player,site)<=36;
+    }
+
     internal bool WhiteTrailTrial { get; init; }
     internal Func<IEnumerable<string>>? WhiteTrailCorpses { get; init; }
 
@@ -1056,6 +1077,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q is 66280 or 66282 && name!="abandon" && !SylphSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-sylph-site",null,false,false,null,[]),
                         "scene-finished" when q==66282 => runs.SylphObjective(op("sylph-scene"),name),
+                        _ when q==69415 && name!="abandon" && !MissionSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-mission-site",null,false,false,null,[]),
                         _ when q==66728 && name!="abandon" && !WhiteTrailSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-trail-site",null,false,false,null,[]),
                         "range" when q==66728 => runs.WhiteTrail(op("trail-range"),name,I("instance")),
