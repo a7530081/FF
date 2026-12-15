@@ -80,6 +80,8 @@ def load(qid, root=None):
             return None
     p = (os.path.join(root or TRIAL_DIR, '..','..','quest-battles','instance-qb11.json') if qid==65981
          else os.path.join(root or TRIAL_DIR, '%d.json' % int(qid)))
+    if qid==65951 and os.environ.get('OF_QUEST_SHIP_PARTS')=='1':
+        p=os.path.join(root or TRIAL_DIR,'ship-parts','65951.json')
     if qid==65697:
         p=os.path.join(root or TRIAL_DIR,'..','..','quest-battles','instance-qb14.json')
     if qid==65923:
@@ -138,6 +140,11 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in sorted(want, key=lambda x: x == 65645):
+        if qid==65951 and os.environ.get('OF_QUEST_SHIP_PARTS')=='1' and (
+                any(os.environ.get(key)!='1' for key in ('OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_EVENT_ENEMIES','OF_QUEST_ALLOW_HANDOVER'))
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65951.json'))):
+            log('TRIAL 65951 needs all ship part gates and scenes')
+            continue
         if qid == 65939 and (any(os.environ.get(key) != '1' for key in ("OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '65939.json'))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'spawn-groups-e25d.json'))):
@@ -439,6 +446,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
+                continue  # Pickup and ambush notices are driven by the host receipt.
             if qid==65939 and st['seq'] in (2,3):
                 continue  # Object selection and ignition have separate, non-dialogue receipts.
             if qid==66043 and st['type']=='envoy-flight':

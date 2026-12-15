@@ -846,6 +846,15 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('sceneMode') == 'ship-trade' and sst.rules:
+            active = self.mirror.active.get(65951) or {}
+            op = sst.rules[0]
+            if (self.table.territory != 135 or active.get('seq') != 3 or active['vars'][1:3] != [17,16]
+                    or len(sst.rules) != 1 or op.get('op') != 'hand-over' or op.get('raw') != [1]):
+                self._finish(s, step, result=0)
+                return
+            op.update(scene=21, instance=3781814, result=1,
+                      items=[dict(eventItemId=x['eventItemId'],count=1) for x in op['items']])
         if s.ctx.get('quest') == 65939 and s.ctx.get('seq') in (2,4) and sst.rules:
             seq = s.ctx['seq']
             active = self.mirror.active.get(65939) or {}
@@ -1128,6 +1137,15 @@ class EventFlow:
         try:
             if intro is not None and s.ctx.get('mode') == intro.MODE:   # E26-intro: exclusive branch
                 intro.on_rules(self, s, step, msg)
+            elif 'shipNotice' in s.ctx:
+                notice, row = s.ctx.pop('shipNotice')
+                e = msg.get('entry') or {}
+                if (t == 'quest-result' and msg.get('accepted') and msg.get('op') == 'interact'
+                        and msg.get('questId') == e.get('quest') == 65951 and self.table.territory == 135
+                        and e.get('seq') == 2 and not (self.mirror.active[65951]['vars'][row[4]] & (15 * row[5]))):
+                    self._scene_begin(s, step, notice, 'ship-ambush')
+                else:
+                    self._finish(s, step, result=int(bool(msg.get('accepted'))))
             elif 'lighthouseNotice' in s.ctx:
                 notice = s.ctx.pop('lighthouseNotice')
                 if (t == 'quest-result' and msg.get('accepted') and msg.get('op') == 'interact'
@@ -1274,6 +1292,28 @@ class EventFlow:
         if qv is not None and act is not None and qv.on() and qv.pre_route(self, s, step, qid, base, act):   # E28 (OF_QUEST_VARS=1 only)
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
+            return
+        if qid == 65951 and stn is not None and stn.ship_trial(plan):
+            seq = act['seq'] if act else 0
+            route = {0:(1002274,3767041,[0]), 1:(1002456,3781814,[1]), 2:(1002456,3781814,[20]),
+                     3:(1002456,3781814,[21,22]), 255:(1002238,3766680,[24])}.get(seq)
+            st = self.plans.step(qid,seq)
+            if (not st or not self.scene_docs or not route or self.table.territory != 135
+                    or base != route[0] or s.target != ((1 << 32) | route[1])
+                    or (not seq and not _available(self.plans,self.mirror,qid))):
+                self._finish(s,step)
+                return
+            it = self.scene_docs.interaction(qid,seq,actor_id=base) if seq==2 else scene_interaction(self.scene_docs,qid,st,base)
+            if (not it or [p['scene'] for p in it['playPlan']] != route[2]
+                    or [sc['scene'] for sc in it['scenes']] != route[2]
+                    or (seq==2 and it.get('completesStep'))
+                    or (seq==3 and (act['vars'][1:3] != [17,16] or it['scenes'][0]['role']!='item-hand-over'
+                        or [(x.get('eventItemId'),x.get('count',1)) for x in it['tradeItems']] !=
+                            [(2000222,1),(2000223,1),(2000224,1)]))):
+                self._finish(s,step)
+                return
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'ship-trade' if seq==3 else st['type'])
             return
         if qid == 65939 and plan.get('trial'):
             seq = act['seq'] if act else 0

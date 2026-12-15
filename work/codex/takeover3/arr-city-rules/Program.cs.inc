@@ -6,6 +6,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using static Reimagined.Runs.StationObjectives;
 
+if(args.Length==3 && args[2]=="--limsa-ship")
+{
+    ShipPartsCheck.Run(Path.GetFullPath(args[0]),Path.GetFullPath(args[1]));
+    return;
+}
+
 // Each pair runs in its own process: the test changes environment switches and uses a private synthetic store.
 string[][] jobPairs=[["GLA","LNC"],["PGL","ARC"],["THM","CNJ"]];
 string[] orders=["agm","amg","gam","gma","mag","mga"];

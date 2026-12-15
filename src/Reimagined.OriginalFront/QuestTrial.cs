@@ -96,6 +96,14 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids.OrderBy(id => id == 65645))
         {
+            bool shipParts=id==65951 && Environment.GetEnvironmentVariable("OF_QUEST_SHIP_PARTS")=="1";
+            if (shipParts && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"}
+                    .Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65951.json"))))
+            {
+                say("QUEST TRIAL: 65951 needs all ship part gates and scenes");
+                continue;
+            }
             if (id==65939 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"}
                     .Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65939.json")) ||
@@ -444,7 +452,8 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65983 needs guide, scenes and trade");
                 continue;
             }
-            var file = id == 65923 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-3/65923.json")
+            var file = shipParts ? Path.Combine(projectRoot,TrialDirectory,"ship-parts","65951.json")
+                : id == 65923 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-3/65923.json")
                 : id==65983 && Environment.GetEnvironmentVariable("OF_QB12")=="1" ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb12.json")
                 : id is 65917 or 65983 ? Path.Combine(projectRoot,$"data/original-client/quests/e27-gap-cap-2/{id}.json")
                 : id == 65665 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/65665.json")

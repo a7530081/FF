@@ -31,6 +31,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public Func<int>? CurrentTerritory { get; set; }
     public bool StationEventEnemies { get; set; }
     internal bool LimsaRescueTrial { get; init; }
+    internal bool ShipPartsTrial { get; init; }
+    internal Func<IEnumerable<string>>? ShipPartActors { get; init; }
     internal bool LimsaBetrayalTrial { get; init; }
     // The entire rescue chain stays in Middle La Noscea. Never trust a zone supplied by the request.
     internal static bool OutsideRescueZone(bool trial, int quest, string operation, Func<int>? territory) =>
@@ -62,6 +64,27 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 ? actors().SingleOrDefault(id=>id.StartsWith($"qq{s.Quest}.{s.Stage}.{row}.",StringComparison.Ordinal)) : null,true);
         nestActors=actors;
         lighthouseTrial=lighthouse;
+    }
+
+    private QuestOutcome ShipAction(JsonObject m,string name)
+    {
+        QuestOutcome Deny()=>new(name,65951,false,"invalid-ship-receipt",null,false,false,null,[]);
+        int I(string key)=>(int?)m[key]??0;
+        if (!EventEnemiesOn || FieldPosition?.Invoke() is not { } feet || (bool?)m["cancelled"]==true)
+            return Deny();
+        bool Near(System.Numerics.Vector3 site)=>System.Numerics.Vector3.DistanceSquared(feet,site)<=36;
+        if (name=="interact" && I("seq")==2 && I("npc")==0 && I("action")==0 && I("eventItem")==0 &&
+            ((I("eobj"),I("instance")) switch {
+                (2000769,3781818)=>Near(new(-145.0947f,1.072f,709.1324f)),
+                (2000770,3781824)=>Near(new(-185.6821f,-.1174f,694.6738f)),
+                (2000771,3781825)=>Near(new(-168.8411f,1.9741f,659.327f)),
+                _=>false }))
+            return runs.QuestInteract(op("ship-click"),65951,I("eobj"),I("instance"),0,0);
+        if (name=="hand-over" && I("seq")==3 && I("npc")==1002456 && I("instance")==3781814 &&
+            Near(new(-94.865f,2.371f,734.303f)) && m["items"] is JsonArray { Count:3 } items)
+            return runs.QuestShipPartsTurnIn(op("ship-turn-in"),I("npc"),I("scene"),I("result"),
+                items.Select(x=>(int?)x?["eventItemId"]??0).ToArray(),items.Select(x=>(int?)x?["count"]??0).ToArray(),false);
+        return Deny();
     }
 
     // SubSea106. The cage and fuse overlap; only their distinct placements and the stage identify the action.
@@ -194,6 +217,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==65951 && ShipPartsTrial && name is "accept" or "talk" or "complete" or "interact" or "hand-over" &&
+                            CurrentTerritory?.Invoke()!=135 =>
+                            new QuestOutcome(name,q,false,"wrong-ship-zone",null,false,false,null,[]),
+                        "interact" or "hand-over" when q==65951 && ShipPartsTrial => ShipAction(m,name),
                         _ when q==65939 && lighthouseTrial && name is "accept" or "talk" or "complete" &&
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
@@ -382,6 +409,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 var active = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == quest);
                 if (active is not null && active.Seq == seq)
                 {
+                    if (quest==65951 && ShipPartsTrial && (CurrentTerritory?.Invoke()!=135 ||
+                        monsterId==null || ShipPartActors?.Invoke().Contains(monsterId)!=true)) return res;
                     var outcome = quest==65917 && nest is { } session && monsterId!=null
                         ? runs.StationFieldKill(op("quest-nest-kill"),new(session,row,12,bnpcNameId,monsterId,true,true,true,null,null))
                         : quest==65939 && lighthouseTrial && ignition is { } fuse && monsterId!=null

@@ -77,6 +77,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public IReadOnlyList<string> Capabilities { get; init; } = [];
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
+    public bool ShipParts { get; init; }
     public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346 or 66463;
     public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
     public bool EggTrial => IsTrial && Id==69401;
@@ -360,6 +361,7 @@ public sealed class QuestCatalog
             {
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
                 IsTrial = q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
+                ShipParts = ShipPartsRoute.Read(q,steps),
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
                 IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver")),
@@ -407,6 +409,9 @@ public sealed class QuestProgress
     /// <summary>E25-B: targets already credited on the current multi-target step (IC-QSTEP-1); null otherwise, so older saves keep their bytes.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SortedSet<long>? Credited { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ShipPartsProgress? ShipParts { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StationJournal? Station { get; set; }
@@ -533,6 +538,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if(q.ShipParts)
+            return action==0 && eventItem==0 ? ShipPartsRoute.Inspect(q,p,eobj,instance) : (false,"wrong-ship-action",null);
         if (q.IsTrial && q.Id==65923)
         {
             if (!ReportTrades || !QuestVars.On || st is not {Seq:1,Type:"kill",Qty:2} || eventItem!=0 ||
@@ -942,6 +949,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         var next = q.NextSeq(0) ?? 255;
         var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
+        if(q.ShipParts) p.ShipParts=new(Random.Shared.NextInt64(1,long.MaxValue));
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
@@ -1093,6 +1101,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public IReadOnlyList<QuestKillDef> EventEnemyGroup(ClientQuestLog log, QuestDef q)
     {
         if (!log.Active.TryGetValue(q.Id, out var p) || q.Step(p.Seq) is not { } st) return [];
+        if (q.ShipParts || p.ShipParts!=null)
+            return q.ShipParts && p.Seq==2 ? st.Kills.Where(k=>ShipPartsRoute.Pending(p.ShipParts,k.EventLevelRow)).ToList() : [];
         if (!SearchReady(q,st,p)) return [];
         return st.Kills.Where(k => k.IsEventEnemy && p.Credited?.Contains(k.EventLevelRow) != true &&
             (!q.IsTrial || q.Id!=66537 || p.Credited?.Contains(RelayOwner(k.EventLevelRow))==true)).ToList();
@@ -1108,6 +1118,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
+        if (q.ShipParts || p.ShipParts!=null)
+            return q.ShipParts ? ShipPartsRoute.Defeat(p,levelRow,bnpcNameId) : (false,"ship-route-disabled",null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
         if (q.IsTrial && q.Id==66537 && p.Credited?.Contains(RelayOwner(levelRow))!=true)
             return (false,"relay-first",null);
@@ -1207,6 +1219,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if(q.ShipParts || p.ShipParts!=null) return (false,"ship-receipt-required",null);
         // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.HandOverMulti(q, p, npc);
         var st = q.Step(p.Seq);
@@ -1339,6 +1352,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if(q.ShipParts && p.ShipParts is not {Delivered:true}) return "ship-receipt-required";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";

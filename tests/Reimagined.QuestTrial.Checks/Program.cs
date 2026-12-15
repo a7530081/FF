@@ -301,6 +301,29 @@ foreach (var set in new[] { "S1", "S2" })
         True(a.QuestLockInterimList().Select(x => x.QuestId).SequenceEqual(b.QuestLockInterimList().Select(x => x.QuestId)), "interim skill lock list unchanged");
     });
 
+Check("65951_ship_parts_requires_all_switches", () =>
+{
+    string[] gates=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
+                    "OF_QUEST_EVENT_ENEMIES","OF_QUEST_ALLOW_HANDOVER"];
+    const string flag="OF_QUEST_SHIP_PARTS";
+    var old=gates.Append(flag).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable(flag,"0");
+        True(QuestCatalog.LoadTrial(Merged("ship-legacy",[],65951),playable).Find(65951)?.ShipParts==false);
+        Environment.SetEnvironmentVariable(flag,"1");
+        foreach(var key in gates)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            True(QuestCatalog.LoadTrial(Merged("ship-off-"+key,[],65951),playable).Find(65951)==null,"missing "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+        True(QuestCatalog.LoadTrial(Merged("ship-all",[],65951),playable).Find(65951)?.ShipParts==true);
+    }
+    finally {foreach(var (k,v) in old) Environment.SetEnvironmentVariable(k,v);}
+});
+
 Check("65939_lighthouse_off_unless_all_receipts_and_flags_are_available", () =>
 {
     string[] gates=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN",
