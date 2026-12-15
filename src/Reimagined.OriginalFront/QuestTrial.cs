@@ -393,6 +393,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66110 requires room access, scenes and distinct villager counters");
                 continue;
             }
+            if (id is 66280 or 66282 && (!RunService.SylphLetterEnabled ||
+                new[]{66280,66282}.Any(qid=>!File.Exists(Path.Combine(projectRoot,TrialDirectory,qid+".json")) ||
+                    !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",qid+".json")))))
+            {
+                say($"QUEST TRIAL: {id} requires both sylph letter trials, emotes, variables, scenes and trade");
+                continue;
+            }
             if (id==66050 && (!RunService.TotoEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66050.json")) ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/cfc-1.json")) ||

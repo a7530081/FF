@@ -701,7 +701,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
-            ReportTradeConfirmed = (questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
+            ReportTradeConfirmed = (questId==66280 && RunService.SylphLetterEnabled || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
@@ -724,6 +724,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         // Scene 0 cancels for IsQuestAccepted(QST_ACCEPT_CHECK), not completion.
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || log.Active.ContainsKey(66254))) return "forest-unavailable";
+        if (q.Id is 66280 or 66282 && q.IsTrial && !RunService.SylphLetterReady(q)) return "sylph-unavailable";
         if (q.Id==66279 && GiftRoute && !GiftReady(q)) return "gift-unavailable";
         if (q.Id==66050 && q.IsTrial && !RunService.TotoReady(q)) return "toto-unavailable";
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) || !Catalog.Battles.Served(69398) ||
@@ -1632,6 +1633,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             Advance(q,p);
             return (true,null,View(q.Id,p));
         }
+        if (q.Id is 66280 or 66282 && q.IsTrial && (!RunService.SylphLetterReady(q) ||
+            (q.Id,p.Seq,npc)!=(66282,1,1003785))) return (false,"wrong-sylph-talk",null);
         if (q.Id==66050 && q.IsTrial && (!RunService.TotoReady(q) || p.Seq!=1 || npc!=1000393))
             return (false,"wrong-toto-briefing",null);
         if (q.Id==69398 && q.IsTrial && (!RunService.PursuitReady(q) ||
@@ -1774,6 +1777,15 @@ public sealed class QuestRules(QuestCatalog catalog)
                 p.Counters["UI8BH"]=0;
                 p.ReportTradeConfirmed=npc;
             }
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id==66280 && q.IsTrial)
+        {
+            if (!RunService.SylphLetterReady(q) || p.Seq!=255 || p.ReportTradeConfirmed!=0 || npc!=1000168 ||
+                p.Station is not {History:[var look]} || look!=RunService.SylphLook ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"letter-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
             return (true,null,View(q.Id,p));
         }
         if (q.Id==66279 && (p.TotoGift || GiftRoute))
@@ -2018,6 +2030,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id==66280 && q.IsTrial && (!RunService.SylphLetterReady(q) || npc!=1000168 ||
+            p.Station is not {History:[var look]} || look!=RunService.SylphLook || p.ReportTradeConfirmed!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "letter-trade-required";
+        if (q.Id==66282 && q.IsTrial && (!RunService.SylphLetterReady(q) || npc!=1006688 ||
+            p.Station is not {History:[var arrival,var cutscene]} || arrival!=RunService.SandsEnter ||
+            cutscene!=RunService.SandsScene)) return "sands-scene-required";
         if (q.Id==66279 && (p.TotoGift || GiftRoute) && (!p.TotoGift || !GiftReady(q) || npc!=1000576 ||
             p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0)) return "gift-trade-required";
         if (q.Id==66050 && q.IsTrial && (!RunService.TotoReady(q) || !p.TotoReturned || !p.TotoCleared || p.TotoRun==null ||

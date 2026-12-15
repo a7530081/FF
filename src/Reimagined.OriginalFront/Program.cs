@@ -303,6 +303,8 @@ public sealed class Bridge : IDisposable
                 SpeechTrial = quests.Find(66047)?.IsTrial==true,
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
+                SylphLetterTrial = quests.Find(66280)?.IsTrial==true && quests.Find(66282)?.IsTrial==true,
+                TownPosition = ()=>!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null,
                 TotoTrial = totoTrial && quests.Find(66050)?.IsTrial==true,
                 TotoOutsideDuty = ()=>dutyHost?.Active==null && !fields.InInstance(CharacterId),
                 PursuitTrial = quests.Find(69398)?.IsTrial == true,
@@ -2980,6 +2982,8 @@ public sealed class Bridge : IDisposable
 
     private void EmitEntered(string kind)
     {
+        // A committed zone change and an explicit relog both emit an entry.
+        if (territory==212 && questHost?.SylphLetterTrial==true) questHost.OnSylphArrival();
         snapSettleUntil = tick + (long)(SnapSettleSeconds * CombatWorld.TicksPerSecond);   // E11: entry ground snap
         var career = Career();
         double x, y, z, rot; int hp = 0, mp = 0;

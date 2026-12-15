@@ -173,6 +173,8 @@ public sealed partial class RunService
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
         bool milkroot=q.Id==66246 && q.IsTrial;
         if (milkroot && !MilkrootReady(q)) return Refuse("accept",questId,"milkroot-not-configured");
+        bool sylphLetter=q.Id is 66280 or 66282 && q.IsTrial;
+        if (sylphLetter && !SylphLetterReady(q)) return Refuse("accept",questId,"sylph-not-configured");
         bool toto=q.Id==66050 && q.IsTrial;
         if (toto && !TotoReady(q)) return Refuse("accept",questId,"toto-not-configured");
         bool pursuit=q.Id==69398 && q.IsTrial;
@@ -182,7 +184,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {

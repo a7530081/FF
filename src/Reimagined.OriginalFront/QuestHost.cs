@@ -57,9 +57,15 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==(bottle ? 1 : 3) && (int?)item["eventItemId"]==I("eventItem");
     }
 
+    // Towns and interiors have no field session; never accept a client position
+    // from the quest operation as an alternative to server-owned town feet.
+    internal Func<System.Numerics.Vector3?>? TownPosition { get; init; }
+    private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
+        (zone is 129 or 132 or 212 ? TownPosition?.Invoke() : null);
+
     private bool KeepsakeSite(string action,JsonObject m)
     {
-        if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
+        if (CurrentTerritory?.Invoke() is not {} zone || QuestFeet(zone) is not {} feet ||
             (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
             (int?)m["eobj"] is not (null or 0)) return false;
         int I(string key)=>(int?)m[key]??0;
@@ -118,6 +124,40 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return (int?)m["result"] is null or 1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
             m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
+    }
+
+    internal bool SylphLetterTrial { get; init; }
+
+    internal bool OnSylphArrival()
+    {
+        if (!SylphLetterTrial || !RunService.SylphLetterEnabled || CurrentTerritory?.Invoke()!=212) return false;
+        return runs.SylphObjective(op("sylph-arrival"),"arrival").Accepted;
+    }
+
+    private bool SylphSite(int quest,string action,JsonObject m)
+    {
+        if (!SylphLetterTrial || !RunService.SylphLetterEnabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (bool?)m["cancelled"]==true || m["seq"]==null || m["scene"]==null ||
+            (int?)m["eobj"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        if (action=="scene-finished") return quest==66282 && zone==212 && I("seq")==2 && I("scene")==3 &&
+            I("npc")==0 && I("listener")==5020000 && I("instance")==96 && I("result")==1 && I("eventItem")==0;
+        if (QuestFeet(zone) is not {} feet || (action=="complete" && (int?)m["choice"]!=-1)) return false;
+        System.Numerics.Vector3? site=(zone,quest,action,I("seq"),I("npc"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            (152,66280,"accept",0,1000580,1146516,0,0)=>ContactReceiver,
+            (132,66280,"hand-over",255,1000168,1141151,7,2000596) or
+            (132,66280,"complete",255,1000168,1141151,8,0) or
+            (132,66282,"accept",0,1000168,1141151,0,0)=>new(-75.481f,-.501f,-5.07f),
+            (140,66282,"talk",1,1003785,3985698,2,0)=>new(-489.803f,21.489f,-381.96f),
+            (212,66282,"complete",255,1006688,4259223,4,0)=>new(39.315f,1.215f,.823f),
+            _=>null
+        };
+        if (!site.HasValue || !(System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36)) return false;
+        if (action!="hand-over") return true;
+        return I("result")==1 && m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+            (int?)item["count"]==1 && (int?)item["eventItemId"]==2000596;
     }
 
     internal bool TotoTrial { get; init; }
@@ -682,7 +722,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
+    private static object Entry(QuestEntry e) => e.Quest==66280 && RunService.SylphLetterEnabled || e.Quest==66279 && RunService.TotoEnabled || e.Quest is 69397 or 66273 && QuestRules.WineOn ||
         e.Quest==69396 && QuestRules.KeepsakeOn || e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
         e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
         e.Quest==66255 && RunService.SupplyEnabled
@@ -750,6 +790,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-tavern-site",null,false,false,null,[]),
                         "interact" when q==69395 && QuestRules.TavernOn =>
                             runs.TavernUse(op("tavern-use"),npc,I("instance"),I("eventItem")),
+                        _ when q is 66280 or 66282 && name!="abandon" && !SylphSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-sylph-site",null,false,false,null,[]),
+                        "scene-finished" when q==66282 => runs.SylphObjective(op("sylph-scene"),name),
                         _ when (q==66050 || q==66279 && TotoTrial) && name!="abandon" && !TotoSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-toto-site",null,false,false,null,[]),
                         "scene-finished" when q==66050 => runs.TotoScene(op("toto-scene"),TotoOutsideDuty?.Invoke()==true ? totoClearedAtLogin : null),
@@ -1079,6 +1122,14 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public object? OnEmote(int emote, string? target)
     {
         LastEmote = (emote, target);
+        if (SylphLetterTrial && emote==22 && RunService.SylphLetterEnabled &&
+            CurrentTerritory?.Invoke()==152 && FieldPosition?.Invoke() is {} feet &&
+            System.Numerics.Vector3.DistanceSquared(feet,new(190.58f,9.379f,187.755f))<=1)
+        {
+            var result=runs.SylphObjective(op("sylph-lookout"),"lookout");
+            if (result.Accepted && result.Entry is {} looked)
+                return new {type="quest-update",entry=Entry(looked)};
+        }
         // E25-B: when the front passes the target's ENpcBase id (numeric target; work/e25b/for-A.md R4), every active quest whose current step
         // is a use-emote step for that NPC gets the emote (QuestRules.Emote refuses every other quest; refusals are not logged here)
         if (!int.TryParse(target, out var npc) || npc <= 0) return null;

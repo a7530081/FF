@@ -1,0 +1,451 @@
+{
+ "questId": 66280,
+ "name": "蠻神拉姆",
+ "nativeId": "GaiUsa402_00744",
+ "level": 24,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66279
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000580,
+  "name": "科姆希奧",
+  "territoryId": 152,
+  "levelRow": 1146516,
+  "position": [
+   25.66,
+   -3.682,
+   209.979
+  ],
+  "evidence": "client-sheet (TC Level row 1146516 Type 8 Object 1000580; ENpcResident 1000580 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "receiver": {
+  "enpcBaseId": 1000168,
+  "name": "沃爾賽勒",
+  "territoryId": 132,
+  "levelRow": 1141151,
+  "position": [
+   -75.481,
+   -0.501,
+   -5.07
+  ],
+  "evidence": "client-sheet (TC Level row 1141151 Type 8 Object 1000168; ENpcResident 1000168 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000580,
+     "name": "科姆希奧",
+     "territoryId": 152,
+     "levelRow": 1146516,
+     "position": [
+      25.66,
+      -3.682,
+      209.979
+     ],
+     "evidence": "client-sheet (TC Level row 1146516 Type 8 Object 1000580; ENpcResident 1000580 name) [e27 blk-msq-missing, MEASURED]"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000580,
+     "actorDefine": "ACTOR0",
+     "actorName": "科姆希奧",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [],
+     "emptyHandlers": [],
+     "cutscenes": [
+      {
+       "define": "CUT_EVENT",
+       "cutsceneId": 242,
+       "file": "ffxiv/manfst/manfst30710/manfst30710"
+      }
+     ],
+     "e27": {
+      "label": "MEASURED-static",
+      "basis": [
+       "client-lua-static: OnScene00000 QuestOffer + OnScene00001 QuestAccepted (structure)",
+       "reference (Sapphire 3.3 GaiUsa402::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4928",
+       "reference (Sapphire 3.3 GaiUsa402::Scene00000Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4931",
+       "reference (Sapphire 3.3 GaiUsa402::Scene00001Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4933"
+      ],
+      "note": "scene 1 plays cutscene 242 (manfst30710) then QuestAccepted"
+     },
+     "placement": {
+      "territoryId": 152,
+      "levelRow": 1146516
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "風精靈暫留地的科姆希奧，有事想要告訴冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "station-proof",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在風精靈暫留地東邊的印記上做「張望」的情感動作",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2001957,
+     "actorDefine": "EOBJECT0",
+     "actorName": "指定地點",
+     "trigger": "use-emote",
+     "headScene": 3,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "speakers": [
+      "SYSTEM"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 GaiUsa402::onEmote, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4929",
+       "reference (Sapphire 3.3 GaiUsa402::Scene00003Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4937"
+      ],
+      "note": "scene 3 = landscape camera LOC_POS_CAM1 (Level 4334898) + SystemTalk TEXT_GAIUSA402_00744_SYSTEM_000_010; chain puts EOBJECT0 (2001957 指定地點) on scene 3 and the reference plays Scene00003 on emote EmoteLookout in Seq1, then SeqFinish. Which event carries the emote (the EObj event or the player range event ACTOR1) is OPEN"
+     },
+     "placement": {
+      "territoryId": 152,
+      "levelRow": 4269047
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001957,
+     "name": "指定地點",
+     "territoryId": 152,
+     "levelRow": 4269047,
+     "position": [
+      190.5708,
+      8.8002,
+      187.7554
+     ],
+     "radius": 0.992,
+     "evidence": "client-layout",
+     "layoutInstanceId": 4269047,
+     "yaw": -4.7922134e-05,
+     "layer": "QST_GaiUsa402"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "rows": [
+      {
+       "levelId": 4323366,
+       "territoryId": 152,
+       "position": [
+        190.541,
+        -2.677,
+        187.766
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "從科姆希奧處接受了若干委託。首先，前往風精靈暫留地的東邊，在科姆希奧標註的印記上，做情感動作「張望」。",
+   "presentEnpc": [
+    {
+     "enpcBaseId": 1007651,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    },
+    {
+     "enpcBaseId": 1007652,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    },
+    {
+     "enpcBaseId": 1007653,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    }
+   ],
+   "emoteIds": [
+    22
+   ],
+   "emoteNames": {
+    "22": "張望"
+   },
+   "eventRange": {
+    "define": "EVENTRANGE0",
+    "levelRow": 4323294,
+    "object": 5000000,
+    "type": 49,
+    "territoryId": 152,
+    "mapId": 5,
+    "position": [
+     190.58,
+     9.379,
+     187.755
+    ],
+    "radius": 1.0,
+    "listenerRow": 1,
+    "evidence": "client-sheet listener row 1 (5010000, conditionType 4, conditionValue 4323294) + TC Level row [MEASURED]"
+   }
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000168,
+     "name": "沃爾賽勒",
+     "territoryId": 132,
+     "levelRow": 1141151,
+     "position": [
+      -75.481,
+      -0.501,
+      -5.07
+     ],
+     "evidence": "client-sheet (TC Level row 1141151 Type 8 Object 1000168; ENpcResident 1000168 name) [e27 blk-msq-missing, MEASURED]"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給雙蛇黨統合司令部的沃爾賽勒",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 7,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 8,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000168,
+     "actorDefine": "ACTOR5",
+     "actorName": "沃爾賽勒",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 8,
+       "playAfter": 7,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the client Lua; reference Scene00007Return result(0) == 1 -> Scene00008)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000596,
+       "name": "風精靈族的親筆信",
+       "count": 1,
+       "evidence": "client-lua-static GetNpcTradeItemInfo {1=ITEM0, 2=1} for SEQ_FINISH / ACTOR5; EventItem sheet name"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "speakers": [
+      "VORSAILE"
+     ],
+     "emptyHandlers": [],
+     "cutscenes": [],
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: listener rows (work/quest-data/cache/records.json listenerParamsRaw, client-sheet) merged with the IsAcceptEvent hook order of data/story/scenes/<q>.json; consecutive OnScene numbers per accepting (seq, actor); scene count matches exactly",
+       "reference (Sapphire 3.3 GaiUsa402::onTalk, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4928",
+       "reference (Sapphire 3.3 GaiUsa402::Scene00007Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4945",
+       "reference (Sapphire 3.3 GaiUsa402::Scene00008Return, not TC 7.3): work/world-evidence-pack/v2/research_completion/rewards_scripts/normalized/sapphire_quest_methods_all.jsonl:4947"
+      ],
+      "note": "scene 7 NpcTrade of ITEM0 2000596 x1 (GetNpcTradeItemInfo for SEQ_FINISH / ACTOR5); scene 8 QuestReward -> QuestCompleted, otherwise CancelNpcTrade"
+     },
+     "placement": {
+      "territoryId": 132,
+      "levelRow": 1141151
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "觀察到了被精煉的風精靈族。前往格里達尼亞的雙蛇黨統合司令部，將〔…〕交給沃爾賽勒大牙佐。",
+   "presentEnpc": [
+    {
+     "enpcBaseId": 1007651,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    },
+    {
+     "enpcBaseId": 1007652,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    },
+    {
+     "enpcBaseId": 1007653,
+     "name": "",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "evidence": "no TC Level row (Type 8) for this ENpc: placement OPEN"
+    }
+   ]
+  }
+ ],
+ "rewards": {
+  "gil": 1201,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet (TC Quest row 66280: gil Column1389)"
+ },
+ "sceneDispatch": "e27-inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": 67,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "C",
+ "sceneMapFile": "trial/scenes/66280.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "trial": {
+  "switch": "OF_SYLPH_LETTER",
+  "requires": "OF_QUEST_TRIAL=66280,66282",
+  "source": "e27-blk-msq-missing",
+  "unverified": [
+   "OPEN: range shape, emote event owner and camera timing."
+  ]
+ }
+}

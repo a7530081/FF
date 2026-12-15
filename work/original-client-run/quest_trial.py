@@ -637,6 +637,17 @@ def apply(plans, log=None, root=None):
                     [(s['seq'],s.get('questBattleId')) for s in q['steps'] if s['type']=='quest-battle']!=[(2,45)]):
                 log('TRIAL 65879 needs the camp ambush and bound QB45')
                 continue
+        if qid in (66280,66282):
+            required=('OF_SYLPH_LETTER','OF_QUEST_EMOTE','OF_SCENES_NEW','OF_QUEST_VARS',
+                      'OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or not {66280,66282}.issubset(ids())
+                    or not all(os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes',f'{i}.json')) for i in (66280,66282))
+                    or [(s['seq'],s.get('arrivalTerritory'),[r.get('actorId') for r in s['interactions']],
+                         [r.get('scene') for r in s['scenes']]) for s in q['steps'] if s['type']=='station-proof']
+                        !=([(1,None,[2001957],[3])] if qid==66280 else [(2,212,[5020000],[3])])):
+                log('TRIAL sylph letter needs the emote, trade and both scene files')
+                continue
         if qid==66050:
             if (any(os.environ.get(k)!='1' for k in ('OF_DUTY_TOTO_TRIAL','OF_DUTY','OF_SCENES_NEW'))
                     or os.environ.get('OF_DUTY_COMBAT')=='0'
@@ -700,6 +711,8 @@ def apply(plans, log=None, root=None):
                 continue  # The waiting point opens the prompt. Only the battle host can credit victory.
             if qid==65951 and st['seq']==2 and q['trial'].get('shipParts'):
                 continue  # Pickup and ambush notices are driven by the host receipt.
+            if (qid,st['seq']) in ((66280,1),(66282,2)):
+                continue  # Targetless lookout and territory arrival are not NPC dialogue.
             if qid==66050 and st['seq'] in (2,3):
                 continue  # Duty clear and return scene, never generic NPC credit.
             if qid==69398 and st['seq'] in (2,4):

@@ -300,6 +300,7 @@ class QuestMirror:
 
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
                 (q in _REPORT_ITEMS and os.environ.get(_report_switch(q))=='1') or
+                (q==66280 and os.environ.get('OF_SYLPH_LETTER')=='1') or
                 (q==69396 and os.environ.get('OF_KEEPSAKE')=='1') or
                 (q==66255 and os.environ.get('OF_SUPPLY')=='1') or
                 (q==69394 and os.environ.get('OF_MUSHROOMS')=='1') or
@@ -1102,6 +1103,35 @@ _COMPANY_NPCS={
     66218:(1004883,4148861,130,1002391,3643460,18)}
 
 
+def _letter_route(flow,s,seq):
+    qid=s.handler
+    row={(66280,0):(152,1000580,1146516,[0,1]),(66280,255):(132,1000168,1141151,[7,8]),
+         (66282,0):(132,1000168,1141151,[0,1]),(66282,1):(140,1003785,3985698,[2]),
+         (66282,2):(212,1006688,4259223,[3]),(66282,255):(212,1006688,4259223,[4])}.get((qid,seq))
+    active=flow.mirror.active.get(qid) or {}
+    if (not row or flow.table.territory!=row[0] or active.get('seq',0)!=seq or s.ctx.get('base')!=row[1]
+            or not (flow.plans.get(qid) or {}).get('trial') or os.environ.get('OF_SYLPH_LETTER')!='1'
+            or (not seq and not _available(flow.plans,flow.mirror,qid))
+            or s.target not in ((1<<32)|row[2],flow.table.entity_of.get(('npc',row[2])))):
+        return None
+    if qid==66280 and seq==255 and (active['vars'][1],active.get('reportTradeConfirmed')) not in ((16,0),(0,1000168)):
+        return None
+    return row
+
+
+def _lookout_feedback(flow,step):
+    if (flow.open or not flow.scene_docs or flow.table.territory!=152 or os.environ.get('OF_SYLPH_LETTER')!='1'
+            or not (flow.plans.get(66280) or {}).get('trial')
+            or (flow.mirror.active.get(66280) or {}).get('seq')!=255):
+        return
+    it=flow.scene_docs.interaction(66280,1,actor_id=2001957)
+    if not it or it['completesStep'] or [r['scene'] for r in it['playPlan']]!=[3]:
+        return
+    s=Session('Quest',66280,flow.player_id,ev_type=ep.EVENT_TYPE['Emote'],arg=22,quest=66280,seq=1)
+    flow._start(s,step)
+    flow._scene_begin(s,step,it,'lookout-feedback')
+
+
 def _toto_ready(flow,seq):
     return (flow.table.territory==153 and (flow.mirror.active.get(66050) or {}).get('seq',0)==seq
             and 66050 not in flow.mirror.completed and bool((flow.plans.get(66050) or {}).get('trial'))
@@ -1378,6 +1408,21 @@ class EventFlow:
                 return
             if trade:
                 op.update(scene=scene,instance=site,result=1)
+        if s.ctx.get('quest') in (66280,66282) and sst.rules:
+            qid,seq=s.handler,s.ctx['seq']
+            row=_letter_route(self,s,seq)
+            op=sst.rules[0]
+            trade=qid==66280 and seq==255 and (self.mirror.active.get(qid) or {}).get('reportTradeConfirmed')!=1000168
+            action='hand-over' if trade else {0:'accept',1:'talk',255:'complete'}.get(seq)
+            if (not row or len(sst.rules)!=1 or (op.get('questId'),op.get('op'),op.get('npc'))!=(qid,action,row[1])
+                    or (trade and (op.get('raw')!=[1] or op.get('items')!=[dict(eventItemId=2000596,count=1)]))):
+                self._finish(s,step,result=0)
+                return
+            op.update(seq=seq,instance=row[2],scene=8 if qid==66280 and action=='complete' else row[3][0])
+            if trade:
+                op.update(result=1,eventItem=2000596)
+            elif action=='complete':
+                op.update(choice=-1)
         if s.ctx.get('quest')==66050 and sst.rules:
             seq=s.ctx['seq']
             row=_toto_route(self,s,seq)
@@ -1822,6 +1867,13 @@ class EventFlow:
                     (msg.get('op'),e.get('seq'),active['vars'][1],active.get('reportTradeConfirmed'))!=expect):
                 self._finish(s,step,result=0)
                 return
+        if s.ctx.get('quest')==66280 and s.ctx['seq']==255 and not run.done:
+            active=self.mirror.active.get(66280) or {}
+            e=msg.get('entry') or {}
+            if ((msg.get('questId'),msg.get('op'),e.get('quest'),e.get('seq'))!=(66280,'hand-over',66280,255)
+                    or not active or (active['vars'][1],active.get('reportTradeConfirmed'))!=(0,1000168)):
+                self._finish(s,step,result=0)
+                return
         if s.ctx.get('quest')==66255 and s.ctx['seq']==255 and not run.done:
             active=self.mirror.active.get(66255) or {}
             e=msg.get('entry') or {}
@@ -2090,6 +2142,11 @@ class EventFlow:
                 if s.ctx.get('sceneMode')=='exchange' and scene==4 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
+                if handler in (66280,66282) and s.ctx.get('quest')==handler and (
+                        (scene in (0,7) and list(params)!=[1]) or (scene==2 and params)
+                        or (scene in (4,8) and list(params) not in ([1],[1,0],[1,0xffffffff]))):
+                    self._finish(s,step,result=0)
+                    return step
                 if handler==66050 and s.ctx.get('quest')==66050 and (
                         (scene==0 and list(params)!=[1]) or (scene==2 and params)
                         or (scene==5 and (len(params)!=2 or params[0]!=1 or params[1] not in (0,1,2,3)))):
@@ -2164,9 +2221,13 @@ class EventFlow:
         t = msg.get('type')
         if t == 'quest-update':
             e=msg.get('entry') or {}
+            lookout=(e.get('quest')==66280 and e.get('seq')==255 and msg.get('accepted',True)
+                     and (self.mirror.active.get(66280) or {}).get('seq')==1)
             danced=(e.get('quest')==66251 and e.get('seq')==255 and msg.get('accepted',True)
                     and (self.mirror.active.get(66251) or {}).get('seq')==3)
             self._apply_quest_msg(msg, step)
+            if lookout:
+                _lookout_feedback(self,step)
             if danced:
                 _contact_feedback(self,step,5,11)
             return step
@@ -2491,6 +2552,28 @@ class EventFlow:
                     it.update(headScene=6,scenes=it['scenes'][1:],playPlan=[dict(scene=6,playAfter=None,when=None)])
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,it['stepType'])
+            return
+        if qid in (66280,66282) and plan.get('trial'):
+            seq=act['seq'] if act else 0
+            row=_letter_route(self,s,seq)
+            if row and qid==66282 and seq==2:
+                s.ctx.update(mode='trial-arrival',quest=qid,seq=seq)
+                s.scenes=[dict(scene=3)]
+                self._play_next(s,step)
+                return
+            it=self.scene_docs.interaction(qid,seq,actor_id=base) if self.scene_docs and row else None
+            if (not it or any([p['scene'] for p in it[k]]!=row[3] for k in ('playPlan','scenes'))):
+                self._finish(s,step,result=0)
+                return
+            if qid==66280 and seq==255:
+                if [x.get('eventItemId') for x in it.get('tradeItems',[])]!=[2000596]:
+                    self._finish(s,step,result=0)
+                    return
+                it=dict(it,tradeItems=[dict(eventItemId=2000596,count=1)])
+                if act.get('reportTradeConfirmed')==1000168:
+                    it.update(headScene=8,scenes=it['scenes'][1:],playPlan=[dict(scene=8,playAfter=None,when=None)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,'letter')
             return
         if qid==66050 and plan.get('trial'):
             seq=act['seq'] if act else 0
@@ -3353,6 +3436,13 @@ class EventFlow:
                     step.notes.append('offer declined (return %s)' % (params,))
                     s.scenes = []
                 self._play_next(s, step)
+            elif mode=='trial-arrival' and s.handler==66282:
+                if (cur['scene']!=3 or params or self.table.territory!=212 or os.environ.get('OF_SYLPH_LETTER')!='1'
+                        or (self.mirror.active.get(66282) or {}).get('seq')!=2):
+                    self._finish(s,step,result=0)
+                    return
+                self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66282,seq=2,
+                                        scene=3,npc=0,listener=5020000,instance=96,result=1))
             elif mode=='trial-arrival' and s.handler==66050:
                 if cur['scene']!=4 or params or not _toto_ready(self,3):
                     self._finish(s,step,result=0)
@@ -3586,6 +3676,10 @@ class EventFlow:
             r = stn.on_other(self, d)
             if r is not None:
                 return r
+        if k=='Emote?' and d.get('handler')==66280 and d.get('emote')==22:
+            pending=self.open.get(66280)
+            if pending and pending.ctx.get('sceneMode')=='lookout-feedback':
+                return Step()
         if (k=='Emote?' and d.get('handler')==66251 and d.get('emote')
                 and d.get('target') in ((1<<32)|1146516,self.table.entity_of.get(('npc',1146516)))):
             step=Step()
@@ -3611,6 +3705,10 @@ class EventFlow:
         s.scenes = [dict(scene=7 if qid==66255 else 2)]
         self._play_next(s, step)
         return step
+
+    def letter_arrival(self):
+        if os.environ.get('OF_SYLPH_LETTER')=='1':
+            return self._trial_arrival(66282,212,2,3)
 
     def toto_arrival(self):
         if _toto_ready(self,3):

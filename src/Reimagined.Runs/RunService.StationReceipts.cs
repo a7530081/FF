@@ -142,6 +142,66 @@ public sealed partial class RunService
             return result;
         });
 
+    public static bool SylphLetterEnabled
+    {
+        get
+        {
+            if (!QuestRules.ReportTrades || !QuestVars.On || !QuestVars.SeedOn ||
+                Environment.GetEnvironmentVariable("OF_SYLPH_LETTER")!="1" ||
+                Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")!="1") return false;
+            var ids=(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")??"").Split(',',StringSplitOptions.TrimEntries);
+            return ids.Contains("66280") && ids.Contains("66282");
+        }
+    }
+
+    internal static bool SylphLetterReady(QuestDef q) => SylphLetterEnabled && q.IsTrial && IsReceiptStation(q) &&
+        q.Trade==null && q.Rewards is {Gil:1201,OptionalItems.Count:0} && q.Id switch
+        {
+            66280=>q.Step(255) is {Type:"report",TargetNpcs:[1000168],ReportTradeNpc:1000168} &&
+                q.Vars?.At(255)?.Items is [{EventItemId:2000596,Var:"UI8BH",Seed:1}] && q.Rewards.Items.Count==0,
+            66282=>q.Step(2)?.ArrivalTerritory==212 && q.Step(255) is {Type:"report",TargetNpcs:[1006688],ReportTradeNpc:0} &&
+                q.Rewards.Items is [{ItemId:30362,Count:33}],
+            _=>false
+        };
+
+    internal static readonly Proof SylphLook=new(new Stage(1,10,66280,1,152),1,true,
+        ActionKind.EmoteInRange,22,5010000,4323294);
+    internal static readonly Proof SandsEnter=new(new Stage(1,11,66282,2,212),1,true,
+        ActionKind.EnterTerritory,0,5020000,212);
+    internal static readonly Proof SandsScene=new(SandsEnter.Context,2,true,ActionKind.SceneFinished,3,5020000,96);
+
+    // These actions are dispatched by the host from an in-range emote, the
+    // authoritative zone change/login, and the end of the Sands scene.
+    public QuestOutcome SylphObjective(Operation op,string kind) =>
+        store.Mutate(op,new {kind="sylph-objective",op.CharacterId,action=kind},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            int id=kind=="lookout" ? 66280 : 66282;
+            if (QRules().Catalog.Find(id) is not {} q || !SylphLetterReady(q) ||
+                !log.Active.TryGetValue(id,out var p) || p.Seq!=(id==66280 ? 1 : 2) ||
+                p.Station is not {} journal || log.Completed.Contains(id))
+                return Refuse(kind,id,"sylph-not-current");
+            Proof? evidence=(kind,journal.History.Length) switch
+            {
+                ("lookout",0)=>SylphLook,
+                ("arrival",0)=>SandsEnter,
+                ("scene-finished",1) when journal.History[0]==SandsEnter=>SandsScene,
+                _=>null
+            };
+            if (evidence is not {} proof) return Refuse(kind,id,"wrong-sylph-stage");
+            var result=ApplyStationProof(q,p,journal,proof,kind);
+            if (!result.Accepted || p.Seq!=255) return result;
+            p.Station=journal with {History=[..journal.History,proof]};
+            if (id==66280)
+            {
+                p.Counters.Remove("UI8AL");
+                p.Counters["UI8BH"]=1;
+            }
+            return result with {Entry=QuestRules.View(id,p)};
+        });
+
     public static bool TotoEnabled => Environment.GetEnvironmentVariable("OF_DUTY_TOTO_TRIAL")=="1" &&
         Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
         Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -413,7 +473,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is 66050 or 66246 or 66255 or 66274 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66050 or 66246 or 66255 or 66274 or 66280 or 66282 or 69398 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||

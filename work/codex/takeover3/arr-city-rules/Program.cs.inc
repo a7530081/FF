@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,21 @@ if(limsaEnvoyOnly)
     File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
+}
+if(limsaBattleOnly && args[2]=="--letter")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=LetterCatalog(false);
+    int i=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,24);
+        No(start.QuestAccept(Op(),66280,1000580),"toto required");
+        start.QuestGrant(Op(),[66045,66279]);
+        LetterRun(job,cat,i++);
+    }
+    return;
 }
 if(limsaBattleOnly && args[2]=="--toto")
 {
@@ -825,7 +840,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?TotoCatalog(true):null;
+    var extension=copper?LetterCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -857,6 +872,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             SurveyRun(job4,extension!,routeIndex);
             PursuitRun(job4,extension!);
             TotoRun(job4,extension!,routeIndex);
+            LetterRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5648,6 +5664,146 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog LetterCatalog(bool chain)
+{
+    if(chain) TotoCatalog(true);
+    string[] gates=["OF_SYLPH_LETTER","OF_SCENES_NEW","OF_QUEST_EMOTE","OF_QUEST_VARS","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER"];
+    foreach(var k in gates.Concat(new[]{"OF_QUEST_VARS_SEED","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_RANGE"}))
+        Environment.SetEnvironmentVariable(k,"1");
+    var prior=chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"";
+    QuestCatalog Read(string label,string ids="66280,66282")
+    {
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",prior+ids);
+        return QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"letter-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    }
+    if(!chain)
+    {
+        void Disabled(QuestCatalog c,string label)=>Need(c.Find(66280)==null && c.Find(66282)==null,"letter needs "+label);
+        foreach(var k in gates.Append("OF_QUEST_VARS_SEED"))
+        {
+            Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_SEED"?"off":"0");
+            Disabled(Read(k),k);
+            Environment.SetEnvironmentVariable(k,"1");
+        }
+        Disabled(Read("only80","66280"),"both 80");
+        Disabled(Read("only82","66282"),"both 82");
+    }
+    var cat=Read("on");
+    Need(plain.Find(66280)==null && plain.Find(66282)==null && cat.Find(66280) is {IsTrial:true} &&
+        cat.Find(66282) is {IsTrial:true} && cat.Find(66283)!=null && cat.Find(66284)!=null,"letter and bridge");
+    return cat;
+}
+
+void LetterRun(string job,QuestCatalog cat,int index)
+{
+    const int look=66280,home=66282,elder=1000580,desk=1146516,recipient=1000168,table=1141151;
+    const int leader=1006688,room=4259223,bridge=1006196,post=4250571;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,24);
+    int zone=152;
+    var feet=new System.Numerics.Vector3(25.66f,-3.682f,209.979f);
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine){SylphLetterTrial=true,CurrentTerritory=()=>zone,TownPosition=()=>feet,FieldPosition=()=>zone is 132 or 212?null:feet};
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(int id,string op,int seq,int npc,int site,int scene,bool cancel=false,int item=0,int count=1,int listener=0,int result=1)
+    {
+        var req=new JsonObject {["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=site,["scene"]=scene,["choice"]=-1,["listener"]=listener,["cancelled"]=cancel,["result"]=result};
+        if(op=="hand-over")
+        {
+            req["eventItem"]=item;
+            req["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=count});
+            req["raw"]=new JsonArray(result);
+        }
+        var reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Letter(int item=2000596,int count=1,int result=1)=>Send(look,"hand-over",255,recipient,table,7,item:item,count:count,result:result);
+    bool Report(bool cancel=false)=>Send(look,"complete",255,recipient,table,8,cancel);
+    bool Film(int movie=96,int marker=5020000,bool cancel=false)=>Send(home,"scene-finished",2,0,movie,3,cancel,listener:marker);
+    Need(!Send(look,"accept",0,elder,desk,0,true) && Send(look,"accept",0,elder,desk,0),"letter offer");
+    No(s.QuestAccept(Op(),home,recipient),"letter first");
+    No(s.QuestEmote(Op(),look,elder,22),"look not a targeted emote");
+    Need(host.OnEmote(22,null)==null,"remote lookout");
+    var point=new System.Numerics.Vector3(190.58f,9.379f,187.755f);
+    feet=point;
+    zone=153;
+    Need(host.OnEmote(22,null)==null,"wrong lookout zone");
+    zone=152;
+    feet.X+=1.1f;
+    Need(host.OnEmote(22,null)==null,"outside lookout range");
+    feet=point;
+    Need(host.OnEmote(11,null)==null && Entry(look).Seq==1,"wrong gesture");
+    Reload();
+    Need(host.OnEmote(22,null)!=null && host.OnEmote(22,null)==null && Entry(look).Seq==255 &&
+        Entry(look).Vars[1]==16,"lookout once and letter seeded");
+    Reload();
+    Need(!Letter(),"remote delivery");
+    zone=132;
+    feet=new(-75.481f,-.501f,-5.07f);
+    Need(!Report() && !Letter(2000595) && !Letter(count:2) && !Letter(result:0) && Letter() &&
+        !Letter() && !Report(true),"one letter before report");
+    Reload();
+    Need(!Letter() && Report() && (long?)reward?["gil"]==1201 && !Report(),"letter reward");
+    Need(Send(home,"accept",0,recipient,table,0),"return offer");
+    zone=212;
+    Need(!host.OnSylphArrival() && !Film(),"meet Tataru first");
+    zone=140;
+    feet=new(-489.803f,21.489f,-381.96f);
+    Need(!Send(home,"talk",1,1003785,3985699,2) && Send(home,"talk",1,1003785,3985698,2) &&
+        !host.OnSylphArrival() && !Film(),"Tataru at Vesper Bay");
+    var rooms=RoomWarpHost.Load(root,true);
+    void Door(int row,long site)
+    {
+        var door=rooms.Records.Single(x=>x.WarpRow==row);
+        var state=new RoomWarpState(zone,door.Position,false,false,false,false,false,s.GetQuestSnapshot(Op()).Completed.ToHashSet());
+        var arrival=rooms.Resolve(state,row,door.InstanceId,manorMaps);
+        Need(door.InstanceId==site && arrival.Ok && arrival.Record!.DestTerritory==212,"Sands door "+row+" "+arrival.Reason);
+        zone=212;
+        feet=door.Dest;
+    }
+    Door(131088,4148333);
+    Need(!Film() && host.OnSylphArrival() && !Send(home,"complete",255,leader,room,4),"arrival before film");
+    Reload();
+    Need(!Film(240) && !Film(marker:5010000) && !Film(cancel:true) && Entry(home).Seq==2,"reject wrong and cancelled film");
+    Need(Film() && !Film() && Entry(home).Seq==255,"scene 3 once");
+    Reload();
+    Door(131090,4146647);
+    feet=new(39.315f,1.215f,.823f);
+    Need(!Send(home,"complete",255,leader,room,4,true) && Send(home,"complete",255,leader,room,4) &&
+        (long?)reward?["gil"]==1201 && (int?)reward?["items"]?[0]?["item"]==30362 &&
+        (int?)reward?["items"]?[0]?["qty"]==33 && !Send(home,"complete",255,leader,room,4),"33 tickets once");
+    Reload();
+    Need(Send(66283,"accept",0,leader,room,0),"bridge work");
+    zone=130;
+    feet=new(-141.637f,4.1f,-114.663f);
+    Need(Send(66283,"talk",1,1004576,4101490,1),"Swift");
+    zone=145;
+    var office=new System.Numerics.Vector3(-63.951f,-20.296f,-5.112f);
+    feet=office;
+    Need(Send(66283,"complete",255,bridge,post,2) && (long?)reward?["gil"]==1201 &&
+        Send(66284,"accept",0,bridge,post,0),"merchant assignment");
+    System.Numerics.Vector3[] shopsAt=[new(-29.332f,-10.5f,-7.525f),new(14.511f,-5.962f,7.458f),new(-90.929f,-29.46f,-58.846f)];
+    int done=0;
+    foreach(char c in new[]{"012","021","102","120","201","210"}[index%6])
+    {
+        int i=c-'0';
+        feet=shopsAt[i];
+        bool Talk()=>Send(66284,"talk",1,1006204+i,4250572+i,2+2*i);
+        Need(Talk() && !Talk() && Entry(66284).Seq==(++done==3?255:1),"distinct merchants");
+        Reload();
+    }
+    feet=office;
+    Need(Send(66284,"complete",255,bridge,post,8),"bridge report");
+    Reload();
+    Need(new[]{look,home,66283,66284}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"letter route persisted");
+    Console.WriteLine($"PASS Letter {job} lookout, letter, scene, tickets and three merchants");
 }
 
 QuestCatalog TotoCatalog(bool chain)
