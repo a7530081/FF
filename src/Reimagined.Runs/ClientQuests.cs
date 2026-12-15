@@ -176,6 +176,7 @@ public sealed class QuestCatalog
         capability=="eobj-interact" && q is {Id:66047,IsTrial:true} ? QuestRules.SpeechReady(q) :
         capability=="eobj-interact" && q is {Id:66158,IsTrial:true} ? LeafletReady(q) :
         capability=="eobj-interact" && q is {Id:66156,IsTrial:true} ? BurialReady(q) :
+        capability=="instance-duty" && q is {Id:65611,IsTrial:true} ? QuestRules.SnowReady(q) :
         capability=="instance-duty" && q is {Id:65781 or 66213 or 66196,IsTrial:true}
             ? Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
               (q.Id==66196
@@ -463,6 +464,9 @@ public sealed class QuestProgress
     public int AcceptJob { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DutyReturnReceipt? PendingDutyReturn { get; set; }
+    public string? SnowRegistration { get; set; }
+    public int SnowInstance { get; set; }
+    public bool SnowReturned { get; set; }
     // Only a running server attempt can produce a receipt. Reload permits a new attempt.
     [System.Text.Json.Serialization.JsonIgnore]
     internal Duel89? CurrentDuel { get; set; }
@@ -704,6 +708,21 @@ public sealed class QuestRules(QuestCatalog catalog)
             s.TargetEobjPlacements.SetEquals([(2004651+s.Seq,s.Seq==4 ? 5033631 : 5033625+s.Seq)])) &&
         q.Rewards is {Gil:517,Items:[{ItemId:9331,Count:1}],OptionalItems:[{ItemId:7324,Count:1},
             {ItemId:7334,Count:1},{ItemId:7344,Count:1},{ItemId:5825,Count:2}]};
+
+    public static bool SnowEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_SNOW")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        QuestBattlePrompt.TrialSelected("65611");
+
+    internal static bool SnowReady(QuestDef q) => q.Id==65611 && q.IsTrial && SnowEnabled &&
+        q.Previous.SequenceEqual([65610]) && q.IssuerNpc==1006444 && q.ReceiverNpc==1009996 && q.Trade==null &&
+        q.InstanceCfcIds.SequenceEqual([27]) &&
+        q.Steps is [{Seq:0,Type:"accept",TargetNpcs:[1006444]}, {Seq:1,Type:"talk",TargetNpcs:[1010001]},
+            {Seq:2,Type:"talk",TargetNpcs:[1009996]}, {Seq:3,Type:"talk",TargetNpcs:[1010054]},
+            {Seq:4,Type:"instance-entry",DutyClearCfcId:27},
+            {Seq:5,Type:"instance-entry",DutyClearCfcId:null,ArrivalTerritory:155},
+            {Seq:255,Type:"report",TargetNpcs:[1009996]}] &&
+        q.Rewards is {Gil:2908,Items:[],OptionalItems:[]};
 
     public static bool ScribeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_SCRIBE")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -982,6 +1001,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66995 && !RunService.FrostReady(q)) return "frost-unavailable";
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
+        if (q.Id==65611 && q.IsTrial && !SnowReady(q)) return "snow-unavailable";
         if (q.Id==65588 && !ScribeReady(q)) return "scribe-unavailable";
         if (q.Id==66996 && !UniformsReady(q)) return "uniforms-unavailable";
         if (q.Id==66993 && !RecruitmentReady(q)) return "recruitment-unavailable";
@@ -1972,6 +1992,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || (p.Seq,npc) is not ((1,1010001) or (2,1009996) or (3,1010054))))
+            return (false,"invalid-snow-talk",null);
         if (q.Id==65588 && (!ScribeReady(q) || (p.Seq,npc) is not ((1,1010078) or (2,1009959))))
             return (false,"invalid-scribe-talk",null);
         if (q.Id==66996)
@@ -2746,6 +2768,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
+        if (q.Id==65611 && q.IsTrial && (!SnowReady(q) || p.Seq!=255 || npc!=1009996 || !p.SnowReturned ||
+            p.SnowRegistration==null || p.SnowInstance<=0 || p.PendingDutyReturn!=null)) return "snow-incomplete";
         if (q.Id==65588 && (!ScribeReady(q) || p.Seq!=255 || npc!=1008700)) return "scribe-incomplete";
         if (q.Id==66996 && (!UniformsReady(q) || p.Seq!=255 || npc!=1008969)) return "uniforms-incomplete";
         if (q.Id==66993 && (!RecruitmentReady(q) || p.Seq!=255 || npc!=1009021)) return "recruitment-incomplete";

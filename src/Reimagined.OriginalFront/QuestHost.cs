@@ -908,6 +908,33 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    internal bool SnowTrial { get; init; }
+    internal Func<bool>? SnowOutsideDuty { get; init; }
+
+    private bool SnowSite(string action,JsonObject m)
+    {
+        if (!SnowTrial || !QuestRules.SnowEnabled || CurrentTerritory?.Invoke()!=155 ||
+            SnowOutsideDuty?.Invoke()!=true || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null || (int?)m["eobj"] is not (null or 0) ||
+            (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (action=="scene-finished")
+            return seq==5 && I("scene")==26 && I("listener")==5020000 && I("instance")==1062 && I("npc")==0;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",0,1006444,4261568,0)=>new(-432.944f,233.448f,-199.634f),
+            ("talk",1,1010001,5036005,2)=>new(-915.221f,229.357f,-3.159f),
+            ("talk",2,1009996,5036018,8)=>new(-902.586f,229.206f,-9.69f),
+            ("talk",3,1010054,5041719,14)=>new(-916.655f,229.328f,-6.394f),
+            ("complete",255,1009996,5036018,27) when (int?)m["choice"]==-1=>new(-902.586f,229.206f,-9.69f),
+            _=>null
+        };
+        return site is {} target && FieldPosition?.Invoke() is {} feet &&
+            System.Numerics.Vector3.DistanceSquared(feet,target)<=36 &&
+            (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65611 && e.Seq==seq));
+    }
+
     internal bool ScribeTrial { get; init; }
 
     private bool ScribeSite(string action,JsonObject m)
@@ -1519,6 +1546,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==65605 && name!="abandon" && !TraitorSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-traitor-site",null,false,false,null,[]),
                         "interact" when q==65605 => runs.QuestInteract(op("traitor-site"),q,I("eobj"),I("instance"),I("eventAction")),
+                        _ when q==65611 && name!="abandon" && !SnowSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-snow-site",null,false,false,null,[]),
+                        "scene-finished" when q==65611 => runs.SnowScene(op("snow-scene"),155),
                         _ when q==65588 && name!="abandon" && !ScribeSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-scribe-site",null,false,false,null,[]),
                         _ when q==66996 && name!="abandon" && !UniformsSite(name,m) =>

@@ -1346,7 +1346,25 @@ _FOURTH_NPCS={
     255:(351,1010078,5033980,[40]),
 }
 _TRAITOR_NPCS={0:(155,1006444,4261568,[0,1]),255:(155,1006444,4261568,[25])}
-_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS}
+_SNOW_NPCS={0:(155,1006444,4261568,[0,1]),1:(155,1010001,5036005,[2]),
+            2:(155,1009996,5036018,[8]),3:(155,1010054,5041719,[14]),255:(155,1009996,5036018,[27])}
+
+
+def _snow_clip(it,scene,clip):
+    return (it and [x.get('scene') for x in it['playPlan']]==[scene]
+            and [x.get('scene') for x in it['scenes']]==[scene]
+            and not it['scenes'][0].get('fadeOutWithoutFadeIn')
+            and [c.get('id') for c in it['scenes'][0].get('cutscenes',[])]==[clip])
+
+
+def _snow_return(flow):
+    active=flow.mirror.active.get(65611) or {}
+    return (flow.table.territory==155 and active.get('seq')==5 and 65611 not in flow.mirror.completed
+            and (flow.plans.get(65611) or {}).get('trial') and flow.scene_docs
+            and _snow_clip(flow.scene_docs.interaction(65611,5,actor_id=5020000,trigger='duty-entry'),26,612))
+
+
+_TRIAL_DIALOGUES={69415:_MISSION_NPCS,66728:_WHITE_TRAIL_NPCS,66882:_THEFT_NPCS,66883:_INQUIRY_NPCS,66888:_CARAVAN_NPCS,66895:_GATE_NPCS,66979:_UNREST_NPCS,69419:_UPRISING_NPCS,66993:_RECRUITMENT_NPCS,66995:_FROST_NPCS,66996:_UNIFORM_NPCS,65588:_SCRIBE_NPCS,65589:_FOURTH_NPCS,65605:_TRAITOR_NPCS,65611:_SNOW_NPCS}
 
 
 def _trial_dialogue_site(flow,s,seq):
@@ -3459,6 +3477,10 @@ class EventFlow:
                 return
             st=self.plans.step(qid,seq)
             it=scene_interaction(self.scene_docs,qid,st,base) if row else None
+            if qid==65611 and it and (any(sc.get('fadeOutWithoutFadeIn') for sc in it['scenes'])
+                    or (seq==2 and not _snow_clip(it,8,611))):
+                self._finish(s,step,result=0)
+                return
             if qid==65588 and seq in (2,255) and it:
                 # The original scene map put cutscene 606 on a bystander. Only use the corrected binding.
                 if [c.get('id') for sc in it['scenes'] for c in sc.get('cutscenes',[])]!=[606 if seq==2 else 607]:
@@ -4554,6 +4576,12 @@ class EventFlow:
                     return
                 self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=66337,seq=3,
                                         scene=4,npc=0,listener=5020000,instance=1040,result=1))
+            elif mode=='trial-arrival' and s.handler==65611:
+                if cur['scene']!=26 or params or not _snow_return(self):
+                    self._finish(s,step,result=0)
+                    return
+                self._rules(s,step,dict(type='quest-op',op='scene-finished',questId=65611,seq=5,
+                                        scene=26,npc=0,listener=5020000,instance=1062,result=1))
             elif mode=='trial-arrival' and s.handler==66050:
                 if cur['scene']!=4 or params or not _toto_ready(self,3):
                     self._finish(s,step,result=0)
@@ -4896,6 +4924,10 @@ class EventFlow:
     def manor_arrival(self):
         if os.environ.get('OF_DUTY_MANOR_TRIAL')=='1':
             return self._trial_arrival(66337,148,3,4)
+
+    def snow_arrival(self):
+        if _snow_return(self):
+            return self._trial_arrival(65611,155,5,26)
 
     def toto_arrival(self):
         if _toto_ready(self,3):

@@ -464,7 +464,8 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         ScribeRun(pair.Item1,variant);
         FourthRun(pair.Item1,variant);
         TraitorRun(pair.Item1,variant);
-        StrikeRun(pair.Item1,variant++);
+        StrikeRun(pair.Item1,variant);
+        SnowRun(pair.Item1,variant++);
     }
     return;
 }
@@ -6456,6 +6457,115 @@ void UndergroundRun(string job,int variant)
         UprisingRun(job,variant,false);
     }
     finally {foreach(var kv in old) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void SnowRun(string job,int index)
+{
+    const int q=65611;
+    string[] keys=["OF_SNOW","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_DUTY","OF_DUTY_COMBAT"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65611");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"snow-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe snow "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        var dir=Path.Combine(root,"data/original-client/duties");
+        var contracts=new DutyQuestResults(Path.Combine(dir,"result-contracts"));
+        Need(!DutyCatalog.Load(dir).Duties.ContainsKey(27) && plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"snow opt-in");
+        var duty=DutyCatalog.Load(dir,false,snowTrial:true).Duties[27];
+        Need(duty.Entrance is [116.4167,-9.6654,114.2408],"snow entrance candidate changed");
+        var s=Fresh(job,cat,null,true);
+        s.AttachSnowResults(contracts);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65610),"strike required");
+        int zone=155;
+        bool outside=true;
+        var feet=new System.Numerics.Vector3(-432.944f,233.448f,-199.634f);
+        var receiver=new System.Numerics.Vector3(-902.586f,229.206f,-9.69f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            SnowTrial=true,SnowOutsideDuty=()=>outside,CurrentTerritory=()=>zone,FieldPosition=()=>feet
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);s.AttachSnowResults(contracts);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q).Seq;
+        JsonNode? reply=null;
+        bool Send(int seq,int npc,int row,int scene,bool cancel=false,int pick=-1)
+        {
+            var req=new JsonObject{["type"]="quest-op",["op"]=seq switch{0=>"accept",5=>"scene-finished",255=>"complete",_=>"talk"},
+                ["questId"]=q,["seq"]=seq,["npc"]=npc,["instance"]=row,["scene"]=scene,
+                ["choice"]=pick,["result"]=1,["cancelled"]=cancel};
+            if(seq==5) req["listener"]=5020000;
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        DutySession Attempt(int id)=>new(duty,id,DutyParty.Plan(4,job switch{"GLA" or "MRD"=>"tank","CNJ"=>"healer",_=>"damage"})!,
+            (155,-916.655,229.328,-6.394,0));
+        bool Back()=>Send(5,0,1062,26);
+        bool Report()=>Send(255,1009996,5036018,27);
+        Need(!Send(0,1006444,4261568,0,true) && Send(0,1006444,4261568,0),"snow offer "+reply);
+        void Talk(int seq,int npc,int row,int scene,System.Numerics.Vector3 pos)
+        {
+            Reload();
+            Need(Seq()==seq && !s.RegisterSnow(Op(),Attempt(100)) && !Send(seq,npc,row,scene),"snow early "+seq);
+            feet=pos;
+            Need(!Send(seq,npc,row+1,scene) && !Send(seq,npc,row,scene,true) && !Send(seq,npc,row,scene+1) &&
+                Send(seq,npc,row,scene),"snow talk "+seq+" "+reply);
+            Need(!Send(seq,npc,row,scene),"snow duplicate");
+        }
+        Talk(1,1010001,5036005,2,new(-915.221f,229.357f,-3.159f));
+        Talk(2,1009996,5036018,8,receiver);
+        Talk(3,1010054,5041719,14,new(-916.655f,229.328f,-6.394f));
+        Reload();
+        Need(Seq()==4 && !Back(),"snow no result");
+        No(s.QuestDutyCleared(Op(),27),"snow bare notice");
+        var foreign=Attempt(101);
+        Need(foreign.Enter(1)==null && !foreign.DirectorCleared(101,1062,27) && !s.RegisterSnow(Op(),foreign),"snow foreign");
+        var withdrawn=Attempt(102);
+        Need(s.RegisterSnow(Op(),withdrawn) && withdrawn.Leave()==null,"snow withdraw");
+        No(s.SnowClear(Op(),withdrawn,1062,102),"snow withdrawn");
+        var stale=Attempt(103);
+        Need(s.RegisterSnow(Op(),stale) && stale.Enter(3)==null && stale.DirectorCleared(103,1062,27),"snow old result");
+        Reload();
+        var run=Attempt(103);
+        Need(s.RegisterSnow(Op(),run) && run.Enter(10)==null && run.Wipe()==null,"snow retry");
+        No(s.SnowClear(Op(),stale,1062,103),"snow reused instance, old registration");
+        outside=false;
+        zone=1062;
+        Need(!run.DirectorCleared(103,1063,27) && !run.DirectorCleared(103,1062,32) &&
+            !run.DirectorCleared(102,1062,27) && run.BossDown(3038)!=null,"snow invalid signal");
+        No(s.SnowClear(Op(),run,1062,103),"snow wipe");
+        Need(run.DirectorCleared(103,1062,27) && !run.DirectorCleared(103,1062,27),"snow simulated director");
+        No(s.SnowClear(Op(),run,1062,102),"snow wrong session");
+        No(s.SnowClear(Op(),run,155,103),"snow wrong territory");
+        Yes(s.SnowClear(Op(),run,1062,103),"snow clear");
+        No(s.SnowClear(Op(),run,1062,103),"snow replay");
+        Need(run.Leave()==null && Seq()==5,"snow leave");
+        Reload();
+        Need(!Back(),"snow still inside");
+        zone=155;
+        Need(!Back(),"snow still in duty");
+        outside=true;
+        feet=receiver;
+        Need(!Report() && !Send(5,0,1063,26) && !Send(5,0,1062,26,true) && Back(),"snow return "+reply);
+        Reload();
+        Need(Seq()==255 && !Back() && !Send(255,1009996,5036018,27,pick:1) && Report(),"snow award "+reply);
+        Need((long?)reply?["reward"]?["gil"]==2908,"snow gil "+reply);
+        Reload();
+        Need(!Report() && s.GetQuestSnapshot(Op()).Completed.Contains(q),"snow duplicate award");
+        Console.WriteLine($"PASS Snow {job} through 65611 simulated director, no live combat");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void StrikeRun(string job,int index)

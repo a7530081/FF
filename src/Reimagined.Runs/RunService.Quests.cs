@@ -19,6 +19,64 @@ public sealed partial class RunService
 
     public void AttachQuests(QuestCatalog quests, ShopCatalog? shops = null) { questRules = new QuestRules(quests); shopCatalog = shops; }
 
+    // Offline only. No live CFC 27 registration or client-originated clear.
+    private DutyQuestResults? snowResults;
+    public void AttachSnowResults(DutyQuestResults results) => snowResults=results;
+
+    public bool RegisterSnow(Operation op,DutySession session)
+    {
+        if (snowResults==null || session is not {Phase:DutyPhase.Registered,Instance:>0,
+            Duty:{Cfc:27,Territory:1062,UnlockQuest:65611,TotalPlayers:4,Bosses.Count:0}} ||
+            session.SnowRegistration!=null && session.SnowRegistration!=op.Id) return false;
+        bool bound=store.Mutate(op,new {kind="snow-registration",op.CharacterId,session.Instance},state =>
+        {
+            var log=LogOf(Own(state,op));
+            if (QRules().Catalog.Find(65611) is not {} q || !QuestRules.SnowReady(q) ||
+                log.Completed.Contains(65611) || log.Active.GetValueOrDefault(65611) is not
+                    {Seq:4,PendingDutyReturn:null,SnowReturned:false} p) return false;
+            p.SnowInstance=session.Instance;
+            p.SnowRegistration=op.Id;
+            return true;
+        });
+        if (bound) session.SnowRegistration=op.Id;
+        return bound;
+    }
+
+    public QuestOutcome SnowClear(Operation op,DutySession session,int observedTerritory,int observedInstance) =>
+        store.Mutate(op,new {kind="snow-clear",op.CharacterId,session.Instance,session.SnowRegistration,observedTerritory,observedInstance},state =>
+        {
+            var log=LogOf(Own(state,op));
+            var catalog=QRules().Catalog;
+            if (snowResults==null || catalog.Find(65611) is not {} q || !QuestRules.SnowReady(q) ||
+                session is not {Phase:DutyPhase.Cleared,Duty:{Cfc:27,Territory:1062,UnlockQuest:65611,TotalPlayers:4,Bosses.Count:0}} ||
+                log.Completed.Contains(65611) || log.Active.GetValueOrDefault(65611) is not
+                    {Seq:4,PendingDutyReturn:null,SnowReturned:false,SnowRegistration:not null} p ||
+                p.SnowRegistration!=session.SnowRegistration || p.SnowInstance!=observedInstance)
+                return Refuse("duty-cleared",65611,"snow-clear-required");
+            // Isolate this registration from any other quest waiting for CFC 27.
+            var only=new ClientQuestLog();
+            only.Active.Add(65611,p);
+            var moved=snowResults.Apply(catalog,only,session,observedTerritory,observedInstance);
+            if (moved.Count!=1) return Refuse("duty-cleared",65611,"snow-result-required");
+            return new QuestOutcome("duty-cleared",65611,true,null,moved[0].Entry,false,false,null,[moved[0].Entry]);
+        });
+
+    public QuestOutcome SnowScene(Operation op,int observedTerritory) =>
+        store.Mutate(op,new {kind="snow-scene",op.CharacterId,observedTerritory},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            var catalog=QRules().Catalog;
+            if (snowResults==null || catalog.Find(65611) is not {} q || !QuestRules.SnowReady(q) ||
+                log.Completed.Contains(65611) || log.Active.GetValueOrDefault(65611) is not
+                    {Seq:5,SnowInstance:>0,SnowRegistration:not null,SnowReturned:false} p ||
+                snowResults.ArrivedAfterDuty(catalog,log,65611,p.SnowInstance,observedTerritory) is not {} entry)
+                return Refuse("scene-finished",65611,"snow-return-required");
+            p.SnowReturned=true;
+            return new QuestOutcome("scene-finished",65611,true,null,entry,false,false,null,[]);
+        });
+
     // Codex K1 wiring: reads only active, uncredited members; does not invent missing placement coordinates.
     public List<StoryQuestSpawn> QuestFieldSpawns(Operation operation) => store.Mutate(operation,
         new { kind = "quest-field-spawns", operation.CharacterId }, state =>
@@ -231,6 +289,7 @@ public sealed partial class RunService
         if(recovery && (!station || !QuestRules.ReportTrades || q.Step(255)?.ReportTradeNpc!=1003929 ||
             Environment.GetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES")!="1"))
             return Refuse("accept",questId,"recovery-not-configured");
+        if (q.Id==65611 && snowResults==null) return Refuse("accept",questId,"snow-not-configured");
         bool camp=q.Id==66157 && q.IsTrial;
         if (camp && (!station || !CampReady)) return Refuse("accept",questId,"camp-not-configured");
         bool beacon=q.Id==66292 && q.IsTrial;
