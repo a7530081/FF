@@ -30,6 +30,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public Func<System.Numerics.Vector3?>? FieldPosition { get; set; }
     public Func<int>? CurrentTerritory { get; set; }
     public bool StationEventEnemies { get; set; }
+    internal bool LimsaRescueTrial { get; init; }
+    // The entire rescue chain stays in Middle La Noscea. Never trust a zone supplied by the request.
+    internal static bool OutsideRescueZone(bool trial, int quest, string operation, Func<int>? territory) =>
+        trial && quest == 66002 && operation is "accept" or "emote" or "talk" or "interact" or "hand-over" or "complete"
+        && territory?.Invoke() != 134;
     public Func<int, int, int, int, int, int, QuestOutcome>? StationBattleEnter { get; set; }
     /// <summary>E28 qb-entry-ct9003: quest-op "battle-check" (questId, questBattleId, npc, eobj, instance), side-effect free (StationTrial.BattleCheck);
     /// set together with StationBattleEnter. Without it the op stays "unknown-op".</summary>
@@ -133,6 +138,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when OutsideRescueZone(LimsaRescueTrial, q, name, CurrentTerritory) =>
+                            new QuestOutcome(name, q, false, "wrong-rescue-zone", null, false, false, null, []),
                         "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
                         "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance"), I("eventItem")),
@@ -285,6 +292,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         {
             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
             {
+                if (OutsideRescueZone(LimsaRescueTrial, a.Quest, "emote", CurrentTerritory)) continue;
                 var o = runs.QuestEmote(op("quest-emote"), a.Quest, npc, emote);
                 if (o.Accepted && o.Entry is { } e) { RefreshSpawns(); say($"quests: emote {emote} at {npc} -> quest {a.Quest} seq {e.Seq}"); return new { type = "quest-update", entry = Entry(e) }; }
             }

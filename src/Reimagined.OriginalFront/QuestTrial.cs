@@ -96,6 +96,13 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids.OrderBy(id => id == 65645))
         {
+            if (id==66002 && (new[]{"OF_SCENES_NEW","OF_QUEST_EMOTE","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE","OF_QUEST_VARS"}
+                    .Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66002.json"))))
+            {
+                say("QUEST TRIAL: 66002 requires rescue scenes, emote, variables, bag placement and both trades");
+                continue;
+            }
             if (id==66538 && (Environment.GetEnvironmentVariable("OF_QUEST_RANGE")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="0" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/range-triggers.json"))))

@@ -17,6 +17,9 @@ def probe():
     configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665,65913,65915,65917,65923,65697,65983,65985,66043', OF_QB12='1', OF_ROOM_WARP='1', OF_QB14='1', OF_QUEST_EVENT_ENEMIES='1', OF_QB11='1', OF_QUEST_EOBJ='1',
                                       OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_REPORT_TRADE='1')
     configs['limsa-acn'] = dict(configs['limsa'], OF_QUEST_TRIAL='65645,65643')
+    configs['limsa-rescue'] = dict(configs['limsa-acn'], OF_QUEST_TRIAL='65643,65645,66002,66003',
+        OF_QUEST_EMOTE='1', OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_ALLOW_HANDOVER='1',
+        OF_QUEST_REPORT_TRADE='1', OF_QUEST_VARS='1', OF_SCENES_NEW='1')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
     expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
               ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('gridania','gridania'):(11,65913), ('limsa','limsa'):(6,66002)}
@@ -55,9 +58,12 @@ def probe():
                     mirror.apply_sync(dict(active=[],completed=[65643],attuned=[],level=50,jobId=job))
                     assert [i for i in variants.values() if ev._available(plans,mirror,i)] == [intro]
                 want=(1,65645) if profile=='limsa' and job==26 else expected[profile.split('-')[0],city]
+                if profile=='limsa-rescue':
+                    assert done[-3:]==[66002,66003,66004]
+                    want=(9,66005)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==18
-    print('PASS 18 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==20
+    print('PASS 20 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

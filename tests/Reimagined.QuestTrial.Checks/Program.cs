@@ -301,6 +301,71 @@ foreach (var set in new[] { "S1", "S2" })
         True(a.QuestLockInterimList().Select(x => x.QuestId).SequenceEqual(b.QuestLockInterimList().Select(x => x.QuestId)), "interim skill lock list unchanged");
     });
 
+Check("66002_rescue_all_orders_exact_sack_and_two_separate_confirmations_before_66003", () =>
+{
+    const int id=66002, farm=1002626, severin=1002640, soldier=1002630;
+    var flags=new[]{"OF_SCENES_NEW","OF_QUEST_EMOTE","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE","OF_QUEST_VARS"};
+    var old=flags.ToDictionary(f=>f,f=>Environment.GetEnvironmentVariable(f));
+    try
+    {
+        foreach(var f in flags) Environment.SetEnvironmentVariable(f,"1");
+        var messages=new List<string>();
+        foreach(var f in flags)
+        {
+            Environment.SetEnvironmentVariable(f,"0");
+            True(QuestCatalog.Load(Merged("severin-off-"+f,new List<string>(),id)).Find(id)==null,"missing gate "+f);
+            Environment.SetEnvironmentVariable(f,"1");
+        }
+        var table=QuestCatalog.Load(Merged("severin",messages,id,66003));
+        True(plain.Find(id)==null && table.Find(id) is { IsTrial:true },string.Join(" | ",messages));
+        int[] friends=[1002641,1002642,1002643];
+        foreach(var a in friends)
+        foreach(var b in friends.Where(x=>x!=a))
+        {
+            int c=friends.Single(x=>x!=a && x!=b);
+            var s=Fresh("severin-walk","MRD",table);
+            s.GrantCareerExperience(Op(),"MRD",Enumerable.Range(1,4).Sum(RunService.CareerExperienceToNext));
+            True(!s.QuestAccept(Op(),id,farm).Accepted,"previous quest missing");
+            s.QuestGrant(Op(),[66001]);
+            Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","0");
+            True(!s.QuestAccept(Op(),id,farm).Accepted,"missing report gate");
+            Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
+            QuestEntry Stage(QuestOutcome r,int stage)
+            {
+                True(r.Accepted && r.Entry?.Seq==stage,$"{r.Op} to {stage}: {r.Reason} / {r.Entry?.Seq}");
+                return r.Entry!;
+            }
+            Stage(s.QuestAccept(Op(),id,farm),1);
+            True(!s.QuestEmote(Op(),id,farm,12).Accepted && !s.QuestEmote(Op(),id,severin,13).Accepted);
+            Stage(s.QuestEmote(Op(),id,severin,12),2);
+            True(!s.QuestTalk(Op(),id,severin).Accepted && !s.QuestEventEnemyKill(Op(),id,3931777,283).Accepted);
+            Eq(1,Stage(s.QuestTalk(Op(),id,a),2).Counters["UI8AL"]);
+            True(!s.QuestTalk(Op(),id,a).Accepted,"duplicate rescue");
+            Eq(2,Stage(s.QuestTalk(Op(),id,b),2).Counters["UI8AL"]);
+            True(!s.QuestInteract(Op(),id,2001279,3929264).Accepted,"early sack");
+            Stage(s.QuestTalk(Op(),id,c),3);
+            Stage(s.QuestTalk(Op(),id,severin),4);
+            True(!s.QuestInteract(Op(),id,2001279).Accepted && !s.QuestInteract(Op(),id,2001279,3929263).Accepted);
+            True(!s.QuestInteract(Op(),id,2000449,3929264).Accepted);
+            var sack=Stage(s.QuestInteract(Op(),id,2001279,3929264),5);
+            Eq(1,sack.Counters["UI8BH"]); Eq(0,sack.Counters["UI8BL"]);
+            True(!s.QuestTalk(Op(),id,soldier).Accepted && !s.QuestHandOver(Op(),id,farm).Accepted);
+            var coins=Stage(s.QuestHandOver(Op(),id,soldier),255);
+            Eq(0,coins.Counters["UI8BH"]); Eq(1,coins.Counters["UI8BL"]);
+            True(!s.QuestHandOver(Op(),id,soldier).Accepted && !s.QuestComplete(Op(),id,farm,0).Accepted);
+            Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","0");
+            True(!s.QuestComplete(Op(),id,farm,0).Accepted,"disabled trade cannot bypass the second confirmation");
+            Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
+            Eq(1,Stage(s.QuestHandOver(Op(),id,farm),255).Counters["UI8BL"]);
+            Eq(1,Stage(s.QuestHandOver(Op(),id,farm),255).Counters["UI8BL"],"reopen after cancelling reward");
+            True(s.QuestComplete(Op(),id,farm,0) is {Accepted:true,Reward:not null});
+            True(!s.QuestComplete(Op(),id,farm,0).Accepted,"no duplicate reward");
+            Stage(s.QuestAccept(Op(),66003,1002627),1);
+        }
+    }
+    finally { foreach(var (k,v) in old) Environment.SetEnvironmentVariable(k,v); }
+});
+
 Check("e27_s1_66003_can_be_accepted_after_the_questgrant_aid_of_its_unlisted_previous_66002", () =>
 {
     var m = QuestCatalog.Load(QuestTrial.Resolve(playable, project, Dir("grant"), SetIds("S1"), _ => { }));

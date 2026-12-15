@@ -272,7 +272,10 @@ public sealed class Bridge : IDisposable
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
-            questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+            questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
+            {
+                LimsaRescueTrial = quests.Find(66002)?.IsTrial == true
+            };
             if (quests.Find(66043)?.IsTrial==true) roomWarps?.AttachEnvoy(runs);
             questHost.CurrentTerritory = () => territory;
             questHost.FieldPosition = StudyPlayerFeet;
@@ -4567,6 +4570,14 @@ public static class SelfTest
             Check(cat.Reachable(1) && !cat.Reachable(2) && !cat.Reachable(3) && cat.Reachable(4) && !cat.Reachable(99),
                 "E24: QuestCatalog.Reachable = listed + front-served capabilities + reachable chain (quest-battle holds 2 and its follower 3)");
             var live = QuestCatalog.Load(Path.Combine(a.ProjectRoot, "data", "original-client", "quests", "playable.json"));
+            Check(new[] { "accept", "emote", "talk", "interact", "hand-over", "complete" }.All(name =>
+                    QuestHost.OutsideRescueZone(true, 66002, name, null) &&
+                    QuestHost.OutsideRescueZone(true, 66002, name, () => 128) &&
+                    !QuestHost.OutsideRescueZone(true, 66002, name, () => 134) &&
+                    !QuestHost.OutsideRescueZone(false, 66002, name, () => 128) &&
+                    !QuestHost.OutsideRescueZone(true, 66003, name, () => 128)) &&
+                !QuestHost.OutsideRescueZone(true, 66002, "abandon", () => 128),
+                "66002 trial only: require authoritative territory 134 for rescue progress, never for abandonment");
             if (live.Find(66633) is { } q66633)
                 Check(!live.Reachable(66633) && q66633.Capabilities.Contains("quest-battle"),
                     "E24: gate quest 66633 is listed in the general playable.json but not reachable (quest-battle), so the interim lock still treats it as not playable");

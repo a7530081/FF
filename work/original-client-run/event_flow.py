@@ -1239,6 +1239,29 @@ class EventFlow:
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
+        if qid == 66002 and plan.get('trial'):
+            # SubSea054: never fall back to the flat first-rescue scene or skip a trade window.
+            seq = act['seq'] if act else 0
+            st = self.plans.step(qid, seq)
+            if (self.table.territory != 134 or not st or not self.scene_docs
+                    or base not in {n['enpcBaseId'] for n in st.get('targetEnpc', [])}
+                    or (seq == 0 and not _available(self.plans, self.mirror, qid))):
+                self._finish(s, step)
+                return
+            if seq == 1:
+                # Talking to Sevrin may play the reminder. Only the targeted emote advances.
+                it = self.scene_docs.interaction(qid, seq, actor_id=base)
+                if not it or it['headScene'] != 1 or it.get('completesStep'):
+                    self._finish(s, step)
+                    return
+            else:
+                it = scene_interaction(self.scene_docs, qid, st, base)
+                if not it:
+                    self._finish(s, step)
+                    return
+            s.ctx.update(quest=qid, seq=seq)
+            self._scene_begin(s, step, it, st['type'])
+            return
         if qid == 66055 and plan.get('trial') and base == 1006492:
             seq = act['seq'] if act else 0
             if (seq in (0,1) and self.table.territory == 132 and s.target == (4265780 | (1<<32))

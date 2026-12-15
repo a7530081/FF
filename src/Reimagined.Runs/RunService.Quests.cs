@@ -74,6 +74,19 @@ public sealed partial class RunService
         row.Targets.Select(t => t.Id).Order().SequenceEqual([1003947,1004325,1004327,1004506,1004556]) &&
         q.Step(2)?.TargetNpcs.SequenceEqual([1004324]) == true && q.Step(3)?.TargetNpcs.SequenceEqual([1004330]) == true;
 
+    // SubSea054_00466. Never let a missing rescue target, counter or report trade
+    // turn this opt-in route into a single conversation or a free reward.
+    private static bool SeverinTrialReady(QuestDef q) =>
+        QuestRules.ReportTrades && q.Previous.SequenceEqual([66001]) && q.IssuerNpc==1002626 && q.ReceiverNpc==1002626 &&
+        q.Steps.Select(s=>s.Seq).Order().SequenceEqual([0,1,2,3,4,5,255]) &&
+        q.Step(1) is {Type:"use-emote"} first && first.EmoteIds.SequenceEqual([12]) && first.TargetNpcs.SequenceEqual([1002640]) &&
+        q.Step(2) is {Type:"talk",Qty:3,TodoCounter:"UI8AL",Kills.Count:0} rescue &&
+        rescue.TargetNpcs.Order().SequenceEqual([1002641,1002642,1002643]) && QuestVars.Rule8(q,2)==null &&
+        q.Step(3) is {Type:"talk"} back && back.TargetNpcs.SequenceEqual([1002640]) &&
+        q.Step(4) is {Type:"interact-eobj"} sack && sack.TargetEobjPlacements.SetEquals([(2001279,3929264)]) &&
+        q.Step(5) is {Type:"deliver-item"} oranges && oranges.TargetNpcs.SequenceEqual([1002630]) &&
+        q.Step(255) is {Type:"report",ReportTradeNpc:1002626};
+
     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
     {
         var career = Own(state, operation);
@@ -87,6 +100,7 @@ public sealed partial class RunService
         if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+        if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("accept",questId,"severin-not-configured");
         bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
         if (envoy && (envoyRead is null || !EnvoyDefinition(q))) return Refuse("accept",questId,"envoy-not-configured");
         bool station = q.Steps.Any(step => step.Type == "station-proof");
@@ -143,6 +157,7 @@ public sealed partial class RunService
         if (questId == 66088 && npc == 1001821 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1 &&
             career.ClientInventory?.Get(InvContainers.Equipped, 8)?.ItemId != 4196)
             return Refuse("talk",questId,"quest-earring-not-equipped");
+        if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("talk",questId,"severin-not-configured");
         var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
     });
@@ -174,7 +189,17 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
         if(stationField!=null && questId==65939)return Refuse("interact",questId,"station-proof-required");
+        if (q.Id==66002 && q.IsTrial && (!SeverinTrialReady(q) ||
+            (LogOf(career).Active.GetValueOrDefault(questId)?.Seq,eobj,instance,action,eventItem)!=(4,2001279,3929264,0,0)))
+            return Refuse("interact",questId,"wrong-orange-sack");
         var (ok, reason, entry) = rules.Interact(LogOf(career), q, eobj, instance, action, eventItem);
+        if (ok && q.Id==66002 && q.IsTrial)
+        {
+            var p=LogOf(career).Active[questId];
+            p.Counters["UI8BH"]=1;
+            p.Counters["UI8BL"]=0;
+            entry=QuestRules.View(questId,p);
+        }
         return ok ? new QuestOutcome("interact", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("interact", questId, reason ?? "refused");
     });
 
@@ -247,7 +272,23 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("hand-over", questId, "unknown-quest");
         if(stationField!=null && questId==65939)return Refuse("hand-over",questId,"station-proof-required");
+        if (q.Id==66002 && q.IsTrial)
+        {
+            if (!SeverinTrialReady(q) || !LogOf(career).Active.TryGetValue(questId,out var p) ||
+                !((p.Seq==5 && npc==1002630 && p.Counters.GetValueOrDefault("UI8BH")==1) ||
+                  (p.Seq==255 && npc==1002626 && p.Counters.GetValueOrDefault("UI8BL")==1)))
+                return Refuse("hand-over",questId,"wrong-severin-trade");
+        }
         var (ok, reason, entry) = rules.HandOver(LogOf(career), q, npc);
+        // Keep the coin pouch visible until the reward commits. Cancelling the reward
+        // and repeating the farm trade must be idempotent even across a reload.
+        if (ok && q.Id==66002 && q.IsTrial && npc==1002630)
+        {
+            var p=LogOf(career).Active[questId];
+            p.Counters["UI8BH"]=0;
+            p.Counters["UI8BL"]=1;
+            entry=QuestRules.View(questId,p);
+        }
         var outcome = ok ? new QuestOutcome("hand-over", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("hand-over", questId, reason ?? "refused");
         // E27-handover (OF_QUEST_TRADE_MULTI=1 only): the NPCs credited so far, so the front can finish a repeated talk without the trade window
         return q.Trade is not null && TradeMulti.On ? outcome with { TradeDone = TradeMulti.Done(q, LogOf(career).Active.GetValueOrDefault(questId)) } : outcome;
@@ -271,6 +312,7 @@ public sealed partial class RunService
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
         if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
+        if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("complete",questId,"severin-not-configured");
         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
         var optional = q.Rewards.OptionalItems;
         // IC-Q-CHOICE-1 (implementation_choice): the reward scene's return carries either a 0-based index or the chosen item id (the reference emulator is
