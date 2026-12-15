@@ -57,14 +57,14 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
                 S(b, "territoryName") ?? "", N(b, "cfc"), N(b, "hostTerritoryId"), S(b, "hostBg") ?? "", N(b, "timeLimitMin"), N(b, "levelSync"),
                 sp[0].GetDouble(), sp[1].GetDouble(), sp[2].GetDouble(), st.GetProperty("yaw").GetDouble(), N(b, "promptSeq"), N(b, "battleSeq"), actors, enemies)
             {
-                ScriptAllies = N(b,"questBattleId") is 12 or 24 or 36 or 39 && b.TryGetProperty("scriptAllies",out var party)
+                ScriptAllies = N(b,"questBattleId") is 12 or 24 or 36 or 38 or 39 && b.TryGetProperty("scriptAllies",out var party)
                     ? party.EnumerateArray().Select(a=>{
                         var p=a.GetProperty("position");
                         return new StoryBattleAlly(S(a,"param")!,N(a,"levelRow"),N(a,"bnpcBaseId"),S(a,"name")!,
                             "TC Level and bound name, client OPEN",p[0].GetDouble(),p[1].GetDouble(),p[2].GetDouble(),
                             a.GetProperty("yaw").GetDouble(),S(a,"role")!,"damage","adapted party",N(a,"wave"),N(a,"bnpcNameId"),"data");
                     }).ToArray() : [],
-                ScriptWaves = N(b,"questBattleId") is 12 or 24 or 36 or 39 && b.TryGetProperty("scriptWaves",out var packs)
+                ScriptWaves = N(b,"questBattleId") is 12 or 24 or 36 or 38 or 39 && b.TryGetProperty("scriptWaves",out var packs)
                     ? packs.EnumerateArray().Select(w=>(IReadOnlyList<string>)w.EnumerateArray().Select(p=>p.GetString()!).ToArray()).ToArray() : [],
                 PromptScene = b.TryGetProperty("promptScene", out var ps) && ps.ValueKind == JsonValueKind.Number ? ps.GetInt32() : null,
                 RequestKind = b.TryGetProperty("requestKind", out var rk) && rk.ValueKind == JsonValueKind.Number ? rk.GetInt32() : 10,
@@ -180,6 +180,20 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (id==65697 && (!q.IsTrial || entry.Seq!=3 || !atBattle || questBattleId!=14 ||
             npc!=1003002 || eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc)))
             return ("wrong-relic-prompt",null,"");
+        // QB38 has a separate, unbound diagnostic fixture. Only the scripted candidate may stage combat.
+        if (id==66087 && (def.AllBound || def.ScriptWaves.Count>0) &&
+            (!q.IsTrial || atBattle || entry.Seq!=2 || step.Type!="wait-at-location" ||
+            entry.Counters.GetValueOrDefault("UI8AL")!=0 || SourceTerritory?.Invoke()!=141 ||
+            npc!=0 || eobj!=2001427 || instance!=3978247 ||
+            def is not {QuestId:66087,QuestBattleId:38,PromptSeq:2,BattleSeq:3,HostTerritoryId:141,
+                TerritoryTypeId:271,Cfc:336,LevelSync:18,PromptScene:8,RequestKind:10,
+                AllBound:true,Enemies.Count:16,ScriptAllies.Count:5} ||
+            !def.ScriptWaves.Select(w=>w.Count).SequenceEqual([6,6,1,1,2]) ||
+            !def.ScriptWaves.SelectMany(w=>w).Order().SequenceEqual(def.Enemies.Select(e=>e.Param).Order()) ||
+            def.ScriptWaves[3][0]!="INIT_POP_1ST_BOSS" ||
+            !def.ScriptWaves[4].SequenceEqual(["INIT_POP_2ND_01","INIT_POP_2ND_02"]) ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
+            return ("wrong-shadow-prompt",null,"");
         if (id==65872 && (!q.IsTrial || !quests.Battles.Served(id) || !atBattle || entry.Seq!=1 ||
             step.QuestBattleId!=39 || !step.TargetNpcs.SequenceEqual([1003816]) || entry.Counters.GetValueOrDefault("UI8AL")!=0 ||
             npc!=1003816 || instance!=3931797 || eobj!=0 || SourceTerritory?.Invoke()!=140 || questBattleId!=39 ||
@@ -434,12 +448,12 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
         bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
-        var source=def.QuestBattleId==39 ? "data/original-client/quest-battles/instance-qb39.json" : def.QuestBattleId==36 ? "data/original-client/quest-battles/instance-qb36.json" : def.QuestBattleId==24 ? "data/original-client/quest-battles/instance-qb24.json" : def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
+        var source=def.QuestBattleId==38 && def.ScriptWaves.Count>0 ? "work/codex/takeover3/arr-uldah/instance-qb38.json" : def.QuestBattleId==39 ? "data/original-client/quest-battles/instance-qb39.json" : def.QuestBattleId==36 ? "data/original-client/quest-battles/instance-qb36.json" : def.QuestBattleId==24 ? "data/original-client/quest-battles/instance-qb24.json" : def.QuestBattleId==12 ? "data/original-client/quest-battles/instance-qb12.json" : legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
             enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies == "bound" && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
             enemies == "bound" ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", source,
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
-        if ((def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080) or (39,65872))
+        if ((def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080) or (39,65872) || (def.QuestBattleId,def.QuestId)==(38,66087) && def.ScriptWaves.Count>0)
         {
             waves=def.ScriptWaves;
         }

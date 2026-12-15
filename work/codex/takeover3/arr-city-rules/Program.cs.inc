@@ -66,7 +66,7 @@ if(args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -409,6 +409,83 @@ if(limsaEnvoyOnly)
     return;
 }
 
+if(limsaBattleOnly && args[2]=="--uldah-shadow")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var folder38=Path.Combine(root,"work/codex/takeover3/arr-uldah");
+    var quest38=JsonNode.Parse(File.ReadAllBytes(Path.Combine(folder38,"shadow-quest.json")))!;
+    var doc38=JsonNode.Parse(File.ReadAllBytes(original))!;
+    Need(quest38["trial"]==null,"shadow fixture must not register a trial");
+    quest38["trial"]=new JsonObject { ["offlineOnly"]=true };
+    doc38["quests"]!.AsArray().Add(quest38);
+    var path38=Path.Combine(sandbox,"shadow-candidate.json");
+    File.WriteAllText(path38,doc38.ToJsonString());
+    var cat38=QuestCatalog.LoadTrial(path38,original);
+    var def38=QuestBattleInstanceDef.Load(Path.Combine(folder38,"instance-qb38.json"))[66087];
+    Need(plain.Find(66087)==null && cat38.Find(66087)?.Step(3)?.QuestBattleId==38 &&
+        def38 is {QuestBattleId:38,HostTerritoryId:141,TerritoryTypeId:271,Cfc:336,LevelSync:18,
+            PromptSeq:2,BattleSeq:3,PromptScene:8,RequestKind:10,AllBound:true,Enemies.Count:16,ScriptAllies.Count:5} &&
+        def38.ScriptWaves.Select(w=>w.Count).SequenceEqual([6,6,1,1,2]) &&
+        def38.ScriptWaves.SelectMany(w=>w).Order().SequenceEqual(def38.Enemies.Select(e=>e.Param).Order()) &&
+        def38.Enemies.All(e=>e.Param.StartsWith("INIT_POP_",StringComparison.Ordinal)) &&
+        def38.ScriptWaves[3].Single()=="INIT_POP_1ST_BOSS" &&
+        def38.ScriptWaves[4].SequenceEqual(["INIT_POP_2ND_01","INIT_POP_2ND_02"]),"QB38 offline layout");
+    var doors38=RoomWarpHost.Load(root);
+    var guard38=new RoomWarpState(131,new(-123.859f,40,95.409f),false,false,false,false,false,new HashSet<int>{66164});
+    Need(manorMaps.Maps[210].Pops.TryGetValue(4087066,out var pop38) &&
+        System.Numerics.Vector3.Distance(pop38.Position,new(-.018f,-.2f,5.685f))<.01f,"QB38 inside landing");
+    Need(doors38.Resolve(guard38 with {Territory=210,Feet=new(.031f,.929f,10.156f)},131085,4107990,manorMaps)
+        is {Ok:true,Record:{DestTerritory:131,PopRange:4107979}},"QB38 exit");
+    foreach(var job38 in new[]{"GLA","PGL","THM"})
+    {
+        var runs38=Fresh(job38,cat38,null);
+        runs38.GrantCareerExperience(Op(),job38,Enumerable.Range(1,13).Sum(RunService.CareerExperienceToNext));
+        runs38.QuestGrant(Op(),[66164]);
+        Yes(runs38.QuestAccept(Op(),66087,1001353),"shadow accept");
+        No(runs38.QuestHandOver(Op(),66087,1004005),"wrong shadow recipient");
+        Yes(runs38.QuestHandOver(Op(),66087,1004002),"shadow letter");
+        int Seq38()=>runs38.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66087).Seq;
+        Func<string>? fight38=null;
+        var origin38=new TownLocation(141,246.949,-17.085,-131.47,0);
+        int source38=140;
+        var host38=new QuestBattleInstanceHost(new Dictionary<int,QuestBattleInstanceDef>{{66087,def38}},cat38,
+            runs38,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true, SourceTerritory=()=>source38,
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(story.Allies.Count==5 && !comp,"QB38 allies");
+                fight38=StageWaves(runs38,job38,def,story,comp,origin38);
+                return (null,new QuestBattleSpot(141,origin38.X,origin38.Y,origin38.Z,0));
+            }
+        };
+        var st38=new StationTrial(new(false,StationTrial.BattleInstance),cat38,runs38,_=>Op(),Console.WriteLine){Instance=host38};
+        No(st38.BattleEnter(66087,38,0,2001427,3978247),"wrong shadow zone");
+        source38=141;
+        foreach(var invalid in new[]{"seq=early","noenemies"})
+        {
+            var blocked=new QuestBattleInstanceHost(new Dictionary<int,QuestBattleInstanceDef>{{66087,def38}},cat38,
+                runs38,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(invalid))
+                {DutyOn=()=>true,SourceTerritory=()=>141};
+            var negative=new StationTrial(new(false,StationTrial.BattleInstance),cat38,runs38,_=>Op(),Console.WriteLine){Instance=blocked};
+            Need(negative.BattleCheck(66087,38,0,2001427,3978247).Reason=="wrong-shadow-prompt","reject "+invalid);
+        }
+        Need(Seq38()==2 && fight38==null && host38.TakePendingEnter()==null,"shadow refusal unchanged");
+        No(st38.BattleCheck(66087,38,0,2001427,3978248),"wrong shadow site");
+        Yes(st38.BattleCheck(66087,38,0,2001427,3978247),"shadow check");
+        Yes(st38.BattleEnter(66087,38,0,2001427,3978247),"shadow enter");
+        Need(Seq38()==2 && host38.TakePendingEnter()!=null && fight38!=null,"wait for win");
+        var result38=fight38!();
+        var applied38=host38.Result(result38)!.Value;
+        Need(result38=="won" && applied38.Quest.All(a=>a.Accepted) && Seq38()==255 &&
+            host38.Return()!=null && host38.Return()==null,"QB38 win and return "+job38);
+        runs38=Fresh(job38,cat38,null,true);
+        Yes(runs38.QuestComplete(Op(),66087,1004003,-1),"shadow report");
+        No(runs38.QuestComplete(Op(),66087,1004003,-1),"shadow paid once");
+        Console.WriteLine($"PASS QB38 offline {job38} five waves, 16 deaths, 5 allies, report");
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--uldah-captain")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -1959,6 +2036,8 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
                     && !world.TakeInquestPickup(who,2002279,4285063,tick),"rosary once");
                 continue;
             }
+            if(def.QuestBattleId==38)
+                Need(field.Companions.Count==(view.Wave==5?5:4),"QB38 ally count "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(def.QuestBattleId==39)
                 Need(field.Companions.Count==1,"QB39 party "+field.Companions.Count+" "+string.Join(",",world.QuestBattleIssues));
             if(def.QuestBattleId==12)
