@@ -246,14 +246,14 @@ if(limsaBattleOnly && args[2]=="--limsa-qb36")
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     const int id=66080, actor=1003283, site=4102420, receiver=1003282;
     string[] keys=["OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_BATTLE","OF_DUTY","OF_QB_PROMPT","OF_QB_BIND",
-                   "OF_QB_WIRE","OF_QB36","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS_SEED"];
+                   "OF_QB_WIRE","OF_QB36","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS_SEED","OF_ROOM_WARP"];
     var previous=keys.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
     try
     {
         foreach(var k in keys)
             Environment.SetEnvironmentVariable(k,k switch {"OF_QUEST_BATTLE"=>"instance","OF_QB_BIND" or "OF_QB_WIRE"=>"",_=>"1"});
         QuestCatalog Trial36(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,name),[id],Console.WriteLine),original);
-        foreach(var key in keys)
+        foreach(var key in keys.Where(k=>k!="OF_ROOM_WARP"))
         {
             var on=Environment.GetEnvironmentVariable(key);
             Environment.SetEnvironmentVariable(key,key switch {"OF_QB_BIND"=>"strict","OF_QB_WIRE"=>"seq=early","OF_QUEST_VARS_SEED"=>"off",_=>"0"});
@@ -262,6 +262,19 @@ if(limsaBattleOnly && args[2]=="--limsa-qb36")
         }
         var cat=Trial36("qb36");
         Need(cat.Find(id)?.IsTrial==true && plain.Find(id)==null,"QB36 isolated");
+        QuestCatalog DinnerCatalog(string suffix)=>QuestCatalog.LoadTrial(
+            QuestTrial.Resolve(original,root,Path.Combine(sandbox,"dinner-"+suffix),[66081],Console.WriteLine),original);
+        Environment.SetEnvironmentVariable("OF_ROOM_WARP","0");
+        Need(DinnerCatalog("off").Find(66081)==null,"no entry without room support");
+        Environment.SetEnvironmentVariable("OF_ROOM_WARP","1");
+        var dinner=DinnerCatalog("on");
+        Need(dinner.Find(66081)?.IsTrial==true && plain.Find(66081)==null,"dinner trial only");
+        var rooms=RoomWarpHost.Load(root);
+        var door=new RoomWarpState(129,new(9.193f,20.981f,-15.184f),false,false,false,false,false,new HashSet<int>{66226});
+        Need(!rooms.AdmiralEntry(door,1,8,manorMaps).Ok && !rooms.AdmiralEntry(door,255,4,manorMaps).Ok &&
+            !rooms.AdmiralEntry(door with {Feet=default},255,8,manorMaps).Ok &&
+            !rooms.AdmiralEntry(door with {InCombat=true},255,8,manorMaps).Ok &&
+            !rooms.AdmiralEntry(door with {ZonePending=true},255,8,manorMaps).Ok,"dinner access checks");
         var table36=QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
         foreach(var job36 in new[]{"MRD","ACN"})
         {
@@ -339,6 +352,38 @@ if(limsaBattleOnly && args[2]=="--limsa-qb36")
                  boots.Reward.Items.Contains(new QuestRewardItemDef(3760,1)),"boots");
             Need(Fresh(job36,plain,null,true).GetQuestSnapshot(Op()).Completed.Contains(66226),"invitation persisted");
             Console.WriteLine($"PASS QB36 {job36} 280 to 138, ring and boots, gil=220+230, 66226 reload");
+            var guest=Fresh(job36,dinner,null,true);
+            SlotChange Shoes()=>guest.GetInventorySnapshot(Op()).Slots.Single(x=>x.ItemId==3760);
+            var bag=Shoes();
+            Need(bag.Container!=1000 && bag.Quantity==1,"actual shoes in bag");
+            Yes(guest.QuestAccept(Op(),66081,1000972),"dinner");
+            Need(guest.QuestTalk(Op(),66081,1001029).Reason=="dinner-shoes-not-equipped","bag only");
+            void SwapShoes(int container,int slot)
+            {
+                var src=Shoes();
+                var res=guest.InventoryOperate(Op(),new InventoryRequest("exchange",src.Container,src.Slot,
+                    SrcItem:3760,DstContainer:container,DstSlot:slot));
+                Need(res.Result.Accepted,"shoes exchange "+res.Result.Reason);
+            }
+            SwapShoes(1000,7);
+            SwapShoes(bag.Container,bag.Slot);
+            No(guest.QuestTalk(Op(),66081,1001029),"boots removed");
+            SwapShoes(1000,7);
+            guest=Fresh(job36,dinner,null,true);
+            Need(Shoes() is {Container:1000,Slot:7},"boots equipped after reload");
+            No(guest.QuestTalk(Op(),66081,1003355),"not the guide");
+            Yes(guest.QuestTalk(Op(),66081,1001029),"admission");
+            No(guest.QuestTalk(Op(),66081,1001029),"duplicate");
+            var stage=guest.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66081).Seq;
+            var inside=rooms.AdmiralEntry(door,stage,8,manorMaps);
+            Need(inside.Ok && inside.Record is {DestTerritory:198,PopRange:4146949},"admiral entry "+inside.Reason);
+            var exit=rooms.Find(131123,4179320)!;
+            Need(rooms.Resolve(door with {Territory=198,Feet=exit.Position},131123,4179320,manorMaps).Ok,"walk out");
+            var dinnerPay=guest.QuestComplete(Op(),66081,1002694,-1);
+            Need(dinnerPay.Accepted && dinnerPay.Reward is {Gil:319,Exp:>0},"admiral reward");
+            guest=Fresh(job36,plain,null,true);
+            Need(guest.GetQuestSnapshot(Op()).Completed.Contains(66081) && Shoes().Container==1000,"dinner persisted");
+            Console.WriteLine($"PASS 66081 {job36} boots, room 198, exit, gil=319 reload");
         }
     }
     finally {foreach(var (k,v) in previous) Environment.SetEnvironmentVariable(k,v);}

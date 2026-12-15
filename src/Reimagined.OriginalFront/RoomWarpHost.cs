@@ -141,6 +141,21 @@ public sealed class RoomWarpHost
             $"{quest} scene {scene} POPRANGE0",false,"entry",[],[]),territories);
     }
 
+    public RoomWarpDecision AdmiralEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories)
+    {
+        if (!SwitchOn || s.CompletedQuests.Contains(66081) || sequence!=255 || scene!=8)
+            return new(false,"admiral-unavailable",null);
+        if (Find(131123,4179320) is not {BaseId:2001835,Territory:198,DestTerritory:129,PopRange:4169071} exit ||
+            !territories.Maps.ContainsKey(129) || !territories.Maps.TryGetValue(198,out var room) ||
+            !room.Pops.TryGetValue(4146949,out var inside) ||
+            Vector3.Distance(inside.Position,new Vector3(-.052f,1,7.8f))>.01f ||
+            Vector3.Distance(exit.Dest,new Vector3(9.848f,20.999f,-11.898f))>.01f)
+            return new(false,"admiral-route-missing",null);
+        return Validate(s,new RoomWarpRecord(0,"ENpc",1001029,"Admiral's Bridge",129,4054953,
+            new Vector3(9.193f,20.981f,-15.184f),[66081],198,4146949,inside.Position,inside.Facing,
+            "66081 scene 8 PopRange 4146949",false,"entry",[],[]),territories);
+    }
+
     public RoomWarpDecision LotusEntry(RoomWarpState s,int sequence,int scene,TerritoryCatalog territories,int quest=65985)
     {
         if (!SwitchOn || s.CompletedQuests.Contains(quest) ||

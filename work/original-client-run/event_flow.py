@@ -846,6 +846,17 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if s.ctx.get('quest') == 66081 and run.done:
+            active = self.mirror.active.get(66081) or {}
+            if s.ctx.get('seq') == 1 and sst.rules:
+                if (active.get('seq') != 1 or self.table.territory != 129 or active['vars'][0] & 15
+                        or getattr(self,'equipped_item',lambda slot:0)(7) != 3760
+                        or [(op.get('op'),op.get('npc')) for op in sst.rules] != [('talk',1001029)]):
+                    sst.rules.clear()
+            if s.ctx.get('seq') == 255 and (active.get('seq') != 255
+                    or self.table.territory != (129 if run.it['headScene']==8 else 198)):
+                sst.rules.clear()
+                sst.outcome.pop('guideConfirmed',None)
         if s.ctx.get('sceneMode') == 'limsa-letter' and sst.rules:
             active = self.mirror.active.get(66080) or {}
             op = sst.rules[0]
@@ -1349,6 +1360,38 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid, seq=seq)
             self._scene_begin(s, step, it, st['type'])
+            return
+        if qid == 66081 and plan.get('trial'):
+            # ManSea009. Boots in a bag are insufficient. The guard asks again after the banquet.
+            seq = act['seq'] if act else 0
+            wearing = getattr(self,'equipped_item',lambda slot:0)(7) == 3760
+            route = {(0,1000972):(128,1673081,[0],True),
+                     (1,1001029):(129,4054953,[2,3,4] if wearing else [2,5],wearing),
+                     (1,1003355):(129,4146187,[6],False),
+                     (255,1001029):(129,4054953,[8],False),
+                     (255,1002694):(198,4087076,[7],True)}.get((seq,base))
+            if (not route or not self.scene_docs or self.table.territory!=route[0]
+                    or s.target!=((1<<32)|route[1]) or plan['trial'].get('equipItem')!=3760
+                    or (not seq and not _available(self.plans,self.mirror,qid))
+                    or (seq==1 and base==1001029 and act['vars'][0] & 15)):
+                self._finish(s,step)
+                return
+            doc = self.scene_docs.get(qid) or {}
+            matches = [i for i in doc.get('interactions',[]) if i['sequence']==seq and i['actor']['id']==base
+                       and i['headScene']==route[2][0] and i['completesStep'] is route[3]
+                       and [v['scene'] for v in i['playPlan']]==route[2]
+                       and [v['scene'] for v in i['scenes']]==route[2]
+                       and (seq!=1 or base!=1001029 or i.get('trialEquipped') is wearing)]
+            if len(matches)!=1:
+                self._finish(s,step)
+                return
+            it = matches[0]
+            mode = it['stepType']
+            if seq==255 and base==1001029:
+                mode='command-room-entry'
+                it=dict(it,scenes=[dict(it['scenes'][0],role=mode)])
+            s.ctx.update(quest=qid,seq=seq)
+            self._scene_begin(s,step,it,mode)
             return
         if qid == 66080 and plan.get('trial'):
             # ManSea007. Scene 4 is the western La Noscea prompt, never the city's trade follow-up.

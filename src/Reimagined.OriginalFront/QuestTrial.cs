@@ -210,6 +210,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65697 needs QB14, seeded handover and relic scenes");
                 continue;
             }
+            if (id==66081 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                Environment.GetEnvironmentVariable("OF_ROOM_WARP")!="1" || !Reimagined.Runs.QuestVars.On ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66081.json"))))
+            {
+                say("QUEST TRIAL: 66081 needs dinner scenes, variables and the Admiral's Bridge");
+                continue;
+            }
             if (id==66080)
             {
                 var battles=QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath));

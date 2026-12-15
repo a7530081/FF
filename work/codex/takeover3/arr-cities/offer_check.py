@@ -28,6 +28,8 @@ def probe():
         OF_QUEST_TRIAL=configs['limsa-ship']['OF_QUEST_TRIAL']+',65950')
     configs['limsa-qb36'] = dict(configs['limsa-qb24'], OF_QB36='1',
         OF_QUEST_TRIAL=configs['limsa-qb24']['OF_QUEST_TRIAL']+',66080')
+    configs['limsa-dinner'] = dict(configs['limsa-qb36'], OF_ROOM_WARP='1',
+        OF_QUEST_TRIAL=configs['limsa-qb36']['OF_QUEST_TRIAL']+',66081')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
     expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
               ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('gridania','gridania'):(11,65913), ('limsa','limsa'):(6,66002)}
@@ -46,7 +48,7 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,25 if profile in ('gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36') else 13)]
+                route=[seq[1],intro]+[seq[x] for x in range(3,25 if profile in ('gridania-forest','limsa-qb29','limsa-light','limsa-ship','limsa-qb24','limsa-qb36','limsa-dinner') else 13)]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -69,6 +71,9 @@ def probe():
                 if profile=='limsa-rescue':
                     assert done[-3:]==[66002,66003,66004]
                     want=(9,66005)
+                if profile=='limsa-dinner':
+                    assert done[19:]==[66080,66226,66081], done
+                    want=(22,66082)
                 if profile=='limsa-qb36':
                     assert done[17:]==[65950,66225,66080,66226], done
                     want=(21,66081)
@@ -83,7 +88,7 @@ def probe():
                     want=(17,65950)
                 assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
                 checked+=1
-    assert checked==30
-    print('PASS 30 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+    assert checked==32
+    print('PASS 32 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
 
 if __name__=='__main__':probe()

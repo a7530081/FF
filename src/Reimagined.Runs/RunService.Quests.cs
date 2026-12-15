@@ -151,6 +151,10 @@ public sealed partial class RunService
                 career.ClientInventory.Get(InvContainers.Equipped,6)?.ItemId != 3306))
                 return Refuse("talk",questId,"disguise-not-equipped");
         }
+        // ManSea009 RITEM0 is the pair awarded by 66226. Check the equipped item at the actual talk.
+        if (questId==66081 && q.IsTrial && LogOf(career).Active.GetValueOrDefault(questId)?.Seq==1 &&
+            (npc!=1001029 || career.ClientInventory?.Get(InvContainers.Equipped,7)?.ItemId!=3760))
+            return Refuse("talk",questId,"dinner-shoes-not-equipped");
         // ManFst009_00449 IsQualified checks RITEM0 on ACTOR1 at SEQ_1.
         if (questId==65985 && q.IsTrial && npc==1000286 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq==1 &&
             career.ClientInventory?.Get(InvContainers.Equipped,2)?.ItemId!=2651)

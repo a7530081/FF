@@ -225,6 +225,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
                         "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
+                        _ when q==66081 && name is "accept" or "talk" or "complete" &&
+                            CurrentTerritory?.Invoke()!=(name switch {"accept"=>128,"talk"=>129,_=>198}) =>
+                            new QuestOutcome(name,q,false,"wrong-dinner-zone",null,false,false,null,[]),
                         _ when q==66080 && name is "accept" or "hand-over" or "complete" or "battle-check" or "battle-enter" &&
                             CurrentTerritory?.Invoke()!=(name is "battle-check" or "battle-enter" ? 138 : 128) =>
                             new QuestOutcome(name,q,false,"wrong-swiftperch-zone",null,false,false,null,[]),

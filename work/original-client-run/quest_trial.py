@@ -227,6 +227,11 @@ def apply(plans, log=None, root=None):
                 not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66043.json'))):
             log('TRIAL 66043 needs boarding sites, guide, letters and scenes')
             continue
+        if qid==66081 and (os.environ.get('OF_ROOM_WARP')!='1' or os.environ.get('OF_QUEST_VARS')!='1'
+                or os.environ.get('OF_SCENES_NEW')!='1'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66081.json'))):
+            log('TRIAL 66081 requires banquet scenes, quest variables and the admiral room guide')
+            continue
         if qid==65985 and (os.environ.get('OF_ROOM_WARP')!='1' or
                 not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65985.json'))):
             log('TRIAL 65985 needs Lotus Stand guide and festival scenes')
