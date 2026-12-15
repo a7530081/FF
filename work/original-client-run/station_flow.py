@@ -235,7 +235,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 69394, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 65843, 66039, 66156, 66158, 66246, 69394, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -331,7 +331,7 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    for qid in (65711,65843,66039,66156,66158,66246,69394,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    for qid in (65711,65843,66039,66156,66158,66246,69394,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         if qid in flow.mirror.active:
             site = encounter_entry(flow.plans, qid)
             if site:
@@ -411,6 +411,11 @@ def spawn_objects(front):
         if burial and (current!=burial[0] or terr!=145 or not (flow.plans.get(66156) or {}).get('trial')):
             retire(*burial[1:])
             table.burial_spawn=None
+        chest=getattr(table,'supply_spawn',None)
+        if chest and (terr!=152 or (flow.mirror.active.get(66255) or {}).get('seq')!=3
+                      or not (flow.plans.get(66255) or {}).get('trial')):
+            retire(*chest)
+            table.supply_spawn=None
         for base,allocation in list(getattr(table,'mushroom_spawns',{}).items()):
             if terr!=152 or not mushroom_ready(flow,base):
                 retire(*allocation)
@@ -456,6 +461,8 @@ def spawn_objects(front):
                     table.entity_of[('eobj', inst)] = aid
                     if qid==66156:
                         table.burial_spawn=(act['seq'],inst,aid,idx)
+                    if qid==66255:
+                        table.supply_spawn=(inst,aid,idx)
                     if qid==69394:
                         table.__dict__.setdefault('mushroom_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     done += 1
@@ -507,13 +514,13 @@ STONE_SITES = {2001368:(3951891,2),2001369:(3951893,5),2001735:(4161181,8)}
 
 
 def encounter_entry(plans, qid):
-    if qid in (65711,65843,66039,66156,66158,66246,69394,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
+    if qid in (65711,65843,66039,66156,66158,66246,69394,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
             return None
         if qid == 65951 and not (ship_trial(q) and on('event-enemies')):
             return None
-        if qid in (65843,65939,66039) and not on('event-enemies'):
+        if qid in (65843,65939,66039,66255) and not on('event-enemies'):
             return None
         if qid == 66002 and not on('emote'):
             return None
@@ -521,7 +528,8 @@ def encounter_entry(plans, qid):
                         placements=[dict(territoryId=o['territoryId'], instanceId=o.get('layoutInstanceId') or o['levelRow'], position=o['position'],
                                          yaw=o['yaw'], layer=o.get('layer'))])
                    for s in q['steps'] if (qid!=66156 or s['seq'] in (2,3)) and (qid not in (66158,66246,69394) or s['seq']==2)
-                   for o in s.get('targetEobj', [])]
+                   for o in s.get('targetEobj', [])
+                   if qid!=66255 or (s['seq']==3 and o['eobjId']==2001918)]
         return dict(questId=qid, listed=False, eventObjects=objects)
     if qid == 66393:
         if not on('eobj') or not (plans.get(qid) or {}).get('trial') or os.environ.get('OF_DUTY_TITAN_TRIAL') != '1':
@@ -838,6 +846,17 @@ def route_quest_eobj(flow, s, step, entry):
         it=dict(rows[1],completesStep=True,scenes=[dict(rows[1]['scenes'][0],
                                                        role='select-event-item',requiredItem=2000212)])
         s.ctx['oreNotice']=dict(rows[2],completesStep=False)
+    elif qid==66255:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(152,3,2001918,4268643)
+                or act.get('supplyStarted')!=1 or prompt or it.get('handsOverItems')):
+            return stop('wrong supply chest or ambush not started')
+        rows=[r for r in flow.scene_docs.get(qid)['interactions']
+              if r['sequence']==3 and r['actor']['id']==base and r['headScene']==8]
+        if len(rows)!=1 or [sc['scene'] for sc in rows[0]['scenes']]!=[8] or [p['scene'] for p in rows[0]['playPlan']]!=[8]:
+            return stop('missing supply chest scene')
+        # The access warning in scene 8 is conditional on UI8AL < 4. Never
+        # upgrade a warning in flight if the final kill arrives while open.
+        it=dict(rows[0],completesStep=(act['vars'][0]&15)==4)
     elif qid==69394:
         if (not mushroom_ready(flow,base) or not encounter_entry(flow.plans,qid)
                 or inst!=MUSHROOMS[base][0] or prompt or it.get('handsOverItems')

@@ -2615,6 +2615,20 @@ class BridgeConn(e3.E3):
                     tracker.sent.pop(tag)
                     tracker.client_seen.discard(tag)
                     tracker.inside_since.pop(tag,None)
+        if (rgf is not None and self.evflow is not None and m.get('questId')==66255
+                and m.get('op')=='range' and self.evflow.table.territory==152
+                and (self.evflow.plans.get(66255) or {}).get('trial')):
+            tracker=rgf.tracker_of(self.evflow)
+            key=(66255,3,4289786)
+            active=self.evflow.mirror.active.get(66255) or {}
+            if (m.get('accepted') and (m.get('entry') or {}).get('quest')==66255
+                    and active.get('seq')==3 and active.get('supplyStarted')==1):
+                if tracker.sent.get(key)=='server-pos':
+                    tracker.sent[key]='confirmed'
+                    if not self.evflow.open:
+                        self._events_apply(self.evflow.ambush_notice(66255,4289786))
+            else:
+                tracker.sent.pop(key,None)
         if (rgf is not None and self.evflow is not None and m.get('questId')==66157
                 and m.get('op')=='range' and m.get('accepted') is False
                 and (self.evflow.plans.get(66157) or {}).get('trial')):

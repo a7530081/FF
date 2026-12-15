@@ -92,7 +92,7 @@ if(parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
@@ -447,6 +447,21 @@ if(limsaEnvoyOnly)
     var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
     return (dutyTrial,dutyRows);
 }
+if(limsaBattleOnly && args[2]=="--supply")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    var cat=SupplyCatalog(false);
+    int n=0;
+    foreach(var job in new[]{"PGL","MRD","CNJ","GLA","THM","ACN","ARC","LNC"})
+    {
+        var start=Fresh(job,cat,null);
+        RouteLevel(start,job,21);
+        No(start.QuestAccept(Op(),66255,1000580),"missing mushrooms");
+        start.QuestGrant(Op(),[69394]);
+        SupplyRun(job,cat,n++);
+    }
+    return;
+}
 if(limsaBattleOnly && args[2]=="--mushrooms")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -663,7 +678,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?MushroomCatalog(true):null;
+    var extension=copper?SupplyCatalog(true):null;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
@@ -687,6 +702,7 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             MilkrootRun(job4,extension!);
             ContactRun(job4,extension!,routeIndex%6);
             MushroomRun(job4,extension!,routeIndex);
+            SupplyRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
     }
@@ -5474,6 +5490,162 @@ void ForestFight(RunService s,string job,int basis,int name,
     Need(updates.Count==(name==7?0:1) && !host.OnEnemyDefeated(name,key,target.Id).Any(),"field credit "+name);
     field.Leave(actor,"forest-sites",tick);
     Console.WriteLine($"PASS forest {basis}/{name} grounded={matches.Length} site={target.InstanceId} credit={updates.Count}");
+}
+
+QuestCatalog SupplyCatalog(bool chain)
+{
+    if(chain) MushroomCatalog(true);
+    string[] switches=["OF_SUPPLY","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EVENT_ENEMIES","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER",
+        "OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"];
+    foreach(var key in switches) Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",(chain?Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")+",":"")+"66255");
+    QuestCatalog Read(string name)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+        Path.Combine(sandbox,"supply-"+name),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+    if(!chain)
+        foreach(var key in switches)
+        {
+            Environment.SetEnvironmentVariable(key,"0");
+            Need(Read(key).Find(66255)==null,"supply requires "+key);
+            Environment.SetEnvironmentVariable(key,"1");
+        }
+    var cat=Read("on");
+    Need(plain.Find(66255)==null && cat.Find(66255) is {IsTrial:true},"supply trial");
+    return cat;
+}
+
+void SupplyRun(string job,QuestCatalog cat,int index)
+{
+    const int id=66255,giver=1000580,desk=1146516,obj=2001918,site=4268643;
+    const string actor="test-character";
+    int zone=152;
+    var s=Fresh(job,cat,null,true);
+    RouteLevel(s,job,21);
+    EquipTrialKit(s,job,21);
+    var terrain=manorMaps.FieldMaps[zone].Collision;
+    System.Numerics.Vector3 Ground(float x,float y,float z)=>
+        Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
+        ?? throw new InvalidDataException($"supply floor missing {x},{y},{z}");
+    var office=Ground(25.66f,-3.682f,209.98f);
+    var box=Ground(-100.92f,-8.276f,261.43f);
+    var feet=office;
+    Reimagined.Server.FieldWorlds? field=null;
+    QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+    {
+        SupplyTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet,
+        SupplyCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[],
+        OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
+    };
+    var host=Host();
+    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+    JsonNode? reward=null;
+    bool Send(string op,int seq,int npc,int where,int scene,int item=0,int result=1,bool cancel=false,int choice=-1,int row=0)
+    {
+        var m=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=op,["seq"]=seq,["npc"]=npc,
+            ["instance"]=where,["scene"]=scene,["result"]=result,["cancelled"]=cancel,["choice"]=choice,
+            ["eventItem"]=item,["eobj"]=op=="interact"?obj:0,["levelRow"]=row,["raw"]=new JsonArray(result)};
+        if(op=="hand-over") m["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=1});
+        var reply=JsonSerializer.SerializeToNode(host.Handle(m));
+        reward=reply?["reward"];
+        return (bool?)reply?["accepted"]==true;
+    }
+    bool Enter(int row=4289786)=>Send("range",3,0,0,0,row:row);
+    bool Recover(int place=site,int result=1)=>Send("interact",3,0,place,8,result:result);
+    bool Trade(int item=2000578)=>Send("hand-over",255,giver,desk,12,item);
+    bool Report(int choice,bool cancel=false)=>Send("complete",255,giver,desk,13,choice:choice,cancel:cancel);
+    int[] people=[1000585,1000277,1000553,1000545], sites=[1146521,2360718,1146486,2339532];
+    var points=new[]{Ground(25.59f,-5.742f,241.65f),Ground(102.78f,8.133f,187.95f),
+        Ground(-187.46f,4.44f,292.5f),Ground(-242.69f,3.56f,286.94f)};
+    Need(!Send("accept",0,giver,desk,0,cancel:true) && Send("accept",0,giver,desk,0),"supply accept");
+    int mask=0;
+    for(int j=0;j<4;j++)
+    {
+        int i=(index+(index<4?j:3-j))%4;
+        feet=points[i];
+        bool Talk(int where)=>Send("talk",1,people[i],where,2+i);
+        Need(!Talk(sites[(i+1)%4]) && Talk(sites[i]) && !Talk(sites[i]),"unique interview");
+        mask|=1<<i;
+        if(j==1) Reload();
+        Need(Active().Seq==(j==3?2:1) && Active().Counters["supplyMask"]==mask,"supply interview state");
+    }
+    feet=office;
+    Need(!Enter() && Send("talk",2,giver,desk,6) && !Enter(),"supply direction");
+    feet=box;
+    zone=153;
+    Need(!Enter(),"wrong forest");
+    zone=152;
+    Need(!Enter(4289801) && !Recover() && Enter() && !Enter() && !Recover(),"one ambush");
+    Reload();
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    Reimagined.Server.FieldWorlds World()=>new(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
+        area=>area==152?Path.Combine(root,"data/original-client/spawns/152.json"):null)
+        {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true,
+         NonceSource=()=>"supply-"+job+"-"+Op().Id};
+    int[] rows=[4278151,4278153,4278162,4278167];
+    var positions=new[]{Ground(-103.16f,-8.25f,261.12f),Ground(-103.18f,-8.04f,257.14f),
+        Ground(-94.08f,-8.21f,257.88f),Ground(-107.85f,-8.35f,265.22f)};
+    var remaining=rows.ToHashSet();
+    for(int j=0;j<4;j++)
+    {
+        int i=(index+j)%4;
+        field=World();
+        feet=positions[i];
+        var career=s.GetCharacter("test-owner",actor).Career;
+        long tick=1;
+        field.EnterAt(career,zone,feet,0,tick);
+        host.RefreshSpawns();
+        var mobs=field.QuestMonsters(actor);
+        Need(mobs.Count==remaining.Count && field.QuestSpawnIssues.Count==0,"supply spawns "+string.Join(",",field.QuestSpawnIssues));
+        foreach(var m in mobs)
+            Need(QuestHost.TryEventIdentity(m.Id,out var q,out var step,out var row) && q==id && step==3 &&
+                remaining.Contains(row) && rows[m.BNpcNameId-58]==row,"supply survivors");
+        var mob=mobs.Single(m=>m.BNpcNameId==58+i);
+        No(s.QuestEventEnemyKill(Op(),id,rows[i],58+i),"raw supply kill");
+        Need(!host.OnEnemyDefeated(58+i,"ambient").Any() && !host.OnEnemyDefeated(58+i,"live",mob.Id).Any(),"no unconfirmed deaths");
+        bool killed=false;
+        int seen=0;
+        while(tick<60*180 && !killed)
+        {
+            field.Tick(++tick);
+            if(tick%30==2 && field.View(career,tick)!.Monsters.Any(m=>m.Id==mob.Id))
+                field.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),tick,out _);
+            foreach(var death in field.KillEvents.Skip(seen).ToArray())
+            {
+                seen++;
+                if(death.MonsterId!=mob.Id) continue;
+                var key=death.MonsterId+"-"+death.Generation;
+                Need(host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Count==1 &&
+                    !host.OnEnemyDefeated(death.BNpcNameId,key,death.MonsterId).Any(),"one confirmed defeat");
+                killed=true;
+            }
+        }
+        field.Leave(actor,"supply-reload",tick);
+        field=null;
+        Reload();
+        remaining.Remove(rows[i]);
+        feet=box;
+        Need(killed && Active().Seq==3 && (Active().Vars[0]&15)==j+1 &&
+            s.QuestFieldSpawns(Op()).Count==remaining.Count,"supply kill "+job+"/"+rows[i]);
+        if(j<3) Need(!Recover(),"early box");
+    }
+    feet=office;
+    Need(!Recover() && !Trade(),"no remote loot");
+    feet=box;
+    Need(!Recover(4289810) && !Recover(result:0) && Recover() && !Recover(),"one list");
+    Reload();
+    Need(Active().Seq==255 && Active().Vars[1]==16 && !Trade(),"list persisted");
+    feet=office;
+    int choice=index%2;
+    Need(!Report(choice) && !Trade(2000571) && Trade() && !Trade(),"trade once");
+    Reload();
+    Need(Active().ReportTradeConfirmed==giver && Active().Vars[1]==0 && !Report(2) && !Report(choice,true),"supply trade persisted");
+    Need(Report(choice) && (long?)reward?["gil"]==1109 && (int?)reward?["items"]?[0]?["item"]==(choice==0?4552:4555)
+        && (int?)reward?["items"]?[0]?["qty"]==3 && !Report(choice),"supply reward once");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"supply completion");
+    Console.WriteLine($"PASS supply {job} four witnesses, four field kills across restarts, list and reward");
 }
 
 QuestCatalog MushroomCatalog(bool chain)

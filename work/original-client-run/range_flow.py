@@ -191,7 +191,7 @@ def _counter_done(mirror, row):
 
 def _send(bridge, row, source, arg=None):
     msg = dict(type='quest-op', op='range', questId=int(row['questId']), levelRow=int(row['levelRow']), source=source, ctx=0)
-    if msg['questId']==66157 or (msg['questId'] in (66216,66217,66218)
+    if msg['questId']==66157 or (msg['questId'] in (66216,66217,66218,66255)
             and (bridge.evflow.plans.get(msg['questId']) or {}).get('trial')):
         msg['seq']=row['seq']
     if arg is not None:
@@ -242,6 +242,9 @@ def on_client(bridge, op, payload, table=None):
                  % (op, k[0], k[1], k[2], how, int(d.get('arg') or 0) == k[2], d.get('handler') == k[0], contains(row, d.get('pos'))))
         if ev == TYPE_OUTSIDE:
             tracker.inside_since.pop(k, None)
+            return
+        if k==(66255,3,4289786):
+            # This is a server-position encounter, never a client range credit.
             return
         if k[0] == 66541:
             return  # Workshop checks use the rider position after movement has been forwarded.
@@ -313,6 +316,13 @@ def _evaluate(bridge, pos, now, table):
                     active.sent[tag] = 'workshop'
                     _send(bridge,point,'workshop')
     rows = [r for r in rows if r['questId'] != 66541]
+    if (territory==152 and 66255 in flow.mirror.active and not flow.open
+            and (flow.plans.get(66255) or {}).get('trial') and not flow.mirror.active[66255].get('supplyStarted')):
+        key=(66255,3,4289786)
+        point=next((r for r in rows if key_of(r)==key and r['eventType']==TYPE_WITHIN),None)
+        if point and contains(point,pos) and key not in tracker_of(flow).sent:
+            tracker_of(flow).sent[key]='server-pos'
+            _send(bridge,point,'server-pos')
     # The rescue remains armed after one kill on reconnect. The host owns both deaths.
     if (territory==145 and 66157 in flow.mirror.active and not flow.open
             and (flow.plans.get(66157) or {}).get('trial') and counter_value(flow.mirror,66157,'UI8BL')<2):

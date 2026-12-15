@@ -122,6 +122,50 @@ public sealed partial class RunService
         };
     }
 
+    public static bool SupplyEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+        QuestVars.CompleteAll && QuestRangeTable.SwitchOn &&
+        new[]{"OF_SUPPLY","OF_QUEST_EVENT_ENEMIES","OF_QUEST_RANGE_FALLBACK","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
+            .All(k=>Environment.GetEnvironmentVariable(k)=="1");
+
+    private static bool SupplyReady(QuestDef q) => SupplyEnabled && q.IsTrial && q.Id==66255 &&
+        IsReceiptStation(q) && q.Step(255)?.ReportTradeNpc==1000580 && q.Trade==null &&
+        q.Vars?.At(255)?.Items is [{EventItemId:2000578,Var:"UI8BH",Seed:1}] &&
+        q.Rewards.OptionalItems is [{ItemId:4552,Count:3},{ItemId:4555,Count:3}];
+
+    // TC Level placements and the four legacyQuest levels at the forest clearing.
+    private static readonly (int Row,string Name,int Level,double X,double Y,double Z,double Yaw)[] SupplyGroup=[
+        (4278151,"第三大隊繩鬥士",22,-103.159,-8.253,261.121,-2.518),
+        (4278153,"第三大隊騎士",21,-103.18,-8.041,257.142,-2.8806),
+        (4278162,"第三大隊拳鬥士",21,-94.085,-8.205,257.881,-1.8452),
+        (4278167,"第三大隊旗手",21,-107.848,-8.352,265.225,-2.6733)];
+
+    public QuestOutcome Supply(Operation op,string kind,int row,int name=0,long life=0) =>
+        store.Mutate(op,new {kind="supply",op.CharacterId,action=kind,row,name,life},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (QRules().Catalog.Find(66255) is not {} q || !SupplyReady(q) ||
+                !log.Active.TryGetValue(66255,out var p) || p.Seq!=3 || log.Completed.Contains(66255) ||
+                p.Station is not {History.Length:<6} journal)
+                return Refuse(kind,66255,"supply-not-current");
+            var stage=new Stage(1,1,66255,3,152);
+            int n=journal.History.Length+1;
+            int slot=Array.FindIndex(SupplyGroup,x=>x.Row==row);
+            Proof? proof=(kind,n,row) switch
+            {
+                ("range",1,4289786)=>new Proof(stage,1,true,ActionKind.EnterRange,0,0,row),
+                // Field sessions can restart their local spawn serial. Namespace by placement.
+                ("event-enemy-kill",>=2 and <=5,_) when slot>=0 && name==58+slot && life is >0 and <=uint.MaxValue =>
+                    new Proof(stage,n,true,ActionKind.Defeat,slot,1895+slot,row,name,Life:((long)row<<32)|life),
+                ("interact",6,4268643) when p.Counters.GetValueOrDefault("UI8AL")==4 =>
+                    new Proof(stage,6,true,ActionKind.Recover,0,2001918,row,Item:2000578),
+                _=>null
+            };
+            return proof is {} accepted ? ApplyStationProof(q,p,journal,accepted,kind)
+                : Refuse(kind,66255,"invalid-supply-proof");
+        });
+
     public static bool MilkrootEnabled => QuestRules.ReportTrades && QuestVars.On && QuestVars.SeedOn &&
         new[]{"OF_MILKROOT","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN"}
             .All(k=>Environment.GetEnvironmentVariable(k)=="1");
@@ -214,7 +258,7 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId==66246 && QRules().Catalog.Find(questId)?.IsTrial==true)
+        if (questId is 66246 or 66255 && QRules().Catalog.Find(questId)?.IsTrial==true)
             return Refuse(kind,questId,"field-result-required");
         if (ReceiptRoute(questId) is not { } route || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
@@ -260,6 +304,8 @@ public sealed partial class RunService
             p.Counters["UI8CL"] = (result.Seen>>4)&1;
         }
         if (questId == 66246) p.Counters["UI8BH"] = result.BH;
+        // Scene 8 checks UI8AL < 4. The four interviews in stage 1 used the same nibble.
+        if (questId==66255 && q.IsTrial) p.Counters["UI8AL"]=history.Count(h=>h.Kind==ActionKind.Defeat);
         if (questId==66157 && q.IsTrial) p.Counters["UI8BL"]=history.Count(h=>h.Kind==ActionKind.Defeat);
         if (questId is 66039 or 66154)
         {

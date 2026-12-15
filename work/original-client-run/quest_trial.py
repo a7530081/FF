@@ -546,6 +546,15 @@ def apply(plans, log=None, root=None):
         if qid in plans.quests:
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
+        if qid==66255:
+            required=('OF_SUPPLY','OF_QUEST_RANGE','OF_QUEST_RANGE_FALLBACK','OF_SCENES_NEW','OF_QUEST_VARS',
+                      'OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_EVENT_ENEMIES',
+                      'OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
+            if (any(os.environ.get(k)!='1' for k in required) or os.environ.get('OF_QUEST_VARS_SEED')=='off'
+                    or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','66255.json'))):
+                log('TRIAL 66255 needs the witnesses, ambush, supply chest and report trade')
+                continue
         if qid==69394:
             required=('OF_MUSHROOMS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER',
                       'OF_QUEST_VARS','OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN')
@@ -661,6 +670,8 @@ def apply(plans, log=None, root=None):
                 continue
             if qid==66156 and st['seq'] in (2,3) and st['type']=='interact-eobj':
                 continue  # Only the two consecutive object interactions advance these stages.
+            if qid==66255 and st['seq']==3 and st['type']=='station-proof':
+                continue  # Only the field can confirm four deaths before chest recovery.
             if qid==69394 and st['seq']==2 and st['type']=='kill':
                 continue  # Three individually credited mushrooms and two field kills.
             if qid==66251 and st['seq']==3 and st['type']=='use-emote':

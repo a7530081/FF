@@ -298,6 +298,8 @@ public sealed class Bridge : IDisposable
                 SpeechTrial = quests.Find(66047)?.IsTrial==true,
                 IfritTrial = ifritTrial && quests.Find(65879)?.IsTrial==true,
                 DisguiseTrial = disguiseTrial,
+                SupplyTrial = quests.Find(66255)?.IsTrial == true,
+                SupplyCorpses = ()=>fields.QuestMonsters(CharacterId).Where(m=>m.State=="Dead").Select(m=>m.Id),
                 MushroomTrial = quests.Find(69394)?.IsTrial == true,
                 MushroomDeath = (id,name,key)=>fields.KillEvents.Any(k=>k.TerritoryId==152 &&
                     k.MonsterId==id && k.BNpcNameId==name && key==id+"-"+k.Generation),

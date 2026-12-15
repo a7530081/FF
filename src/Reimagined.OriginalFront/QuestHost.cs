@@ -55,6 +55,41 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (int?)item["count"]==1 && (int?)item["eventItemId"]==(seq==1?2000461:2000462);
     }
 
+    internal bool SupplyTrial { get; init; }
+    internal Func<IEnumerable<string>>? SupplyCorpses { get; init; }
+
+    private bool SupplySite(string action,JsonObject m)
+    {
+        if (!SupplyTrial || !RunService.SupplyEnabled || !EventEnemiesOn || CurrentTerritory?.Invoke()!=152 ||
+            FieldPosition?.Invoke() is not {} feet || (bool?)m["cancelled"]==true || m["seq"]==null) return false;
+        int I(string k)=>(int?)m[k]??0;
+        int seq=I("seq");
+        if (action=="range")
+        {
+            // QST_GaiUsa105 cylinder. The Y scale is a candidate half-height.
+            return seq==3 && I("levelRow")==4289786 && I("eobj")==0 && I("npc")==0 &&
+                Math.Abs(feet.Y+7.23574)<=1.3 && Math.Pow(feet.X+102.0448,2)+Math.Pow(feet.Z-259.8943,2)<=5.815668*5.815668;
+        }
+        if (m["scene"]==null) return false;
+        System.Numerics.Vector3? site=(action,seq,I("npc"),I("eobj"),I("instance"),I("scene"),I("eventItem")) switch
+        {
+            ("accept",0,1000580,0,1146516,0,0) or ("talk",2,1000580,0,1146516,6,0)=>ContactReceiver,
+            ("talk",1,1000585,0,1146521,2,0)=>new(25.5883f,-5.7421f,241.6547f),
+            ("talk",1,1000277,0,2360718,3,0)=>new(102.7834f,8.1334f,187.9526f),
+            ("talk",1,1000553,0,1146486,4,0)=>new(-187.4572f,4.4403f,292.5001f),
+            ("talk",1,1000545,0,2339532,5,0)=>new(-242.6948f,3.5598f,286.9403f),
+            ("interact",3,0,2001918,4268643,8,0) when I("result")==1=>new(-100.9214f,-8.276f,261.4304f),
+            ("hand-over",255,1000580,0,1146516,12,2000578) when I("result")==1 &&
+                m["raw"] is JsonArray {Count:1} raw && (int?)raw[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && (int?)items[0]?["eventItemId"]==2000578 &&
+                (int?)items[0]?["count"]==1=>ContactReceiver,
+            ("complete",255,1000580,0,1146516,13,0) when (int?)m["choice"] is 0 or 1=>ContactReceiver,
+            _=>null
+        };
+        return site.HasValue && System.Numerics.Vector3.DistanceSquared(feet,site.Value)<=36 &&
+            (action=="accept" || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==66255 && e.Seq==seq));
+    }
+
     internal bool MushroomTrial { get; init; }
     internal Func<string,int,string,bool>? MushroomDeath { get; init; }
 
@@ -472,7 +507,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
     private static object Entry(QuestEntry e) => e.Quest==65808 && QuestRules.ExchangeOn || e.Quest==66246 && RunService.MilkrootEnabled ||
-        e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled
+        e.Quest==66251 && QuestRules.ContactEnabled || e.Quest==69394 && QuestRules.MushroomsEnabled ||
+        e.Quest==66255 && RunService.SupplyEnabled
         ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, reportTradeConfirmed=e.ReportTradeConfirmed }
         : new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
@@ -529,6 +565,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when q==66255 && name!="abandon" && !SupplySite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-supply-site",null,false,false,null,[]),
+                        "range" when q==66255 => runs.Supply(op("supply-range"),name,I("levelRow")),
+                        "interact" when q==66255 => runs.Supply(op("supply-list"),name,I("instance")),
                         _ when q==69394 && name!="abandon" && !MushroomSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-mushroom-site",null,false,false,null,[]),
                         _ when q==66251 && name!="abandon" && !ContactSite(name,m) =>
@@ -893,7 +933,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==66246 && (!MilkrootTrial || CurrentTerritory?.Invoke()!=152 || seq!=2 || row!=4277224 ||
                         bnpcNameId!=33 || monsterId==null || MilkrootCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66246 ? runs.Milkroot(op("milkroot-kill"),"event-enemy-kill",row,life)
+                    if (quest==66255 && (!SupplyTrial || CurrentTerritory?.Invoke()!=152 || seq!=3 ||
+                        monsterId==null || SupplyCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
+                    var outcome = quest==66255 ? runs.Supply(op("supply-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest==66246 ? runs.Milkroot(op("milkroot-kill"),"event-enemy-kill",row,life)
                         : quest==66157 ? runs.CampRescue(op("camp-defeat"),"event-enemy-kill",row,bnpcNameId)
                         : quest==66154 ? runs.RecoveryDefeat(op("recovery-defeat"),row,bnpcNameId)
                         : quest==65917 && nest is { } session && monsterId!=null

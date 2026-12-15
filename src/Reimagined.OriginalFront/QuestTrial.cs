@@ -393,6 +393,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66110 requires room access, scenes and distinct villager counters");
                 continue;
             }
+            if (id==66255 && (!RunService.SupplyEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66255.json")) ||
+                !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))
+            {
+                say("QUEST TRIAL: 66255 requires four interviews, forest ambush, crate and trade");
+                continue;
+            }
             if (id==69394 && (!QuestRules.MushroomsEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69394.json"))))
             {

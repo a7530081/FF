@@ -565,6 +565,21 @@ public sealed class QuestRules(QuestCatalog catalog)
         var counters=new SortedDictionary<string,int>(p.Counters);
         // UI8AL is shared. Rebuild the private front-end mask on every sync without
         // adding a second persistent counter or changing the client's quest bytes.
+        if (questId==66255 && RunService.SupplyEnabled)
+        {
+            if (p.Seq==1)
+            {
+                int[] witnesses=[1000585,1000277,1000553,1000545];
+                int mask=0;
+                for(int i=0;i<witnesses.Length;i++)
+                    if (p.Credited?.Contains(witnesses[i])==true) mask|=1<<i;
+                counters["supplyMask"]=mask;
+            }
+            // Advance clears Credited after the fourth witness. The next step
+            // can only have been reached with all four interviews.
+            else if (p.Seq==2) counters["supplyMask"]=15;
+            if (p.Seq==3) counters["supplyStarted"]=p.Station is {History.Length:>0} ? 1 : 0;
+        }
         if (questId==69394 && p.Seq==2 && MushroomsEnabled)
         {
             int mask=0;
@@ -584,7 +599,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         {
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = (questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
-                questId==69394 && MushroomsEnabled) ? p.ReportTradeConfirmed : 0
+                questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0
         };
     }
 
@@ -1040,6 +1055,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        if (q.Id==66255 && q.IsTrial && p.Seq is 2 or 3) p.Counters["UI8AL"]=0;
         // BH tracks species 2157 during the hunt and the three red mushrooms on report.
         if (q.Id==69394 && q.IsTrial && p.Seq==255)
         {
@@ -1605,6 +1621,14 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==66255 && q.IsTrial)
+        {
+            if (!RunService.SupplyEnabled || p.Seq!=255 || st.ReportTradeNpc!=npc || p.ReportTradeConfirmed!=0 ||
+                p.Counters.GetValueOrDefault("UI8BH")!=1) return (false,"supply-list-required",null);
+            p.Counters["UI8BH"]=0;
+            p.ReportTradeConfirmed=npc;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==69394 && q.IsTrial)
         {
             if (!MushroomsReady(q) || p.Seq!=255 || st.ReportTradeNpc!=npc || p.ReportTradeConfirmed!=0 ||
@@ -1804,6 +1828,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==66047 && q.IsTrial && (!SpeechReady(q) || npc!=1005122)) return "speech-report-unavailable";
         if (q.Id==65808 && ExchangeOn && (!ExchangeReady(q) || p.ReportTradeConfirmed!=1005116 ||
             p.Counters.GetValueOrDefault("UI8BH")!=0 || p.Counters.GetValueOrDefault("UI8BL")!=0)) return "trade-first";
+        if (q.Id==66255 && q.IsTrial && (!RunService.SupplyEnabled || npc!=1000580 || p.ReportTradeConfirmed!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if (q.Id==69394 && q.IsTrial && (!MushroomsReady(q) || npc!=1000580 || p.ReportTradeConfirmed!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=0)) return "trade-first";
         if (q.Id==66251 && q.IsTrial && (!ContactReady(q) || npc!=1000580 || p.ReportTradeConfirmed!=npc ||
