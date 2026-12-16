@@ -962,6 +962,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         !File.Exists(Path.Combine(root,"data/original-client/spawns/1041.json")) &&
         manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"continuous Bray data or terrain");
     var continuousBray=LoadBrayProbe();
+    var continuousTitan=LoadTitanProbe();
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
@@ -1000,6 +1001,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckBray(job,order,catalog,continuousBray,reopen);
         CheckVineyard(job,order,catalog,reopen);
         CheckCoastFeast(job,order,catalog,reopen);
+        CheckTitan(job,order,catalog,continuousTitan,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2089,35 +2091,47 @@ Need(Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[1043].Collision,
     new((float)fortEntrance[0],(float)fortEntrance[1],(float)fortEntrance[2]))!=null,"Castrum arrival floor");
 Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"manor collision");
 Need(manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"Bray collision");
-Need(manorMaps.RegisterInstance(1046,"s1fa","Titan") && manorMaps.FieldMaps[1046].Pops.Count==0,"Titan arena with no pop ranges");
-var titanPath=Path.Combine(root,"data/original-client/spawns/encounters/1046.json");
-var titanRows=JsonNode.Parse(File.ReadAllBytes(titanPath))!;
-DutyBoss Candidate()=>DutyCatalog.TitanCandidate(JsonSerializer.SerializeToElement(titanRows));
-var titanBoss=Candidate();
-var titanCatalog=DutyCatalog.Load(dutyRoot,false,false,titanBoss);
-var titanField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1046],root,[],datasetPath:titanPath);
-var titanTargets=titanField.Spawns.Where(x=>x.BNpcNameId==1801).OrderBy(x=>x.InstanceId).ToArray();
-Need(!dutyData.Duties.ContainsKey(57) && titanBoss.RequiredSpawn==(4039257L,246) &&
-    titanTargets.Select(t=>(t.InstanceId,t.BNpcBaseId)).SequenceEqual([(4039257L,246),(4145900L,434)]),"Titan candidates");
-var titanSession=new DutySession(titanCatalog.Duties[57],1,DutyParty.Plan(4,"tank")!,(139,0,0,0,0));
-Need(titanSession.Enter(1)==null && titanSession.BossDown(1801)!=null && titanSession.BossDown(1801,4145900,434)!=null &&
-    titanSession.BossDown(1801,4039257,434)!=null && titanSession.BossDown(1804,4249552,1444)!=null &&
-    titanSession.Phase==DutyPhase.Entered && titanSession.BossesDown.Count==0 &&
-    titanSession.BossDown(1801,4039257,246)==null && titanSession.Phase==DutyPhase.Cleared,"Titan identity gates");
-void RejectTitan(JsonNode row,string key,int replacement)
+var titanProbe=LoadTitanProbe();
+(DutyCatalog Catalog,Reimagined.Server.FieldTerritory Field,DutyBoss CandidateBoss) LoadTitanProbe()
 {
-    var old=row[key]!.DeepClone();
-    row[key]=replacement;
-    try { Candidate(); throw new Exception("accepted uncertain Titan "+key); }
-    catch(InvalidDataException) { }
-    finally { row[key]=old; }
+    var folder=Path.Combine(root,"data/original-client/duties");
+    Need(File.Exists(Path.Combine(folder,"cfc-57.json")) &&
+        !File.Exists(Path.Combine(root,"data/original-client/spawns/1046.json")),"Titan trial data");
+    Need(manorMaps.RegisterInstance(1046,"s1fa","Titan") && manorMaps.FieldMaps[1046].Pops.Count==0,"Titan arena with no pop ranges");
+    var titanPath=Path.Combine(root,"data/original-client/spawns/encounters/1046.json");
+    var titanRows=JsonNode.Parse(File.ReadAllBytes(titanPath))!;
+    DutyBoss Candidate()=>DutyCatalog.TitanCandidate(JsonSerializer.SerializeToElement(titanRows));
+    var titanBoss=Candidate();
+    var titanCatalog=DutyCatalog.Load(folder,false,false,titanBoss);
+    var titanField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1046],root,[],datasetPath:titanPath);
+    var titanTargets=titanField.Spawns.Where(x=>x.BNpcNameId==1801).OrderBy(x=>x.InstanceId).ToArray();
+    Need(!DutyCatalog.Load(folder).Duties.ContainsKey(57) && titanBoss.RequiredSpawn==(4039257L,246) &&
+        titanTargets.Select(t=>(t.InstanceId,t.BNpcBaseId)).SequenceEqual([(4039257L,246),(4145900L,434)]),"Titan candidates");
+    var titanSession=new DutySession(titanCatalog.Duties[57],1,DutyParty.Plan(4,"tank")!,(139,0,0,0,0));
+    Need(titanSession.Enter(1)==null && titanSession.BossDown(1801)!=null && titanSession.BossDown(1801,4145900,434)!=null &&
+        titanSession.BossDown(1801,4039257,434)!=null && titanSession.BossDown(1804,4249552,1444)!=null &&
+        titanSession.Phase==DutyPhase.Entered && titanSession.BossesDown.Count==0 &&
+        titanSession.BossDown(1801,4039257,246)==null && titanSession.Phase==DutyPhase.Cleared,"Titan identity gates");
+    void RejectTitan(JsonNode row,string key,int replacement)
+    {
+        var old=row[key]!.DeepClone();
+        row[key]=replacement;
+        try { Candidate(); throw new Exception("accepted uncertain Titan "+key); }
+        catch(InvalidDataException) { }
+        finally { row[key]=old; }
+    }
+    var titanGroups=titanRows["ambient"]!.AsArray().Where(x=>x!["bnpcName"]!["id"]!["value"]!.GetValue<int>()==1801)
+        .OrderBy(x=>x!["bnpcBase"]!["value"]!.GetValue<int>()).ToArray();
+    RejectTitan(titanGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
+    RejectTitan(titanGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
+    RejectTitan(titanGroups[1]!["points"]![0]!,"instanceId",4039257);
+    Console.WriteLine($"Titan arena spawns={titanField.Spawns.Count} candidate={titanBoss.RequiredSpawn}");
+    var ground57=Reimagined.Server.FieldTerritory.Stand(titanField.Map.Collision,new System.Numerics.Vector3(0,0,24));
+    Need(ground57 is {} floor57 && Math.Abs(floor57.Y)<1,"Titan entry ground "+ground57);
+    Need(DutyCatalog.TitanHeld().SetEquals(titanTargets.Where(t=>titanBoss.RequiredSpawn!=(t.InstanceId,t.BNpcBaseId))
+        .Select(t=>t.InstanceId)),"Titan held placements");
+    return (titanCatalog,titanField,titanBoss);
 }
-var titanGroups=titanRows["ambient"]!.AsArray().Where(x=>x!["bnpcName"]!["id"]!["value"]!.GetValue<int>()==1801)
-    .OrderBy(x=>x!["bnpcBase"]!["value"]!.GetValue<int>()).ToArray();
-RejectTitan(titanGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
-RejectTitan(titanGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
-RejectTitan(titanGroups[1]!["points"]![0]!,"instanceId",4039257);
-Console.WriteLine($"Titan arena spawns={titanField.Spawns.Count} candidate={titanBoss.RequiredSpawn}");
 Need(manorMaps.RegisterInstance(1047,"r1fa","Garuda"),"Garuda arena collision");
 var garudaPath=Path.Combine(root,"data/original-client/spawns/encounters/1047.json");
 var garudaRows=JsonNode.Parse(File.ReadAllBytes(garudaPath))!;
@@ -3539,14 +3553,18 @@ void CheckSands(string job,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(watch),"watch persisted");
 }
 
-void CheckTitan(string job,string order,QuestCatalog trial)
+void CheckTitan(string job,string order,QuestCatalog trial,
+    (DutyCatalog Catalog,Reimagined.Server.FieldTerritory Field,DutyBoss CandidateBoss) probe,Func<RunService>? resume=null)
 {
     const int id=66393;
-    var s=Fresh(job,trial,oldTable,true);
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    var (titanCatalog,titanField,candidate)=probe;
+    var boss=titanField.Spawns.Single(t=>t.BNpcNameId==1801 && candidate.RequiredSpawn==(t.InstanceId,t.BNpcBaseId));
+    var s=Reopen();
     var host=new DutyHost(titanCatalog,s,_=>Op(),_=>{},()=>
     {
         var snap=s.GetQuestSnapshot(Op());
-        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),
             (139,382.58,25.278,-138.997,0.0));
     });
     long tick=0;
@@ -3567,26 +3585,38 @@ void CheckTitan(string job,string order,QuestCatalog trial)
     var raw=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="duty-op",["op"]="event",
         ["kind"]="boss-down",["bnpcName"]=1801,["placement"]=4039257,["baseId"]=246},++tick))!;
     Need((string?)raw["reason"]=="titan-placement-required","raw Titan credit");
-    foreach(var t in titanField.Spawns.Where(x=>x.InstanceId!=4039257))
-        host.OnInstanceDefeat(1046,t.BNpcNameId,false,++tick,t.InstanceId,t.BNpcBaseId);
+    foreach(var t in titanField.Spawns.Where(x=>x.InstanceId!=boss.InstanceId))
+    {
+        var rejected=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1046,t.BNpcNameId,false,++tick,t.InstanceId,t.BNpcBaseId));
+        if(t.BNpcNameId==boss.BNpcNameId)
+            Need((bool?)rejected?["accepted"]==false && (string?)rejected?["reason"]=="titan-placement-required",
+                "Titan alternate placement "+t.InstanceId);
+        else Need(rejected==null,"Titan unrelated spawn "+t.InstanceId);
+    }
     Need(host.OnInstanceDefeat(1046,1802,false,++tick,0,1507)==null &&
         host.OnInstanceDefeat(1046,1801,true,++tick,4039257,246)==null &&
         host.OnInstanceDefeat(1041,1801,false,++tick,4039257,246)==null &&
-        !Credit() && Seq()==2 && host.Active?.Phase==DutyPhase.Entered,"Titan still fighting");
-    var boss=titanTargets[0];
+        !Credit() && Seq()==2 && host.Active?.Phase==DutyPhase.Entered && host.Active.BossesDown.Count==0,"Titan still fighting");
     object? result=null;
     Need(host.Active!.BossDown(boss.BNpcNameId)!=null,"Titan rejects name only");
     void Defeat(long site,int nameId,int basis) =>
         result=host.OnInstanceDefeat(1046,nameId,false,++tick,site,basis);
-    if(order=="agm") FightTrial(s,job,host.Active!,20002,DutyCatalog.TitanHeld(),Defeat);
+    if(resume!=null || order=="agm") FightTrial(s,job,host.Active!,20002,DutyCatalog.TitanHeld(),Defeat,continuousDungeon:resume!=null);
     else Defeat(boss.InstanceId,boss.BNpcNameId,boss.BNpcBaseId);
     var award=JsonSerializer.SerializeToNode(result)!;
     Need((string?)award["action"]=="award" && (int)award["cfc"]! ==57 && Credit() && !Credit() && Seq()==255,"Titan single clear");
+    Need(host.OnInstanceDefeat(1046,boss.BNpcNameId,false,++tick,boss.InstanceId,boss.BNpcBaseId)==null,
+        "duplicate Titan death");
     var exit=Duty("leave");
-    Need((int)exit["returnTerritory"]! ==139 && (double)exit["x"]! ==382.58 && !Credit(),"Titan return");
-    s=Fresh(job,trial,oldTable,true);
-    Yes(s.QuestComplete(Op(),id,1006343,-1),"Titan report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Titan persisted");
+    Need((int)exit["returnTerritory"]! ==139 && (double)exit["x"]! ==382.58 &&
+        (double)exit["y"]! ==25.278 && (double)exit["z"]! ==-138.997 && (double)exit["rot"]! ==0 &&
+        host.Active==null && !Credit() && (string?)Duty("leave")["reason"]=="not-in-duty","Titan return");
+    s=Reopen();
+    Need(Seq()==255,"Titan clear persisted");
+    No(s.QuestComplete(Op(),id,1006341,-1),"Titan wrong recipient");
+    s=CheckedReport(s,trial,id,1006343,-1,"Titan report",resume);
+    Need((resume==null?Fresh(job,plain,oldTable,true):resume()).GetQuestSnapshot(Op()).Completed.Contains(id),"Titan persisted");
+    Console.WriteLine($"PASS Titan {job} {order} field={resume!=null || order=="agm"} candidate={boss.InstanceId}/{boss.BNpcBaseId} return=139");
 }
 
 void CheckCrystals(string job,string order,QuestCatalog trial)
@@ -3694,10 +3724,10 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041);
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041 or 1046);
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
-    var nonce=content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
+    var nonce=content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
     long clock=3;
     // Stage at each arena with the same encounter roster as the opt-in host.
     // No encounter order, navigation or native director completion is inferred.
@@ -15459,8 +15489,6 @@ try
     var winePath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"vineyard"),[66384,66386],Console.WriteLine);
     var wineTrial=QuestCatalog.LoadTrial(winePath,original);
     Need(new[]{66384,66386}.All(id=>plain.Find(id)==null && wineTrial.Find(id)?.VineyardTrial==true),"vineyard trial");
-    var ground57=Reimagined.Server.FieldTerritory.Stand(titanField.Map.Collision,new System.Numerics.Vector3(0,0,24));
-    Need(ground57 is {} floor57 && Math.Abs(floor57.Y)<1,"Titan entry ground "+ground57);
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
@@ -16760,7 +16788,7 @@ try
             CheckBray(job,order,brayTrial,brayProbe);
             CheckVineyard(job,order,wineTrial);
             CheckCoastFeast(job,order,coastFeastTrial);
-            CheckTitan(job,order,titanQuest);
+            CheckTitan(job,order,titanQuest,titanProbe);
             CheckSands(job,sandsQuest);
             CheckFuneral(job,order,funeralTrial);
             CheckInvestigation(job,order,investigationTrial);
