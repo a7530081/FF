@@ -1,0 +1,20 @@
+diff --git a/src/Reimagined.Runs/TrailReportSettlement.cs b/src/Reimagined.Runs/TrailReportSettlement.cs
+--- a/src/Reimagined.Runs/TrailReportSettlement.cs
++++ b/src/Reimagined.Runs/TrailReportSettlement.cs
+@@ -13,7 +13,16 @@
+             c.ClientQuests is not { } log || q.ReceiverNpc!=npc || q.Step(255)?.Type!="report" ||
+             log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var progress) || progress.Seq!=255 ||
+             c.RewardedQuestIds.Contains(id))return Refuse("complete",id,"no-pending-report");
++        // Trail already checked the event's layer, object, placement and scene receipts.
++        // Project only this private call's recipient for the NPC-shaped completion check.
++        if(id==67151){
++            var report=q.Step(255)!;
++            if(npc!=2006423 || report.TargetNpcs.Count!=0 || !report.TargetEobjs.SequenceEqual([npc]) ||
++               !report.TargetEobjPlacements.SetEquals([(npc,5941705)]))
++                return Refuse("complete",id,"wrong-trail-object");
++            q=q with {Steps=q.Steps.Select(s=>s.Seq==255?s with {TargetNpcs=[npc]}:s).ToArray()};
++        }
+         if(rules.CompleteBlock(log,q,npc) is { } why)return Refuse("complete",id,why);
+         static QuestRewardItemDef Line(Award a)=>new(a.Id,a.Count);
+         if(plan.Gil!=q.Rewards.Gil || plan.Exp!=q.Rewards.ExpFactor ||
+             !plan.Fixed.Select(Line).SequenceEqual(q.Rewards.Items) ||

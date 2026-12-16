@@ -119,5 +119,30 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         Offer(67144,"already-completed");
         VerifyRidge(Reload,attempt);
         Offer(67147,"already-completed");
+        Offer(67149,"prerequisite");
+        VerifyFoothill(Reload,67148,attempt);
+        Offer(67148,"already-completed");
+        VerifyHermit(Reload,attempt);
+        Offer(67149,"already-completed");
+        using(var svc=Reload())
+        {
+            var missing=svc.QuestAccept(Op(),67151,book.Find(67151)!.IssuerNpc);
+            if(missing.Accepted || missing.Reason is not ("level" or "prerequisite"))
+                throw new InvalidDataException("67151 early admission");
+            if(missing.Reason=="level")
+            {
+                var practice=Op();
+                var amount=svc.FieldExperienceAfter67149(practice);
+                if(amount<=0 || svc.FieldExperienceAfter67149(practice)!=amount ||
+                    svc.FieldExperienceAfter67149(Op())!=0)
+                    throw new InvalidDataException("training replay");
+                Console.WriteLine($"offline field XP {attempt} +{amount}");
+            }
+        }
+        Offer(67151,"prerequisite");
+        VerifyFoothill(Reload,67150,attempt);
+        Offer(67150,"already-completed");
+        VerifyLayout(Reload,attempt);
+        Offer(67151,"already-completed");
     }
 }
