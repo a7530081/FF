@@ -99,5 +99,16 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         Offer(67135,"already-completed");
         VerifySearch(Reload,attempt);
         Offer(67136,"already-completed");
+        Offer(67138,"prerequisite");
+        VerifyRescuePayment(Reload,attempt,pick);
+        Offer(67137,"already-completed");
+        VerifyMarker(Reload,attempt);
+        Offer(67138,"already-completed");
+        VerifyRoom(Reload,attempt);
+        Offer(67139,"already-completed");
+        VerifyPass(Reload,attempt);
+        Offer(67140,"already-completed");
+        VerifyCollection(Reload,permutation,pick%3);
+        Offer(67141,"already-completed");
     }
 }
