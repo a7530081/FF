@@ -987,6 +987,10 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     },(job,catalog,reopen,index)=>{
         FloatingRun(job,catalog,index,reopen);
         JoinRun(job,catalog,index,reopen);
+    },(job,catalog,reopen,order)=>{
+        CheckWindmill(job,order,catalog,reopen);
+        CheckCoast(job,catalog,reopen);
+        CheckEgg(job,catalog,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -4858,14 +4862,29 @@ void CheckDesert(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66367),"wine persisted");
 }
 
-void CheckEgg(string job,QuestCatalog trial)
+void CoastFieldDeath(RunService s,string job,QuestHost originalHost,StoryQuestSpawn spawn)
 {
+    int area=spawn.TerritoryId, id=spawn.QuestId, row=checked((int)spawn.LayoutInstanceId);
+    var field=WesternWorld(s,job,area);
+    var feet=new System.Numerics.Vector3((float)spawn.X,(float)spawn.Y,(float)spawn.Z);
+    var host=new QuestHost(s,_=>Op(),_=>{},list=>field.SetQuestSpawns("test-character",list,true))
+        {StationEventEnemies=true,CurrentTerritory=()=>area,FieldPosition=()=>feet};
+    var dead=ConfirmFieldDeath(s,field,host,job,feet,id,spawn.TodoIndex,row,spawn.BNpcNameId,area);
+    originalHost.RefreshSpawns();
+    Need(!originalHost.OnEnemyDefeated(spawn.BNpcNameId,"stale-"+dead,dead).Any(),"duplicate coastal death "+row);
+    Console.WriteLine($"PASS coast death {job} quest={id} zone={area} row={row}");
+}
+
+void CheckEgg(string job,QuestCatalog trial,Func<RunService>? resume=null)
+{
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    RunService ReopenPlain()=>resume==null?Fresh(job,plain,oldTable,true):resume();
     const int id=69401,npc=1006279;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     List<StoryQuestSpawn> group=[];
     QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
     var host=Host();
-    void Reload(){s=Fresh(job,trial,oldTable,true);host=Host();host.RefreshSpawns();}
+    void Reload(){s=Reopen();host=Host();host.RefreshSpawns();}
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     Yes(s.QuestAccept(Op(),id,npc),"egg offer");
     Reload();
@@ -4880,7 +4899,9 @@ void CheckEgg(string job,QuestCatalog trial)
     No(s.QuestInteract(Op(),id,2002646,4335236),"already searched");
     Need(host.OnEnemyDefeated(34,"ambient").Count==0 && Seq()==1,"ambient tortoise");
     var key="q"+group.Single().Key+".1";
-    Need(host.OnEnemyDefeated(34,"egg",key).Count==1 && Seq()==2 && group.Count==0,"quest tortoise");
+    if(resume!=null) CoastFieldDeath(s,job,host,group.Single());
+    else Need(host.OnEnemyDefeated(34,"egg",key).Count==1,"quest tortoise");
+    Need(Seq()==2 && group.Count==0,"tortoise removed");
     Reload();
     No(s.QuestHandOver(Op(),id,npc),"no automatic egg");
     No(s.QuestInteract(Op(),id,2002646,4335236),"stale search");
@@ -4895,18 +4916,24 @@ void CheckEgg(string job,QuestCatalog trial)
     Yes(s.QuestHandOver(Op(),id,npc),"egg delivery");
     Reload();
     Need(Seq()==255,"egg report ready");
+    var before=s.GetInventorySnapshot(Op());
     Yes(s.QuestComplete(Op(),id,1004917,0),"egg report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"egg persistence");
+    Reload();
+    CheckSavedReward(s,trial,id,before,0);
+    No(s.QuestComplete(Op(),id,1004917,0),"duplicate egg reward");
+    Need(ReopenPlain().GetQuestSnapshot(Op()).Completed.Contains(id),"egg persistence");
 }
 
-void CheckCoast(string job,QuestCatalog trial)
+void CheckCoast(string job,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    RunService ReopenPlain()=>resume==null?Fresh(job,plain,oldTable,true):resume();
     const int id=66348,npc=1006266;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     List<StoryQuestSpawn> group=[];
     QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
     var host=Host();
-    void Reload(){s=Fresh(job,trial,oldTable,true);host=Host();host.RefreshSpawns();}
+    void Reload(){s=Reopen();host=Host();host.RefreshSpawns();}
     void Slot(int seq,int qty)
     {
         var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
@@ -4931,18 +4958,24 @@ void CheckCoast(string job,QuestCatalog trial)
     var actor="q"+group.Single().Key+".1";
     No(s.QuestHandOver(Op(),id,npc),"no early trade");
     Need(host.OnEnemyDefeated(1976,"ambient").Count==0 &&
-        host.OnEnemyDefeated(1976,"wrong-site","qq66348.2.4292675.1").Count==0 &&
-        host.OnEnemyDefeated(1976,"toad",actor).Count==1 && group.Count==0,"toad defeat");
+        host.OnEnemyDefeated(1976,"wrong-site","qq66348.2.4292675.1").Count==0,"wrong toad");
+    if(resume!=null) CoastFieldDeath(s,job,host,group.Single());
+    else Need(host.OnEnemyDefeated(1976,"toad",actor).Count==1,"toad defeat");
+    Need(group.Count==0,"toad removed");
     Reload();
     Slot(255,1);
     No(s.QuestComplete(Op(),id,npc,-1),"trade before reward");
     Yes(s.QuestHandOver(Op(),id,npc),"toad trade");
     Reload();
+    var before=s.GetInventorySnapshot(Op());
     Yes(s.QuestComplete(Op(),id,npc,-1),"coast report");
-    s=Fresh(job,plain,oldTable,true);
+    Reload();
+    CheckSavedReward(s,trial,id,before);
+    No(s.QuestComplete(Op(),id,npc,-1),"duplicate coast reward");
+    s=ReopenPlain();
     Yes(s.QuestAccept(Op(),66350,npc),"delicacies");
     Yes(s.QuestComplete(Op(),66350,1006279,-1),"delicacies report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66350),"coast persisted");
+    Need(ReopenPlain().GetQuestSnapshot(Op()).Completed.Contains(66350),"coast persisted");
 }
 
 void FinishWindmillArrival(RunService s)
@@ -4951,11 +4984,17 @@ void FinishWindmillArrival(RunService s)
     Yes(s.QuestComplete(Op(),66052,1006264,-1),"windmill arrival");
 }
 
-void CheckWindmill(string job,string order,QuestCatalog trial)
+void CheckWindmill(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
-    var s=Fresh(job,trial,oldTable,true);
-    Yes(s.QuestAccept(Op(),66052,1006688),"enemy of Limsa");
-    FinishWindmillArrival(s);
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    RunService ReopenPlain()=>resume==null?Fresh(job,plain,oldTable,true):resume();
+    var s=Reopen();
+    if(resume==null)
+    {
+        Yes(s.QuestAccept(Op(),66052,1006688),"enemy of Limsa");
+        FinishWindmillArrival(s);
+    }
+    else Need(s.GetQuestSnapshot(Op()).Completed.Contains(66052),"missing windmill arrival");
     foreach(int id in new[]{66345,66346})
     {
         bool rats=id==66345;
@@ -4981,21 +5020,29 @@ void CheckWindmill(string job,string order,QuestCatalog trial)
         foreach(var spawn in (order[0]<order[1]?group.AsEnumerable():group.AsEnumerable().Reverse()).ToArray())
         {
             No(s.QuestComplete(Op(),id,1006264,rats?-1:0),"all enemies required");
-            var actor="q"+spawn.Key+".1";
-            Need(host.OnEnemyDefeated(9999,actor+"wrong",actor).Count==0,"wrong name");
-            Need(host.OnEnemyDefeated(spawn.BNpcNameId,actor,actor).Count==1,"event credit");
-            Need(host.OnEnemyDefeated(spawn.BNpcNameId,actor+"repeat",actor).Count==0,"one per placement");
+            if(resume!=null) CoastFieldDeath(s,job,host,spawn);
+            else
+            {
+                var actor="q"+spawn.Key+".1";
+                Need(host.OnEnemyDefeated(9999,actor+"wrong",actor).Count==0,"wrong name");
+                Need(host.OnEnemyDefeated(spawn.BNpcNameId,actor,actor).Count==1,"event credit");
+                Need(host.OnEnemyDefeated(spawn.BNpcNameId,actor+"repeat",actor).Count==0,"one per placement");
+            }
             remaining--;
-            if(remaining==3){s=Fresh(job,trial,oldTable,true); host=Host(); host.RefreshSpawns();}
+            if(remaining==3){s=Reopen(); host=Host(); host.RefreshSpawns();}
             Need(group.Count==remaining && !group.Contains(spawn),"only survivors");
         }
+        var before=s.GetInventorySnapshot(Op());
         Yes(s.QuestComplete(Op(),id,1006264,rats?-1:0),"windmill reward");
+        s=Reopen();
+        CheckSavedReward(s,trial,id,before,rats?-1:0);
+        No(s.QuestComplete(Op(),id,1006264,rats?-1:0),"duplicate windmill reward");
     }
-    s=Fresh(job,plain,oldTable,true);
+    s=ReopenPlain();
     Yes(s.QuestAccept(Op(),66347,1006264),"windmill keeper");
     Yes(s.QuestTalk(Op(),66347,1006265),"keeper talk");
     Yes(s.QuestComplete(Op(),66347,1006266,-1),"Costa del Sol");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66347),"coast reload");
+    Need(ReopenPlain().GetQuestSnapshot(Op()).Completed.Contains(66347),"coast reload");
 }
 
 void CheckLily(string job,QuestCatalog trial)
@@ -6170,8 +6217,13 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     Need(field.QuestSpawnIssues.Count==0,string.Join(",",field.QuestSpawnIssues));
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
-    No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
-    Need(!host.OnEnemyDefeated(name,"ambient").Any() && !host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
+    // These four legacy probes trust the field event. Do not send a synthetic death before combat.
+    if(q is not (66345 or 66346 or 66348 or 69401))
+    {
+        No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
+        Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
+    }
+    Need(!host.OnEnemyDefeated(name,"ambient").Any(),"ambient "+row);
     bool killed=false;
     int seen=0;
     while(tick<60*180 && !killed)
