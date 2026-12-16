@@ -178,5 +178,26 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         VerifyForest(Reload,67164,attempt);
         Offer(67165);
         Offer(67165,"already-active");
+        VerifyTravel(Reload,67165,attempt);
+        VerifyTravel(Reload,67166,attempt);
+        VerifyTalk67(Reload,67167,attempt);
+        VerifyTravel(Reload,67168,attempt);
+        void PracticeBefore(int prior,int level){
+            using var svc=Reload();
+            var token=Op();
+            var amount=svc.FieldPractice(token,prior,level);
+            if(amount<0 || svc.FieldPractice(token,prior,level)!=amount || svc.FieldPractice(Op(),prior,level)!=0)
+                throw new InvalidDataException($"practice {level}");
+            Console.WriteLine($"offline level{level} XP {attempt} +{amount}");
+        }
+        PracticeBefore(67168,55);
+        VerifyTalk67(Reload,67169,attempt);
+        VerifyWyrm(Reload,attempt);
+        VerifySong(Reload,67171,attempt);
+        PracticeBefore(67171,56);
+        VerifySong(Reload,67172,attempt);
+        VerifyTravel(Reload,67173,attempt);
+        Offer(67174);
+        Offer(67174,"already-active");
     }
 }
