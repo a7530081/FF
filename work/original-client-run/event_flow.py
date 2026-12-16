@@ -3024,7 +3024,7 @@ class EventFlow:
                 return step
             # Farm reports return a confirmation and a chosen item before the quest tail.
             # Neither renderer may substitute item zero for a missing selection.
-            if ((handler, scene) in ((65998, 2), (65999, 1), (65933, 2)) or
+            if ((handler, scene) in ((65998, 2), (65999, 1), (65933, 2), (65939, 18)) or
                     ((handler, scene) == (66004, 4) and os.environ.get('OF_LIMSA_TOOLS') == '1')):
                 options = self.plans.get(handler)['rewards']['optionalItems']
                 if (len(params) != 2 or any(type(x) is not int for x in params)

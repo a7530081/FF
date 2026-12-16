@@ -60,10 +60,18 @@ def test():
     assert ev._available(f.plans, f.mirror, Q)
     assert scenes(talk(f,4137926)) == [0]
     assert ret(f,0,1).rules[0]['op'] == 'accept'
-    for seq, zone, site, scene in [(1,138,3921240,1),(5,138,4137926,17),(255,128,1673111,18)]:
+    for seq, zone, site, scene in [(1,138,3921240,1),(5,138,4137926,17)]:
         f = flow(seq,zone)
         assert scenes(talk(f,site)) == [scene]
-        assert ret(f,scene,1).rules[0]['op'] == ('complete' if seq==255 else 'talk')
+        assert ret(f,scene,1).rules[0]['op'] == 'talk'
+    for choice in (0, 1, 2661, 2662, 5824):
+        f = flow(255,128)
+        for values in ((0,), (1,), (1,3), (1,99999), (1,0,1)):
+            assert scenes(talk(f,1673111)) == [18]
+            assert not ret(f,18,*values).rules and not f.open, values
+        assert scenes(talk(f,1673111)) == [18]
+        result = ret(f,18,1,choice)
+        assert [(m['op'],m.get('choice')) for m in result.rules] == [('complete',choice)], result.rules
     for seq, counts, site in [(2,0,3929792),(2,16,3929797),(3,0,3929792),(3,1,3929797),(4,0,3921240)]:
         f = flow(seq,counts=counts)
         step = talk(f,site)

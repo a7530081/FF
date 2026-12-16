@@ -363,13 +363,13 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
                 var staged=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"rescue-"+token),
-                    variant ? [65643,66002,66003,66005,65938] : [65643,65645,66002,66003,66005,65938], _=>{});
+                    variant ? [65643,66002,66003,66005,65938,65939] : [65643,65645,66002,66003,66005,65938,65939], _=>{});
                 var routeTable=QuestCatalog.LoadTrial(staged,original);
                 Need(routeTable.Find(66002)?.IsTrial==true && routeTable.Find(66003)?.IsTrial==true,"rescue trial");
                 RunService Reload()=>Fresh(job,routeTable,variant?oldTable:candidate,true);
@@ -587,6 +587,60 @@ foreach (var job in new[]{"MRD","ACN"})
                 No(route.QuestComplete(Op(),65938,1003244,3016),"duplicate garden report");
                 Need(route.GetQuestSnapshot(Op()).Completed.Contains(65938),"garden persisted");
                 Console.WriteLine($"PASS 65938 receipt {job} {order}");
+                // Continue with the same character and no prerequisite grants. The death below is synthetic.
+                int coast=138;
+                var feet=new System.Numerics.Vector3(602.5024f,28.9768f,361.0436f);
+                string[] actors=[];
+                QuestHost ConnectLight()
+                {
+                    route=Reload();
+                    actors=[];
+                    var h=new QuestHost(route,_=>Op(),_=>{},_=>{}) {
+                        StationEventEnemies=true,CurrentTerritory=()=>coast,FieldPosition=()=>feet};
+                    h.AttachNest(root,()=>actors,lighthouse:true);
+                    return h;
+                }
+                var beacon=ConnectLight();
+                bool LightOp(string action,int seq,int npc=0,int obj=0,int site=0,int scene=0,JsonNode? choice=null)
+                {
+                    var m=new JsonObject {["type"]="quest-op",["questId"]=65939,["op"]=action,["seq"]=seq,
+                        ["npc"]=npc,["eobj"]=obj,["instance"]=site,["scene"]=scene,["result"]=1};
+                    if(choice!=null)m["choice"]=choice;
+                    if(seq==2)m["eventItem"]=2000343;
+                    if(seq==4)m["items"]=new JsonArray(new JsonObject {["eventItemId"]=2000344,["count"]=1});
+                    return (bool)Reply(beacon.Handle(m) ?? throw new InvalidDataException("missing lighthouse reply "+action))["accepted"]!;
+                }
+                Need(LightOp("accept",0,1003245) && LightOp("talk",1,1003246),"lighthouse from 65938");
+                beacon=ConnectLight();
+                Need(LightOp("interact",2,0,2001260,3929792,2),"cage after reload");
+                bool Ignite()=>LightOp("interact",3,0,2001261,3929797,9);
+                Need(Ignite() && !Ignite(),"single fuse");
+                beacon=ConnectLight();
+                const string bombId="qq65939.3.3929855.1";
+                Need(beacon.OnEnemyDefeated(963,"old",bombId).Count==0 && Ignite(),"reignite after reconnect");
+                actors=[bombId];
+                Need(beacon.OnEnemyDefeated(963,"new",bombId).Count==1,"lighthouse credit");
+                beacon=ConnectLight();
+                feet=new(443.2539f,14.6452f,452.8686f);
+                Need(LightOp("hand-over",4,1003246,0,3921240,11),"lighthouse item after reload");
+                beacon=ConnectLight();
+                Need(!LightOp("hand-over",4,1003246,0,3921240,11) && LightOp("talk",5,1003245),"lighthouse debrief");
+                coast=128;
+                beacon=ConnectLight();
+                bool FinishLight(JsonNode? pick)=>LightOp("complete",255,1001000,choice:pick);
+                Need(!FinishLight(null) && !FinishLight("0") && !FinishLight(-1),"missing or malformed choice");
+                Need(FinishLight(variant?2661:0) && !FinishLight(0),"single reward");
+                route=Reload();
+                Need(route.GetQuestSnapshot(Op()).Completed.Contains(65939),"lost lighthouse");
+                No(route.QuestAccept(Op(),65948,1002238),"shipyard skip");
+                Yes(route.QuestAccept(Op(),65942,1001000),"shipyard departure");
+                Yes(route.QuestComplete(Op(),65942,1002238,0),"shipyard arrival");
+                route=Reload();
+                Yes(route.QuestAccept(Op(),65948,1002238),"shipwright");
+                Yes(route.QuestComplete(Op(),65948,1002274,0),"shipwright report");
+                route=Reload();
+                Need(new[]{65939,65942,65948}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"lost shipyard");
+                Console.WriteLine($"PASS 65939 through 65948 {job} {order}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
