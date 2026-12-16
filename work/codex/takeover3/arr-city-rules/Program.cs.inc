@@ -942,6 +942,10 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckHawthorne(job,order,reopen);
         MilkrootRun(job,catalog,reopen);
         ContactRun(job,catalog,Array.IndexOf(SpeechOrders(),order),reopen);
+    },(job,catalog,reopen,index)=>{
+        MushroomRun(job,catalog,index%8,reopen);
+        SupplyRun(job,catalog,index%8,reopen);
+        ClaxioRun(job,catalog,reopen);
     });
     Need(rc==0 && completed==12,"continuous replay incomplete "+completed);
     return;
@@ -12275,17 +12279,18 @@ QuestCatalog ClaxioCatalog(bool chain)
     return cat;
 }
 
-void ClaxioRun(string job,QuestCatalog cat)
+void ClaxioRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66260,elder=1000580,desk=1146516,child=1002998,site=3853930;
     int zone=152;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,22);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,22);
     var office=new System.Numerics.Vector3(25.66f,-3.682f,209.979f);
     var feet=office;
     QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){ClaxioTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Host();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    void Reload(){s=Reopen();bridge=Host();}
     int Seq(int quest=id)=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==quest).Seq;
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int placement,int scene,bool cancel=false,int battle=0,int q=id)
@@ -12329,7 +12334,7 @@ void ClaxioRun(string job,QuestCatalog cat)
                     story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{3,5,2,1}),"Claxio arena");
                 Need(story.Allies.Select(x=>x.LevelId).Order().SequenceEqual(new long[]{4255892,4255894}) &&
                     story.Enemies.Single(x=>x.LevelId==4261155).BNpcNameId==69,"QB57 candidate and allies");
-                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null);
                 return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
             }
         };
@@ -12353,8 +12358,10 @@ void ClaxioRun(string job,QuestCatalog cat)
     }
     Need(!Report(),"remote rescue report");
     feet=office;
+    long beforeReport=s.GetInventorySnapshot(Op()).Gil;
     Need(!Report(true) && Report() && (long?)reward?["gil"]==1624 && !Report(),"rescue reward once");
     Reload();
+    Need(s.GetInventorySnapshot(Op()).Gil==beforeReport+1624,"rescue payout saved");
     Need(Send("accept",0,elder,desk,0,q:66261),"accept wandering elder");
     zone=132;
     feet=new(-75.481f,-.501f,-5.07f);
@@ -12369,6 +12376,7 @@ void ClaxioRun(string job,QuestCatalog cat)
     Need(Finish() && (long?)reward?["gil"]==1140 && !Finish(),"elder reward once");
     Reload();
     Need(new[]{66260,66261}.All(q=>s.GetQuestSnapshot(Op()).Completed.Contains(q)),"elder persistence");
+    Need(s.GetInventorySnapshot(Op()).Gil==beforeReport+1624+1140,"elder payout saved");
     Console.WriteLine($"PASS Claxio {job} QB57, retries, report and 66261");
 }
 
@@ -12393,14 +12401,15 @@ QuestCatalog SupplyCatalog(bool chain)
     return cat;
 }
 
-void SupplyRun(string job,QuestCatalog cat,int index)
+void SupplyRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66255,giver=1000580,desk=1146516,obj=2001918,site=4268643;
     const string actor="test-character";
     int zone=152;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,21);
-    EquipTrialKit(s,job,21);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,21);
+    if(resume==null) EquipTrialKit(s,job,21);
     var terrain=manorMaps.FieldMaps[zone].Collision;
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
@@ -12416,7 +12425,7 @@ void SupplyRun(string job,QuestCatalog cat,int index)
         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int where,int scene,int item=0,int result=1,bool cancel=false,int choice=-1,int row=0)
@@ -12521,10 +12530,14 @@ void SupplyRun(string job,QuestCatalog cat,int index)
     Need(!Report(choice) && !Trade(2000571) && Trade() && !Trade(),"trade once");
     Reload();
     Need(Active().ReportTradeConfirmed==giver && Active().Vars[1]==0 && !Report(2) && !Report(choice,true),"supply trade persisted");
+    int RewardCount()=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==(choice==0?4552:4555)).Sum(x=>x.Quantity);
+    int priorItems=RewardCount();
+    long beforeReport=s.GetInventorySnapshot(Op()).Gil;
     Need(Report(choice) && (long?)reward?["gil"]==1109 && (int?)reward?["items"]?[0]?["item"]==(choice==0?4552:4555)
         && (int?)reward?["items"]?[0]?["qty"]==3 && !Report(choice),"supply reward once");
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"supply completion");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && RewardCount()==priorItems+3 &&
+        s.GetInventorySnapshot(Op()).Gil==beforeReport+1109,"supply completion");
     Console.WriteLine($"PASS supply {job} four witnesses, four field kills across restarts, list and reward");
 }
 
@@ -12595,13 +12608,14 @@ void MushroomOrders(QuestCatalog cat)
     Console.WriteLine($"PASS forest permutations {n}");
 }
 
-void MushroomRun(string job,QuestCatalog cat,int index)
+void MushroomRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=69394,receiver=1000580,desk=1146516;
     int zone=152;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,21);
-    EquipTrialKit(s,job,21);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,21);
+    if(resume==null) EquipTrialKit(s,job,21);
     var map=manorMaps.FieldMaps[zone];
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(map.Collision,new(x,y,z),1.5f,5f)
@@ -12614,7 +12628,7 @@ void MushroomRun(string job,QuestCatalog cat,int index)
             k.MonsterId==monster && k.BNpcNameId==name && key==monster+"-"+k.Generation)==true
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int site,int scene,int obj=0,int result=1,bool cancel=false,
@@ -12671,9 +12685,10 @@ void MushroomRun(string job,QuestCatalog cat,int index)
     Reload();
     Need(Active().ReportTradeConfirmed==receiver && Active().Vars[1]==0 && !Trade() && !Report(true) && !Report(choice:0),"one receipt");
     Reload();
+    long beforeReport=s.GetInventorySnapshot(Op()).Gil;
     Need(Report() && (long?)reward?["gil"]==1285 && !Report(),"forest reward");
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"forest completion");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && s.GetInventorySnapshot(Op()).Gil==beforeReport+1285,"forest completion");
     Console.WriteLine($"PASS mushrooms {job} order={order}");
 }
 

@@ -13,7 +13,8 @@ internal static class LimsaReplay
 {
 public static int Run(string[] args,Action<string,QuestCatalog,Func<RunService>> continueTrial,
     Action<string,QuestCatalog,Func<RunService>,string,int> continueCompany,
-    Action<string,QuestCatalog,Func<RunService>,string> continueForest)
+    Action<string,QuestCatalog,Func<RunService>,string> continueForest,
+    Action<string,QuestCatalog,Func<RunService>,int> continueRescue)
 {
 #endif
 
@@ -380,7 +381,8 @@ foreach (var job in new[]{"MRD","ACN"})
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
             var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
-            var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC","OF_MILKROOT","OF_CONTACT"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+            var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC","OF_MILKROOT","OF_CONTACT",
+                "OF_MUSHROOMS","OF_SUPPLY","OF_QB57","OF_QB57_NAMES","OF_QUEST_TRIAL"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1325,6 +1327,27 @@ foreach (var job in new[]{"MRD","ACN"})
                 continuation=new {lastCompleted=69393,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=forestLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order};
                 Console.WriteLine($"PASS continuous forest {job} {order} company={company} through=69393");
+                foreach(var key in new[]{"OF_MUSHROOMS","OF_SUPPLY","OF_QB57"})
+                    Environment.SetEnvironmentVariable(key,"1");
+                Environment.SetEnvironmentVariable("OF_QB57_NAMES","candidate");
+                // The battle gate also checks the runtime trial list, not only the resolved catalog.
+                int[] rescueTrials=[66154,66156,66157,66158,66110,65879,66047,66216,66217,66218,66246,66251,69394,66255,66260];
+                Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",rescueTrials));
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"rescue-"+token),
+                    rescueTrials,_=>{}),original);
+                Need(QuestBattlePrompt.ClaxioTrial && routeTable.Find(66260) is {IsTrial:true} &&
+                    routeTable.Battles.Served(66260),"missing QB57 runtime registration");
+                continueRescue(job,routeTable,Reload,sample);
+                var savedRescue=Reload();
+                var rescueLog=savedRescue.GetQuestSnapshot(Op());
+                int[] forestEnd=[69394,66255,66260,66261];
+                Need(rescueLog.Completed.Order().SequenceEqual(forestLog.Completed.Concat(forestEnd).Order()) &&
+                    !rescueLog.Active.Any(x=>forestEnd.Contains(x.Quest)) && QuestRules.InitialCompany(rescueLog.Completed)==company,
+                    "rescue convergence "+job+"/"+order);
+                Need(EquipmentState(savedRescue)==gearBefore,"rescue changed equipment "+job+"/"+order);
+                continuation=new {lastCompleted=66261,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                    afterLevel=rescueLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate"};
+                Console.WriteLine($"PASS continuous rescue {job} {order} company={company} through=66261 names=candidate");
 #endif
 
             }
