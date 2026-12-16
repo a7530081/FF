@@ -2,6 +2,10 @@
 from types import SimpleNamespace
 import run
 
+command = run.build_command('selected.sln')
+assert command[command.index('-c') + 1] == 'Release'
+assert '-p:ShouldUnsetParentConfigurationAndPlatform=false' in command
+
 every = run.suites(SimpleNamespace(desktop=False), run.RESULTS)
 names = {s.name for s in every}
 assert len(names) == len(every)

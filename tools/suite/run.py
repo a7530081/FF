@@ -487,6 +487,12 @@ def write_sln(projects, path):
             f.write(text)
 
 
+def build_command(sln):
+    # The generated solution lists only test roots. Keep unlisted ProjectReferences on Release too.
+    return [DOTNET, 'build', sln, '-c', 'Release', '--artifacts-path', ART, '-nologo', '-v:minimal', '-clp:ErrorsOnly;Summary',
+            '-p:ShouldUnsetParentConfigurationAndPlatform=false', '--disable-build-servers', '-p:UseSharedCompilation=false']
+
+
 def build(selected, rundir, args):
     needed = sorted({s.project or '' for s in selected if s.project and not s.skip} |
                     {project_of(d) for s in selected if not s.skip for d in s.needs_dll})
@@ -499,8 +505,7 @@ def build(selected, rundir, args):
     os.makedirs(ART, exist_ok=True)
     sln = os.path.join(ART, 'suite-%s.sln' % hashlib.sha1('|'.join(sorted(chosen)).encode()).hexdigest()[:10])
     write_sln(chosen, sln)
-    argv = [DOTNET, 'build', sln, '-c', 'Release', '--artifacts-path', ART, '-nologo', '-v:minimal', '-clp:ErrorsOnly;Summary',
-            '--disable-build-servers', '-p:UseSharedCompilation=false']
+    argv = build_command(sln)
     # measured on this machine (work/e27/suite/README.md): -m (all cores) measured ~18 s cold and for an immediate repeat (first build after a test run not measured, assumed similar); -m:1 is 3-5 s only for
     # an immediate repeat and 33-41 s for a cold build or the first build after a test run. -m is not needed off for correctness
     # (MSBuild coordinates the shared ProjectReferences of one solution). --build-m 1 forces the serial node.

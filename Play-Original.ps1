@@ -24,14 +24,20 @@ if (-not $disp.Ok) { $disp.Message; "($($disp.Detail))"; exit 2 }
 $dotnet="$root\work\engine_route\dotnet\dotnet.exe"; $env:DOTNET_CLI_HOME="$root\work\engine_route\dotnet-home"
 $dll="$root\work\original-front-build\bin\Reimagined.OriginalFront\release\Reimagined.OriginalFront.dll"
 Set-Location $run
-if (-not (Test-Path $dll)) {
-  "Building the rules bridge (once) into work\original-front-build ..."
-  $env:NUGET_PACKAGES="$root\work\engine_route\nuget"; $env:MSBuildEnableWorkloadResolver='false'
-  & $dotnet build "$root\src\Reimagined.OriginalFront\Reimagined.OriginalFront.csproj" -c Release --artifacts-path "$root\work\original-front-build" -m:1 -p:BuildInParallel=false | Out-Null
-  if (-not (Test-Path $dll)) { "BUILD FAILED"; exit 1 }
+function Assert-SessionAvailable {
+    if (Get-NetTCPConnection -State Listen -LocalPort 54994,54995,54996 -ErrorAction SilentlyContinue) { "PORTS BUSY (54994-54996): an earlier session is still running"; exit 1 }
+    if (Get-Process ffxiv_dx11 -ErrorAction SilentlyContinue) { "GAME ALREADY RUNNING"; exit 1 }
 }
-if (Get-NetTCPConnection -State Listen -LocalPort 54994,54995,54996 -ErrorAction SilentlyContinue) { "PORTS BUSY (54994-54996): an earlier session is still running"; exit 1 }
-if (Get-Process ffxiv_dx11 -ErrorAction SilentlyContinue) { "GAME ALREADY RUNNING"; exit 1 }
+Assert-SessionAvailable
+# Verify the current sources before using the DLL. A failed build can leave a previous DLL behind.
+$env:NUGET_PACKAGES="$root\work\engine_route\nuget"; $env:MSBuildEnableWorkloadResolver='false'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'; $env:DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true'
+"Checking the local rules build ..."
+& $dotnet build "$root\src\Reimagined.OriginalFront\Reimagined.OriginalFront.csproj" -c Release --artifacts-path "$root\work\original-front-build" -m:1 -p:BuildInParallel=false --source $env:NUGET_PACKAGES -p:NuGetAudit=false --disable-build-servers -p:UseSharedCompilation=false -nologo -v:quiet
+$buildExit = $LASTEXITCODE
+if ($buildExit -ne 0) { "BUILD FAILED (exit $buildExit). Refusing to use a previous build."; exit $buildExit }
+if (-not (Test-Path -LiteralPath $dll -PathType Leaf)) { "BUILD FAILED (missing output)"; exit 1 }
+Assert-SessionAvailable
 $stamp=[int][double]::Parse((Get-Date -UFormat %s))
 # E8: player casts start at the client's own request (native queue); with -NoCastQueue there is no queue, so the rules time them
 $hargs=('"{0}" --project-root "{1}" --state "{5}" --port 54996{2}{3}{4}' -f $dll, $root, $(if ($StartNearMonster) { ' --start-near-monster' } else { '' }), $(if ($NoCastQueue) { ' --server-timed' } else { '' }), $(if ($Roam) { ' --roam' } else { '' }), $stateDir)
