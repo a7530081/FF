@@ -9400,7 +9400,7 @@ void FrostRun(string job,int index)
     const string actor="test-character";
     string[] gates=["OF_FROST","OF_QUEST_EVENT_ENEMIES","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_RANGE",
         "OF_QUEST_RANGE_FALLBACK","OF_QUEST_VARS_SEED"];
-    var env=gates.Append("OF_RECRUITMENT").Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    var env=gates.Append("OF_THUNDER_REPLAY").Append("OF_RECRUITMENT").Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
     try
     {
         foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
@@ -9426,11 +9426,62 @@ void FrostRun(string job,int index)
         File.WriteAllText(copy,JsonSerializer.Serialize(new {quests=new[]{JsonNode.Parse(File.ReadAllBytes(source))}}));
         var duel=QuestCatalog.LoadTrial(copy,original).Find(66992)! with {IsTrial=true};
         cat=cat.WithIsolatedTrial(duel);
+        var thunderSource=Path.Combine(root,"data/original-client/quests/definitions-e25d.json");
+        using var native=JsonDocument.Parse(File.ReadAllBytes(thunderSource));
+        var thunderRow=native.RootElement.GetProperty("quests").EnumerateArray().Single(v=>v.GetProperty("questId").GetInt32()==69421);
+        var thunderCopy=Path.Combine(sandbox,"thunder-"+job+".json");
+        File.WriteAllText(thunderCopy,JsonSerializer.Serialize(new {quests=new[]{thunderRow}}));
+        Need(cat.Find(69421)==null,"thunder isolated only");
+        cat=cat.WithIsolatedTrial(QuestCatalog.LoadTrial(thunderCopy,original).Find(69421)! with {IsTrial=true});
         var s=Fresh(job,cat,null);
         RouteLevel(s,job,50);
         EquipTrialKit(s,job,50);
         No(s.QuestAccept(Op(),q,leader),"frost prerequisite");
-        s.QuestGrant(Op(),[69421]);
+        // Previous boundary only. Earn 69421 via the existing eight-person result contract.
+        No(s.QuestAccept(Op(),66989,1009097),"requires thunder");
+        Environment.SetEnvironmentVariable("OF_THUNDER_REPLAY","1");
+        No(s.QuestAccept(Op(),69421,1009097),"requires 66984");
+        s.QuestGrant(Op(),[66984]);
+        Environment.SetEnvironmentVariable("OF_THUNDER_REPLAY","0");
+        No(s.QuestAccept(Op(),69421,1009097),"thunder off");
+        Environment.SetEnvironmentVariable("OF_THUNDER_REPLAY","1");
+        var dutyDir=Path.Combine(root,"data/original-client/duties");
+        var contracts=new DutyQuestResults(Path.Combine(dutyDir,"result-contracts"));
+        var thunderDutyRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(dutyDir,"cfc-77.json")))!["duty"]!;
+        Need((int)thunderDutyRow["cfc"]! ==77 && (int)thunderDutyRow["territoryType"]! ==374 && (int)thunderDutyRow["instanceContentRow"]! ==20022 &&
+            (int)thunderDutyRow["totalPlayers"]! ==8 && (int)thunderDutyRow["unlock"]!["msqQuest"]!["id"]! ==69421,"thunder source");
+        var duty=new DutyDef(77,"offline",374,8,(int)thunderDutyRow["levelRequired"]!,(int)thunderDutyRow["levelSync"]!,
+            (int)thunderDutyRow["timeLimitMin"]!,69421,[],[],null,null,0);
+        DutySession Attempt(int instance)=>new(duty,instance,DutyParty.Plan(8,job switch
+            {"GLA" or "MRD"=>"tank","CNJ"=>"healer",_=>"damage"})!,(152,197.866,-27.612,-221.861,0));
+        var thunderRanges=QuestRangeTable.Load(root);
+        void Attach(){s.AttachThunderResults(contracts);s.AttachQuestRange(thunderRanges);}
+        void Restart(){s=Fresh(job,cat,null,true);Attach();}
+        int ThunderSeq()=>s.GetQuestSnapshot(Op()).Active.Single(v=>v.Quest==69421).Seq;
+        Attach();
+        Yes(s.QuestAccept(Op(),69421,1009097),"thunder offer");
+        No(s.QuestTalk(Op(),69421,1009119),"thunder order");
+        foreach(int who in new[]{1009098,1033555,1009119}) Yes(s.QuestTalk(Op(),69421,who),"thunder talk "+who);
+        Restart();
+        var center=new System.Numerics.Vector3(197.866f,-27.612f,-221.861f);
+        Need(ThunderSeq()==4 && !s.RegisterThunder(Op(),Attempt(99)),"thunder before range");
+        No(s.QuestRange(Op(),69421,8361398),"thunder missing feet");
+        No(s.QuestRange(Op(),69421,8361398,374,center),"thunder wrong map");
+        No(s.QuestRange(Op(),69421,8361398,152,center+new System.Numerics.Vector3(14,0,0)),"thunder outside");
+        Yes(s.QuestRange(Op(),69421,8361398,152,center),"thunder range");
+        No(s.QuestRange(Op(),69421,8361398,152,center),"thunder duplicate range");
+        Restart();
+        CheckRegisteredResult(s,77,374,20022,1,ThunderSeq,()=>s.ThunderReturn(Op(),152).Accepted,Attempt,
+            Restart,run=>s.RegisterThunder(Op(),run),(run,t,n)=>s.ThunderClear(Op(),run,t,n),()=>{},5);
+        No(s.QuestComplete(Op(),69421,1009097,-1),"thunder missing return");
+        No(s.ThunderReturn(Op(),374),"thunder inside");
+        Yes(s.ThunderReturn(Op(),152),"thunder return");
+        Restart();
+        No(s.ThunderReturn(Op(),152),"thunder duplicate return");
+        Yes(s.QuestComplete(Op(),69421,1009097,-1),"thunder report");
+        No(s.QuestComplete(Op(),69421,1009097,-1),"thunder duplicate report");
+        Restart();
+        Console.WriteLine($"PASS thunder {job} synthetic 66984, simulated 20022, return 152, 69421 reported");
         int zone=155;
         var start=new System.Numerics.Vector3(263.6f,303.1f,-199.969f);
         var feet=start;
@@ -9535,7 +9586,7 @@ void FrostRun(string job,int index)
             (int?)reward?["items"]?[0]?["qty"]==(pick==3?2:1),"frost award "+reward);
         Reload();
         Need(!Finish(pick) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"one award");
-        Console.WriteLine($"PASS Frost {job} from synthetic 69421 through 66995, choice {pick}");
+        Console.WriteLine($"PASS Frost {job} from synthetic 66984 through 66995, choice {pick}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

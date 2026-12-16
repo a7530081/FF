@@ -324,6 +324,7 @@ public sealed class DutySession
 {
     public DutyDef Duty { get; }
     public int Instance { get; }
+    internal string? ThunderRegistration { get; set; }
     internal string? RiftRegistration { get; set; }
     internal string? TowerRegistration { get; set; }
     internal string? SnowRegistration { get; set; }
@@ -360,13 +361,13 @@ public sealed class DutySession
     public bool DirectorCleared(int instance, int territory, int content)
     {
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
-            Duty.TotalPlayers!=(Duty.Cfc is 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
+            Duty.TotalPlayers!=(Duty.Cfc is 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
             (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
-            ((84,65905,426,20029) or (32,65902,1063,32) or (79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
-        if (Duty.Cfc is 27 or 32 or 79 or 84)
+            ((77,69421,374,20022) or (84,65905,426,20029) or (32,65902,1063,32) or (79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
+        if (Duty.Cfc is 27 or 32 or 77 or 79 or 84)
         {
             // No death binding. A trusted result must refer to the registered full party.
-            var token=Duty.Cfc switch {27=>SnowRegistration,32=>TowerRegistration,79=>IceRegistration,84=>RiftRegistration,_=>null};
+            var token=Duty.Cfc switch {77=>ThunderRegistration,27=>SnowRegistration,32=>TowerRegistration,79=>IceRegistration,84=>RiftRegistration,_=>null};
             if (string.IsNullOrEmpty(token) || Duty.Bosses.Count!=0 || !HasFullParty()) return false;
         }
         if (Duty.Cfc==830 && Duty.Bosses.Count>0 && (!UltimaSecondPhase || !BossesDown.Contains(2137))) return false;

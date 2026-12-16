@@ -12,17 +12,29 @@ foreach(var file in Directory.GetFiles(directory,"*.json"))
     int cfc=row.GetProperty("cfc").GetInt32(), territory=row.GetProperty("territory").GetInt32();
     var quest=raw.Find(row.GetProperty("quest").GetInt32())!;
     var expected=row.GetProperty("clearSequence").EnumerateArray().Select(s=>s.GetInt32()).ToHashSet();
-    // Synthetic boss used only to put the real DutySession into Cleared. It is never a real-world binding.
-    var def=new DutyDef(cfc,"fixture",territory,row.GetProperty("partySize").GetInt32(),1,1,10,0,
-        [new DutyBoss("final",1,"fixture")],[],null,null,0);
+    // Synthetic fixture for result routing only. Respect mandatory placement and director checks.
+    var boss=cfc switch {
+        6=>new DutyBoss("final",422,"fixture"){RequiredSpawn=(3632938L,255)},
+        8=>new DutyBoss("final",1279,"fixture"){RequiredSpawn=(3977791L,428)},
+        11=>new DutyBoss("final",1680,"fixture"){RequiredSpawn=(4001014L,1455)},
+        57=>new DutyBoss("final",1801,"fixture"){RequiredSpawn=(4039257L,246)},
+        58=>new DutyBoss("final",1,"fixture"){RequiredSpawn=(4246177L,239)},
+        _=>new DutyBoss("final",1,"fixture")
+    };
+    int content=cfc switch {15=>15,16=>86,830=>20082,_=>0};
+    var def=new DutyDef(cfc,"fixture",territory,row.GetProperty("partySize").GetInt32(),1,1,10,quest.Id,
+        content==0?[boss]:[],[],null,null,0);
     foreach(var step in quest.Steps) {
         var log=new ClientQuestLog();
         var progress=new QuestProgress{Seq=step.Seq};
         log.Active.Add(quest.Id,progress);
-        var session=new DutySession(def,1,[],(1,2,3,4,5));
+        var session=new DutySession(def,1,DutyParty.Plan(def.TotalPlayers,"tank")!,(1,2,3,4,5));
         session.Enter(0);
         if(contracts.Apply(raw,log,session,territory).Count!=0) throw new Exception("premature");
-        if(session.BossDown(1)!=null || session.Phase!=DutyPhase.Cleared) throw new Exception("fixture");
+        var spawn=boss.RequiredSpawn.GetValueOrDefault();
+        bool ok=content!=0 ? session.DirectorCleared(1,territory,content) :
+            session.BossDown(boss.BNpcNameId,spawn.Instance,spawn.Base)==null;
+        if(!ok || session.Phase!=DutyPhase.Cleared) throw new Exception($"fixture {cfc}/{step.Seq}");
         if(contracts.Apply(raw,log,session,territory+9999).Count!=0) throw new Exception("wrong territory");
         bool moved=contracts.Apply(raw,log,session,territory).Count==1;
         if(moved!=expected.Contains(step.Seq) || progress.Seq!=(moved?quest.NextSeq(step.Seq):step.Seq)) throw new Exception($"{cfc}/{step.Seq}");

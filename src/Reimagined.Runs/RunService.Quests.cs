@@ -130,6 +130,14 @@ public sealed partial class RunService
 
     // Offline only. Never accept a client-originated clear. Keep Snow operation
     // keys and serialized progress fields stable across reloads.
+    private DutyQuestResults? thunderResults;
+    public void AttachThunderResults(DutyQuestResults results) => thunderResults=results;
+    private static readonly OfflineRoute ThunderDuty=new(69421,"thunder",77,374,8,5,QuestRules.ThunderReady);
+    public bool RegisterThunder(Operation op,DutySession session) => RegisterOffline(op,session,ThunderDuty,thunderResults);
+    public QuestOutcome ThunderClear(Operation op,DutySession session,int zone,int instance) =>
+        ClearOffline(op,session,zone,instance,ThunderDuty,thunderResults);
+    public QuestOutcome ThunderReturn(Operation op,int zone) => ReturnOffline(op,zone,ThunderDuty,thunderResults);
+
     private DutyQuestResults? snowResults, iceResults, towerResults, riftResults;
     public void AttachRiftResults(DutyQuestResults results) => riftResults=results;
 
@@ -174,12 +182,13 @@ public sealed partial class RunService
             results?.HasOfflineRoute(Quest,Cfc,Zone,ClearSeq,Size)==true;
         public bool Matches(DutySession session) =>
             session.Instance>0 && session.Duty.Cfc==Cfc && session.Duty.Territory==Zone &&
+            (Quest!=69421 || session.Launch.Territory==152) &&
             (Quest!=65905 || session.Launch.Territory==351) &&
             session.Duty.TotalPlayers==Size && session.Duty.UnlockQuest==Quest && session.Duty.Bosses.Count==0 && session.HasFullParty();
-        public string? Registration(DutySession s) => Quest switch {65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,65905=>s.RiftRegistration,_=>throw new InvalidOperationException()};
-        public string? Registration(QuestProgress p) => Quest switch {65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,65905=>p.RiftRegistration,_=>throw new InvalidOperationException()};
-        public int Instance(QuestProgress p) => Quest switch {65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,65905=>p.RiftInstance,_=>throw new InvalidOperationException()};
-        public bool Returned(QuestProgress p) => Quest switch {65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,65905=>p.RiftReturned,_=>throw new InvalidOperationException()};
+        public string? Registration(DutySession s) => Quest switch {69421=>s.ThunderRegistration,65611=>s.SnowRegistration,65620=>s.IceRegistration,65902=>s.TowerRegistration,65905=>s.RiftRegistration,_=>throw new InvalidOperationException()};
+        public string? Registration(QuestProgress p) => Quest switch {69421=>p.ThunderRegistration,65611=>p.SnowRegistration,65620=>p.IceRegistration,65902=>p.TowerRegistration,65905=>p.RiftRegistration,_=>throw new InvalidOperationException()};
+        public int Instance(QuestProgress p) => Quest switch {69421=>p.ThunderInstance,65611=>p.SnowInstance,65620=>p.IceInstance,65902=>p.TowerInstance,65905=>p.RiftInstance,_=>throw new InvalidOperationException()};
+        public bool Returned(QuestProgress p) => Quest switch {69421=>p.ThunderReturned,65611=>p.SnowReturned,65620=>p.IceReturned,65902=>p.TowerReturned,65905=>p.RiftReturned,_=>throw new InvalidOperationException()};
     }
     private static readonly OfflineRoute SnowDuty=new(65611,"snow",27,1062,4,4,QuestRules.SnowReady);
     private static readonly OfflineRoute IceDuty=new(65620,"ice",79,377,8,4,QuestRules.IceReady);
@@ -204,7 +213,9 @@ public sealed partial class RunService
                 log.Completed.Contains(route.Quest) || log.Active.GetValueOrDefault(route.Quest) is not
                     {PendingDutyReturn:null} p || p.Seq!=route.ClearSeq || route.Returned(p)) return false;
             if (route==RiftDuty && !p.RiftArrived) return false;
-            if (route==SnowDuty) (p.SnowInstance,p.SnowRegistration)=(session.Instance,op.Id);
+            if (route==ThunderDuty && !p.ThunderArrived) return false;
+            if (route==ThunderDuty) (p.ThunderInstance,p.ThunderRegistration)=(session.Instance,op.Id);
+            else if (route==SnowDuty) (p.SnowInstance,p.SnowRegistration)=(session.Instance,op.Id);
             else if (route==RiftDuty) (p.RiftInstance,p.RiftRegistration)=(session.Instance,op.Id);
             else if (route==TowerDuty) (p.TowerInstance,p.TowerRegistration)=(session.Instance,op.Id);
             else (p.IceInstance,p.IceRegistration)=(session.Instance,op.Id);
@@ -212,7 +223,8 @@ public sealed partial class RunService
         });
         if (bound)
         {
-            if (route==SnowDuty) session.SnowRegistration=op.Id;
+            if (route==ThunderDuty) session.ThunderRegistration=op.Id;
+            else if (route==SnowDuty) session.SnowRegistration=op.Id;
             else if (route==RiftDuty) session.RiftRegistration=op.Id;
             else if (route==TowerDuty) session.TowerRegistration=op.Id;
             else session.IceRegistration=op.Id;
@@ -232,7 +244,9 @@ public sealed partial class RunService
     private QuestOutcome ClearOffline(Operation op,DutySession session,int observedTerritory,int observedInstance,
         OfflineRoute route,DutyQuestResults? results)
     {
-        object receipt=route==SnowDuty
+        object receipt=route==ThunderDuty
+            ? new {kind="thunder-clear",op.CharacterId,session.Instance,session.ThunderRegistration,observedTerritory,observedInstance}
+            : route==SnowDuty
             ? new {kind="snow-clear",op.CharacterId,session.Instance,session.SnowRegistration,observedTerritory,observedInstance}
             : route==RiftDuty
             ? new {kind="rift-clear",op.CharacterId,session.Instance,session.RiftRegistration,observedTerritory,observedInstance}
@@ -274,7 +288,8 @@ public sealed partial class RunService
                 route.Registration(p)==null || route.Returned(p) ||
                 results.ArrivedAfterDuty(catalog,log,route.Quest,route.Instance(p),observedTerritory) is not {} entry)
                 return Refuse("scene-finished",route.Quest,route.Key+"-return-required");
-            if (route==SnowDuty) p.SnowReturned=true;
+            if (route==ThunderDuty) p.ThunderReturned=true;
+            else if (route==SnowDuty) p.SnowReturned=true;
             else if (route==RiftDuty) p.RiftReturned=true;
             else if (route==TowerDuty) p.TowerReturned=true;
             else p.IceReturned=true;

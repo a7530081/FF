@@ -100,6 +100,10 @@ public sealed class DutyQuestResults
                 || (id == 66897 && (source.Type != "instance-entry" || duty.TotalPlayers != 8))
                 || (match.ReturnTo!=0 && (source.Type!="instance-entry" || duty.TotalPlayers!=match.PartySize))
                 || (match.ReturnTo!=0 && !ValidReturn(quest,progress.Seq+1,duty.Cfc))) continue;
+            if (id is 69421 or 66897 && (duty.UnlockQuest!=id || !session.HasFullParty() || progress.PendingDutyReturn!=null)) continue;
+            if (quest is {Id:69421,IsTrial:true} && (!QuestRules.ThunderReady(quest) || !progress.ThunderArrived ||
+                session.ThunderRegistration==null || progress.ThunderRegistration!=session.ThunderRegistration ||
+                progress.ThunderInstance!=observedInstance || progress.ThunderReturned || session.Launch.Territory!=152)) continue;
             if (quest is {Id:65905,IsTrial:true} && (!QuestRules.RiftReady(quest) || !progress.RiftArrived ||
                 session.RiftRegistration==null || progress.RiftRegistration!=session.RiftRegistration ||
                 progress.RiftInstance!=observedInstance || progress.RiftReturned || progress.PendingDutyReturn!=null ||
@@ -140,6 +144,8 @@ public sealed class DutyQuestResults
             match.ReturnTo!=observedTerritory || match.Territory!=r.Territory ||
             !match.Sequences.Contains(p.Seq-1) || catalog.Find(questId) is not {} q ||
             !ValidReturn(q,p.Seq,r.Cfc)) return null;
+        if (q is {Id:69421,IsTrial:true} && (!QuestRules.ThunderReady(q) || !p.ThunderArrived ||
+            p.ThunderRegistration==null || p.ThunderInstance!=departedInstance || p.ThunderReturned)) return null;
         if (q is {Id:65905,IsTrial:true} && (!QuestRules.RiftReady(q) || !p.RiftArrived ||
             p.RiftRegistration==null || p.RiftInstance!=departedInstance || p.RiftReturned)) return null;
         if (q is {Id:65902,IsTrial:true} && (!QuestRules.TowerReady(q) || p.TowerRegistration==null ||

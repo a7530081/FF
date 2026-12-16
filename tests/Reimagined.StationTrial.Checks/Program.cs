@@ -263,21 +263,33 @@ Check("69421 one eight-player clear and independent territory 152 return survive
     var log=new ClientQuestLog();
     var progress=new QuestProgress{Seq=5};
     log.Active[id]=progress;
-    var def=new DutyDef(cfc,"fixture",territory,8,1,1,10,0,[new DutyBoss("final",1,"fixture")],[],null,null,0);
-    var session=new DutySession(def,instance,[],(152,0,0,0,0));
+    var def=new DutyDef(cfc,"fixture",territory,8,1,1,10,id,[new DutyBoss("final",1,"fixture")],[],null,null,0);
+    var session=new DutySession(def,instance,DutyParty.Plan(8,"tank")!,(152,0,0,0,0));
     var rules=new QuestRules(catalog);
     Eq(0,rules.DutyCleared(log,cfc).Count);
     Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count);
     session.Enter(0);
     Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count);
     session.BossDown(1);
-    foreach(var bad in new[]{def with {TotalPlayers=4},def with {Cfc=72},def with {Territory=281}})
+    foreach(var bad in new[]{def with {TotalPlayers=4},def with {Cfc=72},def with {Territory=281},def with {UnlockQuest=66897}})
     {
-        var other=new DutySession(bad,instance,[],(152,0,0,0,0));
+        var other=new DutySession(bad,instance,DutyParty.Plan(bad.TotalPlayers,"tank")!,(152,0,0,0,0));
         other.Enter(0);
         other.BossDown(1);
         Eq(0,contracts.Apply(catalog,log,other,bad.Territory,instance).Count);
     }
+    Eq(DutyPhase.Cleared,session.Phase);
+    var originalSlot=session.Party[0];
+    session.Party[0]=originalSlot with {Role="damage"};
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count,"wrong role balance");
+    session.Party.Clear();
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count,"empty party");
+    session.Party.AddRange(DutyParty.Plan(8,"tank")!);
+    var stale=new DutyReturnReceipt(id,cfc,instance-1,territory,6,152);
+    progress.PendingDutyReturn=stale;
+    Eq(0,contracts.Apply(catalog,log,session,territory,instance).Count,"pending receipt");
+    True(progress.PendingDutyReturn==stale,"pending receipt overwritten");
+    progress.PendingDutyReturn=null;
     Eq(0,contracts.Apply(catalog,log,session,152,instance).Count);
     Eq(0,contracts.Apply(catalog,log,session,territory,instance+1).Count);
     Eq(5,progress.Seq);
@@ -334,8 +346,8 @@ Check("66897 CFC 72 requires a matching cleared session and advances only 1 to r
     Eq(1, progress.Seq);
 
     // Simulate Cleared only. Boss 1 is not a binding for the live trial.
-    var def = new DutyDef(cfc, "fixture", territory, 8, 1, 1, 10, 0, [new DutyBoss("final", 1, "fixture")], [], null, null, 0);
-    var session = new DutySession(def, instance, [], (1,2,3,4,5));
+    var def = new DutyDef(cfc, "fixture", territory, 8, 1, 1, 10, id, [new DutyBoss("final", 1, "fixture")], [], null, null, 0);
+    var session = new DutySession(def, instance, DutyParty.Plan(8,"tank")!, (1,2,3,4,5));
     void Reject(string reason, DutySession attempt, int zone = territory, int run = instance, QuestCatalog? alternative = null)
     {
         int before = progress.Seq;
@@ -347,18 +359,24 @@ Check("66897 CFC 72 requires a matching cleared session and advances only 1 to r
     Reject("entry alone", session);
     session.BossDown(2);
     Reject("unknown boss", session);
-    var abandoned = new DutySession(def, instance, [], (1,2,3,4,5));
+    var abandoned = new DutySession(def, instance, DutyParty.Plan(8,"tank")!, (1,2,3,4,5));
     abandoned.Enter(0);
     abandoned.Leave();
     Reject("withdrawn", abandoned);
     session.BossDown(1);
     Eq(DutyPhase.Cleared, session.Phase);
+    var originalSlot = session.Party[0];
+    session.Party[0] = originalSlot with { Role = "damage" };
+    Reject("wrong role balance", session);
+    session.Party.Clear();
+    Reject("empty party", session);
+    session.Party.AddRange(DutyParty.Plan(8,"tank")!);
     Reject("wrong observed instance", session, run: instance + 1);
     Reject("wrong observed territory", session, zone: territory + 1);
     foreach (var (wrong, run) in new[] { (def with { Cfc = 66 }, instance), (def with { Territory = 282 }, instance),
-        (def with { TotalPlayers = 4 }, instance), (def, 0) })
+        (def with { TotalPlayers = 4 }, instance), (def with { UnlockQuest = 69421 }, instance), (def, 0) })
     {
-        var other = new DutySession(wrong, run, [], (1,2,3,4,5));
+        var other = new DutySession(wrong, run, DutyParty.Plan(wrong.TotalPlayers,"tank")!, (1,2,3,4,5));
         other.Enter(0);
         other.BossDown(1);
         Eq(DutyPhase.Cleared, other.Phase);

@@ -1,6 +1,11 @@
 using Reimagined.Runs;
+
 var root=args.Single();
-var duties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
+var dir=Path.Combine(root,"data/original-client/duties");
+var duties=DutyCatalog.Load(dir,false,vigilTrial:true);
+var unbound=new DutySession(DutyCatalog.Load(dir).Duties[11],1,DutyParty.Plan(4,"tank")!,(132,1,2,3,4));
+Check(unbound.Enter(0)==null);
+Check(DutyFinalBindings.TryBind(unbound,1042,[new DutyPlacedEnemy(1680,1455,4001014)],true,true)==null);
 var quests=QuestCatalog.Load(Path.Combine(root,"selected-native.json"));
 var rule=new DutyQuestResults(Path.Combine(root,"data/original-client/duties/result-contracts"));
 void Check(bool ok){if(!ok)throw new InvalidDataException();}

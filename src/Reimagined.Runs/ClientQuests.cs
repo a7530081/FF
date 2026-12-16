@@ -183,6 +183,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability is "instance-duty" or "eobj-interact" && q.Id==69421 && q.IsTrial ? QuestRules.ThunderReady(q) :
         capability=="eobj-interact" && q.Id is >=65957 and <=65960 && q.IsTrial ? QuestRules.ForkReady(q) :
         capability=="eobj-interact" && q.Id==65962 && q.IsTrial ? QuestRules.BanquetReady(q) :
         capability=="eobj-interact" && q.Id==65956 && q.IsTrial ? QuestRules.Search65956Ready(q) :
@@ -511,6 +512,14 @@ public sealed class QuestProgress
     public bool RiftArrived { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool RiftReturned { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public string? ThunderRegistration { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ThunderInstance { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ThunderArrived { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ThunderReturned { get; set; }
     public string? SnowRegistration { get; set; }
     public int SnowInstance { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -911,6 +920,17 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
         QuestBattlePrompt.TrialSelected("65905");
 
+    // Isolated catalog only. No production trial loader or live registration.
+    internal static bool ThunderReady(QuestDef q) =>
+        Environment.GetEnvironmentVariable("OF_THUNDER_REPLAY")=="1" && QuestRangeTable.SwitchOn &&
+        q is {Id:69421, IsTrial:true, Level:50, Previous:[66984], IssuerNpc:1009097, ReceiverNpc:1009097,
+            Trade:null, InstanceCfcIds:[77], QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1009097]}, {Seq:1,Type:"talk",TargetNpcs:[1009098]},
+                {Seq:2,Type:"talk",TargetNpcs:[1033555]}, {Seq:3,Type:"talk",TargetNpcs:[1009119]},
+                {Seq:4,Type:"enter-area"}, {Seq:5,Type:"instance-entry",DutyClearCfcId:null},
+                {Seq:6,Type:"instance-entry",DutyClearCfcId:null}, {Seq:255,Type:"report",TargetNpcs:[1009097]}]};
+
+
     internal static bool RiftReady(QuestDef q) => RiftEnabled &&
         q is {Id:65905,IsTrial:true,Level:50,Previous:[65904],IssuerNpc:1006646,ReceiverNpc:1011000,
             Trade:null,InstanceCfcIds:[84],QuestBattleIds:[],
@@ -1271,6 +1291,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id==69419 && (!RunService.UprisingReady(q) || log.Active.ContainsKey(66980))) return "uprising-unavailable";
         if (q.Id==65618 && q.IsTrial && !ScholarReady(q)) return "scholar-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
+        if (q.Id==69421 && !ThunderReady(q)) return "thunder-unavailable";
         if (q.Id==65620 && q.IsTrial && !IceReady(q)) return "ice-unavailable";
         if (q.IsTrial && q.Id is >=67116 and <=67119 && !HwGatewayReady(q)) return "hw-gateway-unavailable";
         if (q.Id==70127 && !BridgeReady(q)) return "bridge-unavailable";
@@ -2331,6 +2352,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             p.Counters.Clear();
             return (true,null,View(q.Id,p));
         }
+        if (q.Id==69421 && (!ThunderReady(q) || (p.Seq,npc) is not ((1,1009098) or (2,1033555) or (3,1009119))))
+            return (false,"thunder-talk-required",null);
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || (p.Seq,npc) is not ((2,1009996) or (3,1010054))))
             return (false,"invalid-ice-talk",null);
         if (q.IsTrial && q.Id is >=67116 and <=67119 && (!HwProgress(q,p) ||
@@ -3202,6 +3225,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==65618 && q.IsTrial && (!ScholarReady(q) || p.Seq!=255 || npc!=1010147)) return "scholar-incomplete";
         if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
+        if (q.Id==69421 && q.IsTrial && (!ThunderReady(q) || p.Seq!=255 || !p.ThunderArrived || !p.ThunderReturned ||
+            p.ThunderRegistration==null || p.ThunderInstance<=0 || p.PendingDutyReturn!=null)) return "thunder-incomplete";
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || p.Seq!=255 || npc!=1010042 || !p.IceReturned ||
             p.IceRegistration==null || p.IceInstance<=0 || p.PendingDutyReturn!=null)) return "ice-incomplete";
         if (q.Id==70127 && (!BridgeReady(q) || p.Seq!=255 || npc!=1010897 || !p.BridgeReturned || !BridgeWon(p)))

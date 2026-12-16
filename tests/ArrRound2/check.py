@@ -31,7 +31,10 @@ def check(tree,sdk):
         assert int(n) not in live and bool(row['clearSequence'])==(int(n) not in (59,60,61))
         if int(n) in (27,32,72,77,79,84):
             assert data['layout']['source'].startswith("scenes/lgb/") and ".." not in data["layout"]["source"]
+    # The 17 deferred duties plus the subsequently reviewed CFC 66 return contract.
     assert len(meta["contracts"])==17
+    assert {p.stem for p in (duties/'result-contracts').glob('*.json')}==set(meta['contracts'])|{'66'}
+    assert 66 in live and read(duties/'result-contracts/66.json')['quest']==66726
     fixture(tree)
     checks={}
     trials=tree/'tools/quest-trials'
@@ -55,7 +58,12 @@ def check(tree,sdk):
         sub=tree/name
         sub.mkdir()
         (sub/'Probe.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><ItemGroup><ProjectReference Include="../src/Reimagined.Runs/Reimagined.Runs.csproj"/></ItemGroup></Project>')
-        shutil.copyfile(HERE/(name+'.cs.txt'),sub/'Program.cs')
+        # Report failed offline probes as exit codes, without an unhandled .NET exception dialog.
+        source=(HERE/(name+'.cs.txt')).read_text(encoding='utf-8-sig')
+        imports,body=source.split('\n\n',1)
+        assert all(line.startswith('using ') for line in imports.splitlines())
+        (sub/'Program.cs').write_text(imports+'\ntry {\n'+body+
+            '\n} catch (Exception ex) { Console.Error.WriteLine(ex); Environment.ExitCode=1; }\n',encoding='utf8')
         def invoke(*args):
             r=subprocess.run([sdk,*args],cwd=sub,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             if r.returncode:raise RuntimeError(r.stdout.decode('utf8','replace')[-1400:])
@@ -65,12 +73,15 @@ def check(tree,sdk):
     for name in ('replay','result-rule'):
         lines=probe(name,tree)
         checks[name]=sum(x.endswith('PASS') for x in lines)
-        assert checks[name]==17,lines
+        assert checks[name]==18,lines
     assert '94/94' in probe('definitions',q/'proposals/hw-300-definitions.json')[-1]
     checks['definitions']=94
     tmp=tree/'synthetic'
     new=tmp/'data/original-client/duties'
     shutil.copytree(duties,new)
+    encounter=Path("spawns/encounters/1042.json")
+    (new.parent/encounter).parent.mkdir(parents=True)
+    shutil.copyfile(ROOT/"data/original-client"/encounter,new.parent/encounter)
     for n in (6,8,11,57):index['duties'].append(dict(cfc=n,file=f'cfc-{n}.json'))
     (new/'index.json').write_text(json.dumps(index),encoding='utf8')
     shutil.copyfile(tree/'fixture-native.json',tmp/'selected-native.json')

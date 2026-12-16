@@ -23,7 +23,8 @@ public sealed class DutyFinalBindings
             return null;
         var expected=new DutyPlacedEnemy(1680,1455,4001014);
         var finals=current.Duty.Bosses.Where(b=>b.Role=="final").ToArray();
-        if(finals.Length!=1 || finals[0].BNpcNameId!=expected.Name) return null;
+        if(finals.Length!=1 || finals[0].BNpcNameId!=expected.Name ||
+           finals[0].RequiredSpawn!=(expected.Placement,expected.Base)) return null;
         var at=loaded.Where(a=>a.Placement==expected.Placement).Take(2).ToArray();
         return at.Length==1 && at[0]==expected ? new(current,expected) : null;
     }
@@ -37,7 +38,7 @@ public sealed class DutyFinalBindings
                current.Phase!=DutyPhase.Entered || territory!=source.Duty.Territory || actor!=target)
                 return false;
             used=true;
-            return current.BossDown(actor.Name) is null && current.Phase==DutyPhase.Cleared;
+            return current.BossDown(actor.Name,actor.Placement,actor.Base) is null && current.Phase==DutyPhase.Cleared;
         }
     }
 }
