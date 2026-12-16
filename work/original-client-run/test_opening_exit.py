@@ -233,6 +233,26 @@ check('on, Limsa 65644: offer 0 -> accept scene 1 -> accept with deferExit -> qu
       got and [struct.unpack_from('<H', p, 0xc)[0] for n, _, p, _ in b.c.sent if n == 'EventPlay'] == [0, 1] and names(b).count('EventFinish') == 1 and commands(b) == [oex.READY],
       (b.link.msgs, b.logs))
 
+# ACN uses a trial row. A synthetic pending message tests ordering only, not the arrival location.
+env(exit=1, opening=1, intro=1, scenes=1)
+os.environ.update(OF_QUEST_TRIAL='65643,65645', OF_QUEST_ALLOW_HANDOVER='1')
+b = bridge(181, state(26, [65643]))
+intro_accept(b, BADERON, 65645, 1)
+check('ACN sends one deferred accept', len(accepts(b)) == 1 and accepts(b)[0].get('deferExit') is True, b.logs)
+host_pending(b, 65645, 128, 0)
+answer(b, ctx=-1)
+check('ACN stale accept cannot release a held exit', not commands(b) and 65645 not in b.evmirror.active and 65645 in b.evflow.open)
+entry = dict(slot=0, quest=65645, seq=1, flags=0, acceptJob=26, vars=[0] * 6)
+for bad_vars in (None, [0] * 5, [0] * 5 + [256], [0] * 5 + [False]):
+    answer(b, entry=dict(entry, vars=bad_vars))
+check('ACN incomplete journal cannot release a held exit', not commands(b) and 65645 not in b.evmirror.active and 65645 in b.evflow.open)
+answer(b, entry=entry)
+before = list(b.timeline)
+answer(b, entry=entry)
+check('ACN valid accept finishes once before ready, duplicate does nothing',
+      names(b).count('EventFinish') == 1 and commands(b) == [oex.READY] and before == b.timeline
+      and before[-1] == ('rules', 'command', oex.READY) and 65645 in b.evmirror.active and not b.evflow.open, b.timeline[-6:])
+
 # ============================================================================================== 4. on: EventFinish in a LATER step (SceneRun shape)
 env(exit=1, opening=1, scenes=1)
 b = bridge(182, state(THM, []))

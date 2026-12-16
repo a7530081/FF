@@ -287,6 +287,48 @@ def on_return(flow, s, step, cur, params):
         flow._finish(s, step, result=0)
 
 
+def matches_reply(flow, s, msg):
+    """Check journal replies before any mutation. The link may survive a scene or zone change."""
+    if not enabled():
+        return True
+    state = s.ctx.get('intro') if s and s.ctx.get('mode') == MODE else None
+    if not state:
+        ids = getattr(flow.plans, 'intro_quests', ())
+        entry = msg.get('entry')
+        return not (msg.get('op') in ('accept', 'intro-todo') and
+                    (msg.get('questId') in ids or (isinstance(entry, dict) and entry.get('quest') in ids)))
+    row, kind = state['row'], state['kind']
+    qid = row['questId']
+    op = 'accept' if kind == 'accept' else 'intro-todo'
+    if (type(msg.get('ctx')) is not int or s.waiting != 'rules' or msg['ctx'] != s.pending_ctx
+            or msg.get('op') != op or msg.get('questId') != qid or type(msg.get('accepted')) is not bool
+            or (op == 'intro-todo' and state.get('phase') != 'todo')):
+        return False
+    if not msg['accepted']:
+        return True
+    e, slot = msg.get('entry'), msg.get('slot')
+    if (type(slot) is not int or not 0 <= slot < 30 or not isinstance(e, dict) or e.get('quest') != qid
+            or type(e.get('slot')) is not int or e['slot'] != slot or type(e.get('seq')) is not int
+            or qid in flow.mirror.completed or msg.get('cleared') or msg.get('completeFlag') or msg.get('updated')):
+        return False
+    values = e.get('vars')
+    if not isinstance(values, list) or len(values) != 6 or any(type(v) is not int or not 0 <= v <= 255 for v in values):
+        return False
+    active = flow.mirror.active.get(qid)
+    if op == 'accept':
+        return (active is None and e['seq'] == 1 and
+                all(other['slot'] != slot for other in flow.mirror.active.values()))
+    if active is None or active['slot'] != slot or active['seq'] != 1:
+        return False
+    target = 'aetheryte' if kind == 'aetheryte-menu' else kind
+    wanted = {key: int(key == target or nibble(active['vars'], row[key]['counter']) > 0)
+              for key in ('aetheryte', 'guild', 'merchant')}
+    if all(wanted.values()):
+        return e['seq'] == 255 and not any(values)
+    wanted['item'] = 1 - wanted['merchant']
+    return e['seq'] == 1 and all(nibble(values, row[k]['counter']) == count for k, count in wanted.items())
+
+
 def on_rules(flow, s, step, msg):
     """Exclusive branch of EventFlow.on_rules for a session in intro mode (quest-result: UpdateQuest was already added by the caller)."""
     st = s.ctx['intro']

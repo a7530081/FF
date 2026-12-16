@@ -392,6 +392,53 @@ for qid in ONE_PER_CITY + (65645,):
           played == [sc['offer'], sc['accept']] and w.rules.ops == [('quest-op', 'accept', None)]
           and kinds == ['EventStart', 'EventPlay', 'EventPlay', 'rule', 'UpdateQuest', 'QuestTracker', 'EventFinish']
           and w.seq(qid) == 1 and w.nib(qid, 'item') == 1 and not w.flow(row['issuer']['territoryId']).open, (played, kinds, w.rules.ops))
+    # Simulate a delayed first-zone reply after the second objective and again after the third.
+    probe = World(completed=(PREV[qid],), acn=qid == 65645)
+    recorded = []
+    original_answer = probe.rules.answer
+    def record(r):
+        result = original_answer(r)
+        recorded.append(result)
+        return result
+    probe.rules.answer = record
+    probe.npc(qid, 'issuer')
+    accepted = recorded[-1]
+    probe.aetheryte(qid)
+    attuned = recorded[-1]
+    probe.npc(qid, 'guild')
+    next_flow = probe.flow(row['guild']['territoryId'])
+    for label, stale in [('attune',attuned), ('accept',accepted),
+                         ('wrong outer id',dict(accepted,questId=0))]:
+        echo = next_flow.on_rules(stale)
+        check('%d stale %s after zone transition preserves both credits' % (qid,label),
+              not echo.packets and not echo.finished and probe.nib(qid,'guild')==probe.nib(qid,'aetheryte')==1)
+    probe.npc(qid, 'merchant')
+    echo = next_flow.on_rules(attuned)
+    check('%d old credit cannot reopen a finished step' % qid, probe.seq(qid)==255 and not echo.packets)
+
+    # Simulate a wrong, but correctly numbered, result while the guild is waiting.
+    probe = World(completed=(PREV[qid],), acn=qid == 65645)
+    probe.npc(qid, 'issuer')
+    guild = row['guild']
+    gf = probe.flow(guild['territoryId'])
+    step = gf.on_talk(npc_target(guild['territoryId'],guild['enpcBaseId']),qid)
+    for _ in range(10):
+        if step.rules:
+            break
+        play = last_play(step)
+        step = gf.on_scene_return(qid,play['scene'],0,[1,0,0])
+    valid = probe.rules.answer(step.rules[0])
+    e = valid['entry']
+    malformed = [dict(valid,op='accept'),dict(valid,questId=0),dict(valid,ctx=True),
+                 dict(valid,entry=dict(e,slot=7)),dict(valid,entry=dict(e,seq=255)),
+                 dict(valid,entry=dict(e,quest=0)),dict(valid,entry=dict(e,vars=[0]*6))]
+    ignored = [gf.on_rules(bad) for bad in malformed]
+    check('%d wrong guild replies do not consume the pending request' % qid,
+          all(not x.packets and not x.finished for x in ignored) and qid in gf.open and probe.nib(qid,'guild')==0)
+    good = gf.on_rules(valid)
+    check('%d valid guild reply still applies once' % qid,
+          good.finished==[qid] and probe.nib(qid,'guild')==1 and not gf.open)
+
     # ---- each ToDo alone does not advance; all six orders reach 255 only on the third
     acts = {'aetheryte': lambda w: w.aetheryte(qid), 'guild': lambda w: w.npc(qid, 'guild'), 'merchant': lambda w: w.npc(qid, 'merchant')}
     want = {'aetheryte': sc['aetheryte'], 'guild': sc['guild'], 'merchant': [sc['trade']] + sc['tradeOk']}

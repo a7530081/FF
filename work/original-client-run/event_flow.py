@@ -3270,6 +3270,10 @@ class EventFlow:
                 step.notes.append('attune: stale or inconsistent reply ignored')
                 return step
             del s.ctx['pending_attune_id']
+        if t == 'quest-result' and intro is not None and not intro.matches_reply(self, s, msg):
+            step.ignored_reply = True
+            step.notes.append('intro: stale or inconsistent quest reply ignored')
+            return step
         if (t=='quest-result' and (self.plans.get(66996) or {}).get('trial') and
                 ((msg.get('questId')==66996 and msg.get('op')=='hand-over') or (s and 'uniformBefore' in s.ctx))
                 and not _uniform_receipt(self,s,msg)):
