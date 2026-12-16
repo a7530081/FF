@@ -172,6 +172,78 @@ def project_foothill(evidence,q,raw):
             steps[4]['type']='unresolved'
 
 
+def project_duty(evidence,q,raw):
+    qid = q['questId']
+    steps = q['steps']
+    if qid==67154:
+        require(q['issuer']['enpcBaseId']==1012661 and steps[1]['seq']==1, 'peak successor')
+        return
+    trial = qid==67152
+    inst, = q['instances']
+    require((inst['cfcId'],inst['instanceContentId'],inst['territoryId'])==
+            ((86,20031,432) if trial else (37,37,1064)) and q['rewards']['gil']==5000, (qid,'instance'))
+    require([s['type'] for s in steps]==(['accept','enter-area','kill','instance-entry','content-result','talk','report']
+            if trial else ['accept','talk','interact-eobj','instance-entry','content-result','report']), (qid,'duty order'))
+    for stage in ([1,2,3,4] if trial else [3,4]):
+        s = steps[stage]
+        require(s['seq']==stage and not s.get('counters') and not s.get('kills'), (qid,'gate',stage))
+        expected_counter='UI8AH' if trial and stage==3 else 'UI8AL'
+        if stage>=3:
+            require([(t['qty'],t['counter'],t['counterMax']) for t in s['todos']]==[(1,expected_counter,0)],(qid,'display',stage))
+            # The duty service consumes the ticket/arrival instead of a generic progress counter.
+            s['todos']=[]
+        s['type']='unresolved'
+    if not trial:
+        walk = read(SOURCE.parent/'67153-service/verified.json')['itinerary']
+        require((walk['quest'],walk['prior'],walk['following'],walk['area'],walk['wind'],walk['required'])==
+                (67153,67152,67154,400,398,9) and (walk['door']['eobj'],walk['door']['level'])==(2005449,5857900),
+                'peak route')
+        obj, = steps[2]['targetEobj']
+        require(obj['eobjId']==2005448 and [v['instanceId'] for v in obj['rows']]==[5857899], 'peak action')
+        obj['levelRow']=5857899
+        evidence['walk']=walk
+        return
+
+    def rows(folder,key='rows'):
+        return read(WORK/'expansion-handoff'/folder/'verified.json')[key]
+    def one(folder,key='rows'):
+        result, = [r for r in rows(folder,key) if r['quest']==qid]
+        return result
+    intro = one('contact-duty-intro','quests')
+    report = one('contact-receivers')
+    talk = one('duty-post-talk')
+    binding = one('duty-return','bindings')
+    opened = one('duty-open-messages')
+    require(len({v['sha256'] for v in (intro,report,talk,binding,opened)})==1, 'trial evidence versions')
+    doors = [d for d in rows('duty-dawn-bindings','chains') if d['quest']==qid and d['located']]
+    require(sorted(d['zone'] for d in doors)==[398,462], 'trial entrances')
+    door, = [d for d in doors if d['zone']==intro['steps']['3']['territory']]
+    message = opened['message']
+    area = binding['area']
+    objective, = [r for r in rows('duty-objective-roles') if r['cfc']==86]
+    require(objective['binding']==[qid,3,20031,432] and not objective['objectives'] and
+            objective['candidate'] is None and opened['status']=='sameContent' and
+            (message['args'][0]['value'],message['earlierScreen']['args'][0]['value'])==(20031,312),
+            'trial objective')
+    require((binding['sequence'],binding['listener']['slot'],door['stage'],door['slot'])==(3,10,3,10)
+            and (talk['stage'],talk['npc'],talk['zone'],talk['level'])==
+            (5,steps[5]['targetEnpc'][0]['enpcBaseId'],398,5857267) and not talk['extra'].get('bindings')
+            and report['npc']==q['receiver']['enpcBaseId'] and not report['optional'], 'trial contacts')
+    leg=dict(stage=door['stage'],cfc=door['cfc'],content=door['content'],zone=door['instanceZone'],slot=door['slot'],
+             area=area['territory'],areaSlot=area['listener']['slot'],zero=area['needsSeqZero'],
+             obj={k:door[k] for k in ('zone','level','eobj','handler','arraySlot','guide')},
+             expected=dict(scene=message['scene'],method=message['method'],content=door['content'],image=312),
+             candidate=None,todo=objective['todo'] or 0,texts=[])
+    nxt=report['next']
+    evidence['contacts']=[dict(quest=qid,prior=intro['previous'],levelRequired=intro['minimumLevel'],start=intro['actor'],
+        startLevel=intro['issuerLevel'],startZone=intro['territory'],legs=[leg],after=talk['stage'],npc=talk['npc'],
+        level=talk['level'],place=talk['zone'],contact=talk['listener']['slot'],scene=talk['scene']['number'],
+        needsZero=talk['needsSeqZero'],speaker=talk['extra'].get('sceneActor'),guests=[],receiver=report['npc'],
+        receiverArea=report['area'],marker=report['level'],endSlot=report['slot'],endScene=report['scene'],
+        endZero=report['needsZero'],gil=report['gil'],options=[],next=nxt['quest'],issuer=nxt['npc'],
+        issuerLevel=nxt['level'],issuerArea=nxt['area'])]
+
+
 def project():
     evidence = read(SOURCE / 'verified.json')
     plans = {p['Id']: p for p in evidence['plans']}
@@ -183,23 +255,25 @@ def project():
             [('BL',2,2),('BH',2,2),('AL',1,0)], '67128 counters')
     evidence['ridge'] = read(SOURCE.parent/'ridge-events/verified.json')['proof']
     rows = {}
-    for qid in [*range(67118, 67152), 67770, 67771]:
-        part = 1 if qid <= 67150 else 2 if qid==67151 else 4
+    for qid in [*range(67118, 67155), 67770, 67771]:
+        part = 1 if qid <= 67150 else 2 if qid<=67154 else 4
         q = read(ROOT / BOOK / f'e28-xdef-hw-{part}/{qid}.json')
         raw = read(ROOT / f'data/story/msq/quests/{qid}.json')
         req = q['requirements']
         previous = [v['id'] for v in raw['requirements']['previousQuests']]
         require(qid == q['questId'] == raw['id'] and req['previous'] == previous and
                 req['previousJoin'] == 'all' and raw['requirements']['previousQuestJoin'] == 1, qid)
-        if qid <= 67151:
+        if qid <= 67154:
             expected = {67126: [67118], 67133: [67125, 67132]}.get(qid, [qid - 1])
             require(previous == expected and q['level'] == (53 if qid>=67150 else 52 if qid>=67145 else 51 if qid>=67135 else 50), ('fork', qid))
-        reward = q['rewards'] if qid==67151 else q['items']['rewards']
+        reward = q['rewards'] if 67151 <= qid <= 67154 else q['items']['rewards']
         for key in ('gil', 'expFactor', 'items', 'optionalItems'):
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if 67148 <= qid <= 67151:
+        if 67152 <= qid <= 67154:
+            project_duty(evidence,q,raw)
+        elif 67148 <= qid <= 67151:
             project_foothill(evidence,q,raw)
         elif 67145 <= qid <= 67147:
             project_ridge(evidence,q,raw)
@@ -427,12 +501,28 @@ def run():
         runs = tree / 'src/Reimagined.Runs'
         for d in ['src/Reimagined.Runs', 'data/jobs', 'data/original-client/items']:
             shutil.copytree(ROOT / d, tree / d, ignore=shutil.ignore_patterns('obj','bin','.git','__pycache__'))
+        shutil.copytree(ROOT/'data/original-client/travel',tree/'data/original-client/travel')
+        (tree/'config/travel').mkdir(parents=True)
+        shutil.copyfile(ROOT/'config/travel/flight.json',tree/'config/travel/flight.json')
+        # The earlier patch predates CityFlights. Keep the current declaration body and desk data.
+        travel = runs/'ClientTravel.cs'
+        code = travel.read_text(encoding='utf8')
+        marker = 'public sealed class TravelCatalog'
+        require(code.count(marker)==1 and 'CityFlights' in code, 'travel drift')
+        travel.write_text(code.replace(marker,'public sealed partial class TravelCatalog'),encoding='utf8')
+        patch = (WORK/'expansion-handoff/flight-currents/flight-currents.patch').read_text(encoding='utf8')
+        offset = patch.index('diff --git a/src/Reimagined.Runs/CurrentFlight.cs')
+        require(patch.count('Telepo=Telepo,Flight=Flight')==1, 'travel projection')
+        flight = tree/'flight.patch'
+        flight.write_text(patch[offset:].replace('Telepo=Telepo,Flight=Flight','Telepo=Telepo,Flight=Flight,CityFlights=CityFlights'),encoding='utf8',newline='\n')
+        invoke('git','apply','--no-index','--check',flight)
+        invoke('git','apply','--no-index',flight)
         (tree / BOOK).mkdir(exist_ok=True)
         for p in [BOOK / 'quest-exp.json', Path('data/original-client/charamake-tc.json')]:
             shutil.copyfile(ROOT / p, tree / p)
         (tree / BOOK / 'complete.json').write_text(json.dumps(dict(quests=rows)), encoding='utf8')
         (tree / 'scoutroute.json').write_text(json.dumps(evidence['plans']), encoding='utf8')
-        for name in ('spring','return','boreal','audience','gate-67135','search','lines','room','collection','theatre','inquiries','ridge','hermit','rows'):
+        for name in ('spring','return','boreal','audience','gate-67135','search','lines','room','collection','theatre','inquiries','ridge','hermit','rows','contacts','walk'):
             (tree / f'{name}.json').write_text(json.dumps(evidence[name]), encoding='utf8')
         (tree / 'visits.json').write_text(json.dumps(evidence['visits']), encoding='utf8')
         (tree / 'encounter.json').write_text(json.dumps(evidence['encounter']), encoding='utf8')
@@ -463,7 +553,12 @@ def run():
                                           'takeover3/arr-crystal/ridge-report.patch',
                                           'hw-base/foothill-trades/pay.patch','hw-base/foothill-trades/foothill.patch',
                                           'hw-base/67151-layout/pay.patch','hw-base/67151-layout/trailreport.patch',
-                                          'takeover3/arr-crystal/trail-report.patch']:
+                                          'takeover3/arr-crystal/trail-report.patch',
+                                          'expansion-handoff/contact-settlement/settle.patch',
+                                          'expansion-handoff/duty-admission/admission.patch',
+                                          'expansion-handoff/duty-paired-evidence/paired-objective.patch',
+                                          'expansion-handoff/contact-complete/prologue.patch',
+                                          'hw-base/67153-service/walk.patch','hw-base/67153-service/plan.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -525,6 +620,12 @@ def run():
         text = text.replace('(checks,denied,paid)=before;', '(checks,denied,paid,handoffs)=before;')
         text = text.replace('new{checks,denied,paid,retries,routes=', 'new{checks,denied,paid,retries,handoffs,routes=')
         branch += Path(__file__).with_name('PatrolTrades.cs.inc').read_text(encoding='utf8')
+        records = []
+        for part in ('PatrolTrial.cs.inc','PatrolPeak.cs.inc'):
+            code,definitions = Path(__file__).with_name(part).read_text(encoding='utf8').split('// RECORDS')
+            branch += '\n'+code+'\n'
+            records.append(definitions)
+        text = text.replace('using Reimagined.Runs;', 'using Reimagined.Runs;\nusing M=Reimagined.Runs.ContactPrologue;\nusing D=Reimagined.Runs.DutyContact;\nusing B=Reimagined.Runs.PairedAdmission;')
         text = text.replace(anchor, branch + '\n' + anchor)
         anchor = '            Check(inv.Gil==balance+(end?path.Gil:0),"gil");'
         require(text.count(anchor) == 1, 'settlement')
@@ -556,6 +657,7 @@ if(workers<1 || workers>6 || shard<0 || shard>=workers)throw new InvalidDataExce
 """ + start).replace('VerifyBranches();','if(shard==0) VerifyBranches();')
         text = text.replace('handoffs++;','handoffs++;coverage|=1<<(order*5+pick);')
         text = text.replace('retries,handoffs,routes=', 'retries,handoffs,coverage,shard,routes=')
+        text += '\n'.join(records)+'\n'
         (probe / 'Program.cs').write_text(text, encoding='utf8')
         (probe / 'probe.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
           <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
@@ -583,14 +685,14 @@ if(workers<1 || workers>6 || shard<0 || shard>=workers)throw new InvalidDataExce
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 30 continuous synthetic 67120..67151 settlements after seeded 67118/67119')
+        print('PASS 30 continuous synthetic 67120..67153 settlements to 67154 acceptance after seeded 67118/67119')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 34 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67151 handoffs')
+        print('PASS 37 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67154 handoffs')
     elif not sys.argv[1:]:
         run()
     else:
