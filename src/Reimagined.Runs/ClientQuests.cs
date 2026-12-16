@@ -156,6 +156,16 @@ public sealed class QuestCatalog
 
     public QuestDef? Find(int id) => quests.GetValueOrDefault(id);
 
+    // Isolated replays extend a loaded catalog without losing its companion tables.
+    public QuestCatalog WithIsolatedTrial(QuestDef trial)
+    {
+        if (!trial.IsTrial || quests.ContainsKey(trial.Id))
+            throw new ArgumentException("Expected a new trial definition", nameof(trial));
+        return new QuestCatalog(quests.Values.Append(trial),
+            aliases.ToDictionary(pair => pair.Key, pair => pair.Value.ToHashSet()))
+            { Battles = this.Battles, QuestExp = this.QuestExp };
+    }
+
     /// <summary>E24: the capabilities the original-client front serves (= work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES; hand-over
     /// additionally needs OF_QUEST_ALLOW_HANDOVER=1 on the front). A quest with another capability is listed but never offered.</summary>
     public static readonly IReadOnlySet<string> FrontServedCapabilities = new HashSet<string>(StringComparer.Ordinal) { "guild-join", "scene-zone-move", "hand-over", "cutscene", "quest-var-sync", "quest-battle", "event-abort-cleanup" };

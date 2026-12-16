@@ -9424,8 +9424,8 @@ void FrostRun(string job,int index)
         var source=Path.Combine(root,"data/original-client/quests/e27-gap-data-4/66992.json");
         var copy=Path.Combine(sandbox,"duel-frost-"+job+".json");
         File.WriteAllText(copy,JsonSerializer.Serialize(new {quests=new[]{JsonNode.Parse(File.ReadAllBytes(source))}}));
-        var duel=QuestCatalog.Load(copy).Find(66992)! with {IsTrial=true};
-        cat=new QuestCatalog(cat.Quests.Values.Append(duel),new Dictionary<int,HashSet<int>>());
+        var duel=QuestCatalog.LoadTrial(copy,original).Find(66992)! with {IsTrial=true};
+        cat=cat.WithIsolatedTrial(duel);
         var s=Fresh(job,cat,null);
         RouteLevel(s,job,50);
         EquipTrialKit(s,job,50);

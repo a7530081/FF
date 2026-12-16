@@ -465,8 +465,14 @@ Check("66993 three city interviews, guard against stale contacts, reload and fol
         var duelSource=Path.Combine(project,"data/original-client/quests/e27-gap-data-4/66992.json");
         var copy=Path.Combine(Dir("duel-chain"),"playable.json");
         File.WriteAllText(copy,JsonSerializer.Serialize(new {quests=new[]{JsonNode.Parse(File.ReadAllBytes(duelSource))}}));
-        var duel=QuestCatalog.Load(copy).Find(66992)! with {IsTrial=true};
-        catalog=new QuestCatalog(catalog.Quests.Values.Append(duel),new Dictionary<int,HashSet<int>>());
+        var duel=QuestCatalog.LoadTrial(copy,playable).Find(66992)! with {IsTrial=true};
+        var before=catalog;
+        catalog=before.WithIsolatedTrial(duel);
+        True(before.Find(66992)==null && catalog.Find(66992)==duel && catalog.Quests.Count==before.Quests.Count+1);
+        True(before.QuestExp!=null && ReferenceEquals(before.QuestExp,catalog.QuestExp));
+        True(ReferenceEquals(before.Battles,catalog.Battles));
+        True(before.Aliases.Count>0 && before.Aliases.Count==catalog.Aliases.Count &&
+            before.Aliases.All(p=>catalog.Aliases[p.Key].SetEquals(p.Value) && !ReferenceEquals(catalog.Aliases[p.Key],p.Value)));
         var def=QuestBattleDef.Load(Path.Combine(project,"data/original-client/quest-battles/89.json"));
         foreach(int pick in new[]{0,1,2})
         {
@@ -498,9 +504,26 @@ Check("66993 three city interviews, guard against stale contacts, reload and fol
             var first=new RunService.DuelObservation(1,379,false,"INIT_POP_1ST_01");
             var second=new RunService.DuelObservation(2,379,false,"INIT_POP_2ST_01");
             True(!Replay(first).Accepted && !Replay(first,second with {Down=true}).Accepted);
+            Eq("not-in-current-wave",Replay(second with {Seconds=0},first,second).Reason,"wrong wave");
+            Eq("invalid-observation",Replay(first,second with {Seconds=0}).Reason,"time regression");
+            True(!Replay(first,first,second).Accepted,"duplicate wave was ignored");
+            Eq("events-after-end",Replay(first,second,second with {Seconds=3,Down=true}).Reason,"terminal suffix");
             s=Open();
             True(!s.QuestComplete(Op(),66992,1009021,0).Accepted);
-            True(Replay(first,second).Accepted);
+            foreach(var time in new[]{double.NaN,double.PositiveInfinity,double.NegativeInfinity})
+                Eq("invalid-observation",Replay(first,second with {Seconds=time}).Reason,"non-finite observation");
+            var receipt=Op();
+            QuestOutcome Settle(RunService.DuelObservation last) =>
+                s.ReplayDuel89(receipt,def,156,1009282,4759661,4,true,observations:[first,last]);
+            True(Settle(second).Accepted);
+            s=Open();
+            True(Settle(second).Accepted,"same settlement after reload");
+            try
+            {
+                Settle(second with {Down=true});
+                throw new InvalidDataException("altered duel settlement accepted");
+            }
+            catch(RuleException ex) when(ex.Code=="operation-conflict") {}
             s=Open();
             True(!Replay(first,second).Accepted && !s.QuestAccept(Op(),id,1009021).Accepted);
             True(!s.QuestComplete(Op(),66992,1009021,-1).Accepted);

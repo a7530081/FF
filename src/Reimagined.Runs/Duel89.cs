@@ -36,7 +36,11 @@ public sealed class Duel89
     public QuestBattleStep Start()=>battle.Start();
 
     public QuestBattleStep? Observe(ClientQuestLog log, QuestDef q, int zone, double now,
-        bool playerDown=false, string? defeated=null)
+        bool playerDown=false, string? defeated=null) =>
+        ObserveCore(log,q,zone,now,playerDown,defeated,true);
+
+    internal QuestBattleStep? ObserveCore(ClientQuestLog log, QuestDef q, int zone, double now,
+        bool playerDown, string? defeated, bool canSettle)
     {
         if (zone!=379 || !double.IsFinite(now) || now<last || !Ready(q) ||
             !log.Active.TryGetValue(q.Id,out var p) || p!=progress || p.CurrentDuel!=this || p.Seq!=2) return null;
@@ -50,6 +54,8 @@ public sealed class Duel89
         if (step.Phase!="running") p.CurrentDuel=null;
         if (step.Phase=="won")
         {
+            // A replay is one transaction. Never commit a winning prefix of a longer batch.
+            if (!canSettle) return step with {Phase="rejected", Reason="events-after-end"};
             QuestRules.Advance(q,p);
             p.Duel89Won=true;
         }
@@ -62,8 +68,13 @@ public sealed partial class RunService
     // Offline replay only. No client operation can submit an event stream.
     public sealed record DuelObservation(double Seconds, int Zone, bool Down, string? Defeated);
     public QuestOutcome ReplayDuel89(Operation op, QuestBattleDef def, int zone, int npc, int placement,
-        int scene, bool accepted, IReadOnlyList<DuelObservation> observations) =>
-        store.Mutate(op,new {kind="replay-duel89",op.CharacterId,def,zone,npc,placement,scene,accepted,observations},state=>
+        int scene, bool accepted, IReadOnlyList<DuelObservation> observations)
+    {
+        var batch=observations.ToArray();
+        // Reject non-JSON timestamps before the store serializes the receipt key.
+        if (batch.Any(e=>e is null || !double.IsFinite(e.Seconds)))
+            return Refuse("replay-duel89",66992,"invalid-observation");
+        return store.Mutate(op,new {kind="replay-duel89",op.CharacterId,def,zone,npc,placement,scene,accepted,observations=batch},state=>
         {
             var log=LogOf(Own(state,op));
             if (QRules().Catalog.Find(66992) is not {} q ||
@@ -72,10 +83,11 @@ public sealed partial class RunService
             try
             {
                 run.Start();
-                foreach(var e in observations)
+                for(int i=0;i<batch.Length;i++)
                 {
-                    var step=run.Observe(log,q,e.Zone,e.Seconds,e.Down,e.Defeated);
-                    if (step==null || step.Phase=="lost")
+                    var e=batch[i];
+                    var step=run.ObserveCore(log,q,e.Zone,e.Seconds,e.Down,e.Defeated,i==batch.Length-1);
+                    if (step==null || step.Reason!=null || step.Phase is "lost" or "rejected")
                         return Refuse("replay-duel89",66992,step?.Reason??"invalid-observation");
                     if (step.Phase=="won")
                     {
@@ -87,4 +99,5 @@ public sealed partial class RunService
             }
             finally { log.Active[q.Id].CurrentDuel=null; }
         });
+    }
 }
