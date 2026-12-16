@@ -199,5 +199,18 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         VerifyTravel(Reload,67173,attempt);
         Offer(67174);
         Offer(67174,"already-active");
+        Offer(67529,"prerequisite");
+        VerifyNorth74(Reload,attempt);
+        foreach(int id in new[]{67529,67530,67531}){
+            Offer(id+1,"prerequisite");
+            VerifyInn(Reload,id,attempt);
+            Offer(id,"already-completed");
+        }
+        VerifyInquiry32(Reload,attempt);
+        PracticeBefore(67532,57);
+        Offer(67176,"prerequisite");
+        VerifyPass75(Reload,attempt);
+        VerifyAlly(Reload,attempt);
+        Offer(67177,"already-active");
     }
 }
