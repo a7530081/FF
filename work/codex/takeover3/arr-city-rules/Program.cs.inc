@@ -969,6 +969,10 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         MushroomRun(job,catalog,index%8,reopen);
         SupplyRun(job,catalog,index%8,reopen);
         ClaxioRun(job,catalog,reopen);
+    },(job,catalog,reopen,index)=>{
+        TavernRun(job,catalog,reopen);
+        KeepsakeRun(job,catalog,index,reopen);
+        WineRun(job,catalog,index,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -12008,13 +12012,14 @@ QuestCatalog WineCatalog(bool chain)
     return cat;
 }
 
-void WineRun(string job,QuestCatalog cat,int index)
+void WineRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int wine=69397,friend=66273,trader=1006193,shop=4250526,keeper=1000590,desk=1146551;
     int zone=139,id=wine;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,23);
-    EquipTrialKit(s,job,23);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,23);
+    if(resume==null) EquipTrialKit(s,job,23);
     var shopPos=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[139].Collision,new(-334.035f,-.801f,148.943f),1.5f,5f)
         ?? throw new InvalidDataException("wine floor");
     var bar=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[153].Collision,new(-165.911f,9.869f,-81.315f),1.5f,5f)
@@ -12027,7 +12032,7 @@ void WineRun(string job,QuestCatalog cat,int index)
             k.MonsterId==monster && k.BNpcNameId==name && key==monster+"-"+k.Generation)==true
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     void Check(int seq,int count,int paid=0)
     {
         var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
@@ -12067,6 +12072,8 @@ void WineRun(string job,QuestCatalog cat,int index)
     Need(Trade(3) && !Trade(3),"three whiskers once");
     Reload();
     Check(255,0,trader);
+    int Prize(int item)=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==item).Sum(x=>x.Quantity);
+    int priorBox=Prize(31330);
     Need(!Reward(0) && !Reward(cancel:true) && Reward() && (int?)reward?["items"]?[0]?["item"]==31330 &&
         (int?)reward?["items"]?[0]?["qty"]==1 && !Reward(),"one coffer");
     id=friend;
@@ -12087,10 +12094,12 @@ void WineRun(string job,QuestCatalog cat,int index)
     Reload();
     Check(255,0,keeper);
     int[] awards=[3574,3570,3572,5824];
+    int priorPrize=Prize(awards[option]);
     Need(Reward(option) && (int?)reward?["items"]?[0]?["item"]==awards[option] &&
         (int?)reward?["items"]?[0]?["qty"]==(option==3?2:1) && !Reward(option),"friendship reward");
     Reload();
     Need(new[]{wine,friend}.All(q=>s.GetQuestSnapshot(Op()).Completed.Contains(q)),"wine persistence");
+    Need(Prize(31330)==priorBox+1 && Prize(awards[option])==priorPrize+(option==3?2:1),"wine saved payouts");
     Console.WriteLine($"PASS wine {job} three coeurls, coffer and friendship reward {awards[option]}");
 }
 
@@ -12112,12 +12121,13 @@ QuestCatalog KeepsakeCatalog(bool chain)
     return cat;
 }
 
-void KeepsakeRun(string job,QuestCatalog cat,int index)
+void KeepsakeRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=69396,egg=2003007,ring=2003008;
     int zone=153;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,23);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,23);
     int[] zones=[153,129,129,129,138,139],npcs=[1000590,1003272,1001208,1007721,1003393,1006193],
         sites=[1146551,4069594,2073887,4489524,4147201,4250526],seqs=[0,1,2,3,4,255],scenes=[0,2,3,5,6,8];
     System.Numerics.Vector3[] points=[new(-165.911f,9.869f,-81.315f),new(-262.928f,16.159f,51.408f),
@@ -12131,7 +12141,7 @@ void KeepsakeRun(string job,QuestCatalog cat,int index)
     }
     QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Host();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    void Reload(){s=Reopen();bridge=Host();}
     void Check(int seq,int vars,int paid=0)
     {
         var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
@@ -12188,10 +12198,12 @@ void KeepsakeRun(string job,QuestCatalog cat,int index)
     Reload();
     Check(255,0,npcs[5]);
     int[] awards=[27653,2725,2719,5825];
+    int Prize()=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==awards[option]).Sum(x=>x.Quantity);
+    int priorPrize=Prize();
     Need(Report(option) && (int?)reward?["items"]?[0]?["item"]==awards[option] &&
         (int?)reward?["items"]?[0]?["qty"]==1 && !Report(option),"one keepsake reward "+job);
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Report(option),"keepsake persisted");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Report(option) && Prize()==priorPrize+1,"keepsake persisted");
     Console.WriteLine($"PASS keepsake {job} egg, earring, reload and reward {awards[option]}");
 }
 
@@ -12215,11 +12227,12 @@ QuestCatalog TavernCatalog(bool chain)
     return cat;
 }
 
-void TavernRun(string job,QuestCatalog cat)
+void TavernRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=69395,giver=1000590,desk=1146551,drunk=1002934,site=3767183,bucket=2003006;
     int zone=153;
-    var s=Fresh(job,cat,null,true);
+    var s=Reopen();
     var counter=new System.Numerics.Vector3(-165.9114f,9.8692f,-81.3154f);
     var target=new System.Numerics.Vector3(-164.3933f,8.3989f,-63.5893f);
     var terrain=manorMaps.FieldMaps[153].Collision;
@@ -12228,7 +12241,7 @@ void TavernRun(string job,QuestCatalog cat)
     var feet=counter;
     QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Host();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    void Reload(){s=Reopen();bridge=Host();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int placement,int scene,int item=0,bool cancel=false,int result=1,int choice=-1)
@@ -12269,10 +12282,14 @@ void TavernRun(string job,QuestCatalog cat)
     Reload();
     Need(Active().Seq==255 && Active().Vars[1]==0 && !Use(),"bucket consumed after reload");
     feet=counter;
+    var before=s.GetInventorySnapshot(Op());
     Need(!Report(true) && !Report(choice:0) && Report() && (long?)reward?["gil"]==1109 &&
         (int?)reward?["items"]?[0]?["item"]==4772 && (int?)reward?["items"]?[0]?["qty"]==1 && !Report(),"egg once");
     Reload();
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Report(),"tavern persisted");
+    var saved=s.GetInventorySnapshot(Op());
+    Need(saved.Gil==before.Gil+1109 && saved.Slots.Where(x=>x.ItemId==4772).Sum(x=>x.Quantity)==
+        before.Slots.Where(x=>x.ItemId==4772).Sum(x=>x.Quantity)+1,"tavern saved payout");
     Console.WriteLine($"PASS tavern {job} bucket, cancel, abandon, reload and egg");
 }
 
