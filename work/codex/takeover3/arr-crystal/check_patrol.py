@@ -49,7 +49,23 @@ def project():
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if qid == 67124:
+        if qid == 67125:
+            plan, = [p for p in read(SOURCE.parent/'eleven-talks/verified.json')['plans'] if p['Id']==qid]
+            evidence['visits'] = plan
+            require((plan['Prior'],plan['Gil'],plan['Factor']) == (previous[0],reward['gil'],reward['expFactor'])
+                    and [(s['seq'],s['type']) for s in q['steps']] == [(0,'accept'),(1,'talk'),(255,'report')]
+                    and [s['targetEnpc'][0]['enpcBaseId'] for s in q['steps']] ==
+                        [s['Actor']['Npc'] for s in plan['Steps']], '67125 actors')
+            require([(v['itemId'],v['count'],v['hq']) for v in reward['optionalItems']] ==
+                    [(v['Id'],v['Count'],v['Hq']) for v in plan['Options']], '67125 choices')
+        elif qid == 67129:
+            require([(s['seq'],s['type']) for s in q['steps']] == [(0,'accept'),(1,'use-emote'),(255,'report')]
+                    and [(v['enpcBaseId'],v['levelRow']) for v in q['steps'][1]['targetEnpc']] ==
+                    [(1013498,5885258),(1012359,5857497),(1012360,5857501)], '67129 targets')
+            require(reward['gil']==545 and [(v['itemId'],v['count'],v['hq']) for v in reward['optionalItems']] ==
+                    [(10705,1,True),(10747,1,True),(10789,1,True),(10873,1,True),(5825,5,False)], '67129 choices')
+            q['steps'][1]['type'] = 'unresolved'
+        elif qid == 67124:
             params = {v['instruction']:v.get('value') for v in raw['questParams']}
             listeners = [v['id'] for stage in raw['objectives']['sequences'] for v in stage['listeners']]
             require([params[k] for k in ('QUESTBATTLE0','TERRITORYTYPE0','TERRITORYTYPE1')] == [111,479,397]
@@ -174,6 +190,7 @@ def run():
             shutil.copyfile(ROOT / p, tree / p)
         (tree / BOOK / 'complete.json').write_text(json.dumps(dict(quests=rows)), encoding='utf8')
         (tree / 'scoutroute.json').write_text(json.dumps(evidence['plans']), encoding='utf8')
+        (tree / 'visits.json').write_text(json.dumps(evidence['visits']), encoding='utf8')
         (tree / 'encounter.json').write_text(json.dumps(evidence['encounter']), encoding='utf8')
         (tree / 'northern.json').write_text(json.dumps(evidence['northern']), encoding='utf8')
         gates = read(SOURCE.parent/'arrival-routes/verified.json')['plans']
@@ -189,7 +206,9 @@ def run():
                                           'hw-base/multi-talk/northerntalk.patch',
                                           'expansion-handoff/battle-transitions/battle-transition.patch',
                                           'hw-base/battle-returns/returns.patch','hw-base/67124-receipts/trail.patch',
-                                          'hw-base/encounter-routes/patrolroute.patch']:
+                                          'hw-base/encounter-routes/patrolroute.patch',
+                                          'hw-base/eleven-talks/ishgardvisits.patch',
+                                          'hw-base/cheer-67129/pay.patch','hw-base/cheer-67129/cheer.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -218,7 +237,7 @@ def run():
         text = text.replace('var book=QuestCatalog.Load', 'try {\nvar book=QuestCatalog.Load', 1)
         branch = Path(__file__).with_name('PatrolBranches.cs.inc').read_text(encoding='utf8')
         branch += Path(__file__).with_name('PatrolFollowups.cs.inc').read_text(encoding='utf8')
-        for part in ('PatrolObjects.cs.inc', 'PatrolBattle.cs.inc'):
+        for part in ('PatrolObjects.cs.inc', 'PatrolBattle.cs.inc', 'PatrolVisits.cs.inc', 'PatrolCheer.cs.inc'):
             branch += '\n' + Path(__file__).with_name(part).read_text(encoding='utf8') + '\n'
         anchor = 'foreach(var p in paths){'
         require(text.count(anchor) == 1, 'probe loop')
@@ -253,14 +272,14 @@ def run():
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 24 synthetic branch replays to 67129 and 30 patrol handoffs to 67125 with synthetic victory/return')
+        print('PASS 30 synthetic branch replays to 67130 and 30 patrol handoffs through 67125 with synthetic victory/return')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67126 transfer, 67127 contacts and 67128 objects')
+        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects and 67129 targets')
     elif not sys.argv[1:]:
         run()
     else:

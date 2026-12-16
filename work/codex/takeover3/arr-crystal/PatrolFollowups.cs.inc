@@ -1,5 +1,5 @@
 // Existing patrol-events and multi-talk proposals only, in the disposable Runs build.
-void VerifySettlement(Func<R> open, InventorySnapshot before, int gil, int[] options, int pick)
+void VerifySettlement(Func<R> open, InventorySnapshot before, int gil, int[] options, int pick, bool gearHq=true)
 {
     using var svc=open();
     var after=svc.GetInventorySnapshot(Op());
@@ -8,7 +8,7 @@ void VerifySettlement(Func<R> open, InventorySnapshot before, int gil, int[] opt
     foreach(bool hq in new[]{false,true})
     {
         int Qty(InventorySnapshot bag)=>bag.Slots.Where(x=>x.ItemId==item && x.Hq==hq).Sum(x=>x.Quantity);
-        int delta=item==options[pick] && hq==(item!=5825)?(hq?1:5):0;
+        int delta=item==options[pick] && hq==(gearHq && item!=5825)?(item==5825?5:1):0;
         if(Qty(after)-Qty(before)!=delta)throw new InvalidDataException($"reward {item}/{hq}");
     }
 }

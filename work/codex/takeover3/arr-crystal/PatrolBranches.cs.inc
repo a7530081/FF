@@ -3,7 +3,7 @@ void VerifyBranches()
 {
     int completedBranches=0;
     for(int permutation=0;permutation<6;permutation++)
-    for(int pick=0;pick<4;pick++)
+    for(int pick=0;pick<5;pick++)
     {
         bool leftFirst=permutation%2==0;
         int northernPick=(permutation/2+pick)%5;
@@ -45,8 +45,10 @@ void VerifyBranches()
         VerifyNorthern(Reload,leftFirst?1:2,northernPick);
         Offer(67128);
         Offer(67129,"prerequisite");
-        VerifyObjects(Reload,permutation,pick);
+        VerifyObjects(Reload,permutation,pick%4);
         Offer(67129,"already-active");
+        VerifyCheer(Reload,permutation,pick);
+        Offer(67130,"already-active");
         Offer(67119,"already-active");
         int tail = leftFirst ? 67125 : 67132;
         using(var svc = Reload()) svc.QuestGrant(Op(),[tail]);
@@ -56,6 +58,6 @@ void VerifyBranches()
         Offer(67133,"already-active");
         completedBranches++;
     }
-    if(completedBranches!=24) throw new InvalidDataException("branch coverage");
+    if(completedBranches!=30) throw new InvalidDataException("branch coverage");
 }
 VerifyBranches();

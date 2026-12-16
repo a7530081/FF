@@ -89,7 +89,7 @@ void VerifyBattle(Func<R> open,int attempt)
                 var again=Op();chain=Bind(e with {Id=again.Id});Denied(r.Visit67124(again,k,s,true));
             }
             RequireBattle(r.GetInventorySnapshot(Op()).Gil==balance+(s==255?1399:0),"balance");
-            if(s==255)RequireBattle(r.QuestAccept(Op(),67125,book.Find(67125)!.IssuerNpc).Accepted,"next");
         }
     }
+    VerifyVisits(open,attempt);
 }
