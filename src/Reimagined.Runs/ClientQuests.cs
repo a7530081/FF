@@ -2610,6 +2610,19 @@ public sealed partial class QuestRules(QuestCatalog catalog)
                 return (false,"missing-guest-counters",null);
             return Credit(q,p,st,npc,5);
         }
+        if (q.Id==66001 && p.Seq==1)
+        {
+            // Shared UI8AL is a display count. Only distinct farmer identities prove completion.
+            if (st.Type!="talk" || st.Qty!=5 || st.TodoCounter!="UI8AL" ||
+                !st.TargetNpcs.Order().SequenceEqual(Enumerable.Range(1002635,5)) || q.NextSeq(1)!=255)
+                return (false,"invalid-farmer-step",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(npc)) return (false,"already-credited",null);
+            var count=st.TargetNpcs.Count(n=>p.Credited.Contains(n));
+            p.Counters["UI8AL"]=Math.Max(count,Math.Clamp(p.Counters.GetValueOrDefault("UI8AL"),0,4));
+            if (count==5) Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         // E25-B IC-QSTEP-1: a talk step with ToDo qty > 1 (e.g. talk to three people) needs that many distinct NPCs, at most the number of targets
         return Credit(q, p, st, npc, st.Type == "talk" ? Math.Min(st.Qty, Math.Max(1, st.TargetNpcs.Count)) : 1);
     }

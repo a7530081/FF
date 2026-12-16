@@ -50,6 +50,43 @@ foreach (var catalog in new[] {plain,trial,both})
     Need(exits.SequenceEqual(catalog == both ? new[] {65644,65645} : new[] {65644}), "unexpected exit");
     Console.WriteLine($"catalog={catalog.Quests.Count} LimsaExits={string.Join(',', exits)} reach43={catalog.Reachable(65643)} reach44={catalog.Reachable(65644)} reach45={catalog.Reachable(65645)} reach998={catalog.Reachable(65998)}");
 }
+#if ARR_SUITE
+var farmRules = new QuestRules(plain);
+var farmQuest = plain.Find(66001)!;
+var farmers = Enumerable.Range(1002635,5).ToArray();
+IEnumerable<int[]> Orders(int[] rest)
+{
+    if (rest.Length==0) yield return [];
+    foreach(var n in rest)
+        foreach(var tail in Orders(rest.Where(i=>i!=n).ToArray()))
+            yield return [n,..tail];
+}
+var orders=0;
+foreach(var route in Orders(farmers))
+{
+    var journal=new ClientQuestLog();
+    var progress=new QuestProgress{Seq=1};
+    journal.Active[66001]=progress;
+    for(var i=0;i<5;i++)
+    {
+        var credit=farmRules.Talk(journal,farmQuest,route[i]);
+        Need(credit.Ok && credit.Entry?.Seq==(i==4?255:1),"farmer order");
+        Need(!farmRules.Talk(journal,farmQuest,route[i]).Ok,"duplicate credit");
+        if(i<4) Need(progress.Counters["UI8AL"]==i+1,"farmer counter");
+    }
+    orders++;
+}
+Need(orders==120,"all farmer permutations");
+var partialLog=new ClientQuestLog();
+var partialProgress=new QuestProgress{Seq=1};
+partialLog.Active[66001]=partialProgress;
+partialProgress.Counters["UI8AL"]=4;
+Need(farmRules.Talk(partialLog,farmQuest,1002635).Ok && partialProgress.Seq==1,
+    "display counter alone must not complete five distinct farmers");
+foreach(var npc in farmers.Skip(1)) Need(farmRules.Talk(partialLog,farmQuest,npc).Ok,"recover missing identities");
+Need(partialProgress.Seq==255,"five proven credits recover the journal");
+Console.WriteLine("PASS 66001 all 120 orders and partial journal");
+#endif
 int token = 0;
 Operation Op() => new("limsa-" + ++token,"test-owner","test-character");
 string? syntheticFile = null;
@@ -307,6 +344,23 @@ foreach (var job in new[]{"MRD","ACN"})
             var again=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(again.QuestComplete(Op(),66079,1002626,0),"duplicate QB35 after reload");
             Need(again.GetQuestSnapshot(Op()).Completed.Order().SequenceEqual(frozen.Completed.Append(66079).Order()),"completion drift after reload");
+            Yes(again.QuestAccept(Op(),66001,1002626),"accept after QB35");
+            No(again.QuestTalk(Op(),66001,1002626),"issuer cannot count");
+            var people=job=="MRD"?farmers:farmers.Reverse().ToArray();
+            for(var i=0;i<5;i++)
+            {
+                if(i==2) again=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
+                if(i>0) No(again.QuestTalk(Op(),66001,people[0]),"repeat after reload");
+                No(again.QuestComplete(Op(),66001,1002626,0),"premature report");
+                var credited=again.QuestTalk(Op(),66001,people[i]);
+                Yes(credited,"farmer");
+                Need(credited.Entry?.Seq==(i==4?255:1),"progress through reload");
+            }
+            No(again.QuestComplete(Op(),66001,people[0],0),"farmer cannot pay");
+            Yes(again.QuestComplete(Op(),66001,1002626,0),"farm report");
+            var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
+            No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
+            Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
                 Environment.SetEnvironmentVariable(k,null);
         }

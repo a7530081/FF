@@ -728,6 +728,53 @@ for prev, job in ((65644, 3), (65645, 26)):
             again = farm.flow(134).on_scene_return(q, report, 0, [1,choice,11,22])
             check(tag+' duplicate return ignored', not again.rules and not again.packets)
 
+# 66001: one shared counter, five distinct talk scenes, no dialogue choice.
+def farmer_flow():
+    w = World(level=5, completed=(66079,))
+    w.mirror.apply_entry(dict(slot=2, quest=66001, seq=1, vars=[0]*6))
+    return w.flow(134)
+
+
+def farmer_talk(f, index):
+    return f.on_talk(npc_target(134, 1002634+index), 66001)
+
+
+f = farmer_flow()
+with patch.object(f.scene_docs, 'interaction', return_value=None):
+    missing = farmer_talk(f, 4)
+    check('66001 missing mapping cannot fall back to the first farmer', not last_play(missing) and not f.open)
+f = farmer_flow()
+farmer_talk(f, 3)
+bad = f.on_scene_return(66001,3,0,[1,0,0])
+check('66001 unexpected dialogue reply gives no credit', not bad.rules and not f.open)
+f = farmer_flow()
+old = None
+for n, index in enumerate((5,2,1,4,3),1):
+    play = last_play(farmer_talk(f,index))
+    check('66001 actor %d plays own scene' % index, play and play['scene']==index)
+    op, = f.on_scene_return(66001,index,0,[11,22]).rules
+    check('66001 actor %d request' % index, (op['op'],op['npc'],op['seq'])==('talk',1002634+index,1))
+    row = dict(slot=2,quest=66001,seq=255 if n==5 else 1,vars=[n if n<5 else 0,0,0,0,0,0])
+    reply = dict(type='quest-result',op='talk',questId=66001,ctx=op['ctx'],accepted=True,slot=2,entry=row)
+    if old:
+        stale = f.on_rules(old)
+        check('66001 stale reply while waiting %d' % n, stale.ignored_reply and not stale.packets and 66001 in f.open)
+    invalid = [dict(reply, slot=3), dict(reply, entry=dict(row, quest=66002)),
+               dict(reply, entry=dict(row, vars=[0]*5)), dict(reply, accepted=False)]
+    if n<5:
+        invalid.append(dict(reply, entry=dict(row, seq=255)))
+    rejected = [f.on_rules(x) for x in invalid]
+    check('66001 actor %d invalid replies do not consume the request' % index,
+          all(x.ignored_reply and not x.packets for x in rejected) and 66001 in f.open)
+    done = f.on_rules(reply)
+    check('66001 actor %d updates once' % index, done.finished==[66001] and f.mirror.active[66001]['seq']==row['seq'])
+    if n==1:
+        old = reply
+late = f.on_rules(old)
+check('66001 late credit cannot reopen report', late.ignored_reply and f.mirror.active[66001]['seq']==255)
+report = last_play(f.on_talk(npc_target(134,1002626),66001))
+check('66001 report scene', report and report['scene']==6)
+
 print('STATION NOTES (static; level / gil after the intro quest are MEASURED in the rules by the OriginalFront self-test: level 3, gil 210):')
 for q in (66131, 65564, 65998, 65737, 65999):
     p = PLAYABLE[q]

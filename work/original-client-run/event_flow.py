@@ -3017,6 +3017,9 @@ class EventFlow:
             if s.waiting == 'rules':
                 step.notes.append('return while waiting for the rules host ignored')
                 return step
+            if 'farmer_scene' in s.ctx and (scene != s.ctx['farmer_scene'] or params):
+                self._finish(s,step,result=0)
+                return step
             # Both farm reports return a confirmation and a chosen item before the quest tail.
             # Neither renderer may substitute item zero for a missing selection.
             if (handler, scene) in ((65998, 2), (65999, 1)):
@@ -3262,6 +3265,29 @@ class EventFlow:
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         entry = msg.get('entry')
+        farmer = s and 'farmer_scene' in s.ctx
+        if t == 'quest-result' and (farmer or (msg.get('op') == 'talk' and
+                (msg.get('questId') == 66001 or (isinstance(entry, dict) and entry.get('quest') == 66001)))):
+            active = self.mirror.active.get(66001)
+            matched = (farmer and s.waiting == 'rules' and type(msg.get('ctx')) is int and
+                       msg.get('op') == 'talk' and msg.get('questId') == 66001 and type(msg.get('accepted')) is bool
+                       and active and active['seq'] == 1 and not msg.get('cleared') and not msg.get('completeFlag')
+                       and not msg.get('updated'))
+            if matched and msg['accepted']:
+                values = entry.get('vars') if isinstance(entry, dict) else None
+                matched = (isinstance(values, list) and len(values) == 6
+                           and all(type(v) is int and 0 <= v <= 255 for v in values)
+                           and entry.get('quest') == 66001 and type(entry.get('seq')) is int
+                           and type(msg.get('slot')) is int and type(entry.get('slot')) is int
+                           and msg['slot'] == entry['slot'] == active['slot'] and active['vars']
+                           and ((entry['seq'] == 255 and (active['vars'][0] & 15) == 4) or
+                                (entry['seq'] == 1 and (active['vars'][0] & 15) <= (values[0] & 15) <= 4)))
+            elif matched and entry is not None:
+                matched = False
+            if not matched:
+                step.ignored_reply = True
+                step.notes.append('66001: ignored stale or inconsistent farmer reply')
+                return step
         mentions_opening = msg.get('questId') == 65643 or (isinstance(entry, dict) and entry.get('quest') == 65643)
         opening = t == 'quest-result' and (
             (s and 'opening_request' in s.ctx) or
@@ -4709,6 +4735,16 @@ class EventFlow:
                 return
         who = {n['enpcBaseId'] for n in (st or {}).get('targetEnpc', [])}
         it = scene_interaction(self.scene_docs, qid, st, base) if self.scene_docs is not None and base in who else None
+        if qid == 66001 and act['seq'] == 1:
+            # Each farmer has one distinct talk. Never play the generic first-actor fallback.
+            expected = base - 1002634 if base in who else 0
+            if (self.table.territory != 134 or expected not in range(1,6) or not it
+                    or it.get('actor', {}).get('id') != base or it.get('headScene') != expected
+                    or [(x.get('scene'), x.get('role')) for x in it.get('scenes', [])] != [(expected, 'talk')]
+                    or [x.get('scene') for x in it.get('playPlan', [])] != [expected]):
+                self._finish(s,step,result=0)
+                return
+            s.ctx['farmer_scene'] = expected
         if it is not None:
             s.ctx.update(quest=qid, seq=act['seq'])
             self._scene_begin(s, step, it, st['type'])
