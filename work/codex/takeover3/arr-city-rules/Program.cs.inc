@@ -103,6 +103,12 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
         Console.WriteLine($"PASS {seen.Length} full routes in {count} isolated workers");
         return;
     }
+    var receipts=results.SelectMany(r=>r.Log.Split('\n'))
+        .Where(line=>line.StartsWith("PASS IC5060 receipt ",StringComparison.Ordinal))
+        .Select(line=>line.Trim().Split(' ')[3]);
+    var attempts=jobPairs.SelectMany(pair=>orders.Select(order=>pair[0]+"-"+order));
+    if(!receipts.Order().SequenceEqual(attempts.Order()))
+        throw new InvalidDataException("missing or duplicate IC5060 settlement");
     var actual=new HashSet<(string,string)>();
     foreach(var result in results)
     {
@@ -578,7 +584,7 @@ if(limsaBattleOnly && args[2]=="--white-trail")
 if(limsaBattleOnly && args[2]=="--chase")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
-    CastrumPhaseRules.Check();
+    CastrumChecks.Check();
     ChaseBatch();
     return;
 }
@@ -3960,24 +3966,49 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Yes(s.QuestAccept(Op(),west,sandsLeader),"west accept");
     No(s.QuestTalk(Op(),west,adalbert),"west briefing required");
     Yes(s.QuestTalk(Op(),west,liaison),"west briefing");
-    No(s.QuestBattleResult(Op(),west,5060,true),"west no result at seq2");
+    var early=Op();
+    Need(s.ReplayCastrum5060(early,CastrumChecks.Trace(early)).Reason=="wrong-stage" &&
+        Active(west).Seq==2,"west no complete trace at seq2");
     Yes(s.QuestTalk(Op(),west,adalbert),"west approach");
     No(s.QuestInteract(Op(),west,2002252,4301817),"west no click victory");
     No(s.QuestRoomArrival(Op(),west,140),"west premature landing");
     No(s.QuestBattleResult(Op(),west,865,true),"west CFC is not content");
     string westAttempt=job+"-"+order;
-    bool westLost=CastrumPhaseRules.Replay(westAttempt+"-failed",false);
-    Need(!westLost,"west survival required");
-    No(s.QuestBattleResult(Op(),west,5060,westLost),"west defeat");
+    No(s.QuestBattleResult(Op(),west,5060,true),"west raw win refused");
+    void RejectWest(string reason, Func<CastrumPhaseRules.Observation[],CastrumPhaseRules.Observation[]> change)
+    {
+        var op=Op();
+        var rejected=s.ReplayCastrum5060(op,change(CastrumChecks.Trace(op)));
+        Need(!rejected.Accepted && rejected.Reason==reason && Active(west).Seq==3,
+            $"west expected {reason}, got {rejected.Reason}");
+    }
+    RejectWest("invalid-observation",t=>{t[1]=t[1] with {Attempt="other"};return t;});
+    RejectWest("invalid-observation",t=>{t[1]=t[1] with {Content=865};return t;});
+    RejectWest("invalid-sequence",t=>{t[2]=t[1];return t;});
+    RejectWest("invalid-observation",t=>{t[2]=t[2] with {Add=t[1].Add};return t;});
+    RejectWest("unfinished",t=>t[..^1]);
+    RejectWest("events-after-end",t=>[..t,t[^1] with {Serial=t.Length+1}]);
+    RejectWest("battle-lost",t=>{t[^1]=t[^1] with {Alive=false};return t;});
     s=Fresh(job,trial,oldTable,true);
     Need(Active(west).Seq==3,"west retry persisted");
-    bool westVictory=CastrumPhaseRules.Replay(westAttempt+"-retry",true);
-    Need(westVictory,"west phase replay");
-    Yes(s.QuestBattleResult(Op(),west,5060,westVictory),"west offline phase result");
+    var westOp=Op();
+    var trace=CastrumChecks.Trace(westOp);
+    Yes(s.ReplayCastrum5060(westOp,trace),"west offline phase result");
+    var repeated=Op();
+    No(s.ReplayCastrum5060(repeated,CastrumChecks.Trace(repeated)),"west already advanced");
     Console.WriteLine($"PASS IC5060 phase replay {westAttempt} failure and retry");
     No(s.QuestBattleResult(Op(),west,5060,true),"west duplicate result");
     s=Fresh(job,trial,oldTable,true);
     Need(Active(west).Seq==4,"west landing persisted");
+    Yes(s.ReplayCastrum5060(westOp,trace),"west same receipt after reload");
+    try
+    {
+        s.ReplayCastrum5060(westOp,CastrumChecks.Trace(westOp,false));
+        throw new InvalidDataException("west accepted altered receipt");
+    }
+    catch(RuleException e) when(e.Code=="operation-conflict") {}
+    Need(Active(west).Seq==4,"west replay did not advance landing");
+    Console.WriteLine($"PASS IC5060 receipt {westAttempt} persisted replay and conflict");
     No(s.QuestComplete(Op(),west,liaison,-1),"west return required");
     No(s.QuestRoomArrival(Op(),west,1049),"west still in arena");
     Yes(s.QuestRoomArrival(Op(),west,140),"west return");

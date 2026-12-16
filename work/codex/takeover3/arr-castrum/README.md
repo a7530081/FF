@@ -1,6 +1,12 @@
 # 70057 賢者行軍行動
 
-僅供離線驗證。正式目錄未接入，沒有生成敵人或向用戶端送出通關。route.py 不帶參數時只在記憶體核對投影。PhaseRules.cs.inc 只編入 Reimagined.ArrCities.Checks，套件 ArrChase 執行獨立驗證，ArrCities 使用演練結果檢查任務推進。
+僅供離線驗證。正式目錄未接入，沒有生成敵人或向用戶端送出通關。route.py 不帶參數時只在記憶體核對投影。既有演練邏輯已移至 src/Reimagined.Runs/CastrumPhaseRules.cs。PhaseRules.cs.inc 保留測試輸入與規則檢查。ArrChase 執行獨立驗證，ArrCities 使用隔離任務表，將合成事件送進 ReplayCastrum5060，沒有開放前端指令。
+
+## 離線交易
+
+只有符合前置、任務階段、物件和回區定義的試驗資料可進入重播。每次演練以交易編號區分場次，事件序號從 1 連續遞增。整批驗完且最後一筆確認存活才從第 3 段推進至第 4 段。一般的布林勝利回報會被拒絕。核對同筆交易重送取得原收據、變更內容引發 operation-conflict、新交易不能重複推進。交易編號和合成事件僅供離線檢查，無法證明實際戰果的來源。
+
+執行 tools/suite/run.py fast --parallel-offline --only ArrCities,ArrChase,Quests,registration-audit,arr-status,arr-worker-errors。三組工作程序中，各自的烏爾達哈路線有六種順序，主程序檢查 18 筆收據齊全且未重複。
 
 ## 本機證據
 

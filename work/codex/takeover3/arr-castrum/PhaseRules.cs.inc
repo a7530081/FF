@@ -1,88 +1,22 @@
-// 70057 offline candidate only. InstanceContent 5060 (not CFC 865) is the
-// result key. Phase order follows owner recollection. Local reinforcement
-// slots, HP scaling and confirmation boundaries are test conventions, not
-// observed client identifiers, cutscene numbers, timings or input prompts.
-internal sealed class CastrumPhaseRules
+using Reimagined.Runs;
+using static Reimagined.Runs.CastrumPhaseRules;
+
+internal static class CastrumChecks
 {
-    internal enum Stage { Opening, Reinforcements, Empowered, AwaitTransition, Bound, AwaitEnd, Failed, Cleared }
-    internal enum Signal
+    internal static Observation[] Trace(Operation op, bool survive = true)
     {
-        OpeningHit, AddDown, EmpoweredHit, TransitionStarted, TransitionConfirmed, BoundHit,
-        EndConfirmed, Death, Timeout, Abandon
-    }
-    internal enum Slot { None, CenturionA, CenturionB, CenturionC, Tribune }
-    internal enum Outcome { Rejected, Accepted, Lost, Won }
-
-    readonly string run;
-    readonly int full;
-    long last;
-    int defeated;
-    internal Stage Phase { get; private set; } = Stage.Opening;
-    internal int Hp { get; private set; }
-
-    internal CastrumPhaseRules(string runId, int fullHp)
-    {
-        if (string.IsNullOrWhiteSpace(runId) || fullHp < 2)
-            throw new System.ArgumentException("Invalid run or HP scale");
-        run = runId;
-        full = Hp = fullHp;
-    }
-
-    // Caller supplies an ordered, run-scoped event stream. EndConfirmed
-    // samples survival again, even if no separate death signal arrived.
-    internal Outcome Apply(string runId, int content, long serial, Signal signal,
-        int damage = 0, Slot add = Slot.None, bool alive = true)
-    {
-        if (runId != run || content != 5060 || serial <= last ||
-            Phase is Stage.Failed or Stage.Cleared) return Outcome.Rejected;
-        last = serial;
-        if (!alive || signal is Signal.Death or Signal.Timeout or Signal.Abandon)
-        {
-            Phase = Stage.Failed;
-            return Outcome.Lost;
-        }
-        if (signal is Signal.OpeningHit or Signal.EmpoweredHit or Signal.BoundHit)
-        {
-            if (damage <= 0 || add != Slot.None ||
-                (signal, Phase) is not ((Signal.OpeningHit, Stage.Opening) or
-                    (Signal.EmpoweredHit, Stage.Empowered) or (Signal.BoundHit, Stage.Bound)))
-                return Outcome.Rejected;
-            // Reserve the last point until the bound phase. No inferred HP trigger.
-            Hp = System.Math.Max(Phase == Stage.Empowered ? 1 : 0, Hp - damage);
-            if (Hp == 0) Phase = Phase == Stage.Opening ? Stage.Reinforcements : Stage.AwaitEnd;
-            return Outcome.Accepted;
-        }
-        if (damage != 0) return Outcome.Rejected;
-        if (signal == Signal.AddDown && Phase == Stage.Reinforcements &&
-            (int)add >= 1 && (int)add <= 4)
-        {
-            int bit = 1 << ((int)add - 1);
-            if ((defeated & bit) != 0) return Outcome.Rejected;
-            defeated |= bit;
-            if (defeated == 15)
-            {
-                Hp = full;
-                Phase = Stage.Empowered;
-            }
-            return Outcome.Accepted;
-        }
-        if (add != Slot.None) return Outcome.Rejected;
-        if (signal == Signal.TransitionStarted && Phase == Stage.Empowered && Hp < full)
-        {
-            Phase = Stage.AwaitTransition;
-            return Outcome.Accepted;
-        }
-        if (signal == Signal.TransitionConfirmed && Phase == Stage.AwaitTransition)
-        {
-            Phase = Stage.Bound;
-            return Outcome.Accepted;
-        }
-        if (signal == Signal.EndConfirmed && Phase == Stage.AwaitEnd)
-        {
-            Phase = Stage.Cleared;
-            return Outcome.Won;
-        }
-        return Outcome.Rejected;
+        var events = new List<Observation>();
+        void Add(Signal signal, int damage = 0, Slot slot = Slot.None, bool alive = true) =>
+            events.Add(new(op.Id,5060,events.Count+1,signal,damage,slot,alive));
+        Add(Signal.OpeningHit,100);
+        foreach(var slot in new[]{Slot.CenturionA,Slot.CenturionB,Slot.CenturionC,Slot.Tribune})
+            Add(Signal.AddDown,slot:slot);
+        Add(Signal.EmpoweredHit,75);
+        Add(Signal.TransitionStarted);
+        Add(Signal.TransitionConfirmed);
+        Add(Signal.BoundHit,25);
+        Add(Signal.EndConfirmed,alive:survive);
+        return events.ToArray();
     }
 
     static void Require(bool ok, string why)

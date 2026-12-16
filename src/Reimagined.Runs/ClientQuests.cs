@@ -1866,6 +1866,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id==65624) return (false,"marshal-replay-required",null);
         if (q.Id==66992) return (false,"duel-required",null);
+        if (q.Id==70057) return (false,"phase-replay-required",null);
         var st = q.Step(p.Seq);
         if (q.Id==66318 && q.IsTrial && (!RunService.WilredReady(q) || !RunService.WilredClues(p) ||
             !Catalog.Battles.Served(q.Id) || p.Seq!=3 || questBattleId!=58)) return (false,"wrong-wilred-instance",null);
