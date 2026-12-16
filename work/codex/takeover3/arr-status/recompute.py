@@ -393,6 +393,17 @@ def main():
             elif old[i].startswith('waiting-capability:'):
                 r['remaining']=['未正式登記。既有資料閘門：'+', '.join(r['closedTokens'])]+[
                     s for s in r['remaining'] if not s.startswith(('封閉能力：','主線已有的開關：'))]
+            if i==65981:
+                file='data/original-client/quest-battles/instance-qb11.json'
+                scenes='data/original-client/quests/scenes/65981.json'
+                trial=load(file)['questTrial']
+                ensure(trial['questId']==load(scenes)['questId']==i and
+                       [(s['seq'],s['type']) for s in trial['steps']]==[(0,'accept'),(1,'interact-eobj'),
+                           (2,'quest-battle'),(3,'interact-eobj'),(255,'report')] and
+                       trial['steps'][2]['questBattleId']==11, 'review QB11 trial and scenes')
+                r['sceneMapFile']=scenes
+                r['remaining']=[s for s in r['remaining'] if not s.startswith('三波支線都沒有')]
+                r['remaining'].append('試驗來源 '+file+' 的 questTrial。第 3 段場景 5 仍待實機，未列正式表。')
             if 'quest-battle' in r['closedTokens']:
                 if served_battle(battles.get(i)):
                     r['closedTokens'].remove('quest-battle')
@@ -405,7 +416,8 @@ def main():
                 elif battles.get(i,{}).get('waive') is False:
                     r['remaining'].append('waive=false，綁定存在仍不開放任務戰鬥。')
                 else:
-                    r['remaining'].append('QB38 僅在指定試驗可用，未正式登記。' if i==66087 else
+                    r['remaining'].append('QB11 試驗勝利一次寫入第 1 至 3 段，物件與回報檢查已離線重播。實戰 OPEN。' if i==65981 else
+                                          'QB38 僅在指定試驗可用，未正式登記。' if i==66087 else
                                           '能力 token 已存在，尚缺正式任務與可用的逐任務戰鬥路徑。')
         if i in notes:
             r['remaining'].append(notes[i])
@@ -420,7 +432,7 @@ def main():
     ensure(reached <= set(listed) and full <= reached and 65643 not in reached and 66207 not in reached, 'scope leakage')
     v['date'] = date.fromisoformat(load(HERE / STATES)['date']).isoformat() if check else date.today().isoformat()
     v['status'] = '沿用 v2 結構。正式名單搭配 Play-Trial.cmd 明列開關的靜態前置圖。實機依歷史記錄，不表示本版通過。'
-    v['sources'] = [OLD, 'Play-Trial.cmd', CLIENT, FRONT, QB, 'src/Reimagined.Runs/QuestBattlePrompt.cs',
+    v['sources'] = ['data/original-client/quest-battles/instance-qb11.json', 'data/original-client/quests/scenes/65981.json', OLD, 'Play-Trial.cmd', CLIENT, FRONT, QB, 'src/Reimagined.Runs/QuestBattlePrompt.cs',
                     'work/original-client-run/qb_prompt.py', *[str(QUESTS / f).replace(chr(92), '/') for f in
                     ['playable.json','definitions-e25d.json','intro-tour.json','quest-vars.json']],
                     'docs/original-client-play.md', LIVE, WALK, REPLAY.as_posix()+'/index.json']

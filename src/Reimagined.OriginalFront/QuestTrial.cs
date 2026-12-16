@@ -289,9 +289,9 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs forest placements, counters and report trade");
                 continue;
             }
-            if (id==65981 && (new[]{"OF_SCENES_NEW","OF_QB11","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}
+            if (id==65981 && (!QuestBattlePrompt.ForestObjects ||
+                new[]{"OF_SCENES_NEW","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
-                QuestBattlePrompt.StrictBind || QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Contains("noenemies") ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65981.json"))))
             {

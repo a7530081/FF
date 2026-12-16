@@ -83,6 +83,10 @@ public static class QuestBattlePrompt
         ParseWire(Environment.GetEnvironmentVariable("OF_QUEST_TRIAL")).Contains("65856") &&
         !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
 
+    public static bool ForestObjects => !StrictBind && Environment.GetEnvironmentVariable("OF_QB11")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]);
+
     public static bool ShadowTrial => On && !StrictBind && QuestVars.On && QuestVars.SeedOn &&
         Environment.GetEnvironmentVariable("OF_QB38")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" &&

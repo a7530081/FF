@@ -418,7 +418,7 @@ def apply(plans, log=None, root=None):
             if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB11','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
                     'OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_VARS')) or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
                     or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
-                    or 'noenemies' in [v.strip().lower() for v in os.environ.get('OF_QB_WIRE','').split(',')]
+                    or any(v.strip().lower() in ('noenemies','seq=early') for v in os.environ.get('OF_QB_WIRE','').split(','))
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65981.json'))):
                 log('TRIAL 65981 needs QB11, staged objects, scenes and seeded handover')
                 continue

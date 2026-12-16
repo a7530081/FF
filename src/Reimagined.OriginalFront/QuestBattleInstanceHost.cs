@@ -315,7 +315,10 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             tokens.Contains(TokenSeqEarly))) return ("wrong-rescue-prompt",null,"");
         if (id == 65981 && (!q.IsTrial || entry.Seq!=1 || atBattle || questBattleId!=11 || npc!=0 ||
             eobj!=2000953 || instance!=3802075 || !step.TargetEobjPlacements.Contains((eobj,instance)) ||
-            SourceTerritory?.Invoke()!=148 || tokens.Contains(TokenNoEnemies)))
+            SourceTerritory?.Invoke()!=148 || tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly) ||
+            !QuestBattlePrompt.ForestObjects || !def.AllBound ||
+            def is not {HostTerritoryId:148,TerritoryTypeId:233,Cfc:296,LevelSync:9,PromptSeq:1,BattleSeq:2} ||
+            def.Enemies.Count!=13 || def.Enemies.Select(e=>e.LevelRow).Distinct().Count()!=13))
             return ("wrong-qb11-site",null,"");
         if (id==70058)
         {
@@ -461,7 +464,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId==69398 && q is {IsTrial:true} && entry?.Seq!=4 ||
+            if (b.Def.QuestId==65981 && (q is not {IsTrial:true} || entry?.Seq!=1) ||
+                b.Def.QuestId==69398 && q is {IsTrial:true} && entry?.Seq!=4 ||
                 b.Def.QuestId is 66260 or 66318 && q is {IsTrial:true} && entry?.Seq!=3 ||
                 b.Def.QuestId is 65879 or 66216 or 66217 or 66218 && q is {IsTrial:true} && entry?.Seq!=2 ||
                 b.Def.QuestId==65872 && (q is null || entry?.Seq!=1) ||
@@ -469,9 +473,11 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 b.Phase=outcome="lost";
             else if (q is not null && entry is not null)
             {
-                if (q.Id is 65856 or 65872 or 65950 or 66080 or 66087 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial)
+                if (q.Id is 65981 or 65856 or 65872 or 65950 or 66080 or 66087 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial)
                 {
-                    var answer=q.Id==69398
+                    var answer=q.Id==65981
+                        ? runs.ForestVictory(op("forest-victory"),b.Def.QuestBattleId,b.Launch.Territory,b.Def.TerritoryTypeId,b.Eobj,b.Instance)
+                        : q.Id==69398
                         ? runs.PursuitVictory(op("pursuit-victory"),b.Def.QuestBattleId,b.Launch.Territory,b.Def.TerritoryTypeId,b.Npc,b.Instance)
                         : q.Id==66318
                         ? runs.WilredVictory(op("wilred-victory"),b.Def.QuestBattleId,b.Launch.Territory,b.Def.TerritoryTypeId,b.Npc,b.Instance)
@@ -503,7 +509,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                     }
                 }
                 var now = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-                if (!(q.Id is 66087 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial) && b.Def.QuestId is not (65856 or 65872 or 65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
+                if (!(q.Id is 65981 or 66087 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial) && b.Def.QuestId is not (65856 or 65872 or 65950 or 66080) && now is not null && now.Seq == b.Def.BattleSeq)
                     applied.Add(runs.QuestBattleResult(op("quest-battle-result"), b.Def.QuestId, b.Def.QuestBattleId, true));
             }
         }

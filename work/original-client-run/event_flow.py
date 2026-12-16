@@ -3454,6 +3454,12 @@ class EventFlow:
         act = self.mirror.active.get(qid)
         if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
             return
+        if qid==65981 and plan.get('trial') and act and act['seq']==255:
+            # The host keeps one recovered item through a cancelled reward. UI8BL is unrelated.
+            values=act.get('vars') or ()
+            if self.table.territory!=148 or base!=1000421 or len(values)<2 or values[1]>>4 != 1:
+                self._finish(s,step)
+                return
         if qid==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1':
             seq=act['seq'] if act else 0
             route=_exchange_route(self,s,seq)

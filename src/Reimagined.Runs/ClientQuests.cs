@@ -1515,7 +1515,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             return (true,null,View(q.Id,p));
         }
         if (q.IsTrial && q.Id==65981 && (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
-            (p.Seq,eobj,instance) is not ((1,2000953,3802075) or (3,2001194,4202446)) ||
+            (p.Seq,eobj,instance,action,eventItem)!=(3,2001194,4202446,0,0) ||
             !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)) return (false,"wrong-qb11-object",null);
         if (q.IsTrial && q.Id==66492)
         {
@@ -1895,6 +1895,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) BattleResult(ClientQuestLog log, QuestDef q, int questBattleId, bool won)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65981 && q.IsTrial) return (false,"instance-result-required",null);
         if (q.Id==65624) return (false,"marshal-replay-required",null);
         if (q.Id==66992) return (false,"duel-required",null);
         if (q.Id==70057) return (false,"phase-replay-required",null);

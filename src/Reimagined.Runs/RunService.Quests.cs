@@ -811,6 +811,29 @@ public sealed partial class RunService
                   : Refuse("battle-result",id,reason ?? "refused");
     });
 
+    // Keep the object prompt and battle listener in one receipt. Sequence 2 has no standalone entry.
+    public QuestOutcome ForestVictory(Operation operation,int battle,int launch,int territory,int eobj,int site) =>
+        store.Mutate(operation,new {kind="forest-victory",operation.CharacterId,battle,launch,territory,eobj,site},state =>
+    {
+        const int id=65981;
+        var log=LogOf(Own(state,operation));
+        var catalog=QRules().Catalog;
+        if ((battle,launch,territory,eobj,site)!=(11,148,233,2000953,3802075) ||
+            catalog.Find(id) is not {IsTrial:true} q || !catalog.Battles.Served(id) ||
+            !QuestRules.ReportTrades || !QuestVars.On || !QuestVars.SeedOn ||
+            !QuestBattlePrompt.ForestObjects || !log.Active.TryGetValue(id,out var p) || p.Seq!=1 ||
+            q.Step(1) is not {Type:"interact-eobj"} prompt || !prompt.TargetEobjPlacements.Contains((eobj,site)) ||
+            q.NextSeq(1)!=2 || q.Step(2) is not {Type:"quest-battle",QuestBattleId:11} ||
+            q.NextSeq(2)!=3 || q.Step(3) is not {Type:"interact-eobj"} recovery ||
+            !recovery.TargetEobjPlacements.Contains((2001194,4202446)) || q.NextSeq(3)!=255 ||
+            q.Step(255) is not {Type:"report",ReportTradeNpc:1000421})
+            return Refuse("battle-result",id,"wrong-forest-instance");
+        QuestRules.Advance(q,p);
+        QuestRules.Advance(q,p);
+        var entry=QuestRules.View(id,p);
+        return new QuestOutcome("battle-result",id,true,null,entry,false,false,null,[],entry.Slot);
+    });
+
     public QuestOutcome IfritVictory(Operation operation,int battle,int launch,int territory,int eobj,int site) =>
         store.Mutate(operation,new {kind="ifrit-victory",operation.CharacterId,battle,launch,territory,eobj,site},state =>
     {

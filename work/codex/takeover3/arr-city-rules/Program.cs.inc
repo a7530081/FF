@@ -15741,6 +15741,14 @@ try
             area=148;
             No(host11.BattleEnter(quest,11,0,2000953,4202446),"wrong object site");
             No(woods.QuestInteract(Op(),quest,2001194,4202446),"no early recovery");
+            No(woods.QuestInteract(Op(),quest,2000953,3802075),"QB11 prompt alone cannot advance");
+            No(woods.QuestBattleResult(Op(),quest,11,true),"QB11 raw win refused");
+            No(woods.ForestVictory(Op(),11,148,233,2000953,4202446),"QB11 wrong launch site");
+            No(woods.ForestVictory(Op(),11,148,232,2000953,3802075),"QB11 wrong instance");
+            Environment.SetEnvironmentVariable("OF_QB_WIRE","seq=early");
+            try { No(host11.BattleCheck(quest,11,0,2000953,3802075),"QB11 no early sequence"); }
+            finally { Environment.SetEnvironmentVariable("OF_QB_WIRE",null); }
+            Need(Phase()==1,"QB11 no partial prompt");
             Yes(host11.BattleCheck(quest,11,0,2000953,3802075),"QB11 check");
             Need(Phase()==1 && instance11.TakePendingEnter()==null,"QB11 not entered");
             foreach(var outcome in new[]{"lost","abandoned","timeout","won"})
@@ -15748,15 +15756,19 @@ try
                 Yes(host11.BattleEnter(quest,11,0,2000953,3802075),"QB11 enter");
                 Need(instance11.TakePendingEnter()!=null && Phase()==1,"QB11 pending");
                 var result=instance11.Result(outcome)!.Value;
-                Need(result.Quest.Count==(outcome=="won"?2:0) && result.Quest.All(x=>x.Accepted),"QB11 results");
+                Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted && x.Entry?.Seq==3),"QB11 results");
                 Need(instance11.Result("won")==null && instance11.Return()!=null && Phase()==(outcome=="won"?3:1),"QB11 return");
             }
+            No(woods.ForestVictory(Op(),11,148,233,2000953,3802075),"QB11 duplicate win");
+            No(woods.QuestInteract(Op(),quest,2001194,4202446,1),"QB11 wrong recovery action");
             No(woods.QuestInteract(Op(),quest,2000953,3802075),"old forest site");
             No(woods.QuestInteract(Op(),quest,2001194,3802075),"wrong recovery site");
             Yes(woods.QuestInteract(Op(),quest,2001194,4202446),"recover after win");
             Need(Phase()==255,"QB11 report ready");
             No(woods.QuestComplete(Op(),quest,outpost,-1),"QB11 trade required");
+            No(woods.QuestHandOver(Op(),quest,1000449),"QB11 wrong recipient");
             Yes(woods.QuestHandOver(Op(),quest,outpost),"QB11 handover");
+            Yes(woods.QuestHandOver(Op(),quest,outpost),"QB11 retry after cancelled reward");
             Yes(woods.QuestComplete(Op(),quest,outpost,-1),"QB11 report");
             Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(quest),"QB11 saved");
             Console.WriteLine($"PASS QB11 synthetic outcomes and report {job} {order}");

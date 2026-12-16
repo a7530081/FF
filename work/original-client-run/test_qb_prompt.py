@@ -1431,7 +1431,7 @@ ret(b,66541,50,[1,0,0])
 check('QB64 report',[m['op'] for m in ops(b)]==['complete'],b.logs[-5:])
 
 forest11 = dict(TRIAL, QUEST_TRIAL='65981', QB11='1', QUEST_EOBJ='1', QUEST_EOBJ_SPAWN='1', QUEST_REPORT_TRADE='1')
-for key,value in [('QB11','0'),('QB_BIND','strict'),('QB_WIRE','noenemies'),('DUTY','0'),('QB_PROMPT','0'),
+for key,value in [('QB_WIRE','seq=early'),('QB11','0'),('QB_BIND','strict'),('QB_WIRE','noenemies'),('DUTY','0'),('QB_PROMPT','0'),
                   ('QUEST_EOBJ','0'),('QUEST_EOBJ_SPAWN','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
     env(**dict(forest11, **{key:value}))
     b=bridge(148,completed=[65737],level=5)
@@ -1468,14 +1468,38 @@ b=bridge(148,active=[(65981,3)],level=5)
 talk(b,obj(4202446),65981)
 ret(b,65981,5,[0,0])
 check('QB11 recovery',plays(b)==[5] and [(m['eobj'],m['instance']) for m in qops(b,'interact')]==[(2001194,4202446)],b.logs[-6:])
-b=bridge(148,active=[(65981,255)],level=5)
-talk(b,obj(1145504),65981)
-ret(b,65981,9,[1,0,0])
-check('QB11 trade',[m['op'] for m in ops(b)]==['hand-over'],b.logs[-5:])
-if qops(b,'hand-over'):
-    answer(b,entry=entry(65981,255))
+for amount in (0,2):
+    b=bridge(148,active=[(65981,255)],level=5)
+    b.evmirror.active[65981]=entry(65981,255,counters={'UI8BH':amount,'UI8BL':1})
+    talk(b,obj(1145504),65981)
+    check('QB11 reject recovered count %d'%amount,not plays(b) and not ops(b) and not b.evflow.open,b.logs[-5:])
+for outcome in ('cancel','refuse','retry','accept'):
+    b=bridge(148,active=[(65981,255)],level=5)
+    recovered=entry(65981,255,counters={'UI8BH':1})
+    b.evmirror.active[65981]=recovered
+    talk(b,obj(1145504),65981)
+    ret(b,65981,9,[int(outcome!='cancel'),0,0])
+    if outcome=='cancel':
+        check('QB11 cancel trade',plays(b)==[9] and not ops(b) and not b.evflow.open,b.logs[-5:])
+        continue
+    check('QB11 trade '+outcome,[m['op'] for m in ops(b)]==['hand-over'] and ops(b)[0]['npc']==1000421,b.logs[-5:])
+    if not qops(b,'hand-over'):
+        continue
+    if outcome=='refuse':
+        answer(b,accepted=False,reason='investigation-item-required')
+        check('QB11 rejected trade stops before reward',plays(b)==[9] and not qops(b,'complete') and not b.evflow.open,b.logs[-5:])
+        continue
+    answer(b,entry=recovered)
+    if outcome=='retry':
+        ret(b,65981,10,[0,0,0])
+        check('QB11 cancelled reward stays active',not qops(b,'complete') and not b.evflow.open and 65981 in b.evmirror.active,b.logs[-5:])
+        talk(b,obj(1145504),65981)
+        ret(b,65981,9,[1,0,0])
+        if len(qops(b,'hand-over'))==2:
+            answer(b,entry=recovered)
     ret(b,65981,10,[1,0,0])
-    check('QB11 report',[m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-5:])
+    attempts=2 if outcome=='retry' else 1
+    check('QB11 report '+outcome,plays(b)==[9,10]*attempts and [m['op'] for m in ops(b)]==['hand-over']*attempts+['complete'],b.logs[-5:])
 
 b=bridge(148,completed=[65737],level=5)
 check('69390 requires forest report',not available(69390))
