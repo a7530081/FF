@@ -1,6 +1,8 @@
 """tools/suite/run.py: test runner for the current route (the owner's original client + the local rules host).
 
 Tiers (work/e27/suite/README.md explains each suite in Traditional Chinese):
+  server-build  offline Release build and host artifact checks only
+  limsa-smoke   isolated synthetic route samples, default 0 and 7
   fast     current-route protection only (after every implementation stage)
   full     fast + the remaining current-route suites (before a commit)
   legacy   delegates to the old runner's legacy tier: sh work/e14/run-suites.sh <out> legacy (old Godot-route checks)
@@ -20,7 +22,9 @@ installs, downloads, killing processes it did not start, deleting outside work/e
 """
 import argparse
 import datetime
+import glob
 import hashlib
+import xml.etree.ElementTree as ET
 import json
 import os
 import re
@@ -307,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray and candidate Titan through 66393 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan and rider through 66423 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -511,13 +515,18 @@ def build(selected, rundir, args):
     needed = [n for n in needed if n]
     projects = all_csproj()
     missing = [n for n in needed if n not in projects]
-    chosen = {n: projects[n] for n in needed if n in projects}
+    if missing:
+        return dict(status='build-fail', seconds=0.0, projects=[], missing=missing,
+                    errors=['Missing project: ' + n for n in missing])
+    chosen = {n: projects[n] for n in needed}
     if not chosen:
         return dict(status='skip', seconds=0.0, projects=[], missing=missing)
     os.makedirs(ART, exist_ok=True)
     sln = os.path.join(ART, 'suite-%s.sln' % hashlib.sha1('|'.join(sorted(chosen)).encode()).hexdigest()[:10])
     write_sln(chosen, sln)
     argv = build_command(sln)
+    if args.tier == 'server-build':
+        argv.extend(['--source', os.path.join(ENGINE, 'nuget'), '-p:NuGetAudit=false'])
     # measured on this machine (work/e27/suite/README.md): -m (all cores) measured ~18 s cold and for an immediate repeat (first build after a test run not measured, assumed similar); -m:1 is 3-5 s only for
     # an immediate repeat and 33-41 s for a cold build or the first build after a test run. -m is not needed off for correctness
     # (MSBuild coordinates the shared ProjectReferences of one solution). --build-m 1 forces the serial node.
@@ -555,19 +564,35 @@ def project_sources(csproj):
                 m = os.path.getmtime(p)
                 if m > best:
                     best, best_path = m, p
-    for inc in re.findall(r'<Compile\s+Include="([^"]+)"', open(csproj, encoding='utf-8-sig').read()):
-        p = os.path.normpath(os.path.join(d, inc))
-        if os.path.isfile(p) and os.path.getmtime(p) > best:
-            best, best_path = os.path.getmtime(p), p
-    _SRC_CACHE[csproj] = (best, best_path)
-    return best, best_path
+    missing, copies = [], []
+    for item in ET.parse(csproj).iter():
+        inc = item.get('Include')
+        if not inc:
+            continue
+        pattern = os.path.normpath(os.path.join(d, inc))
+        if item.tag == 'Compile':
+            paths = glob.glob(pattern, recursive=True) if glob.has_magic(inc) else [pattern]
+            if not paths:
+                missing.append(pattern)
+            for p in paths:
+                if not os.path.isfile(p):
+                    missing.append(p)
+                elif os.path.getmtime(p) > best:
+                    best, best_path = os.path.getmtime(p), p
+        if item.get('CopyToOutputDirectory') in ('Always', 'PreserveNewest', 'IfDifferent'):
+            copies.append((pattern, item.get('TargetPath') or item.get('Link') or inc))
+    result = best, best_path, missing, copies
+    _SRC_CACHE[csproj] = result
+    return result
 
 
 def stale_check(dll):
-    """[(assembly, dll mtime, newest source)] for every project assembly next to the DLL that is older than its own sources"""
+    """Reject missing inputs, outdated assemblies and missing or different copied test data."""
     if not os.path.isfile(dll):
         return [('missing', dll, '')]
     projects = all_csproj()
+    if os.path.basename(dll)[:-4] not in projects:
+        return [('missing project', os.path.basename(dll), '')]
     bad = []
     folder = os.path.dirname(dll)
     for f in sorted(os.listdir(folder)):
@@ -576,7 +601,17 @@ def stale_check(dll):
         name = f[:-4]
         if name not in projects:
             continue
-        newest, path = project_sources(projects[name])
+        newest, path, missing, copies = project_sources(projects[name])
+        for p in missing:
+            bad.append((name, 'missing input', os.path.relpath(p, ROOT)))
+        for source, target in copies:
+            output = os.path.join(folder, target)
+            try:
+                with open(source, 'rb') as src, open(output, 'rb') as dst:
+                    if src.read() != dst.read():
+                        bad.append((name, 'different output', target))
+            except OSError as exc:
+                bad.append((name, 'unreadable copy', str(exc)))
         built = os.path.getmtime(os.path.join(folder, f))
         if built + 1 < newest:
             bad.append((name, datetime.datetime.fromtimestamp(built).strftime('%H:%M:%S'),
@@ -628,9 +663,18 @@ def run_once(s, logpath, rundir):
         return rc, elapsed, output.read(), process
 
 
+def route_label(i):
+    order = ('agm', 'amg', 'gam', 'gma', 'mag', 'mga')[i % 6]
+    return ('MRD' if i < 6 else 'ACN') + ' ' + order
+
+
 def verdict(s, rc, text):
     if rc == 'timeout':
         return 'timeout'
+    if s.tier == 'limsa-smoke':
+        done = re.findall(r'^PASS route-complete ([A-Z]+ [a-z]+)$', text, re.M)
+        coast = re.findall(r'^PASS continuous coast ([A-Z]+ [a-z]+) company=\d+ through=66423 reverse=(?:True|False)$', text, re.M)
+        return 'pass' if rc == 0 and done == coast == [route_label(int(s.argv[-1]))] else 'fail'
     if s.name in BRIDGE_LOGS and re.search(r'^Exception in thread ', text, re.M):
         return 'fail'
     if s.after == 'replay-host':
@@ -662,11 +706,28 @@ def execute(s, rundir):
     for dll in s.needs_dll:
         bad = stale_check(dll)
         if bad:
-            rec.update(status='stale', seconds=0.0, first=['%s built %s, older than %s' % b for b in bad][:6])
+            rec.update(status='stale', seconds=0.0, first=['%s: %s / %s' % b for b in bad][:6])
             return rec
+    if s.tier == 'server-build':
+        start = time.monotonic()
+        try:
+            rec['sha256'], errors = server_inventory(s.needs_dll)
+        except (OSError, ValueError) as exc:
+            errors = [str(exc)]
+        rec.update(status='fail' if errors else 'pass', seconds=round(time.monotonic() - start, 2))
+        if errors:
+            rec['first'] = errors
+        with open(log, 'w', encoding='utf-8') as out:
+            json.dump(rec, out, indent=2)
+        return rec
     rc, secs, text, process = run_once(s, log, rundir)
     status = verdict(s, rc, text)
     rec.update(status=status, exit=rc, seconds=round(secs, 1), process=process)
+    if s.tier == 'limsa-smoke':
+        marks = re.findall(r'^ROUTE .*?stage=(\w+) elapsedMs=(\d+)$', text, re.M)
+        rec['stage_ms'] = {key: int(end) - int(start) for (key, start), (_, end) in zip(marks, marks[1:])}
+        if marks:
+            rec['last_stage'] = marks[-1][0]
     if status != 'pass':
         rec['first'] = failing_lines(text)
         if status == 'fail' and retry_allowed(s, text):
@@ -683,6 +744,8 @@ def execute(s, rundir):
 
 
 def run_pool(selected, rundir, workers, estimates, progress):
+    if workers < 1:
+        raise ValueError('worker pool must have at least one worker')
     pending = sorted(selected, key=lambda s: -(estimates.get(s.name) or ESTIMATE.get(s.name) or 5))
     busy_groups, results, lock = set(), [], threading.Lock()
     cond = threading.Condition(lock)
@@ -897,9 +960,57 @@ def legacy(args, rundir):
     return 1 if bad or rc != 0 or not lines else 0
 
 
+SERVER_MODULES = ('OriginalFront', 'Server', 'Runs', 'Combat', 'Geometry', 'Domain')
+
+
+def server_build():
+    dlls = [bin_dll('Reimagined.' + name) for name in SERVER_MODULES]
+    return Suite('ServerArtifacts', 'server-build', [], needs_dll=dlls,
+                 protects='Release assembly inventory and host dependency copies (no server launch)')
+
+
+def server_inventory(dlls):
+    front = os.path.dirname(dlls[0])
+    hashes, errors = {}, []
+    for path in dlls:
+        name = os.path.basename(path)
+        with open(path, 'rb') as src:
+            hashes[name] = hashlib.sha256(src.read()).hexdigest()
+        if name not in ('Reimagined.Domain.dll', 'Reimagined.OriginalFront.dll'):
+            with open(os.path.join(front, name), 'rb') as copied:
+                if hashlib.sha256(copied.read()).hexdigest() != hashes[name]:
+                    errors.append('Host copy differs: ' + name)
+    for suffix in ('.deps.json', '.runtimeconfig.json'):
+        path = os.path.splitext(dlls[0])[0] + suffix
+        with open(path, encoding='utf-8-sig') as src:
+            meta = json.load(src)
+            key = 'targets' if suffix == '.deps.json' else 'runtimeOptions'
+            if not isinstance(meta, dict) or not isinstance(meta.get(key), dict) or not meta[key]:
+                errors.append('Invalid metadata: ' + path)
+    return hashes, errors
+
+
+def limsa_samples(value):
+    indices = value.split(',')
+    if any(v not in {str(i) for i in range(12)} for v in indices) or len(indices) != len(set(indices)):
+        raise argparse.ArgumentTypeError('expected distinct route indices 0..11, e.g. 0,7')
+    return [int(v) for v in indices]
+
+
+def smoke_suites(rundir, indices):
+    project = 'Reimagined.ArrCities.Checks'
+    dll = bin_dll(project)
+    scratch = os.path.abspath(os.path.join(rundir, 'tmp'))
+    return [Suite('ArrLimsaSample%02d' % i, 'limsa-smoke',
+                  [DOTNET, dll, ROOT, scratch, '--limsa-sample', str(i)],
+                  project=project, needs_dll=[dll],
+                  protects='Single synthetic route %s (not full coverage)' % route_label(i)) for i in indices]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('tier', choices=('fast', 'full', 'legacy', 'changed'))
+    ap.add_argument('tier', choices=('fast', 'full', 'legacy', 'changed', 'limsa-smoke', 'server-build'))
+    ap.add_argument('--samples', type=limsa_samples, help='limsa-smoke only: route indices 0..11 (default 0,7)')
     ap.add_argument('--base', default='HEAD', help='changed tier: git diff base (default HEAD)')
     ap.add_argument('--desktop', action='store_true', help='also run the tests that open real desktop windows')
     ap.add_argument('--workers', type=int, default=0, help='parallel suites (default: logical CPUs / 2, at most 16)')
@@ -913,6 +1024,16 @@ def main():
     ap.add_argument('--parallel-offline', action='store_true',
                     help='isolate Combat timing first, then parallelize city and Copperbell routes, Server checks and selftest regional walk graphs')
     args = ap.parse_args()
+    if args.workers < 0:
+        ap.error('--workers requires a nonnegative integer')
+    if args.tier == 'limsa-smoke':
+        if args.only or args.desktop:
+            ap.error('limsa-smoke uses --samples, no desktop and nonnegative workers')
+        args.workers = min(args.workers or 2, 2)
+    elif args.samples is not None:
+        ap.error('--samples requires limsa-smoke')
+    if args.tier == 'server-build' and (args.only or args.desktop or args.no_build or args.parallel_offline):
+        ap.error('server-build requires a build and accepts no suite filter or runtime flags')
     if args.parallel_offline:
         if args.desktop or args.tier == 'legacy':
             ap.error('--parallel-offline is for headless current-route tests only')
@@ -933,10 +1054,17 @@ def main():
             drop_lock()
             if os.path.isdir(rundir) and not os.listdir(rundir):
                 os.rmdir(rundir)     # refused before anything ran: leave no empty result folder
-    every = suites(args, rundir)
+    if args.tier == 'server-build':
+        every = [server_build()]
+    elif args.tier == 'limsa-smoke':
+        every = smoke_suites(rundir, args.samples or [0, 7])
+    else:
+        every = suites(args, rundir)
     fast = [s.name for s in every if s.tier == 'fast']
     why, unknown = {}, []
-    if args.only:
+    if args.tier in ('limsa-smoke', 'server-build'):
+        selected = every
+    elif args.only:
         try:
             selected = select_only(args.only, every)
         except ValueError as exc:
@@ -977,7 +1105,7 @@ def main():
         results = []
         if b['status'] == 'build-fail':
             results = [dict(name=s.name, tier=s.tier, status='build-fail' if s.needs_dll else 'not-run', seconds=0.0,
-                            first=['the build failed; see ' + b.get('log', '')]) for s in selected if s.needs_dll]
+                            first=b.get('errors') or ['the build failed; see ' + b.get('log', '')]) for s in selected if s.needs_dll]
             selected = [s for s in selected if not s.needs_dll]
         workers = args.workers or max(2, min(16, (os.cpu_count() or 4) // 2))
         estimates = {}

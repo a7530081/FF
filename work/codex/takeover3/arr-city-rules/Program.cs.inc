@@ -43,6 +43,13 @@ if(args.Length==5 && args[2]=="--copperbell-worker")
 }
 bool parallelLimsa=args.Length==3 && args[2]=="--parallel-limsa";
 int limsaOffset=0,limsaStride=1;
+if(args.Length==4 && args[2]=="--limsa-sample")
+{
+    if(!int.TryParse(args[3],out limsaOffset) || limsaOffset is <0 or >=12)
+        throw new ArgumentException("expected continuous sample 0..11");
+    limsaStride=12;
+    args=[args[0],args[1],"--limsa-continuous"];
+}
 if(args.Length==5 && args[2]=="--limsa-worker")
 {
     limsaOffset=int.Parse(args[3]);
@@ -963,6 +970,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"continuous Bray data or terrain");
     var continuousBray=LoadBrayProbe();
     var continuousTitan=LoadTitanProbe();
+    var riderRanges=QuestRangeTable.Load(root);
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
@@ -993,7 +1001,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     },(job,catalog,reopen,index)=>{
         FloatingRun(job,catalog,index,reopen);
         JoinRun(job,catalog,index,reopen);
-    },(job,catalog,reopen,order)=>{
+    },(job,catalog,reopen,order,sample)=>{
         CheckWindmill(job,order,catalog,reopen);
         CheckCoast(job,catalog,reopen);
         CheckEgg(job,catalog,reopen);
@@ -1002,6 +1010,10 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckVineyard(job,order,catalog,reopen);
         CheckCoastFeast(job,order,catalog,reopen);
         CheckTitan(job,order,catalog,continuousTitan,reopen);
+        CheckSands(job,catalog,reopen);
+        CheckFuneral(job,order,catalog,reopen);
+        CheckInvestigation(job,order,catalog,reopen,sample);
+        CheckRider(job,order,catalog,riderRanges,reopen,sample);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -3374,18 +3386,35 @@ void CheckCargo(string job,string order,QuestCatalog trial)
     Yes(s.QuestComplete(Op(),id,npc,-1),"cargo complete");
 }
 
-void CheckRider(string job,string order,QuestCatalog trial)
+// Synthetic routes can stand in for grinding only after an actual level refusal.
+void RouteOffer(RunService s,string job,QuestCatalog catalog,int id,int npc,string label,Func<RunService>? resume)
 {
+    var offer=s.QuestAccept(Op(),id,npc);
+    if(resume!=null && !offer.Accepted && offer.Reason=="level")
+    {
+        int level=s.GetQuestSnapshot(Op()).Level;
+        int required=catalog.Find(id)!.Level;
+        Need(level<required,"unexpected level refusal "+id);
+        Console.WriteLine($"ASSIST level job={job} quest={id} from={level} to={required}");
+        RouteLevel(s,job,required);
+        offer=s.QuestAccept(Op(),id,npc);
+    }
+    Yes(offer,label);
+}
+
+void CheckRider(string job,string order,QuestCatalog trial,QuestRangeTable ranges,Func<RunService>? resume=null,int sample=0)
+{
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66422, rider=1006731;
-    var s=Fresh(job,trial,oldTable,true);
-    s.AttachQuestRange(companyRanges);
+    var s=Reopen();
+    s.AttachQuestRange(ranges);
     int zone=154;
     var pos=new System.Numerics.Vector3(50.788f,234.915f,348.784f);
     QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>zone,FieldPosition=()=>pos};
     var host=Host();
     bool Enter()=> (bool)JsonSerializer.SerializeToNode(host.Handle(new JsonObject
         {["type"]="quest-op",["op"]="range",["questId"]=id,["levelRow"]=4289908}))!["accepted"]!;
-    Yes(s.QuestAccept(Op(),id,1006372),"rider offer");
+    RouteOffer(s,job,trial,id,1006372,"rider offer",resume);
     Need(!Enter(),"wrong zone");
     zone=155;
     var center=pos;
@@ -3408,75 +3437,82 @@ void CheckRider(string job,string order,QuestCatalog trial)
     {
         No(s.QuestTalk(Op(),id,rider),"rider pending");
         var key="q"+mobs[i].Key+".1";
-        Need(host.OnEnemyDefeated(1988,"wrong"+i,key).Count==0 && host.OnEnemyDefeated(1989,"hit"+i,key).Count==1 &&
+        if(resume!=null) CoastFieldDeath(s,job,host,mobs[i]);
+        else Need(host.OnEnemyDefeated(1988,"wrong"+i,key).Count==0 && host.OnEnemyDefeated(1989,"hit"+i,key).Count==1 &&
             host.OnEnemyDefeated(1989,"again"+i,key).Count==0,"rider identity");
-        s=Fresh(job,trial,oldTable,true);
-        s.AttachQuestRange(companyRanges);
+        s=Reopen();
+        s.AttachQuestRange(ranges);
         host=Host();
+        if(i==0) Need(s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id).LayoutInstanceId==mobs[1].LayoutInstanceId,"wrong rider survivor");
         var a=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
         Need(a.Seq==1 && a.Counters["UI8AL"]==i+1 && s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==id)==1-i,"rider survived reload");
     }
     Yes(s.QuestTalk(Op(),id,rider),"rider rescued");
     Yes(s.QuestTalk(Op(),id,1006372),"rider report");
     Yes(s.QuestTalk(Op(),id,1006376),"observatory stairs");
-    Yes(s.QuestComplete(Op(),id,1006377,-1),"rider complete");
-    s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),66423,1006378),"Durendaire offer");
+    s=CheckedReport(s,trial,id,1006377,-1,"rider complete",resume);
+    s=Reopen(true);
+    RouteOffer(s,job,trial,66423,1006378,"Durendaire offer",resume);
     Yes(s.QuestTalk(Op(),66423,1006379),"Durendaire inquiry");
     Yes(s.QuestTalk(Op(),66423,1006378),"Durendaire return");
-    Yes(s.QuestComplete(Op(),66423,1006380,("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4),"Durendaire reward");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66423),"Durendaire persisted");
+    s=CheckedReport(s,trial,66423,1006380,resume==null?("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4:sample%4,"Durendaire reward",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66423),"Durendaire persisted");
+    if(resume!=null) Console.WriteLine($"PASS rider {job} {order} first={mobs[0].LayoutInstanceId} choice={sample%4}");
 }
 
-void CheckInvestigation(string job,string order,QuestCatalog trial)
+void CheckInvestigation(string job,string order,QuestCatalog trial,Func<RunService>? resume=null,int sample=0)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66054,marques=1006672,iliud=1006355;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry State()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,marques),"investigation offer");
+    RouteOffer(s,job,trial,id,marques,"investigation offer",resume);
     Need(State().Counters.GetValueOrDefault("UI8BH")==0 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"no early ambush");
     No(s.QuestEventEnemyKill(Op(),id,4296987,1988),"before search");
     No(s.QuestInteract(Op(),id,2002105,4296987),"wrong site");
     Yes(s.QuestInteract(Op(),id,2002105,4296977),"search chapel");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     No(s.QuestInteract(Op(),id,2002105,4296977),"repeat search");
     var spy=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id);
     Need(spy is {TerritoryId:145,LayoutInstanceId:4296987,BNpcNameId:1988,BNpcBaseId:1902},"investigation identity");
     No(s.QuestEventEnemyKill(Op(),id,4296987,0),"missing identity");
     No(s.QuestEventEnemyKill(Op(),id,4296987,1989),"wrong identity");
     var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true};
-    Need(host.OnEnemyDefeated(1988,"ambient").Count==0 &&
-        host.OnEnemyDefeated(1988,"investigation","q"+spy.Key+".1").Count==1,"investigation field credit");
-    s=Fresh(job,trial,oldTable,true);
+    Need(host.OnEnemyDefeated(1988,"ambient").Count==0,"investigation ambient");
+    if(resume!=null) CoastFieldDeath(s,job,host,spy);
+    else Need(host.OnEnemyDefeated(1988,"investigation","q"+spy.Key+".1").Count==1,"investigation field credit");
+    s=Reopen();
     Need(State().Seq==2 && State().Counters["UI8BH"]==1 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"after ambush");
     No(s.QuestHandOver(Op(),id,iliud),"briefing first");
     Yes(s.QuestTalk(Op(),id,marques),"ambush report");
     Need(State().Seq==255 && State().Counters["UI8BH"]==1,"item persists");
     No(s.QuestComplete(Op(),id,iliud,0),"trade first");
     Yes(s.QuestHandOver(Op(),id,iliud),"give evidence");
-    s=Fresh(job,trial,oldTable,true);
-    Yes(s.QuestComplete(Op(),id,iliud,"agm".IndexOf(order[0])),"investigation reward");
-    s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),66419,iliud),"airship offer");
+    s=Reopen();
+    s=CheckedReport(s,trial,id,iliud,"agm".IndexOf(order[0]),"investigation reward",resume);
+    s=Reopen(true);
+    RouteOffer(s,job,trial,66419,iliud,"airship offer",resume);
     Yes(s.QuestTalk(Op(),66419,1002780),"airship heading");
-    Yes(s.QuestComplete(Op(),66419,1006371,-1),"airship report");
-    Yes(s.QuestAccept(Op(),66420,1006371),"mountain offer");
-    Yes(s.QuestComplete(Op(),66420,1006372,("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4),"observatory");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66420),"observatory persisted");
+    s=CheckedReport(s,trial,66419,1006371,-1,"airship report",resume);
+    RouteOffer(s,job,trial,66420,1006371,"mountain offer",resume);
+    s=CheckedReport(s,trial,66420,1006372,resume==null?("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4:sample%4,"observatory",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66420),"observatory persisted");
 }
 
-void CheckFuneral(string job,string order,QuestCatalog trial)
+void CheckFuneral(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66412,driver=1006362,eline=1003958;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry State()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     int Count(string key)=>State().Counters.GetValueOrDefault(key);
-    Yes(s.QuestAccept(Op(),id,eline),"funeral offer");
+    RouteOffer(s,job,trial,id,eline,"funeral offer",resume);
     Yes(s.QuestTalk(Op(),id,1006361),"merchant");
     foreach(var seq in new[]{2,4})
     {
         var route=order.Select(x=>(seq==2?1006345:1006349)+"agm".IndexOf(x)).ToList();
-        int index=("agm".IndexOf(order[0])+(job=="GLA"?0:job=="THM"?1:2))%4;
+        int index=resume==null?("agm".IndexOf(order[0])+(job=="GLA"?0:job=="THM"?1:2))%4:
+            (Array.IndexOf(SpeechOrders(),order)+(job=="ACN"?6:0))%4;
         route.Insert(index,seq==2?1006348:1006344);
         No(s.QuestTalk(Op(),id,seq==2?1006344:1006345),"wrong trip");
         No(s.QuestTalk(Op(),id,driver),"driver cannot count");
@@ -3484,7 +3520,7 @@ void CheckFuneral(string job,string order,QuestCatalog trial)
         {
             No(s.QuestHandOver(Op(),id,driver),"short load");
             Yes(s.QuestTalk(Op(),id,route[i]),"distinct pickup "+route[i]);
-            s=Fresh(job,trial,oldTable,true);
+            s=Reopen();
             No(s.QuestTalk(Op(),id,route[i]),"duplicate pickup");
             if(i==3) break;
             Need(State().Seq==seq && Count(seq==2?"UI8AL":"UI8AH")==i+1,"pickup total");
@@ -3494,27 +3530,32 @@ void CheckFuneral(string job,string order,QuestCatalog trial)
         Need(State().Seq==seq+1 && Count("UI8BH")== (seq==2?4:1) && Count("UI8BL")== (seq==2?0:3),"driver load");
         No(s.QuestHandOver(Op(),id,eline),"wrong destination");
         Yes(s.QuestHandOver(Op(),id,driver),"give load");
+        s=Reopen();
+        Need(State().Seq==(seq==2?4:255),"load persisted "+seq);
         No(s.QuestHandOver(Op(),id,driver),"duplicate delivery");
+        if(resume!=null) Console.WriteLine($"PASS load {job} {order} trip={seq} pickups={string.Join(",",route)}");
     }
-    Yes(s.QuestComplete(Op(),id,eline,-1),"funeral report");
-    s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),66414,eline),"return offer");
+    s=CheckedReport(s,trial,id,eline,-1,"funeral report",resume);
+    s=Reopen(true);
+    RouteOffer(s,job,trial,66414,eline,"return offer",resume);
     Need(s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66414).Counters["UI8BH"]==1,"return item");
     No(s.QuestComplete(Op(),66414,eline,0),"handover before reward");
     Yes(s.QuestHandOver(Op(),66414,1000580),"return item to sylphs");
-    Yes(s.QuestComplete(Op(),66414,eline,"agm".IndexOf(order[0])),"return report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66414),"return persisted");
+    s=Reopen(true);
+    s=CheckedReport(s,trial,66414,eline,"agm".IndexOf(order[0]),"return report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66414),"return persisted");
 }
 
-void CheckSands(string job,QuestCatalog trial)
+void CheckSands(string job,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66053;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     int zone=212;
     var host=new QuestHost(s,_=>Op(),_=>{}) { CurrentTerritory=()=>zone };
     bool Arrive()=> (bool)JsonSerializer.SerializeToNode(host.Handle(new JsonObject
         {["type"]="quest-op",["op"]="room-arrival",["questId"]=id,["territory"]=212}))!["accepted"]!;
-    Yes(s.QuestAccept(Op(),id,1006343),"Sands offer");
+    RouteOffer(s,job,trial,id,1006343,"Sands offer",resume);
     Need(!Arrive(),"briefing required");
     Yes(s.QuestTalk(Op(),id,1003281),"Sands briefing");
     zone=128;
@@ -3523,22 +3564,24 @@ void CheckSands(string job,QuestCatalog trial)
     No(s.QuestTalk(Op(),id,1007686),"resident cannot advance");
     zone=212;
     Need(Arrive() && !Arrive(),"Sands arrival once");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
+    host=new QuestHost(s,_=>Op(),_=>{}) { CurrentTerritory=()=>zone };
+    Need(!Arrive(),"Sands duplicate after reload");
     No(s.QuestComplete(Op(),id,1006355,-1),"investigation required");
     Yes(s.QuestTalk(Op(),id,1007467),"Sands investigation");
-    Yes(s.QuestComplete(Op(),id,1006355,-1),"Sands report");
-    s=Fresh(job,plain,oldTable,true);
+    s=CheckedReport(s,trial,id,1006355,-1,"Sands report",resume);
+    s=Reopen(true);
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"Sands persisted");
     const int watch=69403,marques=1006672,smith=1033920,eline=1003958;
     void Stock(int seq,int bh,int bl,int ch)
     {
-        s=Fresh(job,plain,oldTable,true);
+        s=Reopen(true);
         var current=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==watch);
         Need(current.Seq==seq && current.Counters.GetValueOrDefault("UI8BH")==bh &&
             current.Counters.GetValueOrDefault("UI8BL")==bl && current.Counters.GetValueOrDefault("UI8CH")==ch,
             "watch inventory "+seq);
     }
-    Yes(s.QuestAccept(Op(),watch,marques),"watch offer");
+    RouteOffer(s,job,trial,watch,marques,"watch offer",resume);
     Stock(1,0,0,1);
     No(s.QuestHandOver(Op(),watch,marques),"tools not bought");
     Yes(s.QuestHandOver(Op(),watch,smith),"give pouch");
@@ -3549,8 +3592,8 @@ void CheckSands(string job,QuestCatalog trial)
     No(s.QuestComplete(Op(),watch,eline,-1),"watch trade required");
     Yes(s.QuestHandOver(Op(),watch,eline),"deliver watch");
     Stock(255,1,0,0);
-    Yes(s.QuestComplete(Op(),watch,eline,-1),"watch report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(watch),"watch persisted");
+    s=CheckedReport(s,trial,watch,eline,-1,"watch report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(watch),"watch persisted");
 }
 
 void CheckTitan(string job,string order,QuestCatalog trial,
@@ -6331,7 +6374,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
     // These four legacy probes trust the field event. Do not send a synthetic death before combat.
-    if(q is not (66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
+    if(q is not (66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
     {
         No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
         Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
@@ -16792,7 +16835,7 @@ try
             CheckSands(job,sandsQuest);
             CheckFuneral(job,order,funeralTrial);
             CheckInvestigation(job,order,investigationTrial);
-            CheckRider(job,order,riderTrial);
+            CheckRider(job,order,riderTrial,companyRanges);
             CheckCargo(job,order,cargoTrial);
             CheckHouses(job,order,letterTrial);
             CheckSteelVigil(job,order,vigilTrial);

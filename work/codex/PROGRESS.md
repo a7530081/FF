@@ -1,3 +1,7 @@
+## 2026-12-17 伺服器建置與同角色重播至 66423
+
+server-build 六專案與四個相依副本驗證通過。limsa-smoke 可指定路線。074641-fast 六組通過，12 條連跑含 7 次模擬補級與 2 次 QB58 重試。下一項 CheckCargo 和 CheckHouses。[交接](../../docs/claude/handover-2026-12-17.md)。
+
 ## 2026-12-17 同角色重播至 66393
 
 072649-fast 兩組通過，十二條泰坦試驗路線驗證同名生成點拒絕、戰鬥擊倒、離場及重載交付。候選仍待實機。下一項 CheckSands 與 CheckFuneral。[交接](../../docs/claude/handover-2026-12-17.md)。

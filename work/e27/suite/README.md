@@ -6,6 +6,30 @@
 
 所有結果都是工程檢查：只說明程式與資料彼此一致，**不代表用戶端實機行為或真人遊玩**。
 
+## 只建置伺服器
+
+```powershell
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py server-build
+```
+
+從專案內的 NuGet 快取做一次 Release 建置，包含 OriginalFront、Server、Runs、Combat、Geometry、Domain。Domain 單獨建置。比對 OriginalFront 目錄下其餘四個相依 DLL 的 SHA-256 與各專案輸出，並檢查啟動設定與相依描述檔的基本結構。結果與六個檔案的雜湊在 `work/e27/suite/results/latest-server-build.json`。此步不啟動伺服器，也不測連線。
+
+所有級別會檢查現有專案明列的 Compile 來源（含 Crafting*.cs），並比對郵件測試的 replay.jsonl 副本。缺檔、沒有相符檔案或副本內容不同都會攔下。時間檢查仍有一秒容差，無法從時間戳查出所有刪檔或還原舊檔情況，交付前請保留建置步驟。
+
+## 先重播出問題的路線
+
+在儲存庫根目錄執行，預設平行跑 0 和 7。若只想重查一條，將第二行的 7 換成日誌 ROUTE 的 sample 值。
+
+```powershell
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py limsa-smoke
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py limsa-smoke --samples 7
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py fast --parallel-offline --only ArrLimsaContinuous,ArrCities,suite-selection,ArrLimsa,arr-worker-errors,arr-limsa-errors
+```
+
+0 至 5 為 MRD，6 至 11 為 ACN。兩組依序為 agm、amg、gam、gma、mag、mga。可用逗號指定多條，不可重複，最多兩個程序同時跑。每條都從頭跑，重現相同選項與分支，戰鬥隨機結果可能不同。快測要求相符的 66423 終點與路線完成紀錄各一筆。延長終點時須同步更新 verdict 和 check_selection.py。
+
+快測結果在 `work/e27/suite/results/latest-limsa-smoke.json`。last_stage 為最後進入的階段，stage_ms 計算相鄰標記之間的毫秒差。失敗時查看當次 logs 的 ROUTE 和 ASSIST level。補級只在這段合成連跑的接任務判定明確回覆 level 後進行。快測不計入全量，交付前跑第三行的六組回歸。
+
 ## 怎麼跑
 
 用專案的 Python（只用標準函式庫）：

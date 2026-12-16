@@ -19,7 +19,7 @@ public static int Run(string[] args,int offset,int stride,Action<string,QuestCat
     Action<string,QuestCatalog,Func<RunService>,int> continueToto,
     Action<string,QuestCatalog,Func<RunService>,int> continueWilred,
     Action<string,QuestCatalog,Func<RunService>,int> continueManor,
-    Action<string,QuestCatalog,Func<RunService>,string> continueCoast)
+    Action<string,QuestCatalog,Func<RunService>,string,int> continueCoast)
 {
 #endif
 
@@ -179,6 +179,11 @@ foreach (var job in new[]{"MRD","ACN"})
     {
         int sample=nextSample++;
         if(sample%stride!=offset) continue;
+#if ARR_COMBINED
+        var routeTimer=System.Diagnostics.Stopwatch.StartNew();
+        void Progress(string stage)=>Console.Error.WriteLine($"ROUTE pid={Environment.ProcessId} sample={sample} job={job} order={order} stage={stage} elapsedMs={routeTimer.ElapsedMilliseconds}");
+        Progress("start");
+#endif
         var cat=job=="MRD"?trial:both;
         var row=(job=="MRD"?oldTable:candidate).Find(intro)!;
         var s=Fresh(job,cat,job=="MRD"?oldTable:candidate);
@@ -1296,6 +1301,7 @@ foreach (var job in new[]{"MRD","ACN"})
                     return JsonSerializer.Serialize(new {career.Equipment,career.OwnedEquipment,worn});
                 }
                 var gearBefore=EquipmentState(Reload());
+                Progress("trial");
                 continueTrial(job,routeTable,Reload);
                 var savedTrial=Reload();
                 var afterTrial=savedTrial.GetQuestSnapshot(Op());
@@ -1314,6 +1320,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 int rescueId=66216+branch;
                 int oathId=rescueId+3;
                 Need(QuestRules.InitialCompany(afterTrial.Completed)==0,"unexpected starting membership");
+                Progress("company");
                 continueCompany(job,routeTable,Reload,order,branch);
                 var savedMember=Reload();
                 var member=savedMember.GetQuestSnapshot(Op());
@@ -1328,6 +1335,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Environment.SetEnvironmentVariable("OF_CONTACT","1");
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"forest-"+token),
                     [66154,66156,66157,66158,66110,65879,66047,66216,66217,66218,66246,66251],_=>{}),original);
+                Progress("forest");
                 continueForest(job,routeTable,Reload,order);
                 var forestService=Reload();
                 var forestLog=forestService.GetQuestSnapshot(Op());
@@ -1349,6 +1357,7 @@ foreach (var job in new[]{"MRD","ACN"})
                     rescueTrials,_=>{}),original);
                 Need(QuestBattlePrompt.ClaxioTrial && routeTable.Find(66260) is {IsTrial:true} &&
                     routeTable.Battles.Served(66260),"missing QB57 runtime registration");
+                Progress("rescue");
                 continueRescue(job,routeTable,Reload,sample);
                 var savedRescue=Reload();
                 var rescueLog=savedRescue.GetQuestSnapshot(Op());
@@ -1362,6 +1371,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Console.WriteLine($"PASS continuous rescue {job} {order} company={company} through=66261 names=candidate");
                 foreach(var key in new[]{"OF_TAVERN","OF_KEEPSAKE","OF_WINE"})
                     Environment.SetEnvironmentVariable(key,"1");
+                Progress("wine");
                 continueWine(job,routeTable,Reload,sample);
                 var savedDelivery=Reload();
                 var wineLog=savedDelivery.GetQuestSnapshot(Op());
@@ -1379,6 +1389,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",totoTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"toto-"+token),
                     totoTrials,_=>{}),original);
+                Progress("toto");
                 continueToto(job,routeTable,Reload,sample);
                 var afterGift=Reload();
                 var giftLog=afterGift.GetQuestSnapshot(Op());
@@ -1397,6 +1408,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",nextTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wilred-"+token),
                     nextTrials,_=>{}),original);
+                Progress("wilred");
                 continueWilred(job,routeTable,Reload,sample);
                 var wilredSave=Reload();
                 var returnLog=wilredSave.GetQuestSnapshot(Op());
@@ -1412,6 +1424,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",manorTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"manor-"+token),
                     manorTrials,_=>{}),original);
+                Progress("manor");
                 continueManor(job,routeTable,Reload,sample);
                 var manorSave=Reload();
                 var manorLog=manorSave.GetQuestSnapshot(Op());
@@ -1423,22 +1436,24 @@ foreach (var job in new[]{"MRD","ACN"})
                 Console.WriteLine($"PASS continuous manor {job} {order} company={company} through=66052 branch={sample%4} disconnect={sample==7}");
                 Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","1");
                 Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
-                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393];
+                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422];
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",coastTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast-"+token),
                     coastTrials,_=>{}),original);
-                continueCoast(job,routeTable,Reload,order);
+                Progress("coast");
+                continueCoast(job,routeTable,Reload,order,sample);
                 var coastSave=Reload();
                 var coastLog=coastSave.GetQuestSnapshot(Op());
                 int[] coastIds=[66345,66346,66347,66348,66350,69401,66357,66358,66367,66368,
-                    69402,66376,66379,66381,66382,66384,66386,66391,66392,66393];
+                    69402,66376,66379,66381,66382,66384,66386,66391,66392,66393,
+                    66053,69403,66412,66414,66054,66419,66420,66422,66423];
                 Need(coastLog.Completed.Order().SequenceEqual(manorLog.Completed.Concat(coastIds).Order()) &&
                     !coastLog.Active.Any(x=>coastIds.Contains(x.Quest)) && QuestRules.InitialCompany(coastLog.Completed)==company,
                     "coast journal "+job+"/"+order);
                 Need(EquipmentState(coastSave)==gearBefore,"coast equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66393,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                continuation=new {lastCompleted=66423,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=coastLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
-                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66393 reverse={order[0]>order[1]}");
+                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66423 reverse={order[0]>order[1]}");
 #endif
 
             }
@@ -1454,6 +1469,7 @@ foreach (var job in new[]{"MRD","ACN"})
             next=next.Accepted?"accepted":next.Reason,complete65998=done.Contains(65998)};
         results.Add(result);
 #if ARR_COMBINED
+        Progress("complete");
         Console.WriteLine($"PASS route-complete {job} {order}");
 #endif
         if(order=="agm") Console.WriteLine(JsonSerializer.Serialize(result));

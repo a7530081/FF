@@ -1,4 +1,9 @@
 """Exercise suite resolution without launching tests or invoking Git."""
+import argparse
+import os
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from types import SimpleNamespace
 import run
 
@@ -22,6 +27,94 @@ for source in ('tools/quest_e27b/check_e27b.py', 'work/original-client-run/event
 for source in ('src/Reimagined.OriginalFront/TravelHost.cs', 'work/original-client-run/bridge_front.py', 'work/original-client-run/zone_c.py',
                'work/codex/takeover3/check_travel_isolation.py'):
     assert 'travel-isolation' in run.select_changed([source], every, set())[0], source
+# Exercise project discovery and artifact freshness without launching MSBuild.
+projects = run.all_csproj()
+for s in every:
+    for dll in s.needs_dll:
+        assert run.project_of(dll) in projects, (s.name, dll)
+with tempfile.TemporaryDirectory() as temp, patch.object(run, '_SRC_CACHE', {}), patch.object(run, 'ROOT', temp):
+    root = Path(temp)
+    sub = root / 'checks'
+    sub.mkdir()
+    name = 'Reimagined.Fixture'
+    project = sub / (name + '.csproj')
+    project.write_text('<Project><ItemGroup><Compile Include="../Craft*.cs" />'
+                       '<Compile Include="../extra.inc" />'
+                       '<None Include="replay.jsonl" CopyToOutputDirectory="PreserveNewest" />'
+                       '</ItemGroup></Project>')
+    fixture = sub / 'replay.jsonl'
+    fixture.write_bytes(b'new')
+    included = root / 'extra.inc'
+    included.touch()
+    linked = root / 'CraftPort.cs'
+    linked.touch()
+    dll = root / (name + '.dll')
+    dll.touch()
+    copied = root / 'replay.jsonl'
+    with patch.object(run, 'all_csproj', return_value={name: str(project)}):
+        def issues():
+            run._SRC_CACHE.clear()
+            return run.stale_check(str(dll))
+        assert issues()[0][1] == 'unreadable copy'
+        copied.write_bytes(b'old')
+        assert issues()[0][1] == 'different output'
+        copied.write_bytes(fixture.read_bytes())
+        assert not issues()
+        stamp = dll.stat().st_mtime + 10
+        os.utime(linked, (stamp, stamp))
+        assert 'CraftPort.cs' in issues()[0][2]
+        linked.unlink()
+        included.unlink()
+        assert [issue[1] for issue in issues()] == ['missing input', 'missing input']
+    with patch.object(run, 'all_csproj', return_value={}):
+        assert run.stale_check(str(dll))[0][0] == 'missing project'
+        assert run.build([run.Suite('missing', 'fast', [], project=name)], temp, None)['status'] == 'build-fail'
+for invalid_workers in (0, -1):
+    try:
+        run.run_pool([], None, invalid_workers, {}, None)
+    except ValueError:
+        continue
+    raise AssertionError(invalid_workers)
+server = run.server_build()
+assert server.tier == 'server-build' and not server.argv and len(set(server.needs_dll)) == 6
+assert all(run.project_of(dll) in projects for dll in server.needs_dll)
+with tempfile.TemporaryDirectory() as temp:
+    paths = [Path(temp, name, 'Reimagined.' + name + '.dll') for name in run.SERVER_MODULES]
+    for path in paths:
+        path.parent.mkdir()
+        path.write_bytes(path.name.encode())
+    host = paths[0]
+    for path in paths[1:-1]:
+        (host.parent / path.name).write_bytes(path.read_bytes())
+    host.with_suffix('.deps.json').write_text('{"targets":{"test":{}}}')
+    settings = host.with_suffix('.runtimeconfig.json')
+    settings.write_text('{"runtimeOptions":{"tfm":"net8.0"}}')
+    hashes, errors = run.server_inventory(paths)
+    assert len(hashes) == 6 and not errors
+    (host.parent / paths[1].name).write_bytes(b'wrong')
+    assert run.server_inventory(paths)[1] == ['Host copy differs: Reimagined.Server.dll']
+    settings.write_text('{}')
+    assert len(run.server_inventory(paths)[1]) == 2
+smoke = run.smoke_suites(run.RESULTS, run.limsa_samples('0,7,11'))
+assert [s.name for s in smoke] == ['ArrLimsaSample00', 'ArrLimsaSample07', 'ArrLimsaSample11']
+assert all(s.tier == 'limsa-smoke' and s.argv[-2:] == ['--limsa-sample', str(i)] and
+           s.needs_dll == (s.argv[1],) for i, s in zip((0,7,11), smoke))
+assert not {s.name for s in smoke}.intersection(s.name for s in every)
+end = 'PASS route-complete ACN amg'
+coast = 'PASS continuous coast ACN amg company=2 through=66423 reverse=False'
+done = coast + '\n' + end
+for incomplete in (coast, end, done.replace('66423', '66393'), done.replace('ACN', 'MRD', 1)):
+    assert run.verdict(smoke[1], 0, incomplete) == 'fail'
+assert run.verdict(smoke[1], 0, done) == 'pass'
+assert run.verdict(smoke[1], 1, done) == 'fail'
+for log in ('', 'PASS route-complete MRD amg', done + '\n' + done):
+    assert run.verdict(smoke[1], 0, log) == "fail"
+for invalid in ('', '-1', '12', '1,1', '0,', '1.5', '00'):
+    try:
+        run.limsa_samples(invalid)
+    except argparse.ArgumentTypeError:
+        continue
+    raise AssertionError(invalid)
 parallel = run.suites(SimpleNamespace(desktop=False, parallel_offline=True), run.RESULTS)
 for group, flag in ((every, '--copperbell'), (parallel, '--parallel-copperbell')):
     assert next(s for s in group if s.name == 'ArrCopperbell').argv[-1] == flag
@@ -75,4 +168,4 @@ for value in ('@arr-missing', '@arr-route,typo', 'RoleActions,typo', 'nonexisten
     except ValueError:
         continue
     raise AssertionError(value)
-print('PASS changed jobs, explicit names, wildcard matching, duplicate and invalid selectors')
+print('PASS suite selection, stale inputs, server dependency copies and route completion guards')
