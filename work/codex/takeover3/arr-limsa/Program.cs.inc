@@ -254,6 +254,7 @@ foreach (var job in new[]{"MRD","ACN"})
         Yes(final.QuestAccept(Op(),66079,1002626),"predecessor and level met for 66079");
         No(final.QuestComplete(Op(),66079,1002626,0),"cannot skip QB35");
 #if ARR_SUITE
+        object? continuation=null;
         {
             foreach (var k in new[]{"OF_QB35","OF_QB_PROMPT","OF_DUTY","OF_QUEST_EOBJ"})
                 Environment.SetEnvironmentVariable(k,"1");
@@ -367,7 +368,7 @@ foreach (var job in new[]{"MRD","ACN"})
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
             var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
-            var prior=flags.Append("OF_QUEST_EXCHANGE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+            var prior=flags.Append("OF_QUEST_EXCHANGE").Append("OF_QB45").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1209,6 +1210,56 @@ foreach (var job in new[]{"MRD","ACN"})
                 Need(new[]{66155,66156,66157,66158,66110,65808}.All(route.GetQuestSnapshot(Op()).Completed.Contains),
                     "saved disguise and exchange "+job+" "+order);
                 Console.WriteLine($"PASS 66110 through 65808 {job} {order}");
+                // Use the same journal with the next trial enabled. Do not grant levels or prerequisites.
+                Environment.SetEnvironmentVariable("OF_QB45","1");
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"next-"+token),
+                    [66154,66156,66157,66158,66110,65879],_=>{}),original);
+                route=Reload();
+                var nextTrial=routeTable.Find(65879) ?? throw new InvalidDataException("65879 trial unavailable");
+                var savedCamp=route.GetQuestSnapshot(Op());
+                Need(nextTrial.Previous.All(savedCamp.Completed.Contains) && !savedCamp.Active.Any(x=>x.Quest==65879),
+                    "65879 missing predecessor or already active");
+                int entryLevel=savedCamp.Level;
+                town=212;
+                feet=new(39.3147f,1.2148f,.823f);
+                JsonObject TrialStep(string action,int stage,int npc,int site,int scene,bool cancel=false)
+                {
+                    var bridge=new QuestHost(route,_=>Op(),_=>{}){IfritTrial=true,CurrentTerritory=()=>town,FieldPosition=()=>feet};
+                    return Reply(bridge.Handle(new JsonObject{["type"]="quest-op",["questId"]=65879,["seq"]=stage,
+                        ["op"]=action,["npc"]=npc,["instance"]=site,["scene"]=scene,["cancelled"]=cancel,["choice"]=-1})!);
+                }
+                JsonObject OfferTrial(bool cancel)=>TrialStep("accept",0,1005116,4170055,0,cancel);
+                Need(!(bool)OfferTrial(true)["accepted"]!,"cancelled trial");
+                var offered=OfferTrial(false);
+                route=Reload();
+                var admitted=(bool)offered["accepted"]!;
+                if(entryLevel<nextTrial.Level)
+                {
+                    Need(!admitted && (string?)offered["reason"]=="level" &&
+                        !route.GetQuestSnapshot(Op()).Active.Any(x=>x.Quest==65879),"unexpected trial blocker "+offered);
+                }
+                else
+                {
+                    Need(admitted && !((bool)OfferTrial(false)["accepted"]!) &&
+                        route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65879).Seq==1,"trial acceptance "+offered);
+                    feet=new(-360.8301f,-55.375f,145.4948f);
+                    bool Brief()=> (bool)TrialStep("talk",1,1004584,4163974,2)["accepted"]!;
+                    Need(!Brief(),"briefing wrong territory");
+                    town=145;
+                    Need(Brief(),"trial briefing");
+                    route=Reload();
+                    Need(!Brief() && route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65879).Seq==2,"briefing persisted");
+                    No(route.QuestBattleResult(Op(),65879,45,true),"unsourced result");
+                    No(route.QuestDutyCleared(Op(),56),"premature clear");
+                }
+                var verified=Reload().GetQuestSnapshot(Op());
+                int savedSeq=verified.Active.SingleOrDefault(x=>x.Quest==65879)?.Seq ?? 0;
+                Need(savedSeq==(admitted?2:0) && verified.Completed.Order().SequenceEqual(savedCamp.Completed.Order()),
+                    "65879 checkpoint drift");
+                continuation=new {lastCompleted=65808,quest=65879,entryLevel,required=nextTrial.Level,admitted,
+                    reason=(string?)offered["reason"],savedSeq};
+                Console.WriteLine($"CHECK 65879 {job} {order} "+JsonSerializer.Serialize(continuation));
+                Need(admitted && savedSeq==2,$"65879 route stopped {job}/{order} level={entryLevel} required={nextTrial.Level}");
 
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
@@ -1217,11 +1268,15 @@ foreach (var job in new[]{"MRD","ACN"})
         }
 #endif
         var result=new {job,order,initial,firstLevel,firstExp=a.Reward?.Exp,intro,introLevel,introExp=b.Reward?.Exp,side,sideExp,classLevel,blockedAfterStarter,follow,followExp,finalLevel,
+#if ARR_SUITE
+            continuation,
+#endif
             next=next.Accepted?"accepted":next.Reason,complete65998=done.Contains(65998)};
         results.Add(result);
         if(order=="agm") Console.WriteLine(JsonSerializer.Serialize(result));
     }
 }
+Need(results.Count==12,"incomplete route matrix");
 File.WriteAllText(Path.Combine(sandbox,"result.json"), JsonSerializer.Serialize(results));
 Console.WriteLine("PASS 12 rules permutations");
 return 0;
