@@ -168,5 +168,15 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         }
         Offer(67159);
         Offer(67159,"already-active");
+        Offer(67160,"prerequisite");
+        VerifyMog(Reload,attempt);
+        Offer(67159,"already-completed");
+        VerifyNorth60(Reload,attempt);
+        VerifyForest(Reload,67161,attempt);
+        VerifyForest(Reload,67162,attempt);
+        VerifyObject63(Reload,attempt);
+        VerifyForest(Reload,67164,attempt);
+        Offer(67165);
+        Offer(67165,"already-active");
     }
 }

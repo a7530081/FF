@@ -1,0 +1,14 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -577,6 +577,10 @@
++    private bool requireMogReceipts;
++    public void AttachMogContacts(bool enabled=false) => requireMogReceipts=enabled;
++
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
+     {
+         var career = Own(state, operation);
+         RequireOutsideRunOrField(state, career);
++        if (requireMogReceipts && questId==67159) return Refuse("talk",questId,"mog-proof-required");
+         var rules = QRules();
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
