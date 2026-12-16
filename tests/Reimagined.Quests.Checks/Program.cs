@@ -410,6 +410,85 @@ Check("shop_sell_pays_items_sell_price_and_removes_the_stack", () =>
     True(s.ShopSell(Op(), shop, 3500, 49).Reason == "empty-slot", "armoury main hand accepted as a container (slot empty)");
 });
 
+Check("buyback_publishes_only_committed_changes_and_never_replays_session_edits", () =>
+{
+    var path = FreshSave("buyback-commit");
+    using var service = NewService(path);
+    service.CreateCharacter(Op(), "THM");
+    var (shop, _, _) = PickShop();
+    var item = cat.Rows.Values.First(r => !r.IsEquipment && r.Stack >= 3 && !r.Untradable && r.Id > 100 && shops.SellPrice(r.Id) is > 0);
+    True(service.GrantItem(Op(), item.Id, 3).Result.Accepted, "grant");
+    var start = service.GetInventorySnapshot(Op());
+    var slot = start.Slots.First(x => x.ItemId == item.Id && InvContainers.IsBag(x.Container));
+    var sale = Op();
+    var purchase = Op();
+    ShopOutcome Sell() => service.ShopSell(sale, shop, slot.Container, slot.Slot);
+    ShopOutcome Buy() => service.ShopBuyback(purchase, shop, 0, validateShop: true);
+
+    void FailedWrite(Func<ShopOutcome> action)
+    {
+        // Windows file sharing lets the operation load the synthetic file but prevents replacement.
+        if (!OperatingSystem.IsWindows()) return;
+        var original = File.ReadAllBytes(path);
+        var rows = service.Buyback("character");
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            try { action(); throw new Exception("expected blocked replacement"); }
+            catch (IOException ex) when ((ex.HResult & 0xffff) == 32) { }
+        }
+        True(original.SequenceEqual(File.ReadAllBytes(path)), "file changed on failed commit");
+        True(rows.SequenceEqual(service.Buyback("character")), "session rows changed on failed commit");
+    }
+
+    FailedWrite(Sell);
+    True(Sell().Accepted && Sell().Accepted, "sell and retry");
+    Eq(1, service.Buyback("character").Count, "sale creates one row");
+    FailedWrite(Buy);
+    True(Buy().Accepted && Buy().Accepted, "buy and retry");
+    True(Sell().Accepted, "replay prior sale receipt after repurchase");
+    Eq(0, service.Buyback("character").Count, "old sale does not recreate row");
+    var end = service.GetInventorySnapshot(Op());
+    Eq(start.Gil, end.Gil, "net balance");
+    Eq(start.Slots.Where(x => x.ItemId == item.Id).Sum(x => x.Quantity),
+       end.Slots.Where(x => x.ItemId == item.Id).Sum(x => x.Quantity), "net quantity");
+});
+
+Check("buyback_deferred_concurrent_retries_and_purchase_competition", () =>
+{
+    var path = FreshSave("buyback-parallel");
+    var (shop, _, _) = PickShop();
+    var item = cat.Rows.Values.First(r => !r.IsEquipment && r.Stack >= 3 && !r.Untradable && r.Id > 100 && shops.SellPrice(r.Id) is > 0);
+    InventorySnapshot start;
+    using (var service = new RunService(Catalog(), path, saveMode: SaveMode.Deferred))
+    {
+        service.AttachItems(cat, starters);
+        service.AttachQuests(quests, shops);
+        service.CreateCharacter(Op(), "THM");
+        True(service.GrantItem(Op(), item.Id, 3).Result.Accepted, "grant");
+        start = service.GetInventorySnapshot(Op());
+        var slot = start.Slots.First(x => x.ItemId == item.Id && InvContainers.IsBag(x.Container));
+        var sale = Op();
+        var retries = Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
+            service.ShopSell(sale, shop, slot.Container, slot.Slot))).ToArray();
+        True(Task.WhenAll(retries).WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult().All(x => x.Accepted), "sale retries");
+        var published = service.Buyback("character");
+        Eq(1, published.Count, "one published sale");
+        var requests = Enumerable.Range(0, 4).Select(_ => Op()).ToArray();
+        var outcomes = Task.WhenAll(requests.Select(op => Task.Run(() =>
+            service.ShopBuyback(op, shop, 0)))).WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        Eq(1, outcomes.Count(x => x.Accepted), "one successful buy");
+        Eq(3, outcomes.Count(x => !x.Accepted && x.Reason == "bad-index"), "stale rows");
+        Eq(1, published.Count, "previous snapshot remains stable");
+        Eq(0, service.Buyback("character").Count, "no rows left");
+        service.WhenDurable(service.Revision).WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+    }
+    using var reopened = NewService(path);
+    var end = reopened.GetInventorySnapshot(Op());
+    Eq(start.Gil, end.Gil, "balance after reload");
+    Eq(start.Slots.Where(x => x.ItemId == item.Id).Sum(x => x.Quantity),
+       end.Slots.Where(x => x.ItemId == item.Id).Sum(x => x.Quantity), "quantity after reload");
+});
+
 Check("e20_shop_buyback_at_the_sold_price_newest_first_and_cleared_with_the_area", () =>
 {
     var s = Fresh("buyback");

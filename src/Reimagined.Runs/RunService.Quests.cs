@@ -1123,7 +1123,7 @@ public sealed partial class RunService
     /// IC-SHOP-SELL-1). Containers: bags 0-3 and the armoury (3200-3209, 3300, 3400, 3500); never the equipped set 1000, gil or crystals.
     /// Price per unit is items.json "sell" (client-sheet, Item.PriceLow); items without one cannot be sold. qty in the outcome = units sold.
     /// </summary>
-    public ShopOutcome ShopSell(Operation operation, int shopId, int container, int slot) => store.Mutate(operation, new { kind = "shop-sell", operation.CharacterId, shopId, container, slot }, state =>
+    public ShopOutcome ShopSell(Operation operation, int shopId, int container, int slot) => MutateBuyback(operation, new { kind = "shop-sell", operation.CharacterId, shopId, container, slot }, (state, list) =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
@@ -1151,7 +1151,6 @@ public sealed partial class RunService
         ch.AddRange(g.Changed);
         // E20 owner item 4 (implementation_choice, rule original-front-buyback-v1): the last 10 sold stacks of this session (not saved;
         // the original keeps the list until logout / area change), one list for every gil shop, newest first, bought back at the sell price
-        var list = BuybackOf(career.CharacterId);
         list.Insert(0, new BuybackLine(shopId, itemId, qty, unit, st.Hq, st.Condition));
         if (list.Count > BuybackSize) list.RemoveRange(BuybackSize, list.Count - BuybackSize);
         return new ShopOutcome("sell", true, null, shopId, itemId, qty, total, ch, career.Gil, notes);
@@ -1159,19 +1158,49 @@ public sealed partial class RunService
 
     public const int BuybackSize = 10;
     private readonly Dictionary<string, List<BuybackLine>> buyback = new(StringComparer.Ordinal);
-    private List<BuybackLine> BuybackOf(string characterId) { lock (buyback) return buyback.TryGetValue(characterId, out var l) ? l : buyback[characterId] = []; }
-    public IReadOnlyList<BuybackLine> Buyback(string characterId) { lock (buyback) return BuybackOf(characterId).ToList(); }
+    // Session rows are not part of SaveState. Stage them under the same operation as the
+    // inventory change and publish only after Mutate succeeds. Receipt replay skips update.
+    private ShopOutcome MutateBuyback(Operation operation, object payload, Func<SaveState, List<BuybackLine>, ShopOutcome> update)
+    {
+        List<BuybackLine>? staged = null;
+        bool held = false;
+        try
+        {
+            var result = store.Mutate(operation, payload, state =>
+            {
+                // Keep the store -> session lock order. Mutate invokes this synchronously.
+                // Hold through publication so a zone clear cannot resurrect old rows.
+                Monitor.Enter(buyback, ref held);
+                staged = buyback.TryGetValue(operation.CharacterId, out var rows) ? new(rows) : [];
+                return update(state, staged);
+            });
+            if (staged is not null && result.Accepted)
+            {
+                if (staged.Count == 0) buyback.Remove(operation.CharacterId);
+                else buyback[operation.CharacterId] = staged;
+            }
+            return result;
+        }
+        finally
+        {
+            if (held) Monitor.Exit(buyback);
+        }
+    }
+
+    public IReadOnlyList<BuybackLine> Buyback(string characterId)
+    {
+        lock (buyback) return buyback.TryGetValue(characterId, out var rows) ? rows.ToArray() : [];
+    }
     /// <summary>E20: the session buy-back list ends with the area (zone change) or logout, as in the original.</summary>
     public void ClearBuyback(string characterId) { lock (buyback) buyback.Remove(characterId); }
 
     /// <summary>E20 owner item 4: buy back line <paramref name="index"/> (client window [3, index], REFERENCE Kawari) at qty x the price it sold for.</summary>
     public ShopOutcome ShopBuyback(Operation operation, int shopId, int index) => ShopBuyback(operation, shopId, index, validateShop: false);
 
-    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index, bool validateShop) => store.Mutate(operation, new { kind = validateShop ? "shop-buyback-validated" : "shop-buyback", operation.CharacterId, shopId, index }, state =>
+    public ShopOutcome ShopBuyback(Operation operation, int shopId, int index, bool validateShop) => MutateBuyback(operation, new { kind = validateShop ? "shop-buyback-validated" : "shop-buyback", operation.CharacterId, shopId, index }, (state, list) =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
-        var list = BuybackOf(career.CharacterId);
         ShopOutcome No(string r, int item = 0, long total = 0, int qty = 0) => new("buyback", false, r, shopId, item, qty, total, [], career.Gil, []);
         if (validateShop)
         {
