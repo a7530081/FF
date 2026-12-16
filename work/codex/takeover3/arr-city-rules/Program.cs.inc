@@ -508,6 +508,9 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         CrossroadsRun(pair.Item1,variant);
         BridgeRun(pair.Item1,variant);
         Search65956Run(pair.Item1,variant);
+        ForkRun(pair.Item1,variant);
+        BanquetRun(pair.Item1,variant);
+        HopeRun(pair.Item1);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6902,6 +6905,358 @@ void CouncilRun(string job,int index)
         Follow(69422,1010010,[1010017,1010018,1010012],1010018,pick,658);
         Follow(69423,1010018,[1010020,1010037,1010038,1009987],1010147,-1,1025);
         Console.WriteLine($"PASS Council {job} through 69423 choice={pick}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void HopeRun(string job)
+{
+    const int q=65964;
+    var s=Fresh(job,plain,null,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(65963),"hope prerequisite");
+    var ops=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/codex/takeover3/arr-city-rules/hope-ops.json")))!;
+    JsonNode? reply=null;
+    bool Send(string action,int? npc=null)
+    {
+        var req=ops[action]!.DeepClone().AsObject();
+        if(npc.HasValue) req["npc"]=npc.Value;
+        var host=new QuestHost(s,_=>Op(),Console.WriteLine);
+        reply=JsonSerializer.SerializeToNode(host.Handle(req));
+        return (bool?)reply?["accepted"]==true;
+    }
+    Need(!Send("complete") && !Send("accept",1010928) && Send("accept"),"hope offer "+reply);
+    s=Fresh(job,plain,null,true);
+    Need(s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q).Seq==255,"hope saved");
+    Need(!Send("accept") && !Send("complete",1010928) && !Send("complete",1006384) &&
+        Send("complete"),"hope report "+reply);
+    Need((long?)reply?["reward"]?["gil"]==10000 && reply?["reward"]?["items"] is JsonArray {Count:0},
+        "hope reward "+reply);
+    s=Fresh(job,plain,null,true);
+    Need(!Send("complete") && !Send("accept") && s.GetQuestSnapshot(Op()).Completed.Contains(q),
+        "hope repeated award");
+    Console.WriteLine($"PASS Hope {job} through 65964 registered scenes, credits unverified");
+}
+
+void ForkRun(string job,int index)
+{
+    const string actor="test-character";
+    int[] ids=[65957,65958,65959,65960];
+    string[] gates=["OF_FORK65956","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",ids));
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"fork-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                var disabled=Read(key);
+                Need(ids.Where(id=>key!="OF_QUEST_EVENT_ENEMIES" || id is 65958 or 65959)
+                    .All(id=>disabled.Find(id)==null),"unsafe fork "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(ids.All(id=>plain.Find(id)==null && cat.Find(id) is {IsTrial:true}),"fork opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65956),"fork requires 65956");
+        int zone=351;
+        var feet=new System.Numerics.Vector3(.97f,-1.996f,-45.6f);
+        Reimagined.Server.FieldWorlds? field=null;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
+        {
+            ForkTrial=true,StationEventEnemies=true,CurrentTerritory=()=>zone,
+            TownPosition=()=>zone is 129 or 351?feet:null,FieldPosition=()=>zone is 134 or 137 or 153?feet:null,
+            ForkCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        int pick=index%3;
+        int[] items=[7060,7059,5825];
+        string? lastDeath=null;
+        void Visit(int id,int seq,int area,int target,int instance,int scene,System.Numerics.Vector3 position,
+            int gil=0,params (int row,int baseId,int name)[] enemies)
+        {
+            bool obj=target>=2000000,watch=enemies.Length>0;
+            int action=obj?(id==65957?41:56):0;
+            int choice=id==65960 && seq==255?pick:-1;
+            string verb=seq==0?"accept":seq==255?"complete":obj?"interact":"talk";
+            string label=$"fork {id} seq {seq}";
+            JsonNode? reply=null;
+            bool Send(Action<JsonObject>? change=null)
+            {
+                var req=new JsonObject{["type"]="quest-op",["op"]=verb,["questId"]=id,["seq"]=seq,["npc"]=obj?0:target,
+                    ["instance"]=instance,["scene"]=scene,["result"]=1,["raw"]=new JsonArray()};
+                if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+                if(obj)
+                {
+                    req["eventAction"]=action;
+                    req["eobj"]=target;
+                    if(!watch) req["previousScene"]=scene-1;
+                }
+                if(seq==255){req["choice"]=choice;req["raw"]=new JsonArray(1,Math.Max(choice,0));}
+                change?.Invoke(req);
+                reply=JsonSerializer.SerializeToNode(host.Handle(req));
+                return (bool?)reply?["accepted"]==true;
+            }
+            feet=position;zone=140;
+            Need(!Send(),label+" wrong territory");
+            zone=area;
+            Need(!Send(r=>r["instance"]=0) && !Send(r=>r["cancelled"]=true) &&
+                !Send(r=>r["scene"]=99) && !Send(r=>r["result"]=0),label+" invalid site");
+            if(seq==0) Need(!Send(r=>r["raw"]=new JsonArray(0)),label+" declined");
+            if(seq==255)
+                Need(!Send(r=>r["choice"]=3) && !Send(r=>r["raw"]=new JsonArray(1,(Math.Max(choice,0)+1)%3)),
+                    label+" wrong reward");
+            if(obj)
+            {
+                No(s.QuestInteract(Op(),id,target,instance,action),label+" direct interaction");
+                Need(!Send(r=>r["eventAction"]=0) && !Send(r=>r["eobj"]=2005121),label+" unrelated object");
+                feet=position+new System.Numerics.Vector3(20,0,0);
+                Need(!Send(),label+" remote object");
+                feet=position;
+                if(watch)
+                {
+                    int warning=id==65958?6:seq==4?7:seq==7?18:29;
+                    Need(!Send(r=>r["scene"]=warning) && !s.QuestFieldSpawns(Op()).Any(),label+" warning only");
+                }
+                else Need(!Send(r=>r.Remove("previousScene")) && !Send(r=>r["scene"]=scene-1),label+" empty handler");
+            }
+            Need(Send(),label+" refused "+reply);
+            if(seq==255)
+            {
+                var reward=reply?["reward"];
+                Need((long?)reward?["gil"]==gil && reward?["items"] is JsonArray list &&
+                    (choice<0 ? list.Count==0 : list.Count==1 && (int?)list[0]?["item"]==items[pick] &&
+                    (int?)list[0]?["qty"]==(pick==2?1:2)),label+" payout "+reward);
+            }
+            Reload();
+            Need(!Send(),label+" duplicate");
+            if(seq==255)
+            {
+                Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),label+" saved");
+                return;
+            }
+            if(!watch) return;
+            int count=enemies.Length;
+            var order=Enumerable.Range(0,count).Select(i=>enemies[(index+(index<5?i:count-i))%count]).ToArray();
+            for(int i=0;i<count;i++)
+            {
+                var e=Entry(id);
+                Need(e.Seq==seq && e.Counters["forkStarted"]==1 && e.Counters["forkKills"]==i,label+" counter "+i);
+                var pending=s.QuestFieldSpawns(Op());
+                Need(pending.Select(m=>(int)m.LayoutInstanceId).Order().SequenceEqual(order.Skip(i).Select(k=>k.row).Order()),
+                    label+" pending "+i);
+                var (row,baseId,name)=order[i];
+                var mob=pending.Single(m=>m.LayoutInstanceId==row);
+                Need(mob.BNpcBaseId==baseId && mob.BNpcNameId==name && mob.TerritoryId==area,label+" identity "+row);
+                if(lastDeath!=null) Need(!host.OnEnemyDefeated(name,"stale",lastDeath).Any(),label+" stale kill");
+                feet=new((float)mob.X,(float)mob.Y,(float)mob.Z);
+                field=WesternWorld(s,job,area);
+                lastDeath=ConfirmFieldDeath(s,field,host,job,feet,id,seq,row,name,area);
+                field=null;
+                Reload();
+                Need(!host.OnEnemyDefeated(name,"repeat",lastDeath).Any(),label+" duplicate death");
+            }
+            Need(Entry(id).Seq==seq+1 && !s.QuestFieldSpawns(Op()).Any(),label+" cleared");
+        }
+        void Left()
+        {
+            Visit(65957,0,351,1010897,5579058,1,new(.97f,-1.996f,-45.6f));
+            Visit(65957,1,129,1010980,5583441,2,new(-341.646f,-2.374f,10.709f));
+            Visit(65957,2,129,1000909,2470123,4,new(-326.361f,12.894f,10.001f));
+            Visit(65957,3,134,2005073,5583562,6,new(-1.0158f,29.5842f,172.9643f));
+            Visit(65957,4,134,1010981,5584030,8,new(124.748f,45.749f,135.769f));
+            Visit(65957,255,129,1000909,2470123,10,new(-326.361f,12.894f,10.001f),961);
+            Visit(65958,0,129,1011020,5583524,1,new(-329.061f,12.9f,12.043f));
+            Visit(65958,1,137,1010982,5584440,3,new(570.184f,20.672f,490.637f));
+            Visit(65958,2,137,1010983,5584457,4,new(594.781f,8.987f,601.77f));
+            Visit(65958,3,137,2005064,5584487,-1,new(603.0166f,8.9875f,577.6779f),0,(5584488,3660,3340));
+            Visit(65958,4,137,1010983,5584457,10,new(594.781f,8.987f,601.77f));
+            Visit(65958,255,351,1010897,5579058,11,new(.97f,-1.996f,-45.6f),1343);
+        }
+        void Right()
+        {
+            Visit(65959,0,351,1010897,5579058,1,new(.97f,-1.996f,-45.6f));
+            Visit(65959,1,351,1011615,5607560,2,new(-1.328f,0,-2.67f));
+            Visit(65959,2,153,1010984,5607522,4,new(-207.429f,20.869f,360.091f));
+            Visit(65959,3,153,1010985,5607523,5,new(-223.684f,12.288f,48.017f));
+            Visit(65959,4,153,2005065,5607524,-1,new(-225.2611f,13.1565f,56.9193f),0,
+                (5607525,23,23),(5607526,23,23),(5607527,23,23));
+            Visit(65959,5,153,1010985,5607523,15,new(-223.684f,12.288f,48.017f));
+            Visit(65959,6,153,1010986,5607528,16,new(122.954f,24.535f,169.744f));
+            Visit(65959,7,153,2005066,5607529,-1,new(109.6946f,24.1667f,174.7848f),0,
+                (5607530,130,3342),(5607531,130,3342),(5607534,24,24));
+            Visit(65959,8,153,1010986,5607528,26,new(122.954f,24.535f,169.744f));
+            Visit(65959,9,153,1010987,5607535,27,new(-355.221f,.667f,459.374f));
+            Visit(65959,10,153,2005067,5607536,-1,new(-338.4287f,-.0673f,453.4875f),0,
+                (5607537,305,236),(5607538,305,236),(5607540,305,236),(5607541,305,236),(5607542,305,236));
+            Visit(65959,11,153,1010987,5607535,41,new(-355.221f,.667f,459.374f));
+            Visit(65959,255,153,1010984,5607522,42,new(-207.429f,20.869f,360.091f),1351);
+            Visit(65960,0,153,1010984,5607522,1,new(-207.429f,20.869f,360.091f));
+            Visit(65960,1,153,1010988,5607545,2,new(618.402f,22.507f,105.638f));
+            Visit(65960,2,153,2005068,5607547,4,new(604.6053f,24.0559f,105.1297f));
+            Visit(65960,255,351,1010897,5579058,6,new(.97f,-1.996f,-45.6f),930);
+        }
+        void Locked()=>Need(s.QuestAccept(Op(),65961,1010897) is {Accepted:false,Reason:"prerequisite"},"fork early join");
+        Locked();
+        bool leftFirst=index%2==0;
+        if(leftFirst) Left(); else Right();
+        cat=plain;Reload();Locked();
+        cat=Read(job+"-second");Reload();
+        if(leftFirst) Right(); else Left();
+        cat=plain;Reload();
+        Need(ids.All(s.GetQuestSnapshot(Op()).Completed.Contains),"fork reports persisted");
+        Yes(s.QuestAccept(Op(),65961,1010897),"join both branches");
+        Reload();
+        No(s.QuestComplete(Op(),65961,1010897,-1),"wrong join receiver");
+        var paid=s.QuestComplete(Op(),65961,1010992,-1);
+        Yes(paid,"join report");
+        Need(paid.Reward is {Gil:877,Items.Count:0},"join payout");
+        Reload();
+        No(s.QuestComplete(Op(),65961,1010992,-1),"double join payout");
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65961),"join persists");
+        Console.WriteLine($"PASS Fork {job} through 65961 leftFirst={leftFirst} rows=12 reward={items[pick]}");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void BanquetRun(string job,int index)
+{
+    const int first=65962,second=65963;
+    string[] keys=["OF_BANQUET","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_SCENES_NEW","OF_QUEST_EOBJ",
+        "OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE")
+        .ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65962,65963");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"banquet-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(first)==null,"unsafe banquet "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        foreach(var id in new[]{first,second})
+            Need(plain.Find(id)==null && cat.Find(id) is {IsTrial:true},"banquet opt-in "+id);
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65961),"both branches required");
+        int zone=131;
+        var feet=new System.Numerics.Vector3(-6.136f,30,19.162f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            BanquetTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>zone is 141 or 155?feet:null,
+            TownPosition=()=>zone is 130 or 131?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        JsonNode? reply=null;
+        bool Send(int id,int seq,Action<JsonObject>? change=null,bool trade=false)
+        {
+            var (npc,row,scene,obj,action)=(id,seq) switch
+            {
+                (first,0)=>(1010992,5608162,1,0,0),
+                (first,1)=>(1001353,3146810,6,0,0),
+                (first,2)=>(0,5608173,8,2005069,12),
+                (first,3)=>(0,5608174,12,2005070,13),
+                (first,4)=>(0,5572886,16,2005072,20),
+                (first,255)=>(1001353,3146810,trade?19:20,0,0),
+                (second,0)=>(1001353,3146810,2,0,0),
+                (second,1)=>(1010997,5608170,4,0,0),
+                (second,2)=>(1010998,5608517,8,0,0),
+                (second,255)=>(1006384,4261335,10,0,0),
+                _=>throw new ArgumentOutOfRangeException(nameof(seq))
+            };
+            string op=trade?"hand-over":seq==255?"complete":seq==0?"accept":obj!=0?"interact":"talk";
+            var m=new JsonObject{["type"]="quest-op",["op"]=op,["questId"]=id,["seq"]=seq,
+                ["npc"]=npc,["instance"]=row,["scene"]=scene,["result"]=1,["raw"]=new JsonArray()};
+            if(seq==0){m["previousScene"]=id==first?0:1;m["raw"]=new JsonArray(1);}
+            if(id==second && seq==1){m["previousScene"]=3;m["confirmed"]=true;}
+            if(id==second && seq==2) m["previousScene"]=7;
+            if(obj!=0){m["eobj"]=obj;m["eventAction"]=action;}
+            if(trade)
+            {
+                m["eventItem"]=2001545;
+                m["items"]=new JsonArray(new JsonObject{["eventItemId"]=2001545,["count"]=1});
+                m["raw"]=new JsonArray(1);
+            }
+            else if(seq==255)
+            {
+                m["choice"]=-1;m["raw"]=new JsonArray(1,0);
+                if(id==first) m["previousScene"]=19;
+            }
+            change?.Invoke(m);
+            reply=JsonSerializer.SerializeToNode(host.Handle(m));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int id,int seq,int next)
+        {
+            Need(!Send(id,seq,r=>r["instance"]=0) && !Send(id,seq,r=>r["cancelled"]=true) &&
+                !Send(id,seq,r=>r["result"]=0),"banquet rejected invalid site "+id+"/"+seq);
+            Need(Send(id,seq),"banquet stage "+id+"/"+seq+" "+reply);
+            Reload();
+            Need(Entry(id).Seq==next && !Send(id,seq),"banquet repeated stage "+id+"/"+seq);
+        }
+        void Report(int id,long gil)
+        {
+            Need(!Send(id,255,r=>r["choice"]=0) && !Send(id,255,r=>r["raw"]=new JsonArray(0,0)) &&
+                Send(id,255),"banquet report "+id+" "+reply);
+            Need((long?)reply?["reward"]?["gil"]==gil && reply?["reward"]?["items"] is JsonArray {Count:0},
+                "banquet pay "+reply);
+            Reload();
+            Need(!Send(id,255) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"banquet double claim "+id);
+        }
+        No(s.QuestAccept(Op(),second,1001353),"banquet premature");
+        Visit(first,0,1);
+        zone=130;feet=new(21.073f,7.45f,-78.782f);
+        Visit(first,1,2);
+        zone=141;feet=new(-289.149f,22.817f,-56.655f);
+        No(s.QuestInteract(Op(),first,2005069,5608173,12),"banquet direct wait");
+        Need(!Send(first,3) && !Send(first,2,r=>r["instance"]=5608174) &&
+            !Send(first,2,r=>r["eventAction"]=13),"banquet distinct waits");
+        Visit(first,2,3);
+        Need(!Send(first,3,r=>r["scene"]=15) && !Send(first,3,r=>r["eobj"]=2005071),"banquet bystander");
+        Visit(first,3,4);
+        feet=new(-289.697f,22.835f,-56.298f);
+        Need(!Send(first,4,r=>r["scene"]=18) && !Send(first,4,r=>r["eventAction"]=0),"banquet pickup");
+        Visit(first,4,255);
+        int Held()=>Entry(first).Counters.GetValueOrDefault("UI8BH");
+        zone=130;feet=new(21.073f,7.45f,-78.782f);
+        bool Trade(Action<JsonObject>? change=null)=>Send(first,255,change,true);
+        Need(Held()==1 && !Send(first,255) && !Trade(r=>r["cancelled"]=true) &&
+            !Trade(r=>r["items"]![0]!["eventItemId"]=2001546) && !Trade(r=>r["items"]![0]!["count"]=2) &&
+            !Trade(r=>r.Remove("items")) && Held()==1,"banquet invalid trade");
+        Need(Trade(),"banquet trade "+reply);
+        Reload();
+        Need(Held()==0 && !Trade(),"banquet consumed");
+        Report(first,869);
+        Need(!Send(second,0,r=>r["previousScene"]=0),"banquet missing offer scene");
+        Visit(second,0,1);
+        zone=131;feet=new(-22.334f,38.01f,83.423f);
+        Need(!Send(second,1,r=>r["scene"]=5),"banquet aside");
+        Need(!Send(second,1,r=>r.Remove("confirmed")) && !Send(second,1,r=>r["confirmed"]=false),
+            "banquet confirmation required");
+        Visit(second,1,2);
+        zone=141;feet=new(78.421f,-.636f,-166.331f);
+        Need(!Send(second,2,r=>r["previousScene"]=6),"banquet wrong transition");
+        Visit(second,2,255);
+        Need(!Send(second,255),"banquet wrong report territory");
+        zone=155;feet=new(263.6f,303.1f,-199.969f);
+        Report(second,1502);
+        Console.WriteLine($"PASS Banquet {job} through 65963 two waits, pickup and trade");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }

@@ -169,6 +169,8 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="eobj-interact" && q.Id is >=65957 and <=65960 && q.IsTrial ? QuestRules.ForkReady(q) :
+        capability=="eobj-interact" && q.Id==65962 && q.IsTrial ? QuestRules.BanquetReady(q) :
         capability=="eobj-interact" && q.Id==65956 && q.IsTrial ? QuestRules.Search65956Ready(q) :
         capability=="eobj-interact" && q.Id==65965 ? QuestRules.OathReady(q) :
         capability=="eobj-interact" && q.Id==65901 ? QuestRules.CrateReady(q) :
@@ -496,7 +498,11 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CrateDelivered { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int BanquetObjects { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Search65956Found { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ForkObjectRow { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool OathWitnessed { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -632,7 +638,7 @@ public sealed record QuestOutcome(string Op, int QuestId, bool Accepted, string?
 public sealed record QuestSnapshot(List<QuestEntry> Active, List<int> Completed, List<int> Attuned, int Level, string Job, int JobId);
 
 /// <summary>Pure rules over the log (no persistence): availability, accept, talk, kill credit, completion checks.</summary>
-public sealed class QuestRules(QuestCatalog catalog)
+public sealed partial class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
 
@@ -1063,6 +1069,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (questId==65610 && RunService.StrikeEnabled && p.Seq==1) RunService.StrikeCounters(p,counters);
         if (questId==65589 && RunService.FourthEnabled && p.Seq is 3 or 4) RunService.FourthCounters(p,counters);
+        if (questId is 65958 or 65959 && ForkEnabled(questId)) RunService.ForkCounters(questId,p,counters);
         if (questId==65954 && RunService.CrossroadsEnabled && p.Seq is 4 or 5) RunService.CrossroadsCounters(p,counters);
         if (questId==65904 && RunService.InterceptEnabled && p.Seq is 3 or 4) RunService.InterceptCounters(p,counters);
         if (questId==65900 && RunService.MarketEnabled && p.Seq==2 && p.Station is {} market)
@@ -1209,6 +1216,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
+        if (q.Id is >=65957 and <=65960 && q.IsTrial && !ForkReady(q)) return "fork-unavailable";
+        if (q.Id is 65962 or 65963 && q.IsTrial && !BanquetReady(q)) return "banquet-unavailable";
         if (q.Id==65956 && q.IsTrial && !Search65956Ready(q)) return "search-unavailable";
         if (q.Id==65965 && !OathReady(q)) return "oath-unavailable";
         if (q.Id==65901 && !CrateReady(q)) return "crate-unavailable";
@@ -1344,6 +1353,8 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id is >=65957 and <=65960 && q.IsTrial) return (false,"fork-scene-required",null);
+        if (q.Id==65962 && q.IsTrial) return (false,"banquet-scene-required",null);
         if (q.Id==65956 && q.IsTrial) return (false,"search-scene-required",null);
         if (q.Id==65965) return (false,"oath-scenes-required",null);
         if (q.Id==65901)
@@ -1750,7 +1761,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.PendingDutyReturn = null;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 65954 or 65904 or 65900 or 65613 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
+        if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 65958 or 65959 or 65954 or 65904 or 65900 or 65613 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         p.ReportEmoteConfirmed = false;
@@ -2248,6 +2259,16 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id is >=65957 and <=65960 && q.IsTrial)
+        {
+            if (!ForkReady(q) || q.Step(p.Seq) is not {Type:"talk"} talk || !talk.TargetNpcs.Contains(npc) ||
+                !RunService.ForkProgress(q.Id,p)) return (false,"invalid-fork-talk",null);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
+        if (q.Id is 65962 or 65963 && q.IsTrial && (!BanquetReady(q) ||
+            (q.Id,p.Seq,npc) is not ((65962,1,1001353) or (65963,1,1010997) or (65963,2,1010998))))
+            return (false,"invalid-banquet-talk",null);
         if (q.Id==65956 && q.IsTrial &&
             (!Search65956Ready(q) || !p.Search65956Found || (p.Seq,npc) is not ((2,1011612) or (3,1010979))))
             return (false,"invalid-search-talk",null);
@@ -2552,6 +2573,15 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,int eventItem=0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65962 && q.IsTrial)
+        {
+            if (!BanquetReady(q) || p.Seq!=255 || p.BanquetObjects!=3 || npc!=1001353 || eventItem!=2001545 ||
+                p.ReportTradeConfirmed!=0 || p.Counters.GetValueOrDefault("UI8BH")!=1)
+                return (false,"banquet-bottle-required",null);
+            p.ReportTradeConfirmed=npc;
+            p.Counters["UI8BH"]=0;
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id==65906 && (FlowersOn || p.FlowersTrial))
         {
             if (!FlowersReady(q) || !p.FlowersTrial ||
@@ -3030,6 +3060,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65906 && (FlowersOn || p.FlowersTrial) && (!FlowersReady(q) || !p.FlowersTrial ||
             p.Seq!=255 || npc!=1010930 || p.FlowerTrades!=2 || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
             p.Counters.GetValueOrDefault("UI8BL")!=0)) return "flowers-delivery-required";
+        if (q.Id is >=65957 and <=65960 && q.IsTrial && (!ForkReady(q) || p.Seq!=255 ||
+            npc!=q.ReceiverNpc || !RunService.ForkProgress(q.Id,p))) return "fork-report-required";
+        if (q.Id is 65962 or 65963 && q.IsTrial && (!BanquetReady(q) || p.Seq!=255 || npc!=q.ReceiverNpc ||
+            (q.Id==65962 && (p.BanquetObjects!=3 || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0))))
+            return "banquet-incomplete";
         if (q.Id==65956 && q.IsTrial && (!Search65956Ready(q) || p.Seq!=255 || npc!=1008969 || !p.Search65956Found))
             return "search-report-required";
         if (q.Id==65965 && (!OathReady(q) || p.Seq!=255 || npc!=1010897 || !p.OathWitnessed))

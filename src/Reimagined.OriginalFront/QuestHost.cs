@@ -365,6 +365,123 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             ((int?)m["eventAction"]??0)!=0) return 0;
         return expected;
     }
+    internal bool ForkTrial { get; init; }
+    internal Func<IEnumerable<string>>? ForkCorpses { get; init; }
+
+    private bool ForkSite(int q,string action,JsonObject m)
+    {
+        if (!ForkTrial || !QuestRules.ForkEnabled(q) || (q is 65958 or 65959 && !EventEnemiesOn) ||
+            CurrentTerritory?.Invoke() is not {} zone ||
+            (zone is 129 or 351 ? TownPosition?.Invoke() : FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null ||
+            m["items"]!=null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq"), npc=I("npc"), row=I("instance"), scene=I("scene");
+        if (I("action")!=0 || I("emote")!=0 || I("eventItem")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==q && e.Seq==seq)))
+            return false;
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        if (action=="interact")
+        {
+            if (npc!=0 || !empty || I("eventAction")!=(q==65957?41:56)) return false;
+            // Candidate scene transitions. Warning scenes never authorize a spawn or a defeat.
+            int previous=(int?)m["previousScene"]??-1;
+            (System.Numerics.Vector3 Centre,float Radius)? marker=(q,seq,zone,I("eobj"),row,previous,scene) switch
+            {
+                (65957,3,134,2005073,5583562,5,6)=>(new(-1.0158f,29.5842f,172.9643f),1f),
+                (65958,3,137,2005064,5584487,-1,-1)=>(new(603.0166f,8.9875f,577.6779f),.992f),
+                (65959,4,153,2005065,5607524,-1,-1)=>(new(-225.2611f,13.1565f,56.9193f),.992f),
+                (65959,7,153,2005066,5607529,-1,-1)=>(new(109.6946f,24.1667f,174.7848f),1f),
+                (65959,10,153,2005067,5607536,-1,-1)=>(new(-338.4287f,-.0673f,453.4875f),1f),
+                (65960,2,153,2005068,5607547,3,4)=>(new(604.6053f,24.0559f,105.1297f),1f),
+                _=>null
+            };
+            return marker is {} spot && System.Numerics.Vector3.DistanceSquared(feet,spot.Centre)<=spot.Radius*spot.Radius;
+        }
+        if (I("eventAction")!=0 || I("eobj")!=0) return false;
+        if (seq==0)
+        {
+            if (action!="accept" || (int?)m["previousScene"]!=0 || m["raw"] is not JsonArray {Count:1} offer ||
+                (int?)offer[0]!=1) return false;
+        }
+        else if (seq==255)
+        {
+            if (action!="complete" || (int?)m["choice"] is not int choice ||
+                (q==65960 ? choice is <0 or >2 : choice!=-1) ||
+                m["raw"] is not JsonArray {Count:2} claim || (int?)claim[0]!=1 ||
+                (int?)claim[1]!=Math.Max(choice,0)) return false;
+        }
+        else if (action!="talk" || !empty) return false;
+        System.Numerics.Vector3? site=(q,seq,zone,npc,row,scene) switch
+        {
+            (65957 or 65959,0,351,1010897,5579058,1) or (65958,255,351,1010897,5579058,11) or
+                (65960,255,351,1010897,5579058,6)=>new(.97f,-1.996f,-45.6f),
+            (65957,1,129,1010980,5583441,2)=>new(-341.646f,-2.374f,10.709f),
+            (65957,2,129,1000909,2470123,4) or (65957,255,129,1000909,2470123,10)=>new(-326.361f,12.894f,10.001f),
+            (65957,4,134,1010981,5584030,8)=>new(124.748f,45.749f,135.769f),
+            (65958,0,129,1011020,5583524,1)=>new(-329.061f,12.9f,12.043f),
+            (65958,1,137,1010982,5584440,3)=>new(570.184f,20.672f,490.637f),
+            (65958,2,137,1010983,5584457,4) or (65958,4,137,1010983,5584457,10)=>new(594.781f,8.987f,601.77f),
+            (65959,1,351,1011615,5607560,2)=>new(-1.328f,0,-2.67f),
+            (65959,2,153,1010984,5607522,4) or (65959,255,153,1010984,5607522,42) or
+                (65960,0,153,1010984,5607522,1)=>new(-207.429f,20.869f,360.091f),
+            (65959,3,153,1010985,5607523,5) or (65959,5,153,1010985,5607523,15)=>new(-223.684f,12.288f,48.017f),
+            (65959,6,153,1010986,5607528,16) or (65959,8,153,1010986,5607528,26)=>new(122.954f,24.535f,169.744f),
+            (65959,9,153,1010987,5607535,27) or (65959,11,153,1010987,5607535,41)=>new(-355.221f,.667f,459.374f),
+            (65960,1,153,1010988,5607545,2)=>new(618.402f,22.507f,105.638f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
+    internal bool BanquetTrial { get; init; }
+
+    private bool BanquetSite(int q,string action,JsonObject m)
+    {
+        if (!BanquetTrial || !QuestRules.BanquetEnabled(q) || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone is 130 or 131 ? TownPosition?.Invoke() : FieldPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq"),npc=I("npc"),row=I("instance"),scene=I("scene");
+        if (I("action")!=0 || I("emote")!=0 || (action!="hand-over" && (m["items"]!=null || I("eventItem")!=0)) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==q && e.Seq==seq)))
+            return false;
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        if (action=="interact")
+        {
+            // Both waits have the same coordinates. Bind the stage to the distinct object and placement.
+            if (q!=65962 || zone!=141 || npc!=0 || !empty) return false;
+            System.Numerics.Vector3? point=(seq,I("eobj"),row,I("eventAction"),scene) switch
+            {
+                (2,2005069,5608173,12,8) or (3,2005070,5608174,13,12)=>new(-289.149f,22.817f,-56.655f),
+                (4,2005072,5572886,20,16)=>new(-289.697f,22.835f,-56.298f),
+                _=>null
+            };
+            return point is {} pos && System.Numerics.Vector3.DistanceSquared(feet,pos)<=1;
+        }
+        if (I("eobj")!=0 || I("eventAction")!=0) return false;
+        bool offer=(int?)m["previousScene"]==0 && m["raw"] is JsonArray {Count:1} accept && (int?)accept[0]==1;
+        bool reward=(int?)m["choice"]==-1 && m["raw"] is JsonArray {Count:2} values &&
+            (int?)values[0]==1 && (int?)values[1]==0;
+        System.Numerics.Vector3? site=(q,action,zone,seq,npc,row,scene) switch
+        {
+            (65962,"accept",131,0,1010992,5608162,1) when offer=>new(-6.136f,30f,19.162f),
+            (65962,"talk",130,1,1001353,3146810,6) when empty=>new(21.073f,7.45f,-78.782f),
+            (65962,"hand-over",130,255,1001353,3146810,19) when I("eventItem")==2001545 &&
+                m["raw"] is JsonArray {Count:1} trade && (int?)trade[0]==1 &&
+                m["items"] is JsonArray {Count:1} items && items[0] is JsonObject item &&
+                (int?)item["eventItemId"]==2001545 && (int?)item["count"]==1 &&
+                (!m.ContainsKey("count") || (int?)m["count"]==1)=>new(21.073f,7.45f,-78.782f),
+            (65962,"complete",130,255,1001353,3146810,20) when reward && I("previousScene")==19=>new(21.073f,7.45f,-78.782f),
+            (65963,"accept",130,0,1001353,3146810,2) when I("previousScene")==1 && m["raw"] is JsonArray {Count:1} consent && (int?)consent[0]==1=>new(21.073f,7.45f,-78.782f),
+            (65963,"talk",131,1,1010997,5608170,4) when empty && I("previousScene")==3 && (bool?)m["confirmed"]==true=>new(-22.334f,38.01f,83.423f),
+            (65963,"talk",141,2,1010998,5608517,8) when empty && I("previousScene")==7=>new(78.421f,-.636f,-166.331f),
+            (65963,"complete",155,255,1006384,4261335,10) when reward=>new(263.6f,303.1f,-199.969f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool Search65956Trial { get; init; }
 
     private bool Search65956Site(string action,JsonObject m)
@@ -2079,6 +2196,15 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             QuestRules.FlowersEnabled && FlowerItem(m) is >0 and var flower
                                 ? runs.QuestHandOver(op("flowers-delivery"),q,npc,flower)
                                 : new QuestOutcome(name,q,false,"invalid-flowers-delivery",null,false,false,null,[]),
+                        _ when q is >=65957 and <=65960 && name!="abandon" && !ForkSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-fork-site",null,false,false,null,[]),
+                        "interact" when q is >=65957 and <=65960 => runs.ForkScene(op("fork-scene"),q,I("eobj"),
+                            I("instance"),I("eventAction"),(int?)m["previousScene"]??-1,I("scene")),
+                        _ when q is 65962 or 65963 && name!="abandon" && !BanquetSite(q,name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-banquet-site",null,false,false,null,[]),
+                        "interact" when q==65962 => runs.BanquetScene(op("banquet-scene"),I("eobj"),I("instance"),
+                            I("eventAction"),I("scene")),
+                        "hand-over" when q==65962 => runs.QuestHandOver(op("banquet-trade"),q,npc,I("eventItem")),
                         _ when q==65956 && name!="abandon" && !Search65956Site(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-search65956-site",null,false,false,null,[]),
                         "interact" when q==65956 => runs.Search65956Scene(op("search65956-scene"),I("eobj"),I("instance"),
@@ -2568,6 +2694,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         monsterId==null || StrikeCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
                         monsterId!=$"qq65610.{seq}.{row}.{life}")) return res;
+                    if (quest is 65958 or 65959 && (!ForkTrial || !QuestRules.ForkEnabled(quest) ||
+                        (quest==65958 ? CurrentTerritory?.Invoke()!=137 || seq!=3 :
+                            CurrentTerritory?.Invoke()!=153 || seq is not (4 or 7 or 10)) ||
+                        monsterId==null || ForkCorpses?.Invoke().Contains(monsterId)!=true ||
+                        !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
+                        monsterId!=$"qq{quest}.{seq}.{row}.{life}")) return res;
                     if (quest==65954 && (!CrossroadsTrial || CurrentTerritory?.Invoke()!=155 || seq is not (4 or 5) ||
                         monsterId==null || CrossroadsCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0 ||
@@ -2628,6 +2760,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65610 ? runs.Strike(op("strike-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                        : quest is 65958 or 65959 ? runs.ForkKill(op("fork-kill"),quest,row,bnpcNameId,life)
                         : quest==65954 ? runs.Crossroads(op("crossroads-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65904 ? runs.Intercept(op("intercept-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65900 ? runs.Market(op("market-kill"),"event-enemy-kill",row,bnpcNameId,life)

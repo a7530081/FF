@@ -299,6 +299,10 @@ public sealed partial class RunService
         if (log.Active.GetValueOrDefault(65589) is {Seq:3 or 4} fourth &&
             rules.Catalog.Find(65589) is {} fourthQuest && FourthReady(fourthQuest) && RestoreFourth(fourth) is {} currentFourth)
             result.AddRange(currentFourth.Remaining);
+        foreach (var route in ForkRoutes)
+            if (log.Active.GetValueOrDefault(route.Quest) is {} fork &&
+                rules.Catalog.Find(route.Quest) is {} forkDef && QuestRules.ForkReady(forkDef))
+                AddTrailEnemies(route,fork,result);
         if (log.Active.GetValueOrDefault(65954) is {Seq:4 or 5} crossroads &&
             rules.Catalog.Find(65954) is {} crossroadsQuest && CrossroadsReady(crossroadsQuest))
             AddTrailEnemies(CrossroadsRoute,crossroads,result);
@@ -541,7 +545,7 @@ public sealed partial class RunService
         if (survey && !SurveyReady(q)) return Refuse("accept",questId,"survey-not-configured");
         bool supply=q.Id==66255 && q.IsTrial;
         if (supply && !SupplyReady(q)) return Refuse("accept",questId,"supply-not-configured");
-        if (station && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !CrossroadsReady(q) && !InterceptReady(q) && !MarketReady(q) && !HarriersReady(q) && !FrostReady(q) && !StrikeReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && !QuestRules.ForkReady(q) && !WhiteTrailReady(q) && !CrystalTheftReady(q) && !CaravanReady(q) && !CrossroadsReady(q) && !InterceptReady(q) && !MarketReady(q) && !HarriersReady(q) && !FrostReady(q) && !StrikeReady(q) && !FourthReady(q) && !UprisingReady(q) && !ScoutsReady(q) && !GatesReady(q) && ((!recovery && !camp && !milkroot && !supply && !survey && !pursuit && !toto && !sylphLetter && !beacon && !ambush && !wilred && !floating && !joined && !manor && !chase && stationRead is null) || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)
         {
@@ -884,13 +888,13 @@ public sealed partial class RunService
     // The two deliveries have different item identities. Preserve the original
     // three-argument operation and its replay key for all other quests.
     public QuestOutcome QuestHandOver(Operation operation,int questId,int npc,int eventItem) =>
-        store.Mutate(operation,new {kind=questId==65906?"flowers-delivery":questId==65610?"strike-delivery":questId==66996?"uniform-delivery":questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
+        store.Mutate(operation,new {kind=questId==65962?"banquet-bottle":questId==65906?"flowers-delivery":questId==65610?"strike-delivery":questId==66996?"uniform-delivery":questId==66898?"underground-delivery":"inquiry-delivery",operation.CharacterId,questId,npc,eventItem},state =>
         {
             var career=Own(state,operation);
             RequireOutsideRunOrField(state,career);
             var rules=QRules();
             if (rules.Catalog.Find(questId) is not {} q ||
-                !(questId is 66883 or 66996 or 65610 && q.IsTrial || questId==65906 && QuestRules.FlowersEnabled || questId==66898 && QuestRules.UndergroundOn))
+                !(questId is 66883 or 66996 or 65610 or 65962 && q.IsTrial || questId==65906 && QuestRules.FlowersEnabled || questId==66898 && QuestRules.UndergroundOn))
                 return Refuse("hand-over",questId,"not-inquiry");
             var (ok,reason,entry)=rules.HandOver(LogOf(career),q,npc,eventItem);
             return ok ? new QuestOutcome("hand-over",questId,true,null,entry,false,false,null,[],entry!.Slot)

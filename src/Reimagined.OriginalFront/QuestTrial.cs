@@ -440,6 +440,18 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65605 requires traitor scenes, event objects and seeded quest variables");
                 continue;
             }
+            if (id is >=65957 and <=65960 && (!QuestRules.ForkEnabled(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json"))))
+            {
+                say($"QUEST TRIAL: {id} requires fork scenes, object checks and quest variables");
+                continue;
+            }
+            if (id is 65962 or 65963 && (!QuestRules.BanquetEnabled(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json"))))
+            {
+                say($"QUEST TRIAL: {id} requires banquet scenes, object and trade checks and quest variables");
+                continue;
+            }
             if (id==65956 && (!QuestRules.Search65956Enabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65956.json"))))
             {

@@ -90,7 +90,7 @@ public sealed partial class RunService
     ];
 
     private sealed record FieldTrail(int Quest,int LastStage,StoryQuestSpawn[] Enemies,string Trigger,
-        Func<QuestDef,bool> Ready,Func<int,int,Proof> Start,int FirstStage=2);
+        Func<QuestDef,bool> Ready,Func<int,int,Proof> Start,int FirstStage=2,int StageStride=1);
 
     public static bool StrikeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         QuestRules.ReportTrades && QuestRangeTable.SwitchOn && Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="1" &&
@@ -424,7 +424,7 @@ public sealed partial class RunService
                 return false;
             if (kills.Count==route.Enemies.Count(e=>e.TodoIndex==stage))
             {
-                stage++;
+                stage+=route.StageStride;
                 started=false;
                 kills.Clear();
             }
