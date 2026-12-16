@@ -361,6 +361,87 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI"};
+            var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+            try
+            {
+                foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
+                var staged=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"rescue-"+token),
+                    variant ? [65643,66002,66003] : [65643,65645,66002,66003], _=>{});
+                var routeTable=QuestCatalog.LoadTrial(staged,original);
+                Need(routeTable.Find(66002)?.IsTrial==true && routeTable.Find(66003)?.IsTrial==true,"rescue trial");
+                RunService Reload()=>Fresh(job,routeTable,variant?oldTable:candidate,true);
+                var route=Reload();
+                void Stage(QuestOutcome r,int seq)
+                {
+                    Yes(r,"route "+r.Op);
+                    Need(r.Entry?.Seq==seq,"unexpected route step "+r.Entry?.Seq);
+                }
+                No(route.QuestAccept(Op(),66003,1002627),"skip rescue");
+                Stage(route.QuestAccept(Op(),66002,1002626),1);
+                Stage(route.QuestEmote(Op(),66002,1002640,12),2);
+                var friends=order.Select(ch=>1002641+"agm".IndexOf(ch)).ToArray();
+                Stage(route.QuestTalk(Op(),66002,friends[0]),2);
+                route=Reload();
+                No(route.QuestTalk(Op(),66002,friends[0]),"repeat friend after reload");
+                Stage(route.QuestTalk(Op(),66002,friends[1]),2);
+                No(route.QuestInteract(Op(),66002,2001279,3929264),"early sack");
+                Stage(route.QuestTalk(Op(),66002,friends[2]),3);
+                Stage(route.QuestTalk(Op(),66002,1002640),4);
+                Stage(route.QuestInteract(Op(),66002,2001279,3929264),5);
+                route=Reload();
+                bool Trade(int seq,int npc,int item,int amount=1,int confirm=1,int zone=134,int echo=0)
+                {
+                    var host=new QuestHost(route,_=>Op(),_=>{},_=>{}){LimsaRescueTrial=true,CurrentTerritory=()=>zone};
+                    var result=Reply(host.Handle(new JsonObject{
+                        ["type"]="quest-op",["ctx"]=9L,["op"]="hand-over",["questId"]=66002,
+                        ["seq"]=seq,["npc"]=npc,["raw"]=echo==0?new JsonArray(confirm):new JsonArray(confirm,echo,amount,0),
+                        ["items"]=new JsonArray(new JsonObject{["eventItemId"]=item,["count"]=amount})})!);
+                    return (bool)result["accepted"]!;
+                }
+                foreach(var (seq,npc,item,other) in new[]{(5,1002630,2000356,2000357),(255,1002626,2000357,2000356)})
+                {
+                    Need(!Trade(seq,npc,item,zone:135),"cross-zone trade");
+                    Need(!Trade(seq,npc,other),"swapped rescue items");
+                    Need(!Trade(seq,npc,item,amount:2),"wrong trade count");
+                    Need(!Trade(seq,npc,item,confirm:0),"cancelled trade");
+                    Need(!Trade(seq==5?255:5,npc,item),"wrong trade stage");
+                    No(route.QuestComplete(Op(),66002,1002626,0),"early payment");
+                    Need(!Trade(seq,npc,item,echo:other),"wrong item echo");
+                    Need(Trade(seq,npc,item,echo:variant?item:0),"rescue confirmation");
+                    route=Reload();
+                    var pending=route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66002);
+                    Need(pending.Seq==255 && pending.Counters["UI8BL"]==1 && pending.Counters["UI8BH"]==0,"coin pouch");
+                    Need(Trade(seq,npc,item)==(seq==255),"only report may reopen");
+                }
+                Yes(route.QuestComplete(Op(),66002,1002626,0),"rescue reward");
+                route=Reload();
+                No(route.QuestComplete(Op(),66002,1002626,0),"repeat rescue reward");
+                Stage(route.QuestAccept(Op(),66003,1002627),1);
+                Stage(route.QuestTalk(Op(),66003,1002629),2);
+                foreach(var friend in friends)
+                {
+                    int i=friend-1002641;
+                    var soil=route.QuestInteract(Op(),66003,2001237+i,3929266+i);
+                    Stage(soil,friend==friends[2]?255:2);
+                    route=Reload();
+                    No(route.QuestInteract(Op(),66003,2001237+i,3929266+i),"repeat soil");
+                }
+                No(route.QuestComplete(Op(),66003,1002631,0),"soil trade required");
+                Stage(route.QuestHandOver(Op(),66003,1002631),255);
+                route=Reload();
+                var soilHost=new QuestHost(route,_=>Op(),_=>{},_=>{}){CurrentTerritory=()=>134};
+                var synced=Reply(soilHost.Sync());
+                Need((int)synced["active"]!.AsArray().Single(x=>(int)x!["quest"]! ==66003)!["reportTradeConfirmed"]! ==1002631,
+                    "missing soil receipt after reload");
+                No(route.QuestHandOver(Op(),66003,1002631),"duplicate soil trade");
+                Yes(route.QuestComplete(Op(),66003,1002631,4092),"soil report");
+                route=Reload();
+                No(route.QuestComplete(Op(),66003,1002631,0),"repeat soil reward");
+                Need(new[]{66001,66002,66003}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"missing chain");
+                Console.WriteLine($"PASS rescue and soil {job} {order}");
+            }
+            finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
                 Environment.SetEnvironmentVariable(k,null);
         }

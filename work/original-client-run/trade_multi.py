@@ -193,7 +193,21 @@ def pre_route(flow, s, step, qid, base, act):
     tr = trade_at(table().get(qid), act.get('seq'))
     if tr is None or base not in [n['enpc'] for n in tr['npcs']]:
         return False
-    if base not in (getattr(flow, 'trade_done', None) or {}).get(qid, set()):
+    delivered = base in (getattr(flow, 'trade_done', None) or {}).get(qid, set())
+    if (qid, act.get('seq'), base) == (66003, 255, 1002631) and (
+            delivered or act.get('reportTradeConfirmed') == base):
+        # The host already debited three items. A cancelled reward can be reopened after reconnect.
+        it = flow.scene_docs.interaction(qid, 255, actor_id=base) if flow.scene_docs else None
+        rewards = [x for x in (it or {}).get('scenes', []) if x.get('scene') == 94 and x.get('reward')]
+        if flow.table.territory != 134 or len(rewards) != 1:
+            flow._finish(s, step, result=0)
+            return True
+        report = dict(it, headScene=94, scenes=rewards, handsOverItems=False, tradeItems=[],
+                      playPlan=[dict(scene=94, playAfter=None, when=None)])
+        s.ctx.update(quest=qid, seq=255)
+        flow._scene_begin(s, step, report, 'report')
+        return True
+    if not delivered:
         return False
     step.notes.append('trade-multi: NPC %d already delivered (quest %d seq %d): finished without a scene' % (base, qid, act['seq']))
     flow._finish(s, step)

@@ -301,6 +301,8 @@ class QuestMirror:
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
+        if q == 66003 and e.get('seq') == 255 and e.get('reportTradeConfirmed') == 1002631:
+            self.active[q]['reportTradeConfirmed'] = 1002631
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
                 (q in _REPORT_ITEMS and os.environ.get(_report_switch(q))=='1') or
                 (q==66280 and os.environ.get('OF_SYLPH_LETTER')=='1') or
@@ -3025,7 +3027,8 @@ class EventFlow:
             if (handler, scene) in ((65998, 2), (65999, 1)):
                 options = self.plans.get(handler)['rewards']['optionalItems']
                 if (len(params) != 2 or any(type(x) is not int for x in params)
-                        or params[0] != 1 or not 0 <= params[1] < len(options)):
+                        or params[0] != 1 or not (0 <= params[1] < len(options)
+                            or any(x['itemId'] == params[1] for x in options))):
                     step.notes.append('farm report cancelled or missing a valid reward choice')
                     self._finish(s, step, result=0)
                     return step

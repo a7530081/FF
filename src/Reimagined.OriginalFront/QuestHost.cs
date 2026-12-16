@@ -1987,6 +1987,18 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal Func<IEnumerable<string>>? ShipPartActors { get; init; }
     internal bool LimsaBetrayalTrial { get; init; }
     // The entire rescue chain stays in Middle La Noscea. Never trust a zone supplied by the request.
+    private static bool RescueTrade(JsonObject m,int npc)
+    {
+        static int Int(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1;
+        int item=(Int(m["seq"]),npc) switch { (5,1002630)=>2000356, (255,1002626)=>2000357, _=>0 };
+        if (item==0 || m["items"] is not JsonArray {Count:1} items || items[0] is not JsonObject row ||
+            Int(row["eventItemId"])!=item || Int(row["count"])!=1 ||
+            m["raw"] is not JsonArray raw || raw.Count is not (1 or 3 or 4) || Int(raw[0])!=1 ||
+            (m["cancelled"] is not null && (m["cancelled"] is not JsonValue flag || !flag.TryGetValue<bool>(out var cancelled) || cancelled))) return false;
+        // A short confirmation has no item echo. If present, the echo must match the trade.
+        return raw.Count==1 || (Int(raw[1])==item && Int(raw[2])==1 && (raw.Count==3 || Int(raw[3])==0));
+    }
+
     internal static bool OutsideRescueZone(bool trial, int quest, string operation, Func<int>? territory) =>
         trial && quest == 66002 && operation is "accept" or "emote" or "talk" or "interact" or "hand-over" or "complete"
         && territory?.Invoke() != 134;
@@ -2115,7 +2127,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => e.Quest==65610 && RunService.StrikeEnabled ||
+    private static object Entry(QuestEntry e) => e.Quest==66003 && TradeMulti.On ||
+        e.Quest==65610 && RunService.StrikeEnabled ||
         e.Quest==66894 && RunService.ScoutsEnabled ||
         e.Quest==66335 && RunService.JoinEnabled ||
         e.Quest==66336 && RunService.ManorEnabled || e.Quest==66323 && RunService.FloatingEnabled ||
@@ -2504,6 +2517,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"wrong-betrayal-zone",null,false,false,null,[]),
                         _ when OutsideRescueZone(LimsaRescueTrial, q, name, CurrentTerritory) =>
                             new QuestOutcome(name, q, false, "wrong-rescue-zone", null, false, false, null, []),
+                        "hand-over" when q==66002 && LimsaRescueTrial && !RescueTrade(m,npc) =>
+                            new QuestOutcome(name,q,false,"invalid-rescue-trade",null,false,false,null,[]),
                         "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
                         "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance"), I("eventItem")),

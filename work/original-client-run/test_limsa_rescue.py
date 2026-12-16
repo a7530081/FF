@@ -106,6 +106,10 @@ def test():
                 assert [r['op'] for r in end.rules] == ['complete']
             else:
                 assert not end.rules and not f.open
+        f = flow(seq)
+        assert scenes(talk(f, site)) == [scene]
+        echoed, = ret(f, scene, 1, item, 1, 0).rules
+        assert echoed['raw'] == [1,item,1,0] and echoed['items'][0]['count'] == 1
     print('PASS 66002 trial gates, emote target, three rescues, sack, two distinct trades, cancellation and refusal')
 
 

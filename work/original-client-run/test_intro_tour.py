@@ -722,6 +722,8 @@ for prev, job in ((65644, 3), (65645, 26)):
                       plays == [report] and farm.rules.claims == before and farm.seq(q) == 255
                       and not farm.flow(134).open, (plays, notes(log), farm.rules.claims))
             choice = 0 if job == 3 else size-1
+            if modern:
+                choice = PLAYABLE[q]['rewards']['optionalItems'][choice]['itemId']
             plays, log = farm.talk(134, target, q, lambda *_: [1,choice,11,22])
             check(tag+' explicit reward after retry', plays == [report] and q in farm.mirror.completed
                   and farm.rules.claims == before+[(q,1002626,choice)] and not farm.flow(134).open, (plays, notes(log)))
