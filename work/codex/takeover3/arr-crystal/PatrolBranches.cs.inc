@@ -2,11 +2,10 @@
 void VerifyBranches()
 {
     int completedBranches=0;
-    for(int permutation=0;permutation<6;permutation++)
-    for(int pick=0;pick<5;pick++)
+    for(int permutation=0;permutation<2;permutation++)
     {
         bool leftFirst=permutation%2==0;
-        int northernPick=(permutation/2+pick)%5;
+        int pick=permutation;
         string file = Path.GetFullPath($"branch-{permutation}-{pick}.json");
         R Reload()
         {
@@ -32,32 +31,61 @@ void VerifyBranches()
         Offer(67119,"already-active");
         Offer(67126,"already-active");
         Offer(67127,"prerequisite");
-        long balance;
-        using(var svc = Reload()) balance=svc.GetInventorySnapshot(Op()).Gil;
-        VerifyGate(Reload,67126,leftFirst?1:2,-1);
-        using(var svc = Reload())
-            if(svc.GetInventorySnapshot(Op()).Gil-balance!=517)
-                throw new InvalidDataException("67126 persisted payout");
-        Offer(67126,"already-completed");
+        FinishNorthern(Reload,permutation,pick,false);
         Offer(67119,"already-active");
-        Offer(67127);
-        Offer(67128,"prerequisite");
-        VerifyNorthern(Reload,leftFirst?1:2,northernPick);
-        Offer(67128);
-        Offer(67129,"prerequisite");
-        VerifyObjects(Reload,permutation,pick%4);
-        Offer(67129,"already-active");
-        VerifyCheer(Reload,permutation,pick);
-        Offer(67130,"already-active");
-        Offer(67119,"already-active");
-        int tail = leftFirst ? 67125 : 67132;
-        using(var svc = Reload()) svc.QuestGrant(Op(),[tail]);
         Offer(67133,"prerequisite");
-        using(var svc = Reload()) svc.QuestGrant(Op(),[leftFirst ? 67132 : 67125]);
+        using(var svc=Reload()) svc.QuestGrant(Op(),[67125]);
         Offer(67133);
         Offer(67133,"already-active");
         completedBranches++;
     }
-    if(completedBranches!=30) throw new InvalidDataException("branch coverage");
+    if(completedBranches!=2) throw new InvalidDataException("branch coverage");
 }
 VerifyBranches();
+
+void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
+{
+    int attempt=1+permutation*5+pick;
+    bool leftFirst=permutation%2==0;
+    int northernPick=(permutation/2+pick)%5;
+    void Offer(int id,string? reason=null)
+    {
+        using var svc=Reload();
+        var result=svc.QuestAccept(Op(),id,book.Find(id)!.IssuerNpc);
+        if(result.Accepted!=(reason==null) || result.Reason!=reason)
+            throw new InvalidDataException($"northern {id}: {result.Reason}, expected {reason}");
+    }
+    if(continuous){
+        Offer(67125,"already-completed");
+        Offer(67133,"prerequisite");
+        Offer(67126);
+    }
+    long balance;
+    using(var svc = Reload()) balance=svc.GetInventorySnapshot(Op()).Gil;
+    VerifyGate(Reload,67126,leftFirst?1:2,-1);
+    using(var svc = Reload())
+        if(svc.GetInventorySnapshot(Op()).Gil-balance!=517)
+            throw new InvalidDataException("67126 persisted payout");
+    Offer(67126,"already-completed");
+    Offer(67127);
+    Offer(67128,"prerequisite");
+    VerifyNorthern(Reload,leftFirst?1:2,northernPick);
+    Offer(67128);
+    Offer(67129,"prerequisite");
+    VerifyObjects(Reload,permutation,pick%4);
+    Offer(67129,"already-active");
+    VerifyCheer(Reload,permutation,pick);
+    Offer(67130,"already-active");
+    VerifySpring(Reload,attempt,(attempt-1)%4);
+    Offer(67130,"already-completed");
+    Offer(67132,"prerequisite");
+    VerifyBridge(Reload,attempt,-1);
+    Offer(67131,"already-completed");
+    Offer(67133,"prerequisite");
+    VerifyReturn(Reload,attempt,(attempt-1)%3);
+    Offer(67132,"already-completed");
+    if(continuous){
+        Offer(67133);
+        Offer(67133,"already-active");
+    }
+}

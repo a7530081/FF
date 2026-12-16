@@ -49,7 +49,41 @@ def project():
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if qid == 67125:
+        if qid in (67130,67132):
+            directory, name = ('object-routes','spring') if qid==67130 else ('multi-talk','return')
+            source = read(SOURCE.parent/directory/'verified.json')
+            plan, = [p for p in source['plans'] if p['Id']==qid]
+            evidence[name] = plan
+            require((plan['Prior'],plan['Gil'],plan['Factor']) == (previous,reward['gil'],reward['expFactor'])
+                    and [(s['seq'],s['type']) for s in q['steps']] ==
+                        [(s['Stage'],s['Kind']) for s in plan['Steps']], (qid,'path'))
+            require([(v['itemId'],v['count'],v['hq']) for v in reward['optionalItems']] ==
+                    [(v['Id'],v['Count'],v['Hq']) for v in plan['Options']], (qid,'choices'))
+            for s, expected in zip(q['steps'],plan['Steps'],strict=True):
+                a = expected['Actor']
+                if s['targetEobj']:
+                    site, = source['placements']['67130']['placements']
+                    obj, = s['targetEobj']
+                    require(qid==67130 and site['status']=='candidate' and site['matches']==[[5857545,401,45]]
+                            and (a['Npc'],a['Level'],a['Area'])==(obj['eobjId'],5857545,401)
+                            and obj['levelRows'][0]['levelRow']==5857726, 'spring candidate')
+                    obj['levelRow'] = a['Level']
+                else:
+                    npc, = s['targetEnpc']
+                    require((a['Npc'],a['Level'],a['Area']) ==
+                            (npc['enpcBaseId'],npc['levelRow'],npc['territoryId']), (qid,'actor'))
+        elif qid == 67131:
+            params = {v['instruction']:v.get('value') for v in raw['questParams']}
+            require([params[k] for k in ('QUESTBATTLE0','TERRITORYTYPE0','TERRITORYTYPE1')] == [104,455,401]
+                    and (req['categoryId'],reward['gil'],reward['expFactor'])==(142,1220,400), '67131 battle')
+            require([(s['seq'],s['type']) for s in q['steps']] ==
+                    [(0,'accept'),(1,'interact-eobj'),(2,'interact-eobj'),(3,'talk'),(4,'quest-battle'),(255,'report')]
+                    and [(s['targetEobj'][0]['eobjId'],s['areaRows'][0]['levelRow']) for s in q['steps'][1:3]] ==
+                    [(2005418,5936139),(2005419,5936140)]
+                    and q['steps'][4]['areaRows'][0]['levelRow']==10189383, '67131 points')
+            q['questBattles'] = [104]
+            q['steps'][4]['type'] = 'unresolved'
+        elif qid == 67125:
             plan, = [p for p in read(SOURCE.parent/'eleven-talks/verified.json')['plans'] if p['Id']==qid]
             evidence['visits'] = plan
             require((plan['Prior'],plan['Gil'],plan['Factor']) == (previous[0],reward['gil'],reward['expFactor'])
@@ -190,6 +224,8 @@ def run():
             shutil.copyfile(ROOT / p, tree / p)
         (tree / BOOK / 'complete.json').write_text(json.dumps(dict(quests=rows)), encoding='utf8')
         (tree / 'scoutroute.json').write_text(json.dumps(evidence['plans']), encoding='utf8')
+        for name in ('spring','return'):
+            (tree / f'{name}.json').write_text(json.dumps(evidence[name]), encoding='utf8')
         (tree / 'visits.json').write_text(json.dumps(evidence['visits']), encoding='utf8')
         (tree / 'encounter.json').write_text(json.dumps(evidence['encounter']), encoding='utf8')
         (tree / 'northern.json').write_text(json.dumps(evidence['northern']), encoding='utf8')
@@ -208,7 +244,9 @@ def run():
                                           'hw-base/battle-returns/returns.patch','hw-base/67124-receipts/trail.patch',
                                           'hw-base/encounter-routes/patrolroute.patch',
                                           'hw-base/eleven-talks/ishgardvisits.patch',
-                                          'hw-base/cheer-67129/pay.patch','hw-base/cheer-67129/cheer.patch']:
+                                          'hw-base/cheer-67129/pay.patch','hw-base/cheer-67129/cheer.patch',
+                                          'hw-base/object-routes/highlandobject.patch','hw-base/67131-look/look.patch',
+                                          'hw-base/67131-bridge/bridge.patch','hw-base/67131-payment/payment.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -237,7 +275,8 @@ def run():
         text = text.replace('var book=QuestCatalog.Load', 'try {\nvar book=QuestCatalog.Load', 1)
         branch = Path(__file__).with_name('PatrolBranches.cs.inc').read_text(encoding='utf8')
         branch += Path(__file__).with_name('PatrolFollowups.cs.inc').read_text(encoding='utf8')
-        for part in ('PatrolObjects.cs.inc', 'PatrolBattle.cs.inc', 'PatrolVisits.cs.inc', 'PatrolCheer.cs.inc'):
+        for part in ('PatrolObjects.cs.inc', 'PatrolBattle.cs.inc', 'PatrolVisits.cs.inc', 'PatrolCheer.cs.inc',
+                     'PatrolSpring.cs.inc', 'PatrolBridge.cs.inc', 'PatrolReturn.cs.inc'):
             branch += '\n' + Path(__file__).with_name(part).read_text(encoding='utf8') + '\n'
         anchor = 'foreach(var p in paths){'
         require(text.count(anchor) == 1, 'probe loop')
@@ -255,10 +294,13 @@ def run():
                 if(next.Accepted!=end || (!end && next.Reason!="prerequisite"))
                     throw new InvalidDataException($"67121 after {stage}: {next.Reason}");
             }""")
+        seed = 'path.Prior.Where(x=>x!=missing).ToArray()'
+        require(text.count(seed)==1, 'initial prerequisites')
+        text = text.replace(seed, 'path.Id==67120 && missing==0 ? new[]{67118,67119} : '+seed)
         # Insert after the last reopened service is disposed, inside the patrol's step loop.
         boundary = '        }\n    }\n}\n// Test-only prerequisite snapshots.'
         require(text.count(boundary)==1, 'patrol end')
-        text = text.replace(boundary,'        }\n        if(end && path.Id==67120){VerifyTrades(Open,serial,order,pick);VerifyRescue(Open,serial,order,pick%4);handoffs++;}\n    }\n}\n// Test-only prerequisite snapshots.')
+        text = text.replace(boundary,'        }\n        if(end && path.Id==67120){VerifyTrades(Open,serial,order,pick);VerifyRescue(Open,serial,order,pick%4);FinishNorthern(Open,order,pick,true);handoffs++;}\n    }\n}\n// Test-only prerequisite snapshots.')
         text += '\n} catch(Exception e) { Console.Error.WriteLine(e); Environment.ExitCode=1; }\n'
         (probe / 'Program.cs').write_text(text, encoding='utf8')
         (probe / 'probe.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
@@ -272,14 +314,14 @@ def run():
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 30 synthetic branch replays to 67130 and 30 patrol handoffs through 67125 with synthetic victory/return')
+        print('PASS 30 continuous synthetic 67120..67132 handoffs to 67133 after seeded 67118/67119')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects and 67129 targets')
+        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67132 handoffs')
     elif not sys.argv[1:]:
         run()
     else:
