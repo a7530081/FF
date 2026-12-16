@@ -957,6 +957,11 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     Need(manorMaps.RegisterInstance(1045,"w1fa","Ifrit"),"Ifrit terrain");
     Need(manorMaps.RegisterInstance(1039,"f1r1","Toto-Rak"),"Toto terrain");
     Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"continuous manor terrain");
+    Need(File.Exists(Path.Combine(root,"data/original-client/duties/cfc-8.json")) &&
+        File.Exists(Path.Combine(root,"data/original-client/spawns/encounters/1041.json")) &&
+        !File.Exists(Path.Combine(root,"data/original-client/spawns/1041.json")) &&
+        manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"continuous Bray data or terrain");
+    var continuousBray=LoadBrayProbe();
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
@@ -992,6 +997,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckCoast(job,catalog,reopen);
         CheckEgg(job,catalog,reopen);
         CheckDesert(job,order,catalog,reopen);
+        CheckBray(job,order,catalog,continuousBray,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2162,18 +2168,24 @@ var ice=stone11Field.Spawns.Single(x=>x.InstanceId==4001014);
 var entry11=stone11Catalog.Duties[11].Entrance!;
 Need(!dutyData.Duties.ContainsKey(11) && !stone11Catalog.Duties.ContainsKey(8) && ice.BNpcNameId==1680 && ice.BNpcBaseId==1455 &&
     Reimagined.Server.FieldTerritory.Stand(stone11Field.Map.Collision,new((float)entry11[0],(float)entry11[1],(float)entry11[2]))!=null,"Vigil ground and spawn");
-var brayCatalog=DutyCatalog.Load(dutyRoot,false,true);
-var brayField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1041],root,[],
-    datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1041.json"));
-var brayBosses=brayField.Spawns.Where(x=>x.BNpcNameId==1279).OrderBy(x=>x.InstanceId).ToArray();
-Need(!dutyData.Duties.ContainsKey(8) && !brayCatalog.Duties.ContainsKey(6) &&
-    brayBosses.Select(x=>(x.InstanceId,x.BNpcBaseId)).SequenceEqual([(3977791L,428),(3977798L,429),(3992822L,989)]),
-    "three Bray placements");
-var brayExit=brayCatalog.Duties[8].Exit!;
-double ExitDistance(Reimagined.Server.FieldSpawn x)=>System.Numerics.Vector3.Distance(x.Home,
-    new((float)brayExit[0],(float)brayExit[1],(float)brayExit[2]));
-Need(ExitDistance(brayBosses[0])<20 && brayBosses.Skip(1).All(x=>ExitDistance(x)>200),"upper chamber");
-Console.WriteLine($"Bray field {brayField.Spawns.Count} exit distances {string.Join(",",brayBosses.Select(ExitDistance))}");
+var brayProbe=LoadBrayProbe();
+(DutyCatalog Catalog,Reimagined.Server.FieldSpawn[] Bosses) LoadBrayProbe()
+{
+    var folder=Path.Combine(root,"data/original-client/duties");
+    var brayCatalog=DutyCatalog.Load(folder,false,true);
+    var brayField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1041],root,[],
+        datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1041.json"));
+    var brayBosses=brayField.Spawns.Where(x=>x.BNpcNameId==1279).OrderBy(x=>x.InstanceId).ToArray();
+    Need(!DutyCatalog.Load(folder).Duties.ContainsKey(8) && !brayCatalog.Duties.ContainsKey(6) &&
+        brayBosses.Select(x=>(x.InstanceId,x.BNpcBaseId)).SequenceEqual([(3977791L,428),(3977798L,429),(3992822L,989)]),
+        "three Bray placements");
+    var brayExit=brayCatalog.Duties[8].Exit!;
+    double ExitDistance(Reimagined.Server.FieldSpawn x)=>System.Numerics.Vector3.Distance(x.Home,
+        new((float)brayExit[0],(float)brayExit[1],(float)brayExit[2]));
+    Need(ExitDistance(brayBosses[0])<20 && brayBosses.Skip(1).All(x=>ExitDistance(x)>200),"upper chamber");
+    Console.WriteLine($"Bray field {brayField.Spawns.Count} exit distances {string.Join(",",brayBosses.Select(ExitDistance))}");
+    return (brayCatalog,brayBosses);
+}
 var manorField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1040],root,[],
     datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1040.json"));
 var manorBoss=manorField.Spawns.Single(x=>x.BNpcNameId==422);
@@ -3650,14 +3662,14 @@ static void WalkCastrum(Reimagined.Combat.TerritoryCollision terrain,System.Nume
     }
 }
 
-void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long> held,Action<long,int,int> recordKill,bool continuousManor=false)
+void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long> held,Action<long,int,int> recordKill,bool continuousDungeon=false)
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousManor && territoryId==1040);
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041);
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
-    var nonce=content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
+    var nonce=content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
     long clock=3;
     // Stage at each arena with the same encounter roster as the opt-in host.
     // No encounter order, navigation or native director completion is inferred.
@@ -4750,14 +4762,17 @@ void CheckStone11(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Vigil persisted");
 }
 
-void CheckBray(string job,string order,QuestCatalog trial)
+void CheckBray(string job,string order,QuestCatalog trial,
+    (DutyCatalog Catalog,Reimagined.Server.FieldSpawn[] Bosses) probe,Func<RunService>? resume=null)
 {
     const int id=66368,bray=1006268,npc=1006266;
-    var s=Fresh(job,trial,oldTable,true);
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    var (brayCatalog,brayBosses)=probe;
+    var s=Reopen();
     var host=new DutyHost(brayCatalog,s,_=>Op(),_=>{},()=>
     {
         var snap=s.GetQuestSnapshot(Op());
-        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),
             (137,-334.596,69.696,153.814,0.0));
     });
     long tick=0;
@@ -4791,21 +4806,44 @@ void CheckBray(string job,string order,QuestCatalog trial)
     Need(host.Active!.BossDown(final.BNpcNameId)!=null,"Bray rejects name only");
     void Defeat(long site,int nameId,int basis) =>
         result=host.OnInstanceDefeat(1041,nameId,false,++tick,site,basis);
-    if(order=="agm") FightTrial(s,job,host.Active!,8,[],Defeat);
+    if(resume!=null || order=="agm") FightTrial(s,job,host.Active!,8,[],Defeat,continuousDungeon:resume!=null);
     else Defeat(final.InstanceId,final.BNpcNameId,final.BNpcBaseId);
     var award=JsonSerializer.SerializeToNode(result)!;
     Need((string?)award["action"]=="award" && (int)award["cfc"]! ==8 && Credit() && !Credit() && Seq()==4 &&
         host.OnInstanceDefeat(1041,1279,false,++tick,final.InstanceId,428)==null,"one Bray award");
     var exit=Duty("leave");
-    Need((int)exit["returnTerritory"]! ==137 && (double)exit["x"]! ==-334.596 && !Credit(),"Bray return");
-    s=Fresh(job,trial,oldTable,true);
+    Need((int)exit["returnTerritory"]! ==137 && (double)exit["x"]! ==-334.596 &&
+        (double)exit["y"]! ==69.696 && (double)exit["z"]! ==153.814 && (double)exit["rot"]! ==0 &&
+        host.Active==null && !Credit() && (string?)Duty("leave")["reason"]=="not-in-duty","Bray return");
+    s=Reopen();
+    Need(Seq()==4,"Bray credit after reload");
     No(s.QuestHandOver(Op(),id,npc),"debrief first");
     Yes(s.QuestTalk(Op(),id,bray),"get cheese");
     Need(Seq()==255 && s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Counters["UI8BH"]==1,"one cheese");
     No(s.QuestComplete(Op(),id,npc,0),"cheese trade first");
     Yes(s.QuestHandOver(Op(),id,npc),"cheese delivery");
+    s=Reopen();
+    // A cancelled reward can be reopened. The second confirmation must not debit again.
+    // QuestRules.View exposes trade confirmations only for a subset of quests.
+    QuestProgress Pending()=>s.GetCharacter("test-owner","test-character").Career.ClientQuests!.Active[id];
+    var confirmed=Pending();
+    Need(confirmed.Seq==255 && confirmed.ReportTradeConfirmed==npc,"Bray delivery persisted");
+    var before=s.GetInventorySnapshot(Op());
+    Yes(s.QuestHandOver(Op(),id,npc),"reopen cheese reward");
+    s=Reopen();
+    Need(JsonSerializer.Serialize(Pending())==JsonSerializer.Serialize(confirmed) &&
+        JsonSerializer.Serialize(s.GetInventorySnapshot(Op()))==JsonSerializer.Serialize(before),
+        "reopening Bray reward changed quest or inventory");
     Yes(s.QuestComplete(Op(),id,npc,0),"cheese report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"cheese persisted");
+    s=Reopen();
+    CheckSavedReward(s,trial,id,before,0);
+    var paid=s.GetInventorySnapshot(Op());
+    No(s.QuestHandOver(Op(),id,npc),"delivery after cheese reward");
+    No(s.QuestComplete(Op(),id,npc,0),"duplicate cheese reward");
+    Need(JsonSerializer.Serialize(Reopen().GetInventorySnapshot(Op()))==JsonSerializer.Serialize(paid),
+        "duplicate Bray reward changed inventory");
+    Need((resume==null?Fresh(job,plain,oldTable,true):resume()).GetQuestSnapshot(Op()).Completed.Contains(id),"cheese persisted");
+    Console.WriteLine($"PASS Bray {job} {order} field={resume!=null || order=="agm"} return=137");
 }
 
 void CheckDesert(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
@@ -10710,7 +10748,7 @@ void ManorRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=nul
         Need(site==placement && name==nameId && basis==basisId,"Manor exact final");
         var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,name,false,++tick,site,basis));
         Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==3,"Manor award once");
-    },continuousManor:resume!=null);
+    },continuousDungeon:resume!=null);
     Need(!Returned() && !Report(),"no return from inside");
     zone=148;
     Need(!Returned(),"exit first");
@@ -16689,7 +16727,7 @@ try
             CheckCoast(job,coastTrial);
             CheckEgg(job,eggTrial);
             CheckDesert(job,order,desertTrial);
-            CheckBray(job,order,brayTrial);
+            CheckBray(job,order,brayTrial,brayProbe);
             CheckVineyard(job,order,wineTrial);
             CheckCoastFeast(job,order,coastFeastTrial);
             CheckTitan(job,order,titanQuest);
