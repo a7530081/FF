@@ -1012,6 +1012,89 @@ foreach (var job in new[]{"MRD","ACN"})
                 NextCity(66214,1000100,1001353,131103,1141020,new TownLocation(132,29.038,-19.028,105.486,0),130);
                 Cave(66196,3,130,140,1001353,3146810,13,17,(130,1004621,4088929,2),(140,1002285,3921235,3));
                 Need(new[]{65781,66212,66213,66214,66196}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"opening dungeons persisted");
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"camp-"+token),
+                    [66154],_=>{}),original);
+                route=Reload();
+                Stage(route.QuestAccept(Op(),66045,1001353),1);
+                Stage(route.QuestTalk(Op(),66045,1004603),255);
+                route=Reload();
+                town=212;
+                No(route.QuestAccept(Op(),66046,1003783),"camp before Scions");
+                Need(!VisitOk(66045,"complete",1005012,255),"Scions missing choice");
+                var scion=Visit(66045,"complete",1005012,255,variant?0:3552);
+                Need((bool)scion["accepted"]!,"Scions report "+scion["reason"]);
+                route=Reload();
+                Stage(route.QuestAccept(Op(),66046,1003783),1);
+                No(route.QuestTalk(Op(),66046,1005119),"reminder cannot count as briefing");
+                Stage(route.QuestTalk(Op(),66046,1005015),255);
+                route=Reload();
+                town=145;
+                Need(VisitOk(66046,"complete",1003929,255),"camp arrival");
+                var desk54=new System.Numerics.Vector3(-378.6526f,-55.7717f,106.7979f);
+                System.Numerics.Vector3[] sites54=[new(-341.8008f,-37.6058f,243.4504f),
+                    new(-335.1472f,-37.2144f,242.2197f),new(-335.7137f,-37.3806f,245.3222f)];
+                feet=desk54;
+                QuestHost CampHost()
+                {
+                    route=Reload();
+                    return new QuestHost(route,_=>Op(),_=>{},_=>{}){CurrentTerritory=()=>town,
+                        RecoveryTrial=true,StationEventEnemies=true,FieldPosition=()=>feet,OreActors=()=>actors};
+                }
+                var camp=CampHost();
+                bool Inspect(string action,int stage,int actor,int site,int scene,int amount=3)
+                {
+                    var req=new JsonObject {["type"]="quest-op",["questId"]=66154,["op"]=action,["seq"]=stage,
+                        ["npc"]=actor,["instance"]=site,["scene"]=scene,["choice"]=-1};
+                    if(action=="hand-over")
+                    {
+                        req["raw"]=new JsonArray(1);
+                        req["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000399,["count"]=amount});
+                    }
+                    var reply54=Reply(camp.Handle(req)!);
+                    return (bool)reply54["accepted"]!;
+                }
+                Need(Inspect("accept",0,1003929,3967311,0),"recovery offer");
+                No(route.QuestAccept(Op(),66155,1003929),"letter before recovery");
+                actors=["qq66154.1.4100865.1","qq66154.1.4100866.1"];
+                foreach(var mob in actors)
+                {
+                    camp.OnEnemyDefeated(1177,"camp"+mob,mob);
+                    camp=CampHost();
+                }
+                Need(!route.QuestFieldSpawns(Op()).Any(x=>x.QuestId==66154) &&
+                    route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66154).Seq==1,"defeat alone cannot recover");
+                foreach(var key in order)
+                {
+                    int i="agm".IndexOf(key);
+                    feet=sites54[i];
+                    bool Take()=>Inspect("talk",1,1003942+i,3975199+i,0);
+                    Need(Take(),"inspect site "+i);
+                    camp=CampHost();
+                    Need(!Take(),"duplicate site "+i);
+                }
+                feet=desk54;
+                bool Submit(int n)=>Inspect("hand-over",255,1003929,3967311,19,n);
+                bool Claim()=>Inspect("complete",255,1003929,3967311,20);
+                Need(!Claim() && !Submit(2) && Submit(3),"three required");
+                camp=CampHost();
+                Need(!Submit(3) && Claim() && !Claim(),"recovery claim once");
+                route=Reload();
+                Stage(route.QuestAccept(Op(),66155,1003929),1);
+                Stage(route.QuestHandOver(Op(),66155,1003964),2);
+                int interviews=0;
+                foreach(var key in order)
+                {
+                    int target=1003965+"agm".IndexOf(key);
+                    Stage(route.QuestTalk(Op(),66155,target),++interviews==3?3:2);
+                    route=Reload();
+                    No(route.QuestTalk(Op(),66155,target),"duplicate interview");
+                }
+                Stage(route.QuestTalk(Op(),66155,1003964),255);
+                Need(!VisitOk(66155,"complete",1003929,255) && VisitOk(66155,"complete",1003929,255,variant?2697:0),
+                    "explicit interview reward");
+                route=Reload();
+                Need(new[]{66045,66046,66154,66155}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"camp persistence");
+                Console.WriteLine($"PASS 66045 through 66155 {job} {order}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})

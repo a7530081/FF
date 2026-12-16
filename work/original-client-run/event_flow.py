@@ -3024,7 +3024,7 @@ class EventFlow:
                 return step
             # Farm reports return a confirmation and a chosen item before the quest tail.
             # Neither renderer may substitute item zero for a missing selection.
-            if ((handler, scene) in ((65998, 2), (65999, 1), (65933, 2), (65939, 18), (65949, 12), (66210, 1)) or
+            if ((handler, scene) in ((65998, 2), (65999, 1), (65933, 2), (65939, 18), (65949, 12), (66210, 1), (66045, 3), (66155, 8)) or
                     ((handler, scene) == (66004, 4) and os.environ.get('OF_LIMSA_TOOLS') == '1')):
                 options = self.plans.get(handler)['rewards']['optionalItems']
                 if (len(params) != 2 or any(type(x) is not int for x in params)
@@ -4799,6 +4799,16 @@ class EventFlow:
                 s.ctx.update(quest=qid,seq=255)
                 self._scene_begin(s,step,reminder,'talk')
                 return
+        if qid==66046 and act['seq']==1 and base==1005119 and self.scene_docs is not None:
+            reminder=self.scene_docs.interaction(qid,1,actor_id=base,trigger='talk')
+            if (self.table.territory==212 and s.target==((1<<32)|4170096) and reminder
+                    and reminder.get('completesStep') is False and reminder.get('headScene')==2
+                    and [(sc['scene'],sc['role']) for sc in reminder['scenes']]==[(2,'talk')]):
+                s.ctx.update(quest=qid,seq=1)
+                self._scene_begin(s,step,reminder,'talk')
+            else:
+                self._finish(s,step)
+            return
         who = {n['enpcBaseId'] for n in (st or {}).get('targetEnpc', [])}
         it = scene_interaction(self.scene_docs, qid, st, base) if self.scene_docs is not None and base in who else None
         if qid == 66001 and act['seq'] == 1:

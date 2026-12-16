@@ -94,8 +94,37 @@ def test():
     print('PASS 66154 six recovery orders, wrong sites, duplicate after reload, trade confirmation and reward retry')
 
 
+def camp_reports():
+    from test_sastasha_quest import flow as visit
+    def play(f,q,site):
+        return scenes(f.on_talk((1<<32)|site,q))
+    def answer(f,q,scene,*params):
+        return f.on_scene_return(q,scene,0,[*params,0,0]).rules
+    for q,zone,site,scene,items in ((66045,212,4147225,3,(3550,3552,3547,5824)),
+                                   (66155,145,3967311,8,(2697,2685,5824))):
+        for pick in (*range(len(items)),*items):
+            f=visit(zone,255,(),18,q)
+            for values in ((0,), (1,), (1,len(items)), (1,99999)):
+                assert play(f,q,site)==[scene], (q,values)
+                assert not answer(f,q,scene,*values) and not f.open, (q,values)
+            assert play(f,q,site)==[scene]
+            op,=answer(f,q,scene,1,pick)
+            assert (op['op'],op['choice'])==('complete',pick)
+    f=visit(212,1,(66045,),18,66046)
+    assert play(f,66046,4170096)==[2]
+    assert not answer(f,66046,2) and not f.open
+    assert play(f,66046,4148852)==[1]
+    op,=answer(f,66046,1)
+    assert (op['op'],op['npc'])==('talk',1005015)
+    f=visit(145,255,(66045,),18,66046)
+    assert play(f,66046,3967311)==[3]
+    assert answer(f,66046,3,1)[0]['op']=='complete'
+    print('PASS camp report choices, reminder and no-choice completion')
+
+
 if __name__=='__main__':
     with patch.dict(os.environ,SW,clear=True):
         test()
+        camp_reports()
         os.environ.update(OF_QUEST_VARS='1',OF_QUEST_TRADE_MULTI='1')
         test()
