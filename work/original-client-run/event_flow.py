@@ -3187,11 +3187,17 @@ class EventFlow:
                 if handler==66110 and scene==24 and list(params) not in ([1],[1,0],[1,0xffffffff]):
                     self._finish(s,step,result=0)
                     return step
-                if handler in _CAMP_ROUTES and ((handler==66158 and scene==2 and params)
-                        or (scene==17 and len(params)!=2)):
-                    self._finish(s,step,result=0)
-                    return step
-                if handler==66156 and ((scene==5 and params) or (scene==16 and len(params)!=2)):
+                if (handler, scene) in ((66156, 16), (66157, 17), (66158, 17)):
+                    # Keep the host contract index-only even when the UI echoes an item ID.
+                    options = self.plans.get(handler)['rewards']['optionalItems']
+                    ids = [item['itemId'] for item in options]
+                    if (len(params) != 2 or any(type(v) is not int for v in params)
+                            or params[0] != 1 or not (0 <= params[1] < len(ids) or ids.count(params[1]) == 1)):
+                        self._finish(s, step, result=0)
+                        return step
+                    if not 0 <= params[1] < len(ids):
+                        params = [1, ids.index(params[1])]
+                if (handler, scene) in ((66158, 2), (66156, 5)) and params:
                     self._finish(s,step,result=0)
                     return step
                 self._scene_apply(s, step, s.ctx['run'].on_return(scene, list(params)))

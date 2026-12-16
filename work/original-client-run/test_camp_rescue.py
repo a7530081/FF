@@ -42,6 +42,19 @@ def scenes(step):
 
 
 def test():
+    for q,scene,options in ((66157,17,(3332,3334,5824)),(66158,17,(3784,3788,5825))):
+        for index,item in enumerate(options):
+            for pick in (index,item):
+                f=flow(q,255)
+                assert scenes(f.on_talk((1<<32)|3967311,q))==[scene]
+                op,=f.on_scene_return(q,scene,0,[1,pick,0,0]).rules
+                assert (op['op'],op['choice'])==('complete',index),(q,pick,op)
+                assert not f.on_scene_return(q,scene,0,[1,pick,0,0]).rules
+        for bad in ([1],[0,0],[1,3],[1,-1],[1,99999],[1,True],[1,0,1]):
+            f=flow(q,255)
+            assert scenes(f.on_talk((1<<32)|3967311,q))==[scene]
+            assert not f.on_scene_return(q,scene,0,[*bad,0,0]).rules and not f.open,(q,bad)
+            assert f.mirror.active[q]['seq']==255
     for q in (66157,66158):
         for key in [*SW,'OF_QUEST_VARS_SEED']:
             if key in ('OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_TRADE_MULTI') and q==66157:
