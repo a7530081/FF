@@ -446,6 +446,12 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} requires fork scenes, object checks and quest variables");
                 continue;
             }
+            if (id is >=67116 and <=67119 && (!QuestRules.HwGatewayEnabled(id) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json"))))
+            {
+                say($"QUEST TRIAL: {id} requires offline HW gateway scenes and quest variables");
+                continue;
+            }
             if (id is 65962 or 65963 && (!QuestRules.BanquetEnabled(id) ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",id+".json"))))
             {

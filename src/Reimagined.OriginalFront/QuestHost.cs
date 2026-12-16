@@ -434,6 +434,77 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
     }
 
+    // Offline only. Scene order and the two travel handoffs remain unverified in the client.
+    internal bool HwGatewayTrial { get; init; }
+
+    // Only a trusted arrival callback can supply the journey key. Never route this via Handle.
+    internal bool HwGatewayArrival(int id,string token) =>
+        HwGatewayTrial && id is 67116 or 67119 && QuestRules.HwGatewayEnabled(id) &&
+        CurrentTerritory?.Invoke() is {} zone && zone==(id==67116 ? 418 : 397) &&
+        !string.IsNullOrEmpty(token) && runs.HwArrive(op("hw-arrive"),id,token,zone).Accepted;
+
+    private QuestOutcome HwGatewayOp(int q,string action,JsonObject m)
+    {
+        QuestOutcome Reject()=>new(action,q,false,"invalid-hw-gateway-site",null,false,false,null,[]);
+        int I(string key)=>(int?)m[key]??0;
+        if (!HwGatewayTrial || !QuestRules.HwGatewayEnabled(q) || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone is 155 or 397 ? FieldPosition?.Invoke() : TownPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || I("result")!=1 || m["seq"]==null || m["scene"]==null ||
+            I("action")!=0 || I("emote")!=0 || I("eobj")!=0 || I("eventAction")!=0 ||
+            I("eventItem")!=0 || m["items"]!=null || m["token"]!=null) return Reject();
+        int seq=I("seq"),npc=I("npc"),row=I("instance"),scene=I("scene"),choice=I("choice");
+        if (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==q && e.Seq==seq))
+            return Reject();
+        if (action=="accept")
+        {
+            if ((int?)m["previousScene"]!=(q==67117 ? 1 : 0) ||
+                m["raw"] is not JsonArray {Count:1} offer || (int?)offer[0]!=1) return Reject();
+        }
+        else if (action=="complete")
+        {
+            if (m["choice"]==null || (q==67116 && (int?)m["previousScene"]!=15) ||
+                !(q switch {67117=>choice is >=0 and <5,67118=>choice is >=0 and <4,_=>choice==-1}) ||
+                m["raw"] is not JsonArray {Count:2} reward || (int?)reward[0]!=1 ||
+                (int?)reward[1]!=Math.Max(choice,0)) return Reject();
+        }
+        else if (m["raw"] is not (null or JsonArray {Count:0})) return Reject();
+        System.Numerics.Vector3? site=(q,action,zone,seq,npc,row,scene) switch
+        {
+            (67116,"accept",395,0,1010925,5579171,1)=>new(-1.408f,0.015f,-0.052f),
+            (67116,"talk",395,1,1012308,5851848,2)=>new(-3.099f,0,2.832f),
+            (67116,"talk",155,2,1012309,5851901,5)=>new(-163.878f,304.154f,-333.052f),
+            (67116,"scene-finished",155,3,1012309,5851901,8) when I("listenerRow")==6=>new(-163.878f,304.154f,-333.052f),
+            (67116,"talk",418,4,1012310,5851858,12)=>new(-10.266f,1.279f,83.425f),
+            (67116,"complete",419,255,1012313,5851870,16)=>new(15.617f,16.007f,-6.487f),
+            (67117,"accept",433,0,1013036,5852953,2)=>new(-0.212f,0,7.355f),
+            (67117,"talk",419,1,1012316,5853005,7)=>new(12.156f,16.01f,-6.99f),
+            (67117,"talk",419,2,1012317,5853030,13)=>new(-4.349f,27.754f,-148.272f),
+            (67117,"talk",419,3,1012180,5840614,19)=>new(-174.169f,-12.556f,-21.556f),
+            (67117,"complete",418,255,1012323,5853039,26)=>new(-50.19f,8.059f,15.481f),
+            (67118,"accept",418,0,1012323,5853039,1)=>new(-50.19f,8.059f,15.481f),
+            (67118,"talk",418,1,1011192,5581899,7)=>new(88.396f,15.091f,31.296f),
+            (67118,"talk",433,2,1013033,5852947,14)=>new(0.004f,0.022f,3.727f),
+            (67118,"complete",433,255,1013036,5852953,19)=>new(-0.212f,0,7.355f),
+            (67119,"accept",433,0,1012328,5853072,1)=>new(1.755f,0.003f,-9.747f),
+            (67119,"talk",418,1,1012331,5857233,2)=>new(-163.428f,2.171f,-5.488f),
+            (67119,"scene-finished",418,2,1012331,5857233,4) when I("listenerRow")==2=>new(-163.428f,2.171f,-5.488f),
+            (67119,"talk",397,3,1012333,5856573,7)=>new(481.431f,225.002f,793.149f),
+            (67119,"complete",397,255,1011231,5787359,8)=>new(503.105f,217.945f,790.249f),
+            _=>null
+        };
+        if (site is not {} pos || !(System.Numerics.Vector3.DistanceSquared(feet,pos)<=1)) return Reject();
+        return action switch
+        {
+            "accept"=>runs.QuestAccept(op("quest-accept"),q,npc),
+            "talk" when (q,seq) is (67116,2) or (67119,1)=>runs.HwDepart(op("hw-depart"),q,npc,row,zone),
+            "talk"=>runs.QuestTalk(op("quest-talk"),q,npc),
+            "scene-finished" when runs.HwJourney(op("hw-journey"),q) is {} token=>
+                runs.HwDispatch(op("hw-dispatch"),q,token,zone,q==67116 ? 418 : 397,I("listenerRow")),
+            "complete"=>runs.QuestComplete(op("quest-complete"),q,npc,choice),
+            _=>Reject()
+        };
+    }
+
     internal bool BanquetTrial { get; init; }
 
     private bool BanquetSite(int q,string action,JsonObject m)
@@ -2200,6 +2271,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-fork-site",null,false,false,null,[]),
                         "interact" when q is >=65957 and <=65960 => runs.ForkScene(op("fork-scene"),q,I("eobj"),
                             I("instance"),I("eventAction"),(int?)m["previousScene"]??-1,I("scene")),
+                        _ when q is >=67116 and <=67119 && name!="abandon" => HwGatewayOp(q,name,m),
                         _ when q is 65962 or 65963 && name!="abandon" && !BanquetSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-banquet-site",null,false,false,null,[]),
                         "interact" when q==65962 => runs.BanquetScene(op("banquet-scene"),I("eobj"),I("instance"),

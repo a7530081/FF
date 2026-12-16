@@ -993,8 +993,11 @@ public sealed partial class RunService
         {
             foreach (var it in q.Rewards.Items.Concat(pick >= 0 ? [optional[pick]] : []))
             {
+                if (q.IsTrial && q.Id is 67117 or 67118 &&
+                    (itemRules.Items.Find(it.ItemId) is not {} gear || (it.Hq && !gear.CanHq)))
+                    return Refuse("complete", questId, "hw-reward-unavailable");
                 if (itemRules.Items.Find(it.ItemId) is null) { notes.Add($"reward item {it.ItemId} is not in items.json: skipped"); continue; }
-                var r = itemRules.Add(inv, it.ItemId, it.Count);
+                var r = itemRules.Add(inv, it.ItemId, it.Count, it.Hq);
                 if (!r.Accepted) return Refuse("complete", questId, "reward-" + r.Reason);
                 Merge(r); granted.Add(it);
             }

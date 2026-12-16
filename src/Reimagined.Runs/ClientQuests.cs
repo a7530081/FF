@@ -63,7 +63,11 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
 
 public sealed record QuestEnemyPlacement(int TerritoryId, int BNpcBaseId, double X, double Y, double Z, double Yaw);
 
-public sealed record QuestRewardItemDef(int ItemId, int Count);
+public sealed record QuestRewardItemDef(int ItemId, int Count)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Hq { get; init; }
+}
 
 public sealed record QuestRewardDef(long Gil, int ExpFactor, IReadOnlyList<QuestRewardItemDef> Items, IReadOnlyList<QuestRewardItemDef> OptionalItems);
 
@@ -418,7 +422,11 @@ public sealed class QuestCatalog
             int[] QInts(string n, string k) => q.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array
                 ? a.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : x.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0).Where(x => x > 0).ToArray() : [];
             var rw = q.GetProperty("rewards");
-            QuestRewardItemDef[] Items(string n) => rw.GetProperty(n).EnumerateArray().Select(i => new QuestRewardItemDef(i.GetProperty("itemId").GetInt32(), i.GetProperty("count").GetInt32())).ToArray();
+            var hwReward = q.GetProperty("questId").GetInt32() is 67117 or 67118 &&
+                q.TryGetProperty("trial",out var hwTrial) && hwTrial.ValueKind==JsonValueKind.Object;
+            QuestRewardItemDef[] Items(string n) => rw.GetProperty(n).EnumerateArray().Select(i =>
+                new QuestRewardItemDef(i.GetProperty("itemId").GetInt32(), i.GetProperty("count").GetInt32())
+                { Hq = hwReward && i.TryGetProperty("hq",out var hq) && hq.ValueKind==JsonValueKind.True }).ToArray();
             defs.Add(new QuestDef(q.GetProperty("questId").GetInt32(), q.GetProperty("name").GetString() ?? "", q.GetProperty("level").GetInt32(),
                 req.GetProperty("categoryName").GetString() ?? "", req.TryGetProperty("startClassJobId", out var sc) && sc.ValueKind == JsonValueKind.Number ? sc.GetInt32() : 0,
                 req.GetProperty("previous").EnumerateArray().Select(p => p.GetInt32()).ToArray(), req.GetProperty("previousJoin").GetString() ?? "all",
@@ -511,6 +519,8 @@ public sealed class QuestProgress
     public int FlowerTrades { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public BridgeDefense? BridgeAttempt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public HwTransfer? GatewayTransfer { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool BridgeReturned { get; set; }
     public bool CouncilConfirmed { get; set; }
@@ -1252,6 +1262,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id==65618 && q.IsTrial && !ScholarReady(q)) return "scholar-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
         if (q.Id==65620 && q.IsTrial && !IceReady(q)) return "ice-unavailable";
+        if (q.IsTrial && q.Id is >=67116 and <=67119 && !HwGatewayReady(q)) return "hw-gateway-unavailable";
         if (q.Id==70127 && !BridgeReady(q)) return "bridge-unavailable";
         if (q.Id==65905 && q.IsTrial && !RiftReady(q)) return "rift-unavailable";
         if (q.Id==65902 && q.IsTrial && !TowerReady(q)) return "tower-unavailable";
@@ -2311,6 +2322,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         }
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || (p.Seq,npc) is not ((2,1009996) or (3,1010054))))
             return (false,"invalid-ice-talk",null);
+        if (q.IsTrial && q.Id is >=67116 and <=67119 && (!HwProgress(q,p) ||
+            q.Step(p.Seq) is not {Type:"talk"} hwTalk || !hwTalk.TargetNpcs.Contains(npc)))
+            return (false,"invalid-hw-talk",null);
         if (q.Id==70127 && (!BridgeReady(q) || p.Seq!=3 || npc!=1010978 || !p.BridgeReturned || !BridgeWon(p)))
             return (false,"bridge-return-required",null);
         if (q.Id==65905 && q.IsTrial && (!RiftReady(q) || p.Seq!=1 || npc!=1010879 ||
@@ -3057,6 +3071,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.IsTrial && q.Id is >=67116 and <=67119 && (!HwProgress(q,p) || p.Seq!=255 || npc!=q.ReceiverNpc))
+            return "invalid-hw-report";
         if (q.Id==65906 && (FlowersOn || p.FlowersTrial) && (!FlowersReady(q) || !p.FlowersTrial ||
             p.Seq!=255 || npc!=1010930 || p.FlowerTrades!=2 || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
             p.Counters.GetValueOrDefault("UI8BL")!=0)) return "flowers-delivery-required";

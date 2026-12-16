@@ -6,6 +6,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using static Reimagined.Runs.StationObjectives;
 
+// Surface failures in suite logs without an unhandled-exception dialog in workers or parent.
+try
+{
 if(args.Length==3 && args[2]=="--uldah-stone")
 {
     StoneFieldCheck.Run(Path.GetFullPath(args[0]),Path.GetFullPath(args[1]));
@@ -481,6 +484,7 @@ if(limsaBattleOnly && args[2]=="--unrest")
 if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    Need(manorMaps.FieldMaps.ContainsKey(155),"Frost requires field 155. Check state/conversion-cache/territories before replay.");
     int variant=args[2]=="--frost" ? 0 : 4;
     int end=variant+4;
     for(variant+=frostOffset;variant<end;variant+=frostStride)
@@ -511,6 +515,7 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         ForkRun(pair.Item1,variant);
         BanquetRun(pair.Item1,variant);
         HopeRun(pair.Item1);
+        GatewayRun(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6907,6 +6912,141 @@ void CouncilRun(string job,int index)
         Console.WriteLine($"PASS Council {job} through 69423 choice={pick}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+// Synthetic journey acknowledgements only. Scene chains and transit rows remain live hypotheses.
+void GatewayRun(string job,int index)
+{
+    int[] ids=[67116,67117,67118,67119];
+    string[] keys=["OF_HW_GATEWAY","OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_SCENES_NEW"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE")
+        .ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",ids));
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"gateway-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                var disabled=Read(key);
+                Need(ids.All(id=>disabled.Find(id)==null),"unsafe gateway "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(ids.All(id=>plain.Find(id)==null && cat.Find(id) is {IsTrial:true}),"gateway opt-in");
+        Need(syntheticFile!=null,"Gateway requires the character from HopeRun (65964).");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65964),"gateway prerequisite");
+        int zone=0;
+        var feet=System.Numerics.Vector3.Zero;
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            HwGatewayTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>zone is 155 or 397?feet:null,
+            TownPosition=()=>zone is 395 or 418 or 419 or 433?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        int Seq(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+        void Visit(int id,int seq,int area,int npc,int row,int scene,System.Numerics.Vector3 pos,int next,
+            int dest=0,int listener=0)
+        {
+            zone=area;feet=pos;
+            var label=$"HW {job} {id}/{seq}";
+            int[] opts=id switch {67117=>[10670,10712,10754,10838,5825],67118=>[10796,10880,10922,5825],_=>[]};
+            int pick=opts.Length==0?-1:index%opts.Length;
+            var before=seq==255?s.GetInventorySnapshot(Op()):null;
+            int CountReward(InventorySnapshot snap)=>snap.Slots.Where(x=>x.ItemId==opts[pick] && x.Hq==(opts[pick]!=5825)).Sum(x=>x.Quantity);
+            JsonNode? reply=null;
+            bool Send(Action<JsonObject>? change=null)
+            {
+                var m=new JsonObject{["type"]="quest-op",["questId"]=id,["npc"]=npc,["instance"]=row,
+                    ["op"]=seq==0?"accept":seq==255?"complete":dest!=0?"scene-finished":"talk",
+                    ["seq"]=seq,["scene"]=scene,["result"]=1,["raw"]=new JsonArray()};
+                if(seq==0){m["previousScene"]=scene-1;m["raw"]=new JsonArray(1);}
+                if(dest!=0) m["listenerRow"]=listener;
+                if(seq==255)
+                {
+                    if(id==67116)m["previousScene"]=15;
+                    m["choice"]=pick;m["raw"]=new JsonArray(1,Math.Max(pick,0));
+                }
+                change?.Invoke(m);
+                reply=JsonSerializer.SerializeToNode(host.Handle(m));
+                return (bool?)reply?["accepted"]==true;
+            }
+            if(seq!=0)Need(Seq(id)==seq,label+" saved stage");
+            if(seq==0 && id<67119)No(s.QuestAccept(Op(),id+1,id switch {67116=>1013036,67117=>1012323,_=>1012328}),label+" skipped prerequisite");
+            Need(!Send(m=>m["seq"]=seq+1) && !Send(m=>m["instance"]=0) &&
+                !Send(m=>m["scene"]=scene+1) && !Send(m=>m["cancelled"]=true) &&
+                !Send(m=>m["result"]=0),label+" bad request");
+            zone=0;Need(!Send(),label+" wrong area");zone=area;
+            feet=new(999,999,999);Need(!Send(),label+" far");feet=pos;
+            if(seq==0) Need(!Send(m=>m["raw"]=new JsonArray(0)),label+" declined");
+            if(seq==255)
+                Need(!Send(m=>m["choice"]=opts.Length) && !Send(m=>m["raw"]=new JsonArray(1,opts.Length+1)),
+                    label+" wrong reward");
+            if(dest!=0)
+            {
+                var token=s.HwJourney(Op(),id);
+                Need(!string.IsNullOrEmpty(token),label+" departure token");
+                zone=dest;
+                Need(!host.HwGatewayArrival(id,token!),label+" arrived before dispatch");
+                zone=area;
+                Need(!Send(m=>m["listenerRow"]=listener+1) && !Send(m=>m["op"]="talk"),label+" false transit");
+                Need(Send(),label+" dispatch "+reply);
+                Reload();
+                Need(Seq(id)==seq && !host.HwGatewayArrival(id,token!) && !Send(),label+" pending transit");
+                zone=dest;
+                Need(!host.HwGatewayArrival(id,Guid.NewGuid().ToString("N")) && Seq(id)==seq &&
+                    host.HwGatewayArrival(id,token!),label+" destination acknowledgement");
+                Reload();
+                Need(Seq(id)==next && !host.HwGatewayArrival(id,token!),label+" repeated arrival");
+                return;
+            }
+            Need(Send(),label+" request "+reply);
+            if(seq==255)
+            {
+                var reward=reply?["reward"];
+                Need((long?)reward?["gil"]==(id==67116?799:517) && reward?["items"] is JsonArray list &&
+                    (pick<0?list.Count==0:list.Count==1 && (int?)list[0]?["item"]==opts[pick] &&
+                    (int?)list[0]?["qty"]==(opts[pick]==5825?5:1)),label+" payout "+reward);
+            }
+            Reload();
+            Need(!Send() && (seq==255?s.GetQuestSnapshot(Op()).Completed.Contains(id):Seq(id)==next),label+" replay");
+            if(before!=null)
+            {
+                var after=s.GetInventorySnapshot(Op());
+                Need(after.Gil-before.Gil==(id==67116?799:517),label+" persisted gil");
+                if(pick>=0) Need(CountReward(after)-CountReward(before)==(opts[pick]==5825?5:1),label+" persisted item/HQ");
+            }
+        }
+        Visit(67116,0,395,1010925,5579171,1,new(-1.408f,.015f,-.052f),1);
+        Visit(67116,1,395,1012308,5851848,2,new(-3.099f,0,2.832f),2);
+        Visit(67116,2,155,1012309,5851901,5,new(-163.878f,304.154f,-333.052f),3);
+        Visit(67116,3,155,1012309,5851901,8,new(-163.878f,304.154f,-333.052f),4,418,6);
+        Visit(67116,4,418,1012310,5851858,12,new(-10.266f,1.279f,83.425f),255);
+        Visit(67116,255,419,1012313,5851870,16,new(15.617f,16.007f,-6.487f),0);
+        Visit(67117,0,433,1013036,5852953,2,new(-.212f,0,7.355f),1);
+        Visit(67117,1,419,1012316,5853005,7,new(12.156f,16.01f,-6.99f),2);
+        Visit(67117,2,419,1012317,5853030,13,new(-4.349f,27.754f,-148.272f),3);
+        Visit(67117,3,419,1012180,5840614,19,new(-174.169f,-12.556f,-21.556f),255);
+        Visit(67117,255,418,1012323,5853039,26,new(-50.19f,8.059f,15.481f),0);
+        Visit(67118,0,418,1012323,5853039,1,new(-50.19f,8.059f,15.481f),1);
+        Visit(67118,1,418,1011192,5581899,7,new(88.396f,15.091f,31.296f),2);
+        Visit(67118,2,433,1013033,5852947,14,new(.004f,.022f,3.727f),255);
+        Visit(67118,255,433,1013036,5852953,19,new(-.212f,0,7.355f),0);
+        Visit(67119,0,433,1012328,5853072,1,new(1.755f,.003f,-9.747f),1);
+        Visit(67119,1,418,1012331,5857233,2,new(-163.428f,2.171f,-5.488f),2);
+        Visit(67119,2,418,1012331,5857233,4,new(-163.428f,2.171f,-5.488f),3,397,2);
+        Visit(67119,3,397,1012333,5856573,7,new(481.431f,225.002f,793.149f),255);
+        Visit(67119,255,397,1011231,5787359,8,new(503.105f,217.945f,790.249f),0);
+        Console.WriteLine($"PASS Gateway {job} 67116-67119 choices={index%5},{index%4} synthetic arrivals; scenes/transit OPEN");
+    }
+    finally{foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
 void HopeRun(string job)
@@ -16326,4 +16466,10 @@ try
 finally
 {
     foreach(var pair in before) Environment.SetEnvironmentVariable(pair.Key,pair.Value);
+}
+}
+catch (Exception failure)
+{
+    Console.Error.WriteLine($"ArrCities failed (pid {Environment.ProcessId}): {failure}");
+    Environment.ExitCode = 1;
 }
