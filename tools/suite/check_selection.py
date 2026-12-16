@@ -60,7 +60,7 @@ for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.js
 assert {s.name for s in run.select_only('ThmRotation*,ThmRotation', every)} == {'ThmRotation', 'ThmRotation-enabled'}
 route = {s.name for s in run.select_only('@arr-route', every)}
 systems = {s.name for s in run.select_only('@arr-systems', every)}
-assert {'ArrCities', 'registration-audit', 'arr-worker-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
+assert {'ArrCities', 'registration-audit', 'arr-worker-errors', 'arr-limsa-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
 assert {'ManualCraft', 'Gathering', 'Duty', 'solo-catalogs', 'arr-round2'} <= systems
 for path in ('tests/ArrRound2/check.py','src/Reimagined.Runs/DutyFinalBindings.cs',
              'src/Reimagined.Runs/ClientDuties.cs','data/original-client/duties/result-contracts/66.json',

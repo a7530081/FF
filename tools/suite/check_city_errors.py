@@ -25,4 +25,21 @@ def check(dotnet, dll, scratch):
 
 
 if __name__ == '__main__':
-    check(*sys.argv[1:])
+    if sys.argv[1] == '--limsa':
+        dotnet, dll, scratch = sys.argv[2:]
+        # Invalid parent must fail before any test character or map is loaded.
+        with subprocess.Popen([dotnet, dll, scratch, scratch], stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, encoding='utf-8', errors='replace') as proc:
+            try:
+                out, err = proc.communicate(timeout=45)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+                raise
+            expected = f'ArrLimsa failed (pid {proc.pid}): System.ArgumentException: Expected suite scratch path'
+            if (proc.returncode != 1 or out.strip() or err.count(expected) != 1
+                    or 'Unhandled exception' in err or 'Program.cs.inc' not in err):
+                raise RuntimeError((proc.returncode, err[-1200:], out[-200:]))
+            print('PASS ArrLimsa handled invalid scratch with matching PID, stack and exit 1')
+    else:
+        check(*sys.argv[1:])
