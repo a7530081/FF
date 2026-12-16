@@ -43,7 +43,7 @@ for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.js
 assert {s.name for s in run.select_only('ThmRotation*,ThmRotation', every)} == {'ThmRotation', 'ThmRotation-enabled'}
 route = {s.name for s in run.select_only('@arr-route', every)}
 systems = {s.name for s in run.select_only('@arr-systems', every)}
-assert {'ArrCities', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
+assert {'ArrCities', 'arr-worker-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
 assert {'ManualCraft', 'Gathering', 'Duty', 'solo-catalogs'} <= systems
 combined = run.select_only('@arr-systems,@arr-route,Quests', every)
 assert len(combined) == len(systems | route)

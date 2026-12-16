@@ -218,6 +218,10 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp)])
     # Both large routes spawn terrain workers. Overlap can starve timed route generation.
     terrain_group = 'arr-terrain' if getattr(args, 'parallel_offline', False) else None
+    city_project = 'Reimagined.ArrCities.Checks'
+    out.append(Suite('arr-worker-errors', 'fast', [PY, '-B', os.path.join(HERE, 'check_city_errors.py'),
+                     DOTNET, bin_dll(city_project), os.path.abspath(tmp)], project=city_project, needs_dll=[bin_dll(city_project)],
+                     protects='Worker failure propagation before route coverage checks'))
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []), group=terrain_group)
     for half, name in enumerate(('ArrFrost', 'ArrFrostAlt')):
@@ -725,7 +729,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'hw-patrol-data', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'arr-worker-errors', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'hw-patrol-data', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',

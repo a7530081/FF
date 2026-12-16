@@ -77,26 +77,28 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
         using var child=System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("city worker");
         var output=child.StandardOutput.ReadToEndAsync();
         await child.WaitForExitAsync();
-        return (child.ExitCode,Log:await output);
+        return (index,Pid:child.Id,child.ExitCode,Log:await output);
     }).ToArray();
     var results=Task.WhenAll(workers).GetAwaiter().GetResult();
+    foreach(var result in results) Console.Write(result.Log);
+    var failures=results.Where(r=>r.ExitCode!=0).Select(r=>$"#{r.index} pid {r.Pid} exit {r.ExitCode}").ToArray();
+    if(failures.Length!=0)
+        throw new InvalidOperationException($"{args[2]} workers failed ({count} total): {string.Join(", ",failures)}");
     if(parallelFrost)
     {
-        foreach(var result in results) Console.Write(result.Log);
         var expected=copperJobs.Skip(args[2]=="--parallel-frost"?0:4).Take(4).Select(pair=>pair.Item1);
         var seen=results.SelectMany(r=>r.Log.Split('\n')).Where(line=>line.StartsWith("PASS frost-end ",StringComparison.Ordinal))
             .Select(line=>line.Trim().Split(' ')[2]);
-        if(results.Any(r=>r.ExitCode!=0) || !seen.Order().SequenceEqual(expected.Order()))
+        if(!seen.Order().SequenceEqual(expected.Order()))
             throw new InvalidDataException("missing or duplicate Frost route");
         Console.WriteLine($"PASS four full Frost routes in {count} isolated workers");
         return;
     }
     if(parallelCopper)
     {
-        foreach(var result in results) Console.Write(result.Log);
         string[] seen=results.SelectMany(r=>r.Log.Split('\n')).Where(line=>line.StartsWith("PASS route-end ",StringComparison.Ordinal))
             .Select(line=>line.Trim().Split(' ')[2]).ToArray();
-        if(results.Any(r=>r.ExitCode!=0) || !seen.Order().SequenceEqual(copperJobs.Select(pair=>pair.Item1).Order()))
+        if(!seen.Order().SequenceEqual(copperJobs.Select(pair=>pair.Item1).Order()))
             throw new InvalidDataException("missing or duplicate Copperbell route");
         Console.WriteLine($"PASS {seen.Length} full routes in {count} isolated workers");
         return;
@@ -104,7 +106,6 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
     var actual=new HashSet<(string,string)>();
     foreach(var result in results)
     {
-        Console.Write(result.Log);
         foreach(var line in result.Log.Split('\n').Where(x=>x.StartsWith("{\"job\":",StringComparison.Ordinal)))
         {
             using var doc=JsonDocument.Parse(line);
@@ -112,7 +113,7 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
                 throw new InvalidDataException("duplicate city case");
         }
     }
-    if(results.Any(r=>r.ExitCode!=0) || !actual.SetEquals(jobPairs.SelectMany(p=>p).SelectMany(j=>orders.Select(o=>(j,o)))) ||
+    if(!actual.SetEquals(jobPairs.SelectMany(p=>p).SelectMany(j=>orders.Select(o=>(j,o)))) ||
         actual.Count!=36) throw new InvalidDataException("incomplete city run");
     Console.WriteLine("PASS 36 rules-only cases, reloads and synthetic kill credits");
     return;
@@ -123,10 +124,10 @@ bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
 bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
-if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
 if (!tmp.StartsWith(Path.Combine(root, "work", "e27", "suite", "results") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
     || Path.GetFileName(tmp) != "tmp") throw new ArgumentException("Expected suite scratch path.");
+if (!limsaEnvoyOnly && !limsaBattleOnly && !limsaLightOnly) OreCheck.Run(root);
 var sandbox = Directory.CreateDirectory(Path.Combine(tmp, "cities-" + Guid.NewGuid().ToString("N"))).FullName;
 var itemsPath = Path.Combine(root, "data/original-client/items/items.json");
 var items = ItemCatalog.Load(itemsPath);
