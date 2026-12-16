@@ -26,6 +26,12 @@ def require(value, label):
 def project():
     evidence = read(SOURCE / 'verified.json')
     plans = {p['Id']: p for p in evidence['plans']}
+    encounters = read(SOURCE.parent/'encounter-routes/verified.json')
+    plans[67128], = [p for p in encounters['plans'] if p['Id']==67128]
+    evidence['encounter'] = plans[67128]
+    evidence['placements']['67128'] = encounters['placements']['67128']
+    require([(g['Field'],g['Limit'],len(g['Enemies'])) for s in plans[67128]['Steps'] if (g:=s.get('Group'))] ==
+            [('BL',2,2),('BH',2,2),('AL',1,0)], '67128 counters')
     rows = {}
     for qid in [*range(67118, 67134), 67770, 67771]:
         part = 1 if qid < 67770 else 4
@@ -43,7 +49,20 @@ def project():
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if qid == 67123:
+        if qid == 67124:
+            params = {v['instruction']:v.get('value') for v in raw['questParams']}
+            listeners = [v['id'] for stage in raw['objectives']['sequences'] for v in stage['listeners']]
+            require([params[k] for k in ('QUESTBATTLE0','TERRITORYTYPE0','TERRITORYTYPE1')] == [111,479,397]
+                    and [listeners[i] for i in (1,6,7)] == [2005408,5020000,1012348], '67124 battle')
+            require((req['categoryId'],q['issuer']['levelRow'],q['receiver']['levelRow'],reward['gil']) ==
+                    (142,5856592,5856624,1399), '67124 handoff')
+            require([(s['seq'],s['type']) for s in q['steps']] ==
+                    [(0,'accept'),(1,'interact-eobj'),(2,'quest-battle'),(255,'report')]
+                    and q['steps'][1]['targetEobj'][0]['eobjId']==2005408
+                    and q['steps'][2]['areaRows'][0]['levelRow']==5856598, '67124 return')
+            q['questBattles'] = [111]
+            q['steps'][2]['type'] = 'unresolved'
+        elif qid == 67123:
             listeners = [v for stage in raw['objectives']['sequences'] for v in stage['listeners']]
             require(listeners[4]['id']==5000000 and [(v['id'],v['layoutInstanceId']) for v in listeners[5:8]] ==
                     [(4377,5856587),(4378,5856588),(4379,5856589)], 'patrol positions')
@@ -122,7 +141,7 @@ def project():
                         require((site['actor'], site['slot'], site['instance'], site['area'], site['flag']) ==
                                 (actor['Npc'], actor['Slot'], actor['Level'], actor['Area'], group['Bit']) and
                                 listeners[actor['Slot']]['id'] == obj['eobjId'], (qid, 'site'))
-                        require(group['Limit'] == len(group['Enemies']) and
+                        require(group['Limit'] == (1 if qid==67128 and actor['Npc']==2005411 else len(group['Enemies'])) and
                                 [r[:5] for r in site['enemies']] ==
                                 [[r['Level'], r['Base'], r['Slot'], 'GetQuestUI8'+group['Field'], group['Limit']]
                                  for r in group['Enemies']], (qid, 'counter'))
@@ -155,6 +174,7 @@ def run():
             shutil.copyfile(ROOT / p, tree / p)
         (tree / BOOK / 'complete.json').write_text(json.dumps(dict(quests=rows)), encoding='utf8')
         (tree / 'scoutroute.json').write_text(json.dumps(evidence['plans']), encoding='utf8')
+        (tree / 'encounter.json').write_text(json.dumps(evidence['encounter']), encoding='utf8')
         (tree / 'northern.json').write_text(json.dumps(evidence['northern']), encoding='utf8')
         gates = read(SOURCE.parent/'arrival-routes/verified.json')['plans']
         for qid in (67122,67126):
@@ -166,7 +186,10 @@ def run():
         for ref in evidence['patches'] + ['hw-base/early-trades/pay.patch','hw-base/early-trades/parcel.patch',
                                           'hw-base/arrival-routes/gatearrival.patch',
                                           'hw-base/patrol-events/pay.patch','hw-base/patrol-events/patrol.patch',
-                                          'hw-base/multi-talk/northerntalk.patch']:
+                                          'hw-base/multi-talk/northerntalk.patch',
+                                          'expansion-handoff/battle-transitions/battle-transition.patch',
+                                          'hw-base/battle-returns/returns.patch','hw-base/67124-receipts/trail.patch',
+                                          'hw-base/encounter-routes/patrolroute.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -195,6 +218,8 @@ def run():
         text = text.replace('var book=QuestCatalog.Load', 'try {\nvar book=QuestCatalog.Load', 1)
         branch = Path(__file__).with_name('PatrolBranches.cs.inc').read_text(encoding='utf8')
         branch += Path(__file__).with_name('PatrolFollowups.cs.inc').read_text(encoding='utf8')
+        for part in ('PatrolObjects.cs.inc', 'PatrolBattle.cs.inc'):
+            branch += '\n' + Path(__file__).with_name(part).read_text(encoding='utf8') + '\n'
         anchor = 'foreach(var p in paths){'
         require(text.count(anchor) == 1, 'probe loop')
         text = text.replace('int n=0,checks=0,denied=0,paid=0;', 'int handoffs=0,n=0,checks=0,denied=0,paid=0;')
@@ -228,14 +253,14 @@ def run():
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 10 synthetic branch replays to 67128 and 30 patrol handoffs to 67124 with synthetic rescue/report')
+        print('PASS 24 synthetic branch replays to 67129 and 30 patrol handoffs to 67125 with synthetic victory/return')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67126 transfer and 67127 contacts')
+        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67126 transfer, 67127 contacts and 67128 objects')
     elif not sys.argv[1:]:
         run()
     else:

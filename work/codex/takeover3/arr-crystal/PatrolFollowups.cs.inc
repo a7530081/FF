@@ -82,8 +82,7 @@ void VerifyRescue(Func<R> open,int attempt,int permutation,int pick)
         Reject(svc,claim);
     }
     VerifySettlement(open,before,658,[10810,10894,10936,5825],pick);
-    using var next=open();
-    Require(next.QuestAccept(Op(),67124,book.Find(67124)!.IssuerNpc).Accepted,"67124");
+    VerifyBattle(open,attempt);
 }
 
 void VerifyNorthern(Func<R> open,int answer,int pick)
