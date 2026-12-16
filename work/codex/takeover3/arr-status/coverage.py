@@ -64,12 +64,43 @@ def test_duty_inventory():
         raise AssertionError('invalid duty data accepted')
 
 
+def quest_source(qid, doc, field=None, *, trial=False):
+    row=doc if field is None else doc.get(field)
+    if not isinstance(row,dict) or type(row.get('questId')) is not int or row['questId']!=qid:
+        raise ValueError((qid,field,'quest identity mismatch'))
+    if trial and not isinstance(row.get('trial'),dict):
+        raise ValueError((qid,field,'missing trial marker'))
+    return row
+
+
+def check_variant(qid, normal, alternate):
+    key=normal.get('nativeId')
+    if not key or key!=alternate.get('nativeId'):
+        raise ValueError((qid,'variant nativeId mismatch'))
+
+
+def test_quest_sources():
+    good={'questId':1,'trial':{},'nativeId':'one'}
+    for check in (lambda:quest_source(1,{**good,'definition':{'questId':2}},'definition'),
+                  lambda:quest_source(1,good,'introTourRow'),
+                  lambda:quest_source(1,{'questId':True}),
+                  lambda:quest_source(1,{'questId':1},trial=True),
+                  lambda:check_variant(1,good,{**good,'nativeId':'two'})):
+        try:
+            check()
+        except ValueError:
+            continue
+        raise AssertionError('invalid quest source accepted')
+
+
 def scan():
     base=root/'data/original-client'
-    catalog={r['questId'] for r in read(base/'quests/playable.json')['quests']}
+    registered=read(base/'quests/playable.json')['quests']
+    catalog={r['questId'] for r in registered}
+    assert len(catalog)==len(registered),'duplicate playable quest'
     trials={int(p.stem) for p in (base/'quests/trial').glob('*.json') if p.stem.isdigit()}
     for q in trials:
-        assert read(base/f'quests/trial/{q}.json')['questId']==q,q
+        quest_source(q,read(base/f'quests/trial/{q}.json'),trial=True)
     arr=read('work/codex/takeover3/arr-status/arr-quest-status-v3.json')['quests']
     post=read('work/codex/arr-post/scope.json')['quests']
     msq=[q for q in arr if q['kind']=='main']
@@ -80,13 +111,30 @@ def scan():
     sources={65645:'quests/e27-gap-data-2/65645.json',65665:'quests/e27-gap-order-4/65665.json',
              65697:'quest-battles/instance-qb14.json',65917:'quests/e27-gap-cap-2/65917.json',
              65923:'quests/e27-gap-cap-3/65923.json',65981:'quest-battles/instance-qb11.json',
-             65983:'quest-battles/instance-qb12.json'}
+             65983:'quests/e27-gap-cap-2/65983.json'}
     front=(root/'work/original-client-run/quest_trial.py').read_text(encoding='utf-8-sig')
     host=(root/'src/Reimagined.OriginalFront/QuestTrial.cs').read_text(encoding='utf-8-sig')
     for q,path in sources.items():
         assert str(q) in front and str(q) in host and (base/path).is_file(),q
         payload=read(base/path)
-        assert payload.get('questTrial',payload)['questId']==q,q
+        if q in (65697,65981):
+            quest_source(q,payload,'questTrial')
+        else:
+            quest_source(q,payload)
+        if q in (65645,65923):
+            quest_source(q,payload,'definition')
+        if q==65645:
+            quest_source(q,payload,'introTourRow')
+    variants={
+        65951:('OF_QUEST_SHIP_PARTS','quests/trial/65951.json','quests/trial/ship-parts/65951.json',None),
+        65983:('OF_QB12',sources[65983],'quest-battles/instance-qb12.json','questTrial'),
+    }
+    alternatives={}
+    for q,(flag,normal,alternate,field) in variants.items():
+        assert flag in front and flag in host,flag
+        check_variant(q,quest_source(q,read(base/normal)),
+                      quest_source(q,read(base/alternate),field,trial=field is None))
+        alternatives[str(q)]=dict(switch=flag,normal=normal,alternate=alternate,field=field)
     rows={}
     def group(label,quests):
         keys=ids(quests)
@@ -104,7 +152,7 @@ def scan():
         {p.name:read(p)['duty']['cfc'] for p in (base/'duties').glob('cfc-*.json')},code,
         (root/'src/Reimagined.OriginalFront/Program.cs').read_text(encoding='utf-8-sig'))
     return dict(scope='Static files only. Registration does not establish reachability or live play.',
-                main=rows,**duty)
+                main=rows,trialVariants=alternatives,**duty)
 
 if __name__=='__main__':
     if not __debug__: raise SystemExit("coverage requires assertions")
@@ -115,6 +163,7 @@ if __name__=='__main__':
     output=Path(__file__).with_name('coverage.json')
     result=scan()
     if args.check:
+        test_quest_sources()
         test_duty_inventory()
         if json.loads(output.read_bytes())!=result:
             raise SystemExit('stale coverage')

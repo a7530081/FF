@@ -18,6 +18,10 @@
 
 以 [coverage.py](coverage.py) 重算，[coverage.json](coverage.json) 列出各區間缺口。使用 --check 比對。正式表取 playable.json，試驗來源取 trial 直屬檔和七個特殊來源。試驗依賴開關、能力和前置，存在檔案不保證能接取。跨版本提案、隔離重播及職業任務不算主線登記。521 項統計含後續 80 站和職業等任務，不能直接當成 2.0 主線分母。
 
+## 同任務的替代來源
+
+coverage.json 的 trialVariants 使用相對於 data/original-client 的路徑。65951 在 OF_QUEST_SHIP_PARTS=1 時改讀 ship-parts，65983 在 OF_QB12=1 時從一般導引改讀 instance-qb12 的 questTrial。每對來源均核對 questId 和 nativeId，同一任務只計一次。另核對 65645 的 definition 和 introTourRow，以及 65923 的 definition。這些來源與開關由人工對照，檢查程式只驗資料和開關名稱，未驗證實際派送或判勝。
+
 ## 登記與離線重播的差距
 
 3.x 在正式表為 0，僅 67116–67119 有試驗檔。015450-full 的 30 條合成路徑以 67118、67119 為前置，至 67194 接取，僅在暫存副本驗證。這兩段未在正式服務連續走過。盤點以 147 份試驗檔和 7 份特殊來源的內部編號核對。缺少指定來源仍可能另有場景或未接入的資料。
