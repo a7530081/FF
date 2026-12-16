@@ -393,6 +393,8 @@ def suites(args, rundir):
         argv = [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')]
         out.append(Suite(script, 'fast', argv + (['--applied'] if installed else []),
                          protects='Offline replay and local data consistency: ' + script))
+    out.append(Suite('travel-isolation', 'fast', [PY, '-B', '-X', 'utf8', 'work/codex/takeover3/check_travel_isolation.py'],
+                     protects='Travel snapshot delivery across login, zoning and selection changes'))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],
                      protects='Deferred combat events before and after connection close'))
     out.append(Suite('battle-registers', 'fast', [PY, '-B', 'tools/suite/check_battle_registers.py'],

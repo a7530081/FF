@@ -638,6 +638,7 @@ class BridgeConn(e3.E3):
             self._inv_send(flow.item_level_packets({'itemLevel': self.inv_mirror.item_level}))
         if self.link:
             self.link.conn = self
+            self._finish_login_travel()
             if self.link.__dict__.get('last_stats') and not self.__dict__.get('stats_msg'):
                 self.r_stats(self.link.last_stats)   # E21: held until FinishZoning (see _send_stats)
             self.link.send(type='sync')      # everything visible is re-sent to this connection
@@ -717,8 +718,10 @@ class BridgeConn(e3.E3):
         if eab is not None: eab.on_close(self)   # E28 event-abort-cleanup: the abort registry never outlives the connection
         if self.link and self.link.conn is self and self.__dict__.get('scene_hold'):
             self._scene_hold(False, 'disconnect')     # E26 review fix: never leave the world paused
-        if self.link and self.link.conn is self:
-            self.link.conn = None
+        with self.lock:
+            if self.link and self.link.conn is self:
+                self.link.conn = None
+            self._reset_travel_sync()
         # Serialize E3 shutdown with the timer. Join worker threads outside the lock.
         with self.lock:
             self.stop_ev.set()
@@ -1726,7 +1729,23 @@ class BridgeConn(e3.E3):
 
     ACS_SET_HOMEPOINT = 507   # REFERENCE Kawari actor_control.rs SetHomepoint {id}; E20 (e20-edr frame: Revive dialog showed an empty 「目前返回點：」)
 
+    def _finish_login_travel(self):
+        # Link receives the login reply before it can forward to the new connection.
+        # Consume only this burst's request, never another selection's cached state.
+        with self.lock:
+            owner = self.__dict__.pop('_travel_login_owner', None)
+            if (isinstance(owner, dict) and self.rules_player is not None and self.link.conn is self and owner is self.link.entered
+                    and owner.get('characterId') == self.rules_player and self.link.travel):
+                self.r_travel_state(self.link.travel)
+
+    def _reset_travel_sync(self):
+        for key in ('_travel_login_owner', '_held_travel', 'travel_state', 'home_sent', '_attuned_sent'):
+            self.__dict__.pop(key, None)
+
     def r_travel_state(self, m):
+        if m.get('error'):
+            self.L('TRAVEL state unavailable')
+            return
         self.travel_state = m
         self.L('TRAVEL state %s' % {k: m.get(k) for k in ('territory', 'home', 'attuned', 'mounts', 'mountOrders', 'flightZones', 'gil', 'error')})
         home = int(m.get('home') or 0)
@@ -1734,6 +1753,15 @@ class BridgeConn(e3.E3):
             self.c.ipc('ActorControlSelf', e3.p_acs(self.ACS_SET_HOMEPOINT, home, 0, 0, 0))
             self.home_sent = home
             self.L('TRAVEL home point %d -> ACS 507 (REFERENCE)' % home)
+        if (self.in_world and not self.zoning and tfl is not None and os.environ.get('OF_TRAVEL', '1') != '0'
+                and os.environ.get('OF_LOGIN_ATTUNE') == 'acs'):
+            known = self.__dict__.setdefault('_attuned_sent', set())
+            values = m.get('attuned')
+            if isinstance(values, list):
+                fresh = [i for i in dict.fromkeys(a for a in values if type(a) is int and 0 < a < 240)
+                         if i not in known]
+                if fresh:
+                    self.r_travel_attuned({'ids': fresh})
 
     def r_travel_update(self, m):
         if m.get('mounted') == 0:
@@ -1762,6 +1790,8 @@ class BridgeConn(e3.E3):
             if 0 <= a < 240:
                 steps += tfl.attune_steps(a)
         self._tsteps(steps, 'attune (ACS 509) %s' % m.get('ids'))
+        if os.environ.get('OF_LOGIN_ATTUNE') == 'acs':
+            self.__dict__.setdefault('_attuned_sent', set()).update(m.get('ids', []))
 
     def _travel_arrived(self):
         """After the client's CT 201 of a travel zone change: ACS 200 ZoneIn (REFERENCE) and LocationDiscovered for the new map.
@@ -2531,11 +2561,18 @@ class BridgeConn(e3.E3):
             held = self.__dict__.pop('_held_level', None)
             if held and held[0] == self.rules_player:
                 self.r_level(held[1])
+            pending = self.__dict__.pop('_held_travel', None)
+            if pending and pending[0] == self.rules_player:
+                self.r_travel_state(pending[1])
 
     def on_rules(self, m):
         t = m.get('type')
         if t in ('entered', 'zone'):
-            self.rules_player = m.get('characterId', self.rules_player)
+            with self.lock:
+                player = m.get('characterId', self.rules_player)
+                if player != self.rules_player:
+                    self._reset_travel_sync()
+                self.rules_player = player
             if m.get('hpMax'):
                 self.player_hp_max = int(m['hpMax'])      # E21: town and field share the rules' level max HP
             if t == 'zone':
@@ -2555,6 +2592,16 @@ class BridgeConn(e3.E3):
                     self._held_level = (self.rules_player, dict(m))
                 else:
                     self.r_level(m)
+            return
+        if t == 'travel-state':
+            with self.lock:
+                if self.link is not None and self.link.conn is not self:
+                    return
+                if not self.in_world or self.zoning:
+                    if not m.get('error'):
+                        self._held_travel = (self.rules_player, m)
+                else:
+                    self.r_travel_state(m)
             return
         if t == 'stats' and (not self.in_world or self.zoning):
             with self.lock:      # E21: stats sent before the world/zone is up are kept for FinishZoning (were dropped, MEASURED e21-ecc batch 5)

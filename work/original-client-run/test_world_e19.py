@@ -160,7 +160,11 @@ check('weather: a duty InitZone (_initZone) is sent unchanged', [p for n_, o, p 
 
 # ================================================================== 2. mount unlock list
 tstate = {'type': 'travel-state', 'mounts': [1, 45], 'mountOrders': [0, 38]}
-out, z = burst(141, FakeLink(travel=tstate))
+login_link = FakeLink(travel=tstate)
+login_link.entered = {'characterId': 'synthetic'}
+out, z = burst(141, login_link)
+check('travel: login snapshot belongs to the selection that requested it',
+      z.e3._travel_login_owner is login_link.entered and login_link.asked.count('travel') == 1)
 ps = out['PlayerSetup']
 check('mounts: login PlayerSetup 0x2cc bit = Mount.Order for the rules mountOrders (0, 38)',
       tp.ps_mount_unlocked(ps, 0) and tp.ps_mount_unlocked(ps, 38) and sum(bin(x).count('1') for x in ps[0x2cc:0x2cc + 41]) == 2)

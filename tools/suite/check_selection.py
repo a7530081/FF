@@ -15,6 +15,9 @@ for source in ('tools/quest_e27b/check_e27b.py', 'work/original-client-run/event
                'work/original-client-run/scene_flow.py', 'data/original-client/quests/playable.json',
                'data/original-client/quests/playable-blocked-e25d.json', 'data/original-client/quests/scenes/index.json'):
     assert 'arr-merchant' in run.select_changed([source], every, set())[0], source
+for source in ('work/original-client-run/bridge_front.py', 'work/original-client-run/zone_c.py',
+               'work/codex/takeover3/check_travel_isolation.py'):
+    assert 'travel-isolation' in run.select_changed([source], every, set())[0], source
 parallel = run.suites(SimpleNamespace(desktop=False, parallel_offline=True), run.RESULTS)
 for group, flag in ((every, '--copperbell'), (parallel, '--parallel-copperbell')):
     assert next(s for s in group if s.name == 'ArrCopperbell').argv[-1] == flag

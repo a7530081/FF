@@ -36,6 +36,8 @@ def main():
         return b
 
     home = [(507, 9, 0)]
+    if not snapshot:
+        os.environ["OF_LOGIN_ATTUNE"] = "0"
     b = connect(state)
     if snapshot:
         b._login_unlock_after_spawn()
@@ -62,7 +64,72 @@ def main():
     b.r_travel_state(state)
     assert sent == home, sent
     print('PASS', 'snapshot' if snapshot else 'installed', 'R37, repeated state, zoning, new connection')
-    print('OPEN: late travel-state emitted home only, no attunements')
+    sent.clear()
+    os.environ['OF_LOGIN_ATTUNE'] = 'acs'
+    if not snapshot:
+        import threading
+        b = connect(None)
+        b.lock = threading.RLock()
+        b.rules_player = 'first'
+        b.in_world = False
+        update = dict(state, attuned=[9, 9, 125, 0, 240, -1, True, None, '4'])
+        b.on_rules(update)
+        assert not sent
+        b._finish_zone_level()
+        assert sent == home + [(509, 9, 1), (509, 125, 1)], sent
+        sent.clear()
+        b.on_rules(state)
+        b.on_rules(dict(state, error='unavailable', home=3))
+        assert not sent and b.travel_state == state
+        b.zoning = True
+        b.on_rules(dict(state, home=2))
+        b.on_rules(dict(state, home=125, attuned=[9, 125, 17]))
+        assert not sent
+        b._finish_zone_level()
+        b._finish_zone_level()
+        assert sent == [(507, 125, 0), (509, 17, 1)], sent
+        sent.clear()
+        b.zoning = True
+        b.on_rules(dict(state, home=3))
+        b.on_rules(dict(type='entered', characterId='second'))
+        b._finish_zone_level()
+        assert not sent and not getattr(b, 'travel_state', None)
+        b.on_rules(state)
+        assert sent == home + [(509, 9, 1), (509, 125, 1)], sent
+        sent.clear()
+        entry = dict(characterId='third')
+        b = connect(None)
+        b.lock = threading.RLock()
+        b.rules_player = 'third'
+        b.link = NS(entered=entry, travel=state, conn=b)
+        b._travel_login_owner = dict(entry)
+        b._finish_login_travel()
+        assert not sent
+        b._travel_login_owner = entry
+        b._finish_login_travel()
+        b._finish_login_travel()
+        b.on_rules(state)
+        assert sent == home + [(509, 9, 1), (509, 125, 1)], sent
+        sent.clear()
+        b.r_travel_attuned({'ids': [17]})
+        b.on_rules(dict(state, attuned=[9, 125, 17]))
+        assert sent == [(509, 17, 1)], sent
+        sent.clear()
+        os.environ['OF_TRAVEL'] = '0'
+        b.on_rules(dict(state, attuned=[53]))
+        assert not sent
+        del os.environ['OF_TRAVEL']
+        b.link.conn = None
+        b.on_rules(dict(state, home=125, attuned=[17]))
+        assert not sent
+        os.environ['OF_LOGIN_ATTUNE'] = '0'
+        b = connect(None)
+        b.lock = threading.RLock()
+        b.on_rules(state)
+        assert sent == home
+        print('PASS installed travel state: early, delayed, duplicate, zoning, replaced session, disconnect and off')
+    else:
+        print('OPEN: historical snapshot delivered only home on late state')
 
 
 if __name__ == '__main__':
