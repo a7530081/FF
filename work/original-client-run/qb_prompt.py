@@ -602,11 +602,26 @@ def on_rules(b, m):
     if not on() or m.get('type') != 'quest-result':
         return False
     if m.get('op') == 'battle-check':      # the caller (bridge on_rules dispatch) already holds b.lock (a plain Lock: never taken again here)
-        s = (b.__dict__.get('qbp_pending') or {}).pop(m.get('ctx'), None)
+        pending = b.__dict__.get('qbp_pending') or {}
+        ctx = m.get('ctx')
+        s = pending.get(ctx) if type(ctx) is int else None
         if s is None:
             _log(b, 'battle-check answer ctx %s matches no prompt (late or duplicate): dropped' % m.get('ctx'))
             return True
-        decide(b, s, bool(m.get('accepted')), m.get('reason'))
+        st = s.ctx.get('qbPrompt') or {}
+        if st.get('ctx') != ctx:
+            pending.pop(ctx, None)
+            _log(b, 'battle-check answer for a superseded prompt ignored')
+            return True
+        # A malformed answer must not consume the outstanding request. Older isolated
+        # adapters omit questId, but the stele always requires the host to echo it.
+        if (type(m.get('accepted')) is not bool or
+                (('questId' in m or s.handler == 66079) and
+                 (type(m.get('questId')) is not int or m['questId'] != s.handler))):
+            _log(b, 'battle-check answer does not match the pending quest')
+            return True
+        pending.pop(ctx)
+        decide(b, s, m['accepted'], m.get('reason'))
         return True
     if m.get('op') == 'battle-enter' and not m.get('accepted'):
         flow = getattr(b, 'evflow', None)
@@ -782,6 +797,9 @@ def tick(b, now=None):
     _drop_reopened(b)
     for ctx, s in list((b.__dict__.get('qbp_pending') or {}).items()):
         st = s.ctx.get('qbPrompt') or {}
+        if st.get('ctx') != ctx:
+            b.qbp_pending.pop(ctx, None)
+            continue
         if now - st.get('t0', now) >= RULES_WAIT_S:
             b.qbp_pending.pop(ctx, None)
             _log(b, 'battle-check ctx %s: no rules answer in %.1f s' % (ctx, RULES_WAIT_S))

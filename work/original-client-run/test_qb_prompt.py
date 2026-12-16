@@ -647,7 +647,14 @@ for selection in (0, 1):
     check('trial QB35: installed with real stele prompt', 66079 in qbp.served_quests() and plays(b) == [3])
     client_ct(b, LIVE_CT)
     check('trial QB35: check precedes entry', len(qops(b, 'battle-check')) == 1 and not qops(b, 'battle-enter'))
+    request = qops(b, 'battle-check')[0]
+    for fields in (dict(questId=65981, accepted=True), dict(accepted=True), dict(questId=66079, accepted='false')):
+        b.r_quest_result(dict(type='quest-result', ctx=request['ctx'], op='battle-check', **fields))
+    check('trial QB35: mismatched answers preserve the current question',
+          not acs925(b) and request['ctx'] in b.qbp_pending and not qops(b, 'battle-enter'))
     check_answer(b, True)
+    check_answer(b, True)
+    check('trial QB35: valid reply consumed once', len(acs925(b)) == 1 and request['ctx'] not in b.qbp_pending)
     ret(b, 66079, 3, [selection])
     check('trial QB35: entry follows choice %d' % selection, len(qops(b, 'battle-enter')) == selection)
 env(**TRIAL)

@@ -370,6 +370,13 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             else if (npc <= 0 || eobj != 0) return ("not-a-battle-prompt-step", null, "");
         }
         if ((!atBattle || def.PromptSeq == def.BattleSeq) && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
+        if (id==66079 && (atBattle || entry.Seq!=1 || step.Type!="interact-eobj" || npc!=0 ||
+            questBattleId!=35 || eobj!=2001582 || instance!=4081044 || SourceTerritory?.Invoke()!=134 ||
+            !step.TargetEobjPlacements.Contains((eobj,instance)) || !def.AllBound ||
+            def is not {HostTerritoryId:134,TerritoryTypeId:252,Cfc:332,PromptSeq:1,BattleSeq:2,LevelSync:9} ||
+            def.PromptScene is not (null or 3) || def.Enemies.Count!=7 ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly)))
+            return ("wrong-stele-prompt",null,"");
         // E28 (E27 review S1): a prompt step the win could not pass is refused before the battle, not after it
         if (!atBattle && !PromptPassable(step, npc, eobj, instance)) return ("prompt-step-not-passable", null, "");
         if (def.TerritoryTypeId <= 0 || def.Cfc <= 0 || def.HostTerritoryId <= 0 || def.LevelSync <= 0 || def.TimeLimitMin <= 0) return ("quest-battle-data-incomplete", null, "");
@@ -464,7 +471,14 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId==65981 && (q is not {IsTrial:true} || entry?.Seq!=1) ||
+            if (b.Def.QuestId==66079)
+            {
+                var answer=runs.SteleVictory(op("stele-victory"),b.Def.QuestBattleId,b.Launch.Territory,
+                    b.Def.TerritoryTypeId,b.Eobj,b.Instance);
+                if (answer.Accepted) applied.Add(answer);
+                else b.Phase=outcome="lost";
+            }
+            else if (b.Def.QuestId==65981 && (q is not {IsTrial:true} || entry?.Seq!=1) ||
                 b.Def.QuestId==69398 && q is {IsTrial:true} && entry?.Seq!=4 ||
                 b.Def.QuestId is 66260 or 66318 && q is {IsTrial:true} && entry?.Seq!=3 ||
                 b.Def.QuestId is 65879 or 66216 or 66217 or 66218 && q is {IsTrial:true} && entry?.Seq!=2 ||

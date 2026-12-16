@@ -811,6 +811,27 @@ public sealed partial class RunService
                   : Refuse("battle-result",id,reason ?? "refused");
     });
 
+    // QB35: the stele and the victory belong to a single instance result.
+    // Never persist the internal battle step or reward an abandoned quest.
+    public QuestOutcome SteleVictory(Operation operation,int battle,int launch,int territory,int eobj,int site) =>
+        store.Mutate(operation,new {kind="stele-victory",operation.CharacterId,battle,launch,territory,eobj,site},state =>
+    {
+        const int id=66079;
+        var log=LogOf(Own(state,operation));
+        var catalog=QRules().Catalog;
+        if ((battle,launch,territory,eobj,site)!=(35,134,252,2001582,4081044) ||
+            catalog.Find(id) is not { } q || !catalog.Battles.Served(id) ||
+            !log.Active.TryGetValue(id,out var p) || p.Seq!=1 ||
+            q.Step(1) is not {Type:"interact-eobj"} prompt || !prompt.TargetEobjPlacements.Contains((eobj,site)) ||
+            q.NextSeq(1)!=2 || q.Step(2) is not {Type:"quest-battle",QuestBattleId:35} ||
+            q.NextSeq(2)!=255 || q.Step(255) is not {Type:"report"})
+            return Refuse("battle-result",id,"wrong-stele-instance");
+        QuestRules.Advance(q,p);
+        QuestRules.Advance(q,p);
+        var entry=QuestRules.View(id,p);
+        return new QuestOutcome("battle-result",id,true,null,entry,false,false,null,[],entry.Slot);
+    });
+
     // Keep the object prompt and battle listener in one receipt. Sequence 2 has no standalone entry.
     public QuestOutcome ForestVictory(Operation operation,int battle,int launch,int territory,int eobj,int site) =>
         store.Mutate(operation,new {kind="forest-victory",operation.CharacterId,battle,launch,territory,eobj,site},state =>

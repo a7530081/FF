@@ -5,6 +5,8 @@ using Reimagined.OriginalFront;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+try
+{
 var root = Path.GetFullPath(args[0]);
 #if ARR_SUITE
 var parent = Path.GetFullPath(args[1]);
@@ -229,11 +231,11 @@ foreach (var job in new[]{"MRD","ACN"})
             var resume35=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             var questHost = new QuestHost(resume35, _ => Op(), _ => {}, _ => {});
             var sw = StationTrial.Parse(null, "instance", "");
-            int starts = 0;
+            int starts = 0, source = 134;
             var battle = new QuestBattleInstanceHost(bindings, trial35, resume35, _ => Op(), _ => {},
                 QuestBattleInstanceHost.ParseTokens(sw.QbWire))
             {
-                DutyOn = () => true,
+                DutyOn = () => true, SourceTerritory = () => source,
                 EnterWorld = (def,story,comp) =>
                 {
                     Need(story.Enemies.Count() == 7, "invalid roster");
@@ -245,16 +247,33 @@ foreach (var job in new[]{"MRD","ACN"})
             questHost.StationBattleEnter=stationHost.BattleEnter;
             questHost.StationBattleCheck=stationHost.BattleCheck;
             JsonObject Reply(object value) => JsonSerializer.SerializeToNode(value)!.AsObject();
-            JsonObject Request(string action,int obj=2001582) => Reply(questHost.Handle(new JsonObject {
+            JsonObject Request(string action,int obj=2001582,int site=4081044) => Reply(questHost.Handle(new JsonObject {
                 ["type"]="quest-op",["ctx"]=5L,["op"]=action,["questId"]=66079,
-                ["questBattleId"]=35,["npc"]=0,["eobj"]=obj,["instance"]=4081044,["kind"]=10 })!);
+                ["questBattleId"]=35,["npc"]=0,["eobj"]=obj,["instance"]=site,["kind"]=10 })!);
             int Seq() => resume35.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66079).Seq;
             var denied=Request("battle-enter",1000740);
             Need(!(bool)denied["accepted"]! && (string)denied["reason"]! == "prompt-actor-unconfirmed",denied.ToJsonString());
+            foreach (var action in new[]{"battle-check","battle-enter"})
+            {
+                Need(!(bool)Request(action,site:4081045)["accepted"]!, "other stele placement accepted");
+                source=135;
+                Need(!(bool)Request(action)["accepted"]!, "other territory accepted");
+                source=134;
+            }
             var prompt = Request("battle-check");
             Need((bool)prompt["accepted"]!, prompt.ToJsonString());
             Need(starts==0 && Seq()==1
                  && battle.TakePendingEnter()==null, "unanswered prompt must not enter");
+            No(resume35.SteleVictory(Op(),35,134,252,2001582,4081045),"wrong victory site");
+            No(resume35.SteleVictory(Op(),35,134,253,2001582,4081044),"wrong victory zone");
+            Need(Seq()==1,"invalid victory changed quest");
+            Need((bool)Request("battle-enter")["accepted"]!, "enter before abandon");
+            Need(battle.TakePendingEnter()!=null,"no enter before abandon");
+            Yes(resume35.QuestAbandon(Op(),66079),"abandon while fighting");
+            var stale=battle.Result("won")!.Value;
+            Need(stale.Quest.Count==0 && (string)Reply(stale.State)["phase"]! == "lost"
+                 && (string)Reply(battle.Return()!)["outcome"]! == "lost","win without active quest");
+            Yes(resume35.QuestAccept(Op(),66079,1002626),"restart after abandon");
             foreach(var outcome in new[]{"abandoned","lost","timeout","won"})
             {
                 Need((bool)Request("battle-check")["accepted"]! && Seq()==1, "retry check");
@@ -266,12 +285,19 @@ foreach (var job in new[]{"MRD","ACN"})
                 var repeated = Request("battle-enter");
                 Need(!(bool)repeated["accepted"]! && (string)repeated["reason"]! == "quest-battle-busy", repeated.ToJsonString());
                 var outcome35=battle.Result(outcome)!.Value;
-                Need(outcome35.Quest.Count==(outcome=="won"?2:0) && outcome35.Quest.All(x=>x.Accepted), "outcome35 application");
+                Need(outcome35.Quest.Count==(outcome=="won"?1:0) && outcome35.Quest.All(x=>x.Accepted && x.Entry is {Quest:66079,Seq:255}), "outcome35 application");
                 Need(battle.Result("won")==null, "duplicate outcome35");
-                Need((int)Reply(battle.Return()!)["returnTerritory"]! ==134, "return");
+                var back=Reply(battle.Return()!);
+                Need((int)back["returnTerritory"]! ==134 && (double)back["x"]! ==1 && (double)back["y"]! ==2
+                     && (double)back["z"]! ==3 && (double)back["rot"]! ==0.5 && (string)back["outcome"]! ==outcome
+                     && battle.Return()==null,"single return to launch");
                 Need(Seq()==(outcome=="won"?255:1), "wrong sequence");
             }
-            Need(starts==4, "duplicate world creation");
+            Need(starts==5, "duplicate world creation");
+            var postBattle=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
+            Need(postBattle.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66079).Seq==255,"reload before trade");
+            No(postBattle.SteleVictory(Op(),35,134,252,2001582,4081044),"replayed victory after reload");
+            resume35=postBattle;
             foreach (var k in new[]{"OF_QUEST_REPORT_TRADE","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"})
                 Environment.SetEnvironmentVariable(k,"1");
             No(resume35.QuestComplete(Op(),66079,1002626,0),"QB35 report needs trade");
@@ -293,3 +319,10 @@ foreach (var job in new[]{"MRD","ACN"})
 }
 File.WriteAllText(Path.Combine(sandbox,"result.json"), JsonSerializer.Serialize(results));
 Console.WriteLine("PASS 12 rules permutations");
+return 0;
+}
+catch (Exception failure)
+{
+    Console.Error.WriteLine($"ArrLimsa failed (pid {Environment.ProcessId}): {failure}");
+    return 1;
+}
