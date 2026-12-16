@@ -4,9 +4,9 @@ void VerifyTravel(Func<R> open,int id,int attempt)
     void TravelCheck(bool ok,string why){
         if(!ok)throw new InvalidDataException($"travel {id} attempt {attempt}: {why}");
     }
-    TravelCheck(id is 67165 or 67166 or 67168 or 67173 && attempt is >=1 and <=30,"inputs");
+    TravelCheck(id is 67165 or 67166 or 67168 or 67173 or 67182 && attempt is >=1 and <=30,"inputs");
     var p=JsonSerializer.Deserialize<PatrolTravelPlan[]>(File.ReadAllBytes("travel.json"))!.Single(x=>x.Id==id);
-    TravelCheck(p.Gil==(id==67165?1014:id==67166?1509:id==67168?845:712),"reward");
+    TravelCheck(p.Gil==(id==67165?1014:id==67166?1509:id==67168?845:id==67173?712:502),"reward");
     int[] choices=id==67173?[10701,10743,10785,10869,5825]:[];
     TravelCheck(p.Items.Select(x=>x.Id).SequenceEqual(choices) &&
         p.Items.All(x=>x.Id==5825?x.Count==5 && !x.Hq:x.Count==1 && x.Hq),"choices");
@@ -62,6 +62,11 @@ void VerifyTravel(Func<R> open,int id,int attempt)
                 Reject(r,e with {Before=i+1});Reject(r,e with {Slot=e.Slot-1});Reject(r,e with {Prior=true});
                 Reject(r,e with {Confirmed=null});
                 if(i>0 || group.Key>1)Reject(r,e with {Key=k with {Attempt=999}});
+                if(x.Action==5){
+                    Reject(r,e with {Action=0});
+                    Reject(r,e with {Action=22});
+                    Reject(r,e with {Slot=6});
+                }
                 if(x.Marker!=0){
                     Reject(r,e with {Marker=0});
                     Reject(r,e with {Origin=0});
