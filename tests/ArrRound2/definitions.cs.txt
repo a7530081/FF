@@ -6,9 +6,11 @@ var catalog = QuestCatalog.Load(file);
 using var data = JsonDocument.Parse(File.ReadAllBytes(file));
 var rows = data.RootElement.GetProperty("quests");
 if (rows.GetArrayLength() != 94) throw new InvalidDataException();
+var seen = new HashSet<int>();
 int stages = 0;
 foreach (var row in rows.EnumerateArray()) {
     int id = row.GetProperty("questId").GetInt32();
+    if (!seen.Add(id)) throw new InvalidDataException($"duplicate quest {id}");
     var q = catalog.Find(id) ?? throw new InvalidDataException($"missing {id}");
     if (row.GetProperty("enabled").GetBoolean() || row.GetProperty("clientEvidenceComplete").GetBoolean()
         || q.Steps.Count != row.GetProperty("steps").GetArrayLength()

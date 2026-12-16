@@ -61,7 +61,11 @@ assert {s.name for s in run.select_only('ThmRotation*,ThmRotation', every)} == {
 route = {s.name for s in run.select_only('@arr-route', every)}
 systems = {s.name for s in run.select_only('@arr-systems', every)}
 assert {'ArrCities', 'registration-audit', 'arr-worker-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
-assert {'ManualCraft', 'Gathering', 'Duty', 'solo-catalogs'} <= systems
+assert {'ManualCraft', 'Gathering', 'Duty', 'solo-catalogs', 'arr-round2'} <= systems
+for path in ('tests/ArrRound2/check.py','src/Reimagined.Runs/DutyFinalBindings.cs',
+             'src/Reimagined.Runs/ClientDuties.cs','data/original-client/duties/result-contracts/66.json',
+             'tools/quest-trials/emote.py','data/original-client/quests/definitions-e25d.json'):
+    assert 'arr-round2' in run.select_changed([path], every, set())[0],path
 combined = run.select_only('@arr-systems,@arr-route,Quests', every)
 assert len(combined) == len(systems | route)
 assert all(not s.skip and s.tier == 'fast' and not s.group for s in combined)

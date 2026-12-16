@@ -1,11 +1,18 @@
 """Run after applying all 25 proposals. Copy source before compiling; no package sources."""
-import hashlib, json, os, runpy, shutil, subprocess, sys, tempfile
+import hashlib, json, os, re, runpy, shutil, subprocess, sys, tempfile
 from pathlib import Path
 if not __debug__:raise RuntimeError("assertions required")
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 def read(p):return json.loads(p.read_bytes())
 def sha(p):return hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+def verify_pairs(name,lines,expected):
+    stage=r'\d+ steps' if name=='replay' else r'raw stages \d+'
+    matches=[re.fullmatch(r'(\d+) Q(\d+) '+stage+r' PASS',line) for line in lines]
+    if not all(matches) or sorted((int(m[1]),int(m[2])) for m in matches)!=expected:
+        raise ValueError((name,lines,expected))
+    return len(matches)
+
 def check(tree,sdk):
     meta=read(HERE/'expected.json')
     for name,digest in meta["files"].items():
@@ -52,8 +59,8 @@ def check(tree,sdk):
             if n==57:assert sorted(x['base'] for x in row['candidates'])==[246,434] and not read(duties/'cfc-57.json')['bosses']
     cfg=tree/'offline.config'
     cfg.write_text('<configuration><packageSources><clear/></packageSources></configuration>')
-    env={k:v for k,v in os.environ.items() if not k.startswith('OF_')}
-    env.update(DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'nuget'),DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
+    env={k:v for k,v in os.environ.items() if not k.startswith('OF_') and k.upper() not in ('RESTORESOURCES','RESTOREADDITIONALPROJECTSOURCES')}
+    env.update(DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true',MSBuildEnableWorkloadResolver='false',DOTNET_CLI_HOME=str(tree/'cli'),NUGET_PACKAGES=str(tree/'nuget'),DOTNET_NOLOGO='1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1',DOTNET_CLI_TELEMETRY_OPTOUT='1')
     def probe(name,arg):
         sub=tree/name
         sub.mkdir()
@@ -64,17 +71,34 @@ def check(tree,sdk):
         assert all(line.startswith('using ') for line in imports.splitlines())
         (sub/'Program.cs').write_text(imports+'\ntry {\n'+body+
             '\n} catch (Exception ex) { Console.Error.WriteLine(ex); Environment.ExitCode=1; }\n',encoding='utf8')
-        def invoke(*args):
+        def invoke(*args, expected=0):
             r=subprocess.run([sdk,*args],cwd=sub,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-            if r.returncode:raise RuntimeError(r.stdout.decode('utf8','replace')[-1400:])
+            if r.returncode!=expected:
+                raise RuntimeError((name,r.returncode,r.stdout.decode('utf8','replace')[-1400:]))
             return r.stdout.decode('utf8','replace').splitlines()
         invoke('restore','--configfile',cfg,'--disable-build-servers','-p:NuGetAudit=false')
-        return invoke('run','--no-restore','--disable-build-servers','-p:UseSharedCompilation=false','--',arg)
+        invoke('build','-c','Release','--no-restore','--disable-build-servers','-p:UseSharedCompilation=false')
+        dll=sub/'bin/Release/net8.0/Probe.dll'
+        lines=invoke(dll,arg)
+        # A deliberately absent input must be contained by the wrapper, not swallowed or reported as a pass.
+        bad=invoke(dll,sub/'missing-input',expected=1)
+        assert bad and re.match(r'^System\.IO\.(?:FileNotFound|DirectoryNotFound)Exception:',bad[0]),bad
+        assert any('Program.cs:line ' in line for line in bad),bad
+        checks['handledFailures']=checks.get('handledFailures',0)+1
+        return lines
+    expected_pairs=sorted([(int(n),row['quest']) for n,row in meta['contracts'].items()]+[(66,66726)])
     for name in ('replay','result-rule'):
         lines=probe(name,tree)
-        checks[name]=sum(x.endswith('PASS') for x in lines)
-        assert checks[name]==18,lines
-    assert '94/94' in probe('definitions',q/'proposals/hw-300-definitions.json')[-1]
+        checks[name]=verify_pairs(name,lines,expected_pairs)
+        # Guard against counting a duplicate as coverage for a missing pair.
+        try:
+            verify_pairs(name,lines[:-1]+lines[:1],expected_pairs)
+        except ValueError:
+            checks['duplicatesRejected']=checks.get('duplicatesRejected',0)+1
+        else:
+            raise AssertionError(name+' accepted a duplicate')
+    definitions=probe('definitions',q/'proposals/hw-300-definitions.json')
+    assert len(definitions)==1 and re.fullmatch(r'HW DEFINITIONS 94/94, [1-9]\d* steps',definitions[0]),definitions
     checks['definitions']=94
     tmp=tree/'synthetic'
     new=tmp/'data/original-client/duties'
@@ -93,8 +117,13 @@ def check(tree,sdk):
 def main():
     sdk=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'work/engine_route/dotnet/dotnet.exe'
     assert sdk.is_file()
-    (ROOT/"work/codex").mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=ROOT/'work/codex') as tmp:
+    scratch=ROOT/"work/codex"
+    if len(sys.argv)>2:
+        scratch=Path(sys.argv[2]).resolve()
+        if scratch.name!="tmp" or scratch.parent.parent!=(ROOT/"work/e27/suite/results").resolve():
+            raise ValueError("Expected per-run suite scratch path")
+    scratch.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=scratch) as tmp:
         print(json.dumps(check(Path(tmp),sdk)))
 
 """Project per-duty native result contracts into a private QuestCatalog input."""

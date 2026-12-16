@@ -222,13 +222,16 @@ def suites(args, rundir):
     # Both large routes spawn terrain workers. Overlap can starve timed route generation.
     terrain_group = 'arr-terrain' if getattr(args, 'parallel_offline', False) else None
     city_project = 'Reimagined.ArrCities.Checks'
+    out.append(Suite('arr-round2', 'fast', [PY, '-I', '-B', '-X', 'utf8', 'tests/ArrRound2/check.py',
+                     DOTNET, os.path.abspath(tmp)], timeout=600,
+                     protects='Check duty/quest pairs, isolated bindings and handled .NET probe failures'))
     out.append(Suite('arr-worker-errors', 'fast', [PY, '-B', os.path.join(HERE, 'check_city_errors.py'),
                      DOTNET, bin_dll(city_project), os.path.abspath(tmp)], project=city_project, needs_dll=[bin_dll(city_project)],
                      protects='Worker failure propagation before route coverage checks'))
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []), group=terrain_group)
     for half, name in enumerate(('ArrFrost', 'ArrFrostAlt')):
-        dotnet(name, 'Reimagined.ArrCities.Checks', 'fast', '66989 through 67119, four starting classes per half',
+        dotnet(name, 'Reimagined.ArrCities.Checks', 'fast', '69421 through 67119 after synthetic 66984, four starting classes per half',
                [ROOT, os.path.abspath(tmp), ('--parallel-' if getattr(args, 'parallel_offline', False) else '--')
                 + ('frost' if half==0 else 'frost-alt')])
     dotnet('ArrUprising', 'Reimagined.ArrCities.Checks', 'fast', '69419 seven field enemies and follow-up',
@@ -746,7 +749,7 @@ ARR_GROUPS = {
                    'py:test_qb*', 'py:test_trade_multi.py', 'py:test_station_flow.py',
                    'py:test_scene_flow.py', 'py:test_event_abort.py', 'py:test_eobj_install.py', 'suite-selection'),
     '@arr-systems': ('Travel', 'travel-wire', 'Quests', 'ManualCraft', 'Crafting', 'craft-replay',
-                     'Gathering', 'solo-catalogs', 'check_travel_data', 'Duty', 'check_duty_data',
+                     'Gathering', 'solo-catalogs', 'check_travel_data', 'Duty', 'check_duty_data', 'arr-round2',
                      'enc-arr-d*', 'suite-selection'),
 }
 
