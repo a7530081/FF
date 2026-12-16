@@ -683,6 +683,51 @@ check('station 4 gear: the armour shops next to the issuers (262227 @148, 262292
       'cheapest set 588 gil each, against 210 gil of rewards after the first two main quests',
       all(c == (588, sorted(FIVE)) for c in cost.values()) and gil_two == 210 and shops_doc[262227]['sellers'][0]['sceneTerritories'][0]['territoryId'] == 148
       and shops_doc[262292]['sellers'][0]['sceneTerritories'][0]['territoryId'] == 134, (cost, gil_two))
+# Both Limsa variants share the same journal across 128 -> 134. Model only the
+# accept/complete acknowledgments. The client-side equipment condition is not replayed.
+class FarmRules(Rules):
+    def __init__(self):
+        super().__init__()
+        self.claims = []
+
+    def answer(self, r):
+        q = r['questId']
+        if r['op'] == 'complete':
+            self.claims.append((q, r['npc'], r['choice']))
+        reply = super().answer(r)
+        if r['op'] == 'accept' and reply['accepted']:
+            self.active[q]['seq'] = 255
+            reply['entry'] = self.entry(q)
+        return reply
+
+
+for prev, job in ((65644, 3), (65645, 26)):
+    for modern in (False, True):
+        # Legacy starts from a completed journal, never enabling the ACN intro trial.
+        with patch.dict(os.environ, OF_QUEST_INTRO='1' if modern else '0'):
+            farm = World(scenes_new=modern, level=4, completed=(65643, prev), acn=modern and job == 26)
+        farm.mirror.job_id = job
+        farm.rules = FarmRules()
+        for q, t, base, report in ((65998, 128, 1000972, 2), (65999, 134, 1002626, 1)):
+            tag = '%s/%s/new=%s' % (prev, q, modern)
+            plays, log = farm.talk(t, npc_target(t, base), q)
+            check(tag+' accept only', plays == [0] and farm.seq(q) == 255 and not farm.flow(t).open, (plays, notes(log)))
+            target = npc_target(134, 1002626)
+            size = len(PLAYABLE[q]['rewards']['optionalItems'])
+            before = list(farm.rules.claims)
+            for label, args in [('declined', [0]), ('missing choice', [1]), ('out of range', [1,size]),
+                                ('extra field', [1,0,1]), ('unsigned sentinel', [1,0xffffffff])]:
+                plays, log = farm.talk(134, target, q, lambda *_: args+[11,22])
+                check(tag+' '+label+' leaves claim pending',
+                      plays == [report] and farm.rules.claims == before and farm.seq(q) == 255
+                      and not farm.flow(134).open, (plays, notes(log), farm.rules.claims))
+            choice = 0 if job == 3 else size-1
+            plays, log = farm.talk(134, target, q, lambda *_: [1,choice,11,22])
+            check(tag+' explicit reward after retry', plays == [report] and q in farm.mirror.completed
+                  and farm.rules.claims == before+[(q,1002626,choice)] and not farm.flow(134).open, (plays, notes(log)))
+            again = farm.flow(134).on_scene_return(q, report, 0, [1,choice,11,22])
+            check(tag+' duplicate return ignored', not again.rules and not again.packets)
+
 print('STATION NOTES (static; level / gil after the intro quest are MEASURED in the rules by the OriginalFront self-test: level 3, gil 210):')
 for q in (66131, 65564, 65998, 65737, 65999):
     p = PLAYABLE[q]

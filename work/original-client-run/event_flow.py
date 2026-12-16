@@ -3017,6 +3017,15 @@ class EventFlow:
             if s.waiting == 'rules':
                 step.notes.append('return while waiting for the rules host ignored')
                 return step
+            # Both farm reports return a confirmation and a chosen item before the quest tail.
+            # Neither renderer may substitute item zero for a missing selection.
+            if (handler, scene) in ((65998, 2), (65999, 1)):
+                options = self.plans.get(handler)['rewards']['optionalItems']
+                if (len(params) != 2 or any(type(x) is not int for x in params)
+                        or params[0] != 1 or not 0 <= params[1] < len(options)):
+                    step.notes.append('farm report cancelled or missing a valid reward choice')
+                    self._finish(s, step, result=0)
+                    return step
             if s.ctx.get('run') is not None:
                 # Burial scene 5 is an empty return. Reward 16 must include an explicit option.
                 if s.ctx.get('sceneMode')=='report-item' and (
