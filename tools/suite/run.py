@@ -307,7 +307,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume the same synthetic characters without a trial kit or level grant at 65879',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches and all three company branches',
            [ROOT, os.path.abspath(tmp), '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])

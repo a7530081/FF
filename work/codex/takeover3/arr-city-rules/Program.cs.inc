@@ -935,6 +935,9 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     int rc=LimsaReplay.Run(args,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
         completed++;
+    },(job,catalog,reopen,order,index)=>{
+        SpeechRun(job,catalog,order,reopen);
+        CompanyRun(job,catalog,index,reopen);
     });
     Need(rc==0 && completed==12,"continuous replay incomplete "+completed);
     return;
@@ -12967,8 +12970,9 @@ QuestCatalog CompanyCatalog(bool chain)
     return cat;
 }
 
-void CompanyRun(string job,QuestCatalog cat,int index)
+void CompanyRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     var choices=new[]{
     (Id:66216,Battle:46,Issuer:1004884,Officer:1002394,Crew:1004886,Site:4126725,Range:4126642,Zone:152,Territory:277),
     (Id:66217,Battle:48,Issuer:1004885,Officer:1002388,Crew:1004888,Site:4126875,Range:4126868,Zone:135,Territory:279),
@@ -12983,7 +12987,7 @@ void CompanyRun(string job,QuestCatalog cat,int index)
         centers=[new(51.829f,14.508f,479.192f),new(367.593f,81.198f,-366.941f),new(188.847f,52.593f,-44.046f)];
     var feet=desks[index];
     var ranges=QuestRangeTable.Load(root);
-    var s=Fresh(job,cat,null,true);
+    var s=Reopen();
     QuestHost Bind()
     {
         s.AttachQuestRange(ranges);
@@ -12992,7 +12996,7 @@ void CompanyRun(string job,QuestCatalog cat,int index)
     var bridge=Bind();
     void Reload()
     {
-        s=Fresh(job,cat,null,true);
+        s=Reopen();
         bridge=Bind();
         foreach(var other in choices.Where(o=>o.Id!=id))
         {
@@ -13041,7 +13045,7 @@ void CompanyRun(string job,QuestCatalog cat,int index)
             EnterWorld=(def,story,comp)=>
             {
                 Need(def.TerritoryTypeId==b.Territory && def.QuestBattleId==b.Battle && story.Enemies.Count==9,"rescue arena");
-                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null);
                 return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
             }
         };
@@ -13065,6 +13069,8 @@ void CompanyRun(string job,QuestCatalog cat,int index)
     zone=cities[index];
     feet=offices[index];
     bool Report(bool cancel=false)=>Send("complete",255,b.Officer,officers[index],reports[index],cancel);
+    int Dyes()=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==dyes[index]).Sum(x=>x.Quantity);
+    int priorDyes=Dyes();
     Need(!Report(true) && Report() && (int?)reward?["items"]?[0]?["item"]==dyes[index] &&
         (int?)reward?["items"]?[0]?["qty"]==3 && !Report(),"dye once");
     Reload();
@@ -13073,6 +13079,7 @@ void CompanyRun(string job,QuestCatalog cat,int index)
     Reload();
     Yes(s.QuestComplete(Op(),id+3,1005012,-1),"oath report");
     Reload();
+    Need(Dyes()==priorDyes+3,"saved dye count");
     Need(QuestRules.InitialCompany(s.GetQuestSnapshot(Op()).Completed)==companies[index],"company persisted");
     Console.WriteLine($"PASS company {job} {id} QB{b.Battle} and {id+3}");
 }
@@ -13105,15 +13112,16 @@ QuestCatalog SpeechCatalog(bool chain)
     return cat;
 }
 
-void SpeechRun(string job,QuestCatalog cat,string order)
+void SpeechRun(string job,QuestCatalog cat,string order,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66047;
-    var s=Fresh(job,cat,null,true);
+    var s=Reopen();
     int zone=212;
     System.Numerics.Vector3 desk=new(39.3147f,1.2148f,.823f),feet=desk;
     QuestHost Bind()=>new(s,_=>Op(),Console.WriteLine){SpeechTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Bind();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Bind();}
+    void Reload(){s=Reopen();bridge=Bind();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int place,int scene,int obj=0,bool cancel=false,int result=1,int choice=-1)
@@ -13194,9 +13202,11 @@ void SpeechRun(string job,QuestCatalog cat,string order)
     Need(!Send("complete",255,1005116,4170055,33) && !Send("complete",255,1005122,4170056,33,choice:0)
         && !Report(true) && Active().Seq==255,"co-located receiver and cancel");
     Reload();
+    long beforeReport=s.GetInventorySnapshot(Op()).Gil;
     Need(Report() && (long?)reward?["gil"]==968 && !Report(),"speech report once");
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Accept(),"speech completion persisted");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Accept() &&
+        s.GetInventorySnapshot(Op()).Gil==beforeReport+968,"speech completion persisted");
     Console.WriteLine($"PASS speeches {job} order={order} flags, reload and reward");
 }
 

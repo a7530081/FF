@@ -11,7 +11,8 @@ using System.Text.Json.Nodes;
 #if ARR_COMBINED
 internal static class LimsaReplay
 {
-public static int Run(string[] args,Action<string,QuestCatalog,Func<RunService>> continueTrial)
+public static int Run(string[] args,Action<string,QuestCatalog,Func<RunService>> continueTrial,
+    Action<string,QuestCatalog,Func<RunService>,string,int> continueCompany)
 {
 #endif
 
@@ -378,7 +379,7 @@ foreach (var job in new[]{"MRD","ACN"})
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
             var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
-            var prior=flags.Append("OF_QUEST_EXCHANGE").Append("OF_QB45").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+            var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1290,6 +1291,24 @@ foreach (var job in new[]{"MRD","ACN"})
                 continuation=new {lastCompleted=65879,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=afterTrial.Level,equipmentPreserved};
                 Console.WriteLine($"PASS continuous 65879 {job} {order} entry={entryLevel} after={afterTrial.Level} gear={equipmentPreserved}");
+                foreach(var key in new[]{"OF_QB46","OF_QB47","OF_QB48","OF_E27_GC"})
+                    Environment.SetEnvironmentVariable(key,"1");
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"company-"+token),
+                    [66154,66156,66157,66158,66110,65879,66047,66216,66217,66218],_=>{}),original);
+                int branch="agm".IndexOf(order[0]);
+                int rescueId=66216+branch;
+                int oathId=rescueId+3;
+                Need(QuestRules.InitialCompany(afterTrial.Completed)==0,"unexpected starting membership");
+                continueCompany(job,routeTable,Reload,order,branch);
+                var savedMember=Reload();
+                var member=savedMember.GetQuestSnapshot(Op());
+                int company=QuestRules.InitialCompany(member.Completed);
+                Need(company==new[]{2,1,3}[branch] && member.Completed.Order().SequenceEqual(
+                    afterTrial.Completed.Concat(new[]{66047,rescueId,oathId}).Order()),"wrong saved branch "+order);
+                Need(EquipmentState(savedMember)==gearBefore,"company equipment changed "+job+"/"+order);
+                continuation=new {lastCompleted=oathId,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                    afterLevel=member.Level,equipmentPreserved,company,rescueId,speechOrder=order};
+                Console.WriteLine($"PASS continuous company {job} {order} rescue={rescueId} oath={oathId} company={company}");
 #endif
 
             }
