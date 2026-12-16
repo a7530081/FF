@@ -4865,7 +4865,11 @@ class EventFlow:
             self._shop_reply(s, step, self._buyback_params(lead, clear=clear))
         else:
             step.notes.append('shop %s refused: %s' % (msg.get('op'), msg.get('reason')))
-            self._shop_reply(s, step, self._buyback_params([0, 100]))
+            # A repeated click can arrive after our last-row clear. Only the host's
+            # explicit empty snapshot confirms that there is nothing left to display.
+            stale_empty = (msg.get('op') == 'buyback' and msg.get('reason') == 'bad-index'
+                           and msg.get('buyback') == [])
+            self._shop_reply(s, step, self._buyback_params([0, 100], clear=stale_empty))
 
     # ---- aetheryte
     def _route_Aetheryte(self, s, step):

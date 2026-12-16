@@ -689,8 +689,43 @@ def _():
     denied = rec.add(flow.on_rules(dict(type='shop-result', ctx=retry.rules[0]['ctx'], op='buyback',
                                         accepted=False, reason='bad-index', buyback=[])))
     assert not any(p[0] == 'SystemLogMessage' for p in denied.packets)
-    assert decoded(denied.packets)[-1][1]['params'] == [0, 100]
+    assert decoded(denied.packets)[-1][1]['params'] == [0, 100] + [0] * 220
     assert not flow.buyback
+    ret(flow, rec, sid, 10, [])
+    rec.assert_paired()
+
+
+@check('buyback_stale_row_requires_an_explicit_empty_list')
+def _():
+    from unittest.mock import patch
+    sid, _ = a_shop()
+    flow, _, _ = new_flow(130)
+    rec = Rec()
+    talk(flow, rec, 0x41000001, sid)
+    ret(flow, rec, sid, 0, [])
+
+    def denied(reason='bad-index', **snapshot):
+        request = rec.add(flow.on_yield(sid, 10, 1, [3, 0]))
+        assert request.rules[0]['op'] == 'buyback'
+        step = rec.add(flow.on_rules(dict(type='shop-result', ctx=request.rules[0]['ctx'],
+                                          op='buyback', accepted=False, reason=reason, **snapshot)))
+        assert [p[0] for p in step.packets] == ['EventPlay']
+        assert any(reason in note for note in step.notes)
+        return decoded(step.packets)[-1][1]['params']
+
+    with patch.dict(os.environ, OF_SHOP_BUYBACK='1'):
+        assert denied() == [0, 100]
+        assert denied(buyback=None) == [0, 100]
+        assert denied('bag-full', buyback=[]) == [0, 100]
+        remaining = [dict(shopId=sid, item=5594, qty=2, price=3, hq=False, cond=30000)]
+        rows = denied(buyback=remaining)
+        assert len(rows) == 222 and rows[:5] == [0, 100, 5594, 2, 3]
+        assert denied() == rows
+        for _ in range(2):
+            assert denied(buyback=[]) == [0, 100] + [0] * 220
+            assert not flow.buyback
+    with patch.dict(os.environ, OF_SHOP_BUYBACK='0'):
+        assert denied(buyback=[]) == [0, 100]
     ret(flow, rec, sid, 10, [])
     rec.assert_paired()
 
