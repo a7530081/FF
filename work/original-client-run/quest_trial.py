@@ -1,6 +1,6 @@
 """E26-testplay: quests offered ONLY as a labelled trial (switch OF_QUEST_TRIAL=<quest id>[,<quest id>...], default off).
 
-A trial quest is one whose scene order is INFERRED (reference tier) and has never been played in the client, so it is not in
+A trial quest may have inferred scene order or partial client evidence. Trial-only definitions are outside
 data/original-client/quests/playable.json. With the switch set, the front adds the quest objects of
 data/original-client/quests/trial/<id>.json to its in-memory plans and reads the scene maps of trial/scenes/<id>.json for those ids.
 Nothing on disk changes and QuestPlans.load / SceneDocs themselves never read the trial folder: the only entry points are the guarded
@@ -16,7 +16,7 @@ First trial: 65643 (territory 181; generator work/e26/tools/build_quest_trial.py
           location (so a relog returns to the upper deck) and answers with `warp`, which the front sends as ActorSetPos (INFERRED
           mechanism, the reference requests a territory warp). A host built before E26-fix answers `unknown command` and nothing moves.
   seq 255 NPC 1002697 scene 11 (cutscene 202) then scene 12 (reward). INFERRED: who starts scene 11.
-ENGINEERING CHECK ONLY: nothing here was accepted by the client. Live steps: work/e26/live/testplay.md.
+For 65643, see work/e28/live3.md:142-147 for the observed flow. Matching replayed replies is checked offline only.
 """
 import copy
 import json
@@ -1312,7 +1312,7 @@ def before_client(front, op, p):
         return False
 
 
-def after_rules(front, msg):
+def after_rules(front, msg, step=None):
     """Called after the flow applied a rules answer (the EventFinish is already out): an ACCEPTED quest-result `talk` of a trial quest whose
     entry reached the `nextSeq` of a trial afterStep asks the rules host for the move (command MOVE_COMMAND + quest id). The host owns the
     point and the saved location and answers with `warp` (-> front.r_warp -> ActorSetPos), so there is exactly one ActorSetPos and a relog
@@ -1325,6 +1325,11 @@ def after_rules(front, msg):
         # (including a late or duplicate one) must never move the character.
         if qid == 66055 or qid not in ids():
             return False
+        if qid == 65643:
+            # Only the matching, finished conversation may request a lift, once.
+            if getattr(step, 'lift_reply', None) is not msg:
+                return False
+            step.lift_reply = None
         q = load(qid)
         entry = msg.get('entry') or {}
         for a in (q or {}).get('trial', {}).get('afterStep', []):

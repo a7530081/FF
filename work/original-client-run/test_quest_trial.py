@@ -2,7 +2,7 @@
 its guarded lines in bridge_front.py. No sockets, no client, no rules host: bridge_front.BridgeConn methods run on a fake connection, the
 client's returns and the rules answers are synthetic. Run: python -B test_quest_trial.py (the suite runner does).
 
-The scene order of 65643 is INFERRED (reference tier) and was never played; these checks only prove that the front does what the trial
+The owner observed 65643 in live3 C (work/e28/live3.md:142-147). These checks only prove that the front does what the trial
 data says, and that nothing changes without the switch. Live steps: work/e26/live/testplay.md."""
 import argparse
 import hashlib
@@ -354,6 +354,85 @@ talk(b, BADE)
 check('seq 255: OF_QUEST_CUTSCENE_FLAGS=0xC01 reaches scene 11 (the existing switch; value OPEN)', plays(b) == [(11, 0xC01)], plays(b))
 os.environ.pop('OF_QUEST_CUTSCENE_FLAGS')
 
+# A delayed response cannot write the journal again or initiate a second move.
+def lift_request():
+    front = bridge(ACTIVE1)
+    talk(front, GREH)
+    ret(front, 5, [1, 0, 0])
+    op = [msg for msg in front.link.msgs if msg.get('type') == 'quest-op'][-1]
+    return front, dict(type='quest-result', ctx=op['ctx'], accepted=True, op='talk', questId=QID,
+                       entry=entry(255), slot=0, cleared=False, completeFlag=False, updated=[])
+
+
+b, receipt = lift_request()
+b.r_quest_result(receipt)
+journal = names(b).count('UpdateQuest')
+b.r_quest_result(receipt)
+check('lift duplicate cannot move or refresh the journal twice',
+      b.link.msgs.count(MOVE)==1 and names(b).count('UpdateQuest')==journal and not b.evflow.open)
+b, receipt = lift_request()
+b.evflow.release_all()
+b.r_quest_result(receipt)
+check('lift late reply after release leaves the journal alone',
+      MOVE not in b.link.msgs and b.evmirror.active[QID]['seq']==1)
+for label, change in [('ctx', dict(ctx=999999)), ('boolean ctx', dict(ctx=True)), ('op', dict(op='accept')),
+                      ('other quest', dict(questId=66130)), ('wrong entry', dict(entry=dict(entry(255),quest=66130))),
+                      ('slot', dict(entry=dict(entry(255),slot=1))), ('wrong phase', dict(entry=entry(1))),
+                      ('cleared', dict(cleared=True)), ('complete', dict(completeFlag=True))]:
+    b, receipt = lift_request()
+    b.r_quest_result(dict(receipt, **change))
+    check('lift ignores inconsistent '+label, MOVE not in b.link.msgs and QID in b.evflow.open
+          and b.evmirror.active.get(QID,{}).get('seq')==1 and 66130 not in b.evmirror.active)
+    b.r_quest_result(receipt)
+    check('lift can still finish after '+label, b.link.msgs.count(MOVE)==1 and not b.evflow.open)
+
+b, receipt = lift_request()
+b.evflow.release_all()
+b.evflow = b._events_build()
+talk(b, GREH)
+ret(b, 5, [1, 0, 0])
+b.r_quest_result(receipt)
+check('old lift ctx after rebuild cannot release a new conversation',
+      b.evmirror.active[QID]['seq']==1 and MOVE not in b.link.msgs and QID in b.evflow.open)
+answer(b, entry=entry(255))
+check('rebuilt lift uses its own receipt', b.link.msgs.count(MOVE)==1 and not b.evflow.open)
+
+b = bridge(ACTIVE1)
+talk(b, GREH)
+ret(b, 5, [0, 0], status=0x32)
+check('live3 decline: status 0x32 closes the lift without requesting progress',
+      not b.evflow.open and not b.link.msgs and b.evmirror.active[QID]['seq']==1)
+
+b = bridge()
+talk(b, RYSS)
+ret(b, 0, [1, 0, 0])
+b.evmirror.apply_entry(dict(entry(1),slot=2,quest=66130))
+answer(b, slot=2, entry=dict(entry(1),slot=2))
+check('accept preserves a slot owned by another quest', b.evmirror.active[66130]['slot']==2 and QID not in b.evmirror.active
+      and QID in b.evflow.open and 'UpdateQuest' not in names(b))
+answer(b, slot=30, entry=dict(entry(1),slot=30))
+check('accept cannot write beyond the thirty journal slots', QID not in b.evmirror.active and QID in b.evflow.open)
+answer(b, slot=4, entry=dict(entry(1),slot=4))
+answer(b, slot=4, entry=dict(entry(1),slot=4))
+check('accept once in a nonzero slot', names(b).count('UpdateQuest')==1 and b.evmirror.active[QID]['slot']==4)
+ret(b, 1, [0, 0])
+ret(b, 2, [1, 0, 0])
+talk(b, GREH)
+ret(b, 5, [1, 0, 0])
+answer(b, slot=4, entry=dict(entry(255),slot=4))
+talk(b, BADE)
+ret(b, 11, [0, 0])
+ret(b, 12, [1, 0, 0, 0])
+answer(b, slot=0, cleared=True, completeFlag=True)
+check('wrong report slot preserves the open quest', QID in b.evmirror.active and QID not in b.evmirror.completed)
+answer(b, slot=4, cleared=True, completeFlag=True)
+answer(b, slot=4, cleared=True, completeFlag=True)
+check('accept, lift and report: one move and one completion despite duplicate replies',
+      names(b).count('QuestCompleteFlag')==1 and names(b).count('UpdateQuest')==3 and b.link.msgs.count(MOVE)==1
+      and QID in b.evmirror.completed and QID not in b.evmirror.active and not b.evflow.open)
+check('only one quest sync for a confirmed report', sum(m.get('type')=='quest-sync' for m in b.link.msgs)==1)
+
+
 # ---------------------------------------------------------------------------------------------- after_rules matching
 b = bridge(ACTIVE1)
 no = [dict(type='quest-result', accepted=True, op='talk', questId=66130, entry=dict(entry(255), quest=66130)),      # another quest
@@ -364,12 +443,12 @@ no = [dict(type='quest-result', accepted=True, op='talk', questId=66130, entry=d
       dict(type='quest-result', accepted=True, op='complete', questId=QID, entry=None, cleared=True)]
 check('after_rules: no move for another quest, another op, a talk that did not reach seq 255, a refusal, a quest-update or the completion',
       [qtr.after_rules(b, m) for m in no] == [False] * 6 and 'ActorSetPos' not in names(b) and MOVE not in b.link.msgs)
-check('after_rules: exactly the accepted talk that reached seq 255 asks the host for the move (one command, no ActorSetPos from the front)',
-      qtr.after_rules(b, dict(type='quest-result', accepted=True, op='talk', questId=QID, entry=entry(255))) is True and b.link.msgs.count(MOVE) == 1
+check('after_rules: an unsolicited success without a matching conversation never requests movement',
+      qtr.after_rules(b, dict(type='quest-result', accepted=True, op='talk', questId=QID, entry=entry(255))) is False and MOVE not in b.link.msgs
       and 'ActorSetPos' not in names(b))
 env('66130')
 check('after_rules / before_client: a switch that names another id does nothing for 65643',
-      qtr.after_rules(b, dict(type='quest-result', accepted=True, op='talk', questId=QID, entry=entry(255))) is False and b.link.msgs.count(MOVE) == 1)
+      qtr.after_rules(b, dict(type='quest-result', accepted=True, op='talk', questId=QID, entry=entry(255))) is False and MOVE not in b.link.msgs)
 b = bridge()
 check('a quest that is already in playable.json is never replaced by the switch (66130: no trial file, plan unchanged)',
       b.evflow.plans.get(66130) == evf.QuestPlans.load(PLAYABLE_PATH, scenes_new=True).get(66130) and b.evflow.plans.get(QID) is None)

@@ -805,6 +805,8 @@ class Step:
     travel: list = field(default_factory=list)   # E14: travel-op requests ({'op', ...}) the front sends through its travel lane after the packets
 
     learned: list = field(default_factory=list)
+    lift_reply: dict | None = None
+    ignored_reply: bool = False
 
     def extend(self, o):
         self.learned += o.learned
@@ -2822,6 +2824,8 @@ class EventFlow:
         msg = dict(msg, ctx=next(self._ctx))
         s.waiting = 'rules'
         s.pending_ctx = msg['ctx']
+        if msg.get('questId') == 65643 and (self.plans.get(65643) or {}).get('trial'):
+            s.ctx['opening_request'] = (msg.get('op'), msg.get('npc'), msg.get('seq'))
         if msg.get('type') == 'aetheryte-op':
             s.ctx['pending_attune_id'] = msg['id']
         s.rules_since = time.monotonic()
@@ -3203,6 +3207,34 @@ class EventFlow:
         self._shop_request(s, step, params, via='yield')
         return step
 
+    def _opening_reply(self, s, msg):
+        """Validate the Limsa trial before updating the journal or consuming the pending scene."""
+        request = s.ctx.get('opening_request') if s else None
+        if (not request or s.handler != 65643 or s.waiting != 'rules' or self.table.territory != 181
+                or type(msg.get('ctx')) is not int or type(msg.get('accepted')) is not bool
+                or msg.get('questId') != 65643 or msg.get('op') != request[0]):
+            return False
+        if not msg['accepted']:
+            return True
+        op, npc, _ = request
+        active = self.mirror.active.get(65643)
+        slot = msg.get('slot')
+        if type(slot) is not int or not 0 <= slot < 30 or 65643 in self.mirror.completed or msg.get('updated'):
+            return False
+        if op == 'complete':
+            return (npc == 1002697 and active is not None and active['seq'] == 255 and active['slot'] == slot
+                    and msg.get('cleared') is True and msg.get('completeFlag') is True and msg.get('entry') is None)
+        e = msg.get('entry')
+        if (msg.get('cleared') or msg.get('completeFlag') or msg.get('reward') or not isinstance(e, dict)
+                or e.get('quest') != 65643 or type(e.get('slot')) is not int or e['slot'] != slot
+                or type(e.get('seq')) is not int):
+            return False
+        if op == 'accept':
+            return (npc == 1001028 and active is None and e['seq'] == 1
+                    and all(other['slot'] != slot for other in self.mirror.active.values()))
+        return (request == ('talk', 1002732, 1) and active is not None and active['seq'] == 1
+                and active['slot'] == slot and e['seq'] == 255)
+
     def on_rules(self, msg):
         """Rules host answers: quest-result, shop-result, aetheryte-result, quest-update (unsolicited)."""
         step = Step()
@@ -3220,6 +3252,15 @@ class EventFlow:
                 _contact_feedback(self,step,5,11)
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
+        entry = msg.get('entry')
+        mentions_opening = msg.get('questId') == 65643 or (isinstance(entry, dict) and entry.get('quest') == 65643)
+        opening = t == 'quest-result' and (
+            (s and 'opening_request' in s.ctx) or
+            (mentions_opening and (self.plans.get(65643) or {}).get('trial')))
+        if opening and not self._opening_reply(s, msg):
+            step.ignored_reply = True
+            step.notes.append('opening: stale or inconsistent reply ignored')
+            return step
         expected = s.ctx.get('pending_attune_id') if s else None
         if t == 'aetheryte-result' or expected is not None:
             if (expected is None or t != 'aetheryte-result' or s.waiting != 'rules'
@@ -3321,6 +3362,8 @@ class EventFlow:
                     self._finish(s, step, result=0)
             elif t == 'quest-result' and s.ctx.get('run') is not None:
                 self._scene_rules_answer(s, step, msg)
+                if opening and msg.get('accepted') and msg['op']=='talk' and s.handler in step.finished:
+                    step.lift_reply = msg
             elif t == 'quest-result':
                 if not msg.get('accepted'):
                     step.notes.append('quest %s refused: %s' % (msg.get('questId'), msg.get('reason')))

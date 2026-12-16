@@ -250,11 +250,14 @@ class _Front:
 TALK = dict(type='quest-result', accepted=True, op='talk', questId=65643, entry=dict(quest=65643, seq=255))
 os.environ['OF_QUEST_TRIAL'] = '65643'
 f = _Front()
-r = qtr.after_rules(f, TALK)
+from types import SimpleNamespace
+step = SimpleNamespace(lift_reply=TALK)
+r = qtr.after_rules(f, TALK, step)
+check('trial 65643: reusing the same completed step cannot request another lift', not qtr.after_rules(f, TALK, step))
 check('trial 65643: the accepted talk that reached seq 255 sends exactly the command "trial move 65643" and the front itself does not warp',
       r is True and f.link.msgs == [dict(type='command', name='trial move 65643')] and f.warps == [] and any('asked the rules host' in x and 'INFERRED' in x for x in f.logs), (f.link.msgs, f.logs))
 f2 = _Front(link=False)
-check('trial 65643: without a rules link nothing is sent and nothing moves (one log line)', qtr.after_rules(f2, TALK) is False and f2.warps == [] and len(f2.logs) == 1, f2.logs)
+check('trial 65643: without a rules link nothing is sent and nothing moves (one log line)', qtr.after_rules(f2, TALK, SimpleNamespace(lift_reply=TALK)) is False and f2.warps == [] and len(f2.logs) == 1, f2.logs)
 os.environ.pop('OF_QUEST_TRIAL')
 f3 = _Front()
 check('trial off: after_rules sends nothing', qtr.after_rules(f3, TALK) is False and f3.link.msgs == [] and f3.warps == [] and f3.logs == [])

@@ -1209,9 +1209,12 @@ class BridgeConn(e3.E3):
             if loot.get('accepted',True):
                 # Quest grants carry a placeholder itemLevel=0. Nothing was equipped.
                 self.inv_mirror.apply(loot.get('changed',[]))
-        self._events_apply(self.evflow.on_rules(m))
+        step = self.evflow.on_rules(m)
+        self._events_apply(step)
+        if step.ignored_reply:
+            return
         if qtr is not None and qtr.enabled():      # E26-testplay: trial after-step move (after the EventFinish release)
-            qtr.after_rules(self, m)
+            qtr.after_rules(self, m, step)
         if m.get('type') in ('quest-result', 'quest-update'):
             self._events_spawn()           # quest-gated NPCs that became visible (NPCs that should vanish are not despawned: gap)
         if m.get('type') == 'quest-result' and m.get('completeFlag') and self.link is not None:
