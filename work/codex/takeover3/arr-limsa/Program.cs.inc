@@ -363,7 +363,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
@@ -822,6 +822,98 @@ foreach (var job in new[]{"MRD","ACN"})
                 route=Reload();
                 Need(new[]{65950,66225,66080,66226}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"lost coastal progress");
                 Console.WriteLine($"PASS 65950 through 66226 {job} {order} before24={before24}");
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"envoy-"+token),
+                    [66081,66082],_=>{}),original);
+                route=Reload();
+                int town=128;
+                JsonObject Visit(int id,string action,int npc,int seq,int? pick=null)
+                {
+                    var h=new QuestHost(route,_=>Op(),_=>{}){CurrentTerritory=()=>town};
+                    var request=new JsonObject {["type"]="quest-op",["questId"]=id,["op"]=action,["npc"]=npc,["seq"]=seq};
+                    if(pick.HasValue)request["choice"]=pick.Value;
+                    return Reply(h.Handle(request) ?? throw new InvalidDataException("missing visit reply"));
+                }
+                bool VisitOk(int id,string action,int npc,int seq,int? pick=null)=>(bool)Visit(id,action,npc,seq,pick)["accepted"]!;
+                SlotChange Boots()=>route.GetInventorySnapshot(Op()).Slots.Single(x=>x.ItemId==3760);
+                var bagSlot=Boots();
+                Need(bagSlot.Container!=1000 && bagSlot.Quantity==1,"reward boots in bag");
+                Need(VisitOk(66081,"accept",1000972,0),"dinner offer");
+                town=129;
+                bool Guide()=>VisitOk(66081,"talk",1001029,1);
+                Need(!Guide(),"bag admission");
+                void Wear(bool equip)
+                {
+                    var src=Boots();
+                    var swap=route.InventoryOperate(Op(),new InventoryRequest("exchange",src.Container,src.Slot,
+                        SrcItem:3760,DstContainer:equip?1000:bagSlot.Container,DstSlot:equip?7:bagSlot.Slot));
+                    Need(swap.Result.Accepted,"boots exchange "+swap.Result.Reason);
+                }
+                Wear(true);
+                Wear(false);
+                Need(!Guide(),"removed boots");
+                Wear(true);
+                route=Reload();
+                Need(Boots() is {Container:1000,Slot:7} && Guide() && !Guide(),"dinner after reload");
+                route=Reload();
+                Need(!VisitOk(66081,"complete",1002694,255,-1),"remote banquet reward");
+                town=198;
+                var dinner=Visit(66081,"complete",1002694,255,-1);
+                Need((int?)dinner["reward"]?["gil"]==319,"banquet reward "+dinner["reason"]);
+                route=Reload();
+                Need(Boots().Container==1000 && !VisitOk(66081,"complete",1002694,255,-1),"dinner persisted");
+                RunService.EnvoyArrival? arrival=null;
+                void AttachArrival()=>route.AttachEnvoyArrivals((_,_)=>arrival,true);
+                AttachArrival();
+                Need(VisitOk(66082,"accept",1002694,0),"envoy offer");
+                Stage(route.QuestTalk(Op(),66082,1000972),2);
+                Stage(route.QuestTalk(Op(),66082,1002695),3);
+                // Arrival receipts are simulated here. ArrLimsaEnvoy separately checks the map and gangplanks.
+                void Board(int seq,TownLocation dest)
+                {
+                    var leg=RunService.EnvoyLeg(66082,seq)!;
+                    var progress=route.GetCharacter("test-owner","test-character").Career.ClientQuests!.Active[66082];
+                    No(route.QuestEnvoyArrival(Op(),66082),"no travel proof");
+                    arrival=new("test-owner","test-character",progress.EnvoyAcceptance!,leg,true);
+                    No(route.QuestEnvoyArrival(Op(),66082),"no saved arrival");
+                    Need(route.SaveTownLocation("test-owner","test-character",dest),"save arrival");
+                    Stage(route.QuestEnvoyArrival(Op(),66082),seq+1);
+                    route=Reload();
+                    AttachArrival();
+                    No(route.QuestEnvoyArrival(Op(),66082),"duplicate flight");
+                    arrival=null;
+                }
+                Board(3,new TownLocation(132,35.113,-19,104.571,3.133));
+                Stage(route.QuestTalk(Op(),66082,1002830),5);
+                Stage(route.QuestHandOver(Op(),66082,1000460),6);
+                route=Reload();
+                AttachArrival();
+                Stage(route.QuestTalk(Op(),66082,1000106),7);
+                Board(7,new TownLocation(130,-17.537,83,3.712,1.71808));
+                Stage(route.QuestTalk(Op(),66082,1004336),255);
+                No(route.QuestComplete(Op(),66082,1001821,-1),"second letter required");
+                Stage(route.QuestHandOver(Op(),66082,1001821),255);
+                route=Reload();
+                AttachArrival();
+                Need(route.QuestComplete(Op(),66082,1001821,-1).Reward is {Gil:286},"envoy reward");
+                route=Reload();
+                Stage(route.QuestAccept(Op(),66210,1001821),255);
+                var travel=TravelCatalog.Load(Path.Combine(root,"data/original-client/travel"));
+                route.AttachTravel(travel);
+                long wallet=route.TravelSync(Op()).Gil;
+                var ticket=Op();
+                for(int attempt=0;attempt<2;attempt++)
+                    Need(route.CityFlight(ticket,131102,4077455,new TownLocation(130,-23.591,83.2,-2.275,0),true)
+                        is {Accepted:true,Territory:128,Fee:120},"return ticket");
+                route=Reload();
+                route.AttachTravel(travel);
+                Need(route.TravelSync(Op()).Gil==wallet-120 && route.TravelSync(Op()).Territory==128,"single fare");
+                town=128;
+                Need(!VisitOk(66210,"complete",1000972,255) && VisitOk(66210,"complete",1000972,255,variant?0:5824),
+                    "explicit sea work reward");
+                route=Reload();
+                Need(new[]{66081,66082,66210}.All(route.GetQuestSnapshot(Op()).Completed.Contains) &&
+                    !VisitOk(66210,"complete",1000972,255,0),"lost convergence");
+                Console.WriteLine($"PASS 66081 through 66210 {job} {order}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})

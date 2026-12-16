@@ -2099,6 +2099,12 @@ for prior in (66043,66082):
         talk(b,obj(2621121),66210)
         ret(b,66210,0,[take,0,0])
         check('66210 offer %d/%d'%(prior,take),plays(b)==[0] and len(qops(b,'accept'))==take,b.logs[-5:])
+for values in ([1],[1,99999],[1,0,0],[1,0]):
+    b=bridge(128,active=[(66210,255)],level=14)
+    talk(b,obj(1673081),66210)
+    ret(b,66210,1,values+[0,0])
+    check('66210 explicit index or refusal %s'%values,
+          [o['choice'] for o in qops(b,'complete')]==([0] if values==[1,0] else []),b.logs[-5:])
 for pick in (0,3026,3022,3024,5824):
     b=bridge(128,active=[(66210,255)],level=14)
     talk(b,obj(1673081),66210)

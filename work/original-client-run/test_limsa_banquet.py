@@ -66,6 +66,16 @@ def test():
             assert scenes(step)==[3] and scenes(reply(f,3))==[4]
             op,=reply(f,4).rules
             assert (op['op'],op['questId'],op['seq'],op['npc'])==('talk',Q,1,1001029)
+            receipt=dict(type='quest-result',ctx=op['ctx'],op='talk',questId=Q,accepted=True,slot=0,
+                         cleared=False,updated=[],entry=dict(quest=Q,seq=255,slot=0,vars=[0]*6))
+            for change in (dict(ctx=op['ctx']+1),dict(op='accept'),dict(accepted=1),dict(slot=1),
+                           dict(entry=dict(receipt['entry'],seq=1)),dict(cleared=True)):
+                rejected=f.on_rules(dict(receipt,**change))
+                assert f.mirror.active[Q]['seq']==1 and f.open and not rejected.rules, change
+            f.on_rules(receipt)
+            assert f.mirror.active[Q]['seq']==255 and not f.open
+            f.on_rules(dict(receipt,entry=dict(receipt['entry'],seq=1)))
+            assert f.mirror.active[Q]['seq']==255
     f=flow(1)
     f.equip(3760)
     assert talk(f)==[2] and scenes(reply(f,2))==[3] and scenes(reply(f,3))==[4]

@@ -3024,7 +3024,7 @@ class EventFlow:
                 return step
             # Farm reports return a confirmation and a chosen item before the quest tail.
             # Neither renderer may substitute item zero for a missing selection.
-            if ((handler, scene) in ((65998, 2), (65999, 1), (65933, 2), (65939, 18), (65949, 12)) or
+            if ((handler, scene) in ((65998, 2), (65999, 1), (65933, 2), (65939, 18), (65949, 12), (66210, 1)) or
                     ((handler, scene) == (66004, 4) and os.environ.get('OF_LIMSA_TOOLS') == '1')):
                 options = self.plans.get(handler)['rewards']['optionalItems']
                 if (len(params) != 2 or any(type(x) is not int for x in params)
@@ -3291,6 +3291,27 @@ class EventFlow:
                 matched = False
             if not matched:
                 step.notes.append('65951: ignored stale or inconsistent ship delivery')
+                return step
+        dinner = s and s.ctx.get('quest') == 66081 and s.ctx.get('seq') == 1
+        if t == 'quest-result' and (dinner or (msg.get('op') == 'talk' and
+                (msg.get('questId') == 66081 or (isinstance(entry, dict) and entry.get('quest') == 66081)))):
+            active = self.mirror.active.get(66081)
+            matched = (dinner and s.waiting == 'rules' and type(msg.get('ctx')) is int and
+                       msg.get('op') == 'talk' and msg.get('questId') == 66081 and
+                       type(msg.get('accepted')) is bool and self.table.territory == 129 and
+                       active and active['seq'] == 1 and not msg.get('cleared') and
+                       not msg.get('completeFlag') and not msg.get('updated'))
+            if matched and msg['accepted']:
+                values = entry.get('vars') if isinstance(entry, dict) else None
+                matched = (isinstance(values, list) and len(values) == 6 and
+                           all(type(v) is int and 0 <= v <= 255 for v in values) and
+                           entry.get('quest') == 66081 and entry.get('seq') == 255 and
+                           type(msg.get('slot')) is int and type(entry.get('slot')) is int and
+                           msg['slot'] == entry['slot'] == active['slot'])
+            elif entry is not None:
+                matched = False
+            if not matched:
+                step.notes.append('66081: ignored stale or inconsistent admission')
                 return step
         farmer = s and 'farmer_scene' in s.ctx
         if t == 'quest-result' and (farmer or (msg.get('op') == 'talk' and
