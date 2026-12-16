@@ -6,7 +6,7 @@ import sys
 
 def check(dotnet, dll, scratch):
     # The same path cannot be both the root and a descendant suite scratch folder.
-    for mode in ('--parallel-frost', '--parallel-copperbell', '--parallel-cities'):
+    for mode in ('--parallel-limsa', '--parallel-frost', '--parallel-copperbell', '--parallel-cities'):
         proc = subprocess.run([dotnet, dll, scratch, scratch, mode], capture_output=True,
                               encoding='utf-8', errors='replace', timeout=45)
         summary = re.findall(r'ArrCities failed \(pid (\d+)\): System.InvalidOperationException: '

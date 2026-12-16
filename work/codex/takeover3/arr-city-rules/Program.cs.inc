@@ -41,6 +41,16 @@ if(args.Length==5 && args[2]=="--copperbell-worker")
         throw new ArgumentException("invalid copperbell partition");
     args=[args[0],args[1],"--copperbell"];
 }
+bool parallelLimsa=args.Length==3 && args[2]=="--parallel-limsa";
+int limsaOffset=0,limsaStride=1;
+if(args.Length==5 && args[2]=="--limsa-worker")
+{
+    limsaOffset=int.Parse(args[3]);
+    limsaStride=int.Parse(args[4]);
+    if(limsaStride is <1 or >4 || limsaOffset<0 || limsaOffset>=limsaStride)
+        throw new ArgumentException("invalid continuous partition");
+    args=[args[0],args[1],"--limsa-continuous"];
+}
 bool parallelFrost=args.Length==3 && args[2] is "--parallel-frost" or "--parallel-frost-alt";
 int frostOffset=0,frostStride=1;
 if(args.Length==5 && args[2] is "--frost-worker" or "--frost-alt-worker")
@@ -51,10 +61,10 @@ if(args.Length==5 && args[2] is "--frost-worker" or "--frost-alt-worker")
         throw new ArgumentException("invalid frost partition");
     args=[args[0],args[1],args[2]=="--frost-worker"?"--frost":"--frost-alt"];
 }
-if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
+if(parallelLimsa || parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cities")
 {
     // Each field worker owns its terrain and synthetic saves. Limit concurrency on smaller hosts.
-    var count=parallelCopper ? (int)Math.Clamp(Math.Min(Environment.ProcessorCount/4,
+    var count=parallelCopper || parallelLimsa ? (int)Math.Clamp(Math.Min(Environment.ProcessorCount/4,
         GC.GetGCMemoryInfo().TotalAvailableMemoryBytes/(7L<<30)),1,4) : jobPairs.Length;
     // Two independent halves run concurrently. Budget cores and memory for both.
     if(parallelFrost) count=(int)Math.Clamp(Math.Min(Environment.ProcessorCount/8,
@@ -72,8 +82,9 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
         start.ArgumentList.Add(args[1]);
         if(parallelFrost) start.ArgumentList.Add(args[2]=="--parallel-frost"?"--frost-worker":"--frost-alt-worker");
         if(parallelCopper) start.ArgumentList.Add("--copperbell-worker");
+        if(parallelLimsa) start.ArgumentList.Add("--limsa-worker");
         start.ArgumentList.Add(index.ToString());
-        if(parallelCopper || parallelFrost) start.ArgumentList.Add(count.ToString());
+        if(parallelLimsa || parallelCopper || parallelFrost) start.ArgumentList.Add(count.ToString());
         using var child=System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("city worker");
         var output=child.StandardOutput.ReadToEndAsync();
         await child.WaitForExitAsync();
@@ -84,6 +95,19 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
     var failures=results.Where(r=>r.ExitCode!=0).Select(r=>$"#{r.index} pid {r.Pid} exit {r.ExitCode}").ToArray();
     if(failures.Length!=0)
         throw new InvalidOperationException($"{args[2]} workers failed ({count} total): {string.Join(", ",failures)}");
+    if(parallelLimsa)
+    {
+        var matrix=new[]{"MRD","ACN"}.SelectMany(job=>orders.Select(order=>job+" "+order)).ToArray();
+        foreach(var worker in results)
+        {
+            var seen=worker.Log.Split('\n').Where(line=>line.StartsWith("PASS route-complete ",StringComparison.Ordinal))
+                .Select(line=>line["PASS route-complete ".Length..].Trim());
+            if(!seen.SequenceEqual(matrix.Where((_,i)=>i%count==worker.index)))
+                throw new InvalidDataException("unexpected continuous routes for worker "+worker.index);
+        }
+        Console.WriteLine($"PASS {matrix.Length} continuous routes in {count} isolated workers");
+        return;
+    }
     if(parallelFrost)
     {
         var expected=copperJobs.Skip(args[2]=="--parallel-frost"?0:4).Take(4).Select(pair=>pair.Item1);
@@ -932,9 +956,8 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     Need(manorMaps.RegisterInstance(1045,"w1fa","Ifrit"),"Ifrit terrain");
     int completed=0;
-    int rc=LimsaReplay.Run(args,(job,catalog,reopen)=>{
+    int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
-        completed++;
     },(job,catalog,reopen,order,index)=>{
         SpeechRun(job,catalog,order,reopen);
         CompanyRun(job,catalog,index,reopen);
@@ -946,8 +969,9 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         MushroomRun(job,catalog,index%8,reopen);
         SupplyRun(job,catalog,index%8,reopen);
         ClaxioRun(job,catalog,reopen);
+        completed++;
     });
-    Need(rc==0 && completed==12,"continuous replay incomplete "+completed);
+    Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
     return;
 }
 #endif

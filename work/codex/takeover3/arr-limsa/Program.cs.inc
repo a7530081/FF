@@ -11,7 +11,7 @@ using System.Text.Json.Nodes;
 #if ARR_COMBINED
 internal static class LimsaReplay
 {
-public static int Run(string[] args,Action<string,QuestCatalog,Func<RunService>> continueTrial,
+public static int Run(string[] args,int offset,int stride,Action<string,QuestCatalog,Func<RunService>> continueTrial,
     Action<string,QuestCatalog,Func<RunService>,string,int> continueCompany,
     Action<string,QuestCatalog,Func<RunService>,string> continueForest,
     Action<string,QuestCatalog,Func<RunService>,int> continueRescue)
@@ -146,6 +146,10 @@ QuestOutcome ClassQuest(RunService s, string job)
 #if ARR_SUITE
 var campMaps=new Lazy<Reimagined.Server.TerritoryCatalog>(()=>Reimagined.Server.TerritoryCatalog.Load(root,false));
 #endif
+#if !ARR_COMBINED
+const int offset=0,stride=1;
+#endif
+int nextSample=0;
 var results=new List<object>();
 foreach (var job in new[]{"MRD","ACN"})
 {
@@ -168,6 +172,8 @@ foreach (var job in new[]{"MRD","ACN"})
     Need(wrong.QuestIntroAccept(Op(),job=="MRD"?65645:65644,1002697).Reason=="class","reject other class");
     foreach (var order in new[]{"agm","amg","gam","gma","mag","mga"})
     {
+        int sample=nextSample++;
+        if(sample%stride!=offset) continue;
         var cat=job=="MRD"?trial:both;
         var row=(job=="MRD"?oldTable:candidate).Find(intro)!;
         var s=Fresh(job,cat,job=="MRD"?oldTable:candidate);
@@ -1217,7 +1223,6 @@ foreach (var job in new[]{"MRD","ACN"})
                 CampReport(66158,17,[3784,3788,5825]);
                 Need(new[]{66155,66156,66157,66158}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"saved camp chain");
                 Console.WriteLine($"PASS 66156 through 66158 {job} {order} first={firstMob}");
-                int sample=results.Count;
                 CampReplay.DisguiseRun(job,sample,Reload,Op);
                 CampReplay.ExchangeRun(job,sample,Reload,Op,root,campMaps.Value);
                 route=Reload();
@@ -1362,12 +1367,15 @@ foreach (var job in new[]{"MRD","ACN"})
 #endif
             next=next.Accepted?"accepted":next.Reason,complete65998=done.Contains(65998)};
         results.Add(result);
+#if ARR_COMBINED
+        Console.WriteLine($"PASS route-complete {job} {order}");
+#endif
         if(order=="agm") Console.WriteLine(JsonSerializer.Serialize(result));
     }
 }
-Need(results.Count==12,"incomplete route matrix");
+Need(nextSample==12 && results.Count==12/stride,"incomplete route matrix");
 File.WriteAllText(Path.Combine(sandbox,"result.json"), JsonSerializer.Serialize(results));
-Console.WriteLine("PASS 12 rules permutations");
+Console.WriteLine($"PASS {results.Count} rules permutations");
 return 0;
 }
 catch (Exception failure)

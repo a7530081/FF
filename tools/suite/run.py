@@ -308,7 +308,7 @@ def suites(args, rundir):
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
     dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches and 66261 (candidate QB57 names)',
-           [ROOT, os.path.abspath(tmp), '--limsa-continuous'], group=terrain_group)
+           [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
     dotnet('ArrExchange', 'Reimagined.ArrCities.Checks', 'fast', '65808 two different trade items, room and reload after turn-in',
