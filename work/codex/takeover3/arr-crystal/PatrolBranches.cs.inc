@@ -117,5 +117,7 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         Offer(67143,"already-completed");
         VerifyParcel(Reload,attempt);
         Offer(67144,"already-completed");
+        VerifyRidge(Reload,attempt);
+        Offer(67147,"already-completed");
     }
 }
