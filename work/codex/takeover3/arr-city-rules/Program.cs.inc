@@ -938,6 +938,10 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     },(job,catalog,reopen,order,index)=>{
         SpeechRun(job,catalog,order,reopen);
         CompanyRun(job,catalog,index,reopen);
+    },(job,catalog,reopen,order)=>{
+        CheckHawthorne(job,order,reopen);
+        MilkrootRun(job,catalog,reopen);
+        ContactRun(job,catalog,Array.IndexOf(SpeechOrders(),order),reopen);
     });
     Need(rc==0 && completed==12,"continuous replay incomplete "+completed);
     return;
@@ -5795,15 +5799,23 @@ void CheckSylph(string job,string order)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(69393),"dance persisted");
 }
 
-void CheckHawthorne(string job,string order)
+void CheckHawthorne(string job,string order,Func<RunService>? resume=null)
 {
-    var s=Fresh(job,plain,oldTable,true);
+    RunService Reopen()=>resume==null?Fresh(job,plain,oldTable,true):resume();
+    var s=Reopen();
+    if(resume!=null)
+    {
+        No(s.QuestAccept(Op(),69392,1000168),"missing company report");
+        No(s.QuestAccept(Op(),66245,1000540),"missing arrival");
+    }
     Yes(s.QuestAccept(Op(),66049,1005128),"any completed company route");
     Yes(s.QuestComplete(Op(),66049,1000168,-1),"Vorsaile");
+    s=Reopen();
     Yes(s.QuestAccept(Op(),69392,1000168),"nectar route");
     No(s.QuestComplete(Op(),69392,1006188,-1),"need pier briefing");
     Yes(s.QuestTalk(Op(),69392,1000257),"pier briefing");
     Yes(s.QuestComplete(Op(),69392,1006188,-1),"Hawthorne arrival");
+    s=Reopen();
     const int id=66245;
     Yes(s.QuestAccept(Op(),id,1000540),"greetings");
     var heard=new HashSet<char>();
@@ -5813,7 +5825,7 @@ void CheckHawthorne(string job,string order)
         var talk=s.QuestTalk(Op(),id,npc);
         Yes(talk,"Hawthorne interview");
         heard.Add(c);
-        s=Fresh(job,plain,oldTable,true);
+        s=Reopen();
         No(s.QuestTalk(Op(),id,npc),"repeated interview");
         var entry=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
         if(heard.Count<3)
@@ -5826,7 +5838,7 @@ void CheckHawthorne(string job,string order)
         else Need(entry.Seq==255,"three greetings");
     }
     Yes(s.QuestComplete(Op(),id,1000540,-1),"greetings report");
-    var saved=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    var saved=Reopen().GetQuestSnapshot(Op());
     Need(new[]{66049,69392,66245}.All(saved.Completed.Contains),"Hawthorne reload");
 }
 
@@ -12686,12 +12698,13 @@ QuestCatalog ContactCatalog(bool chain)
     return cat;
 }
 
-void ContactRun(string job,QuestCatalog cat,int index)
+void ContactRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66251,sylph=1000580,home=1146516,dances=69393;
     int zone=152,choice=index%3;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,21);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,21);
     var terrain=manorMaps.FieldMaps[zone].Collision;
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
@@ -12702,7 +12715,7 @@ void ContactRun(string job,QuestCatalog cat,int index)
     var feet=desk;
     QuestHost Host()=>new(s,_=>Op(),Console.WriteLine){ContactTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active(int q=id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int place,int scene,bool cancel=false,int option=-1,int item=2000573,
@@ -12766,10 +12779,14 @@ void ContactRun(string job,QuestCatalog cat,int index)
     Need(Active().ReportTradeConfirmed==sylph && Active().Vars[1]==0 && !Trade() && !Report(choice,true) &&
         !Report(-1) && !Report(3),"reward retry");
     Reload();
+    int CountReward()=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==4576+choice).Sum(x=>x.Quantity);
+    int priorItems=CountReward();
+    long priorGil=s.GetInventorySnapshot(Op()).Gil;
     Need(Report(choice) && (long?)reward?["gil"]==1109 && (int?)reward?["items"]?[0]?["item"]==4576+choice &&
         (int?)reward?["items"]?[0]?["qty"]==3 && !Report(choice),"one optional reward");
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Offer(),"contact saved");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && !Offer() && CountReward()==priorItems+3 &&
+        s.GetInventorySnapshot(Op()).Gil==priorGil+1109,"contact saved");
     feet=Ground(22.002f,-3.766f,209.979f);
     Need(Send("accept",0,1006674,4250366,0,q:dances),"next dances");
     string order=SpeechOrders()[index];
@@ -12795,7 +12812,8 @@ void ContactRun(string job,QuestCatalog cat,int index)
     Need(Send("complete",255,1006674,4250366,11,q:dances) && (long?)reward?["gil"]==1109 &&
         !Send("complete",255,1006674,4250366,11,q:dances),"dance report once");
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(dances),"dance saved");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(dances) && CountReward()==priorItems+3 &&
+        s.GetInventorySnapshot(Op()).Gil==priorGil+2218,"dance saved");
     Console.WriteLine($"PASS contact {job} option={choice} dances={order}");
 }
 
@@ -12820,13 +12838,14 @@ QuestCatalog MilkrootCatalog(bool chain)
     return cat;
 }
 
-void MilkrootRun(string job,QuestCatalog cat)
+void MilkrootRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66246,giver=1000540,desk=2339530,obj=2001902,site=4268415;
     const string actor="test-character";
     int zone=152;
-    var s=Fresh(job,cat,null,true);
-    EquipTrialKit(s,job,20);
+    var s=Reopen();
+    if(resume==null) EquipTrialKit(s,job,20);
     var terrain=manorMaps.FieldMaps[zone].Collision;
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
@@ -12843,7 +12862,7 @@ void MilkrootRun(string job,QuestCatalog cat)
         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int where,int scene,int item=0,int result=1,bool cancel=false,int choice=-1)
@@ -12935,9 +12954,10 @@ void MilkrootRun(string job,QuestCatalog cat)
     Need(Trade() && !Trade(),"root consumed once");
     Reload();
     Need(Active().ReportTradeConfirmed==giver && Active().Vars[1]==0 && !Trade() && !Report(true) && !Report(choice:0),"trade persistence");
+    long beforeReport=s.GetInventorySnapshot(Op()).Gil;
     Need(Report() && (long?)reward?["gil"]==1245 && !Report(),"reward once");
     Reload();
-    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"milkroot completion");
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && s.GetInventorySnapshot(Op()).Gil==beforeReport+1245,"milkroot completion");
     Console.WriteLine($"PASS milkroot {job} field defeat tick={tick}, reload, trade and reward");
 }
 
