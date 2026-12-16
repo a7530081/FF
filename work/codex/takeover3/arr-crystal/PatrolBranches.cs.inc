@@ -219,5 +219,16 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         VerifyTravel(Reload,67182,attempt);
         VerifyTrial83(Reload,attempt);
         Offer(67184,"already-active");
+        VerifySky(Reload,attempt);
+        VerifyVisit86(Reload,67186,attempt);
+        VerifyNorth87(Reload,67187,attempt);
+        VerifyNorth87(Reload,67188,attempt);
+        VerifyVisit86(Reload,67189,attempt);
+        VerifyVisit86(Reload,67190,attempt);
+        PracticeBefore(67190,58);
+        VerifyTravel(Reload,67191,attempt);
+        VerifyTravel(Reload,67192,attempt);
+        Offer(67193);
+        Offer(67193,"already-active");
     }
 }

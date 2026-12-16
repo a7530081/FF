@@ -8,7 +8,7 @@ public sealed partial class RunService
         {
             var c=Own(state,op);
             var log=LogOf(c);
-            if((prior,level) is not ((67149,53) or (67154,54) or (67168,55) or (67171,56) or (67532,57)) || !log.Completed.Contains(prior) || log.Completed.Contains(prior==67532?67175:prior+1) || log.Active.Count!=0)
+            if((prior,level) is not ((67149,53) or (67154,54) or (67168,55) or (67171,56) or (67532,57) or (67190,58)) || !log.Completed.Contains(prior) || log.Completed.Contains(prior==67532?67175:prior+1) || log.Active.Count!=0)
                 throw new InvalidOperationException("training checkpoint");
             var progress=c.Progress[catalog.ProgressionTrack(c.SelectedJobId)];
             if(progress.Level>=level)return 0L;

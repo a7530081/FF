@@ -4,13 +4,18 @@ void VerifyTravel(Func<R> open,int id,int attempt)
     void TravelCheck(bool ok,string why){
         if(!ok)throw new InvalidDataException($"travel {id} attempt {attempt}: {why}");
     }
-    TravelCheck(id is 67165 or 67166 or 67168 or 67173 or 67182 && attempt is >=1 and <=30,"inputs");
+    TravelCheck(id is 67165 or 67166 or 67168 or 67173 or 67182 or 67191 or 67192 && attempt is >=1 and <=30,"inputs");
     var p=JsonSerializer.Deserialize<PatrolTravelPlan[]>(File.ReadAllBytes("travel.json"))!.Single(x=>x.Id==id);
-    TravelCheck(p.Gil==(id==67165?1014:id==67166?1509:id==67168?845:id==67173?712:502),"reward");
-    int[] choices=id==67173?[10701,10743,10785,10869,5825]:[];
+    TravelCheck(p.Gil==(id==67165?1014:id==67166?1509:id==67168?845:id==67173?712:id==67182?502:id==67191?792:507),"reward");
+    int[] choices=id switch {
+        67173=>[10701,10743,10785,10869,5825],
+        67191=>[10590,10602,10626,20396,5632],
+        67192=>[10608,10596,10620,10668,5682],
+        _=>[]
+    };
     TravelCheck(p.Items.Select(x=>x.Id).SequenceEqual(choices) &&
-        p.Items.All(x=>x.Id==5825?x.Count==5 && !x.Hq:x.Count==1 && x.Hq),"choices");
-    int pick=id==67173?(attempt-1)%5:-1;
+        p.Items.All(x=>x.Count==(x.Id==5825?5:1) && x.Hq==(x.Id is not (5825 or 5632 or 5682))),"choices");
+    int pick=choices.Length==0?-1:(attempt-1)%choices.Length;
     var k=new R.RouteKey("offline","10",id,attempt);
     R TravelOpen(){
         var svc=open();
@@ -23,7 +28,7 @@ void VerifyTravel(Func<R> open,int id,int attempt)
     var claim=Visit(p.Rows.Last(),0);
     QuestOutcome Send(R r,R.TravelProof e,bool stale=false){
         var o=new Operation(e.Token,k.Owner,k.Actor);
-        return r.TravelContact(o,e,_=>stale?null:e,true);
+        return r.TravelContact(o,e,_=>stale?null:e,true,e.Action==23?"say":null,e.Action==23?"真理已死":null);
     }
     void Reject(R r,R.TravelProof e,bool stale=false){
         var ack=Send(r,e with {Token=Op().Id},stale);
@@ -62,6 +67,17 @@ void VerifyTravel(Func<R> open,int id,int attempt)
                 Reject(r,e with {Before=i+1});Reject(r,e with {Slot=e.Slot-1});Reject(r,e with {Prior=true});
                 Reject(r,e with {Confirmed=null});
                 if(i>0 || group.Key>1)Reject(r,e with {Key=k with {Attempt=999}});
+                if(x.Action==23){
+                    TravelCheck(!r.TravelContact(o,e,_=>e,true,"party","真理已死").Accepted,"wrong channel");
+                    TravelCheck(!r.TravelContact(o,e,_=>e,true,"say","真理已死 ").Accepted,"wrong words");
+                    Reject(r,e with {Action=0});
+                    Reject(r,e with {Marker=x.Marker==5864003?5917337:5864003});
+                    Reject(r,e with {Level=x.Level==5863980?5917327:5863980});
+                }
+                if(id==67191){
+                    Reject(r,e with {Area=x.Origin});
+                    Reject(r,e with {Origin=x.Area});
+                }
                 if(x.Action==5){
                     Reject(r,e with {Action=0});
                     Reject(r,e with {Action=22});
@@ -106,7 +122,7 @@ void VerifyTravel(Func<R> open,int id,int attempt)
         TravelCheck(!history.Active.Any() && history.Completed.Order().SequenceEqual(completed.Append(id).Order()),"saved history");
         TravelCheck(r.GetInventorySnapshot(Op()).Gil==balance+p.Gil,"gil");
     }
-    if(pick>=0)VerifySettlement(open,before,p.Gil,choices,pick);
+    if(pick>=0)VerifySettlement(open,before,p.Gil,choices,pick,p.Items[pick].Hq);
 }
 // RECORDS
 record PatrolTravelItem(int Id,int Count,bool Hq);
