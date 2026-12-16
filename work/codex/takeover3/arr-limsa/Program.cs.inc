@@ -16,7 +16,8 @@ public static int Run(string[] args,int offset,int stride,Action<string,QuestCat
     Action<string,QuestCatalog,Func<RunService>,string> continueForest,
     Action<string,QuestCatalog,Func<RunService>,int> continueRescue,
     Action<string,QuestCatalog,Func<RunService>,int> continueWine,
-    Action<string,QuestCatalog,Func<RunService>,int> continueToto)
+    Action<string,QuestCatalog,Func<RunService>,int> continueToto,
+    Action<string,QuestCatalog,Func<RunService>,int> continueWilred)
 {
 #endif
 
@@ -391,7 +392,8 @@ foreach (var job in new[]{"MRD","ACN"})
             var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
             var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC","OF_MILKROOT","OF_CONTACT",
                 "OF_MUSHROOMS","OF_SUPPLY","OF_QB57","OF_QB57_NAMES","OF_QUEST_TRIAL","OF_TAVERN","OF_KEEPSAKE","OF_WINE",
-                "OF_SURVEY","OF_QB13","OF_DUTY_TOTO_TRIAL"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+                "OF_SURVEY","OF_QB13","OF_DUTY_TOTO_TRIAL","OF_SYLPH_LETTER","OF_BEACON","OF_AMBUSH",
+                "OF_QB58","OF_QB58_NAMES","OF_QB_BIND","OF_QUEST_VARS_COMPLETE"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1383,9 +1385,27 @@ foreach (var job in new[]{"MRD","ACN"})
                     !giftLog.Active.Any(x=>giftIds.Contains(x.Quest)) && QuestRules.InitialCompany(giftLog.Completed)==company,
                     "gift journal "+job+"/"+order);
                 Need(EquipmentState(afterGift)==gearBefore,"gift equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66279,entryLevel,required=nextTrial.Level,admitted,savedSeq,
-                    afterLevel=giftLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate"};
                 Console.WriteLine($"PASS continuous gift {job} {order} company={company} through=66279 choice={sample%4} disconnect={sample%8==7}");
+                foreach(var key in new[]{"OF_SYLPH_LETTER","OF_BEACON","OF_AMBUSH","OF_QB58"})
+                    Environment.SetEnvironmentVariable(key,"1");
+                Environment.SetEnvironmentVariable("OF_QB58_NAMES","candidate");
+                Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+                Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+                int[] nextTrials=[..totoTrials,66280,66282,66292,66311,66314,66318];
+                Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",nextTrials));
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wilred-"+token),
+                    nextTrials,_=>{}),original);
+                continueWilred(job,routeTable,Reload,sample);
+                var wilredSave=Reload();
+                var returnLog=wilredSave.GetQuestSnapshot(Op());
+                int[] routeIds=[66280,66282,66283,66284,66292,66293,66297,66298,66299,66301,66310,66311,66312,66313,66314,66318,66319];
+                Need(returnLog.Completed.Order().SequenceEqual(giftLog.Completed.Concat(routeIds).Order()) &&
+                    !returnLog.Active.Any(x=>routeIds.Contains(x.Quest)) && QuestRules.InitialCompany(returnLog.Completed)==company,
+                    "return journal "+job+"/"+order);
+                Need(EquipmentState(wilredSave)==gearBefore,"return equipment changed "+job+"/"+order);
+                continuation=new {lastCompleted=66319,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                    afterLevel=returnLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
+                Console.WriteLine($"PASS continuous return {job} {order} company={company} through=66319 choice={sample%4}");
 #endif
 
             }

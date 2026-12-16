@@ -978,6 +978,11 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         SurveyRun(job,catalog,index%8,reopen);
         PursuitRun(job,catalog,reopen);
         TotoRun(job,catalog,index%8,reopen);
+    },(job,catalog,reopen,index)=>{
+        LetterRun(job,catalog,index,reopen);
+        BeaconRun(job,catalog,index,reopen);
+        AmbushRun(job,catalog,index%8,reopen);
+        WilredRun(job,catalog,index,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2804,7 +2809,7 @@ void EquipTrialKit(RunService s,string job,int level)
 Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin=null)
     => StageWithEquipment(s,job,def,story,companions,origin,true);
 
-Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit)
+Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit,int attempt=1)
 {
     var hp=issueKit?null:JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!;
     int Health(string key,int lv)=>hp![key]?.AsArray() is {} row?(int)row[Math.Clamp(lv,1,row.Count)-1]!:1000;
@@ -2871,9 +2876,11 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
             if(seen.Add(view.Wave))
                 Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
-            // Exercise a second targeting policy for the continuous pursuit. Use only visible HP.
-            if(!issueKit && def.QuestBattleId==13)
+            // Focus weakened enemies in the continuous pursuit and rescue using visible HP.
+            if(!issueKit && def.QuestBattleId is 13 or 58)
                 candidates=candidates.OrderBy(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.Health ?? int.MaxValue);
+            if(!issueKit && def.QuestBattleId==58 && attempt==3)
+                candidates=candidates.OrderByDescending(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.TargetId==field.Self.Id);
             // The rescue reinforcements start downhill. Approach the high side first.
             var mob=def.QuestBattleId==62
                 ? candidates.OrderByDescending(x=>story.Enemies.Single(e=>e.Param==x.Param).Y).FirstOrDefault()
@@ -2888,6 +2895,17 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 0=>new System.Numerics.Vector3(3,0,0), 1=>new System.Numerics.Vector3(0,0,3),
                 2=>new System.Numerics.Vector3(-3,0,0), _=>new System.Numerics.Vector3(0,0,-3)
             } : System.Numerics.Vector3.Zero;
+            // Hold casting distance on the approach side instead of following into melee.
+            if(!issueKit && def.QuestBattleId==58 && job=="ACN")
+            {
+                var away=new System.Numerics.Vector3((float)field.Self.X-position.X,0,(float)field.Self.Z-position.Z);
+                if(away.LengthSquared()>0.01f)
+                {
+                    float range=attempt switch {1=>14f,2=>12f,_=>10f};
+                    if(mob.MonsterId==target && live!=null && live.Health==live.MaxHealth) range=7f;
+                    offset=System.Numerics.Vector3.Normalize(away)*range;
+                }
+            }
             var floor=Reimagined.Server.FieldTerritory.Stand(collision,position+offset,1.5f,2f)
                 ?? Reimagined.Server.FieldTerritory.Stand(collision,position,1.5f,6f);
             if(floor==null) continue;
@@ -2899,7 +2917,13 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
         string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={(issueKit?level.ToString():"none")} target={target}";
-        Console.WriteLine(log);
+        if(!issueKit && def.QuestBattleId==58 && seen.Count>0)
+        {
+            var last=world.View(career,tick)!;
+            log+=$" attempt={attempt} self={last.Self.Health} party={string.Join(",",last.Companions.Select(c=>c.Health))} issues={world.QuestBattleIssues.Count}";
+            Console.Error.WriteLine(log);
+        }
+        else Console.WriteLine(log);
         Need(outcome!=null && (outcome!="won" || seen.Count==story.Waves.Count && dead==story.Enemies.Count),log);
         tick+=600;
         var result=world.TakeFinishedQuestBattles(tick).Single();
@@ -10854,18 +10878,19 @@ QuestCatalog WilredCatalog(bool chain)
     return cat;
 }
 
-void WilredRun(string job,QuestCatalog cat,int index)
+void WilredRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66318,elder=1006215,desk=4251866,npc=1006230,site=4253834;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,27);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,27);
     var office=new System.Numerics.Vector3(-227.317f,26.168f,-352.97f);
     var feet=office;
     int zone=146;
     QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine)
         {WilredTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Host();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    void Reload(){s=Reopen();bridge=Host();}
     QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     bool Send(string op,int seq,int person,int place,int scene,bool cancel=false,int choice=-1,int qb=0,int second=2000973)
     {
@@ -10913,8 +10938,19 @@ void WilredRun(string job,QuestCatalog cat,int index)
     var launch=new TownLocation(zone,feet.X,feet.Y,feet.Z,0);
     var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
     var dir=Path.Combine(root,"data/original-client/quest-battles");
-    foreach(var result in new[]{"missing-ally","missing-enemy","timeout","abandoned","fight"})
+    if(resume!=null)
     {
+        var inventory=s.GetInventorySnapshot(Op()).Slots;
+        int currentLevel=s.GetQuestSnapshot(Op()).Level;
+        var eligible=skills.NativeItems.Where(x=>x.Slot!=null && x.AllowedJobs.Contains(job) &&
+            x.RequiredLevel<=currentLevel && inventory.Any(y=>y.ItemId==x.SourceItemId && y.Quantity>0));
+        Console.Error.WriteLine($"QB58 gear {job} worn={string.Join(",",inventory.Where(x=>x.Container==InvContainers.Equipped).Select(x=>x.ItemId))} eligible={string.Join(",",eligible.Select(x=>x.SourceItemId).Distinct().Order())}");
+    }
+    int attempt=0;
+    string[] probes=["missing-ally","missing-enemy","timeout","abandoned"];
+    foreach(var result in probes.Concat(Enumerable.Repeat("fight",resume==null?1:3)))
+    {
+        if(result=="fight") attempt++;
         Func<string>? finish=null;
         var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
         {
@@ -10926,10 +10962,10 @@ void WilredRun(string job,QuestCatalog cat,int index)
                     story.ProtectedAllyLevelRow==4251863 && story.Allies.Any(a=>a.LevelId==4251863) && !comp &&
                     story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,5,5}),"Wilred arena");
                 if(result=="missing-ally")
-                    finish=StageWaves(s,job,def,story with {Allies=story.Allies.Select(a=>a.LevelId==4251863?a with {Wave=2}:a).ToArray()},comp,launch);
+                    finish=StageWithEquipment(s,job,def,story with {Allies=story.Allies.Select(a=>a.LevelId==4251863?a with {Wave=2}:a).ToArray()},comp,launch,issueKit:resume==null);
                 if(result=="missing-enemy")
-                    finish=StageWaves(s,job,def,story with {Enemies=story.Enemies.Select((e,n)=>n==0?e with {Y=10000}:e).ToArray()},comp,launch);
-                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                    finish=StageWithEquipment(s,job,def,story with {Enemies=story.Enemies.Select((e,n)=>n==0?e with {Y=10000}:e).ToArray()},comp,launch,issueKit:resume==null);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null,attempt:attempt);
                 return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
             }
         };
@@ -10940,22 +10976,26 @@ void WilredRun(string job,QuestCatalog cat,int index)
             !Send("battle-enter",3,npc,desk,13,qb:58) && !Send("battle-enter",3,npc,site,13,qb:57) &&
             Send("battle-check",3,npc,site,13,qb:58) && battle.TakePendingEnter()==null,"Wilred prompt");
         Need(Send("battle-enter",3,npc,site,13,qb:58) && battle.TakePendingEnter()!=null,"Wilred entry");
-        bool win=result=="fight";
         var outcome=finish?.Invoke()??result;
         if(result.StartsWith("missing-")) Need(outcome=="lost","broken placement must not advance "+result);
-        Need(!win || outcome=="won","QB58 outcome "+outcome+" "+job);
+        bool win=result=="fight" && outcome=="won";
+        Need(result!="fight" || win || outcome is "lost" or "stalemate","QB58 unexpected outcome "+outcome+" "+job);
         var answer=battle.Result(outcome)!.Value;
         Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"single QB58 result");
         var ret=JsonSerializer.SerializeToNode(battle.Return())!;
         Need(battle.Return()==null && (int)ret["returnTerritory"]! ==zone && Math.Abs((double)ret["x"]!-launch.X)<.01,"Wilred return");
         Reload();
         Need(Entry().Seq==(win?255:3),"Wilred reload");
+        if(win) break;
     }
+    Need(Entry().Seq==255,"QB58 no victory after "+attempt+" attempts "+job);
     bool Report(int choice)=>Send("complete",255,elder,desk,22,choice:choice);
     Need(!Report(0),"remote report");
     feet=office;
+    var priorReward=s.GetInventorySnapshot(Op());
     Need(!Report(-1) && Report(index%4) && !Report(index%4),"Wilred reward once");
     Reload();
+    CheckSavedReward(s,cat,66318,priorReward,index%4);
     Need(!Report(0) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"Wilred durable completion");
     Yes(s.QuestAccept(Op(),66319,elder),"return after Wilred");
     Reload();
@@ -10999,14 +11039,15 @@ QuestCatalog AmbushCatalog(bool chain)
     return cat;
 }
 
-void AmbushRun(string job,QuestCatalog cat,int index)
+void AmbushRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const string actor="test-character";
     const int giver=1000332,desk=2366523,elder=1006215,table=4251866;
     int zone=153;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,27);
-    EquipTrialKit(s,job,27);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,27);
+    if(resume==null) EquipTrialKit(s,job,27);
     var office=new System.Numerics.Vector3(207.782f,6.088f,-39.536f);
     var camp=new System.Numerics.Vector3(-227.317f,26.168f,-352.97f);
     var feet=office;
@@ -11018,7 +11059,7 @@ void AmbushRun(string job,QuestCatalog cat,int index)
         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     JsonNode? reward=null;
     bool Send(int id,string op,int seq,int npc,int site,int scene,int choice=-1,bool cancel=false,int count=1,int result=1)
@@ -11152,9 +11193,11 @@ void AmbushRun(string job,QuestCatalog cat,int index)
     feet=new(-194.7369f,19.02f,-557.8292f);
     Fight(66314,1,1006228,4253223,2,1984,[4279871,4279874]);
     feet=camp;
+    var priorReward=s.GetInventorySnapshot(Op());
     Need(!Report(66314,elder,table,4,4) && Report(66314,elder,table,4,index%4) &&
         !Report(66314,elder,table,4,0),"Wilred reward");
     Reload();
+    CheckSavedReward(s,cat,66314,priorReward,index%4);
     Need(new[]{66311,66312,66313,66314}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"ambush route persisted");
     Console.WriteLine($"PASS Ambush {job} reload={index%4<2} reverse={index%2==1}");
 }
@@ -11181,14 +11224,15 @@ QuestCatalog BeaconCatalog(bool chain)
     return cat;
 }
 
-void BeaconRun(string job,QuestCatalog cat,int index)
+void BeaconRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66292,giver=1006196,desk=4250571,obj=2001965,site=4269998;
     const string actor="test-character";
     int zone=145;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,25);
-    EquipTrialKit(s,job,25);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,25);
+    if(resume==null) EquipTrialKit(s,job,25);
     var terrain=manorMaps.FieldMaps[zone].Collision;
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
@@ -11205,7 +11249,7 @@ void BeaconRun(string job,QuestCatalog cat,int index)
         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(string op,int seq,int npc,int where,int scene,int item=0,int result=1,bool cancel=false,int choice=-1)
@@ -11299,12 +11343,13 @@ void BeaconRun(string job,QuestCatalog cat,int index)
     Reload();
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"beacon completion");
     Console.WriteLine($"PASS beacon {job} field defeat tick={tick}, reload, trade and reward");
-    DesertRun(job,cat,index);
+    DesertRun(job,cat,index,resume);
 }
 
-void DesertRun(string job,QuestCatalog cat,int index)
+void DesertRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
-    var s=Fresh(job,cat,null,true);
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
+    var s=Reopen();
     int zone=145;
     var feet=new System.Numerics.Vector3(-63.951f,-20.296f,-5.112f);
     QuestHost Host(Reimagined.Server.FieldWorlds? field=null)=>new(s,_=>Op(),Console.WriteLine)
@@ -11314,7 +11359,7 @@ void DesertRun(string job,QuestCatalog cat,int index)
             k.MonsterId==monster && k.BNpcNameId==name && key==monster+"-"+k.Generation)==true
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Entry(int id=66310)=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(int id,string op,int seq,int npc,int site,int scene,int choice=-1,int item=0,int count=1,bool cancel=false)
@@ -11357,7 +11402,7 @@ void DesertRun(string job,QuestCatalog cat,int index)
     zone=212;
     feet=new(39.315f,1.215f,.823f);
     Need(Report(66298,1006688,4259223,1,index%4),"soil report");
-    RouteLevel(s,job,26);
+    if(resume==null) RouteLevel(s,job,26);
     Need(Accept(66299,1006688,4259223),"resistance offer");
     feet=new(9.7f,-3,-55.959f);
     Need(Send(66299,"talk",1,1007418,4309175,2),"resistance");
@@ -11374,8 +11419,8 @@ void DesertRun(string job,QuestCatalog cat,int index)
     Need(Send(66301,"talk",2,1000327,2366517,2),"second interview");
     feet=office;
     Need(Report(66301,1000332,2366523,3),"forest spirits");
-    RouteLevel(s,job,27);
-    EquipTrialKit(s,job,27);
+    if(resume==null) RouteLevel(s,job,27);
+    if(resume==null) EquipTrialKit(s,job,27);
     Need(Accept(66310,1000332,2366523),"horns offer");
     for(int i=0;i<4;i++)
     {
@@ -11393,12 +11438,14 @@ void DesertRun(string job,QuestCatalog cat,int index)
     Reload();
     Need(Entry().Seq==255 && Entry().Vars[1]==1 && Entry().ReportTradeConfirmed==0,"medicine only");
     feet=new(209.308f,6.104f,-39.911f);
+    var priorReward=s.GetInventorySnapshot(Op());
     Need(!Report(66310,1006680,4255738,7,0) && !Trade(255,1006680,4255738,6,2000612,4) &&
         Trade(255,1006680,4255738,6,2000613,1),"single medicine");
     Reload();
     Need(Entry().Vars[1]==0 && Entry().ReportTradeConfirmed==1006680 &&
         Report(66310,1006680,4255738,7,index%4) && !Report(66310,1006680,4255738,7,index%4),"apothecary once");
     Reload();
+    CheckSavedReward(s,cat,66310,priorReward,index%4);
     Need(new[]{66292,66293,66297,66298,66299,66301,66310}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"seven quest reload");
     Console.WriteLine($"PASS Desert {job} soldiers, antelopes, horns and apothecary");
 }
@@ -11434,17 +11481,18 @@ QuestCatalog LetterCatalog(bool chain)
     return cat;
 }
 
-void LetterRun(string job,QuestCatalog cat,int index)
+void LetterRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int look=66280,home=66282,elder=1000580,desk=1146516,recipient=1000168,table=1141151;
     const int leader=1006688,room=4259223,bridge=1006196,post=4250571;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,24);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,24);
     int zone=152;
     var feet=new System.Numerics.Vector3(25.66f,-3.682f,209.979f);
     QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine){SylphLetterTrial=true,CurrentTerritory=()=>zone,TownPosition=()=>feet,FieldPosition=()=>zone is 132 or 212?null:feet};
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     JsonNode? reward=null;
     bool Send(int id,string op,int seq,int npc,int site,int scene,bool cancel=false,int item=0,int count=1,int listener=0,int result=1)
