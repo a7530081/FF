@@ -85,7 +85,7 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
     VerifyReturn(Reload,attempt,(attempt-1)%3);
     Offer(67132,"already-completed");
     if(continuous){
-        VerifyBoreal(Reload,attempt);
+        VerifyBoreal(Reload,attempt,67133);
         Offer(67133,"already-completed");
         Offer(67135,"prerequisite");
         VerifyAudience(Reload,attempt);
@@ -110,5 +110,12 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         Offer(67140,"already-completed");
         VerifyCollection(Reload,permutation,pick%3);
         Offer(67141,"already-completed");
+        VerifyBoreal(Reload,attempt,67142);
+        Offer(67142,"already-completed");
+        Offer(67144,"prerequisite");
+        VerifyInquiries(Reload,permutation,attempt);
+        Offer(67143,"already-completed");
+        VerifyParcel(Reload,attempt);
+        Offer(67144,"already-completed");
     }
 }

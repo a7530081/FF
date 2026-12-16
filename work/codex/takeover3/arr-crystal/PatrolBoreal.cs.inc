@@ -1,14 +1,16 @@
 // Adapted from northern-receipts/Probe.cs for the continuous synthetic character.
-void VerifyBoreal(Func<R> open,int attempt)
+void VerifyBoreal(Func<R> open,int attempt,int id)
 {
+    bool first=id==67133;
+    if(!first && id!=67142)throw new ArgumentOutOfRangeException(nameof(id));
     void Require(bool ok,string where)
     {
-        if(!ok)throw new InvalidDataException($"67133 attempt {attempt}: {where}");
+        if(!ok)throw new InvalidDataException($"{id} attempt {attempt}: {where}");
     }
     void RejectCredit(QuestOutcome r)=>Require(!r.Accepted && r.Entry==null && r.Reward==null && !r.Cleared,"credited");
-    var path=JsonSerializer.Deserialize<R.BorealTalkPath>(File.ReadAllText("boreal.json"))!;
-    Require(path.Id==67133 && path.Steps.All(s=>s.Menu==0) && path.Gil==1080 &&
-            path.Fixed.SequenceEqual([12075]) && path.Options.Length==0,"plan");
+    var path=JsonSerializer.Deserialize<R.BorealTalkPath>(File.ReadAllText(first?"boreal.json":"theatre.json"))!;
+    Require(path.Id==id && path.Steps.All(s=>s.Menu==0) && path.Gil==(first?1080:1096) &&
+            (first?path.Fixed.SequenceEqual([12075]):path.Fixed.Length==0) && path.Options.Length==0,"plan");
     InventorySnapshot baseline;
     int battles=0,returns=0,receiptRejects=0,paid=0;
     var k=new R.RouteKey("offline","10",path.Id,attempt);
@@ -27,7 +29,7 @@ void VerifyBoreal(Func<R> open,int attempt)
     }
     long balance;
     using(var svc=Open()){
-        Require(svc.QuestAccept(Op(),67134,1012381).Reason=="prerequisite","early successor");
+        Require(svc.QuestAccept(Op(),id+1,book.Find(id+1)!.IssuerNpc).Reason=="prerequisite","early successor");
         baseline=svc.GetInventorySnapshot(Op());
         balance=svc.GetInventorySnapshot(Op()).Gil;
     }
@@ -46,11 +48,11 @@ void VerifyBoreal(Func<R> open,int attempt)
         using(var svc=Open()){
             trace=good;
             battle=null;ledger=null;
-            bool win=stage==3;
-            bool back=stage==255;
+            bool win=stage==(first?3:1);
+            bool back=stage==(first?255:2);
             if(win || back){
                 if(win){
-                    victory=new(k,stage,105,456,10000L+attempt,op.Id);
+                    victory=new(k,stage,first?105:108,first?456:457,10000L+attempt,op.Id);
                     battles++;
                 }else returns++;
                 var active=new R.BorealTicket(victory!,win?null:op.Id);
@@ -116,7 +118,7 @@ void VerifyBoreal(Func<R> open,int attempt)
             var inv=svc.GetInventorySnapshot(Op());
             Require(inv.Gil==balance+(end?path.Gil:0),"gil");
             int Qty(InventorySnapshot bag,bool hq)=>bag.Slots.Where(x=>x.ItemId==12075 && x.Hq==hq).Sum(x=>x.Quantity);
-            Require(Qty(inv,false)-Qty(baseline,false)==(end?1:0) && Qty(inv,true)==Qty(baseline,true),"fixed reward");
+            Require(Qty(inv,false)-Qty(baseline,false)==(end && first?1:0) && Qty(inv,true)==Qty(baseline,true),"fixed reward");
         }
     }
     Require(battles==1 && returns==1 && receiptRejects==31 && paid==1,"receipt coverage");
