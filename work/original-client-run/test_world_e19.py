@@ -158,6 +158,80 @@ duty_iz = bytes(112)
 b.zone_change({'territory': 1036, 'x': 1.0, 'y': 2.0, 'z': 3.0, 'rot': 0.0, '_initZone': duty_iz})
 check('weather: a duty InitZone (_initZone) is sent unchanged', [p for n_, o, p in b.c.sent if n_ == 'InitZone'][0] == duty_iz and b.weather_sent is None)
 
+# Exercise the actual zone reset and list publisher with a synthetic ally.
+def party_bridge(mode):
+    b = bridge(1036)
+    b.a.e3_party = mode
+    b.a.e3_helper_dataid = 1
+    b.in_duty_zone = True
+    b.rules_player = 'p'
+    b.player_hp_max = 1000
+    b.player_mp_max = 10000
+    b.c.zs.chara.update(name='test', content_id=1, class_id=25, world_id=1)
+    b.actors['a'] = dict(rid='a', kind='ally', index=1, id=0x40000101, name='ally', hp=100,
+                         hp_max=100, mp=100, mp_max=100, level=18)
+    b.r_party(dict(members=[dict(id='a')]))
+    return b
+
+
+def party_lists(b):
+    return [p for n, _, p in b.c.sent if n == 'PartyList']
+
+
+for mode in ('off', 'helpers', 'partylist', 'both'):
+    b = party_bridge(mode)
+    b.c.sent.clear()
+    b._apply_hp(dict(id='a', hp=70))
+    check('HP refresh respects party display '+mode, len(party_lists(b)) == int(mode in ('partylist','both')))
+
+for early in (False, True):
+    b = party_bridge('partylist')
+    b.c.sent.clear()
+    if early:
+        b.r_party(dict(members=[]))
+    b.zone_change(dict(territory=141, x=1., y=2., z=3., rot=0.))
+    check('party cleared before return '+str(early), party_lists(b)==[bytes(3672)] and not b.party_ids)
+    b._finish_zone_level()
+    b.a.e3_load = set()
+    b.spawn_t = None
+    b.ready_sent = False
+    b._player_status = lambda **kw: None
+    b._send_stats = lambda why: None
+    for _ in range(2):
+        b.on_client_ipc(e3.C_TRIGGER, struct.pack('<H', e3.TRIGGER_FINISH_ZONING)+bytes(30))
+    check('ready sent once on return '+str(early), b.link.msgs.count(dict(type='ready')) == 1)
+    check('party reset once after return '+str(early), party_lists(b)==[bytes(3672)]*2)
+
+for kind in ('reselected', 'new-party', 'new-zone', 'disconnect', 'field', 'another-duty'):
+    b = party_bridge('partylist')
+    if kind=='field':
+        b.in_duty_zone=False
+    b.zone_change(dict(territory=141, x=1., y=2., z=3., rot=0.,
+                       _initZone=bytes(112) if kind=='another-duty' else None))
+    b._finish_zone_level()
+    if kind=='reselected': b.rules_player='other'
+    if kind=='new-party': b.party_ids=['replacement']
+    if kind=='new-zone': b.zone_change(dict(territory=140, x=1., y=2., z=3., rot=0.))
+    if kind=='disconnect': b.link.conn=None
+    b.c.sent.clear()
+    b._finish_party_return()
+    check('skip stale duty reset '+kind, not party_lists(b))
+
+# Simulate a callback that was already queued when its timer was cancelled.
+b = bridge()
+b._arm_ready()
+old = b._ready_timer
+b.zone_change(dict(territory=140, x=1., y=2., z=3., rot=0.))
+check('zoning cancels old fallback', old.finished.is_set())
+b._finish_zone_level()
+b._arm_ready()
+current = b._ready_timer
+old.function()
+check('old fallback cannot start the next zone', not b.ready_sent and b._ready_timer is current and not b.link.msgs)
+current.function()
+b._send_ready('duplicate')
+check('current fallback sends ready only once', current.finished.is_set() and b.link.msgs==[dict(type='ready')])
+
 # ================================================================== 2. mount unlock list
 tstate = {'type': 'travel-state', 'mounts': [1, 45], 'mountOrders': [0, 38]}
 login_link = FakeLink(travel=tstate)

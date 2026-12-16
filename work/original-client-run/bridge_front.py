@@ -683,11 +683,7 @@ class BridgeConn(e3.E3):
                 self.r_stats(self.link.last_stats)   # E21: held until FinishZoning (see _send_stats)
             self.link.send(type='sync')      # everything visible is re-sent to this connection
             self._events_start()             # events lane: quest log, then NPC spawns
-            # E5: `ready` (rules auto-engage gate) goes out at the client's FinishZoning trigger (see on_client_ipc); e5a showed a
-            # cast queued before the load finished got no native request and the fallback chain never recovered. 15 s fallback.
-            self.ready_sent = False; self.zone_finished = False
-            # E8 (e8c: the client took 46 s to load; the 15 s fallback let the rules fight unseen): fallback 120 s
-            threading.Timer(READY_FALLBACK_S, self._send_ready, args=('timeout %d s' % READY_FALLBACK_S,)).start()
+            self._arm_ready()
         # E6: an empty BLM-family gauge for the local ClassJob (the HUD opens it when the manager's ClassJob equals the player's)
         if getattr(self.a, 'bridge_gauge', 1):     # E19: an empty gauge for any gauge ClassJob ([] for BLU/DoH/DoL)
             for name, payload in gp.gauge_init_packets(self.a.char_class, self.c.zs.chara.get('level', 1)):
@@ -742,8 +738,30 @@ class BridgeConn(e3.E3):
                                                                                           self.__dict__.get('weather_sent')))
             return True
 
-    def _send_ready(self, why):
-        if self.link and not getattr(self, 'ready_sent', True) and self.link.conn is self:
+    def _cancel_ready_locked(self):
+        timer = self.__dict__.pop('_ready_timer', None)
+        if timer is not None:
+            timer.cancel()
+
+    def _arm_ready(self):
+        # Auto-engage waits for FinishZoning. A fallback belongs to one spawn only.
+        with self.lock:
+            self._cancel_ready_locked()
+            if self.zoning or not self.in_world or not self.link or self.link.conn is not self:
+                return
+            self.ready_sent = False; self.zone_finished = False
+            timer = threading.Timer(READY_FALLBACK_S, lambda: self._send_ready('timeout %d s' % READY_FALLBACK_S, timer))
+            timer.daemon = True
+            self._ready_timer = timer
+            timer.start()
+
+    def _send_ready(self, why, timer=None):
+        with self.lock:
+            if timer is not None and self.__dict__.get('_ready_timer') is not timer:
+                return
+            if self.zoning or not self.in_world or not self.link or self.link.conn is not self or getattr(self, 'ready_sent', True):
+                return
+            self._cancel_ready_locked()
             self.ready_sent = True
             self.link.send(type='ready')
             self.L('BRIDGE ready -> rules (%s)' % why)
@@ -753,6 +771,8 @@ class BridgeConn(e3.E3):
             with self.lock:
                 self.combat_closed = True
                 self.combat_end_pending = False
+        with self.lock:
+            self._cancel_ready_locked()
         self._weather_cancel('disconnect')       # E19
         if dwr is not None: dwr.on_close(self)   # E26-duty: no stale director handler / open finder registration across connections
         if eab is not None: eab.on_close(self)   # E28 event-abort-cleanup: the abort registry never outlives the connection
@@ -794,6 +814,7 @@ class BridgeConn(e3.E3):
         self._events_client(op, p)         # events lane: Talk 766, scene returns/yields, teleport trigger
         if op == e3.C_TRIGGER and len(p) >= 2 and struct.unpack_from('<H', p, 0)[0] == e3.TRIGGER_FINISH_ZONING:
             self.zone_finished = True
+            self._finish_party_return()
             self._send_ready('client FinishZoning')
             if eab is not None: eab.after_finish_zoning(self)   # E28 event-abort-cleanup (OF_EVENT_ABORT only): deferred 792, reopen recovery
             self._travel_arrived()
@@ -3977,7 +3998,8 @@ class BridgeConn(e3.E3):
                 # E15 (lane-jobs 5.3): the party list rows carry their own hp/hpMax (PartyList +0x44/+0x48) and were refreshed only on
                 # party/status messages; refresh them on an ally HP change too, at most every 1.0 s (implementation_choice)
                 now = time.time()
-                if a['rid'] in getattr(self, 'party_ids', ()) and now - getattr(self, 'partylist_hp_at', 0.0) >= 1.0:
+                if (a['rid'] in getattr(self, 'party_ids', ()) and self.a.e3_party in ('partylist', 'both')
+                        and now - getattr(self, 'partylist_hp_at', 0.0) >= 1.0):
                     self.partylist_hp_at = now
                     self._send_partylist(self.party_ids)
                 return
@@ -4819,6 +4841,8 @@ class BridgeConn(e3.E3):
                                         hp_max=a['hp_max'], mp=a['mp'], mp_max=a['mp_max'], class_job=CLASSJOB.get(a.get('job') or '', 0),
                                         level=a.get('level', 1), world_id=c['world_id'], zone=self.a.territory, statuses=self._status_entries(rid)))
         self.send('PartyList', e3.p_party_list(members))
+        if members and self.__dict__.get('in_duty_zone'):
+            self._duty_party_owner = self.rules_player
         return members
 
     def _required_extra(self):
@@ -4826,6 +4850,18 @@ class BridgeConn(e3.E3):
 
     def dataid(self, class_job):
         return DAWN_ROW_BY_CLASSJOB.get(BASE_CLASS.get(class_job, class_job), self.a.e3_helper_dataid)
+
+    def _finish_party_return(self):
+        with self.lock:
+            if self.zoning or not self.in_world:
+                return
+            owner = self.__dict__.pop('_party_return_owner', None)
+            if (owner is None or owner != self.rules_player or self.party_ids
+                    or not self.link or self.link.conn is not self or self.__dict__.get('in_duty_zone')
+                    or self.a.e3_party not in ('partylist', 'both')):
+                return
+            self.send('PartyList', e3.p_party_list([]))
+            self.L('PARTY PartyList count=0 after duty return FinishZoning')
 
     def clear_party_rows(self):
         # A zone change clears the bridge cache before a late empty party update can arrive.
@@ -5120,6 +5156,7 @@ class BridgeConn(e3.E3):
 
     def zone_change(self, m):
         with self.lock:
+            self._cancel_ready_locked()
             if qbp is not None: qbp.before_zone(self, 'zone change -> %s' % m.get('territory'))   # E28 (OF_QB_PROMPT=1 only): unlock an open prompt first
             self._zoneline_cancel('zone change')    # E26-enter F3: no-op unless OF_ZONELINE_RESCUE armed a rescue
             # E14 (e14-z2, MEASURED): the zone change to 130 came 1.3 s into the client's own 2.5 s Fire (473 seq 16); back in 140 every
@@ -5135,6 +5172,10 @@ class BridgeConn(e3.E3):
             self.zoning = True; self.in_world = False
             for rid, a in list(self.actors.items()):
                 self.send('DeleteActor', e3.p_delete_actor(a['index'], a['id']), src=a['id'])
+            # The host resets its roster cache on sync, so a solo destination need not
+            # receive an empty roster. Preserve the old owner even if leave cleared IDs first.
+            owner = self.__dict__.pop('_duty_party_owner', None)
+            self._party_return_owner = owner if self.__dict__.get('in_duty_zone') and not m.get('_initZone') else None
             self.clear_party_rows()
             self.actors.clear(); self.free = list(range(1, 200)); self.pending.clear(); self.party_ids = []; self.duty_eobjs = {}; self.duty_gimmick_talk = None; self.duty_intro = False; self.duty_sas = None
             if self.__dict__.get('scene_hold'):
