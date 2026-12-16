@@ -363,7 +363,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
@@ -1013,7 +1013,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Cave(66196,3,130,140,1001353,3146810,13,17,(130,1004621,4088929,2),(140,1002285,3921235,3));
                 Need(new[]{65781,66212,66213,66214,66196}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"opening dungeons persisted");
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"camp-"+token),
-                    [66154],_=>{}),original);
+                    [66154,66156,66157,66158],_=>{}),original);
                 route=Reload();
                 Stage(route.QuestAccept(Op(),66045,1001353),1);
                 Stage(route.QuestTalk(Op(),66045,1004603),255);
@@ -1038,7 +1038,8 @@ foreach (var job in new[]{"MRD","ACN"})
                 {
                     route=Reload();
                     return new QuestHost(route,_=>Op(),_=>{},_=>{}){CurrentTerritory=()=>town,
-                        RecoveryTrial=true,StationEventEnemies=true,FieldPosition=()=>feet,OreActors=()=>actors};
+                        RecoveryTrial=true,BurialTrial=true,CampRescueTrial=true,LeafletTrial=true,
+                        StationEventEnemies=true,FieldPosition=()=>feet,OreActors=()=>actors};
                 }
                 var camp=CampHost();
                 bool Inspect(string action,int stage,int actor,int site,int scene,int amount=3)
@@ -1095,6 +1096,110 @@ foreach (var job in new[]{"MRD","ACN"})
                 route=Reload();
                 Need(new[]{66045,66046,66154,66155}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"camp persistence");
                 Console.WriteLine($"PASS 66045 through 66155 {job} {order}");
+                actors=[];
+                camp=CampHost();
+                JsonNode? campDrop=null;
+                bool CampOp(int id,string action,int seq,int npc,int site,int scene,int obj=0,int used=0,int choice=-1)
+                {
+                    var req=new JsonObject{["type"]="quest-op",["questId"]=id,["op"]=action,["seq"]=seq,
+                        ["npc"]=npc,["instance"]=site,["eobj"]=obj,["eventItem"]=used,["result"]=1,["choice"]=choice};
+                    if(action=="range") req["levelRow"]=site;
+                    else req["scene"]=scene;
+                    if(action=="hand-over")
+                    {
+                        req["raw"]=new JsonArray(1);
+                        req["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000390,["count"]=1});
+                    }
+                    var answer=Reply(camp.Handle(req)!);
+                    campDrop=answer["reward"];
+                    return (bool)answer["accepted"]!;
+                }
+                void CheckCamp(int id,int seq,string counter,int count)
+                {
+                    camp=CampHost();
+                    var current=route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+                    Need(current.Seq==seq && current.Counters.GetValueOrDefault(counter)==count,$"camp reload {id}/{seq}/{counter}");
+                }
+                void CampReport(int id,int scene,int[] items)
+                {
+                    feet=desk54;
+                    int selected="agm".IndexOf(order[0]);
+                    bool Reward()=>CampOp(id,"complete",255,1003929,3967311,scene,choice:selected);
+                    camp=CampHost();
+                    int expected=items[selected];
+                    int quantity=(id,selected) switch {(66156,2)=>5,(66157,2)=>4,_=>1};
+                    int InBag()=>route.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==expected).Sum(x=>x.Quantity);
+                    int beforeItems=InBag();
+                    long beforeGil=route.GetInventorySnapshot(Op()).Gil;
+                    long gil=routeTable.Find(id)!.Rewards.Gil;
+                    Need(Reward() && (int?)campDrop?["items"]?[0]?["item"]==expected &&
+                        (int?)campDrop?["items"]?[0]?["qty"]==quantity && (long?)campDrop?["gil"]==gil,"camp choice "+id);
+                    camp=CampHost();
+                    bool PaidOnce()=>InBag()==beforeItems+quantity && route.GetInventorySnapshot(Op()).Gil==beforeGil+gil;
+                    Need(PaidOnce(),"camp saved payout "+id);
+                    Need(!Reward() && route.GetQuestSnapshot(Op()).Completed.Contains(id),"camp duplicate "+id);
+                    camp=CampHost();
+                    Need(PaidOnce(),"camp duplicate payout "+id);
+                }
+                bool OfferCamp(int id)=>CampOp(id,"accept",0,1003929,3967311,0);
+                Need(!OfferCamp(66157) && OfferCamp(66156),"burial prerequisite");
+                feet=new(-522.209f,-17.075f,18.997f);
+                Need(CampOp(66156,"talk",1,1005136,4175947,1),"burial briefing");
+                CheckCamp(66156,2,"UI8BH",1);
+                feet=new(-541.161f,-5.257f,46.112f);
+                bool Cover()=>CampOp(66156,"interact",3,0,4101646,5,2001658);
+                bool Place()=>CampOp(66156,"interact",2,0,4101645,2,2001657,2000517);
+                Need(!Cover() && Place(),"burial first object");
+                CheckCamp(66156,3,"UI8BH",0);
+                Need(!Place() && Cover(),"burial second object");
+                CheckCamp(66156,4,"UI8BH",0);
+                feet=new(-522.209f,-17.075f,18.997f);
+                Need(CampOp(66156,"talk",4,1005136,4175947,9),"keeper return");
+                feet=new(-504.936f,-16.22f,-3.689f);
+                Need(CampOp(66156,"talk",5,1003969,4101683,12),"burial witness");
+                CampReport(66156,16,[3039,27666,5825]);
+
+                Need(!OfferCamp(66158) && OfferCamp(66157),"rescue prerequisite");
+                feet=new(-549.023f,4.788f,-266.744f);
+                Need(CampOp(66157,"talk",1,1003976,4102003,2),"rescue briefing");
+                feet=new(-420.41f,-.344f,-278.061f);
+                Need(CampOp(66157,"range",2,0,4102016,0),"ambush trigger");
+                actors=["qq66157.2.4102012.1","qq66157.2.4102013.1"];
+                feet=new(-418.541f,-.188f,-280.379f);
+                bool Rescue()=>CampOp(66157,"talk",2,1003975,4102002,9);
+                int firstMob=order[1]<order[2]?0:1;
+                for(int n=0;n<2;n++)
+                {
+                    int i=firstMob^n;
+                    Need(!Rescue(),"early rescue");
+                    Need(camp.OnEnemyDefeated(1218+i,"camp57"+i,actors[i]).Count==1,"ambush credit");
+                    CheckCamp(66157,2,"UI8BL",n+1);
+                    Need(!camp.OnEnemyDefeated(1218+i,"camp57"+i,actors[i]).Any(),"duplicate ambush credit");
+                }
+                actors=[];
+                Need(Rescue() && !Rescue(),"rescue once");
+                CampReport(66157,17,[3332,3334,5824]);
+
+                Need(OfferCamp(66158),"leaflet offer");
+                feet=new(-200.252f,-28.349f,324.785f);
+                Need(CampOp(66158,"talk",1,1003977,4102113,1),"leaflet briefing");
+                feet=new(-95.1524f,-27.0087f,274.0132f);
+                Need(CampOp(66158,"interact",2,0,3975264,2,2001410),"collect paper");
+                CheckCamp(66158,3,"UI8BH",1);
+                feet=new(-200.252f,-28.349f,324.785f);
+                bool ShowPaper()=>CampOp(66158,"hand-over",3,1003977,4102113,6);
+                Need(ShowPaper(),"show paper");
+                CheckCamp(66158,4,"UI8BH",1);
+                Need(!ShowPaper(),"duplicate paper");
+                feet=new(-444.709f,-55.548f,92.097f);
+                Need(CampOp(66158,"hand-over",4,1004323,4102116,8),"pass paper");
+                CheckCamp(66158,5,"UI8BH",0);
+                feet=new(-442.674f,-55.711f,90.944f);
+                Need(CampOp(66158,"talk",5,1003978,4102115,13),"paper debrief");
+                CampReport(66158,17,[3784,3788,5825]);
+                Need(new[]{66155,66156,66157,66158}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"saved camp chain");
+                Console.WriteLine($"PASS 66156 through 66158 {job} {order} first={firstMob}");
+
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
