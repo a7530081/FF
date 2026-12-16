@@ -15,7 +15,7 @@ Checks per registered quest (register.json "register"):
             verbatim from Item Column9; categoryName = ClassJobCategory Column0 of ClassJobCategory0
   open      no OPEN quest has a definition file (closed content stays closed); OPEN names are the Quest sheet names
 Usage: python -I -B -X utf8 check_e27b.py --defs <e27-b dir> --repo-root <repo> [--merged] [--json]
-  --merged: the quests are already merged into playable.json (skips only the "not yet listed" rule)
+  --merged: verify the installed rows, shared scenes, scene index and blocked list
 Exit 0 = no error.
 """
 import argparse
@@ -91,6 +91,32 @@ def npcs_of(q):
     return out
 
 
+def check_merged(base, playable, qid, definition, scenes, error):
+    positions = [i for i, row in enumerate(playable['quests']) if row['questId'] == qid]
+    if len(positions) != 1:
+        error('%d: registered %d times in playable.json' % (qid, len(positions)))
+    else:
+        expected = dict(definition, order=positions[0])
+        expected.pop('gates', None)
+        expected.pop('e27b', None)
+        if qid == 66284:
+            expected['capabilities'] = ['quest-var-sync']
+        if playable['quests'][positions[0]] != expected:
+            error('%d: merged definition differs from the registered source' % qid)
+    shared = base / 'scenes' / ('%d.json' % qid)
+    if not shared.is_file() or jload(shared) != scenes:
+        error('%d: missing or stale shared scene' % qid)
+    index = [r for r in jload(base / 'scenes/index.json')['quests'] if r['questId'] == qid]
+    weak = {s['sequence'] for s in scenes['interactions'] if s.get('confidence') == 'speaker-pair'}
+    if (len(index) != 1 or index[0].get('interactions') != len(scenes['interactions'])
+            or index[0].get('name') != definition.get('name')
+            or not weak.issubset(index[0].get('weakSteps', []))
+            or (weak and index[0].get('mappedButUnconfirmed') is not True)):
+        error('%d: missing or stale scene index' % qid)
+    if any(row['questId'] == qid for row in jload(base / 'playable-blocked-e25d.json')['blocked']):
+        error('%d: registered quest still blocked' % qid)
+
+
 def check(defs_dir, repo, sheets=None, merged=False):
     errors, notes = [], []
     E = errors.append
@@ -126,6 +152,8 @@ def check(defs_dir, repo, sheets=None, merged=False):
             continue
         q = jload(p)
         smap = jload(defs_dir / r['sceneMap'])
+        if merged:
+            check_merged(repo / 'data/original-client/quests', playable, qid, q, smap, E)
         story = jload(repo / 'data' / 'story' / 'scenes' / ('%d.json' % qid))
         row = qrows.get(qid)
         if row is None:

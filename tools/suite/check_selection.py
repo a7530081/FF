@@ -11,6 +11,10 @@ for source in ('src/Reimagined.Runs/ClientDuties.cs','src/Reimagined.OriginalFro
                'data/original-client/quest-battles/instance-qb14.json','work/codex/hw-base/quest-status.json',
                'work/codex/arr-post/scope.json','work/codex/takeover3/arr-status/coverage.py'):
     assert 'registration-audit' in run.select_changed([source], every, set())[0], source
+for source in ('tools/quest_e27b/check_e27b.py', 'work/original-client-run/event_flow.py',
+               'work/original-client-run/scene_flow.py', 'data/original-client/quests/playable.json',
+               'data/original-client/quests/playable-blocked-e25d.json', 'data/original-client/quests/scenes/index.json'):
+    assert 'arr-merchant' in run.select_changed([source], every, set())[0], source
 parallel = run.suites(SimpleNamespace(desktop=False, parallel_offline=True), run.RESULTS)
 for group, flag in ((every, '--copperbell'), (parallel, '--parallel-copperbell')):
     assert next(s for s in group if s.name == 'ArrCopperbell').argv[-1] == flag

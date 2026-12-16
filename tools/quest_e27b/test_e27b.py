@@ -61,6 +61,32 @@ class CheckerTests(Tmp):
         self.assertEqual(errors, [])
         self.assertEqual(len(notes), 1)
 
+    @unittest.skipUnless(MERGED, 'checks the integrated catalogue')
+    def test_merged_checker_detects_missing_duplicate_and_stale_outputs(self):
+        base = REPO / 'data/original-client/quests'
+        catalog = base / 'playable.json'
+        shared = base / 'scenes/66284.json'
+        index = base / 'scenes/index.json'
+        blocked = base / 'playable-blocked-e25d.json'
+        original = C.jload
+
+        def check_override(path, change, expected):
+            doc = original(path)
+            change(doc)
+            with patch.object(C, 'jload', side_effect=lambda p: doc if Path(p) == path else original(p)):
+                errors = self.errors()
+            self.assertTrue(any(expected in e for e in errors), (expected, errors))
+
+        def row(doc):
+            return next(q for q in doc['quests'] if q['questId'] == QID)
+
+        check_override(catalog, lambda d: d['quests'].remove(row(d)), 'registered 0 times')
+        check_override(catalog, lambda d: d['quests'].append(row(d)), 'registered 2 times')
+        check_override(catalog, lambda d: row(d).update(capabilities=[]), 'merged definition')
+        check_override(shared, lambda d: d.update(interactions=[]), 'shared scene')
+        check_override(index, lambda d: row(d).update(weakSteps=[]), 'scene index')
+        check_override(blocked, lambda d: d['blocked'].append({'questId': QID}), 'still blocked')
+
     def test_generated_order_dp_mapping_is_rejected(self):
         # the generator's own seq-1 mapping (5/6/7) must fail the speaker rule: this is why the quest was not installed
         gen = {q['questId']: q for q in jload(REPO / 'data/original-client/quests/definitions-e25d.json')['quests']}[QID]
