@@ -998,6 +998,8 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckEgg(job,catalog,reopen);
         CheckDesert(job,order,catalog,reopen);
         CheckBray(job,order,catalog,continuousBray,reopen);
+        CheckVineyard(job,order,catalog,reopen);
+        CheckCoastFeast(job,order,catalog,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2506,9 +2508,22 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
-void CheckCoastFeast(string job,string order,QuestCatalog trial)
+RunService CheckedReport(RunService service,QuestCatalog catalog,int id,int npc,int choice,string label,Func<RunService>? resume)
 {
-    var s=Fresh(job,trial,oldTable,true);
+    var before=resume==null?null:service.GetInventorySnapshot(Op());
+    Yes(service.QuestComplete(Op(),id,npc,choice),label);
+    if(resume==null) return service;
+    var saved=resume();
+    CheckSavedReward(saved,catalog,id,before!,choice);
+    No(saved.QuestComplete(Op(),id,npc,choice),"duplicate report "+id);
+    Console.WriteLine($"PASS saved report {id} choice={choice}");
+    return saved;
+}
+
+void CheckCoastFeast(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
+{
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    var s=Reopen();
     QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     Yes(s.QuestAccept(Op(),66391,1006676),"coastFeast");
     No(s.QuestInteract(Op(),66391,2002598,4331560),"meal too early");
@@ -2520,49 +2535,52 @@ void CheckCoastFeast(string job,string order,QuestCatalog trial)
     int[] guests=[1006266,1006317,1006316,1006318,1006319];
     var sequence=order.Select(x=>"agm".IndexOf(x)).ToArray();
     var route=sequence.Select(i=>guests[i]).Concat(guests.Skip(3)).ToArray();
-    if(job=="THM") Array.Reverse(route);
+    if(job=="THM" || (resume!=null && job=="ACN")) Array.Reverse(route);
     for(int i=0;i<5;i++)
     {
         No(s.QuestComplete(Op(),66391,1006676,-1),"too soon");
         Yes(s.QuestTalk(Op(),66391,route[i]),"guest "+route[i]);
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         if(i<4)
         {
             No(s.QuestTalk(Op(),66391,route[i]),"duplicate guest");
             Need(Active(66391).Seq==3 && Active(66391).Counters["UI8AH"]==i+1,"guest count");
         }
     }
-    Yes(s.QuestComplete(Op(),66391,1006676,-1),"coastFeast report");
+    s=CheckedReport(s,trial,66391,1006676,-1,"coastFeast report",resume);
     Yes(s.QuestAccept(Op(),66392,1006266),"whistle");
     foreach(int i in sequence)
     {
         No(s.QuestComplete(Op(),66392,1006341,-1),"early whistle report");
         No(s.QuestInteract(Op(),66392,2002083+i,4293527+(i+1)%3),"wrong whistle");
         Yes(s.QuestInteract(Op(),66392,2002083+i,4293527+i),"whistle site");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         No(s.QuestInteract(Op(),66392,2002083+i,4293527+i),"duplicate whistle");
     }
-    Yes(s.QuestComplete(Op(),66392,1006341,-1),"Riol");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66392),"whistle persisted");
+    s=CheckedReport(s,trial,66392,1006341,-1,"Riol",resume);
+    Need((resume==null?Fresh(job,plain,oldTable,true):resume()).GetQuestSnapshot(Op()).Completed.Contains(66392),"whistle persisted");
+    if(resume!=null) Console.WriteLine($"PASS feast {job} {order} guests={string.Join(",",route)} whistles={string.Join(",",sequence)}");
 }
 
-void CheckVineyard(string job,string order,QuestCatalog trial)
+void CheckVineyard(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
-    var s=Fresh(job,trial,oldTable,true);
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    var s=Reopen();
     const int coast=1006266,wine=1006305,forest=1006312;
     QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    void Reload()=>s=Fresh(job,trial,oldTable,true);
+    void Reload()=>s=Reopen();
     void Report(int id,int npc)
     {
         No(s.QuestComplete(Op(),id,npc,-1),"trade before report "+id);
         Yes(s.QuestHandOver(Op(),id,npc),"wine handover "+id);
-        Yes(s.QuestComplete(Op(),id,npc,-1),"wine report "+id);
+        if(resume!=null) Reload();
+        s=CheckedReport(s,trial,id,npc,-1,"wine report "+id,resume);
     }
     Yes(s.QuestAccept(Op(),69402,coast),"wine pairing");
     Report(69402,wine);
     Yes(s.QuestAccept(Op(),66376,wine),"wine aroma");
     Yes(s.QuestTalk(Op(),66376,1006306),"aroma talk");
-    Yes(s.QuestComplete(Op(),66376,wine,-1),"aroma report");
+    s=CheckedReport(s,trial,66376,wine,-1,"aroma report",resume);
     Yes(s.QuestAccept(Op(),66379,wine),"legend");
     int first=order[0]<order[1]?1006308:1006309;
     Yes(s.QuestTalk(Op(),66379,first),"first story");
@@ -2571,17 +2589,25 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     No(s.QuestTalk(Op(),66379,first),"duplicate story");
     No(s.QuestComplete(Op(),66379,wine,0),"both witnesses");
     Yes(s.QuestTalk(Op(),66379,first==1006308?1006309:1006308),"second story");
-    Yes(s.QuestComplete(Op(),66379,wine,0),"legend report");
+    s=CheckedReport(s,trial,66379,wine,0,"legend report",resume);
     Yes(s.QuestAccept(Op(),66381,wine),"forest man");
     Yes(s.QuestTalk(Op(),66381,1006311),"forest directions");
     Report(66381,forest);
     Yes(s.QuestAccept(Op(),66382,forest),"insect noise");
     for(int i=1;i<=5;i++)
     {
-        var kill=s.QuestKill(Op(),396).Single(x=>x.Quest==66382);
+        QuestEntry kill;
+        if(resume==null) kill=s.QuestKill(Op(),396).Single(x=>x.Quest==66382);
+        else
+        {
+            var swarmHost=new QuestHost(s,_=>Op(),_=>{});
+            ForestFight(s,job,136,396,(_,_)=>swarmHost,false,137,i-1);
+            Reload();
+            kill=Active(66382);
+        }
         Need(i==5?kill.Seq==255:kill.Seq==1 && kill.Counters["UI8AL"]==i,"five swarms");
     }
-    Yes(s.QuestComplete(Op(),66382,forest,-1),"swarms report");
+    s=CheckedReport(s,trial,66382,forest,-1,"swarms report",resume);
     Yes(s.QuestAccept(Op(),66384,forest),"friendship");
     int count=0;
     foreach(char ch in order)
@@ -2609,7 +2635,9 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     var monster=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==66386);
     Need(monster is {TerritoryId:137,LayoutInstanceId:4293297,BNpcNameId:2002,BNpcBaseId:1910},"vineyard monster");
     var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true};
-    Need(host.OnEnemyDefeated(2002,"ambient").Count==0 && host.OnEnemyDefeated(2002,"vine","q"+monster.Key+".1").Count==1,"vineyard credit");
+    Need(host.OnEnemyDefeated(2002,"ambient").Count==0,"ambient vineyard kill");
+    if(resume!=null) CoastFieldDeath(s,job,host,monster);
+    else Need(host.OnEnemyDefeated(2002,"vine","q"+monster.Key+".1").Count==1,"vineyard credit");
     Reload();
     var trade=Active(66386);
     Need(trade.Seq==3 && trade.Counters.GetValueOrDefault("UI8AL")==0 && trade.Counters["UI8BH"]==1,"ITEM1 before exchange");
@@ -2617,7 +2645,7 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Yes(s.QuestHandOver(Op(),66386,wine),"second exchange");
     Need(Active(66386).Seq==255 && Active(66386).Counters["UI8BH"]==1,"ITEM2 after exchange");
     Report(66386,coast);
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
+    Need((resume==null?Fresh(job,plain,oldTable,true):resume()).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
 // Offline characters only. Skip grinding when the next MSQ has a higher entry level.
@@ -6129,6 +6157,8 @@ void ForestFight(RunService s,string job,int basis,int name,
     var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
     Need(matches.Length>0,"no grounded forest target "+name);
     if(zone==139) Need(matches.Length>=3,"not enough grounded coeurls");
+    if(zone==137 && name==396)
+        Need(matches.Take(5).Select(m=>m.InstanceId).Distinct().Count()==5,"five distinct grounded swarms");
     var target=matches[position%matches.Length];
     var field=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
@@ -6271,7 +6301,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
     // These four legacy probes trust the field event. Do not send a synthetic death before combat.
-    if(q is not (66345 or 66346 or 66348 or 66357 or 66358 or 69401))
+    if(q is not (66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
     {
         No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
         Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);

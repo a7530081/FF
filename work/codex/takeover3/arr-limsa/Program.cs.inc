@@ -1422,21 +1422,22 @@ foreach (var job in new[]{"MRD","ACN"})
                 Need(EquipmentState(manorSave)==gearBefore,"manor equipment changed "+job+"/"+order);
                 Console.WriteLine($"PASS continuous manor {job} {order} company={company} through=66052 branch={sample%4} disconnect={sample==7}");
                 Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","1");
-                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368];
+                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392];
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",coastTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast-"+token),
                     coastTrials,_=>{}),original);
                 continueCoast(job,routeTable,Reload,order);
                 var coastSave=Reload();
                 var coastLog=coastSave.GetQuestSnapshot(Op());
-                int[] coastIds=[66345,66346,66347,66348,66350,69401,66357,66358,66367,66368];
+                int[] coastIds=[66345,66346,66347,66348,66350,69401,66357,66358,66367,66368,
+                    69402,66376,66379,66381,66382,66384,66386,66391,66392];
                 Need(coastLog.Completed.Order().SequenceEqual(manorLog.Completed.Concat(coastIds).Order()) &&
                     !coastLog.Active.Any(x=>coastIds.Contains(x.Quest)) && QuestRules.InitialCompany(coastLog.Completed)==company,
                     "coast journal "+job+"/"+order);
                 Need(EquipmentState(coastSave)==gearBefore,"coast equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66368,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                continuation=new {lastCompleted=66392,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=coastLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
-                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66368 reverse={order[0]>order[1]}");
+                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66392 reverse={order[0]>order[1]}");
 #endif
 
             }
