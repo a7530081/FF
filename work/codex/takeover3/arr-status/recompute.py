@@ -66,6 +66,29 @@ def verify_stations(rows, listed):
         ensure(label.startswith(expected), f'{city} {qid} expected {expected}, found {label}')
 
 
+def fourth_session(rows, full):
+    guide = 'work/codex/takeover3/arr-cities/live-checklist.md'
+    field = 'work/codex/takeover3/sastasha-live4.md'
+    handover = 'docs/claude/handover-2026-12-15.md'
+    lines = text(guide).splitlines()
+    evidence = {}
+    for pos, qid in enumerate((66086, 65839, 69388), 3):
+        line = next(x for x in lines if x.startswith(f'|{pos}|{qid} '))
+        ensure('第四場' in line and rows[qid]['cities']['uldah']==pos+2, f'check station {pos}')
+        ensure(any('第四場' in x and str(qid) in x and '已交件' in x for x in text(handover).splitlines()), 'review turn-in')
+        evidence[qid] = dict(scope='turn-in', source=handover, stationAfterIntro=pos, city='uldah')
+    ensure(any('第四場已見伊達' in line and '完成 69393' in line for line in lines), 'review emote')
+    evidence[69393] = dict(scope='turn-in', source=guide)
+    ensure(all(marker in text(field) for marker in ('F29013 已用跳點','未見互動 766','F39020')), 'review assisted duty')
+    evidence[65781] = dict(scope='assisted-duty-only', source=field)
+    ensure(not full.intersection(evidence), 'partial evidence counted as complete')
+    for qid,item in evidence.items():
+        ensure(not rows[qid]['liveEvidence'], f'preserve prior evidence for {qid}')
+        label = '僅副本片段，曾跳點，未證本任務交件' if item['scope']=='assisted-duty-only' else '已交件，未證同場自然全程'
+        rows[qid]['liveEvidence'] = f"第四場部分紀錄，{label}。見 {item['source']}。"
+    return evidence
+
+
 def supported():
     cs = text(CLIENT)
     caps = set(re.findall(r'"([^"]+)"', next(l for l in cs.splitlines() if ' FrontServedCapabilities = ' in l)))
@@ -110,11 +133,27 @@ def graph(rows, eligible, aliases):
     return reached, {i:missing(r) for i,r in rows.items()}
 
 
+def boundary_impact(rows, eligible, aliases, reached, boundary):
+    # Counterfactual only. Never insert completion flags or relax the upstream requirements.
+    out = {}
+    for qid in sorted(boundary):
+        ensure(qid not in reached, 'already reachable at boundary')
+        after, missing = graph(rows, eligible | {qid}, aliases)
+        ensure(reached <= after, 'reachability lost')
+        out[qid] = dict(stillMissing=missing[qid] if qid not in after else [],
+                        wouldReachSelf=qid in after,
+                        additionalEligible=sorted(after - reached - {qid}))
+    return out
+
+
 def controls():
     rows = {k:dict(prerequisites=v, prerequisiteJoin='any' if k==4 else 'all')
             for k,v in {1:[],2:[99],3:[1,2],4:[1,2],5:[6],6:[5],7:[8],8:[]}.items()}
     ensure(graph(rows, set(rows)-{8}, {'99':[1]})[0] == {1,2,3,4}, 'alias/all/any/external/cycle/off')
     ensure(graph(rows, set(rows)-{8}, {})[0] == {1,4}, 'unlisted predecessor')
+    impact = boundary_impact(rows, {1,3,4,6,7}, {'99':[8]}, {1,4}, [2,5,8])
+    ensure(impact[2]['stillMissing']==[99] and not impact[5]['wouldReachSelf'], 'blocked alias or cycle')
+    ensure(impact[8]['additionalEligible']==[7] and impact[8]['wouldReachSelf'], 'single candidate only')
     enemy = dict(status='bound', bnpcNameId=42)
     ensure(served_battle(dict(enemies=[enemy])), 'positive QB')
     for b in [None, {}, dict(enemies=[enemy], waive=False), dict(enemies=[enemy, {}]),
@@ -169,6 +208,7 @@ def main():
     ensure(full == {66104,66105,66130}, 'review v2 live evidence')
     full.add(65575)
     rows[65575]['liveEvidence'] = 'E28 live3 C，work/e28/live3.md:155–158，接取、場景 5、QuestCompleteFlag、LNC Lv2。交付過場未呈現。'
+    live4 = fourth_session(rows, full)
     notes = {
         65939:'試驗限定。兩職業放籠、點火、指定擊殺與交貨通過離線重播。物品選擇回傳仍待實測。',
         65942:'兩職業接續 65939 驗過規則與重載。場景 100 取消重談及三種選獎有前端離線檢查。',
@@ -384,6 +424,7 @@ def main():
                     'work/original-client-run/qb_prompt.py', *[str(QUESTS / f).replace(chr(92), '/') for f in
                     ['playable.json','definitions-e25d.json','intro-tour.json','quest-vars.json']],
                     'docs/original-client-play.md', LIVE, WALK, REPLAY.as_posix()+'/index.json']
+    v['sources'].extend(sorted({x['source'] for x in live4.values()}))
     v['landedInMainTree'] = f'playable.json 共 {len(listed)} 筆。其餘資料夾、單獨開關、trial、候選及測試輔助不視為正式登記。未登記任務沿用 v2 的缺資料及實測分流，非重新驗證所有場景。'
     v['servedCapabilities'] = sorted(caps)
     v['reachabilityRule'] = '只從正式可用項開始，依 previousJoin、直接 aliases 求最小閉包。含七筆 intro 導覽例外。未模擬等級、移動、職業、物件、戰鬥或劇情。'
@@ -404,9 +445,15 @@ def main():
         pos=1
         while pos in by_position and reached.intersection(by_position[pos]):
             pos+=1
-        summary[city] = dict(lastStation=pos-1, firstBlocked=by_position.get(pos, []))
-    report = dict(profile='Play-Trial.cmd, no trial injection or test aids', registered=len(listed), eligible=len(eligible),
-                  staticReached=len(reached), staticWithSwitchesOff=len(off), liveFull=sorted(full), cities=summary,
+        blocked_here = by_position.get(pos, [])
+        after_intro = max(0,pos-3)
+        summary[city] = dict(lastStation=pos-1, lastStationAfterIntro=after_intro,
+                             firstBlocked=blocked_here, introCompleteInGraph=pos>2)
+        ensure(blocked_here and all(q not in reached for q in blocked_here), f'{city} missing boundary')
+    first = {q for city in summary.values() for q in city['firstBlocked']}
+    impact = boundary_impact(rows,eligible,data['aliases'],reached,first)
+    report = dict(hypotheticalSingleGate=impact,profile='Play-Trial.cmd, no trial injection or test aids', registered=len(listed), eligible=len(eligible),
+                  staticReached=len(reached), staticWithSwitchesOff=len(off), liveFull=sorted(full), fourthSession=live4, cities=summary,
                   partialOrTrial=notes, historicalWalker=walker, changes={i:[old[i],r['state']] for i,r in rows.items() if old[i]!=r['state']})
     verify_stations(rows, listed)
     write(STATES, v, check)
