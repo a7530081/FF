@@ -113,7 +113,8 @@ def _load_guild_join_results():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'original-client', 'quests', 'guild-join-results.json')
     out = {}
     try:
-        d = _json.load(open(path, encoding='utf-8'))
+        with open(path, encoding='utf-8') as source:
+            d = _json.load(source)
         for cls, row in d.get('classes', {}).items():
             for r in row.get('sceneReturns', []):
                 m = _re.search(r'"result":\s*(\d+)', r.get('args') or '')

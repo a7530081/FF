@@ -62,7 +62,10 @@ def build(repo, qid):
     qroot = os.path.join(repo, 'data', 'original-client', 'quests')
     defs = {q['questId']: q for q in jload(os.path.join(qroot, 'definitions-e25d.json'))['quests']}
     q = copy.deepcopy(defs[qid])
-    smap = copy.deepcopy(jload(os.path.join(qroot, 'scenes', '%d.json' % qid)))
+    smap = jload(os.path.join(qroot, 'scenes', '%d.json' % qid))
+    # After merge the shared map is our output. Never use its remapped heads as the original evidence.
+    if qid == 66284 and (smap.get('override') or {}).get('by') == 'E27 msq-b (tools/quest_e27b/build_e27b.py)':
+        smap = jload(os.path.join(os.path.dirname(__file__), 'fixtures', '66284-before.json'))
     story = jload(os.path.join(repo, 'data', 'story', 'scenes', '%d.json' % qid))
     remap = REMAP.get(qid, {})
     for seq, actors in remap.items():

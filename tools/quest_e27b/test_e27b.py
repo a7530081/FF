@@ -2,16 +2,18 @@
 
 Run: python -I -B -X utf8 tools/quest_e27b/test_e27b.py
 Env (optional): E27B_REPO_ROOT (default: two levels above this file), E27B_DEFS (default: <repo>/data/original-client/quests/e27-b),
-E27B_MERGED=1 after the merge into playable.json (skips the two "not yet listed" assertions only).
+E27B_MERGED=1 after the merge into playable.json (checks the registered row and shared scenes instead).
 Reads the TC sheets read-only through tools/story/_msq_schema.py; writes only to a temporary directory.
 """
 import copy
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,6 +25,9 @@ import check_e27b as C   # noqa: E402
 import build_e27b as B   # noqa: E402
 
 QID = 66284
+# Original order-dp input from 35ea0b67^, blob 3e082b1a. The live table now contains the output.
+SOURCE_SCENE = HERE / 'fixtures/66284-before.json' if MERGED else REPO / 'data/original-client/quests/scenes/66284.json'
+LANE = re.compile(r'(?<![\w.-])e27-b(?![\w.-])', re.I)
 SHEETS = C.Sheets(REPO)
 
 
@@ -56,12 +61,11 @@ class CheckerTests(Tmp):
         self.assertEqual(errors, [])
         self.assertEqual(len(notes), 1)
 
-    @unittest.skipIf(MERGED, 'E27B_MERGED=1: hook 3 replaced the generated order-dp scenes/66284.json, which this test reads (pre-merge copy in git history)')
     def test_generated_order_dp_mapping_is_rejected(self):
         # the generator's own seq-1 mapping (5/6/7) must fail the speaker rule: this is why the quest was not installed
         gen = {q['questId']: q for q in jload(REPO / 'data/original-client/quests/definitions-e25d.json')['quests']}[QID]
         jsave(self.defs / ('%d.json' % QID), dict(gen, gates=[], needsTestGrant=[], prerequisitesInList=True))
-        shutil.copy(REPO / 'data/original-client/quests/scenes' / ('%d.json' % QID), self.defs / 'scenes' / ('%d.json' % QID))
+        shutil.copy(SOURCE_SCENE, self.defs / 'scenes' / ('%d.json' % QID))
         e = self.errors()
         self.assertTrue(any('speaker key' in x or 'several keys' in x for x in e), e)
         self.assertTrue(any('order-dp' in x for x in e), e)
@@ -134,7 +138,6 @@ class CheckerTests(Tmp):
             C.check(self.defs, REPO, sheets=s)
         self.assertEqual(C.Sheets(REPO).exd, C.INSTALL_EXD)
 
-    @unittest.skipIf(MERGED, 'E27B_MERGED=1: hook 3 replaced the generated order-dp scenes/66284.json, which this test reads (pre-merge copy in git history)')
     def test_builder_reproduces_the_delivered_files(self):
         out = self.tmp / 'rebuilt'
         os.makedirs(out / 'scenes')
@@ -157,9 +160,10 @@ class FrontConsumerTests(unittest.TestCase):
         import scene_flow as sf   # noqa: E402
         cls.ef, cls.sf = ef, sf
         doc = copy.deepcopy(jload(REPO / 'data/original-client/quests/playable.json'))
-        doc['quests'] = [q for q in doc['quests'] if q['questId'] != QID] + [jload(DEFS / '66284.json')]
+        if not MERGED:
+            doc['quests'] = [q for q in doc['quests'] if q['questId'] != QID] + [jload(DEFS / '66284.json')]
         cls.plans = ef.QuestPlans(doc, scenes_new=True, legacy=None)
-        cls.docs = sf.SceneDocs(str(DEFS / 'scenes'))
+        cls.docs = sf.SceneDocs(str(REPO / 'data/original-client/quests/scenes' if MERGED else DEFS / 'scenes'))
         cls.plans.scene_docs = cls.docs
 
     def head(self, seq, base):
@@ -178,11 +182,15 @@ class FrontConsumerTests(unittest.TestCase):
     def test_offered_only_after_66283_at_level_24(self):
         m = self.ef.QuestMirror()
         m.level = 24
-        self.assertFalse(self.ef._available(self.plans, m, QID))
-        m.completed = {66283}
-        self.assertTrue(self.ef._available(self.plans, m, QID))
-        m.level = 23
-        self.assertFalse(self.ef._available(self.plans, m, QID))
+        with patch.dict(os.environ, OF_QUEST_VARS='1'):
+            self.assertFalse(self.ef._available(self.plans, m, QID))
+            m.completed = {66283}
+            self.assertTrue(self.ef._available(self.plans, m, QID))
+            m.level = 23
+            self.assertFalse(self.ef._available(self.plans, m, QID))
+        m.level = 24
+        with patch.dict(os.environ, OF_QUEST_VARS='0'):
+            self.assertEqual(self.ef._available(self.plans, m, QID), not MERGED)
 
 
 class InertTests(unittest.TestCase):
@@ -194,14 +202,30 @@ class InertTests(unittest.TestCase):
                 dirs[:] = [x for x in dirs if x not in skip and not os.path.islink(os.path.join(d, x))]
                 for f in files:
                     p = Path(d) / f
-                    if p.suffix in ('.py', '.cs') and 'e27-b' in p.read_text(encoding='utf-8', errors='replace'):
+                    if p.suffix in ('.py', '.cs') and LANE.search(p.read_text(encoding='utf-8', errors='replace')):
                         hits.append(str(p))
         self.assertEqual(hits, [])
 
-    @unittest.skipIf(MERGED, 'E27B_MERGED=1: the quest is listed by design')
-    def test_not_in_playable(self):
-        ids = {q['questId'] for q in jload(REPO / 'data/original-client/quests/playable.json')['quests']}
-        self.assertNotIn(QID, ids)
+    def test_lane_name_boundary(self):
+        self.assertFalse(LANE.search('e27-blk-npcs-hw/395.json'))
+        for path in ('"e27-b"', 'quests/e27-b/66284.json', r'quests\E27-B\scenes'):
+            self.assertTrue(LANE.search(path))
+
+    def test_registration(self):
+        qs = jload(REPO / 'data/original-client/quests/playable.json')['quests']
+        matches = [i for i, row in enumerate(qs) if row['questId'] == QID]
+        if not MERGED:
+            self.assertEqual(matches, [])
+            return
+        self.assertEqual(len(matches), 1)
+        expected = jload(DEFS / '66284.json')
+        self.assertEqual(expected.pop('gates'), [])
+        self.assertEqual(expected.pop('e27b')['lane'], 'msq-b')
+        self.assertEqual(expected['capabilities'], [])
+        expected.update(order=matches[0], capabilities=['quest-var-sync'])
+        self.assertEqual(qs[matches[0]], expected)
+        self.assertEqual(jload(REPO / 'data/original-client/quests/scenes/66284.json'),
+                         jload(DEFS / 'scenes/66284.json'))
 
 
 if __name__ == '__main__':

@@ -92,7 +92,11 @@ class SceneDocs:
             if quest_id==65808 and exchange_enabled():
                 # Only the trial scene path changes. Keep the ordinary playable quest and its requirements.
                 p = os.path.join(self.root, '..', 'trial', 'scenes', '65808.json')
-            self._cache[quest_id] = json.load(open(p, encoding='utf-8')) if os.path.isfile(p) else None
+            if os.path.isfile(p):
+                with open(p, encoding='utf-8') as source:
+                    self._cache[quest_id] = json.load(source)
+            else:
+                self._cache[quest_id] = None
             if (quest_id in (65916,65982) and self._cache[quest_id] and all(os.environ.get(k)=='1'
                     for k in ('OF_SCENES_NEW','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))):
                 # GetEventItems lists neighbouring letter versions. Each NpcTrade requests just one.
