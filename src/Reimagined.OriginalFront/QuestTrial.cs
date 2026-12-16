@@ -440,6 +440,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65605 requires traitor scenes, event objects and seeded quest variables");
                 continue;
             }
+            if (id==65956 && (!QuestRules.Search65956Enabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65956.json"))))
+            {
+                say("QUEST TRIAL: 65956 requires search65956 scenes, object and seeded quest variables");
+                continue;
+            }
             if (id==65965 && (!QuestRules.OathEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65965.json"))))
             {
@@ -488,6 +494,12 @@ public static class QuestTrial
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/duties/result-contracts/79.json"))))
             {
                 say("QUEST TRIAL: 65620 requires offline ice scenes and CFC 79 result contract");
+                continue;
+            }
+            if (id==70127 && (!QuestRules.BridgeEnabled ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","70127.json"))))
+            {
+                say("QUEST TRIAL: 70127 requires offline bridge scenes and seeded quest variables");
                 continue;
             }
             if (id==65905 && (!QuestRules.RiftEnabled ||
@@ -910,6 +922,14 @@ public static class QuestTrial
             try
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
+                if (id==70127 && (q["steps"]?[1]?["interactions"] is not JsonArray {Count:1} prompt70127 ||
+                    (bool?)prompt70127[0]?["completesStep"]!=false || (int?)prompt70127[0]?["headScene"]!=2 ||
+                    (int?)prompt70127[0]?["startsQuestBattle"]?["questBattleId"]!=BridgeDefense.InstanceContent ||
+                    (int?)prompt70127[0]?["startsQuestBattle"]?["battleTerritoryTypeId"]!=BridgeDefense.Territory))
+                {
+                    say("QUEST TRIAL: 70127 prompt cannot complete the battle");
+                    continue;
+                }
                 // Qty in QuestStepDef only counts HUD-backed objectives. Validate the raw group here.
                 if (id==65954 && !new[]{4,5}.All(i=>q["steps"]?[i]?["todos"] is JsonArray {Count:1} group65954 &&
                     (int?)group65954[0]?["qty"]==6 && group65954[0]?["counter"]==null))

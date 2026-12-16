@@ -365,6 +365,35 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             ((int?)m["eventAction"]??0)!=0) return 0;
         return expected;
     }
+    internal bool Search65956Trial { get; init; }
+
+    private bool Search65956Site(string action,JsonObject m)
+    {
+        if (!Search65956Trial || !QuestRules.Search65956Enabled || CurrentTerritory?.Invoke() is not {} zone ||
+            (zone==156 ? FieldPosition?.Invoke() : TownPosition?.Invoke()) is not {} feet ||
+            (bool?)m["cancelled"]==true || (int?)m["result"]!=1 || m["seq"]==null || m["scene"]==null) return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || I("eventItem")!=0 || I("eventAction")!=(action=="interact"?41:0) || m["items"]!=null ||
+            (action!="interact" && I("eobj")!=0) ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65956 && e.Seq==seq)))
+            return false;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",351,0,1010897,5579058,1) when (int?)m["previousScene"]==0 &&
+                m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1=>new(.97f,-1.996f,-45.6f),
+            ("interact",351,1,0,5607483,3) when I("eobj")==2005060 &&
+                m["raw"] is null or JsonArray {Count:0}=>new(-4.1204f,.018f,-9.618f),
+            ("talk",351,2,1011612,5607515,5) when m["raw"] is null or JsonArray {Count:0}=>new(7.736f,-.015f,-8.408f),
+            ("talk",156,3,1010979,5607484,6) when m["raw"] is null or JsonArray {Count:0}=>new(27.0432f,32.4125f,-697.3525f),
+            ("complete",351,255,1008969,4725177,7) when (int?)m["choice"]==-1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==0
+                =>new(.992f,-1.996f,-45.701f),
+            _=>null
+        };
+        return site is {} target && System.Numerics.Vector3.DistanceSquared(feet,target)<=(seq==1 ? 1f : 36f);
+    }
+
     internal bool OathTrial { get; init; }
 
     private bool OathSite(string action,JsonObject m)
@@ -1230,6 +1259,40 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             (seq==0 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==65620 && e.Seq==seq));
     }
 
+    internal bool BridgeTrial { get; init; }
+    internal Func<bool>? BridgeOutsideDuty { get; init; }
+
+    private bool BridgeSite(string action,JsonObject m)
+    {
+        if (!BridgeTrial || !QuestRules.BridgeEnabled || BridgeOutsideDuty?.Invoke()!=true ||
+            CurrentTerritory?.Invoke() is not {} zone || (bool?)m["cancelled"]==true || (int?)m["result"]!=1 ||
+            m["seq"]==null || m["scene"]==null || m["items"]!=null || m["won"]!=null || m["runId"]!=null)
+            return false;
+        int I(string key)=>(int?)m[key]??0;
+        int seq=I("seq");
+        if (I("action")!=0 || I("emote")!=0 || I("eventAction")!=0 || I("eobj")!=0 || I("eventItem")!=0 ||
+            (action!="accept" && !runs.GetQuestSnapshot(op("quest-sync")).Active.Any(e=>e.Quest==70127 && e.Seq==seq)))
+            return false;
+        bool empty=m["raw"] is null or JsonArray {Count:0};
+        if (action=="scene-finished")
+            return zone==155 && seq==2 && I("scene")==-1 && I("listener")==5020000 && I("npc")==0 &&
+                I("instance")==BridgeDefense.Territory && empty && (bool?)m["flag1"]==false;
+        System.Numerics.Vector3? site=(action,zone,seq,I("npc"),I("instance"),I("scene")) switch
+        {
+            ("accept",155,0,1006454,4262396,1) when (int?)m["previousScene"]==0 &&
+                m["raw"] is JsonArray {Count:1} offer && (int?)offer[0]==1=>new(-168.823f,304.154f,-328.642f),
+            // Scene 2 returns no payload. The offline prompt supplies the explicit decision.
+            ("talk",155,1,1006454,4262396,2) when empty && (bool?)m["confirmed"]==true=>new(-168.823f,304.154f,-328.642f),
+            ("talk",155,3,1010978,5607325,10) when empty=>new(-157.559f,304.154f,-314.532f),
+            ("complete",351,255,1010897,5579058,23) when (int?)m["choice"] is int choice && choice is 0 or 1 &&
+                m["raw"] is JsonArray {Count:2} reward && (int?)reward[0]==1 && (int?)reward[1]==choice
+                =>new(.97f,-1.996f,-45.6f),
+            _=>null
+        };
+        return site is {} target && (zone==351 ? TownPosition?.Invoke() : FieldPosition?.Invoke()) is {} feet &&
+            System.Numerics.Vector3.DistanceSquared(feet,target)<=36;
+    }
+
     internal bool RiftTrial { get; init; }
     internal Func<bool>? RiftOutsideDuty { get; init; }
 
@@ -1972,6 +2035,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-ice-site",null,false,false,null,[]),
                         "talk" when q==65620 && I("seq")==1 => runs.IceTalk(op("ice-talk"),npc,I("previousScene"),I("scene")),
                         "scene-finished" when q==65620 => runs.IceScene(op("ice-scene"),155),
+                        _ when q==70127 && name!="abandon" && !BridgeSite(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-bridge-site",null,false,false,null,[]),
+                        "talk" when q==70127 && I("seq")==1 => runs.BridgeStart(op("bridge-start"),npc,true),
+                        "scene-finished" when q==70127 => runs.BridgeReturn(op("bridge-return"),155,I("instance"),false),
                         _ when q==65905 && name!="abandon" && !RiftSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-rift-site",null,false,false,null,[]),
                         "scene-finished" when q==65905 && I("seq")==2 => runs.RiftArrival(op("rift-arrival"),351),
@@ -2012,6 +2079,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             QuestRules.FlowersEnabled && FlowerItem(m) is >0 and var flower
                                 ? runs.QuestHandOver(op("flowers-delivery"),q,npc,flower)
                                 : new QuestOutcome(name,q,false,"invalid-flowers-delivery",null,false,false,null,[]),
+                        _ when q==65956 && name!="abandon" && !Search65956Site(name,m) =>
+                            new QuestOutcome(name,q,false,"invalid-search65956-site",null,false,false,null,[]),
+                        "interact" when q==65956 => runs.Search65956Scene(op("search65956-scene"),I("eobj"),I("instance"),
+                            I("eventAction"),I("scene")),
                         _ when q==65965 && name!="abandon" && !OathSite(name,m) =>
                             new QuestOutcome(name,q,false,"invalid-oath-site",null,false,false,null,[]),
                         "interact" when q==65965 => runs.OathScene(op("oath-scene"),I("eobj"),I("instance"),

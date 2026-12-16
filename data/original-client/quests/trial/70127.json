@@ -1,0 +1,428 @@
+{
+ "questId": 70127,
+ "name": "皇都伊修加爾德保衛戰",
+ "nativeId": "XxcUse607_04591",
+ "level": 50,
+ "genre": "第七星曆",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   65954
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006454,
+  "name": "馬瑟蘭",
+  "territoryId": 155,
+  "levelRow": 4262396,
+  "position": [
+   -168.823,
+   304.154,
+   -328.642
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1010897,
+  "name": "敏菲利亞",
+  "territoryId": 351,
+  "levelRow": 5579058,
+  "position": [
+   0.97,
+   -1.996,
+   -45.6
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006454,
+     "name": "馬瑟蘭",
+     "territoryId": 155,
+     "levelRow": 4262396,
+     "position": [
+      -168.823,
+      304.154,
+      -328.642
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006454,
+     "actorName": "馬瑟蘭",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "placement": {
+      "territoryId": 155,
+      "levelRow": 4262396
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "大審門的馬瑟蘭想要冒險者幫忙保衛皇都。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006454,
+     "name": "馬瑟蘭",
+     "territoryId": 155,
+     "levelRow": 4262396,
+     "position": [
+      -168.823,
+      304.154,
+      -328.642
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和馬瑟蘭對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006454,
+     "actorDefine": "ACTOR0",
+     "actorName": "馬瑟蘭",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 5063,
+      "label": "client-lua-static (yes_no_battle define) in OnScene00002",
+      "battleTerritoryTypeId": 1068,
+      "battleTerritoryLabel": "client-lua-static define TERRITORYTYPE0 (MEASURED-static)"
+     },
+     "speakers": [
+      "MARCELAIN",
+      "SYSTEM"
+     ],
+     "emptyHandlers": [],
+     "tradeItems": [],
+     "completesStep": false,
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: speaker key of the scene text (TEXT_<quest>_<SPEAKER>_...) joined to the actor name; key MARCELAIN",
+       "yes_no_battle QUESTBATTLE0",
+       "client-lua-static: IsAcceptEvent chain of data/story/scenes/<q>.json walked in order, consecutive OnScene numbers per accepting (seq, actor)"
+      ]
+     },
+     "placement": {
+      "territoryId": 155,
+      "levelRow": 4262396
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "在冰之巫女等人的攻擊下，大審門的魔法障壁被攻破，龍族已經逼近到了連接大審門和伊修加爾德的石橋雲廊。因此冒險者部隊也被賦予了保衛雲廊的任務。和馬瑟蘭談談，參加皇都伊修加爾德保衛戰，消滅空降雲廊的龍族。",
+   "dutyClearCfcId": 885
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和馬瑟蘭對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "完成了皇都伊修加爾德保衛戰。在冒險者們的奮戰下，龍族撤退了。返回大審門。",
+   "arrivalTerritory": 155
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010978,
+     "name": "阿爾菲諾",
+     "territoryId": 155,
+     "levelRow": 5607325,
+     "position": [
+      -157.559,
+      304.154,
+      -314.532
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和大審門的阿爾菲諾對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1010978,
+     "actorDefine": "ACTOR5",
+     "actorName": "阿爾菲諾",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "ALPHINAUD",
+      "AYMERIC",
+      "THANCRED"
+     ],
+     "emptyHandlers": [],
+     "tradeItems": [],
+     "completesStep": true,
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: speaker key of the scene text (TEXT_<quest>_<SPEAKER>_...) joined to the actor name; key ALPHINAUD",
+       "client-lua-static: IsAcceptEvent chain of data/story/scenes/<q>.json walked in order, consecutive OnScene numbers per accepting (seq, actor)"
+      ]
+     },
+     "placement": {
+      "territoryId": 155,
+      "levelRow": 5607325
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "回到了大審門。守住了雲廊，成功保衛了伊修加爾德。和趕來大審門的阿爾菲諾談談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010897,
+     "name": "敏菲利亞",
+     "territoryId": 351,
+     "levelRow": 5579058,
+     "position": [
+      0.97,
+      -1.996,
+      -45.6
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和石之家的敏菲利亞對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 23,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1010897,
+     "actorDefine": "ACTOR17",
+     "actorName": "敏菲利亞",
+     "trigger": "talk",
+     "headScene": 23,
+     "confidence": "e27-inferred",
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "emptyHandlers": [],
+     "tradeItems": [],
+     "completesStep": true,
+     "e27": {
+      "label": "INFERRED",
+      "basis": [
+       "client-lua-static: speaker key of the scene text (TEXT_<quest>_<SPEAKER>_...) joined to the actor name; key MINFILIA",
+       "client-lua-static: IsAcceptEvent chain of data/story/scenes/<q>.json walked in order, consecutive OnScene numbers per accepting (seq, actor)"
+      ]
+     },
+     "placement": {
+      "territoryId": 351,
+      "levelRow": 5579058
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "艾默里克也對成功保衛住皇都的冒險者表示了感謝。此次戰鬥或將成為伊修加爾德與他國攜手合作的契機，阿爾菲諾也對冒險者讚賞有加。回到喪靈鐘的石之家，和敏菲利亞談談。"
+  }
+ ],
+ "rewards": {
+  "gil": 3306,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 5717,
+    "name": "戰技魔晶石肆型",
+    "count": 1
+   },
+   {
+    "itemId": 5722,
+    "name": "詠唱魔晶石肆型",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": 238,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "D",
+ "sceneMapFile": "trial/scenes/70127.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "trial": {
+  "switch": "OF_BRIDGE5063",
+  "requires": "OF_QUEST_TRIAL=70127",
+  "source": "TC listeners, scenes, layouts, gap-data-3 and check_bridge5063.py",
+  "contract": [
+   "Scene 2 cannot grant victory. Require IC 5063 clear, CFC 885 in 1068 at sequence 1.",
+   "Sequence 2 requires player return to 155, listener 5020000, bit 1 false."
+  ],
+  "unverified": [
+   "Dispatch inferred. Verify scene 1 and 10 fades, scene 2 prompt and scenes 3 and 9.",
+   "No combat or live result verified."
+  ]
+ }
+}

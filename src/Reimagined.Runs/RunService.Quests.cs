@@ -77,6 +77,57 @@ public sealed partial class RunService
             return Refuse("replay-marshal101",65624,"unfinished");
         });
 
+    // Offline 5063. The scene can request an attempt, but only the trusted
+    // battlefield simulator calls BridgeStep. No client operation supplies a win.
+    public string? BridgeRun(Operation op) => store.Read(state =>
+        Own(state,op).ClientQuests?.Active.GetValueOrDefault(70127) is
+            {Seq:1,BridgeAttempt:{Won:false,Failed:false} attempt} ? attempt.RunId : null);
+
+    public QuestOutcome BridgeStart(Operation op,int npc,bool confirmed) =>
+        store.Mutate(op,new {kind="bridge-start",op.CharacterId,npc,confirmed},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (npc!=1006454 || !confirmed || QRules().Catalog.Find(70127) is not {} q || !QuestRules.BridgeReady(q) ||
+                log.Completed.Contains(70127) || log.Active.GetValueOrDefault(70127) is not
+                    {Seq:1,BridgeAttempt:null,BridgeReturned:false,PendingDutyReturn:null} p)
+                return Refuse("talk",70127,"invalid-bridge-prompt");
+            p.BridgeAttempt=BridgeDefense.Start(Guid.NewGuid().ToString("N"));
+            return new QuestOutcome("talk",70127,true,null,QuestRules.View(70127,p),false,false,null,[],p.Slot);
+        });
+
+    public QuestOutcome BridgeStep(Operation op,int territory,int instanceContent,BridgeEvent e) =>
+        store.Mutate(op,new {kind="bridge-step",op.CharacterId,territory,instanceContent,e},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (territory!=BridgeDefense.Territory || instanceContent!=BridgeDefense.InstanceContent ||
+                QRules().Catalog.Find(70127) is not {} q || !QuestRules.BridgeReady(q) || log.Completed.Contains(70127) ||
+                log.Active.GetValueOrDefault(70127) is not
+                    {Seq:1,BridgeAttempt:{} attempt,BridgeReturned:false,PendingDutyReturn:null} p ||
+                attempt.Step(e) is not {} next) return Refuse("bridge-step",70127,"invalid-bridge-event");
+            p.BridgeAttempt=next.Failed ? null : next;
+            if (next.Won) QuestRules.Advance(q,p);
+            return new QuestOutcome("bridge-step",70127,true,null,QuestRules.View(70127,p),false,false,null,[],p.Slot);
+        });
+
+    public QuestOutcome BridgeReturn(Operation op,int territory,int source,bool flag1) =>
+        store.Mutate(op,new {kind="bridge-return",op.CharacterId,territory,source,flag1},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if (territory!=155 || source!=BridgeDefense.Territory || flag1 ||
+                QRules().Catalog.Find(70127) is not {} q || !QuestRules.BridgeReady(q) || log.Completed.Contains(70127) ||
+                log.Active.GetValueOrDefault(70127) is not {Seq:2,BridgeReturned:false,PendingDutyReturn:null} p ||
+                !QuestRules.BridgeWon(p)) return Refuse("scene-finished",70127,"invalid-bridge-return");
+            p.BridgeReturned=true;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome("scene-finished",70127,true,null,QuestRules.View(70127,p),false,false,null,[],p.Slot);
+        });
+
     // Offline only. Never accept a client-originated clear. Keep Snow operation
     // keys and serialized progress fields stable across reloads.
     private DutyQuestResults? snowResults, iceResults, towerResults, riftResults;
@@ -562,6 +613,22 @@ public sealed partial class RunService
 
     // Offline candidate. The interaction at scene 6 fades out. Only a return
     // from the proposed continuation (scene 7) may mark this site witnessed.
+    public QuestOutcome Search65956Scene(Operation op,int eobj,int instance,int eventAction,int scene) =>
+        store.Mutate(op,new {kind="search65956-scene",op.CharacterId,eobj,instance,eventAction,scene},state =>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            var log=LogOf(career);
+            if ((eobj,instance,eventAction,scene)!=(2005060,5607483,41,3) ||
+                QRules().Catalog.Find(65956) is not {} q || !QuestRules.Search65956Ready(q) ||
+                log.Completed.Contains(65956) || log.Active.GetValueOrDefault(65956) is not {Seq:1,Search65956Found:false} p ||
+                p.Counters.GetValueOrDefault("UI8AL")!=0)
+                return Refuse("interact",65956,"invalid-search65956-scene");
+            p.Search65956Found=true;
+            QuestRules.Advance(q,p);
+            return new QuestOutcome("interact",65956,true,null,QuestRules.View(65956,p),false,false,null,[],p.Slot);
+        });
+
     public QuestOutcome OathScene(Operation op,int eobj,int instance,int previousScene,int scene) =>
         store.Mutate(op,new {kind="oath-scene",op.CharacterId,eobj,instance,previousScene,scene},state =>
         {

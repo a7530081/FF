@@ -169,6 +169,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        capability=="eobj-interact" && q.Id==65956 && q.IsTrial ? QuestRules.Search65956Ready(q) :
         capability=="eobj-interact" && q.Id==65965 ? QuestRules.OathReady(q) :
         capability=="eobj-interact" && q.Id==65901 ? QuestRules.CrateReady(q) :
         capability=="instance-duty" && q.Id==65899 ? QuestRules.PillarsReady(q) :
@@ -495,11 +496,17 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool CrateDelivered { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Search65956Found { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool OathWitnessed { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool FlowersTrial { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int FlowerTrades { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BridgeDefense? BridgeAttempt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BridgeReturned { get; set; }
     public bool CouncilConfirmed { get; set; }
     public bool SnowReturned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -749,6 +756,23 @@ public sealed class QuestRules(QuestCatalog catalog)
                 {Seq:255,Type:"report",TargetNpcs:[1010930]}]} &&
         q.Vars?.At(2)?.Items is [{EventItemId:2001546,Var:"UI8BH",Seed:1},{EventItemId:2001547,Var:"UI8BL"}] &&
         q.Vars?.At(3)?.Items is [{EventItemId:2001547,Var:"UI8BH",Seed:1}];
+    public static bool Search65956Enabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_SEARCH65956")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
+        QuestBattlePrompt.TrialSelected("65956");
+
+    internal static bool Search65956Ready(QuestDef q) => Search65956Enabled &&
+        q is {Id:65956,IsTrial:true,Level:50,Previous:[70127],IssuerNpc:1010897,ReceiverNpc:1008969,
+            Trade:null,InstanceCfcIds:[],QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1010897]},
+                {Seq:1,Type:"interact-eobj",TargetEobjs:[2005060]},
+                {Seq:2,Type:"talk",TargetNpcs:[1011612]},
+                {Seq:3,Type:"talk",TargetNpcs:[1010979]},
+                {Seq:255,Type:"report",TargetNpcs:[1008969]}],
+            Rewards:{Gil:517,ExpFactor:20,Items:[],OptionalItems:[]}} &&
+        q.Steps[1].TargetEobjPlacements.SetEquals([(2005060,5607483)]) &&
+        q.Capabilities.Contains("eobj-interact");
+
     public static bool OathEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_OATH")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")=="1" && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN")=="1" &&
@@ -839,6 +863,23 @@ public sealed class QuestRules(QuestCatalog catalog)
             {Seq:255,Type:"report",TargetNpcs:[1010042]}] &&
         q.Rewards is {Gil:3108,Items:[],OptionalItems:[]};
 
+    public static bool BridgeEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
+        Environment.GetEnvironmentVariable("OF_BRIDGE5063")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        QuestBattlePrompt.TrialSelected("70127");
+
+    internal static bool BridgeReady(QuestDef q) => BridgeEnabled &&
+        q is {Id:70127,IsTrial:true,Level:50,Previous:[65954],IssuerNpc:1006454,ReceiverNpc:1010897,
+            Trade:null,InstanceCfcIds:[],QuestBattleIds:[],
+            Steps:[{Seq:0,Type:"accept",TargetNpcs:[1006454]},
+                {Seq:1,Type:"talk",TargetNpcs:[1006454],DutyClearCfcId:BridgeDefense.Cfc},
+                {Seq:2,Type:"instance-entry",DutyClearCfcId:null,ArrivalTerritory:155},
+                {Seq:3,Type:"talk",TargetNpcs:[1010978]},
+                {Seq:255,Type:"report",TargetNpcs:[1010897]}],
+            Rewards:{Gil:3306,ExpFactor:20,Items:[],OptionalItems:[{ItemId:5717,Count:1},{ItemId:5722,Count:1}]}};
+
+    internal static bool BridgeWon(QuestProgress p) =>
+        p.BridgeAttempt is {Won:true,Failed:false,Objective:34810,ElapsedSeconds:>=0 and <BridgeDefense.TimeLimitSeconds} b &&
+        !string.IsNullOrWhiteSpace(b.RunId);
     public static bool RiftEnabled => QuestVars.On && QuestVars.SeedOn && QuestVars.CompleteAll &&
         Environment.GetEnvironmentVariable("OF_RIFT")=="1" && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
@@ -1168,6 +1209,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
+        if (q.Id==65956 && q.IsTrial && !Search65956Ready(q)) return "search-unavailable";
         if (q.Id==65965 && !OathReady(q)) return "oath-unavailable";
         if (q.Id==65901 && !CrateReady(q)) return "crate-unavailable";
         if (q.Id==65899 && !PillarsReady(q)) return "pillars-unavailable";
@@ -1201,6 +1243,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65618 && q.IsTrial && !ScholarReady(q)) return "scholar-unavailable";
         if (q.Id==65605 && !TraitorReady(q)) return "traitor-unavailable";
         if (q.Id==65620 && q.IsTrial && !IceReady(q)) return "ice-unavailable";
+        if (q.Id==70127 && !BridgeReady(q)) return "bridge-unavailable";
         if (q.Id==65905 && q.IsTrial && !RiftReady(q)) return "rift-unavailable";
         if (q.Id==65902 && q.IsTrial && !TowerReady(q)) return "tower-unavailable";
         if (q.Id==65611 && q.IsTrial && !SnowReady(q)) return "snow-unavailable";
@@ -1301,6 +1344,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65956 && q.IsTrial) return (false,"search-scene-required",null);
         if (q.Id==65965) return (false,"oath-scenes-required",null);
         if (q.Id==65901)
         {
@@ -2204,6 +2248,9 @@ public sealed class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==65956 && q.IsTrial &&
+            (!Search65956Ready(q) || !p.Search65956Found || (p.Seq,npc) is not ((2,1011612) or (3,1010979))))
+            return (false,"invalid-search-talk",null);
         if (q.Id==65906 && (FlowersOn || p.FlowersTrial) &&
             (!FlowersReady(q) || !p.FlowersTrial || p.Seq!=1 || p.FlowerTrades!=0 || npc!=1010903))
             return (false,"invalid-flowers-talk",null);
@@ -2243,6 +2290,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || (p.Seq,npc) is not ((2,1009996) or (3,1010054))))
             return (false,"invalid-ice-talk",null);
+        if (q.Id==70127 && (!BridgeReady(q) || p.Seq!=3 || npc!=1010978 || !p.BridgeReturned || !BridgeWon(p)))
+            return (false,"bridge-return-required",null);
         if (q.Id==65905 && q.IsTrial && (!RiftReady(q) || p.Seq!=1 || npc!=1010879 ||
             p.RiftArrived || p.RiftReturned || p.RiftRegistration!=null || p.RiftInstance!=0 || p.PendingDutyReturn!=null))
             return (false,"invalid-rift-talk",null);
@@ -2981,6 +3030,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65906 && (FlowersOn || p.FlowersTrial) && (!FlowersReady(q) || !p.FlowersTrial ||
             p.Seq!=255 || npc!=1010930 || p.FlowerTrades!=2 || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
             p.Counters.GetValueOrDefault("UI8BL")!=0)) return "flowers-delivery-required";
+        if (q.Id==65956 && q.IsTrial && (!Search65956Ready(q) || p.Seq!=255 || npc!=1008969 || !p.Search65956Found))
+            return "search-report-required";
         if (q.Id==65965 && (!OathReady(q) || p.Seq!=255 || npc!=1010897 || !p.OathWitnessed))
             return "oath-report-required";
         if (q.Id==65901 && (!CrateReady(q) || p.Seq!=255 || npc!=1010891 || !p.CrateDelivered ||
@@ -3091,6 +3142,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Id==65605 && (!TraitorReady(q) || p.Seq!=255 || npc!=1006444)) return "traitor-incomplete";
         if (q.Id==65620 && q.IsTrial && (!IceReady(q) || p.Seq!=255 || npc!=1010042 || !p.IceReturned ||
             p.IceRegistration==null || p.IceInstance<=0 || p.PendingDutyReturn!=null)) return "ice-incomplete";
+        if (q.Id==70127 && (!BridgeReady(q) || p.Seq!=255 || npc!=1010897 || !p.BridgeReturned || !BridgeWon(p)))
+            return "bridge-report-required";
         if (q.Id==65905 && q.IsTrial && (!RiftReady(q) || p.Seq!=255 || npc!=1011000 ||
             !p.RiftArrived || !p.RiftReturned || p.RiftInstance<=0 || string.IsNullOrEmpty(p.RiftRegistration) ||
             p.PendingDutyReturn!=null)) return "rift-incomplete";

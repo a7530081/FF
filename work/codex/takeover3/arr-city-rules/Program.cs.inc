@@ -506,6 +506,8 @@ if(limsaBattleOnly && args[2] is "--frost" or "--frost-alt")
         RiftRun(pair.Item1,variant);
         OathRun(pair.Item1,variant);
         CrossroadsRun(pair.Item1,variant);
+        BridgeRun(pair.Item1,variant);
+        Search65956Run(pair.Item1,variant);
         Console.WriteLine($"PASS frost-end {pair.Item1}");
     }
     return;
@@ -6904,6 +6906,98 @@ void CouncilRun(string job,int index)
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
 
+void Search65956Run(string job,int index)
+{
+    const int q=65956;
+    string[] gates=["OF_SEARCH65956","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_SCENES_NEW","OF_QUEST_VARS_SEED"];
+    var env=gates.Append("OF_QUEST_VARS_COMPLETE").Append("OF_QUEST_TRIAL").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in gates) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65956");
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"search65956-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var key in gates.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(key);
+                Environment.SetEnvironmentVariable(key,key=="OF_QUEST_VARS_COMPLETE"?"first":key=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(key).Find(q)==null,"unsafe search65956 "+key);
+                Environment.SetEnvironmentVariable(key,old);
+            }
+        var cat=Read(job);
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"search65956 opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(70127),"bridge required");
+        int zone=351;
+        var feet=new System.Numerics.Vector3(.97f,-1.996f,-45.6f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            Search65956Trial=true,CurrentTerritory=()=>zone,FieldPosition=()=>zone==156?feet:null,
+            TownPosition=()=>zone is 131 or 351?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+        JsonNode? reply=null;
+        bool Send(int seq,Action<JsonObject>? change=null)
+        {
+            var (action,npc,row,scene)=seq switch
+            {
+                0=>("accept",1010897,5579058,1),
+                1=>("interact",0,5607483,3),
+                2=>("talk",1011612,5607515,5),
+                3=>("talk",1010979,5607484,6),
+                255=>("complete",1008969,4725177,7),
+                _=>throw new ArgumentOutOfRangeException(nameof(seq))
+            };
+            var req=new JsonObject{["type"]="quest-op",["op"]=action,["questId"]=q,["seq"]=seq,["npc"]=npc,
+                ["instance"]=row,["scene"]=scene,["result"]=1,["raw"]=new JsonArray()};
+            if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+            if(seq==1){req["eventAction"]=41;req["eobj"]=2005060;}
+            if(seq==255){req["choice"]=-1;req["raw"]=new JsonArray(1,0);}
+            change?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        void Visit(int seq,int next)
+        {
+            Need(!Send(seq,r=>r["instance"]=0) && !Send(seq,r=>r["cancelled"]=true) &&
+                !Send(seq,r=>r["result"]=0),"search invalid "+seq);
+            Need(Send(seq),"search advance "+seq+" "+reply);
+            Reload();
+            Need(Entry().Seq==next && !Send(seq),"search duplicate "+seq);
+        }
+        Need(!Send(0,r=>r["raw"]=new JsonArray(0)) && !Send(0,r=>r["instance"]=4725177),"search offer");
+        Visit(0,1);
+        No(s.QuestInteract(Op(),q,2005060,5607483,41),"search direct");
+        No(s.Search65956Scene(Op(),2005060,5607483,41,2),"search empty scene");
+        Need(!Send(1),"search distant");
+        feet=new(-4.12f,.018f,-9.618f);
+        Need(!Send(1,r=>r["scene"]=2) && !Send(1,r=>r["eventAction"]=0) &&
+            !Send(1,r=>r["eobj"]=2005061),"search object");
+        Visit(1,2);
+        feet=new(7.736f,-.015f,-8.408f);
+        Need(!Send(2,r=>r["scene"]=4),"search aside");
+        Visit(2,3);
+        feet=new(27.0432f,32.4125f,-697.3525f);
+        Need(!Send(3),"search wrong territory");
+        zone=156;
+        Need(!Send(3,r=>r["instance"]=5607483),"search wrong placement");
+        Visit(3,255);
+        zone=351;feet=new(.992f,-1.996f,-45.701f);
+        Need(!Send(255,r=>{r["npc"]=1010897;r["instance"]=5579058;}) && !Send(255,r=>r["scene"]=8) &&
+            !Send(255,r=>r["choice"]=0) && !Send(255,r=>r["raw"]=new JsonArray(0,0)) &&
+            Send(255),"search report "+reply);
+        Need((long?)reply?["reward"]?["gil"]==517 && reply?["reward"]?["items"] is JsonArray {Count:0},"search reward "+reply);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"search duplicate award");
+        Console.WriteLine($"PASS Search65956 {job} through 65956 object 5607483 and NPC 5607484");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
 void OathRun(string job,int index)
 {
     const int q=65965;
@@ -7761,6 +7855,159 @@ void IceRun(string job,int index)
         Reload();
         Finish(65623,1008969,760);
         Console.WriteLine($"PASS Ice {job} through 65623 simulated director, eight slots");
+    }
+    finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
+}
+
+void BridgeRun(string job,int index)
+{
+    const int q=70127;
+    string[] keys=["OF_BRIDGE5063","OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_VARS_SEED"];
+    var env=keys.Append("OF_QUEST_TRIAL").Append("OF_QUEST_VARS_COMPLETE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+    try
+    {
+        foreach(var key in keys) Environment.SetEnvironmentVariable(key,"1");
+        Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","70127");
+        Environment.SetEnvironmentVariable("OF_QUEST_VARS_COMPLETE",null);
+        QuestCatalog Read(string label)=>QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,
+            Path.Combine(sandbox,"bridge-"+label),QuestTrial.FromEnvironment(),Console.WriteLine),original);
+        if(index==0)
+            foreach(var k in keys.Append("OF_QUEST_VARS_COMPLETE"))
+            {
+                var old=Environment.GetEnvironmentVariable(k);
+                Environment.SetEnvironmentVariable(k,k=="OF_QUEST_VARS_COMPLETE"?"first":k=="OF_QUEST_VARS_SEED"?"off":"0");
+                Need(Read(k).Find(q)==null,"unsafe bridge "+k);
+                Environment.SetEnvironmentVariable(k,old);
+            }
+        var cat=Read(job);
+        (int Objective,string Kind)[] script=[
+            (34801,"wave-cleared"),(34802,"dragon-engaged"),(34803,"wave-cleared"),
+            (34804,"dragon-engaged"),(34805,"wave-cleared"),(34806,"barrier-held"),
+            (34808,"evasion-ended"),(34809,"regrouped"),(34810,"dragon-defeated")];
+        BridgeEvent Event(string id,int i)=>new(id,script[i].Objective,script[i].Kind,10+i,true,i==8?14943:0);
+        if(index==0)
+        {
+            const string id="bridge-test";
+            var defense=BridgeDefense.Start(id);
+            for(int i=0;i<script.Length;i++)
+            {
+                var ev=Event(id,i);
+                Need(defense.Objective==ev.Objective && !defense.Won && !defense.Failed,"bridge phase "+i);
+                Need(defense.Step(ev with {RunId="wrong"})==null &&
+                    defense.Step(Event(id,(i+1)%script.Length))==null &&
+                    defense.Step(ev with {Kind="invalid"})==null,"bridge invalid event "+i);
+                if(i>0) Need(defense.Step(ev with {ElapsedSeconds=1})==null,"bridge reversed clock");
+                if(i==8) Need(defense.Step(ev with {EnemyBase=9020})==null,"bridge small model");
+                foreach(var stop in new[]{ev with {AlliesAlive=false},ev with {ElapsedSeconds=3600},
+                    ev with {Kind="defeat",EnemyBase=0}})
+                {
+                    var ended=defense.Step(stop);
+                    Need(ended is {Failed:true,Won:false} && ended.Step(ev)==null,"bridge loss at "+i);
+                }
+                defense=defense.Step(ev)??throw new Exception("bridge rejected "+i);
+                Need(defense.Step(ev)==null,"bridge duplicate "+i);
+            }
+            Need(defense.Won && !defense.Failed,"bridge simulated defense");
+        }
+        Need(plain.Find(q)==null && cat.Find(q) is {IsTrial:true},"bridge opt-in");
+        var s=Fresh(job,cat,null,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(65954),"crossroads required");
+        int zone=155;
+        bool outside=true;
+        var feet=new System.Numerics.Vector3(-168.823f,304.154f,-328.642f);
+        QuestHost Host()=>new(s,_=>Op(),Console.WriteLine)
+        {
+            BridgeTrial=true,BridgeOutsideDuty=()=>outside,CurrentTerritory=()=>zone,FieldPosition=()=>zone==155?feet:null,
+            TownPosition=()=>zone==351?feet:null
+        };
+        var host=Host();
+        void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+        int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q).Seq;
+        JsonNode? reply=null;
+        int pick=index%2;
+        int[] choices=[5717,5722];
+        bool Send(int seq,Action<JsonObject>? change=null)
+        {
+            var (action,npc,row,scene)=seq switch
+            {
+                0=>("accept",1006454,4262396,1),
+                1=>("talk",1006454,4262396,2),
+                2=>("scene-finished",0,1068,-1),
+                3=>("talk",1010978,5607325,10),
+                255=>("complete",1010897,5579058,23),
+                _=>throw new ArgumentOutOfRangeException(nameof(seq))
+            };
+            var req=new JsonObject{["type"]="quest-op",["op"]=action,["questId"]=q,["seq"]=seq,["npc"]=npc,
+                ["instance"]=row,["scene"]=scene,["result"]=1,["raw"]=new JsonArray()};
+            if(seq==0){req["previousScene"]=0;req["raw"]=new JsonArray(1);}
+            if(seq==1) req["confirmed"]=true;
+            if(seq==2){req["listener"]=5020000;req["flag1"]=false;}
+            if(seq==255){req["choice"]=pick;req["raw"]=new JsonArray(1,pick);}
+            change?.Invoke(req);
+            reply=JsonSerializer.SerializeToNode(host.Handle(req));
+            return (bool?)reply?["accepted"]==true;
+        }
+        Need(!Send(0,r=>r["cancelled"]=true) && !Send(0,r=>r["raw"]=new JsonArray(0)) &&
+            Send(0),"bridge offer "+reply);
+        Reload();
+        Need(Seq()==1 && !Send(2) && !Send(1,r=>r.Remove("confirmed")) &&
+            !Send(1,r=>r["confirmed"]=false) && !Send(1,r=>r["cancelled"]=true) &&
+            !Send(1,r=>r["scene"]=3) && s.BridgeRun(Op())==null,"bridge prompt");
+        No(s.QuestBattleResult(Op(),q,5063,true),"bridge generic victory");
+        No(s.QuestDutyCleared(Op(),885),"bridge generic duty victory");
+        No(s.QuestTalk(Op(),q,1006454),"bridge generic talk");
+        Need(Send(1),"bridge start "+reply);
+        string first=s.BridgeRun(Op())??throw new Exception("bridge missing run");
+        Need(!Send(1) && !Send(2),"bridge repeated prompt");
+        zone=1068;outside=false;
+        QuestOutcome Step(BridgeEvent ev)=>s.BridgeStep(Op(),1068,5063,ev);
+        No(s.BridgeStep(Op(),155,5063,Event(first,0)),"bridge wrong territory");
+        No(s.BridgeStep(Op(),1068,5061,Event(first,0)),"bridge wrong content");
+        No(Step(Event(first,8)),"bridge early victory");
+        for(int i=0;i<index;i++) Yes(Step(Event(first,i)),"bridge first attempt "+i);
+        Yes(Step(Event(first,index) with {AlliesAlive=false}),"bridge allies exhausted");
+        Reload();
+        Need(Seq()==1 && s.BridgeRun(Op())==null,"bridge defeat persists");
+        zone=155;outside=true;
+        Need(!Send(2) && Send(1),"bridge retry "+reply);
+        string retry=s.BridgeRun(Op())??throw new Exception("bridge retry missing");
+        Need(first!=retry,"bridge reused run");
+        zone=1068;outside=false;
+        for(int i=0;i<script.Length;i++)
+        {
+            No(Step(Event(first,i)),"bridge previous run "+i);
+            var current=Event(retry,i);
+            if(i==8) No(Step(current with {EnemyBase=9020}),"bridge decoy");
+            Yes(Step(current),"bridge event "+i);
+            No(Step(current),"bridge replay "+i);
+            if(i==3) Reload();
+            Need(Seq()==(i==8?2:1),"bridge stage "+i);
+        }
+        Reload();
+        No(s.QuestDutyCleared(Op(),885),"bridge generic duty return");
+        Need(Seq()==2 && !Send(2),"bridge inside");
+        zone=155;
+        Need(!Send(2),"bridge still in duty");
+        zone=156;outside=true;
+        Need(!Send(2),"bridge wrong return territory");
+        zone=155;
+        Need(!Send(2,r=>r.Remove("flag1")) && !Send(2,r=>r["flag1"]=true) &&
+            !Send(2,r=>r["listener"]=5010000) && !Send(2,r=>r["instance"]=155) &&
+            !Send(2,r=>r["cancelled"]=true) && Send(2),"bridge return "+reply);
+        Reload();
+        Need(Seq()==3 && !Send(2) && !Send(3),"bridge duplicate arrival or distant NPC");
+        feet=new(-157.559f,304.154f,-314.532f);
+        Need(!Send(3,r=>r["scene"]=9) && Send(3),"bridge talk "+reply);
+        zone=351;feet=new(.97f,-1.996f,-45.6f);
+        Reload();
+        Need(Seq()==255 && !Send(255,r=>r["choice"]=2) && !Send(255,r=>r["raw"]=new JsonArray(1,1-pick)) &&
+            !Send(255,r=>r["cancelled"]=true) && Send(255),"bridge report "+reply);
+        var reward=reply?["reward"];
+        Need((long?)reward?["gil"]==3306 && reward?["items"] is JsonArray {Count:1} items &&
+            (int?)items[0]?["item"]==choices[pick] && (int?)items[0]?["qty"]==1,"bridge reward "+reward);
+        Reload();
+        Need(!Send(255) && s.GetQuestSnapshot(Op()).Completed.Contains(q),"bridge duplicate award");
+        Console.WriteLine($"PASS Bridge {job} through 70127 simulated defeat at {index}, retry, return, reward={choices[pick]}");
     }
     finally {foreach(var kv in env) Environment.SetEnvironmentVariable(kv.Key,kv.Value);}
 }
