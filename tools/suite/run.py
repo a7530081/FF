@@ -211,6 +211,9 @@ def suites(args, rundir):
         out.append(Suite(name, tier, [PY, '-I', '-B', '-X', 'utf8',
                          'work/codex/takeover3/arr-crystal/check_patrol.py', *switches],
                          protects='HW branch prerequisites, patrol groups and isolated synthetic handoff'))
+    out.append(Suite('registration-audit', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     'work/codex/takeover3/arr-status/coverage.py', '--check'],
+                     protects='Quest identities and duty files versus the current front loader'))
     out.append(Suite('arr-status', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/arr-status/recompute.py', '--check'],
                      protects='ARR status and three city station consistency'))
@@ -730,7 +733,7 @@ def py_dependents(module):
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
     '@arr-route': ('ArrCities', 'arr-worker-errors', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'hw-patrol-data', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
-                   'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
+                   'QuestRange', 'Quests', 'Travel', 'registration-audit', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',
                    'py:test_qb*', 'py:test_trade_multi.py', 'py:test_station_flow.py',

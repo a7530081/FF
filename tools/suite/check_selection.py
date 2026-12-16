@@ -5,6 +5,12 @@ import run
 every = run.suites(SimpleNamespace(desktop=False), run.RESULTS)
 names = {s.name for s in every}
 assert len(names) == len(every)
+for source in ('src/Reimagined.Runs/ClientDuties.cs','src/Reimagined.OriginalFront/Program.cs',
+               'src/Reimagined.OriginalFront/QuestTrial.cs','work/original-client-run/quest_trial.py',
+               'data/original-client/duties/index.json','data/original-client/quests/trial/67116.json',
+               'data/original-client/quest-battles/instance-qb14.json','work/codex/hw-base/quest-status.json',
+               'work/codex/arr-post/scope.json','work/codex/takeover3/arr-status/coverage.py'):
+    assert 'registration-audit' in run.select_changed([source], every, set())[0], source
 parallel = run.suites(SimpleNamespace(desktop=False, parallel_offline=True), run.RESULTS)
 for group, flag in ((every, '--copperbell'), (parallel, '--parallel-copperbell')):
     assert next(s for s in group if s.name == 'ArrCopperbell').argv[-1] == flag
@@ -43,7 +49,7 @@ for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.js
 assert {s.name for s in run.select_only('ThmRotation*,ThmRotation', every)} == {'ThmRotation', 'ThmRotation-enabled'}
 route = {s.name for s in run.select_only('@arr-route', every)}
 systems = {s.name for s in run.select_only('@arr-systems', every)}
-assert {'ArrCities', 'arr-worker-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
+assert {'ArrCities', 'registration-audit', 'arr-worker-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route
 assert {'ManualCraft', 'Gathering', 'Duty', 'solo-catalogs'} <= systems
 combined = run.select_only('@arr-systems,@arr-route,Quests', every)
 assert len(combined) == len(systems | route)
