@@ -1,9 +1,10 @@
 // Test-only prerequisite snapshots. No claims of playing the intermediate quests.
 void VerifyBranches()
 {
+    for(int northernPick=0;northernPick<5;northernPick++)
     foreach (var leftFirst in new[]{true,false})
     {
-        string file = Path.GetFullPath($"branch-{leftFirst}.json");
+        string file = Path.GetFullPath($"branch-{leftFirst}-{northernPick}.json");
         R Reload()
         {
             var svc = new R(jobs,file);
@@ -37,6 +38,10 @@ void VerifyBranches()
         Offer(67126,"already-completed");
         Offer(67119,"already-active");
         Offer(67127);
+        Offer(67128,"prerequisite");
+        VerifyNorthern(Reload,leftFirst?1:2,northernPick);
+        Offer(67128);
+        Offer(67119,"already-active");
         int tail = leftFirst ? 67125 : 67132;
         using(var svc = Reload()) svc.QuestGrant(Op(),[tail]);
         Offer(67133,"prerequisite");
