@@ -67,6 +67,15 @@ def test():
         assert (msg['op'],msg['instance'],msg['seq'],msg['scene'])==(op,site,seq,scene),msg
         if seq in (2,3):
             assert msg['result']==1 and msg.get('eventItem')==(2000517 if seq==2 else None)
+            receipt=dict(type='quest-result',op=op,questId=Q,ctx=msg['ctx'],accepted=True,slot=0,entry=entry(seq+1))
+            for bad in (dict(ctx=msg['ctx']+1),dict(op='talk'),dict(accepted=1),dict(slot=1),
+                        dict(entry=entry(seq+2)),dict(entry=entry(seq+1,1)),dict(completeFlag=True)):
+                ignored=f.on_rules(dict(receipt,**bad))
+                assert not ignored.packets and not ignored.rules and f.open and f.mirror.active[Q]['seq']==seq,bad
+            f.on_rules(receipt)
+            assert f.mirror.active[Q]['seq']==seq+1
+            assert not f.on_rules(dict(receipt,entry=entry(seq))).packets
+            assert f.mirror.active[Q]['seq']==seq+1
         if seq==255:
             assert msg['choice']==0
         assert not ret(f,scene,*values).rules

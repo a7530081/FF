@@ -80,9 +80,28 @@ def test():
         assert not f.on_scene_return(q,scene,0,[*args,0,0]).rules
         if op=='hand-over' or (q==66157 and not seq):
             assert not scenes(result)
-            ack=f.on_rules(dict(type='quest-result',op=op,questId=q,ctx=msg['ctx'],accepted=True,entry=entry(q,seq+1)))
+            receipt=dict(type='quest-result',op=op,questId=q,ctx=msg['ctx'],accepted=True,slot=0,entry=entry(q,seq+1))
+            if op=='hand-over':
+                for bad in (dict(ctx=msg['ctx']+1),dict(op='talk'),dict(accepted=1),dict(slot=1),
+                            dict(entry=entry(q,seq+2)),dict(entry=entry(q,seq+1,0 if seq==3 else 16)),
+                            dict(entry=entry(66157,seq+1)),dict(cleared=True)):
+                    ignored=f.on_rules(dict(receipt,**bad))
+                    assert not ignored.packets and not ignored.rules and f.open and f.mirror.active[q]['seq']==seq,bad
+            ack=f.on_rules(receipt)
+            if op=='hand-over':
+                assert f.mirror.active[q]['seq']==seq+1
+                assert not f.on_rules(dict(receipt,entry=entry(q,seq))).packets
+                assert f.mirror.active[q]['seq']==seq+1
             assert scenes(ack)==[scene+1],(q,seq,ack.notes)
             assert not f.on_scene_return(q,scene+1,0,[0,0]).rules and not f.open
+    for seq,site,scene in [(3,4102113,6),(4,4102116,8)]:
+        f=flow(66158,seq)
+        assert scenes(f.on_talk((1<<32)|site,66158))==[scene]
+        request=f.on_scene_return(66158,scene,0,[1,0,0]).rules[0]
+        denied=f.on_rules(dict(type='quest-result',op='hand-over',questId=66158,
+                               ctx=request['ctx'],accepted=False,entry=None))
+        assert not scenes(denied) and not f.open and f.mirror.active[66158]['seq']==seq
+        assert scenes(f.on_talk((1<<32)|site,66158))==[scene]
     for seq,site,scene,args in [(0,3967311,0,[0]),(2,3975264,2,[1]),(3,4102113,6,[0]),
                                 (4,4102116,8,[1,1]),(255,3967311,17,[1])]:
         f=flow(66158,seq)

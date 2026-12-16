@@ -3296,6 +3296,33 @@ class EventFlow:
         talks = {66081: {1:255}, 65781: {1:2,2:3,3:4}, 66213: {1:2}, 66196: {1:2,2:3}}
         pending = s.ctx.get('quest') if s else None
         before = s.ctx.get('seq') if s else None
+        # A late receipt must not consume a newer request or restore a spent item.
+        item_op = {66156: 'interact', 66158: 'hand-over'}
+        item_step = (pending == 66156 and before in (2, 3)) or (pending == 66158 and before in (3, 4))
+        if t == 'quest-result' and (item_step or any(
+                msg.get('op') == op and (msg.get('questId') == q or
+                (isinstance(entry, dict) and entry.get('quest') == q)) for q, op in item_op.items())):
+            active = self.mirror.active.get(pending)
+            matched = (item_step and s.waiting == 'rules' and type(msg.get('ctx')) is int
+                       and msg.get('op') == item_op[pending] and msg.get('questId') == pending
+                       and type(msg.get('accepted')) is bool and self.table.territory == 145
+                       and active and active['seq'] == before
+                       and len(active['vars']) == 6 and type(active['vars'][1]) is int
+                       and active['vars'][1] >> 4 == int(pending == 66158 or before == 2)
+                       and not msg.get('cleared') and not msg.get('completeFlag') and not msg.get('updated'))
+            if matched and msg['accepted']:
+                values = entry.get('vars') if isinstance(entry, dict) else None
+                matched = (isinstance(values, list) and len(values) == 6
+                           and all(type(v) is int and 0 <= v <= 255 for v in values)
+                           and values[1] >> 4 == int(pending == 66158 and before == 3)
+                           and entry.get('quest') == pending and type(entry.get('seq')) is int
+                           and entry['seq'] == before + 1 and type(msg.get('slot')) is int
+                           and type(entry.get('slot')) is int and msg['slot'] == entry['slot'] == active['slot'])
+            elif entry is not None:
+                matched = False
+            if not matched:
+                step.notes.append('ignored stale or inconsistent item receipt')
+                return step
         after = talks.get(pending, {}).get(before)
         if t == 'quest-result' and (after is not None or (msg.get('op') == 'talk' and
                 (msg.get('questId') in talks or (isinstance(entry, dict) and entry.get('quest') in talks)))):
