@@ -17,7 +17,8 @@ public static int Run(string[] args,int offset,int stride,Action<string,QuestCat
     Action<string,QuestCatalog,Func<RunService>,int> continueRescue,
     Action<string,QuestCatalog,Func<RunService>,int> continueWine,
     Action<string,QuestCatalog,Func<RunService>,int> continueToto,
-    Action<string,QuestCatalog,Func<RunService>,int> continueWilred)
+    Action<string,QuestCatalog,Func<RunService>,int> continueWilred,
+    Action<string,QuestCatalog,Func<RunService>,int> continueManor)
 {
 #endif
 
@@ -393,7 +394,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC","OF_MILKROOT","OF_CONTACT",
                 "OF_MUSHROOMS","OF_SUPPLY","OF_QB57","OF_QB57_NAMES","OF_QUEST_TRIAL","OF_TAVERN","OF_KEEPSAKE","OF_WINE",
                 "OF_SURVEY","OF_QB13","OF_DUTY_TOTO_TRIAL","OF_SYLPH_LETTER","OF_BEACON","OF_AMBUSH",
-                "OF_QB58","OF_QB58_NAMES","OF_QB_BIND","OF_QUEST_VARS_COMPLETE"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+                "OF_FLOATING","OF_DUTY_MANOR_TRIAL","OF_QB58","OF_QB58_NAMES","OF_QB_BIND","OF_QUEST_VARS_COMPLETE"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1403,9 +1404,24 @@ foreach (var job in new[]{"MRD","ACN"})
                     !returnLog.Active.Any(x=>routeIds.Contains(x.Quest)) && QuestRules.InitialCompany(returnLog.Completed)==company,
                     "return journal "+job+"/"+order);
                 Need(EquipmentState(wilredSave)==gearBefore,"return equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66319,entryLevel,required=nextTrial.Level,admitted,savedSeq,
-                    afterLevel=returnLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
                 Console.WriteLine($"PASS continuous return {job} {order} company={company} through=66319 choice={sample%4}");
+                Environment.SetEnvironmentVariable("OF_FLOATING","1");
+                Environment.SetEnvironmentVariable("OF_DUTY_MANOR_TRIAL","1");
+                int[] manorTrials=[..nextTrials,69399,66322,66323,66335,66336,66337];
+                Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",manorTrials));
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"manor-"+token),
+                    manorTrials,_=>{}),original);
+                continueManor(job,routeTable,Reload,sample);
+                var manorSave=Reload();
+                var manorLog=manorSave.GetQuestSnapshot(Op());
+                int[] manorIds=[69399,69400,66322,66323,66335,66336,66337,66052];
+                Need(manorLog.Completed.Order().SequenceEqual(returnLog.Completed.Concat(manorIds).Order()) &&
+                    !manorLog.Active.Any(x=>manorIds.Contains(x.Quest)) && QuestRules.InitialCompany(manorLog.Completed)==company,
+                    "manor journal "+job+"/"+order);
+                Need(EquipmentState(manorSave)==gearBefore,"manor equipment changed "+job+"/"+order);
+                continuation=new {lastCompleted=66052,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                    afterLevel=manorLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
+                Console.WriteLine($"PASS continuous manor {job} {order} company={company} through=66052 branch={sample%4} disconnect={sample==7}");
 #endif
 
             }

@@ -956,6 +956,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     Need(manorMaps.RegisterInstance(1045,"w1fa","Ifrit"),"Ifrit terrain");
     Need(manorMaps.RegisterInstance(1039,"f1r1","Toto-Rak"),"Toto terrain");
+    Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"continuous manor terrain");
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
@@ -983,6 +984,9 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         BeaconRun(job,catalog,index,reopen);
         AmbushRun(job,catalog,index%8,reopen);
         WilredRun(job,catalog,index,reopen);
+    },(job,catalog,reopen,index)=>{
+        FloatingRun(job,catalog,index,reopen);
+        JoinRun(job,catalog,index,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -3641,11 +3645,11 @@ static void WalkCastrum(Reimagined.Combat.TerritoryCollision terrain,System.Nume
     }
 }
 
-void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long> held,Action<long,int,int> recordKill)
+void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long> held,Action<long,int,int> recordKill,bool continuousManor=false)
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045;
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousManor && territoryId==1040);
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
@@ -4941,12 +4945,17 @@ void CheckCoast(string job,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66350),"coast persisted");
 }
 
+void FinishWindmillArrival(RunService s)
+{
+    Yes(s.QuestTalk(Op(),66052,1003281),"Limsa briefing");
+    Yes(s.QuestComplete(Op(),66052,1006264,-1),"windmill arrival");
+}
+
 void CheckWindmill(string job,string order,QuestCatalog trial)
 {
     var s=Fresh(job,trial,oldTable,true);
     Yes(s.QuestAccept(Op(),66052,1006688),"enemy of Limsa");
-    Yes(s.QuestTalk(Op(),66052,1003281),"Limsa briefing");
-    Yes(s.QuestComplete(Op(),66052,1006264,-1),"windmill arrival");
+    FinishWindmillArrival(s);
     foreach(int id in new[]{66345,66346})
     {
         bool rats=id==66345;
@@ -10456,14 +10465,15 @@ QuestCatalog JoinCatalog(bool chain)
     return cat;
 }
 
-void JoinRun(string job,QuestCatalog cat,int index)
+void JoinRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int search=66335,lily=66336,elder=1002780;
     const string actor="test-character";
     int zone=154;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,28);
-    EquipTrialKit(s,job,28);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,28);
+    if(resume==null) EquipTrialKit(s,job,28);
     var feet=new System.Numerics.Vector3(14.392f,-44.866f,262.683f);
     Reimagined.Server.FieldWorlds? field=null;
     QuestHost Host()=>new QuestHost(s,_=>Op(),Console.WriteLine,desired=>field?.SetQuestSpawns(actor,desired,true))
@@ -10473,7 +10483,7 @@ void JoinRun(string job,QuestCatalog cat,int index)
         JoinCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     bool Send(int id,string op,int seq,int npc,int site,int scene,int item=0,int count=1,bool cancel=false)
     {
@@ -10558,15 +10568,19 @@ void JoinRun(string job,QuestCatalog cat,int index)
         Need(Entry(lily).Seq==stage && Entry(lily).Vars[1]==16 && !Show(2) && Show() && !Show(),"show button "+k);
     }
     Reload();
+    var before=s.GetInventorySnapshot(Op());
     Need(Entry(lily).Vars[1]==0 && Send(lily,"complete",255,1006263,4258824,9),"lily reward");
-    ManorRun(job,cat,index);
+    Reload();
+    CheckSavedReward(s,cat,lily,before);
+    ManorRun(job,cat,index,resume);
 }
 
-void ManorRun(string job,QuestCatalog cat,int index)
+void ManorRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66337,issuer=1006263,desk=4258824,contact=2001999,gate=4273865;
     const int cfc=6,territory=1040,nameId=422,placement=3632938,basisId=255;
-    var s=Fresh(job,cat,null,true);
+    var s=Reopen();
     int zone=133;
     long tick=0;
     var office=new System.Numerics.Vector3(36.83f,16.352f,-334.585f);
@@ -10583,7 +10597,7 @@ void ManorRun(string job,QuestCatalog cat,int index)
     var host=NewHost();
     QuestHost Bridge()=>new QuestHost(s,SessionOp,Console.WriteLine){ManorTrial=true,ManorOutsideDuty=()=>host.Active==null,CurrentTerritory=()=>zone,FieldPosition=()=>zone==148?feet:null,TownPosition=()=>feet};
     var bridge=Bridge();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Bridge();}
+    void Reload(){s=Reopen();bridge=Bridge();}
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
         {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=nameId},++tick))!;
@@ -10629,7 +10643,7 @@ void ManorRun(string job,QuestCatalog cat,int index)
         Need(site==placement && name==nameId && basis==basisId,"Manor exact final");
         var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,name,false,++tick,site,basis));
         Need((string?)award?["action"]=="award" && Credit() && !Credit() && Seq()==3,"Manor award once");
-    });
+    },continuousManor:resume!=null);
     Need(!Returned() && !Report(),"no return from inside");
     zone=148;
     Need(!Returned(),"exit first");
@@ -10661,12 +10675,23 @@ void ManorRun(string job,QuestCatalog cat,int index)
     Need(Scene("talk",4,issuer,desk,5) && !Report(),"Manor debrief");
     zone=212;
     feet=new(39.315f,1.215f,.823f);
+    var before=s.GetInventorySnapshot(Op());
     Need(!Report(cancel:true) && Report() && !Report(),"Manor reward once");
     Reload();
+    CheckSavedReward(s,cat,id,before);
     if(s.GetQuestSnapshot(Op()).Level<30)
         Need(s.QuestAccept(Op(),66052,1006688).Reason=="level","Limsa level gate");
-    RouteLevel(s,job,30);
+    if(resume==null) RouteLevel(s,job,30);
     Yes(s.QuestAccept(Op(),66052,1006688),"handoff to Limsa");
+    Reload();
+    Need(s.GetQuestSnapshot(Op()).Active.Count(x=>x.Quest==66052)==1,"persisted Limsa handoff");
+    if(resume!=null)
+    {
+        FinishWindmillArrival(s);
+        Reload();
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66052),"windmill arrival persisted");
+        No(s.QuestComplete(Op(),66052,1006264,-1),"windmill duplicate arrival");
+    }
     Console.WriteLine($"PASS Manor {job} investigation, four interviews, CFC6, 66052");
 }
 
@@ -10703,14 +10728,15 @@ QuestCatalog FloatingCatalog(bool chain)
     return cat;
 }
 
-void FloatingRun(string job,QuestCatalog cat,int index)
+void FloatingRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int search=66322,rock=66323,medrod=1006240;
     const string actor="test-character";
     int zone=154;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,28);
-    EquipTrialKit(s,job,28);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,28);
+    if(resume==null) EquipTrialKit(s,job,28);
     var left=new System.Numerics.Vector3(16.41f,-44.866f,264.572f);
     var right=new System.Numerics.Vector3(17.369f,-44.866f,262.75f);
     var feet=left;
@@ -10721,7 +10747,7 @@ void FloatingRun(string job,QuestCatalog cat,int index)
         FloatingCorpses=()=>field?.QuestMonsters(actor).Where(m=>m.State=="Dead").Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Entry(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     bool Send(int id,string op,int seq,int target,int site,int scene,int item=0,int count=1,bool cancel=false,int result=1)
     {
@@ -10843,8 +10869,10 @@ void FloatingRun(string job,QuestCatalog cat,int index)
         feet=id==search?left:right;
         if(cat.Find(66335)!=null)
             Need(s.QuestAccept(Op(),66335,1006240).Reason=="prerequisite","join requires both reports");
+        var before=s.GetInventorySnapshot(Op());
         Need(Report(id) && !Report(id),"village report "+id);
         Reload();
+        CheckSavedReward(s,cat,id,before);
     }
     Need(new[]{69399,69400,search,rock}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"both reports");
     Console.WriteLine($"PASS Floating {job} Medrod, Ziz, search and five crystals");
