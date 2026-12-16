@@ -14231,15 +14231,66 @@ void CheckOutfitCapacity(QuestCatalog cat)
     s.EnableDisguiseTrial();
     int Empty(int c)=>InvContainers.Capacity(c)-s.GetInventorySnapshot(Op()).Slots.Count(x=>x.Container==c && x.ItemId!=0);
     int Filler(int slot)=>items.Rows.Values.First(r=>r.Slots.Count==1 && r.Slots[0]==slot && !r.Unique &&
-        r.Stack==1 && r.Id is not (2995 or 3306)).Id;
+        r.Stack==1 && !r.Indisposable && r.Id is not (2995 or 3306)).Id;
     foreach(int slot in new[]{3,6})
         Need(s.GrantItem(Op(),Filler(slot),Empty(InvContainers.ArmouryForSlot(slot))).Result.Accepted,"fill armoury");
     Need(s.GrantItem(Op(),Filler(3),InvContainers.Bags.Sum(Empty)-1).Result.Accepted,"leave one space");
+    var before=s.GetInventorySnapshot(Op());
+    bool Unchanged(InventorySnapshot original)
+    {
+        var now=s.GetInventorySnapshot(Op());
+        return original.Gil==now.Gil && original.Slots.OrderBy(x=>(x.Container,x.Slot))
+            .SequenceEqual(now.Slots.OrderBy(x=>(x.Container,x.Slot)));
+    }
     Need(InvContainers.Bags.Sum(Empty)==1 && s.QuestAccept(Op(),66110,1003929).Reason=="disguise-bag-full","outfit capacity");
+    Need(Unchanged(before),"failed issue changed inventory");
     s=Fresh("PGL",cat,null,true);
     Need(!s.GetInventorySnapshot(Op()).Slots.Any(x=>x.ItemId is 2995 or 3306) &&
         !s.GetQuestSnapshot(Op()).Active.Any(x=>x.Quest==66110),"no partial outfit or quest");
-    Console.WriteLine("PASS outfit atomic with one bag slot and both armoury tabs full");
+    Need(Unchanged(before),"failed issue changed saved inventory");
+    s.EnableDisguiseTrial();
+    var filler=before.Slots.First(x=>InvContainers.Bags.Contains(x.Container) && x.ItemId==Filler(3));
+    Need(s.InventoryOperate(Op(),new InventoryRequest("discard",filler.Container,filler.Slot,
+        SrcItem:filler.ItemId)).Result.Accepted && InvContainers.Bags.Sum(Empty)==2,"free second synthetic slot");
+    Yes(s.QuestAccept(Op(),66110,1003929),"retry with exact capacity");
+    var issued=s.GetInventorySnapshot(Op());
+    var pair=issued.Slots.Where(x=>x.ItemId is 2995 or 3306).ToArray();
+    Need(InvContainers.Bags.Sum(Empty)==0 && pair.Select(x=>x.ItemId).Order().SequenceEqual([2995,3306]) &&
+        pair.All(x=>InvContainers.Bags.Contains(x.Container) && x.Quantity==1) && issued.Gil==before.Gil &&
+        before.Slots.Except([filler]).OrderBy(x=>(x.Container,x.Slot))
+            .SequenceEqual(issued.Slots.Except(pair).OrderBy(x=>(x.Container,x.Slot))),"retry changed unrelated items");
+    s=Fresh("PGL",cat,null,true);
+    s.EnableDisguiseTrial();
+    Need(Unchanged(issued) && s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66110).Seq==1,"retry persisted");
+    No(s.QuestAccept(Op(),66110,1003929),"duplicate retry");
+    Need(Unchanged(issued),"duplicate changed inventory");
+    Console.WriteLine("PASS outfit atomic with one bag slot and both armoury tabs full, exact capacity retry persisted");
+    foreach(var owned in new[]{2995,3306})
+    {
+        int missing=owned==2995?3306:2995;
+        s=Fresh("PGL",cat,null);
+        RouteLevel(s,"PGL",19);
+        s.QuestGrant(Op(),[66158]);
+        s.EnableDisguiseTrial();
+        Need(s.GrantItem(Op(),owned,1).Result.Accepted,"seed owned item");
+        foreach(int slot in new[]{3,6})
+            Need(s.GrantItem(Op(),Filler(slot),Empty(InvContainers.ArmouryForSlot(slot))).Result.Accepted,"fill remaining armoury");
+        Need(s.GrantItem(Op(),Filler(3),InvContainers.Bags.Sum(Empty)-1).Result.Accepted &&
+            InvContainers.Bags.Sum(Empty)==1,"one free slot for missing piece");
+        var old=s.GetInventorySnapshot(Op());
+        var claim=s.QuestAccept(Op(),66110,1003929);
+        Need(claim.Accepted && claim.Reward is {Items:[var item],Changed:[var delta]} &&
+            item.ItemId==missing && item.Count==1 && delta.ItemId==missing && delta.Quantity==1,"issue only missing piece");
+        var filled=s.GetInventorySnapshot(Op());
+        Need(filled.Gil==old.Gil && filled.Slots.Count==old.Slots.Count+1 &&
+            filled.Slots.Where(x=>x.ItemId!=missing).SequenceEqual(old.Slots) &&
+            filled.Slots.Single(x=>x.ItemId==missing).Quantity==1 && InvContainers.Bags.Sum(Empty)==0,"existing item preserved");
+        s=Fresh("PGL",cat,null,true);
+        s.EnableDisguiseTrial();
+        No(s.QuestAccept(Op(),66110,1003929),"no second issue");
+        Need(Unchanged(filled),"saved missing piece "+missing);
+        Console.WriteLine($"PASS outfit owned={owned} issued={missing} one free bag slot");
+    }
 }
 
 void ExchangeRun(string job,QuestCatalog cat,int index)
@@ -14379,6 +14430,18 @@ void DisguiseRun(string job,QuestCatalog cat,int index)
             SrcItem:item,DstContainer:1000,DstSlot:slot,DstItem:worn));
         Need(move.Result.Accepted,"wear outfit: "+move.Result.Reason);
     }
+    void VerifyEquipmentReload()
+    {
+        var before=s.GetInventorySnapshot(Op());
+        var progress=Active();
+        Reload();
+        var after=s.GetInventorySnapshot(Op());
+        var saved=Active();
+        Need(before.Gil==after.Gil && before.ItemLevel==after.ItemLevel &&
+            before.Slots.OrderBy(x=>(x.Container,x.Slot)).SequenceEqual(after.Slots.OrderBy(x=>(x.Container,x.Slot))) &&
+            progress.Seq==saved.Seq && progress.Counters.OrderBy(x=>x.Key).SequenceEqual(saved.Counters.OrderBy(x=>x.Key)),
+            "equipment reload "+job);
+    }
     void RemoveShirt()
     {
         var used=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId!=0).Select(x=>(x.Container,x.Slot)).ToHashSet();
@@ -14396,8 +14459,10 @@ void DisguiseRun(string job,QuestCatalog cat,int index)
     feet=stops[order[0]].point;
     Need(!Send(order[0]),"outfit only owned");
     Wear(2995,3);
+    VerifyEquipmentReload();
     Need(!Send(order[0]),"no trousers");
     Wear(3306,6);
+    VerifyEquipmentReload();
     int mask=0;
     for(int i=0;i<5;i++)
     {
@@ -14408,6 +14473,7 @@ void DisguiseRun(string job,QuestCatalog cat,int index)
         if(i==2)
         {
             RemoveShirt();
+            VerifyEquipmentReload();
             Need(!Send(n),"shirt removed after reload");
             Wear(2995,3);
         }
@@ -14429,9 +14495,13 @@ void DisguiseRun(string job,QuestCatalog cat,int index)
     feet=stops[8].point;
     Need(!Send(8),"wrong territory");
     zone=212;
+    long wallet=s.GetInventorySnapshot(Op()).Gil;
     Need(!Send(8,choice:0) && !Send(8,cancel:true) && Send(8) && (long?)reward?["gil"]==453,"report");
     Reload();
     Need(!Send(8) && s.GetQuestSnapshot(Op()).Completed.Contains(id),"one report");
+    Reload();
+    Need(s.GetInventorySnapshot(Op()).Gil==wallet+453 && Find(2995).Container==1000 &&
+        Find(3306).Container==1000,"persisted payout and equipment "+job);
     Console.WriteLine($"PASS disguise {job} order={string.Join(",",order)} reload, outfit, interviews, report");
 }
 
