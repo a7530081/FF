@@ -121,6 +121,22 @@ def test():
             assert all(op[k] == check[k] for k in ('questId', 'seq', 'questBattleId', 'npc', 'instance'))
         else:
             assert not rules and not b.evflow.open
+    with patch.dict(os.environ,OF_QUEST_ALLOW_HANDOVER='1',OF_QUEST_REPORT_TRADE='1'):
+        for q,scene in ((66225,2),(66226,4)):
+            def report():
+                f=flow(territory=128,done=(65950,66080))
+                f.mirror.apply_entry(dict(slot=0,quest=q,seq=255,vars=[0]*6,reportTradeConfirmed=1000972))
+                return f
+            def opened(f):
+                return [struct.unpack_from('<H',p,12)[0] for k,_,p in f.on_talk((1<<32)|1673081,q).packets if k=='EventPlay']
+            f=report()
+            assert opened(f)==[scene+1],q
+            assert not f.on_scene_return(q,scene+1,0,[0,0,0]).rules and not f.open
+            f=report()
+            assert opened(f)==[scene+1]
+            op,=f.on_scene_return(q,scene+1,0,[1,0,0]).rules
+            assert (op['op'],op['npc'])==('complete',1000972)
+    print('PASS 66225 and 66226 confirmed handovers reopen only the reward')
     print('PASS 65950 opt-in, Limsa NPC routes, QB24 actor/sequence, precheck, decline, stale and accepted responses')
 
 

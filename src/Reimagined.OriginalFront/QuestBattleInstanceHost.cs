@@ -471,7 +471,14 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId==66005 && q is {IsTrial:true})
+            if (b.Def.QuestId is 65950 or 66080)
+            {
+                var answer=runs.LimsaInstanceVictory(op("limsa-instance-victory"),b.Def.QuestId,b.Def.QuestBattleId,
+                    b.Launch.Territory,b.Def.TerritoryTypeId,b.Npc,b.Instance);
+                if (answer.Accepted) applied.Add(answer);
+                else b.Phase=outcome="lost";
+            }
+            else if (b.Def.QuestId==66005 && q is {IsTrial:true})
             {
                 var answer=runs.BetrayalVictory(op("betrayal-victory"),b.Def.QuestBattleId,b.Launch.Territory,
                     b.Def.TerritoryTypeId,b.Npc,b.Instance);
@@ -494,7 +501,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 b.Phase=outcome="lost";
             else if (q is not null && entry is not null)
             {
-                if (q.Id is 65981 or 65856 or 65872 or 65950 or 66080 or 66087 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial)
+                if (q.Id is 65981 or 65856 or 65872 or 66087 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial)
                 {
                     var answer=q.Id==65981
                         ? runs.ForestVictory(op("forest-victory"),b.Def.QuestBattleId,b.Launch.Territory,b.Def.TerritoryTypeId,b.Eobj,b.Instance)

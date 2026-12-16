@@ -815,6 +815,19 @@ public sealed partial class RunService
                   : Refuse("battle-result",id,reason ?? "refused");
     });
 
+    public QuestOutcome LimsaInstanceVictory(Operation operation,int id,int battle,int launch,int territory,int npc,int site) =>
+        store.Mutate(operation,new {kind="limsa-instance-victory",operation.CharacterId,id,battle,launch,territory,npc,site},state =>
+    {
+        var log=LogOf(Own(state,operation));
+        var rules=QRules();
+        if ((id,battle,launch,territory,npc,site) is not ((65950,24,135,249,1002237,3766655) or (66080,36,138,280,1003283,4102420)) ||
+            rules.Catalog.Find(id) is not {IsTrial:true} q || !rules.Catalog.Battles.Served(id))
+            return Refuse("battle-result",id,"wrong-limsa-instance");
+        var (ok,reason,entry)=rules.BattleResult(log,q,battle,true);
+        return ok ? new QuestOutcome("battle-result",id,true,null,entry,false,false,null,[],entry!.Slot)
+                  : Refuse("battle-result",id,reason ?? "refused");
+    });
+
     public QuestOutcome BetrayalVictory(Operation operation,int battle,int launch,int territory,int npc,int site) =>
         store.Mutate(operation,new {kind="betrayal-victory",operation.CharacterId,battle,launch,territory,npc,site},state =>
     {
@@ -914,7 +927,7 @@ public sealed partial class RunService
         var career = Own(state, operation);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
-        if (questId is 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
+        if (questId is 65950 or 66080 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
                   : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);

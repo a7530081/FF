@@ -2139,7 +2139,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => (e.Quest is 66003 or 65938) && TradeMulti.On ||
+    private static object Entry(QuestEntry e) => e.ReportTradeConfirmed==1000972 && e.Quest is 66225 or 66226 ||
+        (e.Quest is 66003 or 65938) && TradeMulti.On ||
         e.Quest==65610 && RunService.StrikeEnabled ||
         e.Quest==66894 && RunService.ScoutsEnabled ||
         e.Quest==66335 && RunService.JoinEnabled ||

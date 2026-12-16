@@ -363,7 +363,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
@@ -719,6 +719,109 @@ foreach (var job in new[]{"MRD","ACN"})
                 route=Reload();
                 Need(new[]{65951,65949}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"lost ship parts route");
                 Console.WriteLine($"PASS 65951 through 65949 {job} {order}");
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast-"+token),
+                    [65950,66080],_=>{}),original);
+                route=Reload();
+                Need(routeTable.Find(65950)?.IsTrial==true && routeTable.Find(66080)?.IsTrial==true,"coast trials");
+                int before24=route.GetQuestSnapshot(Op()).Level;
+                if(before24<14)
+                {
+                    Need(route.QuestAccept(Op(),65950,1002237).Reason=="level","only level blocks shipyard");
+                    route.GrantCareerExperience(Op(),job,Enumerable.Range(before24,14-before24).Sum(RunService.CareerExperienceToNext));
+                }
+                var coastBindings=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+                void Brief24()
+                {
+                    Stage(route.QuestAccept(Op(),65950,1002237),1);
+                    int first=order[0]=='a'?1002229:1002240;
+                    Stage(route.QuestTalk(Op(),65950,first),1);
+                    route=Reload();
+                    No(route.QuestTalk(Op(),65950,first),"repeat guard");
+                    Stage(route.QuestTalk(Op(),65950,first==1002229?1002240:1002229),2);
+                    Stage(route.QuestTalk(Op(),65950,1002651),3);
+                    route=Reload();
+                }
+                void Brief36()
+                {
+                    Stage(route.QuestAccept(Op(),66080,1000972),1);
+                    route=Reload();
+                    var letter=new QuestHost(route,_=>Op(),_=>{}){CurrentTerritory=()=>128};
+                    bool Deliver(bool cancel)=> (bool)Reply(letter.Handle(new JsonObject {
+                        ["type"]="quest-op",["op"]="hand-over",["questId"]=66080,["npc"]=1003282,
+                        ["seq"]=1,["scene"]=2,["result"]=1,["cancelled"]=cancel,["instance"]=4102426,
+                        ["items"]=new JsonArray(new JsonObject {["eventItemId"]=2000519,["count"]=1})})
+                        ?? throw new InvalidDataException("missing letter result"))["accepted"]!;
+                    Need(!Deliver(true) && Deliver(false) && !Deliver(false),"letter retry");
+                    route=Reload();
+                }
+                void CoastalBattle(int quest,int qb,int actor,int site,int zone,int area,int stage,int next,Action brief)
+                {
+                    brief();
+                    No(route.QuestBattleResult(Op(),quest,qb,true),"generic victory");
+                    No(route.LimsaInstanceVictory(Op(),quest,qb,zone,area,actor,site+1),"wrong victory site");
+                    No(route.LimsaInstanceVictory(Op(),quest,qb,zone+1,area,actor,site),"wrong victory zone");
+                    foreach(var outcome in new[]{"lost","timeout","abandoned","stale","won"})
+                    {
+                        var h=new QuestBattleInstanceHost(coastBindings,routeTable,route,_=>Op(),_=>{},new HashSet<string>())
+                        {
+                            DutyOn=()=>true,SourceTerritory=()=>zone,
+                            WavesOf=n=>QuestBattleInstanceHost.FileWaves(Path.Combine(root,"data/original-client/quest-battles"),n),
+                            EnterWorld=(def,story,comp)=>(null,new QuestBattleSpot(zone,1,2,3,-0.25))
+                        };
+                        var gate=new StationTrial(new(false,StationTrial.BattleInstance),routeTable,route,_=>Op(),_=>{}){Instance=h};
+                        Yes(gate.BattleEnter(quest,qb,actor,0,site),"coast enter "+qb);
+                        Need(h.TakePendingEnter()!=null,"coast pending");
+                        if(outcome=="stale") Yes(route.QuestAbandon(Op(),quest),"abandon quest in battle");
+                        var result=h.Result(outcome=="stale"?"won":outcome)!.Value;
+                        var expected=outcome=="stale"?"lost":outcome;
+                        Need((string)Reply(result.State)["outcome"]! ==expected &&
+                            result.Quest.Count==(outcome=="won"?1:0) &&
+                            result.Quest.All(x=>x.Accepted && x.Entry?.Seq==next),"coast outcome "+qb+" "+outcome);
+                        var back=Reply(h.Return()!);
+                        Need((int)back["returnTerritory"]! ==zone && (string)back["outcome"]! ==expected &&
+                            h.Return()==null && h.Result("won")==null,"coast return once");
+                        route=Reload();
+                        if(outcome=="stale")brief();
+                        Need(route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==quest).Seq==(outcome=="won"?next:stage),
+                            "coast journal after reload");
+                    }
+                }
+                CoastalBattle(65950,24,1002237,3766655,135,249,3,4,Brief24);
+                Stage(route.QuestTalk(Op(),65950,1002238),255);
+                Need(route.QuestComplete(Op(),65950,1002237,-1).Reward is {Gil:212},"shipyard payment");
+                route=Reload();
+                Yes(route.QuestAccept(Op(),66225,1002237),"tattoo");
+                No(route.QuestComplete(Op(),66225,1002237,-1),"wrong tattoo receiver");
+                No(route.QuestComplete(Op(),66225,1000972,-1),"tattoo letter required");
+                Stage(route.QuestHandOver(Op(),66225,1000972),255);
+                route=Reload();
+                void CheckReceipt(int id)
+                {
+                    var sync=Reply(new QuestHost(route,_=>Op(),_=>{}){CurrentTerritory=()=>128}.Sync());
+                    Need((int)sync["active"]!.AsArray().Single(x=>(int)x!["quest"]! ==id)!["reportTradeConfirmed"]! ==1000972,
+                        "lost handover receipt "+id);
+                }
+                CheckReceipt(66225);
+                var tattoo=route.QuestComplete(Op(),66225,1000972,-1);
+                Yes(tattoo,"tattoo payment");
+                Need(tattoo.Reward is {Gil:239},"tattoo gil "+tattoo.Reward?.Gil);
+                route=Reload();
+                CoastalBattle(66080,36,1003283,4102420,138,280,2,255,Brief36);
+                Need(route.QuestComplete(Op(),66080,1003282,-1).Reward is {Gil:220},"swiftperch payment");
+                route=Reload();
+                Yes(route.QuestAccept(Op(),66226,1003282),"invitation");
+                Yes(route.QuestTalk(Op(),66226,1000972),"invitation talk");
+                Yes(route.QuestTalk(Op(),66226,1003355),"outfitter");
+                No(route.QuestComplete(Op(),66226,1000972,-1),"invitation trade required");
+                Stage(route.QuestHandOver(Op(),66226,1000972),255);
+                route=Reload();
+                CheckReceipt(66226);
+                var shoes=route.QuestComplete(Op(),66226,1000972,-1);
+                Yes(shoes,"invitation payment");
+                Need(shoes.Reward is {Gil:230} && shoes.Reward.Items.Contains(new QuestRewardItemDef(3760,1)),"shoes");
+                route=Reload();
+                Need(new[]{65950,66225,66080,66226}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"lost coastal progress");
+                Console.WriteLine($"PASS 65950 through 66226 {job} {order} before24={before24}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})

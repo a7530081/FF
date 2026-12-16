@@ -1235,7 +1235,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = questId==66003 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1002631)==true
                 ? 1002631 : questId==65938 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1003244)==true
-                ? 1003244 : (questId==65610 && RunService.StrikeEnabled || questId==66898 && p.UndergroundLetter || questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
+                ? 1003244 : questId is 66225 or 66226 && ReportTrades && p.Seq==255 && p.ReportTradeConfirmed==1000972
+                ? 1000972 : (questId==65610 && RunService.StrikeEnabled || questId==66898 && p.UndergroundLetter || questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
                 questId is 66292 or 66310 && RunService.BeaconEnabled ||
                 questId==66280 && RunService.SylphLetterEnabled || questId==66323 && RunService.FloatingEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
                 questId==69394 && MushroomsEnabled || questId==66255 && RunService.SupplyEnabled) ? p.ReportTradeConfirmed : 0

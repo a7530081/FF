@@ -202,6 +202,28 @@ check('CT 808 with another p2 sends nothing; CT 819 keeps its duty-op (not a que
 d = fresh(); d.duty_director = dd.DirectorState(4, territory=141); d.link.msgs.clear()
 d._duty_client_trigger(ct(808, 0, 0x80000000))
 check('CT 808 without a quest-battle director: nothing from qb_front', d.link.msgs == [] and not any(l.startswith('QB ') for l in d.logs))
+for number, quest, zone, cfc, seq in [(24,65950,249,313,4),(36,66080,280,334,255)]:
+    probe = fresh()
+    director = probe.duty_director = qbd.QuestBattleDirector(number,zone,cfc,900,18)
+    win = dict(type='quest-battle-state',phase='won',outcome='won',questId=quest,questBattleId=number,questSeq=seq)
+    for change in (dict(questId=0),dict(questBattleId=37),dict(questSeq=seq-1),dict(outcome='lost')):
+        qbf.on_state(probe,dict(win,**change))
+        check('QB%d ignores %s' % (number,change), not director.completed and not director.failed)
+    qbf.on_state(probe,win)
+    qbf.on_state(probe,dict(win,phase='lost',outcome='timeout'))
+    check('QB%d keeps its confirmed victory' % number, director.completed and not director.failed)
+    probe.duty_director = qbd.QuestBattleDirector(number,zone,cfc,900,18)
+    qbf.on_state(probe,dict(win,phase='lost',outcome='timeout'))
+    qbf.on_state(probe,win)
+    check('QB%d ignores victory after timeout' % number, probe.duty_director.failed and not probe.duty_director.completed)
+    probe.duty_director = qbd.QuestBattleDirector(number,zone,cfc,900,18)
+    start = len(probe.c.sent)
+    qbf.on_state(probe,dict(win,phase='abandoned',outcome='abandoned'))
+    qbf.on_state(probe,win)
+    check('QB%d abandonment stays terminal without failure packets' % number,
+          not probe.duty_director.completed and probe.duty_director.failed and len(probe.c.sent)==start)
+
+
 n = len(b.c.sent)
 with b.lock:
     b.r_quest_battle_state({'type': 'quest-battle-state', 'phase': 'lost', 'outcome': 'timeout'})

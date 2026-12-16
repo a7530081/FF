@@ -210,6 +210,19 @@ def on_state(b, m):
     _log(b, 'state %s outcome %s quest seq %s (director %s)' % (m.get('phase'), m.get('outcome'), m.get('questSeq'), '%#x' % st.handler if is_qb(st) else 'none'))
     if not is_qb(st):
         return True
+    # A delayed terminal result must not change another battle's director.
+    limsa = {24: (65950, 4), 36: (66080, 255)}
+    if st.qb in limsa or m.get('questBattleId') in (24, 36) or m.get('questId') in (65950, 66080):
+        expected = limsa.get(st.qb)
+        if (not expected or m.get('questBattleId') != st.qb or m.get('questId') != expected[0]
+                or st.completed or st.failed or m.get('phase') not in ('lost', 'won', 'abandoned')
+                or (m['phase'] == 'abandoned') != (m.get('outcome') == 'abandoned')
+                or (m['phase'] == 'won') != (m.get('outcome') == 'won')
+                or (m['phase'] == 'won' and m.get('questSeq') != expected[1])):
+            _log(b, 'ignored stale or inconsistent Limsa battle state')
+            return True
+        if m['phase'] == 'abandoned':
+            st.failed = True  # Terminal without sending a defeat animation.
     if m.get('phase') == 'pickup':
         b._qb60_pickup(st, m)
         return True

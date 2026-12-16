@@ -301,7 +301,7 @@ class QuestMirror:
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
-        if e.get('seq') == 255 and (q, e.get('reportTradeConfirmed')) in ((66003, 1002631), (65938, 1003244)):
+        if e.get('seq') == 255 and (q, e.get('reportTradeConfirmed')) in ((66003, 1002631), (65938, 1003244), (66225, 1000972), (66226, 1000972)):
             self.active[q]['reportTradeConfirmed'] = e['reportTradeConfirmed']
         if ((q==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1') or
                 (q in _REPORT_ITEMS and os.environ.get(_report_switch(q))=='1') or
@@ -4137,6 +4137,19 @@ class EventFlow:
                 return
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,it,'ship-trade' if seq==3 else st['type'])
+            return
+        if (qid in (66225,66226) and act and act['seq']==255 and handover_allowed()
+                and os.environ.get('OF_QUEST_REPORT_TRADE')=='1' and os.environ.get('OF_SCENES_NEW')=='1'
+                and act.get('reportTradeConfirmed')==1000972):
+            reward = 3 if qid==66225 else 5
+            it = scene_interaction(self.scene_docs,qid,self.plans.step(qid,255),base)
+            scenes = [r for r in (it or {}).get('scenes',[]) if r.get('scene')==reward and r.get('reward')]
+            if self.table.territory!=128 or base!=1000972 or s.target!=((1<<32)|1673081) or len(scenes)!=1:
+                self._finish(s,step,result=0)
+                return
+            s.ctx.update(quest=qid,seq=255)
+            self._scene_begin(s,step,dict(it,headScene=reward,scenes=scenes,handsOverItems=False,
+                tradeItems=[],playPlan=[dict(scene=reward,playAfter=None,when=None)]),'report')
             return
         if (qid in (65866,65868,66164) and act and act['seq']==255 and handover_allowed()
                 and all(os.environ.get(k)=='1' for k in ('OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_REPORT_TRADE'))
