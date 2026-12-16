@@ -132,6 +132,25 @@ def install_sets(entries):
     return out
 
 
+def garden_placements(src):
+    # The historical definition repeated ENEMY0 for both listeners.
+    story = load(os.path.join(ROOT, 'data', 'story', 'msq', 'quests', '65938.json'))
+    rows = [e['layoutInstanceId'] for e in story['enemies']]
+    points = load(os.path.join(Q, '..', 'spawns', '134.json'))['separate']['levelSheet']
+    members = [k for st in src['steps'] if st['seq'] == 1 for k in st['kills']]
+    if rows != [3927183, 3927184] or len(members) != 2:
+        raise ValueError('65938: review changed quest listeners')
+    for k, row in zip(members, rows):
+        point, = [p for p in points if p['levelRowId'] == row]
+        twin = point['legacyTwin']
+        if (point['bnpcBase']['value'], twin['instanceId'], twin['bnpcNameId'], k['bnpcNameId']) != (39, row, 962, 962):
+            raise ValueError('65938: inconsistent placement ' + str(row))
+        ee = k['eventEnemy']
+        ee['levelRow'] = row
+        ee['placement'].update(levelId=row, position=point['position'], yaw=point['yaw'])
+        ee['evidence'] = 'story/msq/quests/65938 enemies + spawns/134 levelSheet and legacyTwin'
+
+
 def build():
     defs = {q['questId']: q for q in load(os.path.join(Q, 'definitions-e25d.json'))['quests']}
     listed = {q['questId']: q for q in load(os.path.join(Q, 'playable.json'))['quests']}
@@ -144,6 +163,8 @@ def build():
     files, entries = {}, []
     for qid, why in PILOTS:
         src = listed.get(qid) or defs[qid]
+        if qid == 65938:
+            garden_placements(src)
         caps = list(src.get('capabilities') or [])
         closed = [c for c in caps if c not in SERVED]
         assert closed and all(c in CAP_SWITCH for c in closed), (qid, caps)
@@ -171,7 +192,7 @@ def build():
                 if ee and not any(x['seq'] == st['seq'] and x['levelRow'] == ee['levelRow'] for x in kills):   # one member per distinct Level row
                     pl = ee.get('placement') or {}
                     kills.append(dict(seq=st['seq'], bnpcNameId=k['bnpcNameId'], name=k['name'], levelRow=ee['levelRow'], territoryId=pl.get('territoryId'),
-                                      position=pl.get('position'), bnpcBaseId=pl.get('object'), evidence='client-sheet Level placement (definition eventEnemy)'))
+                                      position=pl.get('position'), bnpcBaseId=pl.get('object'), evidence=ee['evidence'] if qid == 65938 else 'client-sheet Level placement (definition eventEnemy)'))
         emotes = [dict(seq=st['seq'], npcs=[n['enpcBaseId'] for n in st['targetEnpc']], emoteIds=st.get('emoteIds') or [], qty=(st['todos'] or [{}])[0].get('qty'))
                   for st in src['steps'] if st['type'] == 'use-emote']
         acts = {k: v for k, v in sorted((defines.get(qid) or {}).items()) if k.startswith('EVENT_ACTION')}
@@ -201,6 +222,9 @@ def build():
                            'spawn moment of event enemies (served: when the step becomes current)'],
             'pilot': why,
         }
+        if qid == 65938:
+            q['trial']['source'] = 'definitions-e25d.json with two enemy placements from quest and spawn data'
+            q['trial']['order'] = 'generated; both kills required by K1 rules, client timing and credit OPEN'
         files[os.path.join(Q, 'trial', '%d.json' % qid)] = q
     doc = {
         'schema': 1,

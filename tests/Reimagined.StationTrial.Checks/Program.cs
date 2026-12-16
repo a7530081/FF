@@ -755,7 +755,7 @@ Check("k1_event_enemies_spawn_and_credit_with_the_switch", () =>
 {
     foreach (var (quest, done, npcTalk) in new[] { (65938, 65933, 0), (69389, 65866, 0), (65951, 65948, 1002456) })
     {
-        var p = Pilot(quest); var ee = p["eventEnemies"]!.AsArray().Single()!;
+        var p = Pilot(quest); var ee = p["eventEnemies"]!.AsArray().First()!;
         int name = (int)ee["bnpcNameId"]!, row = (int)ee["levelRow"]!, at = (int)ee["seq"]!, terr = (int)ee["territoryId"]!;
         var s = Fresh("k1-" + quest, merged, 10, done);
         var (host, said, spawns) = Host(s, merged, new(true, null));
@@ -763,7 +763,7 @@ Check("k1_event_enemies_spawn_and_credit_with_the_switch", () =>
         if (npcTalk != 0) { Eq(0, spawns[^1].Count, "no spawn before the K1 step"); True((bool)Msg(host, "talk", quest, ",\"npc\":" + npcTalk)["accepted"]!, "talk step"); }
         Eq(at, Seq(s, quest), "at the K1 step");
         var want = spawns[^1];
-        Eq(1, want.Count, $"{quest}: one event enemy wanted");
+        Eq(quest==65938 ? 2 : 1, want.Count, $"{quest}: distinct event enemies");
         True(want[0].QuestId == quest && want[0].TodoIndex == at && want[0].LayoutInstanceId == row && want[0].BNpcNameId == name && want[0].TerritoryId == terr, "spawn identity from the Level row");
         Eq((string)ee["name"]!, want[0].Name, "TC name verbatim from the quest data");
         Eq((int)p["level"]!, want[0].Level, "quest level stats (INFERRED)");
@@ -774,6 +774,14 @@ Check("k1_event_enemies_spawn_and_credit_with_the_switch", () =>
         var up = host.OnEnemyDefeated(name, "kill-" + quest, id);
         Eq(1, up.Count, "one quest-update");
         Eq("quest-update", (string)J(up[0])["type"]!, "message type");
+        if (quest==65938)
+        {
+            Eq(3927183,row,"first listener");
+            Eq(at,Seq(s,quest),"first kill alone cannot finish the K1 group");
+            Eq(3927184,spawns[^1].Single().LayoutInstanceId,"second listener remains");
+            Eq(0,host.OnEnemyDefeated(name,"repeat-first",id).Count,"no repeat credit");
+            Eq(1,host.OnEnemyDefeated(name,"second","qq65938.1.3927184.1").Count,"second kill credited");
+        }
         True(Seq(s, quest) != at, $"{quest} left the K1 step (now {Seq(s, quest)})");
         Eq(0, spawns[^1].Count, "nothing wanted any more");
         Eq(0, host.OnEnemyDefeated(name, "kill-" + quest, id).Count, "the same kill key never counts twice");

@@ -448,6 +448,26 @@ b = bridge(138, active=[(65938, 255)], level=10)
 talk(b, obj(NPC[138][1003244]['instanceId']), 65938)
 check('65938 on: 利爾夫 plays trade scene 6 first (initiator OPEN, labelled candidate)', plays(b) == [6])
 
+for reload in (False, True):
+    b = bridge(138, active=[(65938, 255)])
+    recipient = obj(NPC[138][1003244]['instanceId'])
+    talk(b, recipient, 65938)
+    b._events_client(702, ep.encode_client(702, (65938,6,0,[1,2000342,1,0,0,0])))
+    check('65938 one handover', [m['op'] for m in ops(b)] == ['hand-over'], ops(b))
+    receipt = dict(entry(65938,255), reportTradeConfirmed=1003244)
+    answer(b, entry=receipt, tradeDone=[1003244])
+    check('65938 reward after receipt', plays(b)==[6,90], plays(b))
+    ret(b,65938,90,[0,0])
+    check('65938 cancelled reward', not b.evflow.open and len(ops(b))==1)
+    if reload:
+        b = bridge(138,active=[(65938,255)])
+        b.r_quest_state(dict(type='quest-state',active=[receipt],completed=[65933],attuned=[],level=10,jobId=3))
+    b.c.sent.clear(); b.link.msgs.clear()
+    talk(b,recipient,65938)
+    check('65938 reopen reward only, reload=%s' % reload, plays(b)==[90] and not ops(b), plays(b))
+    ret(b,65938,90,[1,3016,0,0])
+    check('65938 one completion', [(m['op'],m.get('choice')) for m in ops(b)]==[('complete',3016)], ops(b))
+
 # 66004: replay the adjacent soil trade shape with the item/amount from GetNpcTradeItemInfo.
 env(SCENES_NEW='1', QUEST_ALLOW_HANDOVER='1', QUEST_VARS='1', LIMSA_TOOLS='1')
 for decision in ('cancel','refuse','confirm'):

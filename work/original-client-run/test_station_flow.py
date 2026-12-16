@@ -177,7 +177,8 @@ check('every event-object placement of the allow-list is a client-layout row of 
           if p['territoryId'] in EOBJ))
 check('every K1 member names its TC BNpcName row and Level placement (name copied from the quest data)',
       all(k['bnpcNameId'] > 0 and k['name'] and k['levelRow'] > 0 and k['territoryId'] for e in PILOT.values() for k in e['eventEnemies'])
-      and [len(PILOT[q]['eventEnemies']) for q in (69389, 65938, 65951)] == [1, 1, 1])
+      and [len(PILOT[q]['eventEnemies']) for q in (69389, 65938, 65951)] == [1, 2, 1]
+      and [k['levelRow'] for k in PILOT[65938]['eventEnemies']] == [3927183, 3927184])
 check('the station quests left out are listed with a reason and are not pilots',
       len(LIST['notListed']) == 12 and all(n['why'] and n['questId'] not in PILOT for n in LIST['notListed']))
 

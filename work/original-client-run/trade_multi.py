@@ -194,16 +194,17 @@ def pre_route(flow, s, step, qid, base, act):
     if tr is None or base not in [n['enpc'] for n in tr['npcs']]:
         return False
     delivered = base in (getattr(flow, 'trade_done', None) or {}).get(qid, set())
-    if (qid, act.get('seq'), base) == (66003, 255, 1002631) and (
+    resume = {(66003, 1002631): (134, 94), (65938, 1003244): (138, 90)}.get((qid, base))
+    if resume and act.get('seq') == 255 and (
             delivered or act.get('reportTradeConfirmed') == base):
-        # The host already debited three items. A cancelled reward can be reopened after reconnect.
+        territory, scene = resume  # A confirmed handover survives reward cancellation and reconnect.
         it = flow.scene_docs.interaction(qid, 255, actor_id=base) if flow.scene_docs else None
-        rewards = [x for x in (it or {}).get('scenes', []) if x.get('scene') == 94 and x.get('reward')]
-        if flow.table.territory != 134 or len(rewards) != 1:
+        rewards = [x for x in (it or {}).get('scenes', []) if x.get('scene') == scene and x.get('reward')]
+        if flow.table.territory != territory or len(rewards) != 1:
             flow._finish(s, step, result=0)
             return True
-        report = dict(it, headScene=94, scenes=rewards, handsOverItems=False, tradeItems=[],
-                      playPlan=[dict(scene=94, playAfter=None, when=None)])
+        report = dict(it, headScene=scene, scenes=rewards, handsOverItems=False, tradeItems=[],
+                      playPlan=[dict(scene=scene, playAfter=None, when=None)])
         s.ctx.update(quest=qid, seq=255)
         flow._scene_begin(s, step, report, 'report')
         return True

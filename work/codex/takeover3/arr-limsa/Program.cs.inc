@@ -363,13 +363,13 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
                 var staged=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"rescue-"+token),
-                    variant ? [65643,66002,66003,66005] : [65643,65645,66002,66003,66005], _=>{});
+                    variant ? [65643,66002,66003,66005,65938] : [65643,65645,66002,66003,66005,65938], _=>{});
                 var routeTable=QuestCatalog.LoadTrial(staged,original);
                 Need(routeTable.Find(66002)?.IsTrial==true && routeTable.Find(66003)?.IsTrial==true,"rescue trial");
                 RunService Reload()=>Fresh(job,routeTable,variant?oldTable:candidate,true);
@@ -559,6 +559,34 @@ foreach (var job in new[]{"MRD","ACN"})
                 No(route.QuestComplete(Op(),65933,1003239,0),"duplicate ladder reward");
                 Need(route.GetQuestSnapshot(Op()).Completed.Contains(65933),"ladder persisted");
                 Console.WriteLine($"PASS ladder {job} {order}");
+                Stage(route.QuestAccept(Op(),65938,1003239),1);
+                No(route.QuestEventEnemyKill(Op(),65938,3927183,961),"wrong enemy");
+                No(route.QuestEventEnemyKill(Op(),65938,3927185,962),"wrong placement");
+                int firstSlug=order[0]=='a'?3927183:3927184;
+                int lastSlug=firstSlug==3927183?3927184:3927183;
+                Need(route.QuestEventEnemies(Op(),65938).Select(x=>x.LevelRow).Order().SequenceEqual(new[]{3927183,3927184}),"two distinct placements");
+                Stage(route.QuestEventEnemyKill(Op(),65938,firstSlug,962),1);
+                route=Reload();
+                Need(route.QuestEventEnemies(Op(),65938).Single().LevelRow==lastSlug,"remaining placement after reload");
+                No(route.QuestEventEnemyKill(Op(),65938,firstSlug,962),"same placement twice");
+                No(route.QuestHandOver(Op(),65938,1003244),"premature garden trade");
+                Stage(route.QuestEventEnemyKill(Op(),65938,lastSlug,962),255);
+                route=Reload();
+                No(route.QuestEventEnemyKill(Op(),65938,3927183,962),"duplicate enemy");
+                No(route.QuestComplete(Op(),65938,1003244,0),"trade required");
+                No(route.QuestHandOver(Op(),65938,1003239),"wrong receiver");
+                Stage(route.QuestHandOver(Op(),65938,1003244),255);
+                route=Reload();
+                var gardenHost=new QuestHost(route,_=>Op(),_=>{},_=>{}){CurrentTerritory=()=>138};
+                var garden=Reply(gardenHost.Sync());
+                Need((int)garden["active"]!.AsArray().Single(x=>(int)x!["quest"]! ==65938)!["reportTradeConfirmed"]! ==1003244,
+                    "lost garden receipt");
+                No(route.QuestHandOver(Op(),65938,1003244),"duplicate garden trade");
+                Yes(route.QuestComplete(Op(),65938,1003244,3016),"garden report");
+                route=Reload();
+                No(route.QuestComplete(Op(),65938,1003244,3016),"duplicate garden report");
+                Need(route.GetQuestSnapshot(Op()).Completed.Contains(65938),"garden persisted");
+                Console.WriteLine($"PASS 65938 receipt {job} {order}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
