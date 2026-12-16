@@ -122,6 +122,65 @@ def subsequent():
     assert not shard.packets
 
 
+def correlated(route):
+    from unittest.mock import Mock
+    from bridge_front import BridgeConn
+    f,aid,h,start=begin(route)
+    op,=start.rules
+    b=object.__new__(BridgeConn)
+    b.in_world,b.zoning,b.evflow=True,False,f
+    b.c,b.link,b.L=Mock(),Mock(),Mock()
+    for wrong in (dict(id=aid+1),dict(id=None),dict(ctx=True),dict(ctx=None),dict(accepted=None)):
+        msg=dict(type='aetheryte-result',ctx=op['ctx'],id=aid,accepted=True,newlyAttuned=True)
+        msg.update(wrong)
+        out=f.on_rules(msg)
+        assert not out.packets and not out.rules and not f.mirror.attuned,(route,wrong,out.notes)
+        assert f.open[h].pending_ctx==op['ctx']
+    result=reply(f,op)
+    assert f.mirror.attuned=={aid}
+    with patch('threading.Timer'):
+        b._events_apply(result)
+    before=b.c.ipc.call_count
+    b.r_travel_state(dict(attuned=[aid]))
+    assert b.c.ipc.call_count==before,route
+    b.r_travel_state(dict(attuned=[aid,125]))
+    assert b.c.ipc.call_count==before+1
+    assert struct.unpack_from('<HxxII',b.c.ipc.call_args.args[1])==(509,125,1)
+    assert not reply(f,op).packets
+
+
+def zone_rebuild():
+    import event_flow as ef
+    from types import SimpleNamespace
+    from bridge_front import BridgeConn, Link
+    b=object.__new__(BridgeConn)
+    a=intro_tour.table()[65644]['aetheryte']
+    aid=a['aetheryteId']
+    b.a,b.L=SimpleNamespace(territory=a['territoryId']),lambda _:None
+    b.evmirror=ef.QuestMirror()
+    b.link=Link(0,log=b.L)
+    b.link.conn=b
+    def request():
+        b.evflow=b._events_build()
+        op,=b.evflow.on_talk((1<<32)|a['instanceId'],0x50000|aid).rules
+        return op
+    old=request()
+    b._events_reset()
+    active=request()
+    assert active['ctx']!=old['ctx']
+    empty(reply(b.evflow,old))
+    assert not b.evmirror.attuned
+    previous=b
+    b=object.__new__(BridgeConn)
+    b.a,b.L,b.evmirror,b.link=previous.a,previous.L,ef.QuestMirror(),previous.link
+    b.link.conn=b
+    reconnect=request()
+    assert reconnect['ctx'] not in (old['ctx'],active['ctx'])
+    empty(reply(b.evflow,active))
+    assert not b.evmirror.attuned
+    assert 522 in codes(reply(b.evflow,reconnect)) and b.evmirror.attuned=={aid}
+
+
 def timer():
     from unittest.mock import Mock
     from threading import RLock
@@ -149,7 +208,10 @@ def timer():
 
 if __name__=='__main__':
     with patch.dict(os.environ,dict(OF_QUEST_INTRO='1',OF_SCENES_NEW='1'),clear=True):
+        zone_rebuild()
         for route in ROUTES:
+            with patch.dict(os.environ,OF_LOGIN_ATTUNE='acs'):
+                correlated(route)
             expected=baseline(route)
             with patch.dict(os.environ,OF_ATTUNE_CAST='0'):
                 assert baseline(route)==expected

@@ -804,7 +804,10 @@ class Step:
     notes: list = field(default_factory=list)
     travel: list = field(default_factory=list)   # E14: travel-op requests ({'op', ...}) the front sends through its travel lane after the packets
 
+    learned: list = field(default_factory=list)
+
     def extend(self, o):
+        self.learned += o.learned
         self.packets += o.packets
         self.rules += o.rules
         self.finished += o.finished
@@ -2819,6 +2822,8 @@ class EventFlow:
         msg = dict(msg, ctx=next(self._ctx))
         s.waiting = 'rules'
         s.pending_ctx = msg['ctx']
+        if msg.get('type') == 'aetheryte-op':
+            s.ctx['pending_attune_id'] = msg['id']
         s.rules_since = time.monotonic()
         step.rules.append(msg)
 
@@ -3215,6 +3220,15 @@ class EventFlow:
                 _contact_feedback(self,step,5,11)
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
+        expected = s.ctx.get('pending_attune_id') if s else None
+        if t == 'aetheryte-result' or expected is not None:
+            if (expected is None or t != 'aetheryte-result' or s.waiting != 'rules'
+                    or type(msg.get('ctx')) is not int or type(msg.get('id')) is not int
+                    or msg['id'] != expected or type(msg.get('accepted')) is not bool
+                    or (msg['accepted'] and type(msg.get('newlyAttuned')) is not bool)):
+                step.notes.append('attune: stale or inconsistent reply ignored')
+                return step
+            del s.ctx['pending_attune_id']
         if (t=='quest-result' and (self.plans.get(66996) or {}).get('trial') and
                 ((msg.get('questId')==66996 and msg.get('op')=='hand-over') or (s and 'uniformBefore' in s.ctx))
                 and not _uniform_receipt(self,s,msg)):
@@ -4886,6 +4900,11 @@ class EventFlow:
         s.scenes = [dict(scene=0, flags=SCENE_FLAG_MENU, params=[0])]
         self._play_next(s, step)
 
+    def learn_teleport(self, s, step, aid):
+        step.packets.append(('ActorControlSelf', ip.OP['ActorControlSelf'], ip.actor_control_self(ep.ACS_LEARN_TELEPORT, aid, 1)))
+        step.learned.append(aid)
+        self.attune_notice(s, step, aid)
+
     def attune_notice(self, s, step, aid):
         if s.ctx.pop('attune_cast_id', None) == aid:
             # Never show the teleport tutorial for a shard or repeat it for later destinations.
@@ -4906,8 +4925,7 @@ class EventFlow:
         if msg.get('accepted', True):
             self.mirror.attuned.add(aid)
             if msg.get('newlyAttuned'):
-                step.packets.append(('ActorControlSelf', ip.OP['ActorControlSelf'], ip.actor_control_self(ep.ACS_LEARN_TELEPORT, aid, 1)))
-                self.attune_notice(s, step, aid)
+                self.learn_teleport(s, step, aid)
                 if self.attune_scene is not None:
                     scenes.insert(0, dict(scene=self.attune_scene, flags=0, params=[]))
         else:

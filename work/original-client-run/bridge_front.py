@@ -967,6 +967,11 @@ class BridgeConn(e3.E3):
             table = evf.NpcTable(dict(table.doc, npcs=table.npcs + [issuer]))
         flow = evf.EventFlow(table, plans, self.evmirror, shops,
                              shop_reply=os.environ.get('OF_SHOP_REPLY', 'play'), log=self.L, scene_docs=docs)
+        # The rules link can outlive both a zone and its front connection.
+        owner = getattr(self, 'link', None)
+        if owner is None:
+            owner = self
+        flow._ctx = owner.__dict__.setdefault('_event_contexts', flow._ctx)
         flow.player_id = getattr(self, 'player', 0) or 0
         # Query the current mirror on each conversation, including after an equipment update.
         flow.equipped_item = lambda slot: (getattr(getattr(self, 'inv_mirror', None), 'slots', {})
@@ -1075,6 +1080,8 @@ class BridgeConn(e3.E3):
             if name == 'QuestCompleteList':
                 payload = self._patch_503(payload)     # E17 fly quests (adaptation b) + E19 trait quests (改編), packet only
             self.c.ipc(name, payload, opcode=op)
+        if getattr(step, 'learned', None) and os.environ.get('OF_LOGIN_ATTUNE') == 'acs':
+            self.__dict__.setdefault('_attuned_sent', set()).update(step.learned)
         if any(name == 'EventFinish' for name, _, _ in step.packets) and not (getattr(self, 'evflow', None) is not None and self.evflow.open):
             # only when no event stays open (a repeated Talk finishes the old session and starts a new one in the same step)
             self._conditions_release('after EventFinish %s' % step.finished)
@@ -1850,13 +1857,14 @@ class BridgeConn(e3.E3):
             self._e17_after_result('force-dismount', m)
 
     def r_travel_attuned(self, m):
-        steps = []
-        for a in m.get('ids', []):
-            if 0 <= a < 240:
-                steps += tfl.attune_steps(a)
-        self._tsteps(steps, 'attune (ACS 509) %s' % m.get('ids'))
+        values = m.get('ids')
+        if not isinstance(values, list):
+            return
+        ids = list(dict.fromkeys(a for a in values if type(a) is int and 0 < a < 240))
+        steps = [step for aid in ids for step in tfl.attune_steps(aid)]
+        self._tsteps(steps, 'attune (ACS 509) %s' % ids)
         if os.environ.get('OF_LOGIN_ATTUNE') == 'acs':
-            self.__dict__.setdefault('_attuned_sent', set()).update(m.get('ids', []))
+            self.__dict__.setdefault('_attuned_sent', set()).update(ids)
 
     def _travel_arrived(self):
         """After the client's CT 201 of a travel zone change: ACS 200 ZoneIn (REFERENCE) and LocationDiscovered for the new map.

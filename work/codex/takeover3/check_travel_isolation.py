@@ -195,7 +195,9 @@ def main():
         b.on_rules(dict(state, home=125))
         assert sent == [(507, 125, 0), (509, 9, 1), (509, 125, 1)], sent
         sent.clear()
-        b.r_travel_attuned({'ids': [17]})
+        b.r_travel_attuned({'ids': None})
+        b.r_travel_attuned({'ids': [17, 17, False, True, 0, 240, '3', None, {}]})
+        assert 1 not in b._attuned_sent
         b.on_rules(dict(state, home=125, attuned=[9, 125, 17]))
         assert sent == [(509, 17, 1)], sent
         sent.clear()
