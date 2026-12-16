@@ -174,6 +174,16 @@ check('rows: 66207 / 65856 per-npc with every target NPC once (names verbatim fr
               for q in (66207, 65856))
       and TABLE[66207]['name'] == DEFS[66207]['name'] == '美味的慰勞品' and TABLE[65856]['name'] == '成功的兩面')
 TRIAL = {q: evf.load_json(os.path.join(QDIR, 'trial', '%d.json' % q)) for q in (66207, 65856)}
+for qid, plan in TRIAL.items():
+    row = TABLE[qid]
+    check('valid delivery table %d' % qid, tm._matches(plan, row) and not tm._index({'quests': [row, row]}))
+    for key, value in [('need', 1), ('mode', 'single'), ('counter', row['trades'][0]['itemVar'])]:
+        bad = copy.deepcopy(row)
+        bad['trades'][0][key] = value
+        check('reject %s mismatch %d' % (key, qid), not tm._index({'quests': [bad]}))
+    bad = copy.deepcopy(row)
+    bad['trades'][0]['npcs'][0]['enpc'] = 999999
+    check('refuse wrong delivery target %d' % qid, not tm._matches(plan, bad))
 check('65856 upgraded independently of the 66207 pilot',
       TRIAL[65856]['trial']['cookieBattle'] == 18 and TRIAL[65856]['sceneMapFile'] == 'trial/scenes/65856.json'
       and 'cookieBattle' not in TRIAL[66207]['trial'])

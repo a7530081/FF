@@ -2873,6 +2873,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         // E27-handover (OF_QUEST_TRADE_MULTI=1): per-NPC delivery without early completion for the quests of trade-multi.json
         if (q.Id==66158 && q.IsTrial && (!QuestCatalog.LeafletReady(q) || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
             (p.Seq,npc) is not ((3,1003977) or (4,1004323)))) return (false,"wrong-leaflet-trade",null);
+        // A missing table must not turn a multi-recipient delivery into a single-recipient one.
+        if (TradeMulti.Handles(q))
+            return TradeMulti.On ? TradeMulti.HandOverMulti(q,p,npc) : (false,"trade-multi-off",null);
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.HandOverMulti(q, p, npc);
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);

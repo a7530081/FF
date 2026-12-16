@@ -85,6 +85,15 @@ Check("table_rows_match_the_generated_file_and_66039_has_none", () =>
     True(TradeTable.Load(Path.Combine(tmpRoot, "missing.json")).Rows.Count == 0, "missing file = empty table");
     var bad = Path.Combine(Dir("bad"), "trade-multi.json"); File.WriteAllText(bad, "{\"quests\":[{\"questId\":1}]}");
     True(TradeTable.Load(bad) is { Rows.Count: 0, Issue: not null }, "unreadable file = empty table with an issue");
+    var data=JsonNode.Parse(File.ReadAllText(Path.Combine(project,TradeTable.RelativePath)))!;
+    var rows=data["quests"]!.AsArray();
+    rows.Add(rows[0]!.DeepClone());
+    File.WriteAllText(bad,data.ToJsonString());
+    True(TradeTable.Load(bad) is {Rows.Count:0,Issue:not null},"duplicate row refused");
+    rows.RemoveAt(rows.Count-1);
+    rows.Single(q=>q!["questId"]!.GetValue<int>()==66207)!["trades"]![0]!["need"]=1;
+    File.WriteAllText(bad,data.ToJsonString());
+    True(TradeTable.Load(bad) is {Rows.Count:0,Issue:not null},"early advance refused");
 });
 
 Check("off_no_listed_quest_gets_a_row_and_the_trial_quests_stay_closed_and_unreachable", () =>
@@ -125,6 +134,39 @@ Check("legacy_65839_hand_over_is_identical_with_the_switch_off_and_on", () =>
     Switches(true, true); var on = Walk();
     Eq(off, on, "rules walk");
     True(off.Contains("\"Seq\":255"), "legacy deliver-item still advances (unchanged behaviour of a quest without a row)");
+});
+
+Check("per_npc_missing_or_invalid_table_never_falls_back_to_one_delivery", () =>
+{
+    var rules=new QuestRules(merged);
+    foreach(var id in new[]{66207,65856})
+    {
+        var q=merged.Find(id)!;
+        var row=q.Trade!.Trades.Single();
+        var npc=row.Npcs[0].Enpc;
+        var log=new ClientQuestLog();
+        Switches(true,true);
+        var (p,_)=rules.Accept(log,q,3);
+        if(id==65856) True(rules.Talk(log,q,1002947).Ok);
+        var before=Ser(log);
+        void Reject(QuestDef candidate,string test)
+        {
+            var result=rules.HandOver(log,candidate,npc);
+            True(!result.Ok && result.Entry==null,$"{id} {test} advanced to {p.Seq}");
+            Eq(before,Ser(log),test);
+        }
+        Reject(q with {Trade=null},"missing");
+        Reject(q with {Trade=q.Trade with {QuestId=id+1}},"wrong quest");
+        foreach(var bad in new[]{row with {Need=1},row with {Mode="single"},
+            row with {Npcs=row.Npcs.Skip(1).Append(row.Npcs[1]).ToArray()},
+            row with {Npcs=row.Npcs.Select(n=>n==row.Npcs[0]?n with {PerTrade=0}:n).ToArray()},
+            row with {Npcs=row.Npcs.Select(n=>n==row.Npcs[1]?n with {Enpc=999999}:n).ToArray()}})
+            Reject(q with {Trade=q.Trade with {Trades=[bad]}},"invalid target or count");
+        Switches(false,true);
+        Reject(q,"disabled");
+        Switches(true,false);
+        Reject(q,"handover disabled");
+    }
 });
 
 Check("per_npc_66207_every_order_advances_only_at_the_third_guard", () =>
@@ -313,6 +355,34 @@ Check("host_off_refuses_trade_multi_off_and_keeps_the_answer_shape", () =>
     Switches(true, true);
     var legacyOn = Msg(host, "complete", 65839, ",\"npc\":1001541");
     True(legacyOn.Select(kv => kv.Key).SequenceEqual(OldKeys), "a quest without a row never gets tradeDone");
+});
+
+Check("multi_delivery_replay_and_character_isolation_after_reload", () =>
+{
+    Switches(true,true);
+    var path=Path.Combine(Dir("receipts"),"synthetic.json");
+    var s=Fresh(path,merged,4,66131);
+    True(s.QuestAccept(Op(),66207,1003995).Accepted,"accept");
+    var op=Op();
+    var first=s.QuestHandOver(op,66207,Guards[1]);
+    True(first.Accepted && first.TradeDone is [1004600],"one receipt");
+    s=Reopen(path,merged);
+    var before=Ser(s.GetQuestSnapshot(Op()));
+    Eq(Ser(first),Ser(s.QuestHandOver(op,66207,Guards[1])),"same request after reload");
+    void Refused(Operation request,int npc,string reason)
+    {
+        try { s.QuestHandOver(request,66207,npc); }
+        catch(RuleException ex) when(ex.Code==reason) { return; }
+        throw new Exception($"expected {reason}");
+    }
+    Refused(op,Guards[0],"operation-conflict");
+    Refused(op with { CharacterId="other" },Guards[1],"operation-conflict");
+    Refused(op with { OwnerId="other" },Guards[1],"character-owner-mismatch");
+    Eq(before,Ser(s.GetQuestSnapshot(Op())),"replay and conflicts leave progress unchanged");
+    True(s.QuestHandOver(Op(),66207,Guards[0]).TradeDone is [1004599,1004600],"second distinct recipient");
+    Eq(1,SeqOf(s,66207),"still one left");
+    True(s.QuestHandOver(Op(),66207,Guards[2]).Accepted,"last distinct recipient");
+    Eq(255,SeqOf(s,66207),"ready to report");
 });
 
 Check("host_on_three_deliveries_then_reward_and_the_save_keeps_the_credits", () =>

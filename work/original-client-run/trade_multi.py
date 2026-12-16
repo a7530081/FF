@@ -46,6 +46,40 @@ def ready(plans=None):
     return bool(getattr(plans, 'scenes_new', False)) if plans is not None else os.environ.get(SCENES_NEW) == '1'
 
 
+def _index(doc):
+    rows = {}
+    for q in doc['quests']:
+        qid = q['questId']
+        trades, seeds = q['trades'], q['seeds']
+        counts = {(s['seq'], s['var']): s['count'] for s in seeds}
+        if (type(qid) is not int or qid <= 0 or qid in rows or not trades or
+                len({t['seq'] for t in trades}) != len(trades) or len(counts) != len(seeds) or
+                any(type(x) is not int or not 0 <= x <= 15 for x in counts.values())):
+            return {}
+        for t in trades:
+            need, npcs = t['need'], t['npcs']
+            if (type(need) is not int or not 1 <= need <= 15 or need != len(npcs) or
+                    len({n['enpc'] for n in npcs}) != need or
+                    any(type(n['enpc']) is not int or n['enpc'] <= 0 or type(n['perTrade']) is not int
+                        or not 1 <= n['perTrade'] <= 15 for n in npcs)):
+                return {}
+            if t['mode'] == 'per-npc':
+                if (not t['counter'] or not t['itemVar'] or t['counter'] == t['itemVar'] or
+                        counts.get((t['seq'], t['itemVar'])) != sum(n['perTrade'] for n in npcs)):
+                    return {}
+            elif t['mode'] != 'single' or need != 1:
+                return {}
+        rows[qid] = q
+    return rows
+
+
+def _matches(plan, row):
+    deliveries = {s['seq']: sorted(n['enpcBaseId'] for n in s['targetEnpc'])
+                  for s in plan['steps'] if s['type'] == 'deliver-item'}
+    targets = {t['seq']: sorted(n['enpc'] for n in t['npcs']) for t in row['trades'] if t['mode'] == 'per-npc'}
+    return bool(targets) and targets == deliveries
+
+
 def table(path=None):
     """{quest id: row} of trade-multi.json ({} when missing / unreadable). Cached per path + mtime."""
     p = path or TABLE_PATH
@@ -58,7 +92,7 @@ def table(path=None):
             with open(p, encoding='utf-8') as f:
                 doc = json.load(f)
             _cache.clear()
-            _cache[key] = {int(q['questId']): q for q in doc.get('quests', [])}
+            _cache[key] = _index(doc)
         except (OSError, ValueError, KeyError, TypeError):
             return {}
     return _cache[key]
@@ -86,10 +120,11 @@ def apply(plans, supported=None, log=None):
         log('TRADE-MULTI ignored: needs OF_QUEST_ALLOW_HANDOVER=1 and OF_SCENES_NEW=1')
         return []
     changed = []
-    for qid in sorted(table()):
+    rows = table()
+    for qid in sorted(rows):
         q = plans.quests.get(qid)
         caps = list((q or {}).get('capabilities') or [])
-        if q is None or TOKEN not in caps:
+        if q is None or TOKEN not in caps or not _matches(q, rows[qid]):
             continue
         c = copy.deepcopy(q)
         c['capabilities'] = [x for x in caps if x != TOKEN]

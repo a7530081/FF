@@ -27,6 +27,13 @@ public sealed record TradeRow(int QuestId, IReadOnlyList<TradeStep> Trades, IRea
 {
     public TradeStep? At(int seq) => Trades.FirstOrDefault(t => t.Seq == seq);
     public bool HasPerNpc => Trades.Any(t => t.PerNpc);
+    public bool Valid => QuestId>0 && Trades.Count>0 && Trades.DistinctBy(t=>t.Seq).Count()==Trades.Count &&
+        Seeds.DistinctBy(s=>(s.Seq,s.Var)).Count()==Seeds.Count && Seeds.All(s=>s.Count is >=0 and <=15) &&
+        Trades.All(t=>t.Need is >0 and <=15 && t.Need==t.Npcs.Count &&
+            t.Npcs.DistinctBy(n=>n.Enpc).Count()==t.Need && t.Npcs.All(n=>n.Enpc>0 && n.PerTrade is >0 and <=15) &&
+            (t.PerNpc ? t.Counter!=null && t.ItemVar!=null && t.Counter!=t.ItemVar &&
+                Seeds.Any(s=>s.Seq==t.Seq && s.Var==t.ItemVar && s.Count==t.Npcs.Sum(n=>n.PerTrade))
+                : t.Mode=="single" && t.Need==1));
 }
 
 /// <summary>data/original-client/quests/trade-multi.json, loaded by QuestCatalog.Load (the rows are attached to <see cref="QuestDef.Trade"/>).
@@ -77,11 +84,12 @@ public sealed class TradeTable(IReadOnlyDictionary<int, TradeRow> rows, string? 
                 foreach (var name in trades.SelectMany(t => new[] { t.Counter, t.ItemVar }).Concat(seeds.Select(s => s.Var)))
                     if (name is not null && Array.IndexOf(QuestCatalog.CounterNames, name) < 0) throw new InvalidDataException("unknown counter " + name);
                 var id = q.GetProperty("questId").GetInt32();
-                rows[id] = new TradeRow(id, trades, seeds);
+                var row = new TradeRow(id, trades, seeds);
+                if (!row.Valid || !rows.TryAdd(id,row)) throw new InvalidDataException($"invalid or duplicate trade row {id}");
             }
             return new TradeTable(rows, path);
         }
-        catch (Exception e) when (e is JsonException or InvalidDataException or InvalidOperationException or KeyNotFoundException or FormatException)
+        catch (Exception e) when (e is JsonException or InvalidDataException or InvalidOperationException or KeyNotFoundException or FormatException or IOException or UnauthorizedAccessException)
         {
             return new TradeTable(new Dictionary<int, TradeRow>(), path, e.GetType().Name + ": " + e.Message);
         }
@@ -100,7 +108,7 @@ public static class TradeMulti
     public static bool On => Environment.GetEnvironmentVariable(Switch) == "1" && Environment.GetEnvironmentVariable(HandOverSwitch) == "1";
 
     /// <summary>A quest the legacy (early-completing) HandOver must never serve: it has a per-npc trade row.</summary>
-    public static bool Handles(QuestDef q) => q.Trade?.HasPerNpc == true;
+    public static bool Handles(QuestDef q) => q.Capabilities.Contains(Capability) || q.Trade?.HasPerNpc == true;
 
     /// <summary>Per-NPC delivery (spec A-3.3). Refusals change nothing: not-a-hand-over-step, wrong-npc, already-credited, no-item.
     /// Accepted: the NPC is credited once (QuestProgress.Credited, key = ENpcBase id, never an EObj (base&lt;&lt;32)|instance key), the ToDo
@@ -108,6 +116,10 @@ public static class TradeMulti
     internal static (bool Ok, string? Reason, QuestEntry? Entry) HandOverMulti(QuestDef q, QuestProgress p, int npc)
     {
         if (q.Trade?.At(p.Seq) is not { } row) return (false, "not-a-hand-over-step", null);
+        if (Handles(q) && (q.Trade is not { Valid:true } table || table.QuestId!=q.Id ||
+            table.At(p.Seq) is not { PerNpc:true } trade || q.Step(p.Seq) is not { Type:"deliver-item" } step ||
+            step.TargetNpcs.Count!=trade.Need || !step.TargetNpcs.ToHashSet().SetEquals(trade.Npcs.Select(n=>n.Enpc))))
+            return (false,"invalid-multi-trade",null);
         if (row.Npc(npc) is not { } n) return (false, "wrong-npc", null);
         if (p.Credited?.Contains(npc) == true) return (false, "already-credited", null);
         var have = row.ItemVar is { } iv ? p.Counters.GetValueOrDefault(iv) : n.PerTrade;
