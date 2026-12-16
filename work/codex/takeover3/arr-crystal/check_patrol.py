@@ -580,8 +580,25 @@ def project_sky(evidence,q,raw):
     ids=[v['id'] for v in listeners]
     reward=q['rewards']
     actors=[(a['enpcBaseId'],a['levelRow'],a['territoryId']) for s in steps for a in s['targetEnpc']]
-    if qid==67193:
+    if qid==67194:
         require(actors[0]==(1012097,5864082,478) and steps[1]['seq']==1,'next offer')
+        return
+    if qid==67193:
+        battle,=q['questBattles']
+        field=read(SOURCE.parent/'67193-field/evidence.json')['levels']
+        payment=read(SOURCE.parent/'67193-payment/verified.json')
+        require([(s['seq'],s['type']) for s in steps]==[(0,'accept'),(1,'talk'),(2,'talk'),(255,'report')] and
+                actors==[(1012097,5864082,478),(1012416,5864081,399),(1012418,5860088,399),(1012097,5864082,478)] and
+                (ids[2],ids[3],ids[5],ids[7])==(1012416,2005422,1012418,1012097) and
+                (battle['questBattleId'],battle['territoryIds'],battle['linkedQuest'])==(112,[485],67193),'upland route')
+        require(steps[1]['targetEnpc'][0]['tableRows'][0]['instanceId']==5860084 and
+                steps[1]['areaRows'][0]['levelRow']==5864081 and
+                [(field[k]['actor'],field[k]['territory']) for k in ('5860084','5860158')]==[(1012416,399),(2005422,399)],
+                'upland placement')
+        require(reward['gil']==760 and reward['expFactor']==400 and not reward['items'] and
+                payment['options']==reward['optionalItems'],'upland reward')
+        # The raw talk cannot grant credit in this fixture without a synthetic battle receipt.
+        steps[1]['type']='unresolved'
         return
     require(not reward['items'] or qid==67184,(qid,'items'))
     require(not reward['optionalItems'] or qid>=67191,(qid,'options'))
@@ -647,8 +664,8 @@ def project():
     evidence['visits86']=[p for p in read(SOURCE.parent/'eleven-talks/verified.json')['plans'] if p['Id'] in (67186,67189,67190)]
     evidence['north87']=[p for p in read(SOURCE.parent/'multi-talk/verified.json')['plans'] if p['Id'] in (67187,67188)]
     rows = {}
-    for qid in [*range(67118,67175),*range(67529,67533),*range(67175,67194),67770,67771]:
-        part = 1 if qid <= 67150 else 3 if 67182<=qid<=67193 else 2 if qid<67770 else 4
+    for qid in [*range(67118,67175),*range(67529,67533),*range(67175,67195),67770,67771]:
+        part = 1 if qid <= 67150 else 3 if 67182<=qid<=67194 else 2 if qid<67770 else 4
         q = read(ROOT / BOOK / f'e28-xdef-hw-{part}/{qid}.json')
         raw = read(ROOT / f'data/story/msq/quests/{qid}.json')
         req = q['requirements']
@@ -663,7 +680,7 @@ def project():
         if qid < 67770:
             expected = {67126: [67118], 67133: [67125, 67132], 67157:[67155], 67158:[67155], 67159:[67156,67157,67158],
                         67529:[67174], 67175:[67532]}.get(qid, [qid - 1])
-            require(previous == expected and q['level'] == (58 if 67191<=qid<=67193 else 57 if 67175<=qid<=67190 else 56 if qid>=67172 else 55 if qid>=67169 else 54 if qid>=67155 else 53 if qid>=67150 else 52 if qid>=67145 else 51 if qid>=67135 else 50), ('fork', qid))
+            require(previous == expected and q['level'] == (58 if 67191<=qid<=67194 else 57 if 67175<=qid<=67190 else 56 if qid>=67172 else 55 if qid>=67169 else 54 if qid>=67155 else 53 if qid>=67150 else 52 if qid>=67145 else 51 if qid>=67135 else 50), ('fork', qid))
         reward = q['items']['reward'] if part==3 else q['rewards'] if 67151 <= qid < 67770 else q['items']['rewards']
         if qid==67170:
             item,=reward['items']
@@ -677,7 +694,7 @@ def project():
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if 67184 <= qid <= 67193:
+        if 67184 <= qid <= 67194:
             project_sky(evidence,q,raw)
         elif 67177 <= qid <= 67183:
             project_cloud(evidence,q,raw)
@@ -990,7 +1007,8 @@ def run():
                                           'hw-base/67175-receipt/passproofroute.patch','hw-base/67176-service/ally.patch',
                                           'hw-base/67177-service/change.patch','hw-base/arrival-late/aetherarrival.patch',
                                           'hw-base/67180-watch/watch.patch','hw-base/meetings/meeting-hw.patch',
-                                          'hw-base/67183-service/plan.patch','hw-base/67185-service/sky.patch']:
+                                          'hw-base/67183-service/plan.patch','hw-base/67185-service/sky.patch',
+                                          'hw-base/67193-payment/upland.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -1050,7 +1068,7 @@ def run():
                      'PatrolTalk67.cs.inc','PatrolWyrm.cs.inc','PatrolSongs.cs.inc',
                      'PatrolNorth74.cs.inc','PatrolInn.cs.inc','PatrolInquiry32.cs.inc','PatrolPass75.cs.inc','PatrolAlly.cs.inc',
                      'PatrolChange.cs.inc','PatrolArrival79.cs.inc','PatrolWatch.cs.inc','PatrolMeeting.cs.inc','PatrolTrial83.cs.inc',
-                     'PatrolSky.cs.inc','PatrolVisit86.cs.inc','PatrolNorth87.cs.inc'):
+                     'PatrolSky.cs.inc','PatrolVisit86.cs.inc','PatrolNorth87.cs.inc','PatrolUpland.cs.inc'):
             branch += '\n' + Path(__file__).with_name(part).read_text(encoding='utf8') + '\n'
         anchor = 'foreach(var p in paths){'
         require(text.count(anchor) == 1, 'probe loop')
@@ -1134,14 +1152,14 @@ if(workers<1 || workers>6 || shard<0 || shard>=workers)throw new InvalidDataExce
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 30 continuous synthetic 67120..67192 plus 67529..67532 settlements to 67193 acceptance after seeded 67118/67119')
+        print('PASS 30 continuous synthetic 67120..67193 plus 67529..67532 settlements to 67194 acceptance after seeded 67118/67119')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 80 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67193 and 67529..67532 handoffs')
+        print('PASS 81 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67194 and 67529..67532 handoffs')
     elif not sys.argv[1:]:
         run()
     else:
