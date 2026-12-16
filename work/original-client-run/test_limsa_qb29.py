@@ -78,6 +78,8 @@ def test():
         assert talk(f, site) == [scene], seq
         op, = reply(f, scene, 1)
         assert (op['npc'], op['op']) == (actor, 'complete' if seq == 255 else 'talk')
+        if seq != 255:
+            assert op['seq'] == seq
     for seq, site in ((3,3949676), (3,3949674), (4,3949676), (4,3949673), (5,3949674), (6,3949674)):
         f = flow(seq)
         assert not talk(f, site) and not f.open, (seq, site)
@@ -91,7 +93,7 @@ def test():
     assert not reply(b.evflow, 19, 1) and not b.evflow.open  # Yes before check answer
     for accepted, selection, changed in ((False,1,False), (True,0,False), (True,1,True), (True,1,False)):
         b, check, responses = pending()
-        assert qb.on_rules(b, dict(type='quest-result', op='battle-check', ctx=check['ctx'], accepted=accepted))
+        assert qb.on_rules(b, dict(type='quest-result', op='battle-check', ctx=check['ctx'], questId=Q, accepted=accepted))
         if accepted:
             assert len(responses) == 1
         if changed:

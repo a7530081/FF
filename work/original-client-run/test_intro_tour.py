@@ -730,6 +730,19 @@ for prev, job in ((65644, 3), (65645, 26)):
             again = farm.flow(134).on_scene_return(q, report, 0, [1,choice,11,22])
             check(tag+' duplicate return ignored', not again.rules and not again.packets)
 
+for modern in (False,True):
+    ladder = World(scenes_new=modern,level=10,completed=(66005,))
+    ladder.rules = FarmRules()
+    first, log = ladder.talk(128,npc_target(128,1000972),65933)
+    check('65933 offered after city return', first==[0] and ladder.seq(65933)==255, notes(log))
+    receiver = npc_target(134,1003239)
+    for args in ([0],[1],[1,3317]):
+        opened, log = ladder.talk(134,receiver,65933,lambda *_: args+[0,0])
+        check('65933 retry after %s' % args, opened==[2] and not ladder.rules.claims and ladder.seq(65933)==255)
+    opened, log = ladder.talk(134,receiver,65933,lambda *_:[1,3318,0,0])
+    check('65933 cross-zone reward', opened==[2] and ladder.rules.claims==[(65933,1003239,3318)]
+          and 65933 in ladder.mirror.completed and not ladder.flow(134).open)
+
 # 66001: one shared counter, five distinct talk scenes, no dialogue choice.
 def farmer_flow():
     w = World(level=5, completed=(66079,))

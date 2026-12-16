@@ -1552,7 +1552,7 @@ if(limsaBattleOnly)
                 back29.GetProperty("x").GetDouble()==launch29.X && back29.GetProperty("y").GetDouble()==launch29.Y &&
                 back29.GetProperty("z").GetDouble()==launch29.Z && back29.GetProperty("rot").GetDouble()==launch29.Facing &&
                 host29.Return()==null && host29.Result(outcome29)==null,"QB29 return exactly once");
-            Need(outcome29=="won" && credit29.Quest.Count==2 && credit29.Quest.All(x=>x.Accepted) && Seq29()==6,
+            Need(outcome29=="won" && credit29.Quest.Count==1 && credit29.Quest.All(x=>x.Accepted && x.Entry is {Quest:66005,Seq:6}) && Seq29()==6,
                 $"QB29 {job29} companions={companions29} outcome={outcome29}");
             Yes(s29.QuestTalk(Op(),66005,1002626),"QB29 debrief");
             Yes(s29.QuestTalk(Op(),66005,1002626),"QB29 instructions");

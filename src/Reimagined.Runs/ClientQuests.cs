@@ -1897,7 +1897,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) BattleResult(ClientQuestLog log, QuestDef q, int questBattleId, bool won)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
-        if (q.Id==65981 && q.IsTrial) return (false,"instance-result-required",null);
+        if (q.Id is 65981 or 66005 && q.IsTrial) return (false,"instance-result-required",null);
         if (q.Id==65624) return (false,"marshal-replay-required",null);
         if (q.Id==66992) return (false,"duel-required",null);
         if (q.Id==70057) return (false,"phase-replay-required",null);
@@ -2305,6 +2305,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66005 && q.IsTrial && p.Seq==4) return (false,"instance-result-required",null);
         if (q.Id is >=65957 and <=65960 && q.IsTrial)
         {
             if (!ForkReady(q) || q.Step(p.Seq) is not {Type:"talk"} talk || !talk.TargetNpcs.Contains(npc) ||

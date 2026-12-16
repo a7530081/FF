@@ -471,7 +471,14 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
-            if (b.Def.QuestId==66079)
+            if (b.Def.QuestId==66005 && q is {IsTrial:true})
+            {
+                var answer=runs.BetrayalVictory(op("betrayal-victory"),b.Def.QuestBattleId,b.Launch.Territory,
+                    b.Def.TerritoryTypeId,b.Npc,b.Instance);
+                if (answer.Accepted) applied.Add(answer);
+                else b.Phase=outcome="lost";
+            }
+            else if (b.Def.QuestId==66079)
             {
                 var answer=runs.SteleVictory(op("stele-victory"),b.Def.QuestBattleId,b.Launch.Territory,
                     b.Def.TerritoryTypeId,b.Eobj,b.Instance);

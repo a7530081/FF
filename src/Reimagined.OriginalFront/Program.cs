@@ -4263,7 +4263,7 @@ public static class SelfTest
             bool Send(string op, int npc=1002647, int layout=3949674, int qb=29)
             {
                 var msg=new JsonObject {["type"]="quest-op",["op"]=op,["questId"]=66005,["npc"]=npc,
-                    ["instance"]=layout,["questBattleId"]=qb,["won"]=true,["choice"]=0};
+                    ["instance"]=layout,["questBattleId"]=qb,["won"]=true,["choice"]=0,["seq"]=op=="talk"?Stage():0};
                 return (bool?)JsonSerializer.SerializeToNode(host.Handle(msg))?["accepted"]==true;
             }
             int Stage()=>service.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66005).Seq;
@@ -4281,7 +4281,7 @@ public static class SelfTest
                 check(Send("battle-enter") && instance.Current?.Def is {Cfc:333,TerritoryTypeId:272} &&
                       !Send("battle-enter") && !Send("battle-result") && Stage()==4,"QB29: start with no credit before "+outcome);
                 var result=instance.Result(outcome);
-                check(result.HasValue && result.Value.Quest.Count==(win?2:0) && result.Value.Quest.All(x=>x.Accepted)
+                check(result.HasValue && result.Value.Quest.Count==(win?1:0) && result.Value.Quest.All(x=>x.Accepted && x.Entry is {Quest:66005,Seq:6})
                     && instance.Result("won")==null && instance.Return()!=null && Stage()==(win?6:4),
                     "QB29: single result and return for "+outcome);
             }

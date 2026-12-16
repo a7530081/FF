@@ -495,6 +495,70 @@ foreach (var job in new[]{"MRD","ACN"})
                 route=Reload();
                 Need(route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66005).Seq==4,"QB29 prompt after reload");
                 Console.WriteLine($"PASS QB29 briefing {job} {order} xpAid={before29<9}");
+                // Continue this same character. The field combat itself is exercised by ArrLimsaQB29.
+                int zone29=134;
+                var battle29=new QuestBattleInstanceHost(bindings,routeTable,route,_=>Op(),_=>{},new HashSet<string>())
+                {
+                    DutyOn=()=>true, SourceTerritory=()=>zone29,
+                    EnterWorld=(def,story,comp)=>(null,new QuestBattleSpot(zone29,-34.8364,10.8796,-432.1203,-1.23))
+                };
+                var station29=new StationTrial(new(false,StationTrial.BattleInstance),routeTable,route,_=>Op(),_=>{}){Instance=battle29};
+                var host29=new QuestHost(route,_=>Op(),_=>{},_=>{}){
+                    LimsaBetrayalTrial=true,CurrentTerritory=()=>zone29,
+                    StationBattleEnter=station29.BattleEnter,StationBattleCheck=station29.BattleCheck};
+                bool Send29(string action,int actor=1002647) => (bool)Reply(host29.Handle(new JsonObject{
+                    ["type"]="quest-op",["ctx"]=19L,["questId"]=66005,["op"]=action,["npc"]=actor,
+                    ["questBattleId"]=29,["instance"]=3949674,["choice"]=-1})!)["accepted"]!;
+                int Phase29()=>route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66005).Seq;
+                foreach(var outcome in new[]{"stale","lost","timeout","abandoned","won"})
+                {
+                    Need(Send29("battle-check") && Phase29()==4 && battle29.TakePendingEnter()==null,"check only");
+                    Need(Send29("battle-enter") && (int)Reply(battle29.TakePendingEnter()!)["territory"]! ==272,"enter 272");
+                    if(outcome=="stale") Yes(route.QuestAbandon(Op(),66005),"abandon during QB29");
+                    var result29=battle29.Result(outcome=="stale"?"won":outcome)!.Value;
+                    bool won=outcome=="won";
+                    var expected=outcome=="stale"?"lost":outcome;
+                    Need((string)Reply(result29.State)["outcome"]! ==expected,"QB29 stale victory");
+                    Need(result29.Quest.Count==(won?1:0) && result29.Quest.All(x=>x.Accepted && x.Entry is {Quest:66005,Seq:6}),
+                        "QB29 exposes intermediate journal");
+                    Need(battle29.Result("won")==null,"QB29 duplicate result");
+                    var returned=Reply(battle29.Return()!);
+                    Need((int)returned["returnTerritory"]! ==134 && (string)returned["outcome"]! ==expected
+                        && (double)returned["rot"]! ==-1.23 && battle29.Return()==null,"QB29 return");
+                    if(outcome=="stale")
+                    {
+                        Stage(route.QuestAccept(Op(),66005,1002626),1);
+                        foreach(int n in new[]{1002633,1002645,1002646}) Yes(route.QuestTalk(Op(),66005,n),"restart briefing");
+                        No(route.QuestTalk(Op(),66005,1002647),"no direct talk credit");
+                        No(route.QuestBattleResult(Op(),66005,29,true),"no direct battle credit");
+                    }
+                    Need(Phase29()==(won?6:4),"QB29 journal");
+                }
+                route=Reload();
+                Need(Phase29()==6,"QB29 persisted after battle");
+                var cityHost=new QuestHost(route,_=>Op(),_=>{},_=>{}){LimsaBetrayalTrial=true,CurrentTerritory=()=>zone29};
+                bool Debrief(int seq)=>(bool)Reply(cityHost.Handle(new JsonObject{["type"]="quest-op",["ctx"]=21L,
+                    ["op"]="talk",["questId"]=66005,["npc"]=1002626,["seq"]=seq})!)["accepted"]!;
+                Need(!Debrief(7) && Debrief(6) && !Debrief(6) && Phase29()==7,"no skipped debrief");
+                Need(Debrief(7) && Phase29()==255,"QB29 instructions");
+                bool Report29()=> (bool)Reply(cityHost.Handle(new JsonObject{["type"]="quest-op",["ctx"]=20L,
+                    ["op"]="complete",["questId"]=66005,["npc"]=1000972,["choice"]=-1})!)["accepted"]!;
+                Need(!Report29(),"must return to 128");
+                zone29=128;
+                Need(Report29() && !Report29(),"single city report");
+                route=Reload();
+                Need(route.GetQuestSnapshot(Op()).Completed.Contains(66005),"QB29 completion persisted");
+                Console.WriteLine($"PASS QB29 return {job} {order} level {route.GetQuestSnapshot(Op()).Level}");
+                No(route.QuestAccept(Op(),65933,1003239),"receiver cannot offer ladder");
+                Stage(route.QuestAccept(Op(),65933,1000972),255);
+                route=Reload();
+                No(route.QuestComplete(Op(),65933,1000972,0),"wrong ladder receiver");
+                No(route.QuestComplete(Op(),65933,1003239,-1),"ladder reward missing");
+                Yes(route.QuestComplete(Op(),65933,1003239,variant?3318:3316),"ladder reward");
+                route=Reload();
+                No(route.QuestComplete(Op(),65933,1003239,0),"duplicate ladder reward");
+                Need(route.GetQuestSnapshot(Op()).Completed.Contains(65933),"ladder persisted");
+                Console.WriteLine($"PASS ladder {job} {order}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})

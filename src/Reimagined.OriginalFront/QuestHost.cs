@@ -2546,6 +2546,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
                         "talk" when q==66080 || (q==65950 && npc==1002237) || (q==66005 && npc==1002647) || (q==65665 && npc==1000740) || (q==65983 && npc==1000456) =>
                             new QuestOutcome(name,q,false,"instance-result-required",null,false,false,null,[]),
+                        "talk" when q==66005 && LimsaBetrayalTrial => runs.QuestTalk(op("quest-talk"),q,npc,I("seq")),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
                         "room-arrival" when q is 66053 or 66488 or 66055 or 66057 or 70057 or 70058 && CurrentTerritory!=null =>

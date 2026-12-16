@@ -589,12 +589,16 @@ public sealed partial class RunService
         return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 
-    public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
+    public QuestOutcome QuestTalk(Operation operation, int questId, int npc, int? expectedSeq=null) => store.Mutate(operation,
+        expectedSeq is null ? (object)new { kind = "quest-talk", operation.CharacterId, questId, npc }
+                            : new { kind = "quest-talk", operation.CharacterId, questId, npc, expectedSeq }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+        if (expectedSeq.HasValue && LogOf(career).Active.GetValueOrDefault(questId)?.Seq!=expectedSeq)
+            return Refuse("talk",questId,"stale-talk");
         // 66057 IsQualified: ACTOR5 at SEQ_1 requires both RITEM0 and RITEM1.
         if (questId==66057 && q.IsTrial && npc==1007537 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq==1 &&
             (career.ClientInventory?.Get(InvContainers.Equipped,2)?.ItemId!=6223 ||
@@ -809,6 +813,26 @@ public sealed partial class RunService
         var (ok,reason,entry)=rules.BattleResult(LogOf(career),q,battle,true);
         return ok ? new QuestOutcome("battle-result",id,true,null,entry,false,false,null,[],entry!.Slot)
                   : Refuse("battle-result",id,reason ?? "refused");
+    });
+
+    public QuestOutcome BetrayalVictory(Operation operation,int battle,int launch,int territory,int npc,int site) =>
+        store.Mutate(operation,new {kind="betrayal-victory",operation.CharacterId,battle,launch,territory,npc,site},state =>
+    {
+        const int id=66005;
+        var log=LogOf(Own(state,operation));
+        var catalog=QRules().Catalog;
+        if ((battle,launch,territory,npc,site)!=(29,134,272,1002647,3949674) ||
+            catalog.Find(id) is not {IsTrial:true} q || !catalog.Battles.Served(id) ||
+            !log.Active.TryGetValue(id,out var p) || p.Seq!=4 ||
+            q.Step(4) is not {Type:"talk",TargetNpcs:[1002647]} || q.NextSeq(4)!=5 ||
+            q.Step(5) is not {Type:"quest-battle",QuestBattleId:29} || q.NextSeq(5)!=6 ||
+            q.Step(6) is not {Type:"talk",TargetNpcs:[1002626]} || q.NextSeq(6)!=7 ||
+            q.Step(7) is not {Type:"talk",TargetNpcs:[1002626]} || q.NextSeq(7)!=255)
+            return Refuse("battle-result",id,"wrong-betrayal-instance");
+        QuestRules.Advance(q,p);
+        QuestRules.Advance(q,p);
+        var entry=QuestRules.View(id,p);
+        return new QuestOutcome("battle-result",id,true,null,entry,false,false,null,[],entry.Slot);
     });
 
     // QB35: the stele and the victory belong to a single instance result.
