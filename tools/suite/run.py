@@ -207,6 +207,10 @@ def suites(args, rundir):
         out.append(Suite(key, 'fast', [PY, '-I', '-B', '-X', 'utf8',
                          'work/codex/takeover3/arr-crystal/' + script + '.py', *switches],
                          protects='ARR 2.55 and HW gateway placements, handoff and scene data'))
+    for name, tier, switches in (('hw-patrol-data', 'fast', ['--check']), ('hw-patrol-replay', 'full', [])):
+        out.append(Suite(name, tier, [PY, '-I', '-B', '-X', 'utf8',
+                         'work/codex/takeover3/arr-crystal/check_patrol.py', *switches],
+                         protects='HW branch prerequisites, patrol groups and isolated synthetic handoff'))
     out.append(Suite('arr-status', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/arr-status/recompute.py', '--check'],
                      protects='ARR status and three city station consistency'))
@@ -721,7 +725,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
-    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
+    '@arr-route': ('ArrCities', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'hw-patrol-data', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',
                    'battle-registers', 'py:test_opening*', 'py:test_intro_tour.py', 'py:test_quest*',

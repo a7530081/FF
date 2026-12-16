@@ -1,0 +1,38 @@
+// Test-only prerequisite snapshots. No claims of playing the intermediate quests.
+void VerifyBranches()
+{
+    foreach (var leftFirst in new[]{true,false})
+    {
+        string file = Path.GetFullPath($"branch-{leftFirst}.json");
+        R Reload()
+        {
+            var svc = new R(jobs,file);
+            svc.AttachItems(items, starter);
+            svc.AttachQuests(book);
+            return svc;
+        }
+        void Offer(int id,string? reason=null)
+        {
+            using var svc = Reload();
+            var result = svc.QuestAccept(Op(),id,book.Find(id)!.IssuerNpc);
+            if(result.Accepted!=(reason==null) || result.Reason!=reason)
+                throw new InvalidDataException($"offer {id}: {result.Reason}, expected {reason}");
+        }
+        using(var svc = Reload())
+        {
+            svc.CreateCharacter(Op(),"GLA");
+            svc.BeforeContactChain(Op(),[67118],50);
+        }
+        Offer(67133,"prerequisite");
+        foreach(int first in leftFirst ? new[]{67119,67126} : new[]{67126,67119}) Offer(first);
+        Offer(67119,"already-active");
+        Offer(67126,"already-active");
+        int tail = leftFirst ? 67125 : 67132;
+        using(var svc = Reload()) svc.QuestGrant(Op(),[tail]);
+        Offer(67133,"prerequisite");
+        using(var svc = Reload()) svc.QuestGrant(Op(),[leftFirst ? 67132 : 67125]);
+        Offer(67133);
+        Offer(67133,"already-active");
+    }
+}
+VerifyBranches();
