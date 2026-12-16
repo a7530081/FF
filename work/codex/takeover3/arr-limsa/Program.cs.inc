@@ -15,7 +15,8 @@ public static int Run(string[] args,int offset,int stride,Action<string,QuestCat
     Action<string,QuestCatalog,Func<RunService>,string,int> continueCompany,
     Action<string,QuestCatalog,Func<RunService>,string> continueForest,
     Action<string,QuestCatalog,Func<RunService>,int> continueRescue,
-    Action<string,QuestCatalog,Func<RunService>,int> continueWine)
+    Action<string,QuestCatalog,Func<RunService>,int> continueWine,
+    Action<string,QuestCatalog,Func<RunService>,int> continueToto)
 {
 #endif
 
@@ -389,7 +390,8 @@ foreach (var job in new[]{"MRD","ACN"})
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
             var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
             var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC","OF_MILKROOT","OF_CONTACT",
-                "OF_MUSHROOMS","OF_SUPPLY","OF_QB57","OF_QB57_NAMES","OF_QUEST_TRIAL","OF_TAVERN","OF_KEEPSAKE","OF_WINE"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+                "OF_MUSHROOMS","OF_SUPPLY","OF_QB57","OF_QB57_NAMES","OF_QUEST_TRIAL","OF_TAVERN","OF_KEEPSAKE","OF_WINE",
+                "OF_SURVEY","OF_QB13","OF_DUTY_TOTO_TRIAL"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1367,6 +1369,23 @@ foreach (var job in new[]{"MRD","ACN"})
                 continuation=new {lastCompleted=66273,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=wineLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate"};
                 Console.WriteLine($"PASS continuous wine {job} {order} company={company} through=66273 choice={sample%4}");
+                foreach(var key in new[]{"OF_SURVEY","OF_QB13","OF_DUTY_TOTO_TRIAL"})
+                    Environment.SetEnvironmentVariable(key,"1");
+                int[] totoTrials=[..rescueTrials,66274,69398,66050];
+                Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",totoTrials));
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"toto-"+token),
+                    totoTrials,_=>{}),original);
+                continueToto(job,routeTable,Reload,sample);
+                var afterGift=Reload();
+                var giftLog=afterGift.GetQuestSnapshot(Op());
+                int[] giftIds=[66274,69398,66050,66279];
+                Need(giftLog.Completed.Order().SequenceEqual(wineLog.Completed.Concat(giftIds).Order()) &&
+                    !giftLog.Active.Any(x=>giftIds.Contains(x.Quest)) && QuestRules.InitialCompany(giftLog.Completed)==company,
+                    "gift journal "+job+"/"+order);
+                Need(EquipmentState(afterGift)==gearBefore,"gift equipment changed "+job+"/"+order);
+                continuation=new {lastCompleted=66279,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                    afterLevel=giftLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate"};
+                Console.WriteLine($"PASS continuous gift {job} {order} company={company} through=66279 choice={sample%4} disconnect={sample%8==7}");
 #endif
 
             }

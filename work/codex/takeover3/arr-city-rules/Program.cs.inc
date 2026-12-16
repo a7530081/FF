@@ -955,6 +955,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     Need(manorMaps.RegisterInstance(1045,"w1fa","Ifrit"),"Ifrit terrain");
+    Need(manorMaps.RegisterInstance(1039,"f1r1","Toto-Rak"),"Toto terrain");
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
         IfritRun(job,catalog,reopen);
@@ -973,6 +974,10 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         TavernRun(job,catalog,reopen);
         KeepsakeRun(job,catalog,index,reopen);
         WineRun(job,catalog,index,reopen);
+    },(job,catalog,reopen,index)=>{
+        SurveyRun(job,catalog,index%8,reopen);
+        PursuitRun(job,catalog,reopen);
+        TotoRun(job,catalog,index%8,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2801,11 +2806,17 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
 
 Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit)
 {
+    var hp=issueKit?null:JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!;
+    int Health(string key,int lv)=>hp![key]?.AsArray() is {} row?(int)row[Math.Clamp(lv,1,row.Count)-1]!:1000;
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
         Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
     var world=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[])
-        {ClientLoadingHold=false,AutoAttacks=true,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58?"-"+Op().Id:"")};
+        {ClientLoadingHold=false,AutoAttacks=true,
+         // Continuous characters use the defaults from OriginalFront's field initialization.
+         LevelHealth=issueKit?null:Health,NaturalRegen=!issueKit,OriginalCastMovement=!issueKit,SpecRotations=!issueKit,
+         LegacyFieldLoot=issueKit,CompanionOpenOnPlayerCast=!issueKit,CompanionFormation=!issueKit,
+         EngageSameGround=!issueKit,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58?"-"+Op().Id:"")};
     world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
     const string who="test-character";
     int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
@@ -2860,6 +2871,9 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
             if(seen.Add(view.Wave))
                 Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
+            // Exercise a second targeting policy for the continuous pursuit. Use only visible HP.
+            if(!issueKit && def.QuestBattleId==13)
+                candidates=candidates.OrderBy(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.Health ?? int.MaxValue);
             // The rescue reinforcements start downhill. Approach the high side first.
             var mob=def.QuestBattleId==62
                 ? candidates.OrderByDescending(x=>story.Enemies.Single(e=>e.Param==x.Param).Y).FirstOrDefault()
@@ -2869,7 +2883,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
             var e=story.Enemies.Single(x=>x.Param==mob.Param);
             var position=new System.Numerics.Vector3((float)(live?.X??e.X),(float)(live?.Y??e.Y),(float)(live?.Z??e.Z));
             var collision=arena.Collision;
-            var offset=job=="THM" ? ((tick/300)%4) switch
+            var offset=(job=="THM" || (!issueKit && job=="ACN")) ? ((tick/300)%4) switch
             {
                 0=>new System.Numerics.Vector3(3,0,0), 1=>new System.Numerics.Vector3(0,0,3),
                 2=>new System.Numerics.Vector3(-3,0,0), _=>new System.Numerics.Vector3(0,0,-3)
@@ -2884,7 +2898,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         }
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
-        string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={level} target={target}";
+        string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={(issueKit?level.ToString():"none")} target={target}";
         Console.WriteLine(log);
         Need(outcome!=null && (outcome!="won" || seen.Count==story.Waves.Count && dead==story.Enemies.Count),log);
         tick+=600;
@@ -11551,13 +11565,30 @@ QuestCatalog TotoCatalog(bool chain)
     return cat;
 }
 
-void TotoRun(string job,QuestCatalog cat,int index)
+void CheckSavedReward(RunService service,QuestCatalog catalog,int quest,InventorySnapshot before,int choice=-1)
 {
+    var rewards=catalog.Find(quest)!.Rewards;
+    var after=service.GetInventorySnapshot(Op());
+    Need(after.Gil-before.Gil==rewards.Gil,"saved gil "+quest);
+    var expected=rewards.Items.ToList();
+    if(choice>=0) expected.Add(rewards.OptionalItems[choice]);
+    else Need(rewards.OptionalItems.Count==0,"missing choice "+quest);
+    foreach(int item in expected.Concat(rewards.OptionalItems).Select(x=>x.ItemId).Distinct())
+    {
+        int Count(InventorySnapshot bag)=>bag.Slots.Where(x=>x.ItemId==item).Sum(x=>x.Quantity);
+        Need(Count(after)-Count(before)==expected.Where(x=>x.ItemId==item).Sum(x=>x.Count),
+            $"saved item {quest}/{item} choice={choice}");
+    }
+}
+
+void TotoRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
+{
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66050,issuer=1000590,desk=1146551,contact=1000393,gate=1506869;
     const int cfc=1,territory=1039,nameId=444,placement=3446839,basisId=259;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,24);
-    EquipTrialKit(s,job,24);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,24);
+    if(resume==null) EquipTrialKit(s,job,24);
     int zone=153;
     long tick=0;
     var office=new System.Numerics.Vector3(-165.911f,9.869f,-81.315f);
@@ -11574,7 +11605,7 @@ void TotoRun(string job,QuestCatalog cat,int index)
     var host=NewHost();
     QuestHost Bridge()=>new QuestHost(s,SessionOp,Console.WriteLine){TotoTrial=true,TotoOutsideDuty=()=>host.Active==null,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Bridge();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Bridge();}
+    void Reload(){s=Reopen();bridge=Bridge();}
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
         {["type"]="duty-op",["op"]=name,["cfc"]=cfc,["answer"]=answer,["kind"]="boss-down",["bnpcName"]=nameId},++tick))!;
@@ -11656,10 +11687,12 @@ void TotoRun(string job,QuestCatalog cat,int index)
     Need(!Report(),"remote Toto report");
     feet=office;
     int choice=index%4;
+    var beforeToto=s.GetInventorySnapshot(Op());
     int[] armor=[3057,3060,3062,5825],boots=[3804,3802,3806,5825];
     Need(!Report(4) && !Report(choice,true) && Report(choice) && (long?)reward?["gil"]==3032 &&
         (int?)reward?["items"]?[0]?["item"]==armor[choice] && !Report(),"Toto reward once");
     Reload();
+    CheckSavedReward(s,cat,id,beforeToto,choice);
     Need(Scene("accept",0,issuer,desk,0,quest:66279),"gift offer");
     zone=152;
     feet=new(21.469f,-4.562f,221.79f);
@@ -11668,9 +11701,11 @@ void TotoRun(string job,QuestCatalog cat,int index)
     Need(!Gift() && !Trade(2) && Trade() && !Trade() &&
         !Scene("complete",255,1000576,1146512,3,choice,cancel:true,quest:66279),"gift trade");
     Reload();
+    var beforeGift=s.GetInventorySnapshot(Op());
     Need(!Trade() && Gift() && (long?)reward?["gil"]==1201 && (int?)reward?["items"]?[0]?["item"]==boots[choice] && !Gift(),"gift reward once");
     Reload();
     Need(new[]{66050,66279}.All(s.GetQuestSnapshot(Op()).Completed.Contains),"Toto and gift persisted");
+    CheckSavedReward(s,cat,66279,beforeGift,choice);
     Console.WriteLine($"PASS Toto {job} final, return, scene, report, gift");
 }
 
@@ -11699,14 +11734,15 @@ QuestCatalog PursuitCatalog(bool chain)
     return cat;
 }
 
-void PursuitRun(string job,QuestCatalog cat)
+void PursuitRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=69398,giver=1000590,desk=1146551,guardNpc=1006201,spot=4250811,child=1006203,site=4250774;
     const string actor="test-character";
     int zone=153;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,23);
-    EquipTrialKit(s,job,23);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,23);
+    if(resume==null) EquipTrialKit(s,job,23);
     var terrain=manorMaps.FieldMaps[zone].Collision;
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
@@ -11721,7 +11757,7 @@ void PursuitRun(string job,QuestCatalog cat)
         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
     };
     var bridge=Host();
-    void Reload(){s=Fresh(job,cat,null,true);bridge=Host();}
+    void Reload(){s=Reopen();bridge=Host();}
     QuestEntry Entry()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     int Seq()=>Entry().Seq;
     JsonNode? reward=null;
@@ -11807,7 +11843,7 @@ void PursuitRun(string job,QuestCatalog cat)
                     def.QuestBattleId==13 && story.Enemies.Count==8 && story.Allies.Count==5 &&
                     story.Allies.Select(a=>a.LevelId).Order().SequenceEqual(new long[]{4293097,4293098,4293125,4293126,4293127}) &&
                     story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,4}),"pursuit arena");
-                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null);
                 return (null,new QuestBattleSpot(zone,launch.X,launch.Y,launch.Z,0));
             }
         };
@@ -11830,9 +11866,11 @@ void PursuitRun(string job,QuestCatalog cat)
     }
     Need(!Report(),"remote pursuit report");
     feet=office;
+    var beforePursuit=s.GetInventorySnapshot(Op());
     Need(!Report(true) && Report() && (long?)reward?["gil"]==238 && !Report(),"pursuit reward once");
     Reload();
     Need(!Report() && !Send("accept",0,giver,desk,0),"pursuit durable completion");
+    CheckSavedReward(s,cat,id,beforePursuit);
 }
 
 QuestCatalog SurveyCatalog(bool chain)
@@ -11855,14 +11893,15 @@ QuestCatalog SurveyCatalog(bool chain)
     return cat;
 }
 
-void SurveyRun(string job,QuestCatalog cat,int index)
+void SurveyRun(string job,QuestCatalog cat,int index,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
     const int id=66274,giver=1000590,desk=1146551;
     const string actor="test-character";
     int zone=153;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,23);
-    EquipTrialKit(s,job,23);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,23);
+    if(resume==null) EquipTrialKit(s,job,23);
     var terrain=manorMaps.FieldMaps[zone].Collision;
     System.Numerics.Vector3 Ground(float x,float y,float z)=>
         Reimagined.Server.FieldTerritory.Stand(terrain,new(x,y,z),1.5f,5f)
@@ -11880,7 +11919,7 @@ void SurveyRun(string job,QuestCatalog cat,int index)
         OreActors=()=>field?.QuestMonsters(actor).Select(m=>m.Id)??[]
     };
     var host=Host();
-    void Reload(){s=Fresh(job,cat,null,true);host=Host();}
+    void Reload(){s=Reopen();host=Host();}
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
     int[] scenes=[3,5,6,10,11];
     JsonNode? reward=null;
@@ -11984,6 +12023,7 @@ void SurveyRun(string job,QuestCatalog cat,int index)
         }
     }
     int choice=index%4;
+    var beforeSurvey=s.GetInventorySnapshot(Op());
     int[] rewards=[3347,3345,3343,5825];
     feet=office;
     Need(!Send("complete",choice:4) && !Send("complete",choice:choice,cancel:true) &&
@@ -11991,6 +12031,7 @@ void SurveyRun(string job,QuestCatalog cat,int index)
         !Send("complete",choice:choice),"survey report once");
     Reload();
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"survey persisted");
+    CheckSavedReward(s,cat,id,beforeSurvey,choice);
     Console.WriteLine($"PASS survey {job} {route} five sites, three deaths, reward {rewards[choice]}");
 }
 
