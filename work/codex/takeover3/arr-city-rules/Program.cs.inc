@@ -991,6 +991,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckWindmill(job,order,catalog,reopen);
         CheckCoast(job,catalog,reopen);
         CheckEgg(job,catalog,reopen);
+        CheckDesert(job,order,catalog,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -4807,10 +4808,12 @@ void CheckBray(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"cheese persisted");
 }
 
-void CheckDesert(string job,string order,QuestCatalog trial)
+void CheckDesert(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    RunService ReopenPlain()=>resume==null?Fresh(job,plain,oldTable,true):resume();
     const int npc=1004917;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     foreach(var (id,seq,obj,site,item,wait,spot,level,name,baseId) in new[]{
         (66357,1,2002044,4293183,2000643,2002045,4293184,4293187,1977,1889),
         (66358,2,2002046,4293189,2000645,2002576,4330140,4293190,1978,1890)})
@@ -4818,7 +4821,7 @@ void CheckDesert(string job,string order,QuestCatalog trial)
         List<StoryQuestSpawn> group=[];
         QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
         var host=Host();
-        void Reload(){s=Fresh(job,trial,oldTable,true);host=Host();host.RefreshSpawns();}
+        void Reload(){s=Reopen();host=Host();host.RefreshSpawns();}
         void Check(int expected,int qty)
         {
             var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
@@ -4829,7 +4832,8 @@ void CheckDesert(string job,string order,QuestCatalog trial)
         {
             Check(1,0);
             No(s.QuestInteract(Op(),id,obj,site,eventItem:item),"cannot place before bait kill");
-            Need(host.OnEnemyDefeated(307,"bait").Count==1,"obtain bait");
+            if(resume==null) Need(host.OnEnemyDefeated(307,"bait").Count==1,"obtain bait");
+            else ForestFight(s,job,356,307,(_,_)=>host,false,146);
         }
         Reload();
         Check(seq,1);
@@ -4845,21 +4849,32 @@ void CheckDesert(string job,string order,QuestCatalog trial)
         Need(group.Single() is {TerritoryId:146} target && target.LayoutInstanceId==level &&
             target.BNpcNameId==name && target.BNpcBaseId==baseId,"desert spawn");
         No(s.QuestHandOver(Op(),id,npc),"no item before kill");
-        Need(host.OnEnemyDefeated(name,"wrong").Count==0 &&
-            host.OnEnemyDefeated(name,"event","q"+group.Single().Key+".1").Count==1 && group.Count==0,"desert kill");
+        Need(host.OnEnemyDefeated(name,"wrong").Count==0,"ambient desert kill");
+        if(resume!=null) CoastFieldDeath(s,job,host,group.Single());
+        else Need(host.OnEnemyDefeated(name,"event","q"+group.Single().Key+".1").Count==1,"desert kill");
+        Need(group.Count==0,"desert spawn removed");
         Reload();
         Check(255,1);
         No(s.QuestComplete(Op(),id,npc,0),"must trade first");
         Yes(s.QuestHandOver(Op(),id,npc),"desert trade");
-        Yes(s.QuestComplete(Op(),id,npc,"agm".IndexOf(order[0])),"desert choice");
+        var before=s.GetInventorySnapshot(Op());
+        int choice="agm".IndexOf(order[0]);
+        Yes(s.QuestComplete(Op(),id,npc,choice),"desert choice");
+        Reload();
+        CheckSavedReward(s,trial,id,before,choice);
+        No(s.QuestComplete(Op(),id,npc,choice),"duplicate desert reward");
     }
-    s=Fresh(job,plain,oldTable,true);
+    s=ReopenPlain();
     Yes(s.QuestAccept(Op(),66367,npc),"wine offer");
     Need(s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66367).Counters["UI8BH"]==1,"one wine");
     No(s.QuestComplete(Op(),66367,1006266,0),"must hand wine over");
     Yes(s.QuestHandOver(Op(),66367,1006266),"wine trade");
+    var priorWine=s.GetInventorySnapshot(Op());
     Yes(s.QuestComplete(Op(),66367,1006266,0),"wine report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66367),"wine persisted");
+    s=ReopenPlain();
+    CheckSavedReward(s,trial,66367,priorWine,0);
+    No(s.QuestComplete(Op(),66367,1006266,0),"duplicate wine reward");
+    Need(ReopenPlain().GetQuestSnapshot(Op()).Completed.Contains(66367),"wine persisted");
 }
 
 void CoastFieldDeath(RunService s,string job,QuestHost originalHost,StoryQuestSpawn spawn)
@@ -6218,7 +6233,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
     // These four legacy probes trust the field event. Do not send a synthetic death before combat.
-    if(q is not (66345 or 66346 or 66348 or 69401))
+    if(q is not (66345 or 66346 or 66348 or 66357 or 66358 or 69401))
     {
         No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
         Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
