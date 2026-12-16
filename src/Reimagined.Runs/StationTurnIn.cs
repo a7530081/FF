@@ -1,6 +1,6 @@
 namespace Reimagined.Runs;
 
-// No host binding or inventory mutation. These values only filter an observed, owned attempt.
+// Optional quest definition projection and evidence checks. No inventory mutation here.
 public static class StationTurnIn
 {
     public sealed record Trade(int Quest,int Stage,int Scene,int Actor,long Attempt,int[] Items,int[] Amounts,
@@ -8,6 +8,7 @@ public static class StationTurnIn
     public static bool Report65948(int actor,int stage,int scene,bool? finished,bool? accepted,bool enabled=false)
         => enabled && actor==1002274 && stage==255 && scene==100 && finished==true && accepted==true;
 
+    public static bool LimsaTools => Environment.GetEnvironmentVariable("OF_LIMSA_TOOLS")=="1";
     public static QuestDef Project66004(QuestDef q,bool enabled=false)
     {
         if(!enabled || q.Id!=66004)return q;

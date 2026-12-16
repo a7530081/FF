@@ -448,6 +448,39 @@ b = bridge(138, active=[(65938, 255)], level=10)
 talk(b, obj(NPC[138][1003244]['instanceId']), 65938)
 check('65938 on: 利爾夫 plays trade scene 6 first (initiator OPEN, labelled candidate)', plays(b) == [6])
 
+# 66004: replay the adjacent soil trade shape with the item/amount from GetNpcTradeItemInfo.
+env(SCENES_NEW='1', QUEST_ALLOW_HANDOVER='1', QUEST_VARS='1', LIMSA_TOOLS='1')
+for decision in ('cancel','refuse','confirm'):
+    b = bridge(134,active=[(66004,2)],level=8)
+    b.evmirror.apply_entry(entry(66004,2,counters={'UI8BH':3}))
+    talk(b,obj(NPC[134][1002631]['instanceId']),66004)
+    check('66004 starts trade at the tool receiver',plays(b)==[1],plays(b))
+    if decision=='cancel':
+        ret(b,66004,1,[0,0])
+        check('66004 cancelled without a handover',not ops(b) and not b.evflow.open)
+        continue
+    b._events_client(702,ep.encode_client(702,(66004,1,0,[1,2000348,3,0,0,0])))
+    request,=ops(b)
+    check('66004 handover evidence', (request['op'],request['seq'],request['npc'],request['raw'])==
+          ('hand-over',2,1002631,[1,2000348,3,0]) and
+          [x['eventItemId'] for x in request['items']]==[2000348],request)
+    if decision=='refuse':
+        answer(b,accepted=False,reason='invalid-farm-tools')
+        check('66004 refusal retains the trade stage',plays(b)==[1] and not b.evflow.open and b.evmirror.active[66004]['seq']==2)
+        continue
+    answer(b,entry=entry(66004,255))
+    check('66004 dialogue follows confirmation',plays(b)==[1,2])
+    ret(b,66004,2,[0,0])
+    check('66004 no extra credit after dialogue',len(ops(b))==1 and not b.evflow.open)
+    talk(b,obj(NPC[134][1002626]['instanceId']),66004)
+    ret(b,66004,4,[1,0,0])
+    check('66004 no reward without explicit choice',len(ops(b))==1 and not b.evflow.open)
+    talk(b,obj(NPC[134][1002626]['instanceId']),66004)
+    ret(b,66004,4,[1,1751,0,0])
+    check('66004 report goes to the issuer of 66005',plays(b)==[1,2,4,4] and
+          [(x['op'],x['npc'],x.get('choice')) for x in ops(b)]==[('hand-over',1002631,None),('complete',1002626,1751)],ops(b))
+
+os.environ.pop('OF_LIMSA_TOOLS',None)
 env()
 check('no project data file was changed by the checks', all(sha(p) == HASH_BEFORE[p] for p in WATCH))
 n = len(R)

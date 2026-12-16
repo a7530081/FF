@@ -1987,6 +1987,18 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal Func<IEnumerable<string>>? ShipPartActors { get; init; }
     internal bool LimsaBetrayalTrial { get; init; }
     // The entire rescue chain stays in Middle La Noscea. Never trust a zone supplied by the request.
+    private static bool FarmToolTrade(JsonObject m,int npc)
+    {
+        static bool Is(JsonNode? node,int expected) =>
+            node is JsonValue value && value.TryGetValue<int>(out var n) && n==expected;
+        return npc==1002631 && Is(m["seq"],2) &&
+            m["items"] is JsonArray {Count:1} items && items[0] is JsonObject row &&
+            Is(row["eventItemId"],2000348) && (row["count"] is null || Is(row["count"],3)) &&
+            m["raw"] is JsonArray {Count:3 or 4} raw && Is(raw[0],1) && Is(raw[1],2000348) && Is(raw[2],3)
+            && (raw.Count==3 || Is(raw[3],0)) &&
+            (m["cancelled"] is null || m["cancelled"] is JsonValue flag && flag.TryGetValue<bool>(out var cancelled) && !cancelled);
+    }
+
     private static bool RescueTrade(JsonObject m,int npc)
     {
         static int Int(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1;
@@ -2517,6 +2529,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"wrong-betrayal-zone",null,false,false,null,[]),
                         _ when OutsideRescueZone(LimsaRescueTrial, q, name, CurrentTerritory) =>
                             new QuestOutcome(name, q, false, "wrong-rescue-zone", null, false, false, null, []),
+                        "hand-over" when q==66004 && StationTurnIn.LimsaTools &&
+                            (CurrentTerritory?.Invoke()!=134 || !FarmToolTrade(m,npc)) =>
+                            new QuestOutcome(name,q,false,"invalid-farm-tools",null,false,false,null,[]),
                         "hand-over" when q==66002 && LimsaRescueTrial && !RescueTrade(m,npc) =>
                             new QuestOutcome(name,q,false,"invalid-rescue-trade",null,false,false,null,[]),
                         "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),

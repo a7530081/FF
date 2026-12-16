@@ -457,7 +457,8 @@ public sealed class QuestCatalog
         var alias = new Dictionary<int, HashSet<int>>();
         if (root.TryGetProperty("aliases", out var a))
             foreach (var p in a.EnumerateObject()) alias[int.Parse(p.Name)] = p.Value.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
-        var cat = new QuestCatalog(defs, alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(originalPath ?? playableJsonPath)) };   // E28 qb-entry-ct9003
+        bool limsaTools=StationTurnIn.LimsaTools;
+        var cat = new QuestCatalog(defs.Select(q=>StationTurnIn.Project66004(q,limsaTools)), alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(originalPath ?? playableJsonPath)) };   // E28 qb-entry-ct9003
         var expPath = Path.Combine(dataDir, "quest-exp.json");
         if (File.Exists(expPath))
         {
@@ -3036,6 +3037,14 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             return (false,"egg-required",null);
         if (q.Bait!=null && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"coast-item-required",null);
+        if (q.Id==66004 && q.Step(1)?.Qty==3)
+        {
+            if (p.Seq!=2 || npc!=1002631 || p.Counters.GetValueOrDefault("UI8BH")!=3)
+                return (false,"three-tools-required",null);
+            Advance(q,p);
+            p.Counters["UI8BH"]=0;
+            return (true,null,View(q.Id,p));
+        }
         // Reopening after a cancelled reward acknowledges the same trade without a second debit.
         if ((ReportTrades && st.ReportTradeNpc == npc && npc > 0) ||
             (p.EnvoyAcceptance is not null && st.Type == "report")) p.ReportTradeConfirmed = npc;
@@ -3091,12 +3100,16 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             }
             if (!changed) continue;
             var advanced = false;
+            // SubSea056: two names share AL. One tool per credited defeat is an opt-in assumption.
+            bool tools=qid==66004 && p.Seq==1 && st.Qty==3;
+            if (tools) p.Counters["UI8BH"]=p.Counters["UI8AL"];
             if (KillStepDone(q, st, p) || K1Done(st, p))
             {
                 // 69390 uses the same nibble for collected items and the report trade.
                 var collected = qid==69390 && ReportTrades ? p.Counters.GetValueOrDefault("UI8BH") : 0;
                 Advance(q, p);
                 if (qid==69390 && ReportTrades && p.Seq==255) p.Counters["UI8BH"]=collected;
+                if (tools && p.Seq==2) p.Counters["UI8BH"]=3;
                 advanced = true;
             }
             res.Add((qid, View(qid, p), advanced));

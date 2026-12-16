@@ -3022,9 +3022,10 @@ class EventFlow:
             if 'farmer_scene' in s.ctx and (scene != s.ctx['farmer_scene'] or params):
                 self._finish(s,step,result=0)
                 return step
-            # Both farm reports return a confirmation and a chosen item before the quest tail.
+            # Farm reports return a confirmation and a chosen item before the quest tail.
             # Neither renderer may substitute item zero for a missing selection.
-            if (handler, scene) in ((65998, 2), (65999, 1)):
+            if ((handler, scene) in ((65998, 2), (65999, 1)) or
+                    ((handler, scene) == (66004, 4) and os.environ.get('OF_LIMSA_TOOLS') == '1')):
                 options = self.plans.get(handler)['rewards']['optionalItems']
                 if (len(params) != 2 or any(type(x) is not int for x in params)
                         or params[0] != 1 or not (0 <= params[1] < len(options)

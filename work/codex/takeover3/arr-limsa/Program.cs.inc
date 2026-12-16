@@ -26,7 +26,9 @@ var skills = JobData.LoadManifest(Path.Combine(root, "data/jobs"));
 var towns = OpeningData.Load(root).ToDictionary(t => t.OpeningTerritory, t => t.CityTerritory);
 var original = Path.Combine(root, "data/original-client/quests/playable.json");
 Environment.SetEnvironmentVariable("OF_QB35",null);
+Environment.SetEnvironmentVariable("OF_LIMSA_TOOLS",null);
 var plain = QuestCatalog.Load(original);
+Need(plain.Find(66004)!.Step(1)!.Kills.All(k=>k.Qty==2),"legacy threshold changed");
 var oldTable = IntroTourTable.Load(root);
 var candidate = IntroTourTable.Load(root, acnTrial:true);
 foreach (var key in new[]{"OF_QUEST_INTRO","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"})
@@ -361,13 +363,13 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
                 var staged=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"rescue-"+token),
-                    variant ? [65643,66002,66003] : [65643,65645,66002,66003], _=>{});
+                    variant ? [65643,66002,66003,66005] : [65643,65645,66002,66003,66005], _=>{});
                 var routeTable=QuestCatalog.LoadTrial(staged,original);
                 Need(routeTable.Find(66002)?.IsTrial==true && routeTable.Find(66003)?.IsTrial==true,"rescue trial");
                 RunService Reload()=>Fresh(job,routeTable,variant?oldTable:candidate,true);
@@ -440,6 +442,59 @@ foreach (var job in new[]{"MRD","ACN"})
                 No(route.QuestComplete(Op(),66003,1002631,0),"repeat soil reward");
                 Need(new[]{66001,66002,66003}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"missing chain");
                 Console.WriteLine($"PASS rescue and soil {job} {order}");
+                const int tools=66004;
+                Stage(route.QuestAccept(Op(),tools,1002631),1);
+                Need(!route.QuestKill(Op(),419).Any(x=>x.Quest==tools),"unrelated kill");
+                int[] pirates=order switch {
+                    "agm"=>[418,418,418],"amg"=>[421,421,421],"gam"=>[421,418,421],
+                    "gma"=>[418,421,418],"mag"=>[418,418,421],_=>[421,421,418]};
+                for(int i=0;i<3;i++)
+                {
+                    No(route.QuestHandOver(Op(),tools,1002631),"early tools");
+                    var kill=Op();
+                    var credit=route.QuestKill(kill,pirates[i]).Single(x=>x.Quest==tools);
+                    route.QuestKill(kill,pirates[i]);
+                    route=Reload();
+                    var journal=route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==tools);
+                    Need(credit.Seq==journal.Seq && journal.Seq==(i==2?2:1),"tools advanced before three");
+                    Need(journal.Counters.GetValueOrDefault("UI8AL")==(i==2?0:i+1)
+                         && journal.Counters.GetValueOrDefault("UI8BH")==i+1,"tools AL/BH after kill "+(i+1));
+                }
+                Need(!route.QuestKill(Op(),418).Any(x=>x.Quest==tools),"surplus tools");
+                bool Deliver(int amount=3,int item=2000348,int confirm=1,int zone=134)
+                {
+                    var host=new QuestHost(route,_=>Op(),_=>{},_=>{}){CurrentTerritory=()=>zone};
+                    return (bool)Reply(host.Handle(new JsonObject{
+                        ["type"]="quest-op",["ctx"]=4L,["op"]="hand-over",["questId"]=tools,["seq"]=2,
+                        ["npc"]=1002631,["raw"]=new JsonArray(confirm,item,amount,0),
+                        ["items"]=new JsonArray(new JsonObject{["eventItemId"]=2000348})})!)["accepted"]!;
+                }
+                Need(!Deliver(2) && !Deliver(item:2000347) && !Deliver(confirm:0) && !Deliver(zone:135),"invalid tool trade");
+                No(route.QuestComplete(Op(),tools,1002626,0),"report before delivery");
+                Need(Deliver(),"deliver three tools");
+                route=Reload();
+                var reported=route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==tools);
+                Need(reported.Seq==255 && reported.Counters.GetValueOrDefault("UI8BH")==0 && !Deliver(),"single debit");
+                No(route.QuestComplete(Op(),tools,1002626,-1),"missing tool reward choice");
+                Yes(route.QuestComplete(Op(),tools,1002626,variant?1751:2144),"farm tools report");
+                route=Reload();
+                No(route.QuestComplete(Op(),tools,1002626,0),"duplicate tools report");
+                Console.WriteLine($"PASS tools {job} {order} level {route.GetQuestSnapshot(Op()).Level}");
+                Need(routeTable.Find(66005)?.IsTrial==true,"missing QB29");
+                int before29=route.GetQuestSnapshot(Op()).Level;
+                if(before29<9)
+                {
+                    Need(route.QuestAccept(Op(),66005,1002626).Reason=="level","only level should block QB29");
+                    // Synthetic field kills above give no combat XP. Do not grant quest prerequisites.
+                    route.GrantCareerExperience(Op(),job,Enumerable.Range(before29,9-before29).Sum(RunService.CareerExperienceToNext));
+                }
+                Stage(route.QuestAccept(Op(),66005,1002626),1);
+                Stage(route.QuestTalk(Op(),66005,1002633),2);
+                Stage(route.QuestTalk(Op(),66005,1002645),3);
+                Stage(route.QuestTalk(Op(),66005,1002646),4);
+                route=Reload();
+                Need(route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66005).Seq==4,"QB29 prompt after reload");
+                Console.WriteLine($"PASS QB29 briefing {job} {order} xpAid={before29<9}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
