@@ -56,7 +56,7 @@ def ret(f, scene, *values, status=0):
 
 def answer(f, op, accepted, update=None):
     return f.on_rules(dict(type='quest-result', ctx=op['ctx'], questId=Q, op=op['op'],
-                           accepted=accepted, entry=update, cleared=False, updated=[]))
+                           accepted=accepted, entry=update, slot=0 if accepted else -1, cleared=False, updated=[]))
 
 
 def interact(f, base, site):
@@ -114,8 +114,8 @@ def test():
     assert not scenes(bad) and not bad.rules and not f.open
     f = flow(3,TRADE[:-1])
     assert not scenes(talk(f,3781814)) and not f.open
+    f = flow(3,TRADE)
     for approved in (None,False,True):
-        f = flow(3,TRADE)
         assert scenes(talk(f,3781814))==[21]
         s = ret(f,21,int(approved is not None))
         assert not scenes(s)
@@ -126,13 +126,40 @@ def test():
         assert (op['op'],op['seq'],op['npc'],op['instance'],op['scene'],op['result']) == (
             'hand-over',3,1002456,3781814,21,1)
         assert [(i['eventItemId'],i['count']) for i in op['items']] == [(2000222,1),(2000223,1),(2000224,1)]
+        if approved:
+            receipt = dict(type='quest-result', ctx=op['ctx'], questId=Q, op='hand-over', slot=0,
+                           accepted=True, entry=entry(255), cleared=False, updated=[])
+            for change in (dict(ctx=op['ctx']-1),dict(op='talk'),dict(accepted=1),dict(slot=2),
+                           dict(entry=entry(3,TRADE)),dict(entry=entry(255,TRADE)),
+                           dict(entry=dict(entry(255),slot=2)),dict(cleared=True)):
+                ignored=f.on_rules(dict(receipt,**change))
+                assert not scenes(ignored) and not ignored.rules and f.open, change
+                assert f.mirror.active[Q]['seq']==3 and f.mirror.active[Q]['vars'][1:3]==[17,16], change
         assert scenes(answer(f,op,approved,entry(255) if approved else None)) == ([22] if approved else [])
         if approved:
             assert not ret(f,22).rules
+            assert not scenes(f.on_rules(dict(receipt,entry=entry(3,TRADE))))
+            assert f.mirror.active[Q]['seq']==255
         assert not f.open
     f = flow(255)
     assert scenes(talk(f,3766680))==[24]
     assert ret(f,24,1).rules[0]['op']=='complete'
+    with patch.dict(os.environ, {'OF_QUEST_TRIAL':'65951,65949'}):
+        f = flow()
+        f.mirror.completed.add(Q)
+        f.mirror.apply_entry(dict(slot=0,quest=65949,seq=255,vars=[0]*6))
+        for values in ((0,), (1,), (1,4), (1,99999), (1,0,1)):
+            assert scenes(f.on_talk((1<<32)|3766655,65949)) == [12]
+            assert not f.on_scene_return(65949,12,0,[*values,0,0]).rules and not f.open
+        for pick in (0,1,2,3,1753,2146,9186,5824):
+            f = flow()
+            f.mirror.completed.add(Q)
+            f.mirror.apply_entry(dict(slot=0,quest=65949,seq=255,vars=[0]*6))
+            assert scenes(f.on_talk((1<<32)|3766655,65949)) == [12]
+            result=f.on_scene_return(65949,12,0,[1,pick,0,0])
+            assert [(m['op'],m['choice']) for m in result.rules]==[('complete',pick)], result.rules
+            assert not f.on_scene_return(65949,12,0,[1,pick,0,0]).rules
+    print('PASS 65949 cancel, missing or invalid choice, explicit indices and item IDs')
     print('PASS 65951 trial gates, three ambushes and pickups in six orders, retry, duplicate, all-part trade and report')
 
 

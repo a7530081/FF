@@ -363,13 +363,13 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
                 var staged=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"rescue-"+token),
-                    variant ? [65643,66002,66003,66005,65938,65939] : [65643,65645,66002,66003,66005,65938,65939], _=>{});
+                    variant ? [65643,66002,66003,66005,65938,65939,65951,65949] : [65643,65645,66002,66003,66005,65938,65939,65951,65949], _=>{});
                 var routeTable=QuestCatalog.LoadTrial(staged,original);
                 Need(routeTable.Find(66002)?.IsTrial==true && routeTable.Find(66003)?.IsTrial==true,"rescue trial");
                 RunService Reload()=>Fresh(job,routeTable,variant?oldTable:candidate,true);
@@ -641,6 +641,84 @@ foreach (var job in new[]{"MRD","ACN"})
                 route=Reload();
                 Need(new[]{65939,65942,65948}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"lost shipyard");
                 Console.WriteLine($"PASS 65939 through 65948 {job} {order}");
+                Need(routeTable.Find(65951) is {ShipParts:true},"missing ship trial");
+                Stage(route.QuestAccept(Op(),65951,1002274),1);
+                Stage(route.QuestTalk(Op(),65951,1002456),2);
+                coast=135;
+                QuestHost ShipHost()
+                {
+                    route=Reload();
+                    actors=[];
+                    return new QuestHost(route,_=>Op(),_=>{},_=>{}) {
+                        StationEventEnemies=true,ShipPartsTrial=true,CurrentTerritory=()=>coast,
+                        FieldPosition=()=>feet,ShipPartActors=()=>actors};
+                }
+                var yard=ShipHost();
+                bool ShipOp(JsonObject request)
+                {
+                    var answer=Reply(yard.Handle(request) ?? throw new InvalidDataException("no shipyard reply"));
+                    bool ok=(bool)answer["accepted"]!;
+                    if(ok && (string?)request["op"]=="hand-over")
+                    {
+                        var delivery=answer["entry"]!;
+                        var vars=delivery["vars"]!.AsArray();
+                        Need((int)answer["slot"]! == (int)delivery["slot"]! && (int)delivery["quest"]! ==65951 &&
+                            (int)delivery["seq"]! ==255 && vars.Count==6 && (int)vars[1]! ==0 && (int)vars[2]! ==0 &&
+                            !(bool)answer["cleared"]! && !(bool)answer["completeFlag"]! && answer["updated"]!.AsArray().Count==0,
+                            "ship receipt shape");
+                    }
+                    return ok;
+                }
+                var parts=new (int site,int guard,System.Numerics.Vector3 spot)[]{
+                    (3781818,3781826,new(-145.0947f,1.072f,709.1324f)),
+                    (3781824,3781831,new(-185.6821f,-.1174f,694.6738f)),
+                    (3781825,3781834,new(-168.8411f,1.9741f,659.327f))};
+                foreach(char key in order)
+                {
+                    int index="agm".IndexOf(key);
+                    var part=parts[index];
+                    feet=part.spot;
+                    bool Touch()=>ShipOp(new JsonObject {["type"]="quest-op",["questId"]=65951,
+                        ["op"]="interact",["seq"]=2,["eobj"]=2000769+index,["instance"]=part.site});
+                    Need(Touch(),"trigger guard "+key);
+                    yard=ShipHost();
+                    Need(route.QuestFieldSpawns(Op()).Single(x=>x.QuestId==65951).LayoutInstanceId==part.guard &&
+                        !Touch(),"guard pending after reload");
+                    string guardId=$"qq65951.2.{part.guard}.1";
+                    Need(yard.OnEnemyDefeated(570,"absent"+key,guardId).Count==0,"absent guard");
+                    actors=[guardId];
+                    Need(yard.OnEnemyDefeated(570,"guard"+key,guardId).Count==1 &&
+                        yard.OnEnemyDefeated(570,"duplicate"+key,guardId).Count==0,"single guard credit");
+                    yard=ShipHost();
+                    Need(!route.QuestFieldSpawns(Op()).Any(x=>x.QuestId==65951) && Touch() && !Touch(),"single pickup after reload");
+                }
+                feet=new(-94.865f,2.371f,734.303f);
+                bool DeliverParts(bool cancel)=>ShipOp(new JsonObject {["type"]="quest-op",["questId"]=65951,
+                    ["op"]="hand-over",["seq"]=3,["npc"]=1002456,["instance"]=3781814,["scene"]=21,
+                    ["cancelled"]=cancel,["result"]=1,["items"]=new JsonArray(Enumerable.Range(2000222,3)
+                        .Select(id=>new JsonObject {["eventItemId"]=id,["count"]=1}).ToArray())});
+                Need(!DeliverParts(true),"cancel ship trade");
+                yard=ShipHost();
+                Need(DeliverParts(false) && !DeliverParts(false),"single ship trade");
+                yard=ShipHost();
+                Yes(route.QuestComplete(Op(),65951,1002238,0),"ship reward");
+                Stage(route.QuestAccept(Op(),65949,1002238),1);
+                No(route.QuestTalk(Op(),65949,1002240),"out of order");
+                Stage(route.QuestTalk(Op(),65949,1002237),2);
+                Stage(route.QuestTalk(Op(),65949,1002240),3);
+                Stage(route.QuestTalk(Op(),65949,1002463),255);
+                yard=ShipHost();
+                bool ShipReward(JsonNode? pick)
+                {
+                    var req=new JsonObject {["type"]="quest-op",["questId"]=65949,["op"]="complete",["npc"]=1002237,["seq"]=255};
+                    if(pick!=null)req["choice"]=pick;
+                    return ShipOp(req);
+                }
+                Need(!ShipReward(null) && !ShipReward("0") && !ShipReward(4),"no implicit shipyard choice");
+                Need(ShipReward(variant?2146:0) && !ShipReward(0),"single shipyard reward");
+                route=Reload();
+                Need(new[]{65951,65949}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"lost ship parts route");
+                Console.WriteLine($"PASS 65951 through 65949 {job} {order}");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})

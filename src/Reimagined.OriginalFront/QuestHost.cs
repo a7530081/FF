@@ -2472,9 +2472,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         _ when q==65939 && lighthouseTrial && name is "accept" or "talk" or "complete" &&
                             CurrentTerritory?.Invoke()!=(name=="complete" ? 128 : 138) =>
                             new QuestOutcome(name,q,false,"wrong-lighthouse-zone",null,false,false,null,[]),
-                        "complete" when q==65939 && lighthouseTrial &&
-                            (m["choice"] is not JsonValue lightChoice || !lightChoice.TryGetValue<int>(out _)) =>
-                            new QuestOutcome(name,q,false,"missing-lighthouse-choice",null,false,false,null,[]),
+                        "complete" when (q==65949 || q==65939 && lighthouseTrial) &&
+                            (m["choice"] is not JsonValue selected || !selected.TryGetValue<int>(out _)) =>
+                            new QuestOutcome(name,q,false,q==65949 ? "missing-shipyard-choice" : "missing-lighthouse-choice",null,false,false,null,[]),
                         "interact" or "hand-over" when q==65939 && lighthouseTrial => LighthouseAction(m,name),
                         _ when q==66196 && name is "accept" or "talk" or "complete" &&
                             ((bool?)m["cancelled"]==true || (name,I("seq"),CurrentTerritory?.Invoke(),npc,I("instance"),I("scene")) is not
