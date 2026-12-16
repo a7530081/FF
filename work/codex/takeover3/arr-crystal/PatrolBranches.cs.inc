@@ -27,6 +27,16 @@ void VerifyBranches()
         foreach(int first in leftFirst ? new[]{67119,67126} : new[]{67126,67119}) Offer(first);
         Offer(67119,"already-active");
         Offer(67126,"already-active");
+        Offer(67127,"prerequisite");
+        long balance;
+        using(var svc = Reload()) balance=svc.GetInventorySnapshot(Op()).Gil;
+        VerifyGate(Reload,67126,leftFirst?1:2,-1);
+        using(var svc = Reload())
+            if(svc.GetInventorySnapshot(Op()).Gil-balance!=517)
+                throw new InvalidDataException("67126 persisted payout");
+        Offer(67126,"already-completed");
+        Offer(67119,"already-active");
+        Offer(67127);
         int tail = leftFirst ? 67125 : 67132;
         using(var svc = Reload()) svc.QuestGrant(Op(),[tail]);
         Offer(67133,"prerequisite");
