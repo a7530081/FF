@@ -1,9 +1,19 @@
+#if ARR_COMBINED
+#define ARR_SUITE
+#endif
 // Isolated rules experiment, derived from QuestTrial.Checks and IntroTour.Checks.
-// One synthetic character per permutation. No grants, no event or scene simulation.
+// One synthetic character per permutation. Earlier suite segments use XP assistance and synthetic outcomes.
 using Reimagined.Runs;
 using Reimagined.OriginalFront;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+
+#if ARR_COMBINED
+internal static class LimsaReplay
+{
+public static int Run(string[] args,Action<string,QuestCatalog,Func<RunService>> continueTrial)
+{
+#endif
 
 try
 {
@@ -1260,6 +1270,27 @@ foreach (var job in new[]{"MRD","ACN"})
                     reason=(string?)offered["reason"],savedSeq};
                 Console.WriteLine($"CHECK 65879 {job} {order} "+JsonSerializer.Serialize(continuation));
                 Need(admitted && savedSeq==2,$"65879 route stopped {job}/{order} level={entryLevel} required={nextTrial.Level}");
+#if ARR_COMBINED
+                string EquipmentState(RunService service)
+                {
+                    var career=service.GetCharacter("test-owner","test-character").Career;
+                    var worn=service.GetInventorySnapshot(Op()).Slots.Where(x=>x.Container==InvContainers.Equipped)
+                        .OrderBy(x=>x.Slot).Select(x=>new {x.Slot,x.ItemId,x.Quantity,x.Hq}).ToArray();
+                    Need(worn.Length>0,"missing client equipment");
+                    return JsonSerializer.Serialize(new {career.Equipment,career.OwnedEquipment,worn});
+                }
+                var gearBefore=EquipmentState(Reload());
+                continueTrial(job,routeTable,Reload);
+                var savedTrial=Reload();
+                var afterTrial=savedTrial.GetQuestSnapshot(Op());
+                bool equipmentPreserved=EquipmentState(savedTrial)==gearBefore;
+                Need(equipmentPreserved,"unexpected equipment change during trial "+job+"/"+order);
+                Need(afterTrial.Completed.Order().SequenceEqual(savedCamp.Completed.Append(65879).Order()) &&
+                    !afterTrial.Active.Any(x=>x.Quest==65879),"unexpected journal change after trial");
+                continuation=new {lastCompleted=65879,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                    afterLevel=afterTrial.Level,equipmentPreserved};
+                Console.WriteLine($"PASS continuous 65879 {job} {order} entry={entryLevel} after={afterTrial.Level} gear={equipmentPreserved}");
+#endif
 
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
@@ -1286,3 +1317,7 @@ catch (Exception failure)
     Console.Error.WriteLine($"ArrLimsa failed (pid {Environment.ProcessId}): {failure}");
     return 1;
 }
+#if ARR_COMBINED
+}
+}
+#endif

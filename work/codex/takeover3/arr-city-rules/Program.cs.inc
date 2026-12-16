@@ -127,7 +127,7 @@ if(parallelFrost || parallelCopper || args.Length==3 && args[2]=="--parallel-cit
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-continuous" or "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 var tmp = Path.GetFullPath(args[1]);
@@ -926,6 +926,20 @@ if(limsaBattleOnly && args[2]=="--speeches")
         }
     return;
 }
+#if ARR_COMBINED
+if(limsaBattleOnly && args[2]=="--limsa-continuous")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    Need(manorMaps.RegisterInstance(1045,"w1fa","Ifrit"),"Ifrit terrain");
+    int completed=0;
+    int rc=LimsaReplay.Run(args,(job,catalog,reopen)=>{
+        IfritRun(job,catalog,reopen);
+        completed++;
+    });
+    Need(rc==0 && completed==12,"continuous replay incomplete "+completed);
+    return;
+}
+#endif
 if(limsaBattleOnly && args[2]=="--ifrit")
 {
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -2744,6 +2758,9 @@ void EquipTrialKit(RunService s,string job,int level)
 }
 
 Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin=null)
+    => StageWithEquipment(s,job,def,story,companions,origin,true);
+
+Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit)
 {
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
         Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
@@ -2753,7 +2770,7 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
     world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
     const string who="test-character";
     int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
-    EquipTrialKit(s,job,level);
+    if(issueKit) EquipTrialKit(s,job,level);
     var career=s.GetCharacter("test-owner",who).Career;
     var launch=origin ?? new TownLocation(def.HostTerritoryId,1,2,3,.5);
     long tick=1;
@@ -13210,11 +13227,12 @@ QuestCatalog IfritCatalog(bool chain)
     return cat;
 }
 
-void IfritRun(string job,QuestCatalog cat)
+void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
 {
     const int id=65879,obj=2001592,site=4092602;
-    var s=Fresh(job,cat,null,true);
-    RouteLevel(s,job,20);
+    RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,20);
     int zone=212;
     System.Numerics.Vector3 feet=new(39.3147f,1.2148f,.823f);
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
@@ -13231,7 +13249,7 @@ void IfritRun(string job,QuestCatalog cat)
     void Locked()=>Need((string?)Send("register")["reason"]=="duty-locked","early Ifrit registration");
     QuestHost Bridge()=>new(s,_=>Op(),Console.WriteLine){IfritTrial=true,CurrentTerritory=()=>zone,FieldPosition=()=>feet};
     var bridge=Bridge();
-    void Reload(){s=Fresh(job,cat,null,true);host=Duty();bridge=Bridge();}
+    void Reload(){s=Reopen();host=Duty();bridge=Bridge();}
     JsonNode? reward=null;
     bool Scene(string op,int seq,int npc,int place,int scene,bool cancel=false)
     {
@@ -13242,13 +13260,21 @@ void IfritRun(string job,QuestCatalog cat)
         reward=result?["reward"];
         return (bool?)result?["accepted"]==true;
     }
-    Locked();
-    Need(!Scene("accept",0,1005116,4170055,0,true) && Scene("accept",0,1005116,4170055,0),"Ifrit accept");
-    Locked();
-    feet=new(-360.8301f,-55.375f,145.4948f);
-    Need(!Scene("talk",1,1004584,4163974,2),"wrong zone");
-    zone=145;
-    Need(!Scene("talk",1,1004584,4163974,8) && Scene("talk",1,1004584,4163974,2) && Seq()==2,"Ifrit briefing");
+    if(resume==null)
+    {
+        Locked();
+        Need(!Scene("accept",0,1005116,4170055,0,true) && Scene("accept",0,1005116,4170055,0),"Ifrit accept");
+        Locked();
+        feet=new(-360.8301f,-55.375f,145.4948f);
+        Need(!Scene("talk",1,1004584,4163974,2),"wrong zone");
+        zone=145;
+        Need(!Scene("talk",1,1004584,4163974,8) && Scene("talk",1,1004584,4163974,2) && Seq()==2,"Ifrit briefing");
+    }
+    else
+    {
+        zone=145;
+        Need(Seq()==2 && s.GetQuestSnapshot(Op()).Completed.Contains(65808),"missing prior exchange");
+    }
     Locked();
     No(s.QuestInteract(Op(),id,obj,site),"no waiting shortcut");
     No(s.QuestBattleResult(Op(),id,45,true),"no direct QB45 credit");
@@ -13269,7 +13295,7 @@ void IfritRun(string job,QuestCatalog cat)
             EnterWorld=(def,story,comp)=>
             {
                 Need(def.TerritoryTypeId==275 && def.Cfc==339 && story.Enemies.Count==22,"QB45 arena");
-                if(result=="fight") finish=StageWaves(s,job,def,story,comp,launch);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null);
                 return (null,new QuestBattleSpot(145,launch.X,launch.Y,launch.Z,0));
             }
         };
@@ -13340,9 +13366,15 @@ void IfritRun(string job,QuestCatalog cat)
     bool Report(bool cancel=false)=>Scene("complete",255,1005012,4147225,51,cancel);
     Need(!Report(true) && !Scene("complete",255,1005116,4170055,51) && Seq()==255,"report cancelled");
     Reload();
+    int ItemCount()=>s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId==4102).Sum(x=>x.Quantity);
+    int countBefore=ItemCount();
+    long gilBefore=s.GetInventorySnapshot(Op()).Gil;
     Need(Report() && (long?)reward?["gil"]==1245 && (int?)reward?["items"]?[0]?["item"]==4102 && !Report(),"Ifrit report");
     Reload();
     Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && host.Unlocked().Contains(56),"Ifrit saved");
+    Need(!Report(),"duplicate after reload");
+    Reload();
+    Need(s.GetInventorySnapshot(Op()).Gil==gilBefore+1245 && ItemCount()==countBefore+1,"persisted trial reward "+job);
     Console.WriteLine($"PASS Ifrit {job} QB45, CFC56 and report");
 }
 
