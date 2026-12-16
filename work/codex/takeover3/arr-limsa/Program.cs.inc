@@ -130,6 +130,9 @@ QuestOutcome ClassQuest(RunService s, string job)
     Yes(report,"starter report");
     return report;
 }
+#if ARR_SUITE
+var campMaps=new Lazy<Reimagined.Server.TerritoryCatalog>(()=>Reimagined.Server.TerritoryCatalog.Load(root,false));
+#endif
 var results=new List<object>();
 foreach (var job in new[]{"MRD","ACN"})
 {
@@ -364,7 +367,7 @@ foreach (var job in new[]{"MRD","ACN"})
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
             var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK"};
-            var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+            var prior=flags.Append("OF_QUEST_EXCHANGE").ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1013,7 +1016,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Cave(66196,3,130,140,1001353,3146810,13,17,(130,1004621,4088929,2),(140,1002285,3921235,3));
                 Need(new[]{65781,66212,66213,66214,66196}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"opening dungeons persisted");
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"camp-"+token),
-                    [66154,66156,66157,66158],_=>{}),original);
+                    [66154,66156,66157,66158,66110],_=>{}),original);
                 route=Reload();
                 Stage(route.QuestAccept(Op(),66045,1001353),1);
                 Stage(route.QuestTalk(Op(),66045,1004603),255);
@@ -1199,6 +1202,13 @@ foreach (var job in new[]{"MRD","ACN"})
                 CampReport(66158,17,[3784,3788,5825]);
                 Need(new[]{66155,66156,66157,66158}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"saved camp chain");
                 Console.WriteLine($"PASS 66156 through 66158 {job} {order} first={firstMob}");
+                int sample=results.Count;
+                CampReplay.DisguiseRun(job,sample,Reload,Op);
+                CampReplay.ExchangeRun(job,sample,Reload,Op,root,campMaps.Value);
+                route=Reload();
+                Need(new[]{66155,66156,66157,66158,66110,65808}.All(route.GetQuestSnapshot(Op()).Completed.Contains),
+                    "saved disguise and exchange "+job+" "+order);
+                Console.WriteLine($"PASS 66110 through 65808 {job} {order}");
 
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
