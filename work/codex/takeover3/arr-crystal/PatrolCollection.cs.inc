@@ -1,23 +1,25 @@
-// Adapted from object-routes/Probe.cs. The 2001578 x3 transfer is synthetic.
-void VerifyCollection(Func<R> open,int permutation,int pick)
+// Adapted from object-routes/Probe.cs. The 2001578 or 2001581 x3 transfer is synthetic.
+void VerifyCollection(Func<R> open,int permutation,int pick,bool flowers=false)
 {
     void Require(bool ok,string why)
     {
-        if(!ok)throw new InvalidDataException($"67141 {permutation}/{pick}: {why}");
+        if(!ok)throw new InvalidDataException($"collection flowers={flowers} {permutation}/{pick}: {why}");
     }
     void Refused(QuestOutcome r)=>Require(!r.Accepted && r.Entry==null && r.Reward==null && !r.Cleared,"credited");
-    var path=JsonSerializer.Deserialize<R.HighlandObjectPath>(File.ReadAllText("collection.json"))!;
-    Require(path.Id==67141 && path.Prior.SequenceEqual([67140]) && path.Gil==438 && path.Fixed.Length==0,"plan");
-    Require(path.Options.Select(x=>x.Id).SequenceEqual([5677,5672,5667]) &&
-            path.Options.All(x=>!x.Hq && x.Count==1) && pick is >=0 and <3,"choices");
+    var path=JsonSerializer.Deserialize<R.HighlandObjectPath>(File.ReadAllText(flowers?"flowers.json":"collection.json"))!;
+    int id=flowers?67156:67141;
+    int[] choices=flowers?[10606,10594,10618,10666,5722]:[5677,5672,5667];
+    Require(path.Id==id && path.Prior.SequenceEqual([id-1]) && path.Gil==(flowers?485:438) && path.Fixed.Length==0,"plan");
+    Require(path.Options.Select(x=>x.Id).SequenceEqual(choices) &&
+            path.Options.All(x=>x.Hq==(flowers && x.Id!=5722) && x.Count==1) && pick>=0 && pick<choices.Length,"choices");
     Require(path.Steps.Select(x=>x.Stage).SequenceEqual([0,1,1,1,255]) && path.Steps.All(x=>x.Menu==0),"stages");
     var group=path.Steps[1..4];
-    Require(group.Select(x=>x.Actor.Level).SequenceEqual([5853416,5853417,5853418]) &&
-            group.Select(x=>x.Actor.Npc).SequenceEqual([2005432,2005433,2005434]) &&
+    Require(group.Select(x=>x.Actor.Level).SequenceEqual(flowers?[5858370,5858371,5858372]:[5853416,5853417,5853418]) &&
+            group.Select(x=>x.Actor.Npc).SequenceEqual(flowers?[2005455,2005454,2005453]:[2005432,2005433,2005434]) &&
             group.All(x=>x.Kind=="interact-eobj"),"objects");
     string order=new[]{"012","021","102","120","201","210"}[permutation];
     path=path with {Steps=[path.Steps[0],..order.Select(c=>group[c-'0']),path.Steps[4]]};
-    var k=new R.RouteKey("offline","10",67141,1+3*permutation+pick);
+    var k=new R.RouteKey("offline","10",id,1+choices.Length*permutation+pick);
     R.RouteLedger? host=null;
     R.HighlandObjectObservation? trace=null;
     R Open(){
@@ -41,7 +43,7 @@ void VerifyCollection(Func<R> open,int permutation,int pick)
         var good=new R.HighlandObjectObservation(k,stage,s.Actor,true,true,false,true,s.Scenes,s.Movies,
             guard?count:null,s.Gate?true:null,guard?false:null,menu,choice,end?true:null,end?true:null,
             obj?true:null,obj?s.Actor.Level:null,obj?true:null,
-            end?2001578:null,end?3:null,end?true:null,null,null,null,null);
+            end?(flowers?2001581:2001578):null,end?3:null,end?true:null,null,null,null,null);
         var op=Op();
         using(var svc=Open()){
             void Reject(R.HighlandObjectObservation bad){
@@ -89,8 +91,8 @@ void VerifyCollection(Func<R> open,int permutation,int pick)
 
         }
     }
-    VerifySettlement(open,before,438,[5677,5672,5667],pick,false);
+    VerifySettlement(open,before,(int)path.Gil,choices,pick,path.Options[pick].Hq);
     using var done=open();
     var snapshot=done.GetQuestSnapshot(Op());
-    Require(snapshot.Completed.Contains(67141) && !snapshot.Active.Any(x=>x.Quest==67141),"completion");
+    Require(snapshot.Completed.Contains(id) && !snapshot.Active.Any(),"completion");
 }

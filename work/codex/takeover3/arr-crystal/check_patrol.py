@@ -175,9 +175,6 @@ def project_foothill(evidence,q,raw):
 def project_duty(evidence,q,raw):
     qid = q['questId']
     steps = q['steps']
-    if qid==67154:
-        require(q['issuer']['enpcBaseId']==1012661 and steps[1]['seq']==1, 'peak successor')
-        return
     trial = qid==67152
     inst, = q['instances']
     require((inst['cfcId'],inst['instanceContentId'],inst['territoryId'])==
@@ -244,6 +241,67 @@ def project_duty(evidence,q,raw):
         issuerLevel=nxt['level'],issuerArea=nxt['area'])]
 
 
+def project_fork(evidence,q,raw):
+    qid=q['questId']
+    steps=q['steps']
+    listeners=[v for stage in raw['objectives']['sequences'] for v in stage['listeners']]
+    ids=[v['id'] for v in listeners]
+    targets=[(v['enpcBaseId'],v['levelRow']) for s in steps for v in s['targetEnpc']]
+    reward=q['rewards']
+    if qid==67154:
+        proof=read(SOURCE.parent/'three-returns/verified.json')
+        require(targets==[(1012661,5857905),(1013195,5864414),(1012664,5858217)] and
+                [ids[i] for i in (2,11)]==[1013195,1012664] and reward['gil']==449 and
+                [a['levelId'] for a in steps[2]['areaRows']]==[5858220]*3 and
+                [(v['qty'],v['counter']) for v in steps[2]['todos']]==[(3,'UI8AH')], 'lookout route')
+        for i,(obj,site) in enumerate(zip(steps[2]['targetEobj'],proof['objects'],strict=True)):
+            require(obj['eobjId']==ids[i+5]==site['base']==2005450+i and site['slot']==i+5
+                    and site['layer']==114615 and site['level']==5858214+i and
+                    [r['instanceId'] for r in obj['rows']]==[site['level']], 'lookout position')
+            obj['levelRow']=site['level']
+        return
+    if qid==67159:
+        require(q['issuer']['enpcBaseId']==1012077 and steps[1]['seq']==1,'fork merge')
+        return
+    if qid in (67156,67158):
+        delivery=steps[-1]
+        require(delivery['type']=='deliver-item' and delivery['seq']==255 and
+                [item['eventItemId'] for v in delivery['interactions'] for item in v['tradeItems']]==
+                [2001581 if qid==67156 else 2001583], (qid,'trade'))
+        # Dedicated handlers demand a transfer receipt before the report can settle.
+        delivery['type']='report'
+    options=[(x['itemId'],x['count'],x['hq']) for x in reward['optionalItems']]
+    if qid==67156:
+        source=read(SOURCE.parent/'object-routes/verified.json')
+        plan,=[p for p in source['plans'] if p['Id']==qid]
+        require(options==[(x['Id'],x['Count'],x['Hq']) for x in plan['Options']] and
+                reward['gil']==plan['Gil']==485 and ids[:3]==[2005455,2005454,2005453], 'flower rewards')
+        for i,(obj,site) in enumerate(zip(steps[1]['targetEobj'],source['placements']['67156']['placements'],strict=True)):
+            require(obj['eobjId']==site['id']==ids[i] and site['matches']==[[5858370+i,400,45]] and
+                    [r['instanceId'] for r in obj['rows']]==[5858370+i], 'flower site')
+            obj['levelRow']=5858370+i
+        evidence['flowers']=plan
+        return
+    p,=[v for v in evidence['branch'] if v['Id']==qid]
+    require(options==[(x['Id'],x['Count'],x['Hq']) for x in p['Items']] and
+            (p['Issuer'],p['Npc'],p['Level'],p['Gil'])==(targets[0][0],*targets[-1],reward['gil'])
+            and ids[p['Slot']]==p['Npc'], (qid,'contacts'))
+    if qid==67155:
+        require(targets[1:-1]==[(1012846,5858242),(1000460,3854439),(1012846,5858242),(1012667,5858228)]
+                and [ids[i] for i in (0,2,5,8)]==[a for a,b in targets[1:-1]],'movie contacts')
+    elif qid==67157:
+        require(ids[0]==5000000 and [(v['id'],v['layoutInstanceId']) for v in listeners[1:4]]==
+                [(4483,5864425),(4483,5864426),(5053,5937954)] and
+                [(k['bnpcBaseId'],k['levelRow']) for k in steps[1]['kills']]==
+                [(v['id'],v['layoutInstanceId']) for v in listeners[1:4]] and
+                steps[1]['eventRanges'][0]['levelId']==5864420, 'fork enemies')
+        # No BNpcName binding. Only the branch handler consumes the three placement receipts.
+        steps[1].update(type='unresolved',kills=[])
+    else:
+        require(ids[1:4]==[1015174,1012079,1012081] and ids[5]==1012083 and ids[8]==2005456
+                and steps[3]['targetEobj'][0]['rows'][0]['instanceId']==5858373, 'fork search')
+
+
 def project():
     evidence = read(SOURCE / 'verified.json')
     plans = {p['Id']: p for p in evidence['plans']}
@@ -254,24 +312,31 @@ def project():
     require([(g['Field'],g['Limit'],len(g['Enemies'])) for s in plans[67128]['Steps'] if (g:=s.get('Group'))] ==
             [('BL',2,2),('BH',2,2),('AL',1,0)], '67128 counters')
     evidence['ridge'] = read(SOURCE.parent/'ridge-events/verified.json')['proof']
+    evidence['branch']=read(SOURCE.parent/'branch-contacts/verified.json')['proof']
     rows = {}
-    for qid in [*range(67118, 67155), 67770, 67771]:
-        part = 1 if qid <= 67150 else 2 if qid<=67154 else 4
+    for qid in [*range(67118, 67160), 67770, 67771]:
+        part = 1 if qid <= 67150 else 2 if qid<=67159 else 4
         q = read(ROOT / BOOK / f'e28-xdef-hw-{part}/{qid}.json')
         raw = read(ROOT / f'data/story/msq/quests/{qid}.json')
         req = q['requirements']
         previous = [v['id'] for v in raw['requirements']['previousQuests']]
         require(qid == q['questId'] == raw['id'] and req['previous'] == previous and
                 req['previousJoin'] == 'all' and raw['requirements']['previousQuestJoin'] == 1, qid)
-        if qid <= 67154:
-            expected = {67126: [67118], 67133: [67125, 67132]}.get(qid, [qid - 1])
-            require(previous == expected and q['level'] == (53 if qid>=67150 else 52 if qid>=67145 else 51 if qid>=67135 else 50), ('fork', qid))
-        reward = q['rewards'] if 67151 <= qid <= 67154 else q['items']['rewards']
+        if qid <= 67159:
+            expected = {67126: [67118], 67133: [67125, 67132], 67157:[67155], 67158:[67155], 67159:[67156,67157,67158]}.get(qid, [qid - 1])
+            require(previous == expected and q['level'] == (54 if qid>=67155 else 53 if qid>=67150 else 52 if qid>=67145 else 51 if qid>=67135 else 50), ('fork', qid))
+        reward = q['rewards'] if 67151 <= qid <= 67159 else q['items']['rewards']
+        if 67155<=qid<=67158:
+            for item,original in zip(reward['optionalItems'],raw['rewards']['optionalItems'],strict=True):
+                require(item=={k:v for k,v in original.items() if k!='hq'} and type(original['hq']) is bool,(qid,'quality'))
+                item['hq']=original['hq']
         for key in ('gil', 'expFactor', 'items', 'optionalItems'):
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if 67152 <= qid <= 67154:
+        if 67154 <= qid <= 67159:
+            project_fork(evidence,q,raw)
+        elif 67152 <= qid <= 67153:
             project_duty(evidence,q,raw)
         elif 67148 <= qid <= 67151:
             project_foothill(evidence,q,raw)
@@ -522,7 +587,7 @@ def run():
             shutil.copyfile(ROOT / p, tree / p)
         (tree / BOOK / 'complete.json').write_text(json.dumps(dict(quests=rows)), encoding='utf8')
         (tree / 'scoutroute.json').write_text(json.dumps(evidence['plans']), encoding='utf8')
-        for name in ('spring','return','boreal','audience','gate-67135','search','lines','room','collection','theatre','inquiries','ridge','hermit','rows','contacts','walk'):
+        for name in ('spring','return','boreal','audience','gate-67135','search','lines','room','collection','theatre','inquiries','ridge','hermit','rows','contacts','walk','branch','flowers'):
             (tree / f'{name}.json').write_text(json.dumps(evidence[name]), encoding='utf8')
         (tree / 'visits.json').write_text(json.dumps(evidence['visits']), encoding='utf8')
         (tree / 'encounter.json').write_text(json.dumps(evidence['encounter']), encoding='utf8')
@@ -558,7 +623,9 @@ def run():
                                           'expansion-handoff/duty-admission/admission.patch',
                                           'expansion-handoff/duty-paired-evidence/paired-objective.patch',
                                           'expansion-handoff/contact-complete/prologue.patch',
-                                          'hw-base/67153-service/walk.patch','hw-base/67153-service/plan.patch']:
+                                          'hw-base/67153-service/walk.patch','hw-base/67153-service/plan.patch',
+                                          'hw-base/three-returns/ridge.patch','hw-base/branch-contacts/branch.patch',
+                                          'hw-base/branch-contacts/pay.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -588,6 +655,13 @@ def run():
             require(body.count(marker)==1 and 'TrailReportManaged(questId)' in line and
                     'Refuse("'+op+'"' in line and line not in body, 'trail guard '+op)
             body=body.replace(marker,line+'\n'+marker)
+        guard=(SOURCE.parent/'branch-contacts/guard.patch').read_text(encoding='utf8')
+        lines=[line[1:] for line in guard.splitlines() if line.startswith('+ ')]
+        for op,line in zip(('talk','interact','event-enemy-kill','complete'),lines,strict=True):
+            marker='        if (rules.Catalog.Find(questId) is not { } q) return Refuse("'+op+'", questId, "unknown-quest");'
+            require(body.count(marker)==1 and 'BranchManaged(questId)' in line and
+                    'Refuse("'+op+'"' in line and line not in body, 'branch guard '+op)
+            body=body.replace(marker,line+'\n'+marker)
         host.write_text(body,encoding='utf8')
         patrol = runs / 'ScoutRouteJourney.cs'
         text = patrol.read_text(encoding='utf8')
@@ -611,7 +685,7 @@ def run():
                      'PatrolBoreal.cs.inc', 'PatrolAudience.cs.inc', 'PatrolSearch.cs.inc',
                      'PatrolRescuePayment.cs.inc', 'PatrolMarker.cs.inc', 'PatrolRoom.cs.inc',
                      'PatrolPass.cs.inc', 'PatrolCollection.cs.inc', 'PatrolInquiries.cs.inc', 'PatrolParcel.cs.inc',
-                     'PatrolRidge.cs.inc', 'PatrolFoothill.cs.inc', 'PatrolHermit.cs.inc', 'PatrolLayout.cs.inc'):
+                     'PatrolRidge.cs.inc', 'PatrolFoothill.cs.inc', 'PatrolHermit.cs.inc', 'PatrolLayout.cs.inc','PatrolLookout.cs.inc'):
             branch += '\n' + Path(__file__).with_name(part).read_text(encoding='utf8') + '\n'
         anchor = 'foreach(var p in paths){'
         require(text.count(anchor) == 1, 'probe loop')
@@ -621,7 +695,7 @@ def run():
         text = text.replace('new{checks,denied,paid,retries,routes=', 'new{checks,denied,paid,retries,handoffs,routes=')
         branch += Path(__file__).with_name('PatrolTrades.cs.inc').read_text(encoding='utf8')
         records = []
-        for part in ('PatrolTrial.cs.inc','PatrolPeak.cs.inc'):
+        for part in ('PatrolTrial.cs.inc','PatrolPeak.cs.inc','PatrolBranches55.cs.inc'):
             code,definitions = Path(__file__).with_name(part).read_text(encoding='utf8').split('// RECORDS')
             branch += '\n'+code+'\n'
             records.append(definitions)
@@ -671,6 +745,7 @@ if(workers<1 || workers>6 || shard<0 || shard>=workers)throw new InvalidDataExce
             raw = invoke(SDK,probe/'bin/Debug/net8.0/probe.dll',str(index),str(workers))
             output = raw.splitlines()
             part = json.loads(output[-1])
+            part['level54'] = [int(s.split(b'+')[-1]) for s in output if s.startswith(b'offline level54 XP ')]
             part['fieldXP'] = [int(s.split(b'+')[-1]) for s in output if s.startswith(b'offline field XP ')]
             expected = sum(31 << (5*i) for i in range(index,6,workers))
             require(part['shard']==index and part['coverage']==expected and
@@ -681,18 +756,20 @@ if(workers<1 || workers>6 || shard<0 || shard>=workers)throw new InvalidDataExce
             parts = list(pool.map(replay,range(workers)))
         result = {key:sum(p[key] for p in parts) for key in ('checks','denied','paid','retries','handoffs')}
         xp = [x for part in parts for x in part['fieldXP']]
-        result.update(routes=parts[0]['routes'],workers=workers,practiceCases=len(xp),fieldXP=sorted(set(xp)))
+        xp54=[x for part in parts for x in part['level54']]
+        require(len(xp54)==30 and min(xp54)>=0,'level 54 practice')
+        result.update(level54=sorted(set(xp54)),routes=parts[0]['routes'],workers=workers,practiceCases=len(xp),fieldXP=sorted(set(xp)))
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 30 continuous synthetic 67120..67153 settlements to 67154 acceptance after seeded 67118/67119')
+        print('PASS 30 continuous synthetic 67120..67158 settlements to 67159 acceptance after seeded 67118/67119')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 37 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67154 handoffs')
+        print('PASS 42 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67159 handoffs')
     elif not sys.argv[1:]:
         run()
     else:

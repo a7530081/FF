@@ -64,7 +64,7 @@ public sealed partial class RunService
                q.Step(2) is not {Type:"interact-eobj"} step || !step.TargetEobjs.SequenceEqual([2005450,2005451,2005452]) ||
                c.ClientQuests is not { } log || !log.Active.TryGetValue(67154,out var p) || p.Seq!=2 ||
                (p.Credited?.Count??0)!=e.AHBefore || p.Credited?.Contains(e.Level)==true ||
-               p.Counters.GetValueOrDefault("UI8AH")!=e.AHBefore || p.Counters.Count!=(e.AHBefore==0?0:e.AHBefore+1))
+               p.Counters.GetValueOrDefault("UI8AH")!=e.AHBefore || p.Counters.Count!=(e.AHBefore==0?(p.Counters.ContainsKey("UI8AH")?1:0):e.AHBefore+1))
                 return Refuse("interact",67154,"stale-lookout");
             for(int j=0;j<3;j++){
                 var field=j==0?"UI8BL":j==1?"UI8AL":"UI8BH";

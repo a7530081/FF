@@ -147,5 +147,26 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
         VerifyTrial(Reload,attempt);
         VerifyPeak(Reload,attempt);
         Offer(67154,"already-active");
+        VerifyLookout(Reload,attempt,permutation);
+        Offer(67154,"already-completed");
+        using(var svc=Reload()){
+            var practice=Op();
+            var amount=svc.FieldPractice(practice,67154,54);
+            if(amount<0 || svc.FieldPractice(practice,67154,54)!=amount || svc.FieldPractice(Op(),67154,54)!=0)
+                throw new InvalidDataException("54 practice replay");
+            Console.WriteLine($"offline level54 XP {attempt} +{amount}");
+        }
+        foreach(int id in new[]{67156,67157,67158,67159}) Offer(id,"prerequisite");
+        VerifyBranch55(Reload,67155,attempt,permutation,pick);
+        var forkOrder=new[]{"678","687","768","786","867","876"}[permutation];
+        foreach(char digit in forkOrder){
+            Offer(67159,"prerequisite");
+            int id=67150+(digit-'0');
+            if(id==67156)VerifyCollection(Reload,permutation,pick,true);
+            else VerifyBranch55(Reload,id,attempt,permutation,pick);
+            Offer(id,"already-completed");
+        }
+        Offer(67159);
+        Offer(67159,"already-active");
     }
 }
