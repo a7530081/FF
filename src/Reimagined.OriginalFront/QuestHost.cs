@@ -2579,21 +2579,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "duty-cleared" when I("cfcId")==1 && TotoTrial &&
                             (CurrentTerritory?.Invoke()!=1039 || session is not {TotoBound:true,Phase:DutyPhase.Cleared})
                             => new QuestOutcome(name,q,false,"toto-clear-required",null,false,false,null,[]),
-                        "duty-cleared" when I("cfcId")==3 &&
-                            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:3,Duty.Territory:1038,Duty.UnlockQuest:66196}
-                             || !session.BossesDown.Contains(101)
-                             || !session.Duty.Bosses.Any(b=>b is {Role:"final",BNpcNameId:101,RequiredSpawn:(2790304,112)}))
-                            => new QuestOutcome(name,q,false,"copperbell-clear-required",null,false,false,null,[]),
-                        "duty-cleared" when I("cfcId")==2 &&
-                            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:2,Duty.Territory:1037,Duty.UnlockQuest:66213}
-                             || !session.BossesDown.Contains(73)
-                             || !session.Duty.Bosses.Any(b=>b is {Role:"final",BNpcNameId:73,RequiredSpawn:(1332316,76)}))
-                            => new QuestOutcome(name,q,false,"tam-tara-clear-required",null,false,false,null,[]),
-                        "duty-cleared" when I("cfcId")==4 &&
-                            (session is not {Phase:DutyPhase.Cleared,Duty.Cfc:4,Duty.Territory:1036,Duty.UnlockQuest:65781}
-                             || !session.BossesDown.Contains(1206)
-                             || !session.Duty.Bosses.Any(b=>b is {Role:"final",BNpcNameId:1206,RequiredSpawn:(3978771,417)}))
-                            => new QuestOutcome(name,q,false,"sastasha-clear-required",null,false,false,null,[]),
+                        "duty-cleared" when I("cfcId") is 2 or 3 or 4 &&
+                            RunService.OpeningClearError(I("cfcId"),session) is { } openingError
+                            => new QuestOutcome(name,q,false,openingError,null,false,false,null,[]),
                         "duty-cleared" when I("cfcId")==15 &&
                             session is not {Phase:DutyPhase.Cleared,Duty.Cfc:15,Duty.Territory:1043,Duty.UnlockQuest:69409}
                             => new QuestOutcome(name,q,false,"castrum-result-required",null,false,false,null,[]),

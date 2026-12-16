@@ -933,11 +933,29 @@ public sealed partial class RunService
                   : new QuestOutcome("battle-result", questId, false, reason ?? "refused", entry, false, false, null, []);
     });
 
+    // The bridge and direct rules calls must agree on the first three dungeon clears.
+    public static string? OpeningClearError(int cfc, DutySession? session)
+    {
+        var (territory,quest,name,site,basis,reason)=cfc switch
+        {
+            4=>(1036,65781,1206,3978771,417,"sastasha-clear-required"),
+            2=>(1037,66213,73,1332316,76,"tam-tara-clear-required"),
+            3=>(1038,66196,101,2790304,112,"copperbell-clear-required"),
+            _=>throw new ArgumentOutOfRangeException(nameof(cfc))
+        };
+        return session is {Phase:DutyPhase.Cleared} && session.Duty.Cfc==cfc &&
+            session.Duty.Territory==territory && session.Duty.UnlockQuest==quest &&
+            session.BossesDown.Contains(name) && session.Duty.Bosses.Any(b=>b.Role=="final" &&
+                b.BNpcNameId==name && b.RequiredSpawn==(site,basis)) ? null : reason;
+    }
+
     /// <summary>E25-B: a duty (ContentFinderCondition) was cleared; every quest waiting on it at an instance-entry step advances (QuestRules.DutyCleared).
     /// The result lists the updated entries; Accepted is false only when no quest waited.</summary>
     public QuestOutcome QuestDutyCleared(Operation operation, int cfcId, DutySession? session=null) => store.Mutate(operation, new { kind = "quest-duty-cleared", operation.CharacterId, cfcId }, state =>
     {
         var career = Own(state, operation);
+        if (cfcId is 2 or 3 or 4 && OpeningClearError(cfcId,session) is { } error)
+            return Refuse("duty-cleared",cfcId switch {4=>65781,2=>66213,_=>66196},error);
         if (cfcId==6 && QRules().Catalog.Find(66337) is {IsTrial:true} manor &&
             (!ManorReady(manor) || LogOf(career).Active.GetValueOrDefault(66337) is not {Seq:2} manorWaiting ||
              !ManorClear(manorWaiting,session)))

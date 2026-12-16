@@ -74,6 +74,21 @@ def test():
         op,=ret(f,scene,1).rules
         assert op['op']==('complete' if seq==255 else 'talk')
         assert (op['npc'],op['instance'],op['seq'],op['scene'])==(npc,site,seq,scene)
+        if seq != 255:
+            receipt=dict(type='quest-result',ctx=op['ctx'],questId=Q,op='talk',accepted=True,
+                         entry=entry(seq+1),slot=0,cleared=False,updated=[])
+            for change in (dict(ctx=op['ctx']+1),dict(questId=66213),dict(slot=2),
+                           dict(entry=entry(255)),dict(accepted=1),dict(op='accept')):
+                r=f.on_rules(dict(receipt,**change))
+                assert f.mirror.active[Q]['seq']==seq and f.open and not r.rules, change
+            f.on_rules(receipt)
+            assert f.mirror.active[Q]['seq']==seq+1
+            f.on_rules(dict(receipt,entry=entry(seq)))
+            assert f.mirror.active[Q]['seq']==seq+1
+            if seq==3:
+                # OriginalFront emits each updated entry separately after a duty award.
+                f.on_rules(dict(type='quest-update',entry=entry(255)))
+                assert f.mirror.active[Q]['seq']==255
     reminders=[(2,129,4203677,4),(3,138,6238941,6),(3,129,4203677,13),(4,138,4082815,20)]
     for seq,first in ((3,7),(4,14)):
         for n,site in enumerate([4082876,4082878,4082920,4082923,4082962,4082963]):

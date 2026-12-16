@@ -13523,6 +13523,8 @@ void CheckFirstDungeon(string job,QuestCatalog cat,int cfc)
     var unrelated=new DutySession(unbound,1,[],(outside,0,0,0,0));
     Need(unrelated.Enter(++tick)==null && unrelated.BossDown(nameId)==null && unrelated.Phase==DutyPhase.Cleared &&
         !(bool)JsonSerializer.SerializeToNode(bridge.OnDutyAward(cfc,unrelated))!["accepted"]!,"unbound clear blocked");
+    No(s.QuestDutyCleared(Op(),cfc),"missing duty session "+id);
+    No(s.QuestDutyCleared(Op(),cfc,unrelated),"unbound duty session "+id);
     Need(Seq()==wait && !Credit() && !(bool)JsonSerializer.SerializeToNode(bridge.Handle(new JsonObject
         {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=cfc}))!["accepted"]!,"no direct clear");
     Need((string?)Send("register")["action"]=="ready" && (bool)Send("commence","withdraw")["accepted"]! &&

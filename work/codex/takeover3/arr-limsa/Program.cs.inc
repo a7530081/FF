@@ -363,7 +363,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var afterFarm=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(afterFarm.QuestComplete(Op(),66001,1002626,0),"repeat farm report");
             Need(afterFarm.GetQuestSnapshot(Op()).Completed.Contains(66001),"farm completion lost");
-            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP"};
+            var flags=new[]{"OF_QUEST_EMOTE","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_TRADE_MULTI","OF_LIMSA_TOOLS","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EOBJ","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36","OF_QUEST_VARS_SEED","OF_ROOM_WARP","OF_DUTY_COMBAT","OF_QB44"};
             var prior=flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
@@ -914,6 +914,104 @@ foreach (var job in new[]{"MRD","ACN"})
                 Need(new[]{66081,66082,66210}.All(route.GetQuestSnapshot(Op()).Completed.Contains) &&
                     !VisitOk(66210,"complete",1000972,255,0),"lost convergence");
                 Console.WriteLine($"PASS 66081 through 66210 {job} {order}");
+                routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"caves-"+token),
+                    [65781,66213,66196],_=>{}),original);
+                route=Reload();
+                var openingDuties=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,
+                    sastashaTrial:true,tamTaraTrial:true,copperbellTrial:true);
+                long dutyClock=0;
+                void Cave(int id,int cfc,int city,int outside,int issuer,int desk,int report,int required,
+                    params (int zone,int actor,int site,int scene)[] meetings)
+                {
+                    var duty=openingDuties.Duties[cfc];
+                    var final=duty.Bosses.Single(b=>b.Role=="final");
+                    var location=final.RequiredSpawn!.Value;
+                    int natural=route.GetQuestSnapshot(Op()).Level;
+                    if(natural<required)
+                    {
+                        Need(route.QuestAccept(Op(),id,issuer).Reason=="level","unexpected duty blocker "+id);
+                        route.GrantCareerExperience(Op(),job,Enumerable.Range(natural,required-natural).Sum(RunService.CareerExperienceToNext));
+                    }
+                    town=city;
+                    var dh=new DutyHost(openingDuties,route,_=>Op(),_=>{},()=>{
+                        var snap=route.GetQuestSnapshot(Op());
+                        return (job,skills.Job(job).PartyRole,snap.Level,DutyHost.UnlockQuests(snap).ToList(),(town,2.5,3.5,-4.5,1.5));
+                    });
+                    var qh=new QuestHost(route,_=>Op(),_=>{}){CurrentTerritory=()=>town};
+                    JsonObject SendDuty(string action,string? answer=null)=>Reply(dh.Handle(new JsonObject
+                        {["type"]="duty-op",["op"]=action,["cfc"]=cfc,["answer"]=answer},++dutyClock)!);
+                    void SceneDuty(string action,int seq,int npc,int site,int scene)
+                    {
+                        var rep=Reply(qh.Handle(new JsonObject {["type"]="quest-op",["op"]=action,["seq"]=seq,
+                            ["questId"]=id,["npc"]=npc,["instance"]=site,["scene"]=scene,["choice"]=-1})!);
+                        Need((bool)rep["accepted"]!,$"{id} {action} {seq} {rep["reason"]}");
+                    }
+                    SceneDuty("accept",0,issuer,desk,0);
+                    int waiting=1;
+                    foreach(var meeting in meetings)
+                    {
+                        town=meeting.zone;
+                        Need((string?)SendDuty("register")["reason"]=="duty-locked","premature registration");
+                        SceneDuty("talk",waiting++,meeting.actor,meeting.site,meeting.scene);
+                    }
+                    int Journal()=>route.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+                    No(route.QuestDutyCleared(Op(),cfc),"bare duty result");
+                    void StartDuty()
+                    {
+                        Need((string?)SendDuty("register")["action"]=="ready","duty ready "+id);
+                        var begin=SendDuty("commence");
+                        Need((int)begin["territory"]! ==duty.Territory && begin["party"]!.AsArray().Count==4,"entry "+id);
+                    }
+                    StartDuty();
+                    Need((int)SendDuty("abandon")["returnTerritory"]! ==outside && Journal()==waiting,"abandoned duty");
+                    StartDuty();
+                    No(route.QuestDutyCleared(Op(),cfc,dh.Active),"entered only");
+                    // Synthetic death receipt. Separate ArrSastasha, ArrTamTara and ArrCopperbell run field combat.
+                    var reward=dh.OnInstanceDefeat(duty.Territory,final.BNpcNameId,false,++dutyClock,location.Instance,location.Base);
+                    Need(reward!=null && (string?)Reply(reward)["action"]=="award","missing award "+id);
+                    bool ApplyDuty()=> (bool)Reply(qh.OnDutyAward(cfc,dh.Active)!)["accepted"]!;
+                    Need(ApplyDuty() && !ApplyDuty() && Journal()==(cfc==3?4:255),"award once "+id);
+                    Need((int)SendDuty("leave")["returnTerritory"]! ==outside && dh.Active==null,"return "+id);
+                    route=Reload();
+                    town=city;
+                    if(cfc==3)
+                    {
+                        No(route.QuestComplete(Op(),id,issuer,-1),"QB44 still required");
+                        var follow=new QuestBattleInstanceHost(coastBindings,routeTable,route,_=>Op(),_=>{},new HashSet<string>()){
+                            DutyOn=()=>true, SourceTerritory=()=>town,
+                            EnterWorld=(_,_,_)=>(null,new QuestBattleSpot(130,23.117,6.973,-86.504,0))};
+                        var station=new StationTrial(new(false,StationTrial.BattleInstance),routeTable,route,_=>Op(),_=>{}){Instance=follow};
+                        Yes(station.BattleEnter(id,44,1004621,0,4088929),"QB44 enter");
+                        Need(follow.TakePendingEnter()!=null && follow.Result("won")!.Value.Quest.Single().Accepted &&
+                            follow.Return()!=null && Journal()==255,"QB44 win");
+                    }
+                    qh=new QuestHost(route,_=>Op(),_=>{}){CurrentTerritory=()=>town};
+                    SceneDuty("complete",255,issuer,desk,report);
+                    route=Reload();
+                    Need(route.GetQuestSnapshot(Op()).Completed.Contains(id),"duty report persisted");
+                    Console.WriteLine($"PASS duty {id} {job} {order} levelBefore={natural} required={required}");
+                }
+                void NextCity(int quest,int issuer,int receiver,int flight,int desk,TownLocation from,int dest)
+                {
+                    Yes(route.QuestAccept(Op(),quest,issuer),"city offer "+quest);
+                    route.AttachTravel(travel);
+                    long startGil=route.TravelSync(Op()).Gil;
+                    var buy=Op();
+                    for(int retry=0;retry<2;retry++)
+                    {
+                        var result=route.CityFlight(buy,flight,desk,from,true);
+                        Need(result.Accepted && result.Territory==dest && result.Fee==120,"city flight "+quest);
+                    }
+                    Need(route.TravelSync(Op()).Gil==startGil-120,"fare once "+quest);
+                    Yes(route.QuestComplete(Op(),quest,receiver,-1),"city receiver "+quest);
+                    route=Reload();
+                }
+                Cave(65781,4,128,138,1000972,1673081,21,15,(129,1003621,4203677,2),(138,1017075,6238941,3),(138,1004472,4082815,5));
+                NextCity(66212,1000972,1000100,131106,4081477,new TownLocation(128,-25.925,92.002,-3.677,0),132);
+                Cave(66213,2,132,148,1000100,1140490,14,16,(148,1004612,4084697,2));
+                NextCity(66214,1000100,1001353,131103,1141020,new TownLocation(132,29.038,-19.028,105.486,0),130);
+                Cave(66196,3,130,140,1001353,3146810,13,17,(130,1004621,4088929,2),(140,1002285,3921235,3));
+                Need(new[]{65781,66212,66213,66214,66196}.All(route.GetQuestSnapshot(Op()).Completed.Contains),"opening dungeons persisted");
             }
             finally { foreach(var pair in prior) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
             foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE"})
