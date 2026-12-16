@@ -10,6 +10,8 @@ Tiers (work/e27/suite/README.md explains each suite in Traditional Chinese):
 One incremental build of every needed .NET project into work/e27/suite/artifacts (persistent, reused between runs), then the built
 test programs run directly, in parallel, with serial groups for suites that share a resource. Each suite gets its own temp dirs.
 Results: work/e27/suite/results/<run>/{result.json, summary.txt, logs/<suite>.log}; results/latest-<tier>.json.
+process and retry.process track the direct launcher PID and local timestamps with offset.
+Nested workers can have other PIDs. Windows exit_hex is a process exit code, not necessarily an exception code.
 Exit code: 0 = no real failure (flaky-pass and skip are not failures), 1 = any fail/stale/timeout/build-fail, 2 = usage / lock.
 Stdlib only; run it with work/original-client-study/venv/Scripts/python.exe.
 
@@ -603,7 +605,8 @@ def run_once(s, logpath, rundir):
     for k, v in s.env.items():
         if k.startswith('REIMAGINED_') and k.endswith('_TMP'):
             os.makedirs(v, exist_ok=True)     # the per-run temp dir of a lane check (inside <run>/tmp)
-    t0 = time.time()
+    started = datetime.datetime.now().astimezone().isoformat(timespec='milliseconds')
+    t0 = time.monotonic()
     with open(logpath, 'wb') as f:
         f.write(('$ ' + ' '.join(s.argv) + '\n').encode('utf-8'))
         f.flush()
@@ -613,7 +616,14 @@ def run_once(s, logpath, rundir):
         except subprocess.TimeoutExpired:
             kill_tree(p)
             rc = 'timeout'
-    return rc, time.time() - t0, open(logpath, encoding='utf-8', errors='replace').read()
+    # Record only the direct child. A timeout can precede actual process exit.
+    process = dict(pid=p.pid, started=started,
+                   observed_end=datetime.datetime.now().astimezone().isoformat(timespec='milliseconds'))
+    if isinstance(rc, int) and rc != 0 and os.name == 'nt':
+        process['exit_hex'] = f'0x{rc & 0xffffffff:08x}'
+    elapsed = time.monotonic() - t0
+    with open(logpath, encoding='utf-8', errors='replace') as output:
+        return rc, elapsed, output.read(), process
 
 
 def verdict(s, rc, text):
@@ -652,15 +662,16 @@ def execute(s, rundir):
         if bad:
             rec.update(status='stale', seconds=0.0, first=['%s built %s, older than %s' % b for b in bad][:6])
             return rec
-    rc, secs, text = run_once(s, log, rundir)
+    rc, secs, text, process = run_once(s, log, rundir)
     status = verdict(s, rc, text)
-    rec.update(status=status, exit=rc, seconds=round(secs, 1))
+    rec.update(status=status, exit=rc, seconds=round(secs, 1), process=process)
     if status != 'pass':
         rec['first'] = failing_lines(text)
         if status == 'fail' and retry_allowed(s, text):
             log2 = log[:-4] + '.retry.log'
-            rc2, secs2, text2 = run_once(s, log2, rundir)
-            rec['retry'] = dict(exit=rc2, seconds=round(secs2, 1), log=os.path.relpath(log2, ROOT))
+            rc2, secs2, text2, retry_process = run_once(s, log2, rundir)
+            rec['retry'] = dict(exit=rc2, seconds=round(secs2, 1), process=retry_process,
+                                log=os.path.relpath(log2, ROOT))
             rec['seconds'] = round(secs + secs2, 1)
             if verdict(s, rc2, text2) == 'pass':
                 rec['status'] = 'flaky-pass'
