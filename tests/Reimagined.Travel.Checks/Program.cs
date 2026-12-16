@@ -378,6 +378,43 @@ Check("move_updates_location_only", () =>
 });
 
 // ------------------------------------------------------------------------------------------------------ host JSON contract
+Check("travel_sync_request_id", () =>
+{
+    var s = Fresh("sync-id", 130);
+    var host = new TravelHost(s, _ => Op(), _ => { }, () => (130, false, false));
+    var plain = J("""{"type":"travel-sync"}""");
+    var tagged = J("""{"type":"travel-sync","requestId":42}""");
+    var state = Js(host.Handle(plain)!);
+    Eq(Js(host.Sync()), state, "legacy sync unchanged");
+    var refusal = Js(TravelHost.NotAttached(plain));
+    Eq("""{"type":"travel-result","ctx":0,"op":"","accepted":false,"reason":"travel-not-attached","code":4}""", refusal, "legacy refusal");
+
+    void CheckTagged(object response, string expected)
+    {
+        var result = Jn(response).AsObject();
+        Eq(42, (int)result["requestId"]!, "request id echoed");
+        result.Remove("requestId");
+        Eq(expected, result.ToJsonString(), "only requestId added");
+    }
+    CheckTagged(host.Handle(tagged)!, state);
+    CheckTagged(TravelHost.NotAttached(tagged), refusal);
+    var failing = new TravelHost(s, _ => throw new InvalidOperationException(), _ => { }, () => (130, false, false));
+    var error = Js(failing.Handle(plain)!);
+    Eq("internal-error", (string?)J(error)["error"], "sync failure");
+    CheckTagged(failing.Handle(tagged)!, error);
+
+    foreach (var invalid in new[] { "null", "0", "-1", "1.5", "2147483648", "\"42\"", "true", "[]", "{}" })
+    {
+        var request = J("""{"type":"travel-sync"}""");
+        request["requestId"] = JsonNode.Parse(invalid);
+        Eq(state, Js(host.Handle(request)!), "invalid sync id " + invalid);
+        Eq(refusal, Js(TravelHost.NotAttached(request)), "invalid refusal id " + invalid);
+    }
+    var other = J("""{"type":"travel-op","op":"nonsense","requestId":42}""");
+    True(!Jn(host.Handle(other)!).AsObject().ContainsKey("requestId"), "travel-op unchanged");
+    True(!Jn(TravelHost.NotAttached(other)).AsObject().ContainsKey("requestId"), "travel-op refusal unchanged");
+});
+
 Check("host_json_contract_state_op_legacy_teleport_and_combat_update", () =>
 {
     var s = Fresh("host", 130); Attune(s, Gridania, Uldah); s.ChangeGil(Op(), 5000); s.UnlockMount(Op(), mountIds.Gobu);

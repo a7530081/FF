@@ -87,7 +87,7 @@ class FakeLink:
     def __init__(self, travel=None, flight=None): self.travel = travel; self.flight = flight; self.asked = []
     def request_inventory(self, t=30): return None
     def request_flight(self, t=10): self.asked.append('flight'); return self.flight
-    def request_travel(self, t=10): self.asked.append('travel'); return self.travel
+    def request_travel(self, t=10, *, receiver=None): self.asked.append('travel'); self.receiver = receiver; return self.travel
 
 
 def chara():
@@ -164,7 +164,7 @@ login_link = FakeLink(travel=tstate)
 login_link.entered = {'characterId': 'synthetic'}
 out, z = burst(141, login_link)
 check('travel: login snapshot belongs to the selection that requested it',
-      z.e3._travel_login_owner is login_link.entered and login_link.asked.count('travel') == 1)
+      login_link.receiver is z.e3 and login_link.asked.count('travel') == 1)
 ps = out['PlayerSetup']
 check('mounts: login PlayerSetup 0x2cc bit = Mount.Order for the rules mountOrders (0, 38)',
       tp.ps_mount_unlocked(ps, 0) and tp.ps_mount_unlocked(ps, 38) and sum(bin(x).count('1') for x in ps[0x2cc:0x2cc + 41]) == 2)

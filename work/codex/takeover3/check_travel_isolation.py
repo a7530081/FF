@@ -101,26 +101,110 @@ def main():
         b = connect(None)
         b.lock = threading.RLock()
         b.rules_player = 'third'
-        b.link = NS(entered=entry, travel=state, conn=b)
-        b._travel_login_owner = dict(entry)
+        link = bf.Link(0, log=lambda _: None)
+        b.link = link
+        link.entered = entry
+        link.conn = b
+        outgoing = []
+        link.send = lambda **kw: outgoing.append(kw)
+        # Two expired waits, then replies in reverse order, even for the same character.
+        assert link.request_travel(0, receiver=b) is None
+        old = outgoing[-1]['requestId']
+        link.entered = dict(entry)
+        assert link.request_travel(0, receiver=b) is None
+        current = outgoing[-1]['requestId']
+        assert current != old
+        for bad in (old, True, None, str(current), 0):
+            assert not link._travel_reply(dict(state, requestId=bad))
+        assert not link._travel_ticket.done.is_set()
+        answer = dict(state, requestId=current)
+        assert link._travel_reply(answer)
+        assert not link._travel_reply(dict(state, home=3, requestId=old))
+        assert not link._travel_reply(dict(state, home=3, requestId=current))
         b._finish_login_travel()
-        assert not sent
-        b._travel_login_owner = entry
         b._finish_login_travel()
-        b._finish_login_travel()
-        b.on_rules(state)
+        b.on_rules(answer)
         assert sent == home + [(509, 9, 1), (509, 125, 1)], sent
         sent.clear()
+        assert link.request_travel(0, receiver=b) is None
+        assert link._travel_reply(dict(state, requestId=outgoing[-1]['requestId'], home=3))
+        link.entered = dict(entry)
+        b._finish_login_travel()
+        assert not sent
+        # The selection can be invalidated after dispatch but before zone readiness.
+        b.zoning = True
+        assert link.request_travel(0, receiver=b) is None
+        held = dict(state, requestId=outgoing[-1]['requestId'], home=3)
+        assert link._travel_reply(held)
+        b.on_rules(held)
+        assert not sent
+        link.entered = dict(entry)
+        b._finish_zone_level()
+        assert not sent
+        # Exercise the actual reader and a blocked caller without sockets or sleeps.
+        import json
+        from concurrent.futures import ThreadPoolExecutor
+        from queue import Queue
+        incoming, requests = Queue(), Queue()
+        link.s = NS(recv=lambda size: incoming.get(timeout=4))
+        delivered = threading.Event()
+        def signal(name, data, **kw):
+            record(name, data, **kw)
+            delivered.set()
+        b.c.ipc = signal
+        link.send = lambda **kw: requests.put(kw)
+
+        def feed(msg):
+            incoming.put((json.dumps(msg) + '\n').encode())
+
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            reader = workers.submit(link._reader)
+            try:
+                first = workers.submit(link.request_travel, 4, receiver=b)
+                request1 = requests.get(timeout=2)
+                second = workers.submit(link.request_travel, 4, receiver=b)
+                request2 = requests.get(timeout=2)
+                assert first.result(timeout=2) is None
+                feed(dict(state, requestId=request1['requestId'], home=3))
+                feed(dict(state, requestId=request2['requestId'], home=125))
+                assert second.result(timeout=2)['home'] == 125
+                assert delivered.wait(2), 'reader did not finish delivery'
+                third = workers.submit(link.request_travel, 4, receiver=b)
+                request3 = requests.get(timeout=2)
+                feed(dict(type='travel-result', reason='travel-not-attached', requestId=request3['requestId']))
+                assert third.result(timeout=2) is None and not link.flight_ev.is_set()
+                assert sent == [(507, 125, 0)], sent
+                sent.clear()
+                pending = workers.submit(link.request_travel, 4, receiver=b)
+                cancelled = requests.get(timeout=2)
+                selection = workers.submit(link.select, 4)
+                assert requests.get(timeout=2)['type'] == 'select'
+                assert pending.result(timeout=2) is None
+                feed(dict(state, requestId=cancelled['requestId'], home=3))
+                feed(dict(type='entered', characterId='fourth'))
+                assert selection.result(timeout=2)['characterId'] == 'fourth'
+                assert not sent
+                last = workers.submit(link.request_travel, 4, receiver=b)
+                requests.get(timeout=2)
+            finally:
+                incoming.put(b'')
+                reader.result(timeout=2)
+            assert last.result(timeout=2) is None
+        print('PASS request IDs, stale and duplicate replies, timeout, supersession, refusal and disconnect')
+        assert b.rules_player == 'fourth' and not getattr(b, 'travel_state', None)
+        b.on_rules(dict(state, home=125))
+        assert sent == [(507, 125, 0), (509, 9, 1), (509, 125, 1)], sent
+        sent.clear()
         b.r_travel_attuned({'ids': [17]})
-        b.on_rules(dict(state, attuned=[9, 125, 17]))
+        b.on_rules(dict(state, home=125, attuned=[9, 125, 17]))
         assert sent == [(509, 17, 1)], sent
         sent.clear()
         os.environ['OF_TRAVEL'] = '0'
-        b.on_rules(dict(state, attuned=[53]))
+        b.on_rules(dict(state, home=125, attuned=[53]))
         assert not sent
         del os.environ['OF_TRAVEL']
         b.link.conn = None
-        b.on_rules(dict(state, home=125, attuned=[17]))
+        b.on_rules(dict(state, home=3, attuned=[53]))
         assert not sent
         os.environ['OF_LOGIN_ATTUNE'] = '0'
         b = connect(None)

@@ -4817,8 +4817,9 @@ public static class SelfTest
                 var um = D(wb).FirstOrDefault(m => (string?)m["type"] == "travel-result" && (string?)m["op"] == "unlock-mount");
                 Check(um is not null && (bool)um["accepted"]! && (int)um["unlockedMount"]! == 1 && (int)um["order"]! >= 0,
                     "E19: unlock-mount result carries unlockedMount 1 and its Mount.Order: " + um?.ToJsonString());
-                wb.Handle(new JsonObject { ["type"] = "travel-sync" });
+                wb.Handle(new JsonObject { ["type"] = "travel-sync", ["requestId"] = 37 });
                 var ts = D(wb).FirstOrDefault(m => (string?)m["type"] == "travel-state");
+                Check((int?)ts?["requestId"] == 37, "Travel login reply retains the request ID through the host");
                 Check(ts is not null && um is not null && ts["mountOrders"]!.AsArray().Any(o => (int)o! == (int)um["order"]!),
                     "E19: travel-state mountOrders lists the unlocked Order (login PlayerSetup 0x2cc): " + ts?["mountOrders"]?.ToJsonString());
                 wb.Handle(new JsonObject { ["type"] = "flight-sync" });

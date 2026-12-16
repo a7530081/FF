@@ -51,7 +51,19 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
         unlockedMount
     };
 
-    public static object NotAttached(JsonObject m) => new { type = "travel-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? "", accepted = false, reason = "travel-not-attached", code = 4 };
+    // Only travel-sync opts into correlation. Keep legacy replies unchanged, including missing fields.
+    private static object SyncReply(JsonObject request, object reply)
+    {
+        if (request["type"] is not JsonValue kind || !kind.TryGetValue<string>(out var type) || type != "travel-sync" ||
+            request["requestId"] is not JsonValue id || !id.TryGetValue<int>(out var requestId) || requestId <= 0)
+            return reply;
+
+        var tagged = System.Text.Json.JsonSerializer.SerializeToNode(reply)!.AsObject();
+        tagged["requestId"] = requestId;
+        return tagged;
+    }
+
+    public static object NotAttached(JsonObject m) => SyncReply(m, new { type = "travel-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? "", accepted = false, reason = "travel-not-attached", code = 4 });
 
     /// <summary>E17 (OF_FLIGHT=1 front only): {"type":"flight-sync"} -> {"type":"flight-state", territory, open, inDuty, zones[], sets[], flyQuests[], added[]}.
     /// Never throws; without flight data the answer is closed with an error.</summary>
@@ -86,7 +98,7 @@ public sealed class TravelHost(RunService runs, Func<string, Operation> op, Acti
     public object? Handle(JsonObject m)
     {
         var type = (string?)m["type"] ?? "";
-        if (type == "travel-sync") return Sync();
+        if (type == "travel-sync") return SyncReply(m, Sync());
         if (type == "flight-sync") return FlightSync();
         if (type != "travel-op" && type != "teleport") return null;
         var ctxId = (long?)m["ctx"] ?? 0;

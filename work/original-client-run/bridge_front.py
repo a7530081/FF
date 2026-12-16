@@ -20,6 +20,7 @@
 #   Native cast (E4_CAST_QUEUE patch in launch_mem.py): ActorControlSelf 0x750 (p1 type 1, p2 action, p3 target) fills the
 #     client's own action queue; the client then runs UseAction itself and sends ActionRequest 473.
 import json, math, os, socket, struct, threading, time
+from types import SimpleNamespace
 
 import e3_exp as e3
 import level_packets as lp
@@ -369,18 +370,48 @@ class Link:
         self.closed = False
         self.inventory = None; self.inv_ev = threading.Event()      # items lane: the last `inv` message
         self.flight = None; self.flight_ev = threading.Event()       # E17 (OF_FLIGHT, default on since E19): the last `flight-state` message
-        self.travel = None; self.travel_ev = threading.Event()       # E19 world task 2: the last `travel-state` message (login mount list)
+        self._travel_lock = threading.RLock()
+        self._travel_ticket = None
+        self._travel_serial = 0
         self.store = None; self.store_ev = threading.Event()         # store lane: the last `store-state` message (login unlock lists)
 
-    def request_travel(self, timeout=10):
-        """E19 world task 2 (called by zone_c.burst_a before PlayerSetup): the rules' travel state (TravelHost.Sync: mounts[], mountOrders[] ...).
-        RunService.TravelSync also clears the session state (mounted / pending teleport), which is right at a login. None when it does not answer."""
-        self.travel = None; self.travel_ev.clear()
-        self.send(type='travel-sync')
-        if not self.travel_ev.wait(timeout):
+    def _cancel_travel(self):
+        # Caller holds _travel_lock. Never wake another request's waiter.
+        ticket, self._travel_ticket = self._travel_ticket, None
+        if ticket is not None:
+            ticket.done.set()
+
+    def request_travel(self, timeout=10, *, receiver=None):
+        """One login snapshot per selection. A timed-out reply may still reach its own zone."""
+        with self._travel_lock:
+            if self.entered is None or self.closed:
+                return None
+            self._cancel_travel()
+            self._travel_serial = self._travel_serial % 2147483647 + 1
+            ticket = SimpleNamespace(id=self._travel_serial, owner=self.entered, done=threading.Event(), result=None)
+            self._travel_ticket = ticket
+            if receiver is not None:
+                receiver._travel_login_ticket = ticket
+            self.send(type='travel-sync', requestId=ticket.id)
+        if not ticket.done.wait(timeout):
             self.log('RULES sent no travel-state within %ss' % timeout)
             return None
-        return self.travel
+        with self._travel_lock:
+            if self._travel_ticket is ticket and ticket.owner is self.entered:
+                return ticket.result
+        return None
+
+    def _travel_reply(self, m):
+        with self._travel_lock:
+            ticket = self._travel_ticket
+            ident = m.get('requestId')
+            if (ticket is None or type(ident) is not int or ident != ticket.id
+                    or ticket.owner is not self.entered or ticket.done.is_set()):
+                return False
+            if m['type'] == 'travel-state':
+                ticket.result = m
+            ticket.done.set()
+            return True
 
     def request_store(self, timeout=10):
         """store lane (OF_STORE=1, called by zone_c.burst_a before PlayerSetup): StoreHost.Sync (minions, orchestrion, glassesStyles,
@@ -436,7 +467,9 @@ class Link:
 
     def select(self, timeout=90, **m):
         """Charamake: ask the rules host to attach (or create) the selected character and wait for its new "entered"."""
-        prev = self.entered; self.entered = None; self.select_error = None; self.ev.clear()
+        with self._travel_lock:
+            self._cancel_travel()
+            prev = self.entered; self.entered = None; self.select_error = None; self.ev.clear()
         self.send(type='select', **m)
         if not self.ev.wait(timeout):
             raise TimeoutError('rules host sent no "entered" after select')
@@ -481,11 +514,14 @@ class Link:
                     self.flight = m; self.flight_ev.set()
                 elif m.get('type') == 'store-state':         # store lane: answers request_store; also goes on to the zone connection
                     self.store = m; self.store_ev.set()
-                elif m.get('type') == 'travel-state':        # E19: answers request_travel; also goes on to the zone connection (r_travel_state logs it)
-                    self.travel = m; self.travel_ev.set()
+                elif m.get('type') == 'travel-state' and 'requestId' in m:
+                    if not self._travel_reply(m):
+                        continue
                 elif m.get('type') == 'travel-result' and m.get('reason') == 'travel-not-attached' and not m.get('op'):
-                    # E19: OF_NO_TRAVEL=1 host answers travel-sync / flight-sync with TravelHost.NotAttached: end the login waits at once (no data)
-                    self.travel_ev.set(); self.flight_ev.set()
+                    if 'requestId' in m:
+                        self._travel_reply(m)
+                        continue
+                    self.flight_ev.set()
                 elif m.get('type') == 'select-failed':          # charamake: Link.select raises, the lobby refuses the login
                     self.select_error = m; self.log('RULES select refused %s' % json.dumps(m, ensure_ascii=False)); self.ev.set()
                     continue
@@ -500,12 +536,16 @@ class Link:
                         self.log('RULES HANDLER ERROR %s' % traceback.format_exc().replace('\n', ' | '))
                 elif m.get('type') == 'log':
                     self.log('RULES log %s' % m.get('text'))
+        with self._travel_lock:
+            self._cancel_travel()
         self.log('RULES link closed')
 
     def close(self):
         if self.s and not self.closed:
             self.send(type='bye')
             self.closed = True
+            with self._travel_lock:
+                self._cancel_travel()
             try:
                 self.s.close()
             except OSError:
@@ -1729,17 +1769,21 @@ class BridgeConn(e3.E3):
 
     ACS_SET_HOMEPOINT = 507   # REFERENCE Kawari actor_control.rs SetHomepoint {id}; E20 (e20-edr frame: Revive dialog showed an empty 「目前返回點：」)
 
+    def _owns_travel_ticket(self, ticket):
+        return (ticket is not None and self.link.conn is self and ticket is self.link._travel_ticket
+                and ticket.owner is self.link.entered and self.rules_player is not None
+                and ticket.owner.get('characterId') == self.rules_player)
+
     def _finish_login_travel(self):
-        # Link receives the login reply before it can forward to the new connection.
-        # Consume only this burst's request, never another selection's cached state.
+        # The reply can precede link.conn attachment. Only its intended zone may consume it.
         with self.lock:
-            owner = self.__dict__.pop('_travel_login_owner', None)
-            if (isinstance(owner, dict) and self.rules_player is not None and self.link.conn is self and owner is self.link.entered
-                    and owner.get('characterId') == self.rules_player and self.link.travel):
-                self.r_travel_state(self.link.travel)
+            ticket = self.__dict__.get('_travel_login_ticket')
+            if self._owns_travel_ticket(ticket) and ticket.result is not None:
+                self.__dict__.pop('_travel_login_ticket', None)
+                self.r_travel_state(ticket.result)
 
     def _reset_travel_sync(self):
-        for key in ('_travel_login_owner', '_held_travel', 'travel_state', 'home_sent', '_attuned_sent'):
+        for key in ('_travel_login_ticket', '_held_travel', 'travel_state', 'home_sent', '_attuned_sent'):
             self.__dict__.pop(key, None)
 
     def r_travel_state(self, m):
@@ -2563,7 +2607,9 @@ class BridgeConn(e3.E3):
                 self.r_level(held[1])
             pending = self.__dict__.pop('_held_travel', None)
             if pending and pending[0] == self.rules_player:
-                self.r_travel_state(pending[1])
+                _, state, ticket = pending
+                if ticket is None or self._owns_travel_ticket(ticket):
+                    self.r_travel_state(state)
 
     def on_rules(self, m):
         t = m.get('type')
@@ -2597,9 +2643,15 @@ class BridgeConn(e3.E3):
             with self.lock:
                 if self.link is not None and self.link.conn is not self:
                     return
+                ticket = None
+                if 'requestId' in m:
+                    ticket = self.__dict__.get('_travel_login_ticket')
+                    if not self._owns_travel_ticket(ticket) or ticket.result is not m:
+                        return
+                    self.__dict__.pop('_travel_login_ticket', None)
                 if not self.in_world or self.zoning:
                     if not m.get('error'):
-                        self._held_travel = (self.rules_player, m)
+                        self._held_travel = (self.rules_player, m, ticket)
                 else:
                     self.r_travel_state(m)
             return

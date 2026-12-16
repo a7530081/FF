@@ -300,8 +300,7 @@ class ZoneConn:
         # the rules' travel-state mountOrders (RunService.TravelSync: the unlocked Mount rows' Order). Default ON; OF_MOUNT_LIST=0 = none (E16 bytes).
         mount_orders = []
         if os.environ.get('OF_MOUNT_LIST', '1') != '0' and getattr(self.a, 'bridge', 0) and hasattr(bf.LINK, 'request_travel'):
-            self.e3._travel_login_owner = getattr(bf.LINK, 'entered', None)
-            tstate = bf.LINK.request_travel(10)
+            tstate = bf.LINK.request_travel(10, receiver=self.e3)
             mount_orders = [int(o) for o in (tstate or {}).get('mountOrders') or [] if 0 <= int(o) <= tp.MOUNT_ORDER_MAX]
             self.L('E19 MOUNTS login unlock list: rows %s orders %s' % ((tstate or {}).get('mounts'), mount_orders))
         if 'PlayerSetup' not in skip:
