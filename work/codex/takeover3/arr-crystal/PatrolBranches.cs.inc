@@ -85,7 +85,19 @@ void FinishNorthern(Func<R> Reload,int permutation,int pick,bool continuous)
     VerifyReturn(Reload,attempt,(attempt-1)%3);
     Offer(67132,"already-completed");
     if(continuous){
-        Offer(67133);
-        Offer(67133,"already-active");
+        VerifyBoreal(Reload,attempt);
+        Offer(67133,"already-completed");
+        Offer(67135,"prerequisite");
+        VerifyAudience(Reload,attempt);
+        Offer(67134,"already-completed");
+        InventorySnapshot before;
+        using(var svc=Reload())before=svc.GetInventorySnapshot(Op());
+        VerifyGate(Reload,67135,attempt,-1);
+        using(var svc=Reload())
+            if(svc.GetInventorySnapshot(Op()).Gil-before.Gil!=1607)
+                throw new InvalidDataException("67135 persisted payout");
+        Offer(67135,"already-completed");
+        VerifySearch(Reload,attempt);
+        Offer(67136,"already-completed");
     }
 }

@@ -101,13 +101,13 @@ void VerifyGate(Func<R> open,int id,int attempt,int pick)
     var k=new R.RouteKey("offline","10",id,attempt);
     foreach(var s in path.Steps.Skip(id==67126?1:0))
     {
-        bool trade=id==67122 && s.Stage==1,end=s.Stage==255,move=id==67126 && s.Stage==2;
+        bool trade=id==67122 && s.Stage==1,end=s.Stage==255,move=(id,s.Stage) is (67126,2) or (67135,1);
         bool guard=!end && s.Has;
         int? choice=end?pick:null;
         var v=new R.SceneVisit(k,s.Actor,new(s.Scenes.Last(),s.Bound,s.Made,s.Movies),path.Steps[0].Has?0:null,true,true,true,false);
         var good=new R.GateArrivalObservation(k,s.Stage,s.Actor,true,true,false,true,s.Scenes,s.Movies,
             guard?0:null,s.Gate?true:null,guard?false:null,null,choice,end?true:null,end?true:null,null,null,null,
-            trade?2001573:null,trade?1:null,trade?true:null,trade?1:null,move?401:null,move?4:null,move?true:null,move?true:null);
+            trade?2001573:null,trade?1:null,trade?true:null,trade?1:null,move?(id==67135?198:401):null,move?(id==67135?1:4):null,move?true:null,move?true:null);
         var op=Op();
         R Attach()
         {

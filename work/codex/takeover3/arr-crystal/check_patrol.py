@@ -1,4 +1,5 @@
 """Replay the supplied patrol probes against current Runs in a disposable tree. No live registration."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import sys
@@ -33,7 +34,7 @@ def project():
     require([(g['Field'],g['Limit'],len(g['Enemies'])) for s in plans[67128]['Steps'] if (g:=s.get('Group'))] ==
             [('BL',2,2),('BH',2,2),('AL',1,0)], '67128 counters')
     rows = {}
-    for qid in [*range(67118, 67134), 67770, 67771]:
+    for qid in [*range(67118, 67137), 67770, 67771]:
         part = 1 if qid < 67770 else 4
         q = read(ROOT / BOOK / f'e28-xdef-hw-{part}/{qid}.json')
         raw = read(ROOT / f'data/story/msq/quests/{qid}.json')
@@ -41,15 +42,40 @@ def project():
         previous = [v['id'] for v in raw['requirements']['previousQuests']]
         require(qid == q['questId'] == raw['id'] and req['previous'] == previous and
                 req['previousJoin'] == 'all' and raw['requirements']['previousQuestJoin'] == 1, qid)
-        if qid <= 67133:
+        if qid <= 67136:
             expected = {67126: [67118], 67133: [67125, 67132]}.get(qid, [qid - 1])
-            require(previous == expected and q['level'] == 50, ('fork', qid))
+            require(previous == expected and q['level'] == (51 if qid>=67135 else 50), ('fork', qid))
         reward = q['items']['rewards']
         for key in ('gil', 'expFactor', 'items', 'optionalItems'):
             require(reward[key] == raw['rewards'][key], ('reward', qid, key))
         q['rewards'] = reward
         # Other rows are prerequisite fixtures only. Never dispatch their intermediate stages.
-        if qid in (67130,67132):
+        if 67133 <= qid <= 67136:
+            folder,name = {67133:('northern-receipts','boreal'),67134:('multi-talk','audience'),
+                           67135:('arrival-routes','gate-67135'),67136:('eleven-talks','search')}[qid]
+            plan, = [p for p in read(SOURCE.parent/folder/'verified.json')['plans'] if p['Id']==qid]
+            evidence[name] = plan
+            prior = [plan['Prior']] if qid==67136 else plan['Prior']
+            require((prior,plan['Level'],plan['Gil'],plan['Factor']) ==
+                    (previous,q['level'],reward['gil'],reward['expFactor']) and
+                    [(r['itemId'],r['count']) for r in reward['items']] == [(i,1) for i in plan['Fixed']]
+                    and not plan['Options'] and not reward['optionalItems'], (qid,'settlement'))
+            require([(s['Stage'],s['Actor']['Npc'],s['Actor']['Level'],s['Actor']['Area']) for s in plan['Steps']] ==
+                    [(s['seq'],v['enpcBaseId'],v['levelRow'],v['territoryId']) for s in q['steps'] for v in s['targetEnpc']],
+                    (qid,'contacts'))
+            params = {v['instruction']:v.get('value') for v in raw['questParams']}
+            if qid==67133:
+                require((params['QUESTBATTLE0'],params['TERRITORYTYPE0'])==(105,456) and
+                        [s['Scenes'] for s in plan['Steps']]==[[0,1,2],[3],[5],[10,11],[16]], 'QB105')
+                q['questBattles'] = [105]
+            if qid==67135:
+                listeners = [v['id'] for stage in raw['objectives']['sequences'] for v in stage['listeners']]
+                require(params['TERRITORYTYPE0']==198 and listeners[1:3]==[5020000,1001029] and
+                        q['steps'][1]['type']=='unknown' and plan['Steps'][1]['Movies']==[799], '67135 transit')
+                q['steps'][1]['type']='unresolved'
+            require([s['type'] for s in q['steps']]==['accept']+(['unresolved'] if qid==67135 else
+                    ['talk']*(len(plan['Steps'])-2))+['report'], (qid,'steps'))
+        elif qid in (67130,67132):
             directory, name = ('object-routes','spring') if qid==67130 else ('multi-talk','return')
             source = read(SOURCE.parent/directory/'verified.json')
             plan, = [p for p in source['plans'] if p['Id']==qid]
@@ -224,7 +250,7 @@ def run():
             shutil.copyfile(ROOT / p, tree / p)
         (tree / BOOK / 'complete.json').write_text(json.dumps(dict(quests=rows)), encoding='utf8')
         (tree / 'scoutroute.json').write_text(json.dumps(evidence['plans']), encoding='utf8')
-        for name in ('spring','return'):
+        for name in ('spring','return','boreal','audience','gate-67135','search'):
             (tree / f'{name}.json').write_text(json.dumps(evidence[name]), encoding='utf8')
         (tree / 'visits.json').write_text(json.dumps(evidence['visits']), encoding='utf8')
         (tree / 'encounter.json').write_text(json.dumps(evidence['encounter']), encoding='utf8')
@@ -246,7 +272,8 @@ def run():
                                           'hw-base/eleven-talks/ishgardvisits.patch',
                                           'hw-base/cheer-67129/pay.patch','hw-base/cheer-67129/cheer.patch',
                                           'hw-base/object-routes/highlandobject.patch','hw-base/67131-look/look.patch',
-                                          'hw-base/67131-bridge/bridge.patch','hw-base/67131-payment/payment.patch']:
+                                          'hw-base/67131-bridge/bridge.patch','hw-base/67131-payment/payment.patch',
+                                          'hw-base/northern-receipts/borealtalk.patch']:
             patch = (WORK / ref).resolve()
             require(patch.is_relative_to(WORK) and patch.suffix == '.patch', ref)
             invoke('git','apply','--no-index','--check',patch)
@@ -276,7 +303,8 @@ def run():
         branch = Path(__file__).with_name('PatrolBranches.cs.inc').read_text(encoding='utf8')
         branch += Path(__file__).with_name('PatrolFollowups.cs.inc').read_text(encoding='utf8')
         for part in ('PatrolObjects.cs.inc', 'PatrolBattle.cs.inc', 'PatrolVisits.cs.inc', 'PatrolCheer.cs.inc',
-                     'PatrolSpring.cs.inc', 'PatrolBridge.cs.inc', 'PatrolReturn.cs.inc'):
+                     'PatrolSpring.cs.inc', 'PatrolBridge.cs.inc', 'PatrolReturn.cs.inc',
+                     'PatrolBoreal.cs.inc', 'PatrolAudience.cs.inc', 'PatrolSearch.cs.inc'):
             branch += '\n' + Path(__file__).with_name(part).read_text(encoding='utf8') + '\n'
         anchor = 'foreach(var p in paths){'
         require(text.count(anchor) == 1, 'probe loop')
@@ -302,6 +330,20 @@ def run():
         require(text.count(boundary)==1, 'patrol end')
         text = text.replace(boundary,'        }\n        if(end && path.Id==67120){VerifyTrades(Open,serial,order,pick);VerifyRescue(Open,serial,order,pick%4);FinishNorthern(Open,order,pick,true);handoffs++;}\n    }\n}\n// Test-only prerequisite snapshots.')
         text += '\n} catch(Exception e) { Console.Error.WriteLine(e); Environment.ExitCode=1; }\n'
+        # Partition entire characters. Preserve serial-based choices even for skipped permutations.
+        shard_anchor = 'int serial=0;'
+        require(text.count(shard_anchor)==1 and text.count('scoutroute-{serial}.json')==1, 'character isolation')
+        text = text.replace(shard_anchor, shard_anchor + """
+int shard=int.Parse(args[0]), workers=int.Parse(args[1]), coverage=0;
+if(workers<1 || workers>6 || shard<0 || shard>=workers)throw new InvalidDataException("worker");
+""").replace('scoutroute-{serial}.json','scoutroute-{shard}-{serial}.json')
+        start = '    for(int attempt=0;;attempt++){'
+        require(text.count(start)==1 and text.count('VerifyBranches();')==1, 'probe partition')
+        text = text.replace(start, """
+    if((missing!=0?0:order%workers)!=shard){serial++;return;}
+""" + start).replace('VerifyBranches();','if(shard==0) VerifyBranches();')
+        text = text.replace('handoffs++;','handoffs++;coverage|=1<<(order*5+pick);')
+        text = text.replace('retries,handoffs,routes=', 'retries,handoffs,coverage,shard,routes=')
         (probe / 'Program.cs').write_text(text, encoding='utf8')
         (probe / 'probe.csproj').write_text("""<Project Sdk="Microsoft.NET.Sdk">
           <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
@@ -310,18 +352,30 @@ def run():
         (tree / 'offline.config').write_text('<configuration><packageSources><clear/></packageSources></configuration>')
         invoke(SDK, 'restore','probe','--configfile','offline.config','--disable-build-servers')
         invoke(SDK, 'build','probe','--disable-build-servers','--no-restore','-p:UseSharedCompilation=false')
-        result = json.loads(invoke(SDK,probe/'bin/Debug/net8.0/probe.dll').splitlines()[-1])
+        workers = min(3,os.cpu_count() or 1)
+        def replay(index):
+            raw = invoke(SDK,probe/'bin/Debug/net8.0/probe.dll',str(index),str(workers))
+            part = json.loads(raw.splitlines()[-1])
+            expected = sum(31 << (5*i) for i in range(index,6,workers))
+            require(part['shard']==index and part['coverage']==expected and
+                    part['handoffs']==bin(expected).count('1') and
+                    part['routes']==evidence['result']['routes'], ('worker',index,part))
+            return part
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            parts = list(pool.map(replay,range(workers)))
+        result = {key:sum(p[key] for p in parts) for key in ('checks','denied','paid','retries','handoffs')}
+        result.update(routes=parts[0]['routes'],workers=workers)
         for k in ('checks','denied','paid','routes'):
             require(result[k] == evidence['result'][k], result)
         require(result['handoffs'] == 30, result)
-        print('PASS 30 continuous synthetic 67120..67132 handoffs to 67133 after seeded 67118/67119')
+        print('PASS 30 continuous synthetic 67120..67136 settlements after seeded 67118/67119')
         print('PASS isolated patrol, synthetic prerequisites and receipts', result)
 
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--check']:
         project()
-        print('PASS 16 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67132 handoffs')
+        print('PASS 19 HW prerequisites, patrol placements, 67121/67122 trades, 67123 rescue, 67124 battle, 67125 talks, 67126 transfer, 67127 contacts, 67128 objects, 67129 targets and 67130..67136 handoffs')
     elif not sys.argv[1:]:
         run()
     else:
