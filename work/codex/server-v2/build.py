@@ -22,10 +22,49 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def release_id(hashes):
+    return "v2-" + hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def release_path(release):
+    if not re.fullmatch(r"v2-[0-9a-f]{16}", release):
+        raise SystemExit("Invalid release ID")
+    server = ROOT.parent / "server"
+    if ROOT.name.lower() != "codex" or not server.is_dir() or server.resolve() != server:
+        raise SystemExit("Expected codex beside an existing local server directory")
+    target = server / "releases" / release
+    if target.resolve() != target:
+        raise SystemExit("Unsafe release path")
+    return target
+
+
+def verify_package(target):
+    names = {"Reimagined." + m + ".dll" for m in run.SERVER_MODULES if m != "Domain"}
+    names.update((HOST + ".deps.json", HOST + ".runtimeconfig.json"))
+    if not target.is_dir() or {p.name for p in target.iterdir()} != names | {"manifest.json"}:
+        raise SystemExit("Missing or unexpected release contents")
+    for p in target.iterdir():
+        if p.resolve() != p or not p.is_file():
+            raise SystemExit("Unexpected package entry " + p.name)
+    manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+    hashes = {name: sha(target / name) for name in sorted(names)}
+    if release_id(hashes) != target.name or manifest.get("release") != target.name or manifest.get("sha256") != hashes:
+        raise SystemExit("Release ID or file digest mismatch")
+    check = re.fullmatch(r"SELFTEST ([0-9]+)/([0-9]+)", manifest.get("selftest", ""))
+    if not check or check[1] != check[2] or int(check[1]) < 384 or manifest.get("runtime") != "dotnet8 + aspnetcore8":
+        raise SystemExit("Incomplete release metadata")
+    print("Verified package", target.name, len(names), "files, recorded", check[0])
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--publish", action="store_true", help="copy a verified release to sibling server/releases")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verify", metavar="RELEASE", help="check an installed package without executing it")
+    modes.add_argument("--publish", action="store_true", help="copy a verified release to sibling server/releases")
     args = parser.parse_args()
+    if args.verify is not None:
+        verify_package(release_path(args.verify))
+        return
     env = run.base_env()
     env.update(NuGetAudit="false", RestoreSources=str(CACHE), DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true",
                OF_PARALLEL_WALK_GRAPH="1")
@@ -64,7 +103,7 @@ def main():
     for name in names:
         shutil.copyfile(source / name, package / name)
     hashes = {name: sha(package / name) for name in names}
-    release = "v2-" + hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16]
+    release = release_id(hashes)
     check = call("selftest", run.DOTNET, package / (HOST + ".dll"), "--project-root", ROOT, "--self-test")
     passed = re.search(r"^SELFTEST (\d+)/(\d+)\s*$", check, re.M)
     if not passed or passed[1] != passed[2] or int(passed[1]) < 384:
@@ -74,12 +113,8 @@ def main():
     if any(sha(package / name) != digest for name, digest in hashes.items()):
         raise SystemExit("Package changed during verification")
     if args.publish:
-        server = ROOT.parent / "server"
-        if ROOT.name.lower() != "codex" or not server.is_dir() or server.resolve() != server:
-            raise SystemExit("Expected codex beside an existing local server directory")
-        target = server / "releases" / release
-        if target.resolve() != target:
-            raise SystemExit("Unsafe release path")
+        target = release_path(release)
+        server = target.parent.parent
         if not target.exists():
             staging = Path(tempfile.mkdtemp(prefix=".pending-", dir=server))
             for name in [*names, "manifest.json"]:
@@ -88,8 +123,7 @@ def main():
                     raise SystemExit("Staging mismatch " + name)
             target.parent.mkdir(exist_ok=True)
             staging.rename(target)
-        if set(p.name for p in target.iterdir()) != set(names + ["manifest.json"]):
-            raise SystemExit("Unexpected release contents")
+        verify_package(target)
         for name in [*names, "manifest.json"]:
             if sha(package / name) != sha(target / name):
                 raise SystemExit("Release mismatch " + name)

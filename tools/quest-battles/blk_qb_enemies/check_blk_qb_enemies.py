@@ -13,12 +13,13 @@ import copy
 import gzip
 import json
 import math
+from pathlib import Path
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-SHEET_ROOT = ROOT if os.path.exists(os.path.join(ROOT, 'work', 'quest-data', 'common.py')) else os.environ.get('BLK_QB_ROOT', 'D:/Download/remake')
+SHEET_ROOT = os.environ.get('BLK_QB_ROOT') or ROOT
 DATA = os.path.join(ROOT, 'data', 'original-client', 'quest-battles', 'blk-qb-enemies', 'enemy-bindings.json')
 AKU = os.path.join(SHEET_ROOT, 'work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz')
 POS_M, MARGIN_M = 5.0, 1.0
@@ -28,9 +29,13 @@ ARENA = {87: 368, 88: 369}
 
 
 def sheets():
-    sys.path.insert(0, os.path.join(SHEET_ROOT, 'work', 'quest-data'))
-    import common as C  # noqa: E402
-    return dict(names=C.S.read(C.EXD, 'BNpcName', None), levels=C.S.read(C.EXD, 'Level', C.SCHEMAS['Level']), tt=C.rd('TerritoryType'))
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'story'))
+    import _msq_schema as schema
+    exd = Path(os.environ.get('BLK_QB_EXD') or Path(SHEET_ROOT).parent / '素材提取/named_tables/exd')
+    # The installed TC TerritoryType table has 44 columns. Other tools use a 46-column layout.
+    return dict(names=schema.read(exd, 'BNpcName', None),
+                levels=schema.read(exd, 'Level', Path(ROOT) / 'tools/engine_route/town_schemas/Level.yml'),
+                tt=schema.read(exd, 'TerritoryType', Path(HERE) / 'TerritoryType.yml', want={'QuestBattle'}))
 
 
 def check(doc, sh=None):
