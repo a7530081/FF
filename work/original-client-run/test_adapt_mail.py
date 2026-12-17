@@ -147,7 +147,7 @@ class FakeFront:
 
 class Hooks(unittest.TestCase):
     def setUp(self):
-        self.saved = {k: os.environ.get(k) for k in am.SWITCHES}
+        self.saved = {k: os.environ.get(k) for k in am.SWITCHES + ('OF_STORE_MAIL', 'OF_ADAPT_MAIL_STORE')}
 
     def tearDown(self):
         for k, v in self.saved.items():
@@ -164,8 +164,32 @@ class Hooks(unittest.TestCase):
         self.assertFalse(am.on_client_packet(f, am.C_REWARD_DELIVERY, b'\0' * 8))
         self.assertEqual(f.msgs, [])
 
-    def test_hooks_on(self):
+    def test_no_accidental_bulk_or_out_of_range_claim(self):
         os.environ.update(ON)
+        f = FakeFront()
+        for raw in ('mail take', 'mail take all 4', 'mail take 1 2', 'mail delete read 1',
+                    'mail take 0', 'mail take -1', 'mail delete 9223372036854775808',
+                    'mail take \u00b2', 'mail read ' + '9' * 5000):
+            self.assertTrue(am.on_chat(f, raw))
+        self.assertEqual(f.msgs, [])
+        self.assertTrue(am.on_chat(f, 'mail take 9223372036854775807'))
+        self.assertEqual(f.msgs, [dict(type='mail-op', ctx=0, op='take', id=9223372036854775807)])
+
+    def test_bad_confirmation_cannot_trigger_either_handler(self):
+        os.environ.update(ON, OF_STORE_MAIL='1', OF_ADAPT_MAIL_STORE='1')
+        f = FakeFront()
+        for data in (b'', bytes(7), bytes(9), b'x' + bytes(7)):
+            self.assertIsNone(am.on_client(am.C_REWARD_DELIVERY, data))
+            self.assertTrue(am.on_client_packet(f, am.C_REWARD_DELIVERY, data))
+        self.assertEqual(f.msgs, [])
+        self.assertTrue(am.on_client_packet(f, am.C_REWARD_DELIVERY, bytes(8)))
+        self.assertEqual(f.msgs, [dict(type='mail-op', ctx=0, op='request', take=True)])
+        os.environ['OF_ADAPT_MAIL_STORE'] = '0'
+        self.assertFalse(am.on_client_packet(f, am.C_REWARD_DELIVERY, bytes(8)))
+        self.assertEqual(len(f.msgs), 1)
+
+    def test_hooks_on(self):
+        os.environ.update(ON, OF_STORE_MAIL='0')
         f = FakeFront()
         self.assertTrue(am.on_chat(f, 'mail take all'))
         self.assertTrue(am.on_chat(f, 'mail bogus'))

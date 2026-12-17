@@ -5072,7 +5072,7 @@ class EventFlow:
         if e27sh is not None: e27sh.on_reply(self, s, step, params)   # E27 wire-shops probe (OF_E27_SHOPS_PROBE=1 only)
 
     def _shop_result(self, s, step, msg):
-        clear = bool(getattr(self, 'buyback', None)) and msg.get('buyback') == [] and msg.get('op') == 'buyback'
+        clear = msg.get('buyback') == [] and msg.get('op') == 'buyback'
         if isinstance(msg.get('buyback'), list):
             self.buyback = msg['buyback']
         if msg.get('accepted'):

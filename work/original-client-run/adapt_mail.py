@@ -60,15 +60,20 @@ def log_step(row, params=()):
 
 
 # ---------------------------------------------------------------- client -> rules
+def owns_delivery(env=None):
+    """Keep store claims with the store until the mail host absorbs its pending list."""
+    return (enabled('OF_ADAPT_MAIL', env) and enabled('OF_ADAPT_MAIL_352', env)
+            and (not enabled('OF_STORE_MAIL', env) or enabled('OF_ADAPT_MAIL_STORE', env)))
+
+
 def on_client(op, payload, ctx=0, env=None):
     """A client packet the mail lane consumes -> rules message, or None (not ours / switched off). 351 is only logged by the caller (no
     reply can be written: list layout OPEN), so it maps to a sync."""
     if not enabled('OF_ADAPT_MAIL', env):
         return None
-    if op == C_REWARD_DELIVERY and enabled('OF_ADAPT_MAIL_352', env):
-        # with the store mailbox on, 352 is taken over only when the rules also absorb the store list (OF_ADAPT_MAIL_STORE); otherwise the
-        # store claim keeps 352, so store items are never stranded (REVIEW fix M2; STATUS 'Known limits')
-        if enabled('OF_STORE_MAIL', env) and not enabled('OF_ADAPT_MAIL_STORE', env):
+    if op == C_REWARD_DELIVERY and owns_delivery(env):
+        # Only the measured eight-byte confirmation may trigger a bulk claim.
+        if payload != bytes(8):
             return None
         return dict(type='mail-op', ctx=ctx, op='request', take=True)
     if op == C_MAIL_LIST_REQUEST:
@@ -84,18 +89,24 @@ def parse_chat(text, ctx=0):
     rest = [w.lower() for w in words[1:]]
     if not rest:
         return dict(type='mail-op', ctx=ctx, op='request', take=True)
+    if len(rest) > 2:
+        return ('usage', None)
     cmd = rest[0]
     arg = rest[1] if len(rest) > 1 else ''
     if cmd == 'list' and not arg:
         return dict(type='mail-op', ctx=ctx, op='sync')
     if cmd == 'request' and not arg:
         return dict(type='mail-op', ctx=ctx, op='request', take=False)
-    if cmd == 'take' and arg in ('all', ''):
+    if cmd == 'take' and arg == 'all':
         return dict(type='mail-op', ctx=ctx, op='take', id=0)
     if cmd == 'delete' and arg == 'read':
         return dict(type='mail-op', ctx=ctx, op='delete', id=0)
-    if cmd in ('read', 'take', 'delete') and arg.isdigit() and int(arg) > 0:
-        return dict(type='mail-op', ctx=ctx, op='view' if cmd == 'read' else cmd, id=int(arg))
+    # MailHost reads a signed Int64 before handling the operation. Zero is
+    # reserved for bulk actions, never a fallback for an invalid letter ID.
+    if cmd in ('read', 'take', 'delete') and arg.isascii() and arg.isdecimal() and len(arg) <= 19:
+        letter = int(arg)
+        if 0 < letter <= (1 << 63) - 1:
+            return dict(type='mail-op', ctx=ctx, op='view' if cmd == 'read' else cmd, id=letter)
     return ('usage', None)
 
 
@@ -166,6 +177,11 @@ def on_client_packet(front, op, payload):
     possible) is only observed: a sync goes to the rules and the packet continues to the other handlers (returns False)."""
     if getattr(front, 'link', None) is None:
         return False
+    # A malformed confirmation must not fall through to the store handler,
+    # which also treats 352 as a claim. Preserve routing when mail is disabled.
+    if op == C_REWARD_DELIVERY and payload != bytes(8) and owns_delivery():
+        front.L('MAIL refused malformed delivery confirmation')
+        return True
     mm = on_client(op, payload)
     if mm is None:
         return False

@@ -32,6 +32,15 @@ check('bad list refused', mf.parse_chat('market list 0 x 1 9', 6) is None)
 check('withdraw/reprice/collect', mf.parse_chat('market withdraw 12', 1)['op'] == 'withdraw' and mf.parse_chat('market reprice 12 30', 1)['unit'] == 30
       and mf.parse_chat('market collect', 1)['op'] == 'collect')
 
+for command in ('board 2147483648', 'buy 2147483648 2', 'buy 5057 18446744073709551616',
+                'withdraw 18446744073709551616', 'reprice 22 2147483648', 'list 0 2 1 1_00',
+                'list 4 0 1 5', 'list 0 2 0 5', 'list 0 1 2 -1', 'list 0 2 1 5 2147483648',
+                'buy 5057 -3', 'reprice 22 0', chr(178)):
+    check('reject malformed market command ' + ascii(command), mf.parse_chat('market ' + command) is None)
+check('overlong decimal rejected safely', mf.parse_chat('market ' + '9' * 5000) is None)
+check('large listing preserved without float conversion',
+      mf.parse_chat('market reprice 18446744073709551615 300')['listing'] == '18446744073709551615')
+
 lines = []
 steps = mf.result_steps(dict(type='market-result', accepted=True, log=735, logParams=[5057],
                              changed=[dict(c=0, s=4, item=5057, qty=1, hq=False, cond=30000, primary=True),
@@ -46,6 +55,12 @@ check('rules lines go to the front log', 'market: bought' in lines)
 refused = mf.result_steps(dict(type='market-result', accepted=False, reason='retainer-missing', log=491, changed=[]))
 check('refusal -> log row only', [s.name for s in refused] == ['SystemLogMessage'])
 check('no row -> nothing', mf.result_steps(dict(accepted=False, log=0)) == [])
+
+for reason, row in [('not-enough-gil', 392), ('bag-full', 388), ('listing-gone', 387)]:
+    reply = dict(type='market-result', accepted=False, reason=reason, log=row,
+                 changed=[dict(c=2000, s=0, item=1, qty=0), dict(c=0, s=4, item=5057, qty=2)])
+    check(reason + ' repeated refusal never changes gil or inventory',
+          all([step.name for step in mf.result_steps(reply)] == ['SystemLogMessage'] for _ in range(2)))
 
 print('%d failed' % len(FAILED))
 sys.exit(1 if FAILED else 0)

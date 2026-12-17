@@ -100,6 +100,44 @@ os.environ['OF_DUTY'] = '1'
 os.environ['OF_DUTY_INTRO'] = '0'   # E20 contract: commence on FinishZoning (the E24 intro path is test_e24_timing.py)
 os.environ['OF_DUTY_TREASURE_FADE_S'] = '0.05'; os.environ['OF_DUTY_WIPE_RESTART_S'] = '0.05'
 try:
+    # Real roster publisher and zone hooks, including the player helper in slot 0.
+    # The host may send the empty roster before the transfer or omit it entirely.
+    import duty_test_kit as kit
+    for size in (4, 8):
+        for early in (False, True):
+            roster = kit.bridge(1036)
+            del roster.clear_party_rows  # use the actual bridge reset, not the kit stub
+            roster.a.e3_party = 'both'
+            roster.a.e3_helper_dataid = 1
+            roster.in_duty_zone = True
+            roster.rules_player = 'self'
+            roster.player_hp_max = 344
+            roster.player_mp_max = 10000
+            for k in range(1, size):
+                rid = 'ally%d' % k
+                roster.actors[rid] = dict(rid=rid, kind='ally', index=k, id=0x40000100+k,
+                                          name=rid, hp=100, hp_max=100, mp=100, mp_max=100, level=18)
+            roster.r_party(dict(members=[dict(id=rid) for rid in roster.actors]))
+            roster.c.sent.clear()
+            if early:
+                roster.r_party(dict(members=[]))
+            roster.zone_change(dict(territory=141, x=1., y=2., z=3., rot=0.))
+            sent = roster.c.sent
+            prepare = next(i for i,(n,_,_) in enumerate(sent) if n=='PrepareZoning')
+            before = sent[:prepare]
+            slots = [v[1] for v in acs(before) if v[0]==276 and v[2:4]==(0,0)]
+            buddies = [v[2] for v in acs(before) if v[0]==257 and v[1]==roster.player and v[3]==bf.INVALID]
+            check('return roster before zoning size=%d early=%s' % (size,early),
+                  sorted(slots)==sorted(buddies)==list(range(size)) and not roster.party_ids and
+                  [p for n,_,p in before if n=='PartyList']==[bytes(3672)])
+            roster._finish_party_return()  # still zoning, leave the one-shot reset pending
+            kit.spawn(roster)
+            start = len(sent)
+            roster._finish_party_return()
+            roster._finish_party_return()
+            check('return roster after spawn size=%d early=%s' % (size,early),
+                  [p for n,_,p in sent[prepare:start] if n=='PartyList']==[] and
+                  [p for n,_,p in sent[start:] if n=='PartyList']==[bytes(3672)])
     for mode in ('partylist','helpers','both','off'):
         party = bridge()
         party.a.e3_party = mode

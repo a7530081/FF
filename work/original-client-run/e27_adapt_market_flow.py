@@ -40,11 +40,18 @@ def enabled(name, env=None):
     return (os.environ if env is None else env).get(name, '0') == '1'
 
 
-def _ints(parts):
-    try:
-        return [int(x) for x in parts]
-    except ValueError:
-        return None
+def _numbers(parts, listing=None):
+    """Host fields are Int32 except listing IDs, which travel as UInt64 strings."""
+    values = []
+    for i, text in enumerate(parts):
+        if not text.isascii() or not text.isdecimal():
+            return None
+        digits = text.lstrip('0') or '0'
+        limit = '18446744073709551615' if i == listing else '2147483647'
+        if (len(digits), digits) > (len(limit), limit):
+            return None
+        values.append(digits if i == listing else int(digits))
+    return values
 
 
 def parse_chat(text, ctx=0):
@@ -60,19 +67,20 @@ def parse_chat(text, ctx=0):
         return dict(type='market-op', ctx=ctx, op='status')
     if head == 'collect' and not args:
         return dict(type='market-op', ctx=ctx, op='collect')
-    if head.isdigit() and not args:
-        return dict(type='market-op', ctx=ctx, op='board', item=int(head))
-    if head == 'board' and len(args) == 1 and args[0].isdigit():
-        return dict(type='market-op', ctx=ctx, op='board', item=int(args[0]))
-    if head == 'buy' and len(args) == 2 and _ints(args):
-        return dict(type='market-op', ctx=ctx, op='buy', item=int(args[0]), listing=args[1])   # u64 ids travel as strings
-    if head == 'list' and len(args) in (4, 5) and _ints(args):
-        v = _ints(args)
+    if not args and head.isdecimal():
+        head, args = 'board', [head]
+    if head == 'board' and len(args) == 1 and (v := _numbers(args)):
+        return dict(type='market-op', ctx=ctx, op='board', item=v[0])
+    if head == 'buy' and len(args) == 2 and (v := _numbers(args, listing=1)):
+        return dict(type='market-op', ctx=ctx, op='buy', item=v[0], listing=v[1])
+    if head == 'list' and len(args) in (4, 5) and (v := _numbers(args)):
+        if v[0] > 3 or not v[2] or not v[3]:
+            return None
         return dict(type='market-op', ctx=ctx, op='list', c=v[0], s=v[1], qty=v[2], unit=v[3], retainer=v[4] if len(v) == 5 else 0)
-    if head == 'withdraw' and len(args) == 1 and args[0].isdigit():
-        return dict(type='market-op', ctx=ctx, op='withdraw', listing=args[0])
-    if head == 'reprice' and len(args) == 2 and _ints(args):
-        return dict(type='market-op', ctx=ctx, op='reprice', listing=args[0], unit=int(args[1]))
+    if head == 'withdraw' and len(args) == 1 and (v := _numbers(args, listing=0)):
+        return dict(type='market-op', ctx=ctx, op='withdraw', listing=v[0])
+    if head == 'reprice' and len(args) == 2 and (v := _numbers(args, listing=0)) and v[1]:
+        return dict(type='market-op', ctx=ctx, op='reprice', listing=v[0], unit=v[1])
     return None
 
 
@@ -84,7 +92,7 @@ def result_steps(m, log=None):
     """market-result -> Steps: 835 for every changed slot (server-side change), then SystemLogMessage(log row, logParams) when the rules
     named a row. Lines from the rules go to the front log only (there is no free-text server chat builder)."""
     out = []
-    if m.get('accepted') and m.get('changed'):
+    if m.get('accepted') is True and m.get('changed'):
         for name, op, payload in invf.reply_to_server_change(dict(accepted=True, changed=m['changed']), log=log):
             out.append(Step(name, op, payload))
     row = int(m.get('log') or 0)

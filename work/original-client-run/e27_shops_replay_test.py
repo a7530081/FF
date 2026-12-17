@@ -284,6 +284,22 @@ def _():
         os.rmdir(d)
 
 
+@check('last buyback clears all ten rows even when the front lacks a cached sale')
+def _():
+    for enabled, snapshot, expected in [('1', {}, []), ('1', dict(buyback=None), []),
+                                         ('0', dict(buyback=[]), []), ('1', dict(buyback=[]), [0] * 220)]:
+        with Env(OF_SHOP_BUYBACK=enabled, OF_E27_SHOPS_PROBE=None):
+            flow = flow_of(F)
+            flow.on_client(766, talk_bytes(TARGET, SHOP))
+            flow.on_client(710, ep.encode_client(710, (SHOP, 0, 0, [])))
+            req = flow.on_client(710, ep.encode_client(710, (SHOP, 10, 0, [3, 0]))).rules[0]
+            assert req['op'] == 'buyback' and not getattr(flow, 'buyback', None)
+            ans = flow.on_rules(dict(type='shop-result', ctx=req['ctx'], op='buyback', accepted=True,
+                                     item=5594, qty=4, total=8, changed=[], gil=2, **snapshot))
+            plays = [ep.decode_event_play(p[2]) for p in ans.packets if p[0] == 'EventPlay']
+            assert len(plays) == 1 and plays[0]['params'] == [3, 100] + expected, snapshot
+
+
 @check('classify: documented forms, short or unknown lists stay unknown')
 def _():
     assert W.classify([1, 4, 2])['op'] == 'buy' and W.classify([1, 4, 2])['qty'] == 2
