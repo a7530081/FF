@@ -2,7 +2,15 @@
 
 **兩場均有獨立試驗綁定，預設關閉，實機 OPEN。** QB11 在 OF_QB11=1 及 OF_QUEST_EOBJ=1 時載入，戰鬥另需 instance、提示與副本開關。這份檢查只驗資料。QB11 的 3802252 是唯一距兩階段物件都小於 0.5 公尺的 Type 40 點，起點仍屬推定。
 
-在本目錄以專案既有 Python 執行 `python -I -B -X utf8 entry_check.py`。程式只讀，不呼叫產生器。透過 work/quest-data/common.py 重讀 TC TerritoryType、QuestBattle、ContentFinderCondition、Level、BNpcName、Quest，未報缺頁。work/e26/tools/build_qb_bindings.py 第 45、47、49 行的三份清單均未含兩場，quest-battles/instance-bindings.json 亦無兩場。另逐列比對 instance-qb11.json 和 instance-qb35.json 的獨立試驗內容，並檢查預設表未新增兩場。
+在專案根目錄執行 `work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/codex/takeover3/arr-gridania/entry_check.py`。這項檢查只讀既有匯出，不呼叫產生器、開啟遊戲或讀取角色存檔。
+
+## 移機後的驗證範圍
+
+- 2026-12-17 獨立執行通過。從 `data/story/msq/quests/{65981,66079}.json` 核對任務戰鬥、背景、等級、接取人、互動物件、結果監聽列及獎勵。另在 `data/story/msq/quest-battle-survey.json` 對每場要求恰一筆紀錄，核對戰鬥表前四欄、戰鬥場地、一般區域和敵友位置。
+- E27 兩份量測紀錄提供 CFC 欄位、四個 Type 40 起點與 23 筆敵友位置及候選名稱。起點編號、短碼和獎勵數量另依下表鎖定。兩場的獨立試驗綁定與上述紀錄相符。程式也確認 `work/e26/tools/build_qb_bindings.py` 的三份清單均存在，且與預設 `quest-battles/instance-bindings.json` 一樣未納入這兩場。
+- 本次另在記憶體各替換一項輸入，兩場各 12 個錯誤反例全部攔截。涵蓋 CFC、時限、位置、名稱、漏起點、漏敵人、起點朝向、冒認已驗名牌、漏結果監聽、預設表誤納、重複綁定及金幣不符。測前、測後原資料皆通過。
+
+舊環境透過 `work/quest-data/common.py` 重讀 TC 原表時未報缺頁。移機後改用專案內既有匯出交叉比對，這些匯出可能共用來源，無法重驗本機原表頁面是否完整、全表是否還有其他場地或起點，也無法確認實機名牌。舊環境的缺頁結果僅作歷史紀錄。
 
 | 核對項目 | QB11 追蹤可疑者 65981 | QB35 海詞石窟的潛伏者 66079 |
 |---|---|---|
@@ -24,4 +32,4 @@
 - encounters/e28-arr-qb/qb-{11,35}.json 的 winCondition 只以參考腳本支持最後一波生成後消滅所有已生成敵人。玩家倒下或逾時失敗、任務不變屬改編。需要確認實際勝敗、回程、是否可重試，以及 QB35 場景 4 與結算的先後。
 - 確認戰後取得任務物品、回報與選獎，取消不扣除、完成只結算一次。兩份 tests/fixtures/e28-replay/msq-1/{65981,66079}.json 皆為 OPEN。
 
-交叉來源另含 data/original-client/ 下的 quests/definitions-e25d.json、quest-battles/{11,35}.json、e27-1/qb-11.json 與 e27-2/qb-35.json（後兩份位於 quest-battles 下），以及 quest-battles/blk-qb-enemies/enemy-bindings.json。以戰鬥編號、Level、param 比對全部 23 筆，核對 TC 位置、基底與名稱文字。未寫入任何登記或變更遊戲行為。
+交叉來源另含 data/original-client/ 下的 quests/definitions-e25d.json、quest-battles/{11,35}.json、e27-1/qb-11.json 與 e27-2/qb-35.json（後兩份位於 quest-battles 下），以及 quest-battles/blk-qb-enemies/enemy-bindings.json。以戰鬥編號、Level、param 比對全部 23 筆，核對匯出的位置、基底與候選名稱文字。未寫入任何登記或變更遊戲行為。
