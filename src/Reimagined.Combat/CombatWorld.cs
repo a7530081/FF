@@ -38,13 +38,17 @@ public sealed partial class CombatWorld
         if (run.Phase != RunPhase.Active || !geometry.CanStand(position) || bonusHealth is < 0 or > 10000 || weaponPower is <0 or >1000 ||
             physicalDefense<0 || magicalDefense<0)
             throw new ArgumentException("Invalid active run, spawn point or health bonus.");
-        var build = catalog.Build(run.BuildId);
+        var passive = ArtisanField.IsVisit(run);
+        if (ArtisanCatalog.IsClass(run.JobId) && !passive)
+            throw new ArgumentException("Noncombat jobs require a passive field visit.");
+        var build = passive ? null : catalog.Build(run.BuildId);
         var actor = new ActorState
         {
-            Id = actorId, RunId = run.Id, JobId = run.JobId, BuildId = run.BuildId, JobWeaponReady=jobWeaponReady,
+            Id = actorId, RunId = run.Id, JobId = run.JobId, BuildId = run.BuildId, JobWeaponReady = !passive && jobWeaponReady,
             PartySlot = NextPartySlot,
             PermanentLevel = run.PermanentLevelAtEntry, GateQuests = run.AbilityQuestsAtEntry, Position = Grounded(position),
-            AutoPilot = autoPilot, BurstPolicy = NormalizeBurstPolicy(build.BurstPolicy), AutoLimitBreak = run.AutoLimitBreak ?? true,
+            AutoPilot = !passive && autoPilot, AutoCast = !passive, BurstPolicy = NormalizeBurstPolicy(build?.BurstPolicy ?? "contextual"),
+            AutoLimitBreak = !passive && (run.AutoLimitBreak ?? true),
             Health = 1000 + bonusHealth, MaxHealth = 1000 + bonusHealth,
             BaseWeaponMultiplier = 1.0+Math.Max(0,weaponPower-8)*0.01,
             ArmorMultiplier=1-Math.Min(0.4,physicalDefense/(1000.0+physicalDefense)),
@@ -62,23 +66,22 @@ public sealed partial class CombatWorld
     public void SyncLoadout(string actorId, RunState run)
     {
         var actor = RequireActor(actorId);
+        if (actor.BuildId == ArtisanField.VisitId && !ArtisanField.IsVisit(run))
+            throw new ArgumentException("Passive visits cannot acquire a battle loadout.");
         if (actor.RunId != run.Id || actor.JobId != run.JobId || actor.PermanentLevel > run.PermanentLevelAtEntry ||
             (actor.PermanentLevel != run.PermanentLevelAtEntry && !run.OriginalKit))
             throw new ArgumentException("A loadout update cannot replace the actor's permanent job or run.");
-        if (run.OriginalKit && actor.PermanentLevel < run.PermanentLevelAtEntry)
-        {
-            // Owner 2026-12-08 original kit: a level-up during the visit teaches its actions at once (RunService.RefreshOriginalKit)
-            actor.PermanentLevel = run.PermanentLevelAtEntry;
-            actor.GateQuests = run.AbilityQuestsAtEntry;
-        }
         foreach (var (id, rank) in run.Abilities)
         {
             var ability = catalog.Ability(id);
-            if (ability.MinPermanentLevel > actor.PermanentLevel || rank < 1 || rank > ability.MaxRank ||
+            if (ability.MinPermanentLevel > run.PermanentLevelAtEntry || rank < 1 || rank > ability.MaxRank ||
                 (ability.RequiredQuestId != 0 && !run.AbilityQuestsAtEntry.Contains(ability.RequiredQuestId)) ||
                 !catalog.Job(actor.JobId).CanUseClassSkill(ability))
                 throw new ArgumentException($"Illegal acquired ability {id}.");
         }
+        // A quest can teach a passive without a level-up. Publish the complete, detached snapshot only after validation.
+        actor.PermanentLevel = run.PermanentLevelAtEntry;
+        actor.GateQuests = new HashSet<int>(run.AbilityQuestsAtEntry);
         actor.Abilities = new SortedDictionary<string, int>(run.Abilities, StringComparer.Ordinal);
         actor.OriginalKit = run.OriginalKit;
         // A limit break is a party action outside the loadout: a draft during its cast does not interrupt it.
@@ -111,9 +114,13 @@ public sealed partial class CombatWorld
             actor.RegroupUntil = 0;
             actor.MoveInput = default;
         }
-        actor.AutoPilot = enabled;
+        actor.AutoPilot = enabled && actor.BuildId != ArtisanField.VisitId;
     }
-    public void SetAutoCast(string actorId, bool enabled) => RequireActor(actorId).AutoCast = enabled;
+    public void SetAutoCast(string actorId, bool enabled)
+    {
+        var actor = RequireActor(actorId);
+        actor.AutoCast = enabled && actor.BuildId != ArtisanField.VisitId;
+    }
     public void SetBurstPolicy(string actorId, string policy) => RequireActor(actorId).BurstPolicy = NormalizeBurstPolicy(policy);
 
     public CombatCommandResult SetTarget(string actorId, string? targetId)

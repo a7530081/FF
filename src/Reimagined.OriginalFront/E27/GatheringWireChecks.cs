@@ -25,16 +25,42 @@ public static class GatheringWireChecks
         catch (Exception ex) { check(false, "E27-gather self-test threw " + ex.GetType().Name + ": " + ex.Message); }
     }
 
+    /// <summary>Personal test character only. Exercise the real guild, reward and tool paths. The level-ten
+    /// armoury flag is the only prerequisite supplied directly. The test never grants the selected profession.</summary>
+    internal static void Enroll(RunService runs, SkillCatalog catalog, string root, Func<string, Operation> op, string job)
+    {
+        var professions = catalog.Artisans ?? throw new InvalidOperationException("OF_DOH=1 required for the integration replay.");
+        var artisan = professions.Find(job) ?? throw new InvalidDataException($"Missing profession {job}.");
+        runs.AttachQuests(professions.WithIntroductions(QuestCatalog.Load(Path.Combine(root, "data/original-client/quests/playable.json"))));
+        runs.GrantUnlockFlag(op("armoury"), "armoury");
+        void Require(QuestOutcome result)
+        {
+            if (!result.Accepted) throw new InvalidOperationException($"Enrollment {job} {result.QuestId} {result.Op}: {result.Reason}");
+        }
+        Require(runs.QuestComplete(op("guild"), artisan.GuildQuest, artisan.Issuer, -1));
+        Require(runs.QuestAccept(op("intro"), artisan.IntroQuest, artisan.Issuer));
+        Require(runs.QuestComplete(op("turn-in"), artisan.IntroQuest, artisan.Receiver, -1));
+        var slots = runs.GetInventorySnapshot(op("tools")).Slots;
+        var tool = slots.First(s => s.ItemId == artisan.ToolItem);
+        var old = slots.Single(s => s.Container == InvContainers.Equipped && s.Slot == 0);
+        var result = runs.ArtisanToolChange(op("equip"), new InventoryRequest("exchange", tool.Container, tool.Slot, 1,
+            tool.ItemId, old.Container, old.Slot, 1, old.ItemId), true);
+        if (!result.Result.Accepted || result.Job != job) throw new InvalidOperationException($"Tool change {job}: {result.Result.Reason}");
+    }
+
     private static void RunChecks(string root, string dir, Action<bool, string> check)
     {
         Directory.CreateDirectory(dir);
         var on = (Func<string, string?>)(k => k == GatheringGate.EnvName ? "1" : null);
         var off = (Func<string, string?>)(_ => null);
         var items = ItemCatalog.Load(Path.Combine(root, GatheringWireHost.ItemsPath));
-        var runs = new RunService(JobData.LoadManifest(Path.Combine(root, "data/jobs")), Path.Combine(dir, "careers.json"));
+        var catalog = JobData.LoadManifest(Path.Combine(root, "data/jobs"));
+        catalog.AttachArtisans(root, items);
+        using var runs = new RunService(catalog, Path.Combine(dir, "careers.json"));
         runs.AttachItems(items, StarterData.Load(root));
         var n = 0;
-        Operation Op(string what) => new($"e27g-{what}-{++n}", "e27g-owner", "e27g-char");
+        var character = "e27g-char";
+        Operation Op(string what) => new($"e27g-{what}-{++n}", "e27g-owner", character);
         runs.CreateCharacter(Op("create"), "THM", "Gather Check");
         var log = new List<string>();
         var job = "THM";
@@ -76,6 +102,31 @@ public static class GatheringWireChecks
         check(R(r9) == "no-visit" && Bag(5509) == 0, "E27-gather select without an open visit refused, bag unchanged");
 
         h.RemainingSource = _ => 2;                   // TEST FIXTURE
+        // The production switch is not modified by this self-check. The standalone replay explicitly enables it
+        // only for its own disposable process. With it off the synthetic combat character must remain blocked.
+        if (catalog.Artisans is null)
+        {
+            h.WorldSource = (_, _, _) => true;
+            check(R(J(h.Handle(Open(10, 30013)))) == "profession-level", "E27-gather saved THM cannot act as a gatherer");
+            return;
+        }
+        var expanded = GatheringWireHost.TryAttach(runs, Op, log.Add, () => territory, () => job, root,
+            k => k is GatheringGate.EnvName or CraftingGatheringCatalog.Switch ? "1" : null)!;
+        check(expanded.PointCount == 380, "E27-gather stage-1 merge: 379 placements plus the older standalone point");
+        expanded.RemainingSource = _ => 2;
+        check(R(J(expanded.Handle(Open(1, 30013)))) == "world-unverified", "E27-gather no host visibility, range and tool proof");
+        expanded.WorldSource = (_, _, _) => true; // TEST FIXTURE
+        check(R(J(expanded.Handle(Open(2, 30013)))) == "profession-level", "E27-gather a BTN delegate cannot override a saved THM");
+        var bad = Open(3, 30013);
+        bad["handler"] = Handler + 1;
+        check(R(J(expanded.Handle(bad))) == "wrong-handler", "E27-gather handler and row disagreement rejected");
+        Enroll(runs, catalog, root, Op, "BTN");
+        check(R(J(expanded.Handle(Open(4, 30013)))) == "artisan-field-unavailable",
+            "E27-gather a tool by itself cannot authorize a point outside a current passive field visit");
+        if (Environment.GetEnvironmentVariable("OF_DOH_FIELD") != "1") return;
+        runs.EnterFieldRun(Op("enter"), "field.148", ArtisanField.VisitId, 123UL);
+        var reachable = true;
+        h.WorldSource = (_, _, _) => reachable;
         var r10 = J(h.Handle(Open(10, 30013)));
         var mem = r10["members"]!.AsArray().Select(x => x!.AsObject()).ToList();
         check((bool?)r10["accepted"] == true && (long?)r10["instance"] == Target && (long?)r10["handler"] == Handler && (int?)r10["remaining"] == 2 &&
@@ -90,6 +141,8 @@ public static class GatheringWireChecks
         check(R(J(h.Handle(Sel(13, 0, 5509)))) == "unavailable-member" && R(J(h.Handle(Sel(14, 0, 137, Target + 1)))) == "inactive-or-wrong-instance",
             "E27-gather select needs the GatheringItem row (not the Item id) and the same 766 instance");
         var r15 = J(h.Handle(Sel(15, 0, 137)));
+        check(R(J(h.Handle(Sel(15, 0, 137)))) == "stale-context" && Bag(5509) == 1,
+            "E27-gather duplicate select before close cannot issue a second grant");
         var loot = r15["loot"]?.AsObject();
         check((bool?)r15["accepted"] == true && (int?)r15["item"] == 5509 && (int?)r15["qty"] == 1 && (int?)r15["remaining"] == 1 && Bag(5509) == 1 &&
               h.Journal.DiscoveredGatherRows.SetEquals([137]) && loot is not null && (string?)loot["type"] == "inv-loot" && (string?)loot["source"] == "gather" &&
@@ -122,13 +175,60 @@ public static class GatheringWireChecks
         check((bool?)t1["accepted"] == true && (long?)t1["ctx"] == 26 && (bool?)t2["accepted"] == true && (string?)t2["phase"] == "depleted" && Bag(5509) == 2 &&
               (bool?)t3["accepted"] == true, "E27-gather the front's JSON text (u64 target, ints) is read: open/select/close on 0x10000_7A3D: " + t2.ToJsonString());
 
-        // persistence of the delivered items (journal persistence is OPEN): a second RunService on the same save sees them
+        check((int?)t1["remaining"] == 1 && (int?)t1["attempt"] == 1 && (int?)t2["attempt"] == 2,
+            "E27-gather reopening the same instance resumes the previous attempt and remaining count");
+
+        var target3 = Target + 3;
+        h.YieldSource = (_, _, _) => new GatherYield(1, 1);
+        check((bool?)J(h.Handle(Open(29, 30013, target3)))["accepted"] == true, "E27-gather context-switch fixture");
+        territory = 134;
+        check(R(J(h.Handle(Sel(30, 2, 132, target3)))) == "wrong-node-context", "E27-gather zone change invalidates selection");
+        territory = 148;
+        character = "other-character";
+        check(R(J(h.Handle(Sel(31, 2, 132, target3)))) == "character-changed", "E27-gather character change invalidates selection");
+        character = "e27g-char";
+        reachable = false;
+        check(R(J(h.Handle(Sel(32, 2, 132, target3)))) == "world-unverified", "E27-gather reach rechecked at selection");
+        reachable = true;
+        var forged = Sel(33, 2, 132, target3);
+        forged["slot"] = (1L << 32) + 2;
+        check(R(J(h.Handle(forged))) == "unavailable-member" && Bag(5396) == 0,
+            "E27-gather an oversized slot cannot wrap to a real member");
+
+        var freeSlots = InvContainers.BagSize * InvContainers.Bags.Length -
+            runs.GetInventorySnapshot(Op("bag")).Slots.Count(s => InvContainers.IsBag(s.Container));
+        var fill = runs.GrantItem(Op("fill"), 5106, freeSlots * items.Find(5106)!.Stack);
+        var refused = J(h.Handle(Sel(34, 2, 132, target3)));
+        var afterFailure = runs.ReadGathering(Op("verify"), "BTN", target3);
+        check(fill.Result.Accepted && R(refused) == "bag-full" && afterFailure.Node is null &&
+            !afterFailure.Journal.DiscoveredGatherRows.Contains(132) && Bag(5396) == 0,
+            "E27-gather inventory refusal records neither consumption, reward nor discovery");
+        var stack = fill.Result.Changed.First();
+        var free = runs.InventoryOperate(Op("free"), new InventoryRequest("discard", stack.Container, stack.Slot, stack.Quantity, stack.ItemId));
+        JsonObject Retry(int ctx) => new() { ["type"] = "gather-op", ["op"] = "retry", ["ctx"] = ctx, ["instance"] = target3, ["attempt"] = 1 };
+        h.YieldSource = (_, _, _) => throw new InvalidOperationException("A retry must not reroll.");
+        check(free.Result.Accepted && (bool?)J(h.Handle(Retry(35)))["accepted"] == true &&
+            R(J(h.Handle(Retry(36)))) == "stale-result" && Bag(5396) == 1,
+            "E27-gather pending retry after freeing space grants the same item only once");
+        // A fresh RunService on this replay's private store must see all three parts of the commit.
         runs.Dispose();
-        using var again = new RunService(JobData.LoadManifest(Path.Combine(root, "data/jobs")), Path.Combine(dir, "careers.json"));
+        using var again = new RunService(catalog, Path.Combine(dir, "careers.json"));
         again.AttachItems(items, StarterData.Load(root));
         var snap = again.GetInventorySnapshot(new Operation("e27g-reload", "e27g-owner", "e27g-char"));
         check(snap.Slots.Where(s => s.ItemId == 5509).Sum(s => s.Quantity) == 2 && snap.Slots.Where(s => s.ItemId == 5380).Sum(s => s.Quantity) == 2,
             "E27-gather delivered items survive a reload of the save");
+        var restored = again.ReadGathering(Op("restored"), "BTN", target3);
+        check(restored.Journal.DiscoveredGatherRows.SetEquals([132, 133, 137]) &&
+              restored.Node is { Point: 30013, Attempt: 1, Remaining: 1 } &&
+              again.ReadGathering(Op("restored"), "BTN", Target).Node is { Attempt: 2, Remaining: 0 },
+              "E27-gather reload preserves discoveries, uses and depletion independently");
+        var otherHost = GatheringWireHost.TryAttach(again, Op, log.Add, () => territory, () => job, root, on)!;
+        otherHost.WorldSource = (_, _, _) => true;
+        otherHost.RemainingSource = _ => 2;
+        var exhausted = J(otherHost.Handle(Open(1, 30013)));
+        var resumed = J(otherHost.Handle(Open(2, 30013, target3)));
+        check(R(exhausted) == "depleted" && (int?)resumed["attempt"] == 1 && (int?)resumed["remaining"] == 1,
+            "E27-gather new bridge cannot replenish a depleted or partially used point");
         check(log.Any(l => l.StartsWith("gather: attempt 1 item 5509 x1", StringComparison.Ordinal)), "E27-gather host log line for the delivery");
     }
 }

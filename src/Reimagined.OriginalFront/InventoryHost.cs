@@ -19,6 +19,8 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
     private readonly HashSet<string> lootKeys = new(StringComparer.Ordinal);
     /// <summary>E21 class change by weapon: called with the target class before the equip is applied; true = the class was switched.</summary>
     public Func<string, bool>? ClassChange { get; set; }
+    public Func<bool>? ArtisanWindow { get; set; }
+    public Action<InventoryOutcome>? ArtisanChanged { get; set; }
     public Func<InventoryRequest, InventoryOutcome>? SoulChange { get; set; }
     public bool SafeReceipt { get; init; } = Environment.GetEnvironmentVariable("OF_INVENTORY_RECEIPT") == "1";
 
@@ -31,8 +33,8 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
         return new CharacterAppearance(RaceId: race, TribeId: tribe, Gender: gender);
     }
 
-    private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Equipped(EquippedModel e) => new { slot = e.Slot, item = e.ItemId, main = e.MainModel, sub = e.SubModel, hq = e.Hq };
+    private static object Slot(SlotChange c) => CosmeticFields.Slot(c);
+    private static object Equipped(EquippedModel e) => CosmeticFields.Equipped(e);
 
     /// <summary>The whole inventory for the login batches. The first call for a character seeds the starter gear (persisted).</summary>
     public object Sync()
@@ -53,6 +55,12 @@ public sealed class InventoryHost(RunService runs, Func<string, Operation> op, A
         {
             if (runs.OriginalSoulCrystals && SoulChange != null && RunService.TouchesSoul(request))
                 return Result(ctx, name, SoulChange(request));
+            if (RunService.TouchesMainHand(request) && runs.ArtisanToolSource(op("artisan-probe"), request) is { } previous)
+            {
+                var changed = runs.ArtisanToolChange(op("artisan-equip"), request, ArtisanWindow?.Invoke() == true);
+                if (changed.Result.Accepted && changed.Job != previous) ArtisanChanged?.Invoke(changed);
+                return Result(ctx, name, changed);
+            }
             if (ClassChange is not null && runs.WeaponClassChangeTarget(op(SafeReceipt ? "inv-class-v2" : "inv-class-probe"), request, SafeReceipt) is { } target)
                 say(ClassChange(target) ? $"inventory: class change to {target} by weapon" : $"inventory: class change to {target} refused");
             var o = runs.InventoryOperate(op("inv-op"), request);

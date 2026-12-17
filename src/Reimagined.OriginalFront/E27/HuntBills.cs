@@ -5,8 +5,8 @@ namespace Reimagined.OriginalFront.E27;
 /// <summary>
 /// E27 c5-sys-hunts lane (work/e27/lanes/c5-sys-hunts/STATUS.md): Grand Company hunt bills (怪物通緝令 / 危險標的怪物通緝令), A Realm Reborn
 /// board only (order types 0 daily and 4 weekly, the two the ComDefMobHuntBoard_00202 script opens in territories 128/130/132).
-/// Default OFF: <see cref="Attach"/> returns null unless OF_E27_HUNTS=1, and nothing in the host calls this class until the hooks in
-/// work/e27/lanes/c5-sys-hunts/HOOKS.md are added. No packet is built or read here (the board/bill/progress packets are OPEN).
+/// Default OFF: <see cref="Attach"/> returns null unless OF_E27_HUNTS=1. HuntActivity gates local operations and confirmed deaths.
+/// No packet is built or read here (the board/bill/progress packets are OPEN).
 ///
 /// Data: data/original-client/e27-sys-hunts/hunts-table.json (arrLines, rewards), generated from the TC sheets MobHuntOrderType,
 /// MobHuntOrder (subrows), MobHuntTarget, MobHuntReward by build_hunts_table.py. MobHuntTarget's column labelled TerritoryType holds a
@@ -43,8 +43,9 @@ public sealed class HuntBills
     private readonly Dictionary<int, (int Start, int Amount)> ranges = [];
     private readonly Dictionary<int, List<Line>> lines = [];
     private readonly Dictionary<int, Reward> rewards = [];
+    private readonly HashSet<int> fieldTargets = [];
     private readonly Dictionary<string, Dictionary<int, Held>> held = [];
-    private readonly HashSet<string> seenKills = [];
+    private readonly HashSet<(string Character, string Receipt)> seenKills = [];
 
     public int Counted { get; private set; }
     public int FateUnknown { get; private set; }
@@ -64,20 +65,25 @@ public sealed class HuntBills
     {
         if (!On) return null;
         var bills = Load(Path.Combine(projectRoot, "data/original-client/e27-sys-hunts/hunts-table.json"));
-        log?.Invoke($"E27 hunts: {bills.lines.Count} ARR bills loaded (no packets; nothing can be accepted from the client yet)");
+        log?.Invoke($"E27 hunts: {bills.lines.Count} ARR bills loaded. Native board packets remain unverified.");
         return bills;
     }
 
     public static HuntBills Load(string tablePath)
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(tablePath));
-        var root = doc.RootElement;
+        return Parse(doc.RootElement);
+    }
+
+    internal static HuntBills Parse(JsonElement root)
+    {
         if (root.GetProperty("schema").GetString() != "e27-sys-hunts/1") throw new InvalidDataException("hunts table schema");
         var b = new HuntBills();
         foreach (var t in root.GetProperty("orderTypes").EnumerateArray())
         {
             var id = t.GetProperty("id").GetInt32();
-            if (ArrOrderTypes.Contains(id)) b.ranges[id] = (t.GetProperty("orderStart").GetInt32(), t.GetProperty("orderAmount").GetInt32());
+            if (ArrOrderTypes.Contains(id) && !b.ranges.TryAdd(id, (t.GetProperty("orderStart").GetInt32(), t.GetProperty("orderAmount").GetInt32())))
+                throw new InvalidDataException("duplicate hunt order type");
         }
         foreach (var l in root.GetProperty("arrLines").EnumerateArray())
         {
@@ -90,18 +96,67 @@ public sealed class HuntBills
         foreach (var r in root.GetProperty("rewards").EnumerateArray())
         {
             var id = r.GetProperty("id").GetInt32();
-            b.rewards[id] = new Reward(id, r.GetProperty("ExpReward").GetInt32(), r.GetProperty("GilReward").GetInt32(), r.GetProperty("CurrencyReward").GetInt32());
+            if (!b.rewards.TryAdd(id, new Reward(id, r.GetProperty("ExpReward").GetInt32(), r.GetProperty("GilReward").GetInt32(), r.GetProperty("CurrencyReward").GetInt32())))
+                throw new InvalidDataException("duplicate hunt reward");
         }
+        b.Validate(root);
         return b;
     }
 
+    // Cross-check the denormalized ARR rows with the source orders and targets in this same table.
+    private void Validate(JsonElement root)
+    {
+        static int I(JsonElement row, string key) => row.GetProperty(key).GetInt32();
+        var board = root.GetProperty("boardScript");
+        var types = board.GetProperty("arrOrderTypes");
+        var objects = board.GetProperty("boardEObj");
+        if (I(board, "customTalk") != 721098 || I(types, "daily") != 0 || I(types, "weekly") != 4 ||
+            I(objects, "128") != 2004438 || I(objects, "132") != 2004439 || I(objects, "130") != 2004440 ||
+            !root.GetProperty("arrUnlockQuests").EnumerateArray().Select(q => I(q, "id")).Order().SequenceEqual([67099, 67100, 67101]))
+            throw new InvalidDataException("hunt board mapping");
+        if (ranges.GetValueOrDefault(0) != (1, 50) || ranges.GetValueOrDefault(4) != (51, 17) || lines.Count != 67)
+            throw new InvalidDataException("hunt ranges");
+        var orders = root.GetProperty("orders").EnumerateArray().ToDictionary(x => I(x, "id"));
+        var targets = root.GetProperty("targets").EnumerateArray().ToDictionary(x => I(x, "id"));
+        foreach (var (type, range) in ranges)
+        foreach (var order in Enumerable.Range(range.Start, range.Amount))
+        {
+            int count = type == 0 ? 5 : 1;
+            if (!lines.TryGetValue(order, out var rows) || rows.Count != count || !orders.TryGetValue(order, out var source))
+                throw new InvalidDataException("hunt bill missing");
+            var sourceRows = source.GetProperty("lines").EnumerateArray().ToDictionary(x => I(x, "sub"));
+            if (sourceRows.Count != count) throw new InvalidDataException("hunt subrow count");
+            rows.Sort((a, b) => a.Sub.CompareTo(b.Sub));
+            for (int sub = 0; sub < count; sub++)
+            {
+                var line = rows[sub];
+                if (line.OrderType != type || line.Sub != sub || line.Target <= 0 || line.TerritoryId <= 0 ||
+                    line.BNpcNameId <= 0 || line.FateId < 0 || line.NeededKills <= 0 ||
+                    !sourceRows.TryGetValue(sub, out var src) || !targets.TryGetValue(line.Target, out var target) ||
+                    I(src, "target") != line.Target || I(src, "reward") != line.Reward || I(src, "neededKills") != line.NeededKills ||
+                    I(src, "type") != (type == 4 ? 3 : sub < 3 ? 1 : 2) ||
+                    (line.FateId > 0) != (type == 0 && sub >= 3) ||
+                    (type == 0 && sub < 3 && !target.GetProperty("inSpawns").GetBoolean()) ||
+                    I(target, "territoryId") != line.TerritoryId || I(target, "bnpcNameId") != line.BNpcNameId ||
+                    I(target, "fateId") != line.FateId || I(target, "mapId") != I(target, "territoryMapBack") ||
+                    !rewards.TryGetValue(line.Reward, out var reward) || reward is { Exp: < 0 } or { Gil: < 0 } or { Currency: < 0 })
+                    throw new InvalidDataException("hunt line mismatch");
+                if (target.GetProperty("inSpawns").GetBoolean()) fieldTargets.Add(line.Target);
+            }
+        }
+    }
+
+    internal IReadOnlyList<Line> Describe(int orderType, int order) =>
+        lines.TryGetValue(order, out var list) && list[0].OrderType == orderType ? list.AsReadOnly() : [];
+
     /// <summary>Returns null on success, else a refusal reason. <paramref name="unlocked"/> is the host's answer for the order type
-    /// (unlock state is OPEN; no host stores it today, so callers must pass false).</summary>
+    /// after checking the character's verified company rank, unlock quest, placement and posting.</summary>
     public string? Accept(string characterId, int orderType, int order, bool unlocked)
     {
-        if (!unlocked) return "hunts-locked";
+        if (!unlocked || string.IsNullOrWhiteSpace(characterId)) return "hunts-locked";
         if (!ranges.TryGetValue(orderType, out var r)) return "order-type-not-served";
         if (order < r.Start || order >= r.Start + r.Amount || !lines.ContainsKey(order)) return "wrong-bill";
+        if (string.IsNullOrWhiteSpace(PeriodOf(orderType))) return "hunts-no-posting";
         if (!held.TryGetValue(characterId, out var mine)) held[characterId] = mine = [];
         if (mine.TryGetValue(orderType, out var h) && h.Period == PeriodOf(orderType)) return "bill-held";
         mine[orderType] = new Held { OrderType = orderType, Order = order, Period = PeriodOf(orderType) };
@@ -109,9 +164,11 @@ public sealed class HuntBills
     }
 
     /// <summary>One field kill. <paramref name="fateId"/> null = the host does not know (today always). Returns the number of lines advanced.</summary>
-    public int OnKill(string characterId, string killKey, int territoryId, int bnpcNameId, int? fateId)
+    public int OnKill(string characterId, string killKey, int territoryId, int bnpcNameId, int? fateId,
+        bool requireFieldPlacement = false)
     {
-        if (!held.TryGetValue(characterId, out var mine) || !seenKills.Add(characterId + "|" + killKey)) return 0;
+        if (string.IsNullOrWhiteSpace(killKey) || !held.TryGetValue(characterId, out var mine) ||
+            seenKills.Contains((characterId, killKey))) return 0;
         var advanced = 0;
         foreach (var h in mine.Values)
         {
@@ -120,12 +177,14 @@ public sealed class HuntBills
             {
                 if (line.BNpcNameId != bnpcNameId || line.TerritoryId != territoryId) continue;
                 if (line.FateId != 0 && fateId != line.FateId) { if (fateId is null) FateUnknown++; continue; }
+                if (requireFieldPlacement && !fieldTargets.Contains(line.Target)) continue;
                 var k = h.Kills.GetValueOrDefault(line.Sub);
                 if (k >= line.NeededKills) continue;
                 h.Kills[line.Sub] = k + 1;
                 advanced++;
             }
         }
+        if (advanced > 0) seenKills.Add((characterId, killKey));
         Counted += advanced;
         return advanced;
     }
@@ -140,7 +199,7 @@ public sealed class HuntBills
     }
 
     public IReadOnlyList<Progress> View(string characterId, int orderType) =>
-        held.TryGetValue(characterId, out var mine) && mine.TryGetValue(orderType, out var h)
+        held.TryGetValue(characterId, out var mine) && mine.TryGetValue(orderType, out var h) && h.Period == PeriodOf(orderType)
             ? lines[h.Order].Select(l => new Progress(h.Order, l.Sub, h.Kills.GetValueOrDefault(l.Sub), l.NeededKills, h.Claimed.Contains(l.Sub))).ToList()
             : [];
 
@@ -152,6 +211,7 @@ public sealed class HuntBills
         Ok(!Enabled(null) && !Enabled("true") && !Enabled("0") && !Enabled(" 1") && Enabled("1"), "only the literal 1 can enable hunt bills");
         var b = Load(tablePath);
         b.Period = "day-1";
+        b.WeeklyPeriod = "week-1";
         const string me = "c1";
         Ok(b.Accept(me, 0, 1, unlocked: false) == "hunts-locked", "locked board refuses");
         Ok(b.Accept(me, 0, 51, true) == "wrong-bill", "order 51 is not a daily bill");

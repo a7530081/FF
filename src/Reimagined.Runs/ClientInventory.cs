@@ -31,6 +31,9 @@ public static class InvContainers
     public static bool Movable(int c) => IsBag(c) || IsArmoury(c) || c == Equipped;
 }
 
+/// <summary>Immutable display metadata of this exact equipment piece, never an equipment stat.</summary>
+public sealed record ItemLook(int Glamour, byte Stain1, byte Stain2);
+
 /// <summary>One item stack. Condition 30000 = 100 % (REFERENCE ClientStructs; ItemInfo +0x22).</summary>
 public sealed class ItemStack
 {
@@ -38,12 +41,18 @@ public sealed class ItemStack
     public int Quantity { get; set; } = 1;
     public bool Hq { get; set; }
     public int Condition { get; set; } = 30000;
-    public ItemStack Copy() => new() { ItemId = ItemId, Quantity = Quantity, Hq = Hq, Condition = Condition };
-    public bool Same(ItemStack o) => ItemId == o.ItemId && Quantity == o.Quantity && Hq == o.Hq && Condition == o.Condition;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemLook? Look { get; set; }
+    public ItemStack Copy() => new() { ItemId = ItemId, Quantity = Quantity, Hq = Hq, Condition = Condition, Look = Look };
+    public bool Same(ItemStack o) => ItemId == o.ItemId && Quantity == o.Quantity && Hq == o.Hq && Condition == o.Condition && Look == o.Look;
 }
 
 /// <summary>A slot after an operation (ItemId 0 / Quantity 0 = empty). Primary = the slot the request named (the client changed it locally).</summary>
-public sealed record SlotChange(int Container, int Slot, int ItemId, int Quantity, bool Hq, int Condition, bool Primary);
+public sealed record SlotChange(int Container, int Slot, int ItemId, int Quantity, bool Hq, int Condition, bool Primary)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemLook? Look { get; init; }
+}
 
 /// <summary>
 /// Result of one inventory operation. Accepted = false never changes state; Truth then holds the server's contents of the slots the request
@@ -169,7 +178,7 @@ public sealed class InventoryRules(ItemCatalog items)
     }
 
     private static SlotChange ToChange(int c, int s, ItemStack? st, bool primary) =>
-        st is null ? new SlotChange(c, s, 0, 0, false, 0, primary) : new SlotChange(c, s, st.ItemId, st.Quantity, st.Hq, st.Condition, primary);
+        st is null ? new SlotChange(c, s, 0, 0, false, 0, primary) : new SlotChange(c, s, st.ItemId, st.Quantity, st.Hq, st.Condition, primary) { Look = st.Look };
 
     /// <summary>A refusal with a reason of the caller's own (for example a run state), carrying the server truth of the named slots.</summary>
     public InventoryResult Refuse(ClientInventory inv, string reason, params (int, int)[] primary) => Run(inv, primary, _ => reason);

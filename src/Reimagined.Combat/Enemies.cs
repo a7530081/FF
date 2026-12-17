@@ -58,6 +58,7 @@ public sealed partial class CombatWorld
                 var incoming = IncomingAttack(enemy, actor, attack, Tick, power);
                 var blocked = Math.Min(actor.Barrier, incoming);
                 actor.Barrier -= blocked;
+                if (blocked > 0 && actor.Barrier == 0 && OptionalSage()) SageShieldBroken(actor);
                 var damage = ClampToHealthFloor(actor, incoming - blocked);
                 FillLimitFromDamageTaken(actor, Math.Min(actor.Health, damage));
                 actor.Health = Math.Max(0, actor.Health - damage);

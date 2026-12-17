@@ -42,6 +42,12 @@ public sealed partial class CombatWorld
 
     private static string? E28Text(JsonElement map, string key) =>
         map.ValueKind == JsonValueKind.Object && map.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    // Older overlays omitted the quest field and were level-only. An invalid explicit gate must never grant the trait.
+    private static bool E28TraitUnlocked(ActorState actor, JsonElement rule) =>
+        !rule.TryGetProperty("requiredQuestId", out var gate) ||
+        (gate.ValueKind == JsonValueKind.Number && gate.TryGetInt32(out var quest) &&
+            (quest == 0 || (quest > 0 && actor.GateQuests.Contains(quest))));
+
     private static bool E28Has(JsonElement rules, string block, string abilityId) =>
         rules.TryGetProperty(block, out var map) && (map.ValueKind == JsonValueKind.Object ? map.TryGetProperty(abilityId, out _) :
             map.ValueKind == JsonValueKind.Array && map.EnumerateArray().Any(x => x.ValueKind == JsonValueKind.String && x.GetString() == abilityId));
@@ -152,7 +158,8 @@ public sealed partial class CombatWorld
         }
         // 震腳 [60-100]: one Beast Chakra per form weaponskill (Trait 433, quest 67567)
         if (perfect && formOf is not null && rules.TryGetProperty("perfectBalance", out var pb) && actor.PermanentLevel >= Prop(pb, "fromLevel", 60) &&
-            E28Text(pb, "total") is { } total && E28BeastTotal(actor, rules) < 3 && pb.GetProperty("byForm").TryGetProperty(formOf, out var kind))
+            E28TraitUnlocked(actor, pb) && E28Text(pb, "total") is { } total && E28BeastTotal(actor, rules) < 3 &&
+            pb.GetProperty("byForm").TryGetProperty(formOf, out var kind))
         {
             AddGauge(actor, total, 1);
             AddGauge(actor, kind.GetString()!, 1);

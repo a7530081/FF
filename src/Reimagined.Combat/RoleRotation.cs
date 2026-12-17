@@ -122,6 +122,7 @@ public sealed partial class CombatWorld
             if (PlanSelector("charged-arrow", plan)) return;
         }
         if (PlanSpecGcd(actor, enemy)) return;   // E22 spec rotation (SpecRotation.cs); the loop below stays the fallback
+        if (OptionalActor(actor, "PCT") && PctOutlineMotif(actor, owned)) return;
         PlanDamageLoop(actor, config, owned, enemy);
     }
 

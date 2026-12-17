@@ -33,10 +33,19 @@ internal static class Gameplay
         ability.Tags.Contains("fire") ? "fire" : ability.Tags.Contains("ice") ? "ice" :
         ability.Tags.Contains("thunder") ? "thunder" : "unaspected");
 
-    public static bool IsAttack(AbilityDefinition ability) => Number(ability, "potency") > 0;
+    public static bool IsAttack(AbilityDefinition ability) => Number(ability, "potency") > 0 ||
+        ability.JobIds is ["SGE"] && Flag(ability, "dotOnly") && OptionalJobCatalog.TryGameplayKey(ability, "dotOnly", out _);
     public static bool IsHeal(AbilityDefinition ability) => Number(ability, "healPotency") > 0;
     public static bool UsesSharedRecast(AbilityDefinition ability) =>
-        Number(ability,"arrowChargeGroup")==0 && (IsAttack(ability) || IsHeal(ability) || IsTransition(ability) || Flag(ability, "useOutsideCombat"));
+        Number(ability,"arrowChargeGroup")==0 && (IsAttack(ability) || IsHeal(ability) || IsTransition(ability) || Flag(ability, "useOutsideCombat") ||
+            IsDancerStep(ability) || IsCanvasCast(ability));
+
+    internal static bool IsDancerStep(AbilityDefinition ability) => ability.JobIds is ["DNC"] &&
+        OptionalJobCatalog.TryGameplayKey(ability, "dancer", out _) && ability.Gameplay.TryGetProperty("dancer", out var data) &&
+        data.ValueKind == JsonValueKind.Object && data.TryGetProperty("gcdUtility", out var utility) && utility.ValueKind == JsonValueKind.True;
+
+    internal static bool IsCanvasCast(AbilityDefinition ability) => ability.JobIds is ["PCT"] &&
+        Flag(ability, "pctCastUtility") && OptionalJobCatalog.TryGameplayKey(ability, "pctCastUtility", out _);
     public static bool IsTransition(AbilityDefinition ability) => ability.Category == AbilityCategory.Innate &&
         (Number(ability, "grantsAstralFire") > 0 || Number(ability, "grantsUmbralIce") > 0);
 
@@ -50,7 +59,7 @@ internal static class Gameplay
         var behaviour = IsAttack(ability) || IsHeal(ability) || IsTransition(ability);
         foreach (var property in ability.Gameplay.EnumerateObject())
         {
-            if (!GameplayKeys.All.TryGetValue(property.Name, out var kind)) return false;
+            if (!OptionalJobCatalog.TryGameplayKey(ability, property.Name, out var kind)) return false;
             if (kind == GameplayKeys.Kind.Behaviour && Truthy(property.Name, property.Value)) behaviour = true;
         }
         return behaviour;

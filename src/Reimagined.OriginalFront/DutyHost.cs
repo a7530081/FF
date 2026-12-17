@@ -8,16 +8,20 @@ namespace Reimagined.OriginalFront;
 ///   front -> rules {"type":"duty-sync"}                         -> {"type":"duty-state", unlocked[], cleared[], active}
 ///   front -> rules {"type":"duty-op","ctx","op":...}            -> {"type":"duty-result","ctx","op","accepted","reason","action",...}
 ///     ops: list | register {cfc} | commence {answer} | loaded | event {kind:"boss-down", bnpcName} | coffer {index} | wipe | leave {mode} | abandon
-/// ENGINEERING ONLY (code only, never run live). What is real: the catalogue (names verbatim from the TC sheets), the role plan, the session phases,
-/// the clear gil and coffer items through RunService (receipted operations). What is not: every client packet of the Duty Finder, CFNotify,
-/// director, EObj state, coffer window and Leave Duty (lane-duty measurement list M1-M13). The host has no field world for the instance
-/// territories (1036/1037/1038/1045/...): monsters and bosses are not spawned; a boss is marked down by the test aid `duty clear` or by a
-/// `event boss-down` op. Cleared / unlocked state is kept in memory only (persistence is a gap).
+/// The bridge supplies a field check whenever instance combat is enabled. Standalone rules
+/// replays can omit that check. A successful registration alone cannot prove world entry.
 /// </summary>
 public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, Operation> op, Action<string> say,
     Func<(string JobId, string Role, int Level, IReadOnlyCollection<int> QuestsSeen, (int Territory, double X, double Y, double Z, double Rot) Here)> who)
 {
     public DutyCatalog Catalog => catalog;
+    /// <summary>Installed by the combat host after its maps are loaded. Leave null for a standalone rules replay.</summary>
+    public Func<DutyDef, bool>? FieldAvailable { get; set; }
+    // Only the integrated host supplies inventory and matching sheet data.
+    // Standalone progression simulations deliberately have neither.
+    internal Func<DutyDef, string?>? EquipmentRefusal { get; set; }
+    public const string FieldRefusal = "duty-field-unavailable";
+    public bool CanEnterField(DutyDef duty) => FieldAvailable?.Invoke(duty) ?? true;
     public Func<int,int,int,(int Territory,double X,double Y,double Z,double Rot)?>? FinaleLanding { get; set; }
 
     public static (int Territory,double X,double Y,double Z,double Rot)? FinaleExit(
@@ -33,6 +37,34 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     /// <summary>store lane: called once per clear with (duty, first clear, clear key); Program.cs awards 戰利水晶 (OF_STORE_CURRENCY=1).</summary>
     public Action<DutyDef, bool, string>? StoreClear { get; set; }
     private int nextInstance = 1;
+    private DutyDifficultyRegistration? registrationIdentity;
+
+    // Only the bridge can cancel a just-started transition. No gameplay request calls this.
+    internal object RefuseArrival(DutySession pending, long ctx)
+    {
+        if (ReferenceEquals(Active, pending) && pending.Phase == DutyPhase.Entered)
+        {
+            Active = null;
+            registrationIdentity = null;
+        }
+        return Result(ctx, "commence", false, "duty-arrival-unavailable");
+    }
+
+    // Earlier in-process callers omit these optional fields. An explicit mismatching
+    // identity must never be treated as the current duty, even for a same-named boss.
+    private static bool MatchesRequest(DutyDef duty, JsonObject message, int? instance = null)
+    {
+        bool Match(string field, int expected) => !message.TryGetPropertyValue(field, out var value) ||
+            value is JsonValue v && v.TryGetValue<int>(out var actual) && actual == expected;
+        return Match("cfc", duty.Cfc) && Match("territory", duty.Territory) &&
+            Match("instanceContentRow", duty.InstanceContentRow) && (!instance.HasValue || Match("instance", instance.Value)) &&
+            (!message.TryGetPropertyValue("difficulty", out var label) || label is JsonValue text &&
+                text.TryGetValue<string>(out var difficulty) && difficulty == DutyDifficultyCatalog.RegisteredDifficulty(duty.Cfc));
+    }
+
+    private bool MatchesRegistration(DutySession session, JsonObject message) =>
+        registrationIdentity is { } id && MatchesRequest(session.Duty, message, session.Instance) &&
+        id.Matches(session, new(session.Duty.Cfc, session.Duty.Territory, session.Duty.InstanceContentRow), session.Instance);
 
     /// <summary>E22 rule original-duty-clear-exp-v1 (data/original-client/duties/clear-exp.json, T1 InstanceContent): EXP per clear by CFC.</summary>
     public Dictionary<int, long> ClearExp { get; set; } = [];
@@ -43,6 +75,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     /// `duty start` test aid alike (skipUnlock does not skip it). The reason text equals TravelHost.OpeningRefusal (checked in the self-test);
     /// it is a local constant because Duty.Checks compiles this file without TravelHost.cs.</summary>
     public Func<bool>? InOpening { get; set; }
+    public Func<bool>? IsArtisan { get; set; }
     public const string OpeningRefusal = "opening-territory";
     public static Dictionary<int, long> LoadClearExp(string dir)
     {
@@ -105,11 +138,14 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     public static bool UltimaUnlocked(QuestSnapshot snapshot) =>
         snapshot.Completed.Contains(70058) || snapshot.Active.Any(a=>a.Quest==70058 && a.Seq is 4 or 5 or 6 or 7 or 255);
 
+    private bool Eligible(DutyDef duty, int level, IReadOnlyCollection<int> quests) =>
+        (duty.UnlockQuest == 0 || quests.Contains(duty.UnlockQuest)) && level >= duty.LevelRequired &&
+        (duty.Cfc != 830 || UltimaUnlocked(runs.GetQuestSnapshot(op("quest-sync"))));
+
     public IEnumerable<int> Unlocked()
     {
         var w = who();
-        return catalog.Duties.Values.Where(d => (d.UnlockQuest == 0 || w.QuestsSeen.Contains(d.UnlockQuest)) && w.Level >= d.LevelRequired &&
-            (d.Cfc!=830 || UltimaUnlocked(runs.GetQuestSnapshot(op("quest-sync"))))).Select(d => d.Cfc);
+        return catalog.Duties.Values.Where(d => Eligible(d, w.Level, w.QuestsSeen) && CanEnterField(d)).Select(d => d.Cfc);
     }
 
     public object Sync() => new
@@ -161,13 +197,22 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     var cfc = (int?)m["cfc"] ?? 0;
                     if (Active is not null) return Result(ctx, name, false, "duty-in-progress");
                     if (!catalog.Duties.TryGetValue(cfc, out var d)) return Result(ctx, name, false, "unknown-duty");
+                    if (!MatchesRequest(d, m)) return Result(ctx, name, false, "duty-registration-mismatch");
+                    if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
                     if (InOpening is not null && InOpening()) return Result(ctx, name, false, OpeningRefusal);   // E26-duty
-                    if (!skipUnlock && !Unlocked().Contains(cfc)) return Result(ctx, name, false, "duty-locked");
                     var w = who();
+                    if (!skipUnlock && !Eligible(d, w.Level, w.QuestsSeen)) return Result(ctx, name, false, "duty-locked");
+                    // Test aids may skip quest eligibility, never the field or party identity.
+                    if (!CanEnterField(d)) return Result(ctx, name, false, FieldRefusal);
+                    if (EquipmentRefusal?.Invoke(d) is { } equipment)
+                        return Result(ctx, name, false, equipment);
                     if (DutyParty.Plan(d.TotalPlayers, w.Role) is not { } plan) return Result(ctx, name, false, "party-size-unsupported");
                     var registration = new DutySession(d, nextInstance++, plan, w.Here);
+                    if (DutyDifficultyRegistration.Capture(registration) is not { } identity)
+                        return Result(ctx, name, false, "invalid-duty-registration");
                     if (registration.TotoBound) runs.RegisterToto(op("toto-registration"),registration);
                     if (registration.ManorBound && RunService.ManorEnabled) runs.RegisterManor(op("manor-registration"),registration);
+                    registrationIdentity = identity;
                     Active=registration;
                     say($"duty: registered {d.Cfc} {d.Name} ({d.TotalPlayers} players); queue pops at once (implementation_choice)");
                     return Result(ctx, name, true, null, "ready", new { timeLimitMin = d.TimeLimitMin, levelSync = d.LevelSync });
@@ -175,7 +220,16 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "commence":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-registered");
-                    if ((string?)m["answer"] == "withdraw") { Active = null; return Result(ctx, name, true, null, "none"); }
+                    if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
+                    // A delayed withdrawal must not discard a party that has already zoned in.
+                    if (s.Phase != DutyPhase.Registered) return Result(ctx, name, false, "not-registered");
+                    if ((string?)m["answer"] == "withdraw") { Active = null; registrationIdentity = null; return Result(ctx, name, true, null, "none"); }
+                    if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
+                    // A field can become unavailable after recruitment. Retain the queue for withdrawal.
+                    if (!CanEnterField(s.Duty))
+                        return Result(ctx, name, false, FieldRefusal);
+                    if (EquipmentRefusal?.Invoke(s.Duty) is { } equipment)
+                        return Result(ctx, name, false, equipment);
                     if (s.Enter(tick) is { } why) return Result(ctx, name, false, why);
                     var party = FillParty(s.Party, who().JobId).Select(p => new { slot = p.Slot.Slot, party = p.Slot.Party, role = p.Slot.Role, jobId = p.Job, player = p.Slot.Player }).ToArray();
                     var pos = s.Duty.Entrance ?? [0, 0, 0];
@@ -185,6 +239,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "event" when (string?)m["kind"] == "boss-down":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
+                    if (!fieldDeath && s.Duty.FieldFinalOnly) return Result(ctx,name,false,"duty-field-event-required");
                     if (s.TotoBound && !fieldDeath) return Result(ctx,name,false,"toto-placement-required");
                     if (s.Duty.Cfc is 2 or 3 or 4 && !fieldDeath && s.Duty.Bosses.Any(b=>b.RequiredSpawn!=null))
                         return Result(ctx,name,false,s.Duty.Cfc switch { 2=>"tam-tara-placement-required", 3=>"copperbell-placement-required", _=>"sastasha-placement-required" });
@@ -197,6 +253,10 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (s.Duty.Cfc==15 && !fieldDeath) return Result(ctx,name,false,"castrum-placement-required");
                     if (s.Duty.Cfc==16 && !fieldDeath) return Result(ctx,name,false,"praetorium-placement-required");
                     if (s.Duty.Cfc==830 && !fieldDeath) return Result(ctx,name,false,"ultima-placement-required");
+                    // Only the field observer can credit a kill in combat mode, including
+                    // legacy catalogue entries without an explicit final placement.
+                    if (!fieldDeath && FieldAvailable is not null)
+                        return Result(ctx,name,false,"duty-field-event-required");
                     int nameId=(int?)m["bnpcName"] ?? 0;
                     var error=s.Duty.Cfc is 15 or 16 or 830 ? s.TrialDefeat(nameId,placement,baseId) : s.BossDown(nameId,placement,baseId);
                     if (error!=null) return Result(ctx,name,false,error);
@@ -216,6 +276,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "coffer":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
                     // E24 (owner click, e24-dsas): the client's own chest click (op 383) names no coffer row: index -1 = the next unopened one
                     var index = (int?)m["index"] ?? -1;
                     if (index < 0) index = Enumerable.Range(0, s.Duty.Coffers.Count).Where(i => !s.CoffersOpened.Contains(i)).DefaultIfEmpty(-1).First();
@@ -236,11 +297,15 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "wipe":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (!MatchesRegistration(s, m)) return Result(ctx, name, false, "duty-registration-mismatch");
                     return s.Wipe() is { } why ? Result(ctx, name, false, why) : Result(ctx, name, true, null, "state", new { wipes = s.Wipes });
                 }
                 case "leave" or "abandon":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    // Abandon remains available if the roster was damaged, but never targets another instance.
+                    if (!MatchesRequest(s.Duty, m, s.Instance) || name == "leave" && !MatchesRegistration(s, m))
+                        return Result(ctx, name, false, "duty-registration-mismatch");
                     bool windReturn = s.Duty.Cfc==58 && s.Phase==DutyPhase.Cleared && name=="leave" &&
                         runs.GetQuestSnapshot(op("garuda-return")).Active.Any(x=>x.Quest==66055 && x.Seq==3);
                     bool airship = s.Duty.Cfc==11 && s.Phase==DutyPhase.Cleared && name=="leave" &&
@@ -253,7 +318,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     if (s.ManorBound && RunService.ManorEnabled && s.Phase==DutyPhase.Cleared)
                         runs.ManorReturn(op("manor-return"),s);
                     if (s.Leave() is { } why) return Result(ctx, name, false, why);
-                    var l = finale ?? s.Launch; Active = null;
+                    var l = finale ?? s.Launch; Active = null; registrationIdentity = null;
                     // Trial arrival at the airship landing, TC Level 4332874 (inferred).
                     if (windReturn) l=(130,-40.7974,84,-1.47258,-1.91366); // TC POPRANGE2
                     if (airship) l=(132,10.1149,-21.9709,119.751,-1.57826);

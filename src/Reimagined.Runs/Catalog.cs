@@ -73,7 +73,30 @@ public sealed class SkillCatalog
         return catalog;
     }
 
+    [JsonIgnore] public ArtisanCatalog? Artisans { get; private set; }
+
+    public void AttachArtisans(string projectRoot, ItemCatalog items)
+    {
+        if (!QuestCatalog.DohEnabled) return;
+        var production = ArtisanCatalog.Load(projectRoot, items);
+        production.Validate(this);
+        Artisans = production;
+    }
+
+    // A saved crafter in town or gatherer in the field may resume without reopening enrollment or action access.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, JobDefinition> passiveVisitors = new(StringComparer.Ordinal);
+    internal void RememberPassiveVisitor(string id)
+    {
+        if (Artisans != null || !ArtisanCatalog.IsClass(id) || passiveVisitors.ContainsKey(id)) return;
+        var c = QuestCatalog.DohClasses.Single(j => j.Abbr == id);
+        passiveVisitors[id] = new JobDefinition { Id = id, Name = c.Name, SourceClassJobId = c.Id,
+            ProgressionTrackId = id, IsArtisan = true, PartyRole = c.Id < 16 ? "crafter" : "gatherer",
+            RequiredUnlocks = ["artisan-enrollment"] };
+    }
+
     public JobDefinition Job(string id) => Jobs.SingleOrDefault(job => job.Id == id)
+        ?? Artisans?.Find(id)?.Job
+        ?? passiveVisitors.GetValueOrDefault(id)
         ?? throw new RuleException("unknown-job", id);
     public AbilityDefinition Ability(string id) => Abilities.SingleOrDefault(ability => ability.Id == id)
         ?? throw new RuleException("unknown-ability", id);
@@ -82,6 +105,8 @@ public sealed class SkillCatalog
 
     public string ProgressionTrack(string jobId)
     {
+        // Persisted artisan levels remain readable when the opt-in catalogue is disabled.
+        if (Artisans is null && ArtisanCatalog.IsClass(jobId)) return jobId;
         var job = Job(jobId);
         return job.ProgressionTrackId ?? job.BaseJobId ?? job.Id;
     }
@@ -90,6 +115,7 @@ public sealed class SkillCatalog
     {
         if (SchemaVersion != 1) throw new InvalidDataException("Unsupported skill catalog version.");
         RequireUnique(Jobs.Select(job => job.Id), "job");
+        Artisans?.Validate(this);
         RequireUnique(Abilities.Select(ability => ability.Id), "ability");
         RequireUnique(Builds.Select(build => build.Id), "build");
         RequireUnique(NativeItems.Select(item => item.Id),"native item");
@@ -143,7 +169,7 @@ public sealed class SkillCatalog
             if (ability.RequiredRanks.Any(pair => pair.Value < 1))
                 throw new InvalidDataException($"Invalid required rank for {ability.Id}.");
             if (ability.Gameplay.ValueKind == JsonValueKind.Object &&
-                ability.Gameplay.EnumerateObject().Select(p => p.Name).FirstOrDefault(name => !GameplayKeys.Known(name)) is { } unknown)
+                ability.Gameplay.EnumerateObject().Select(p => p.Name).FirstOrDefault(name => !OptionalJobCatalog.TryGameplayKey(ability, name, out _)) is { } unknown)
                 throw new InvalidDataException($"E-handler: gameplay key {unknown} of {ability.Id} has no engine handler.");
         }
         foreach (var ability in Abilities) CheckDependencyCycle(ability.Id, [], []);
@@ -201,9 +227,10 @@ public sealed class JobDefinition
     public List<string> AllowedSkillIds { get; init; } = [];
     /// <summary>The curated draft pool (allowed pool abilities that the reviewed curated file offers). Null until job data is applied.</summary>
     public List<string>? DraftPoolIds { get; set; }
+    [JsonIgnore] public bool IsArtisan { get; internal init; }
     public bool CanUseClassSkill(AbilityDefinition ability) =>
-        ability.JobIds.Count == 0 || ability.JobIds.Contains(Id) ||
-        BaseJobId is { } parent && ability.JobIds.Contains(parent) && AllowedSkillIds.Contains(ability.Id);
+        !IsArtisan && (ability.JobIds.Count == 0 || ability.JobIds.Contains(Id) ||
+        BaseJobId is { } parent && ability.JobIds.Contains(parent) && AllowedSkillIds.Contains(ability.Id));
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }
 }

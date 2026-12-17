@@ -22,6 +22,9 @@
 import json, math, os, socket, struct, threading, time
 from types import SimpleNamespace
 
+import local_services
+local_services.apply(os.environ)
+
 import e3_exp as e3
 import level_packets as lp
 import gauge_packets as gp
@@ -140,6 +143,7 @@ try:   # E27 wire-crafting (work/e27/lanes/wire-crafting/HOOKS.md P1): every hoo
     import e27_crafting_flow as e27c
 except ImportError:   # pragma: no cover
     e27c = None
+import service_queries as sq
 import adapt_mail as amf          # adapt-mail HOOK (work/e27/lanes/adapt-mail): every use is behind OF_ADAPT_MAIL* (default off)
 import e27_emotes_gate as e27em
 import e27_weather_time_duty as e27wt
@@ -781,6 +785,7 @@ class BridgeConn(e3.E3):
         with self.lock:
             if self.link and self.link.conn is self:
                 self.link.conn = None
+            sq.cancel(self)
             self._reset_travel_sync()
         # Serialize E3 shutdown with the timer. Join worker threads outside the lock.
         with self.lock:
@@ -870,6 +875,7 @@ class BridgeConn(e3.E3):
                 self.link.send(type='zonejump', exitId=zj[0])
         elif op == C_CHAT:
             ch = decode_chat(p)
+            if ch and self.link and sq.on_chat(self, ch[1]): return
             self.L('CHAT %s' % (ch,))
             if ch and self.link:
                 text = ch[1].strip().lstrip('!/').lower()
@@ -976,6 +982,7 @@ class BridgeConn(e3.E3):
         # Query the current mirror on each conversation, including after an equipment update.
         flow.equipped_item = lambda slot: (getattr(getattr(self, 'inv_mirror', None), 'slots', {})
                                            .get((1000, slot), {}).get('item', 0))
+        flow.unlock_inventory = lambda: getattr(self, 'inv_mirror', None)
         self.L('EVENTS flow for territory %d: %d placed NPCs, %d shops; SCENES mode %s; SceneRun %s; hand-over %s' % (
             terr, len(flow.table.npcs), len(shops), flow.plans.mode, 'on' if flow.scene_docs is not None else 'off', 'on' if evf.handover_allowed() else 'off'))
         if getattr(evf, 'sft', None) is not None and evf.sft.mode():      # E26-cutflags: per-scene flag table (OF_QUEST_SCENE_FLAGS=1/2, default off)
@@ -1213,6 +1220,12 @@ class BridgeConn(e3.E3):
         self._events_apply(step)
         if step.ignored_reply:
             return
+        if m.get('type') == 'quest-result' and m.get('op') == 'complete' and m.get('accepted') is True:
+            for prop in ('unlock_routes', 'artisan_routes'):
+                routes = getattr(self.evflow.plans, prop, None)
+                if routes is not None and m.get('questId') in routes:
+                    routes.sync_inventory(self.evflow, m)
+                    break
         if qtr is not None and qtr.enabled():      # E26-testplay: trial after-step move (after the EventFinish release)
             qtr.after_rules(self, m, step)
         if m.get('type') in ('quest-result', 'quest-update'):
@@ -2644,6 +2657,7 @@ class BridgeConn(e3.E3):
                     self.r_travel_state(state)
 
     def on_rules(self, m):
+        if sq.on_result(self, m): return
         t = m.get('type')
         if t in ('entered', 'zone'):
             with self.lock:

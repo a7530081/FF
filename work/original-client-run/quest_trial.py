@@ -7,6 +7,9 @@ Nothing on disk changes and QuestPlans.load / SceneDocs themselves never read th
 lines in bridge_front.py (_events_build, _events_client, _events_rules). The rules host needs the same switch (QuestTrial.cs); if only
 the front has it the accept is refused with `unknown-quest`.
 
+OF_EXPANSION_QUEST_TRIAL and OF_UNLOCK_ROUTE_TRIAL are separate. Their reviewed conversations
+use expansion_quests.py and unlock_routes.py, never the loose trial files.
+
 Needs OF_SCENES_NEW=1 (trial quests are played by scene_flow.SceneRun); refused with a log line otherwise.
 
 First trial: 65643 (territory 181; generator work/e26/tools/build_quest_trial.py):
@@ -21,6 +24,10 @@ For 65643, see work/e28/live3.md:142-147 for the observed flow. Matching replaye
 import copy
 import json
 import os
+
+import expansion_quests
+import unlock_routes
+import artisan_routes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRIAL_DIR = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'trial')
@@ -48,13 +55,14 @@ def ids():
     out = []
     for x in (os.environ.get(SWITCH) or '').split(','):
         x = x.strip()
-        if x.isdigit() and int(x) not in out:
+        if (x.isdigit() and int(x) not in out and int(x) not in expansion_quests.ALLOWED
+                and int(x) not in unlock_routes.ALLOWED and int(x) not in artisan_routes.ALLOWED):
             out.append(int(x))
     return out
 
 
 def enabled():
-    return bool(ids())
+    return bool(ids() or expansion_quests.ids() or unlock_routes.ids() or artisan_routes.ids())
 
 
 def load(qid, root=None):
@@ -159,7 +167,10 @@ def cookie_route(q, doc):
 def apply(plans, log=None, root=None):
     """Add the trial quests to an already loaded QuestPlans (in memory only). Returns the ids added."""
     log = log or (lambda s: None)
-    added = []
+    added = expansion_quests.apply(plans, log) if root is None else []
+    if root is None:
+        added.extend(unlock_routes.apply(plans, log))
+        added.extend(artisan_routes.apply(plans, log))
     want = ids()
     if not want:
         return added
@@ -1285,7 +1296,7 @@ def before_client(front, op, p):
     run gets a private copy of its interaction with completesStep off (the cached scene map is not touched). INFERRED rule, never seen live."""
     try:
         flow = getattr(front, 'evflow', None)
-        if flow is None or not enabled():
+        if flow is None or not ids():
             return False
         import event_packets as ep
         d = ep.decode_client(op, p)
@@ -1318,7 +1329,7 @@ def after_rules(front, msg, step=None):
     point and the saved location and answers with `warp` (-> front.r_warp -> ActorSetPos), so there is exactly one ActorSetPos and a relog
     returns to the same point (E26-fix; before it the front moved alone and the host never knew). INFERRED mechanism."""
     try:
-        if not enabled() or msg.get('type') != 'quest-result' or not msg.get('accepted'):
+        if not ids() or msg.get('type') != 'quest-result' or not msg.get('accepted'):
             return False
         qid = int(msg.get('questId') or 0)
         # 66055 travels only on a confirmed scene return. A rules reply alone

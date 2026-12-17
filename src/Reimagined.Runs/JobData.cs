@@ -9,7 +9,7 @@ namespace Reimagined.Runs;
 /// curated files (data/jobs/curated/&lt;job&gt;.json in the override schema, plus &lt;job&gt;.kit.json for engine data).
 /// Invalid data refuses to load: an empty pool is an error and never means "allow every skill".
 /// </summary>
-public static class JobData
+public static partial class JobData
 {
     public const string ManifestFile = "catalog-manifest.json";
 
@@ -160,10 +160,10 @@ public static class JobData
         {
             if (a.AdaptationReason is not { Length: >= 12 }) Err("E-adapt-reason", $"action {a.ActionId} key {a.GameplayKey}");
             if (!recs.ContainsKey(a.ActionId)) Err("E-adapt-id", $"action {a.ActionId}");
-            if (a.GameplayKey != "minPermanentLevel" && !GameplayKeys.Known(a.GameplayKey))
+            if (a.GameplayKey != "minPermanentLevel" && !OptionalJobCatalog.Known(job, a.GameplayKey))
                 Err("E-handler", $"adapted key {a.GameplayKey} has no engine handler");
         }
-        foreach (var x in curated.ExternalValues.Where(x => x.Status == "verified" && !GameplayKeys.Known(x.GameplayKey)))
+        foreach (var x in curated.ExternalValues.Where(x => x.Status == "verified" && !OptionalJobCatalog.Known(job, x.GameplayKey)))
             Err("E-handler", $"verified external key {x.GameplayKey} has no engine handler");
         var first = recs.Values.Where(r => r.UnlockLevel > 0).Select(r => r.UnlockLevel).DefaultIfEmpty(1).Min();
         var expect = first;
@@ -192,7 +192,7 @@ public static class JobData
             if (!catalog.Abilities.Any(a => a.Id == binding.AbilityId)) Err("E-bind-id", $"unknown ability {binding.AbilityId}");
             else if (!catalog.Ability(binding.AbilityId).SourceActionIds.Contains(binding.ActionId))
                 Err("E-bind-id", $"{binding.AbilityId} does not source action {binding.ActionId}");
-            foreach (var key in binding.Keys.Keys.Where(k => !GameplayKeys.Known(k))) Err("E-handler", $"binding key {key}");
+            foreach (var key in binding.Keys.Keys.Where(k => !OptionalJobCatalog.Known(job, k))) Err("E-handler", $"binding key {key}");
         }
         foreach (var r in kit.Resources)
             if (string.IsNullOrWhiteSpace(r.Id) || string.IsNullOrWhiteSpace(r.Name) || r.Maximum <= 0) Err("E-resource", $"{r.Id}");

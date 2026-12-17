@@ -5,9 +5,8 @@ namespace Reimagined.OriginalFront.E27;
 /// <summary>
 /// E27 c5-sys-leves lane (work/e27/lanes/c5-sys-leves/STATUS.md): the ONE rule set for the battle-leve journal (accept, start, abandon, fail,
 /// retry, succeed, claim). It replaces the Codex proposal work/codex/systems/solo-round1/leves/leves.py (Python, caller-supplied "eligible"
-/// flag, no 16 cap, raw ExpReward as reward). Default OFF and inert: nothing in Program.cs or the front calls it (no hook is needed this round),
-/// and <see cref="SwitchOn"/> is false unless OF_E27_LEVES=1. No packet is built here: the window fill, Journal triggers and the leve director
-/// 0x8001 are not in our packet docs (OPEN, see STATUS.md), so this class can only be driven by an offline replay (<see cref="SelfCheck"/>).
+/// flag, no 16 cap, raw ExpReward as reward). OF_E27_LEVES=1 opts in to LeveActivity's local accept and abandon operations.
+/// Window fill, journal triggers, the leve director and reward flow are still open. Start through claim remain offline rule checks only.
 ///
 /// Data: data/original-client/e27-sys-leves/leve-journal.json (built from the installed TC sheets; MEASURED values):
 ///   cap 16 = HowToPage 501 text; sequence values = LeveSystemDefine rows 0-3 (GL_SEQ_ACCEPTED 1, GL_SEQ_RETRY 3, GL_SEQ_FINISH 255);
@@ -22,7 +21,7 @@ public sealed class LeveJournal
     public static bool SwitchOn() => Environment.GetEnvironmentVariable(Switch) == "1";
 
     public sealed record Row(int Id, string Name, int ClassJobLevel, int ClassJobCategory, int AllowanceCost, bool CanCancel,
-        int TimeLimitMinutes, int MaxDifficulty, int ExpReward, int GilReward, int? Handler);
+        int TimeLimitMinutes, int MaxDifficulty, int ExpReward, int GilReward, int? Handler, int Levemete = 0, int LevelLevemete = 0);
 
     public sealed record Result(bool Ok, string Code, string? ClientText);
 
@@ -66,8 +65,8 @@ public sealed class LeveJournal
             {
                 var r = new Row((int)n!["id"]!, (string)n["name"]!, (int)n["classJobLevel"]!, (int)n["classJobCategory"]!, (int)n["allowanceCost"]!,
                     (bool)n["canCancel"]!, (int)n["timeLimitMinutes"]!, (int)n["maxDifficulty"]!, (int)n["expReward"]!, (int)n["gilReward"]!,
-                    (int?)n["handler"]);
-                c.Rows[r.Id] = r;
+                    (int?)n["handler"], (int?)n["levemete"] ?? 0, (int?)n["levelLevemete"] ?? 0);
+                if (!c.Rows.TryAdd(r.Id, r)) throw new InvalidDataException("duplicate leve");
             }
             return c;
         }
@@ -89,6 +88,21 @@ public sealed class LeveJournal
     public int Allowances { get; private set; }
     public IReadOnlyList<Entry> Accepted => accepted;
     public IReadOnlySet<int> Completed => completed;
+
+    // Only the accepted sequence is persisted. Restoring a journal never pays a second allowance or grants completion.
+    public static LeveJournal RestoreAccepted(Catalog catalog, int allowances, int[] ids)
+    {
+        if (ids is null || ids.Length > catalog.AcceptedCap || allowances < 0)
+            throw new InvalidDataException("invalid leve journal");
+        var journal = new LeveJournal(catalog, allowances);
+        foreach (var id in ids)
+        {
+            if (!catalog.Rows.ContainsKey(id) || journal.Find(id) is not null)
+                throw new InvalidDataException("invalid accepted leve");
+            journal.accepted.Add(new Entry { LeveId = id, Sequence = catalog.SeqAccepted });
+        }
+        return journal;
+    }
 
     Result No(string code, string? textKey = null) => new(false, code, textKey is null ? null : cat.Text(textKey));
     Result Yes(string code = "ok", string? textKey = null) => new(true, code, textKey is null ? null : cat.Text(textKey));

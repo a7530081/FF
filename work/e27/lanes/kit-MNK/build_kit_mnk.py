@@ -284,7 +284,7 @@ rules = {
     "formStatus": {k: v[0] for k, v in FORM.items()},
     "formFreeStatuses": ["震腳", "無相身形"],
     "formlessStatus": "無相身形",
-    "perfectBalance": {"status": "震腳", "fromLevel": 60, "requiresNoBeastChakraAbility": "mnk.perfect_balance", "total": "beastChakra",
+    "perfectBalance": {"status": "震腳", "fromLevel": 60, "requiredQuestId": 67567, "requiresNoBeastChakraAbility": "mnk.perfect_balance", "total": "beastChakra",
                        "byForm": {"opo": "beastFromOpo", "raptor": "beastFromRaptor", "coeurl": "beastFromCoeurl"}},
     "formlessGains": {"pgl.dragon_kick": {"opoFury": 1}},
     "opoCrit": {"abilities": ["pgl.bootshine", "mnk.leaping_opo", "mnk.shadow_of_the_destroyer"], "gauge": "chakra",

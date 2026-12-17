@@ -17,7 +17,13 @@ public sealed record DutyBoss(string Role, int BNpcNameId, string Name)
 }
 public sealed record DutyCoffer(int TreasureRow, double[] Position, IReadOnlyList<int> ItemIds);
 public sealed record DutyDef(int Cfc, string Name, int Territory, int TotalPlayers, int LevelRequired, int LevelSync, int TimeLimitMin, int UnlockQuest,
-    IReadOnlyList<DutyBoss> Bosses, IReadOnlyList<DutyCoffer> Coffers, double[]? Entrance, double[]? Exit, long ClearGil);
+    IReadOnlyList<DutyBoss> Bosses, IReadOnlyList<DutyCoffer> Coffers, double[]? Entrance, double[]? Exit, long ClearGil)
+{
+    public int InstanceContentRow { get; init; }
+    // A map-backed target restricts combat credit without activating any optional
+    // story route, station registration, extra reward or quest-specific receipt.
+    public bool FieldFinalOnly { get; internal init; }
+}
 
 public sealed class DutyCatalog
 {
@@ -76,6 +82,40 @@ public sealed class DutyCatalog
     // Exclude duplicate actors and later duties from the shared legacy w1d5 layout.
     public static HashSet<long> PraetoriumHeld() =>
         [4329522,4329501,4312515,4323731,4334406,4305689,4305719,4305720,4331588];
+    // The original rules-only catalogue remains loadable without encounter files.
+    // Combat maps must validate their own final even when a quest overlay is off.
+    public DutyCatalog BindFieldFinals(string dir, Action<string> diagnostic)
+    {
+        var updated = Duties.ToDictionary(p => p.Key, p => p.Value);
+        foreach (var (cfc, territory, bg) in new[] {
+            (1,1039,"f1r1"), (2,1037,"f1d1"), (3,1038,"w1d1"), (4,1036,"s1d1"), (56,1045,"w1fa") })
+        {
+            if (!updated.TryGetValue(cfc, out var d)) continue;
+            try
+            {
+                var old = d.Bosses.Single(b => b.Role == "final");
+                if (old.RequiredSpawn != null) continue; // already verified by the explicit trial
+                var final = TrialTargets(dir, cfc, territory, bg).Single();
+                if (d.Territory != territory || final.BNpcNameId != old.BNpcNameId ||
+                    final.Role != "final" || final.RequiredSpawn == null)
+                    throw new InvalidDataException("Mismatched final target");
+                updated[cfc] = d with
+                {
+                    FieldFinalOnly = true,
+                    Bosses = d.Bosses.Select(b => b.Role == "final" ? final : b).ToArray()
+                };
+            }
+            catch (Exception e) when (e is InvalidDataException or IOException or InvalidOperationException or
+                UnauthorizedAccessException or KeyNotFoundException or JsonException or ArgumentException or
+                FormatException or OverflowException)
+            {
+                // Keep the row visible for diagnostics. The field host rejects an unbound final.
+                diagnostic($"Unable to bind final for CFC {cfc}: {e.GetType().Name}");
+            }
+        }
+        return new DutyCatalog(updated);
+    }
+
     private static List<DutyBoss> TrialTargets(string dir,int cfc,int territory,string bg)
     {
         using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"..","spawns","encounters",$"{territory}.json")));
@@ -156,6 +196,10 @@ public sealed class DutyCatalog
         if (iceTrial && !files.Contains("cfc-79.json")) files.Add("cfc-79.json");
         foreach (var file in files)
         {
+            if (string.IsNullOrEmpty(file) || Path.GetFileName(file) != file || !file.StartsWith("cfc-", StringComparison.Ordinal) ||
+                !file.EndsWith(".json", StringComparison.Ordinal) || !int.TryParse(file.AsSpan(4, file.Length - 9), out int fileCfc) ||
+                fileCfc <= 0 || file != $"cfc-{fileCfc}.json" || DutyDifficultyCatalog.IsCandidate(fileCfc))
+                throw new InvalidDataException("Unregistered duty file");
             using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,file)));
             var r = doc.RootElement; var duty = r.GetProperty("duty");
             static int I(JsonElement o, string k) => o.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
@@ -173,7 +217,7 @@ public sealed class DutyCatalog
             double[]? exit = r.TryGetProperty("exit", out var ex) && ex.ValueKind==JsonValueKind.Object && ex.TryGetProperty("observedExitObjects", out var eo) && eo.GetArrayLength() > 0 ? P(eo[0].GetProperty("position")) : null;
             long gil = r.TryGetProperty("rewards", out var rw) && rw.TryGetProperty("exp_gil", out var eg) && eg.TryGetProperty("InstanceClearGil", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt64() : 0;
             var def = new DutyDef(I(duty, "cfc"), duty.GetProperty("tcName").GetString() ?? "", I(duty, "territoryType"), I(duty, "totalPlayers"), I(duty, "levelRequired"),
-                I(duty, "levelSync"), I(duty, "timeLimitMin"), unlock, bosses, coffers, entrance, exit, gil);
+                I(duty, "levelSync"), I(duty, "timeLimitMin"), unlock, bosses, coffers, entrance, exit, gil) { InstanceContentRow = I(duty, "instanceContentRow") };
             if (manorTrial && file=="cfc-6.json" && (def is not {Cfc:6,Territory:1040,UnlockQuest:66337,TotalPlayers:4,LevelRequired:28}
                 || def.Bosses is not [{ Role:"final", BNpcNameId:422 }] || def.Entrance is not {Length:3}))
                 throw new InvalidDataException("CFC 6 trial data changed");
@@ -288,7 +332,8 @@ public sealed class DutyCatalog
                  I(r.GetProperty("entrance").GetProperty("marker"),"instanceId")!=4738602 ||
                  !def.Entrance.All(double.IsFinite)))
                 throw new InvalidDataException("CFC 79 trial data changed");
-            res[def.Cfc] = def;
+            if (def.Cfc != fileCfc || !res.TryAdd(def.Cfc, def))
+                throw new InvalidDataException($"CFC {fileCfc} mismatched or duplicated");
         }
         return new DutyCatalog(res);
     }
@@ -299,6 +344,12 @@ public sealed record DutySlot(int Party, int Slot, string Role, bool Player);
 
 public static class DutyParty
 {
+    public static bool HasFullParty(IReadOnlyList<DutySlot> party, int size) =>
+        size is 4 or 8 && party.Count == size &&
+        party.All(p => p is { Party: 0, Slot: >= 0 } && p.Slot < size) && party.Select(p => p.Slot).Distinct().Count() == size &&
+        party.Count(p => p.Player) == 1 && party.Count(p => p.Role == "tank") == size / 4 &&
+        party.Count(p => p.Role == "healer") == size / 4 && party.Count(p => p.Role == "damage") == size / 2;
+
     /// <summary>Role slots for a party size: 4 = tank, healer, damage, damage; 8 = 2 tanks, 2 healers, 4 damage. 24 (alliance) is refused
     /// (rules-design.md 3: EncounterSet / AddCompanions cannot hold it; alliance list packets unknown, M8). The leader takes one slot of its role
     /// (a role the sheet does not list becomes a damage slot).</summary>
@@ -333,7 +384,7 @@ public sealed class DutySession
     public bool ManorBound => Duty is {Cfc:6,Territory:1040,UnlockQuest:66337,
         Bosses:[{Role:"final",BNpcNameId:422,RequiredSpawn:(3632938,255)}]};
     internal string? TotoRegistration { get; set; }
-    public bool TotoBound => Duty is {Cfc:1,Territory:1039,UnlockQuest:66050,
+    public bool TotoBound => !Duty.FieldFinalOnly && Duty is {Cfc:1,Territory:1039,UnlockQuest:66050,
         Bosses:[{Role:"final",BNpcNameId:444,RequiredSpawn:(3446839,259)}]};
     public DutyPhase Phase { get; private set; } = DutyPhase.Registered;
     public List<DutySlot> Party { get; }
@@ -347,20 +398,14 @@ public sealed class DutySession
     public DutySession(DutyDef duty, int instance, List<DutySlot> party, (int, double, double, double, double) launch) { Duty = duty; Instance = instance; Party = party; Launch = launch; }
 
     // The party list can change between registration, the director result and quest credit.
-    internal bool HasFullParty()
-    {
-        int size=Duty.TotalPlayers;
-        return size is 4 or 8 && Party.Count==size &&
-            Party.All(p=>p.Party==0 && p.Slot>=0 && p.Slot<size) && Party.Select(p=>p.Slot).Distinct().Count()==size &&
-            Party.Count(p=>p.Player)==1 && Party.Count(p=>p.Role=="tank")==size/4 &&
-            Party.Count(p=>p.Role=="healer")==size/4 && Party.Count(p=>p.Role=="damage")==size/2;
-    }
+    internal bool HasFullParty() => DutyParty.HasFullParty(Party, Duty.TotalPlayers);
 
     // Only the server-side encounter controller may report a clear.
     // ContentFinderCondition and InstanceContent IDs differ for both 70058 duties.
     public bool DirectorCleared(int instance, int territory, int content)
     {
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
+            (Duty.InstanceContentRow != 0 && Duty.InstanceContentRow != content) ||
             Duty.TotalPlayers!=(Duty.Cfc is 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
             (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
             ((77,69421,374,20022) or (84,65905,426,20029) or (32,65902,1063,32) or (79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
@@ -407,6 +452,7 @@ public sealed class DutySession
     public string? Enter(long tick)
     {
         if (Phase != DutyPhase.Registered) return "not-registered";
+        if (DutyDifficultyCatalog.IsCandidate(Duty.Cfc)) return "difficulty-binding-required";
         Phase = DutyPhase.Entered; StartedTick = tick; return null;
     }
 

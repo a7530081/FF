@@ -577,6 +577,7 @@ public sealed partial class FieldWorlds
             Leave(characterId, "travel", tick, new TownLocation(territoryId, feet.X, feet.Y, feet.Z, facing));
             return false;
         }
+        if (!CanVisitWithJob(career, territoryId)) throw new RuleException("artisan-field-unavailable", "Equip a combat weapon first.");
         var floor = FieldTerritory.Stand(lazy.Value.Map.Collision, feet) ?? throw new RuleException("field-arrival-unavailable", $"{territoryId} has no standable floor near the arrival point.");
         if (sessions.TryGetValue(characterId, out var s) && s.Territory.Map.TerritoryId == territoryId) { Relocate(characterId, floor, facing, tick); return true; }
         if (sessions.ContainsKey(characterId)) Leave(characterId, "travel", tick, new TownLocation(territoryId, floor.X, floor.Y, floor.Z, facing));
@@ -684,6 +685,7 @@ public sealed partial class FieldWorlds
     private void Start(Career career, FieldTerritory field, Vector3 feet, double facing, long tick, RunState? adopt, string? buildId = null,
         bool companions = true, QuestBattleRun? battle = null)
     {
+        var passive = CheckArtisanVisit(career, field, adopt, buildId, battle);
         if (sessions.ContainsKey(career.CharacterId)) Leave(career.CharacterId, "re-enter", tick);
         var owner = career.OwnerId; var id = career.CharacterId;
         var nonce = NonceSource?.Invoke() ?? Guid.NewGuid().ToString("N")[..12];
@@ -691,7 +693,7 @@ public sealed partial class FieldWorlds
         if (run is null)
         {
             if (career.ActiveRunId is not null) throw new RuleException("field-unavailable", "請先結束目前的戰鬥。");
-            var build = buildId ?? BuildFor(career);
+            var build = passive ? ArtisanField.VisitId : buildId ?? BuildFor(career);
             run = runs.EnterFieldRun(new Operation("field-" + field.Map.TerritoryId + "-" + nonce, owner, id), field.FieldId, build,
                 StableSeed(id + "\0" + nonce), LevelSync.GetValueOrDefault(field.Map.TerritoryId)).Run!;
         }
@@ -812,6 +814,7 @@ public sealed partial class FieldWorlds
 
     private void AddCompanions(Session session, RunState leaderRun, long tick, IReadOnlyList<string>? chosenJobs = null)
     {
+        if (leaderRun.BuildId == ArtisanField.VisitId) return;
         var aiOwner = "companions-" + session.Owner;
         var roles = new List<string> { "tank", "healer", "damage", "damage" };
         roles.Remove(catalog.Job(leaderRun.JobId).PartyRole);
@@ -921,6 +924,9 @@ public sealed partial class FieldWorlds
             if (kind is "territory-target" or "target" or "territory-engage" or "field-engage" or "ability" or "jump")
                 throw new RuleException("field-loading", "區域載入中。");
         }
+        if (ArtisanField.Supports(s.JobId) && kind is "territory-engage" or "field-engage" or "ability" or "burst"
+            or "autocast" or "field-auto" or "territory-auto" or "territory-companions" or "territory-target" or "target")
+            throw new RuleException("artisan-no-combat", "Equip a combat weapon first.");
         switch (kind)
         {
             case "territory-move":
@@ -1725,6 +1731,7 @@ public sealed partial class FieldWorlds
     /// <summary>The existing reward path (AuthorityHost.RewardEnemy rules): run XP + 40 career XP per member, loot for the human, AI drafts by build.</summary>
     private void Reward(Session s, Monster m)
     {
+        if (ArtisanField.Supports(s.JobId)) return;
         var key = s.Nonce + "-" + m.Spawn.Id + "-" + m.Generation;
         var experience = m.Spawn.Template.ExperienceReward;
         foreach (var (owner, id, ai) in s.Companions.Select(c => (c.Owner, c.Id, true)).Prepend((s.Owner, s.Id, false)))
@@ -1866,6 +1873,12 @@ public sealed partial class FieldWorlds
             {
                 // Field to field (140 <-> 141): a load between territories; the visit restarts at the paired PopRange with the
                 // same build, companions and auto-battle settings.
+                if (ArtisanField.Supports(s.JobId) && !CanVisitWithJob(runs.GetCharacter(s.Owner, s.Id).Career, exit.DestinationTerritoryId))
+                {
+                    s.Status = "artisan-field-unavailable";
+                    s.StatusExit = exit.InstanceId;
+                    return;
+                }
                 var next = fields[exit.DestinationTerritoryId].Value;
                 var popId = exit.DestinationPopId!.Value;
                 if (!next.GroundedPops.TryGetValue(popId, out var feet))
@@ -1992,7 +2005,8 @@ public sealed partial class FieldWorlds
             MountSpeed(travel.Book.Mounts.First(m => m.Id == s.Mount).GroundSpeedTier);
         var self = new FieldSelfView(s.Id, career.DisplayName, s.JobId, R(s.Feet.X), R(s.Feet.Y), R(s.Feet.Z), Math.Round(s.Facing, 4), s.Moved,
             s.Altitude > 0.01 ? "flight" : s.Mount != 0 ? "mount" : "foot", s.Mount, s.MountCall?.CompletesAt, Math.Round(s.Altitude, 3),
-            health, maxHealth, health <= 0, speed, s.InputUntil, career.AutoBattle, career.FieldCompanions, s.AggroImmuneUntil, null, s.LoadingUntil, tick < s.LoadingUntil,
+            health, maxHealth, health <= 0, speed, s.InputUntil, !ArtisanField.Supports(s.JobId) && career.AutoBattle,
+            !ArtisanField.Supports(s.JobId) && career.FieldCompanions, s.AggroImmuneUntil, null, s.LoadingUntil, tick < s.LoadingUntil,
             s.MountCall is { } call ? new FieldMountCallView(s.Id, call.MountId, call.StartedAt, call.CompletesAt, s.Companions.Select(c => c.Id).Prepend(s.Id).ToArray()) : null);
         var companions = s.Companions.Select(c =>
         {

@@ -34,6 +34,7 @@ public sealed partial class RunService : IDisposable
         var promotions=catalog.JobQuests.Where(q=>q.Kind=="promotion" && !q.QualificationOnly).ToArray();
         store = new SaveStore(savePath,career=>
         {
+            catalog.RememberPassiveVisitor(career.SelectedJobId);
             if (career.ActiveRunId!=null && !career.Equipment.ContainsKey("weapon") &&
                 career.OwnerId.StartsWith("companions-",StringComparison.Ordinal) && career.CharacterId.StartsWith("companion-",StringComparison.Ordinal) &&
                 catalog.Job(catalog.ProgressionTrack(career.SelectedJobId)).CompanionWeapon is { } companionWeapon)
@@ -257,6 +258,7 @@ public sealed partial class RunService : IDisposable
             var career = Own(state, operation);
             RequireOutsideRun(career);
             var job = catalog.Job(jobId);
+            if (job.IsArtisan) throw Error("artisan-enrollment-required");
             if (job.BaseJobId is not null && !career.UnlockedJobs.Contains(job.BaseJobId)) throw Error("base-job-locked");
             var level = job.BaseJobId is null ? career.Progress.Values.Max(progress => progress.Level) : Level(career, job.BaseJobId);
             if (level < job.PromotionLevel || !job.RequiredUnlocks.All(career.UnlockFlags.Contains) ||
@@ -273,6 +275,8 @@ public sealed partial class RunService : IDisposable
             var career = Own(state, operation);
             RequireOutsideRun(career);
             if (!career.UnlockedJobs.Contains(jobId)) throw Error("job-locked");
+            if (MustChangeSoulFirst(career, jobId)) throw Error("soul-change-required");
+            if (RequiresArtisanTool(career, jobId)) throw Error("artisan-tool-required");
             SelectJobEquipment(career,jobId);
             return View(state, career);
         });
@@ -400,6 +404,8 @@ public sealed partial class RunService : IDisposable
             var career = Own(state, operation);
             RequireOutsideRun(career);
             if (string.IsNullOrWhiteSpace(fieldId)) throw Error("invalid-field");
+            if (ArtisanCatalog.IsClass(career.SelectedJobId))
+                return StartArtisanVisit(state, operation, career, fieldId, buildId, seed, levelCap);
             var job = catalog.Job(career.SelectedJobId);
             var build = catalog.Build(buildId);
             if (!build.JobIds.Contains(job.Id)) throw Error("build-job-mismatch");
@@ -440,7 +446,7 @@ public sealed partial class RunService : IDisposable
     private void CreditFieldCareerExperience(Career career, RunState run, long experience)
     {
         if (experience <= 0) return;
-        AddCareerExperience(career, run.JobId, experience);
+        AddEarnedExperienceToTrack(career, catalog.ProgressionTrack(run.JobId), experience);
         if (career.StudyJobId is { } study && study != catalog.ProgressionTrack(run.JobId)) AddExperienceToTrack(career, study, experience);
         RefreshOriginalKit(career, run);
     }
@@ -484,15 +490,15 @@ public sealed partial class RunService : IDisposable
                      a.SourceActionIds.Count > 0 && PermanentlyEligible(run, a))
                      .OrderBy(a => a.MinPermanentLevel).ThenBy(a => a.Id, StringComparer.Ordinal))
         {
-            if (run.Abilities.ContainsKey(ability.Id)) continue;
-            run.Abilities[ability.Id] = 1;
+            if (!OriginalUpgradeUnlocked(run, ability))
+            {
+                run.Abilities.Remove(ability.Id);
+                continue;
+            }
+            run.Abilities.TryAdd(ability.Id, 1);
         }
-        foreach (var ability in catalog.Abilities.Where(a => a.Category == AbilityCategory.Evolution && run.Abilities.ContainsKey(a.Id)))
-        {
-            var keeps = ability.Gameplay.ValueKind == System.Text.Json.JsonValueKind.Object &&
-                ability.Gameplay.TryGetProperty("originalKeepsReplaced", out var k) && k.ValueKind == System.Text.Json.JsonValueKind.True;
-            if (!keeps) foreach (var replaced in ability.Replaces) run.Abilities.Remove(replaced);
-        }
+        foreach (var ability in catalog.Abilities.Where(a => ReplacesOriginal(a) && run.Abilities.ContainsKey(a.Id)).ToArray())
+            foreach (var replaced in ability.Replaces) run.Abilities.Remove(replaced);
         ReconcileGrantedAbilities(run);
     }
 
@@ -501,6 +507,7 @@ public sealed partial class RunService : IDisposable
         {
             var career = Own(state, operation);
             var run = ActiveRun(state, career);
+            if (run.BuildId == ArtisanField.VisitId) throw Error("artisan-no-battle-reward");
             AwardExperience(run, amount, careerExperience);
             CollapseChoices(career, run);
             if (run.Mode == RunMode.Field) CreditFieldCareerExperience(career, run, careerExperience);
@@ -512,6 +519,7 @@ public sealed partial class RunService : IDisposable
         {
             var career = Own(state, operation);
             var run = ActiveRun(state, career);
+            if (run.BuildId == ArtisanField.VisitId) throw Error("artisan-no-battle-reward");
             foreach (var item in loot)
             {
                 if (string.IsNullOrWhiteSpace(item.ItemId) || item.Quantity < 1 || item.Equipment && item.Quantity != 1)
@@ -619,6 +627,7 @@ public sealed partial class RunService : IDisposable
             var career = Own(state, operation);
             RequireOutsideRun(career);
             var job = catalog.Job(plan.JobId);
+            if (job.IsArtisan || ArtisanCatalog.IsClass(career.SelectedJobId)) throw Error("artisan-no-companion");
             var level = Math.Clamp(plan.Level, 1, 100);
             if (job.BaseJobId is { } baseJob) career.UnlockedJobs.Add(baseJob);
             career.UnlockedJobs.Add(job.Id);
@@ -910,8 +919,13 @@ public sealed partial class RunService : IDisposable
 
     // AI companions are exempt from class/job quests (not from levels): every quest gate counts as done for them.
     // A quest counts as done from either quest path: the rules job-quest chain (UnlockFlags jobquest.N) or the original client route (ClientQuests.Completed).
-    private HashSet<int> CompletedAbilityQuests(Career career) => catalog.Abilities.Select(a => a.RequiredQuestId)
-        .Where(id => id > 0 && (IsCompanion(career) || AbilityQuestDone(career, id) || InterimSatisfied(id))).ToHashSet();
+    // A passive may be the only reward of its quest. Include the currently loaded kits even when no action shares that gate.
+    private IEnumerable<int> SkillGateQuestIds() => catalog.Abilities.Select(a => a.RequiredQuestId)
+        .Concat(catalog.Kits.Values.SelectMany(kit => kit.Traits).Select(t => t.RequiredQuestId))
+        .Where(id => id > 0).Distinct();
+
+    private HashSet<int> CompletedAbilityQuests(Career career) => SkillGateQuestIds()
+        .Where(id => IsCompanion(career) || AbilityQuestDone(career, id) || InterimSatisfied(id)).ToHashSet();
 
     /// <summary>A gate quest is done from either quest path: the rules job-quest chain (UnlockFlags jobquest.N) or the original client route (ClientQuests.Completed).</summary>
     internal static bool AbilityQuestDone(Career career, int questId) =>
@@ -929,10 +943,13 @@ public sealed partial class RunService : IDisposable
     /// reachable), no longer bare playable.json membership: the E24 general list holds quests the front does not offer yet.</summary>
     public bool QuestPlayable(int questId) => questRules?.Catalog.Reachable(questId) ?? false;
 
-    /// <summary>The gate quests the interim rule currently satisfies (not playable on the original route), with the abilities they gate.</summary>
-    public List<(int QuestId, List<string> AbilityIds)> QuestLockInterimList() => catalog.Abilities.Where(a => a.RequiredQuestId > 0)
-        .GroupBy(a => a.RequiredQuestId).Where(g => !QuestPlayable(g.Key)).OrderBy(g => g.Key)
-        .Select(g => (g.Key, g.Select(a => a.Id).OrderBy(x => x, StringComparer.Ordinal).ToList())).ToList();
+    /// <summary>Gate quests unreachable on the original route. Trait-only gates have an empty ability list.</summary>
+    public List<(int QuestId, List<string> AbilityIds)> QuestLockInterimList()
+    {
+        var skills = catalog.Abilities.Where(a => a.RequiredQuestId > 0).ToLookup(a => a.RequiredQuestId, a => a.Id);
+        return SkillGateQuestIds().Where(id => !QuestPlayable(id)).OrderBy(id => id)
+            .Select(id => (id, skills[id].OrderBy(x => x, StringComparer.Ordinal).ToList())).ToList();
+    }
     internal static bool IsCompanion(Career career) =>
         career.OwnerId.StartsWith("companions-", StringComparison.Ordinal) && career.CharacterId.StartsWith("companion-", StringComparison.Ordinal);
 

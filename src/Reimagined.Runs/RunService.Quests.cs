@@ -4,7 +4,11 @@ namespace Reimagined.Runs;
 public sealed record ShopOutcome(string Op, bool Accepted, string? Reason, int ShopId, int Item, int Qty, long Total, List<SlotChange> Changed, long GilAfter, List<string> Notes);
 
 /// <summary>E20 owner item 4: one buy-back line (recently sold stack, unit price = the sell price paid).</summary>
-public sealed record BuybackLine(int ShopId, int Item, int Qty, long UnitPrice, bool Hq, int Condition);
+public sealed record BuybackLine(int ShopId, int Item, int Qty, long UnitPrice, bool Hq, int Condition)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ItemLook? Look { get; init; }
+}
 
 public sealed record AttuneOutcome(bool Accepted, string? Reason, bool NewlyAttuned, int Id);
 
@@ -499,10 +503,10 @@ public sealed partial class RunService
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("accept", questId, "unknown-quest");
         var log = LogOf(career);
         if (q.IssuerNpc != npc) return Refuse("accept", questId, "wrong-npc");
+        if (ArtisanQuestBlock(career, q) is { } artisanReason) return Refuse("accept", questId, artisanReason);
         if (IsGuildJoin(q)) return Refuse("accept", questId, "guild-join-completes-directly");
-        if (OriginalSoulCrystals && SoulPromotion(questId) is { } promotion &&
-            (career.SelectedJobId != promotion.BaseJobId || !SoulRequirements(career, promotion)))
-            return Refuse("accept", questId, "promotion-requirements");
+        if (OriginalSoulCrystals && OriginalJobQuestBlock(career, q, SoulPromotion(questId)) is { } jobBlock)
+            return Refuse("accept", questId, jobBlock);
         // TC InstanceContentJoin=1. Interpret as three historical clears, never as active objectives.
         if (questId==65899 && (!QuestRules.PillarsReady(q) || career.ClientStore?.ClearedDuties is not {} clears ||
             !clears.IsSupersetOf(q.InstanceCfcIds))) return Refuse("accept",questId,"pillars-clears-required");
@@ -1067,7 +1071,9 @@ public sealed partial class RunService
             ? QuestCompleteCore(operation,65624,npc,choice,false,true)
             : Refuse("complete",65624,"invalid-marshal-report");
 
-    private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false) => store.Mutate(operation,
+    private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false,
+        IReadOnlyList<ArtisanSelection>? artisanItems = null) => store.Mutate(operation,
+        artisanItems != null ? (object)new { kind = "artisan-hand-in", operation.CharacterId, questId, npc, choice, artisanItems } :
         new { kind = marshalReport ? "marshal-report" : scholarReport ? "scholar-report" : "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
     {
         var career = Own(state, operation);
@@ -1078,13 +1084,14 @@ public sealed partial class RunService
         if (q.Id==65624 && !marshalReport) return Refuse("complete",65624,"marshal-scene-required");
         if (q.Id==65618 && (q.IsTrial || scholarReport) && (!scholarReport || !QuestRules.ScholarReady(q)))
             return Refuse("complete",65618,"scholar-scene-required");
+        if (ArtisanQuestBlock(career, q) is { } artisanReason) return Refuse("complete", questId, artisanReason);
         if (IsGuildJoin(q)) return GuildJoin(career, rules, q, npc);
         if (q.Id==66110 && !DisguiseReady(q)) return Refuse("complete",questId,"disguise-not-configured");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("complete",questId,"severin-not-configured");
         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
         var promotion = OriginalSoulCrystals ? SoulPromotion(questId) : null;
-        if (promotion != null && (career.SelectedJobId != promotion.BaseJobId || !SoulRequirements(career, promotion)))
-            return Refuse("complete", questId, "promotion-requirements");
+        if (OriginalSoulCrystals && OriginalJobQuestBlock(career, q, promotion) is { } jobBlock)
+            return Refuse("complete", questId, jobBlock);
         var optional = q.Rewards.OptionalItems;
         // IC-Q-CHOICE-1 (implementation_choice): the reward scene's return carries either a 0-based index or the chosen item id (the reference emulator is
         // not confirmed to use either); both are accepted. Item ids never fall in the index range of 0..count-1 for these quests.
@@ -1097,6 +1104,10 @@ public sealed partial class RunService
         var granted = new List<QuestRewardItemDef>();
         void Merge(InventoryResult r) { foreach (var c in r.Changed) changed[(c.Container, c.Slot)] = c; }
         var paid = career.RewardedQuestIds.Contains(questId);
+        if (StageArtisanPayment(q, inv, changed, itemRules, artisanItems) is { } paymentFailure)
+            return Refuse("complete", questId, paymentFailure);
+        if (UnlockRouteTrials.Settle(q, log, paid, inv, changed, itemRules) is { } blocked)
+            return Refuse("complete", questId, blocked);
         if (!paid && q.Rewards.Gil > 0)
         {
             var g = itemRules.ChangeGil(inv, q.Rewards.Gil);
@@ -1113,6 +1124,8 @@ public sealed partial class RunService
                 if (itemRules.Items.Find(it.ItemId) is null) { notes.Add($"reward item {it.ItemId} is not in items.json: skipped"); continue; }
                 var r = itemRules.Add(inv, it.ItemId, it.Count, it.Hq);
                 if (!r.Accepted) return Refuse("complete", questId, "reward-" + r.Reason);
+                if (artisanItems != null && !TryStampArtisanReward(questId, it.ItemId, inv, r))
+                    return Refuse("complete", questId, "artisan-stain-mismatch");
                 Merge(r); granted.Add(it);
             }
         }
@@ -1134,25 +1147,19 @@ public sealed partial class RunService
             exp = rules.Catalog.QuestExp is { } qx && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0") != "1"
                 ? qx.Career(q.Rewards.ExpFactor, q.Level, lvlNow, CareerExperienceToNext(lvlNow))      // E21 original-front-quest-exp-v1
                 : CareerExperienceToNext(lvlNow) * q.Rewards.ExpFactor / 1000;                          // IC-QEXP-1 (before E21)
-            if (exp > 0) AddExperienceToTrack(career, track, exp);
+            if (exp > 0) AddEarnedExperienceToTrack(career, track, exp);
             career.ClientInventory = inv;
             career.Gil = inv.Gil;
             career.RewardedQuestIds.Add(questId);
         }
         else notes.Add("already paid (Career.RewardedQuestIds): no reward");
-        if (OriginalSoulCrystals && catalog.JobQuests.Any(j => j.QuestId == questId && j.Kind is "class" or "job" or "promotion"))
-        {
-            career.JobQuests[questId] = new JobQuestProgress { Status = "completed" };
-            career.UnlockFlags.Add("jobquest." + questId);
-            if (promotion != null)
-            {
-                career.QualifiedJobs.Add(promotion.TargetJobId);
-                career.UnlockedJobs.Add(promotion.TargetJobId);
-            }
-        }
+        if (!paid) RecordArtisanEnrollment(career, q);
+        if (OriginalSoulCrystals && IsOriginalJobQuest(q))
+            RecordOriginalJobQuest(career, questId, promotion);
         var slot = log.Active[questId].Slot;
         log.Active.Remove(questId);
         log.Completed.Add(questId);
+        if (!paid) EarnQuestAchievements(career, questId);
         var reward = new QuestRewardOutcome(exp, paid ? 0 : q.Rewards.Gil, granted, changed.Values.ToList(), career.Gil, notes);
         return new QuestOutcome("complete", questId, true, null, null, true, true, reward, [], slot);
     });
@@ -1174,6 +1181,7 @@ public sealed partial class RunService
         if (why is not null and not "quest-log-full") return Refuse("complete", q.Id, why);
         log.Active.Remove(q.Id);
         log.Completed.Add(q.Id);
+        EarnQuestAchievements(career, q.Id);
         // E21 (original-front-guild-unlock-v1): joining admits the class of Quest.ClassJobUnlock (client-sheet). The class becomes usable
         // (UnlockedJobs + its progression track); the current class is not changed here: equipping that class's weapon does it (WeaponClassChangeTarget).
         var abbr = QuestCatalog.ClassJobIds.FirstOrDefault(kv => kv.Value == q.ClassJobUnlock).Key;
@@ -1265,7 +1273,7 @@ public sealed partial class RunService
         ch.AddRange(g.Changed);
         // E20 owner item 4 (implementation_choice, rule original-front-buyback-v1): the last 10 sold stacks of this session (not saved;
         // the original keeps the list until logout / area change), one list for every gil shop, newest first, bought back at the sell price
-        list.Insert(0, new BuybackLine(shopId, itemId, qty, unit, st.Hq, st.Condition));
+        list.Insert(0, new BuybackLine(shopId, itemId, qty, unit, st.Hq, st.Condition) { Look = st.Look });
         if (list.Count > BuybackSize) list.RemoveRange(BuybackSize, list.Count - BuybackSize);
         return new ShopOutcome("sell", true, null, shopId, itemId, qty, total, ch, career.Gil, notes);
     });
@@ -1331,9 +1339,20 @@ public sealed partial class RunService
         if (!g.Accepted) return No(g.Reason ?? "refused", line.Item, total, line.Qty);
         var a = itemRules.Add(inv, line.Item, line.Qty, line.Hq);
         if (!a.Accepted) return No(a.Reason ?? "refused", line.Item, total, line.Qty);
+        if (line.Look is not null || line.Condition != 30000 && itemRules.Items.Find(line.Item) is { IsEquipment: true })
+        {
+            // A repurchase restores the same piece. Never attach its appearance to an existing stack.
+            if (line.Qty != 1 || a.Changed.Count != 1 ||
+                itemRules.Items.Find(line.Item) is not { IsEquipment: true, Stack: 1 } ||
+                inv.Get(a.Changed[0].Container, a.Changed[0].Slot) is not { Quantity: 1 } restored ||
+                restored.ItemId != line.Item || restored.Hq != line.Hq)
+                return No("buyback-equipment-mismatch", line.Item, total, line.Qty);
+            restored.Look = line.Look;
+            restored.Condition = line.Condition;
+            a.Changed[0] = a.Changed[0] with { Look = line.Look, Condition = line.Condition };
+        }
         career.ClientInventory = inv; career.Gil = inv.Gil;
         list.RemoveAt(index);
-        if (line.Condition != 30000) notes.Add($"buyback: condition {line.Condition} restored as new (gap: Add keeps no condition)");
         return new ShopOutcome("buyback", true, null, shopId, line.Item, line.Qty, total,
             a.Changed.Concat(g.Changed).GroupBy(c => (c.Container, c.Slot)).Select(x => x.Last()).ToList(), career.Gil, notes);
     });

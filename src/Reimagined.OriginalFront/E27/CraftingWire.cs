@@ -17,7 +17,7 @@ namespace Reimagined.OriginalFront.E27;
 /// never a client success claim. Job, level, materials and the result come from the server-side port only; any client field such as
 /// "success", "item", "qty", "craftType" or "level" is ignored.
 ///
-/// OF_CRAFT_MANUAL=1 additionally selects the three-recipe TEST AID port. Settlement is a single SaveStore mutation.
+/// OF_CRAFT_MANUAL=1 additionally selects the NQ TEST AID port. OF_DOH=1 adds the supplied stage-1 rows. Settlement is a single SaveStore mutation.
 /// Begin/cancel reserve nothing. In-flight attempts are deliberately not resumed after host restart.
 /// Attempt state lives in this host only (lost on restart: persistence OPEN). Slot objects use the inventory host's {c, s, item, qty, hq, cond, primary}.
 /// </summary>
@@ -38,7 +38,8 @@ public sealed record CraftingWireSettle(string? Reason, int Item, int Quantity, 
 public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func<string, Operation> op, Action<string> say)
 {
     public const string Switch = "OF_CRAFT";
-    private readonly string session = Guid.NewGuid().ToString("N")[..12];   // attempt keys never repeat across host restarts
+    private readonly string session = Guid.NewGuid().ToString("N");   // attempt keys never repeat across host restarts
+    private long lastContext;
     private int nextAttempt;
     private int attempt, recipe, item, qty;
     private string phase = "idle";
@@ -55,7 +56,7 @@ public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func
     {
         long ctx = 0; var name = "";
         try { ctx = (long?)m["ctx"] ?? 0; name = (string?)m["op"] ?? ""; } catch (Exception) { }
-        return (string?)m["type"] == "craft-sync"
+        return m["type"] is JsonValue tv && tv.TryGetValue<string>(out var t) && t == "craft-sync"
             ? new { type = "craft-state", enabled = false, attached = false, attempt = 0, recipeId = 0, phase = "idle", error = "crafting-disabled" }
             : Result(ctx, name, false, "crafting-disabled", 0, 0, "idle", 0, 0, false, []);
     }
@@ -71,7 +72,7 @@ public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func
     /// <summary>craft-sync / craft-op. Returns null for any other type. Never throws.</summary>
     public object? Handle(JsonObject m)
     {
-        var type = (string?)m["type"];
+        var type = m["type"] is JsonValue tv && tv.TryGetValue<string>(out var t) ? t : null;
         if (type is not ("craft-sync" or "craft-op")) return null;
         if (!enabled) return Disabled(m);
         if (type == "craft-sync") return State();
@@ -85,11 +86,18 @@ public sealed class CraftingWireHost(bool enabled, ICraftingWirePort? port, Func
                 say($"crafting: {name} refused: {reason}");
                 return Result(ctx, name, false, reason, id, rid, phase, 0, 0, false, []);
             }
+            // Gather/Craft front counters are per bridge. Legacy in-process tests without a bridge omit ctx entirely.
+            if (m.ContainsKey("ctx") || lastContext > 0)
+            {
+                if (ctx <= lastContext) return Refuse("stale-context");
+                lastContext = ctx;
+            }
             if (name is not ("start" or "complete" or "cancel")) return Refuse("unknown-op");
             if (port is null) return Refuse("crafting-rules-not-attached");
             if (name == "start")
             {
                 var rid = I("recipeId");
+                if (nextAttempt == int.MaxValue) return Refuse("attempt-limit");
                 if (rid <= 0) return Refuse("unknown-recipe", 0, rid);
                 if (phase == "working") return Refuse("attempt-in-progress", attempt, recipe);
                 var bop = op("craft-begin");

@@ -26,6 +26,8 @@ public sealed partial class CombatWorld
         if (actor.Cast is not null && actor.OriginalKit && !actor.ClientTimed && ability.Category != AbilityCategory.Limit) return new(false, "actor-busy");
         var clientIntent = autoDeciding && actor.ClientTimed && !confirmingIntent;     // E8 ClientTimed.cs
         if (clientIntent && actor.Intent is not null) return new(false, "awaiting-client-request");
+        if (OptionalActor(actor, "DNC") && DancerGcdAction(ability) && (actor.Cast is not null || actor.NextCastAt > Tick))
+            return new(false, "actor-busy");
         if (!Gameplay.IsAttack(ability) && !Gameplay.IsTransition(ability) && !Gameplay.IsHeal(ability) && !Raises(ability) && !CastRole(ability) && !CastSelfUtility(ability))
             return clientIntent ? (ClientUtilityRestriction(actor, ability, targetId) is { } blocked ? new(false, blocked) : Intend(actor, ability, targetId ?? actor.Id))
                 : UseUtility(actor, ability, targetId, destination);
@@ -41,10 +43,10 @@ public sealed partial class CombatWorld
         if (clientIntent && ClientIntentRestriction(actor, ability, target.Value.Id, target.Value.Position) is { } refused) return new(false, refused);
         // E11 original-front-manual-move-v1: the human is walking in its own client, which does not start a hard cast while moving
         // (the project's movement-grace passive is not known to the client, so it does not apply here)
-        if (clientIntent && ClientWalking(actor) && !NaturallyInstant(actor, ability) &&
+        var naturallyInstant = NaturallyInstant(actor, ability) || OptionalActor(actor, "PCT") && PctInstant(actor, ability);
+        if (clientIntent && ClientWalking(actor) && !naturallyInstant &&
             actor.InstantCharges == 0) return new(false, "client-walking");
         if (clientIntent) return Intend(actor, ability, target.Value.Id);
-        var naturallyInstant = NaturallyInstant(actor, ability);
         if (!naturallyInstant && actor.InstantCharges == 0) prepareHardcast?.Invoke();
         // Q11: an automatic healer keeps a Swiftcast taken for a pending raise for the raise itself (RoleRotation.cs).
         var usesInstantCharge = !naturallyInstant && actor.InstantCharges > 0 &&
@@ -72,7 +74,7 @@ public sealed partial class CombatWorld
     }
 
     // Self-targeted utilities on the shared recast need the normal cast, MP and interrupt path.
-    private static bool CastSelfUtility(AbilityDefinition ability) => Gameplay.Flag(ability, "castSelfUtility");
+    private static bool CastSelfUtility(AbilityDefinition ability) => Gameplay.Flag(ability, "castSelfUtility") || Gameplay.IsCanvasCast(ability);
 
     /// <summary>E10 (rule role-sleep-cast-v1, implementation_choice from the TC Action sheet): Sleep 25880 and Repose 16560 are GCD
     /// spells with a 2.5 s cast, 2.5 s recast and MP 800 / 600 in TC (CastType 1, CooldownGroup 58), not instant utilities: with
@@ -93,7 +95,10 @@ public sealed partial class CombatWorld
                 var passive=catalog.Ability(id);
                 if(passive.UsesPassiveSlot) seconds*=Gameplay.Number(passive,"castTimeMultiplier",1);
             }
-        seconds=SpeedScaled(actor,seconds);
+        if (OptionalActor(actor, "PCT")) seconds = PctCastSeconds(actor, ability, seconds);
+        if (OptionalActor(actor, "SAM")) seconds = SamuraiSpeed(actor, SpeedScaled(actor, SamuraiCastBase(actor, ability, seconds)));
+        else seconds=SpeedScaled(actor,seconds);
+        if (OptionalActor(actor, "AST")) seconds = Math.Max(0, seconds - AstCastReduction(actor, ability));
         if(actor.LeyLinesUntil>Tick && actor.Position.Distance(actor.LeyLinesPosition)<=3) seconds*=0.85;
         if(actor.HasteUntil>Tick) seconds*=actor.HasteMultiplier;
         return (long)Math.Ceiling(seconds*TicksPerSecond);
@@ -307,7 +312,11 @@ public sealed partial class CombatWorld
                 actor.ComboUntil = Tick + (long)(Gameplay.Number(ability, "comboSeconds", 30) * TicksPerSecond);
             }
         }
+        if (OptionalActor(actor, "MCH")) potency += MachinistPotencyBonus(actor, ability);
+        if (OptionalActor(actor, "SAM")) potency = SamuraiPotency(actor, ability, enemy, comboMet, potency);
+        if (OptionalViper(actor)) potency = VprPotency(actor, ability, potency);
         potency += Gameplay.Number(ability, "potencyPerRank") * (actor.Abilities.GetValueOrDefault(ability.Id, 1) - 1);
+        if (OptionalActor(actor, "RPR")) potency += ReaperPotencyBonus(actor, ability);
         potency *= actor.WeaponMultiplier * damageBuff;
         var statusBuff = OutgoingMultiplier(actor, ability);
         if (actor.JobId == "WAR") statusBuff *= WarKitOutgoing(actor, ability);   // E28 kit-WAR hook
@@ -345,6 +354,7 @@ public sealed partial class CombatWorld
         {
             var hitPotency=enemy is null || target==enemy ? potency : potency*Gameplay.Number(ability,"secondaryTargetMultiplier",1);
             var taken = EnemyTakenMultiplier(target);
+            if (OptionalActor(actor, "RPR")) taken *= OwnTargetMultiplier(actor, target);
             if (taken != 1) hitPotency *= taken;
             DamageEnemy(target, actor, ability, Shatter(actor, target, ability, (int)Math.Round(hitPotency)), cast.Id,
                 cast.StartedAt, cast.CompletesAt);
@@ -370,6 +380,9 @@ public sealed partial class CombatWorld
         ExtendStatuses(actor, ability);
         ConsumeStacks(actor, ability);
         AfterAttackResolved(actor, ability, enemy, cast.Id);
+        if ((actor.JobId == "RPR" || actor.Statuses.Count != 0) && OptionalJobCatalog.Source(catalog, "RPR") != null)
+            ReaperAfterHit(actor, ability, targets, cast.Id);
+        if (OptionalActor(actor, "MCH")) MachinistHit(actor, ability, targets);
         RollProc(actor, ability, cast.Id);
         if (enemy is not null && Gameplay.Element(ability) == "thunder")
             Conduct(actor, enemy, (int)potency, cast.Id, targets.Select(target => target.Definition.Id).ToHashSet(StringComparer.Ordinal));
@@ -433,8 +446,10 @@ public sealed partial class CombatWorld
     private CombatCommandResult UseUtility(ActorState actor, AbilityDefinition ability, string? targetId, CombatPoint? destination)
     {
         if (UseRole(actor, ability, targetId) is { } role) return role;
+        if (OptionalActor(actor, "PCT") && PctUtility(actor, ability, targetId) is { } paintMove) return paintMove;
         if (catalog.RoleActionsLoaded && UseRoleAction(actor, ability, targetId) is { } roleAction) return roleAction;
         if (GaugeRestriction(actor, ability) is { } missing) return new(false, missing);
+        if (OptionalActor(actor, "MCH") && MachinistUtility(actor, ability, targetId) is { } detonation) return detonation;
         if (UseDuty(actor, ability, targetId) is { } duty) return duty;
         if (Gameplay.Number(ability,"songDamageMultiplier") > 1)
         {
@@ -560,6 +575,14 @@ public sealed partial class CombatWorld
             actor.Position = ally.Position;
         }
         else if (OutOfCombatGaugeUse(actor, ability) is { } outOfCombat) { if (!outOfCombat.Accepted) return outOfCombat; }   // E27 rotation-PGL hook (鐵山鬥氣)
+        else if (OptionalActor(actor, "GNB") && GapCloserUtility(actor, ability, targetId) is { } dash)
+        {
+            if (!dash.Accepted) return dash;
+        }
+        else if (OptionalActor(actor, "DNC") && DancerUtility(actor, ability) is { } danceStep)
+        {
+            if (!danceStep.Accepted) return danceStep;
+        }
         // Generic data utilities: status, gauge or extension effects only (for example a stance-free self buff).
         else if (!StatusDefinitions(ability, "applyStatus").Any() && !GaugeMap(ability, "gaugeGain").Any() &&
                  !StatusDefinitions(ability, "extendsStatus").Any())

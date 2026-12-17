@@ -98,10 +98,20 @@ def _checked(env, *, applied, expected_profile=None):
     if name not in PROFILES:
         raise ValueError("Unknown ARR profile. Use --list for supported names.")
     target = {SELECTOR: name, **_COMMON, **offer_presets()[name]}
+    # When both profiles are present, check explicit service switches against
+    # their own complete whitelist. Never allow a service to override a city.
+    services = {}
+    if env.get("OF_LOCAL_SERVICES"):
+        import local_services
+        services = local_services.resolve(env)
+        if applied and any(env.get(k) != v for k, v in services.items()):
+            raise ValueError("Incomplete local service profile")
     if not applied and opts.get(_IDS):
         raise ValueError("Do not combine OF_QUEST_TRIAL with an ARR profile")
     for key, value in opts.items():
         if value == "" or (key in ("OF_ARR_LIVE_ULDAH", "OF_NO_QUESTS") and value == "0"):
+            continue
+        if key not in target and value == services.get(key) and key in services:
             continue
         if key not in target or value != target[key]:
             raise ValueError("Conflicting ARR option: " + key)

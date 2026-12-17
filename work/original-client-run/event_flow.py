@@ -282,6 +282,11 @@ class QuestMirror:
         self.attuned = set()
         self.level = 1
         self.job_id = 0
+        self.artisan_eligible = set()
+        # Legacy hosts do not project job-specific offer restrictions.
+        self.class_blocked = frozenset()
+        self.offers_job = None
+        self.class_filter_expected = False
 
     def apply_sync(self, m):
         self.active.clear()
@@ -290,7 +295,21 @@ class QuestMirror:
         self.completed = {int(x) for x in m.get('completed', [])}
         self.attuned = {int(x) for x in m.get('attuned', [])}
         self.level = int(m.get('level', self.level))
-        self.job_id = int(m.get('jobId', self.job_id))
+        self.class_filter_expected |= 'classBlocked' in m
+        raw_job = m.get('jobId', self.job_id)
+        self.job_id = 0 if self.class_filter_expected and type(raw_job) is not int else int(raw_job)
+        blocked = m.get('classBlocked')
+        self.class_blocked = frozenset()
+        self.offers_job = None
+        if self.class_filter_expected or m.get('error'):
+            self.offers_job = -1
+            if (not m.get('error') and type(m.get('jobId')) is int and self.job_id > 0
+                    and isinstance(blocked, list) and all(type(i) is int and i > 0 for i in blocked)):
+                self.offers_job = self.job_id
+                self.class_blocked = frozenset(blocked)
+        eligible = m.get('artisanEligible')
+        self.artisan_eligible = (set(eligible) if isinstance(eligible, list)
+                                 and all(type(q) is int for q in eligible) else set())
 
     def apply_entry(self, e):
         q = int(e['quest'])
@@ -473,6 +492,13 @@ class NpcTable:
                 out.append(n)
             elif p == 'quest-gated':
                 qs = n['spawn']['questIds']
+                if (self.territory == 139 and n.get('instanceId') == 4250526 and 69397 not in qs
+                        and _wine_actor(self, n, mirror, plans)):
+                    qs = [*qs, 69397]
+                for prop in ('unlock_routes', 'artisan_routes'):
+                    routes = getattr(plans, prop, None)
+                    if routes is not None:
+                        qs = routes.visible_ids(self, n, qs, mirror)
                 if any(q in mirror.active or (q not in mirror.completed and plans is not None and plans.get(q) is not None and _available(plans, mirror, q))
                        for q in qs):
                     out.append(n)
@@ -593,10 +619,28 @@ def unsupported_capabilities(q):
     return sorted(out)
 
 
+def _trial_route(plans, qid):
+    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes'):
+        routes = getattr(plans, name, None)
+        if routes is not None and qid in routes:
+            return routes
+    return None
+
+
 def _available(plans, mirror, qid):
     q = plans.get(qid)
     if q is None or qid in mirror.completed or qid in mirror.active:
         return False
+    offer_job = getattr(mirror, 'offers_job', None)
+    if offer_job is not None and (offer_job <= 0 or offer_job != mirror.job_id or qid in mirror.class_blocked):
+        return False
+    # Guild dialogues complete immediately and never consume an active journal slot.
+    if len(mirror.active) >= ep.QUEST_SLOTS and not (len(q['steps']) == 1 and q['steps'][0]['type'] == GUILD_JOIN_STEP):
+        return False
+    for prop in ('unlock_routes', 'artisan_routes'):
+        routes = getattr(plans, prop, None)
+        if routes is not None and qid in routes and not routes.eligible(mirror, qid):
+            return False
     if qid==65808 and os.environ.get('OF_QUEST_EXCHANGE')=='1':
         docs=getattr(plans,'scene_docs',None)
         if not docs or not sf.exchange_enabled() or not docs.get(qid):
@@ -1019,6 +1063,27 @@ _REPORT_ITEMS={69397:(139,1006193,4250526,2003009,3),66273:(153,1000590,1146551,
                66898:(129,1008694,4629228,2001216,1)}
 _REPORT_ISSUERS={69397:(139,1006193,4250526),66273:(139,1006193,4250526),
                  66279:(153,1000590,1146551),66312:(153,1000332,2366523),66898:(129,1001029,4054953)}
+
+
+def _wine_actor(table, npc, mirror, plans):
+    # The placement lists the older 66270, while its own quest handler also owns
+    # both ends of 69397. Keep this exception local to the confirmed placement.
+    q = plans.get(69397) if plans is not None else None
+    site = _REPORT_ISSUERS[69397]
+    if (not q or 69397 in mirror.completed or 66270 in mirror.active
+            or (table.territory, npc.get('enpcBaseId'), npc.get('instanceId')) != site
+            or _REPORT_ITEMS[69397][:3] != site
+            or not any(h.get('kind') == 'Quest' and h.get('handlerId') == h.get('questId') == 69397
+                       and h.get('role') == 'issuer+target' for h in npc.get('handlers', []))):
+        return False
+    active = mirror.active.get(69397)
+    if active is not None and active.get('seq') != 255:
+        return False
+    for seq in (0, 255):
+        actors = (plans.step(69397, seq) or {}).get('targetEnpc', [])
+        if len(actors) != 1 or tuple(actors[0].get(k) for k in ('territoryId', 'enpcBaseId', 'levelRow')) != site:
+            return False
+    return True
 
 
 def _report_switch(qid):
@@ -2873,6 +2938,9 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
+        if (handler in self.open and _trial_route(self.plans, handler) is not None
+                and self.open[handler].waiting == 'rules'):
+            return step
         if handler in (65605,65610,65613,65618) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
         if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
@@ -2949,6 +3017,9 @@ class EventFlow:
             step.notes.append('return for handler %#x with no open session ignored (already finished)' % handler)
             return step
         try:
+            trial_route = _trial_route(self.plans, handler)
+            if trial_route is not None:
+                return trial_route.scene_return(self, s, step, scene, status, params)
             # E21 quest-wire P2 (work/lane-wf/quest-wire/verified.md, MS): the status byte (+6 = handler+0x94) comes first. Non-zero =
             # the client aborted the scene (0x35 busy, 0x39 no target, 0x40 unknown handler, 0x4e range, 0x51 refused, 0x32/0x33 cancelled);
             # its params are not marshalled (may be garbage), so no rules op and no next scene. e21-eq3 advanced a quest on a 0x35 return.
@@ -3261,6 +3332,12 @@ class EventFlow:
         """Rules host answers: quest-result, shop-result, aetheryte-result, quest-update (unsolicited)."""
         step = Step()
         t = msg.get('type')
+        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes'):
+            routes = getattr(self.plans, name, None)
+            if routes is not None and not routes.matches_reply(self, msg):
+                step.ignored_reply = True
+                step.notes.append(name + ': stale or inconsistent reply ignored')
+                return step
         if t == 'quest-update':
             e=msg.get('entry') or {}
             lookout=(e.get('quest')==66280 and e.get('seq')==255 and msg.get('accepted',True)
@@ -3620,6 +3697,9 @@ class EventFlow:
             self._finish(s, step)
             return
         act = self.mirror.active.get(qid)
+        trial_route = _trial_route(self.plans, qid)
+        if trial_route is not None:
+            return trial_route.route(self, s, step)
         if intro is not None and intro.route(self, s, step, qid, base, act):   # E26-intro (OF_QUEST_INTRO=1 only)
             return
         if qid==65981 and plan.get('trial') and act and act['seq']==255:

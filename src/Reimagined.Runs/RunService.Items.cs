@@ -5,7 +5,15 @@ namespace Reimagined.Runs;
 /// <summary>E24: Condition (0..30000) of the stack; 0 = broken, the piece gives no stats (T3 consolegameswiki, see docs).</summary>
 public sealed record EquippedPiece(int ItemId, bool Hq, int Slot, int Condition = 30000);
 public sealed record EquippedGearView(List<EquippedPiece> Gear, int Tribe);
-public sealed record EquippedModel(int Slot, int ItemId, string MainModel, string SubModel, bool Hq);
+public sealed record EquippedModel(int Slot, int ItemId, string MainModel, string SubModel, bool Hq)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ItemLook? Look { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? GlamourMain { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? GlamourSub { get; init; }
+}
 
 /// <summary>What one inventory call did: the result, the equipped models after it, the current job and level, and any loot lines.</summary>
 public sealed record InventoryOutcome(InventoryResult Result, List<EquippedModel> Equipped, string Job, int Level, long Gil,
@@ -86,9 +94,16 @@ public sealed partial class RunService
         }
     }
 
-    private List<EquippedModel> EquippedModels(ClientInventory inv, InventoryRules rules) =>
-        inv.Containers.GetValueOrDefault(InvContainers.Equipped)?.Select(e => (Slot: e.Key, Stack: e.Value, Row: rules.Items.Find(e.Value.ItemId)))
-            .Where(x => x.Row is not null).Select(x => new EquippedModel(x.Slot, x.Stack.ItemId, x.Row!.MainModel.ToString(), x.Row.SubModel.ToString(), x.Stack.Hq)).ToList() ?? [];
+    private List<EquippedModel> EquippedModels(ClientInventory inv, InventoryRules rules, Career wearer, string? job = null)
+    {
+        if (!inv.Containers.TryGetValue(InvContainers.Equipped, out var equipped)) return [];
+        job ??= wearer.SelectedJobId;
+        var context = equipped.Values.Any(s => s.Look is not null) && CosmeticFields.Enabled
+            ? new EquipContext(job, Level(wearer, job), wearer.Appearance.RaceId, wearer.Appearance.Gender,
+                QuestRules.InitialCompany(wearer.ClientQuests?.Completed)) : null;
+        return equipped.Select(e => (Slot: e.Key, Stack: e.Value, Row: rules.Items.Find(e.Value.ItemId)))
+            .Where(x => x.Row is not null).Select(x => CosmeticFields.Model(x.Slot, x.Stack, x.Row!, rules.Items, context)).ToList();
+    }
 
     private InventoryOutcome Outcome(Career career, ClientInventory inv, InventoryRules rules, InventoryResult result, List<string> notes, List<LootDrop>? loot = null)
     {
@@ -97,7 +112,7 @@ public sealed partial class RunService
             career.Gil = inv.Gil;
             if (result.EquippedChanged) MirrorToRules(career, inv);
         }
-        return new InventoryOutcome(result, EquippedModels(inv, rules), career.SelectedJobId, Level(career, career.SelectedJobId), career.Gil, loot, notes);
+        return new InventoryOutcome(result, EquippedModels(inv, rules, career), career.SelectedJobId, Level(career, career.SelectedJobId), career.Gil, loot, notes);
     }
 
     /// <summary>E21 stat pipeline (read-only): the equipped TC item rows with their HQ flag and the character's Tribe row. Empty before
@@ -123,8 +138,8 @@ public sealed partial class RunService
             var notes = new List<string>();
             var inv = InventoryOf(career, rules, notes);
             var slots = inv.Flatten().OrderBy(k => k.Key.Item1).ThenBy(k => k.Key.Item2)
-                .Select(k => new SlotChange(k.Key.Item1, k.Key.Item2, k.Value.ItemId, k.Value.Quantity, k.Value.Hq, k.Value.Condition, false)).ToList();
-            return new InventorySnapshot(slots, career.Gil, rules.ItemLevel(inv), EquippedModels(inv, rules), career.SelectedJobId, Level(career, career.SelectedJobId), notes);
+                .Select(k => new SlotChange(k.Key.Item1, k.Key.Item2, k.Value.ItemId, k.Value.Quantity, k.Value.Hq, k.Value.Condition, false) { Look = k.Value.Look }).ToList();
+            return new InventorySnapshot(slots, career.Gil, rules.ItemLevel(inv), EquippedModels(inv, rules, career), career.SelectedJobId, Level(career, career.SelectedJobId), notes);
         });
 
     // The original-client route uses the physical crystal, not the virtual equipment key alone.
@@ -167,16 +182,23 @@ public sealed partial class RunService
         var parent = current.BaseJobId ?? current.Id;
         var incoming = r.DstContainer == eq ? inv.Get(r.SrcContainer, r.SrcSlot) : inv.Get(r.DstContainer, r.DstSlot);
         var target = parent;
+        JobQuestDefinition? recover = null;
         if (incoming != null)
         {
             var q = catalog.JobQuests.FirstOrDefault(x => x.Kind == "promotion" && x.SoulCrystalItemId == incoming.ItemId);
             if (q == null || q.BaseJobId != parent || SoulPromotion(q.QuestId) == null ||
-                !c.QualifiedJobs.Contains(q.TargetJobId) || !c.UnlockedJobs.Contains(q.TargetJobId) ||
                 c.ClientQuests?.Completed.Contains(q.QuestId) != true || !SoulRequirements(c, q))
                 return Reject("soul-job-locked");
+            if (!c.QualifiedJobs.Contains(q.TargetJobId) || !c.UnlockedJobs.Contains(q.TargetJobId))
+            {
+                // A report paid before physical promotions were enabled has both ledgers,
+                // unlike QuestGrant. Repair only on a successful manual equip, never a preview.
+                if (!c.RewardedQuestIds.Contains(q.QuestId)) return Reject("soul-job-locked");
+                recover = q;
+            }
             target = q.TargetJobId;
         }
-        if (!c.UnlockedJobs.Contains(target)) return Reject("job-locked");
+        if (recover == null && !c.UnlockedJobs.Contains(target)) return Reject("job-locked");
         var next = inv.Clone();
         var result = rules.Apply(next, r, new EquipContext(target, Level(c, target), c.Appearance.RaceId,
             c.Appearance.Gender, QuestRules.InitialCompany(c.ClientQuests?.Completed)));
@@ -186,7 +208,8 @@ public sealed partial class RunService
             if (next.Get(eq, slot) is { } part && (rules.Items.Find(part.ItemId) is not { } row || !rules.Items.UsableBy(row, target)))
                 return Reject("soul-incompatible-gear");
         if (next.Get(eq, 0) == null) return Reject("soul-weapon-required");
-        if (preview) return new InventoryOutcome(result, EquippedModels(next, rules), target, Level(c, target), c.Gil);
+        if (preview) return new InventoryOutcome(result, EquippedModels(next, rules, c, target), target, Level(c, target), c.Gil);
+        if (recover != null) RecordOriginalJobQuest(c, recover.QuestId, recover);
         if (target != current.Id) SelectJobEquipment(c, target);
         c.ClientInventory = next;
         return Outcome(c, next, rules, result, notes);
@@ -254,7 +277,7 @@ public sealed partial class RunService
                 if (inv.Get(InvContainers.Equipped, slot) is { } st && st.Condition > 0)
                 {
                     st.Condition = Math.Max(0, st.Condition - DurabilityPerKo);
-                    changed.Add(new SlotChange(InvContainers.Equipped, slot, st.ItemId, st.Quantity, st.Hq, st.Condition, false));
+                    changed.Add(new SlotChange(InvContainers.Equipped, slot, st.ItemId, st.Quantity, st.Hq, st.Condition, false) { Look = st.Look });
                 }
             return Outcome(career, inv, rules, new InventoryResult(true, null, changed, [], false, rules.ItemLevel(inv)), notes);
         });

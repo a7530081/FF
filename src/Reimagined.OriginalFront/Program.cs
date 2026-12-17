@@ -23,6 +23,8 @@ public static class Program
     public static int Main(string[] argv)
     {
         var a = Args.Parse(argv);
+        if ((!a.SelfTest || argv.Contains("--integration-check")) && !LocalServiceProfile.Apply()) return 2;
+        if (argv.Contains("--integration-check")) return LocalIntegrationCheck.Run(a.ProjectRoot);
         if (a.SelfTest) return SelfTest.Run(a);
         Console.WriteLine(QuestSwitches.Line());   // E26-intro: once per host start (the front prints the same line)
         using var bridge = new Bridge(a) { QuestTrialIds = QuestTrial.FromEnvironment() };   // E26-testplay: OF_QUEST_TRIAL is read here only (self-test bridges never get it)
@@ -63,7 +65,7 @@ public sealed record Args(string ProjectRoot, string StateDir, int Port, int Ter
 }
 
 /// <summary>One bridge = one character, one front connection at a time.</summary>
-public sealed class Bridge : IDisposable
+public sealed partial class Bridge : IDisposable
 {
     public const string Owner = "original-client";
     private readonly Args a;
@@ -101,10 +103,14 @@ public sealed class Bridge : IDisposable
     private bool clientReady;
     private int shownLevel = 1; private long shownExp;
     private bool playerDown;
+    private JobEventBridge? jobEvents;
     private QuestHost? questHost;   // events lane: quest log / aetherytes / shops (RunService.Quests.cs), see work/lane-events/PATCH.md
     private E27ShopsWire? e27Shops;     // E27 wire-shops: buy-back shop check, null unless OF_SHOP_BUYBACK_VALIDATE=1 (E27/E27ShopsWire.cs)
     private InventoryHost? inventory;   // items lane: TC container/slot inventory (RunService.Items.cs), see work/lane-items/PATCH.md
     private E27.RepairMateriaHost? e27Repair;   // E27 wire-repair-materia (OF_REPAIR=1, default off): work/e27/lanes/wire-repair-materia/FINAL/HOOKS.md
+    private EstateHost? estateHost;
+    private DutyDifficultyHost? difficultyHost;
+    private ExpansionDutyHost? expansionDuties;
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
@@ -155,10 +161,13 @@ public sealed class Bridge : IDisposable
         json.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         var project = a.ProjectRoot;
         catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
+        // Isolated review only. The selectable jobs, saves and grants still use the main catalog.
+        optionalSkillCatalog = OptionalJobCatalog.Load(Path.Combine(project, "data/jobs"));
         if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
         if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
         if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
         var itemData = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
+        if (Environment.GetEnvironmentVariable("OF_DOH") == "1") catalog.AttachArtisans(project, itemData);
         var shopPath=Path.Combine(project,"data/original-client/items/shops.json");
         var gilShops=Environment.GetEnvironmentVariable("OF_NO_QUESTS")!="1" && File.Exists(shopPath)
             ? ShopCatalog.Load(shopPath, Path.Combine(project,"data/original-client/items/items.json")) : null;
@@ -313,11 +322,35 @@ public sealed class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
+            var expansion = ExpansionQuestBridge.Attach(quests, project, zone => territories.Map(zone) != null, Say, itemData);
+            var unlock = UnlockRouteBridge.Attach(expansion.Catalog, project, zone => territories.Map(zone) != null, Say, itemData);
+            var artisan = ArtisanRouteGate.Attach(unlock.Catalog, catalog.Artisans, project, territories, Say);
+            jobEvents = JobEventBridge.Attach(artisan.Catalog, project, zone => territories.Map(zone) != null,
+                Say, itemData, runs, Career, () => territory, StudyPlayerFeet,
+                () => RoomWarpNow() is { InDuty: false, DeathReturning: false, Mounted: false, ZonePending: false },
+                () => RoomWarpNow().InCombat,
+                id => fields.QuestMonsters(CharacterId).Any(m => m.Id == id && m.State == "Dead"));
+            quests = jobEvents.Catalog;
             runs.AttachQuests(quests, gilShops ?? throw new FileNotFoundException("Missing shop data",shopPath));
             bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
             if (disguiseTrial) runs.EnableDisguiseTrial();
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
+                JobEvents = jobEvents,
+                ArtisanHandIns = artisan.CreateHandIns(runs, () => CharacterId, () => territory,
+                    () => StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null),
+                    () => tick,
+                    () => !fields.Present(CharacterId) ? (float)townFacing :
+                        fields.View(Career(), tick) is { } v ? (float)v.Self.Facing : null),
+                ExpansionGate = (q, action, m) =>
+                {
+                    if (!expansion.Contains(q) && !unlock.Contains(q) && !artisan.Contains(q)) return true;
+                    var feet = StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null);
+                    QuestSnapshot Snapshot() => runs.GetQuestSnapshot(Op("quest-sync"));
+                    return (!expansion.Contains(q) || expansion.Allow(q, action, m, territory, feet, Snapshot)) &&
+                           (!unlock.Contains(q) || unlock.Allow(q, action, m, territory, feet, Snapshot)) &&
+                           (!artisan.Contains(q) || artisan.Allow(q, action, m, territory, feet, Snapshot));
+                },
                 OreTrial = quests.Find(65843)?.IsTrial == true,
                 StoneTrial = quests.Find(66039)?.IsTrial == true,
                 RecoveryTrial = quests.Find(66154)?.IsTrial == true,
@@ -450,7 +483,8 @@ public sealed class Bridge : IDisposable
         if (runs.OriginalSoulCrystals) inventory.SoulChange = ChangeSoulCrystal;
         if (Environment.GetEnvironmentVariable(E27.CraftingWireHost.Switch) == "1") craftHost = new E27.CraftingWireHost(true, E27.CraftingRunsPort.TryAttach(runs, project, Say), Op, Say);
         if (Environment.GetEnvironmentVariable("OF_ADAPT_MAIL") == "1") mailHost = new MailHost(runs, Op, Say, absorbStore: Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_STORE") == "1");   // adapt-mail HOOK
-        if (E27.RepairMateriaHost.SwitchOn) e27Repair = new E27.RepairMateriaHost(() => E27.RepairMateriaRunsAdapter.View(runs.ReadInventorySlots(Owner, CharacterId)), Say);
+        if (E27.RepairMateriaHost.SwitchOn)
+            e27Repair = E27.RepairMateriaRunsAdapter.Attach(runs, project, Owner, () => CharacterId, RoomWarpNow, Say, () => ApplyPlayerStats(tick));
         // store lane: data/original-client/store/catalogue.json (+ unlock-items.json). OF_STORE=1 only (default off)
         var storeData = Path.Combine(project, "data/original-client/store/catalogue.json");
         if (Environment.GetEnvironmentVariable("OF_STORE") == "1" && File.Exists(storeData))
@@ -460,8 +494,17 @@ public sealed class Bridge : IDisposable
             Console.WriteLine($"STORE attached (OF_STORE=1): {runs.StoreCatalogue!.Items.Count} products, {runs.StoreCatalogue.UnlockItems.Count} unlock items; code only, never run live");
         }
         gatherHost = E27.GatheringWireHost.TryAttach(runs, Op, Say, () => territory, () => Career().SelectedJobId, project);   // E27 wire-gathering (null unless OF_GATHER=1)
+        estateHost = EstateHost.Attach(runs, project, Op, RoomWarpNow);
         marketHost = E27AdaptMarketHost.Attach(runs, project, Op, Say);   // E27 adapt-market (改編): null unless OF_E27_MARKET=1
         if (Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0") inventory.ClassChange = ChangeClassByWeapon;   // E21 scope E
+        // Switching back to a combat weapon must remain possible after disabling new artisan enrollment.
+        inventory.ArtisanWindow = () => inventory.ClassChange != null && !fields.Present(CharacterId) &&
+            RoomWarpNow() is { InCombat: false, InDuty: false, DeathReturning: false, Mounted: false, ZonePending: false };
+        inventory.ArtisanChanged = outcome =>
+        {
+            Emit(new { type = "class-change", jobId = outcome.Job, level = outcome.Level });
+            EmitEntered("zone");
+        };
         e27Chocobo = E27.ChocoboCompanion.Attach(project, Console.WriteLine);   // E27 chocobo companion: null unless OF_E27_CHOCOBO_COMPANION=1
         // travel lane (E14 merge): data/original-client/travel (aetherytes, zone lines, mounts, territories, flight). OF_NO_TRAVEL=1 leaves it out.
         var travelData = Path.Combine(project, "data/original-client/travel");
@@ -487,11 +530,13 @@ public sealed class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_DUTY") == "1" && File.Exists(Path.Combine(dutyData, "index.json")))
         {
             bool finaleEnabled=finaleTrial && quests?.Find(70058)?.IsTrial==true;
-            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
+            var loadedDuties = DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
                 castrumTrial && quests?.Find(69409)?.IsTrial==true,finaleEnabled,finaleEnabled,quests?.Find(65781)?.IsTrial==true,
                 tamTaraTrial && quests?.Find(66213)?.IsTrial==true,
                 copperbellTrial && quests?.Find(66196)?.IsTrial==true,
-                ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+                ifritTrial && quests?.Find(65879)?.IsTrial==true, totoTrial && quests?.Find(66050)?.IsTrial==true);
+            if (DutyCombat) loadedDuties = loadedDuties.BindFieldFinals(dutyData, Console.WriteLine);
+            dutyHost = new DutyHost(loadedDuties, runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -503,6 +548,9 @@ public sealed class Bridge : IDisposable
                 };
             if (storeHost is not null && Environment.GetEnvironmentVariable("OF_STORE_CURRENCY") == "1")
                 dutyHost.StoreClear = (d, first, key) => { if (storeHost.OnDutyClear(null, d.TotalPlayers, d.LevelSync > 0 ? d.LevelSync : d.LevelRequired, d.Cfc, key) is { } crystals) Emit(crystals); };
+            dutyHost.IsArtisan = () => ArtisanCatalog.IsClass(Career().SelectedJobId);
+            difficultyHost = DutyDifficultyHost.Attach(dutyData, dutyHost, runs, Owner, () => CharacterId, Say);
+            expansionDuties = ExpansionDutyHost.Attach(project, dutyHost.Catalog, Console.WriteLine);
             if (openingOn && OpeningNoExit) dutyHost.InOpening = () => IsOpeningTerritory(territory);   // E26-duty, behind OF_OPENING_NO_EXIT=1 (E26-fix): no duty registration from an opening territory
             Console.WriteLine($"DUTY attached (OF_DUTY=1): {dutyHost.Catalog.Duties.Count} duties; code only, never run live");
         }
@@ -565,8 +613,25 @@ public sealed class Bridge : IDisposable
             NonceSource = fixedSeed is null ? null : VisitSequence(fixedSeed)
         };
         if (dutyHost is not null && DutyCombat)
+        {
+            // Inspect the static placements. Later phases need not be alive at registration.
+            // A listed duty with no playable map must never strand a character in an empty instance.
+            var verified = new HashSet<DutyDef>();
             foreach (var d in dutyHost.Catalog.Duties.Values.Where(d => fields.IsField(d.Territory)))
-                fields.InstanceFinalBosses[d.Territory] = d.Bosses.Where(b => b.Role == "final").Select(b => b.BNpcNameId).ToHashSet();
+            {
+                var spawns = fields.Territories[d.Territory].Spawns;
+                var finals = d.Bosses.Where(b => b.Role == "final").Select(b => b.BNpcNameId).ToHashSet();
+                if (d.Cfc is 1 or 2 or 3 or 4 or 56 &&
+                    (finals.Count != 1 || d.Bosses.Any(b => b.Role == "final" && b.RequiredSpawn == null))) continue;
+                if (finals.Count == 0 || !d.Bosses.Where(b => b.Role == "final" || b.RequiredSpawn != null)
+                    .All(b => b.RequiredSpawn is { } site
+                    ? spawns.Count(s => site == (s.InstanceId, s.BNpcBaseId) && s.BNpcNameId == b.BNpcNameId) == 1
+                    : spawns.Any(s => s.BNpcNameId == b.BNpcNameId))) continue;
+                verified.Add(d);
+                fields.InstanceFinalBosses[d.Territory] = finals;
+            }
+            dutyHost.FieldAvailable = d => verified.Contains(d) && HasDutyLanding(d);
+        }
         LoadSheetActions(project);
         Console.WriteLine($"FIELD NONCE {(fixedSeed is null ? "random (one Guid per session)" : "fixed visit sequence")}; roam {(a.Roam ? "on (--roam)" : "off")}");
         foreach (var ability in catalog.Abilities)
@@ -574,6 +639,7 @@ public sealed class Bridge : IDisposable
         if (catalog.RoleActionsLoaded)
             Console.WriteLine($"ROLE ACTIONS enabled (OF_ROLE_ACTIONS=1), 7542 -> {abilityByAction.GetValueOrDefault(7542, "unmapped")}");
         var existing = runs.ListCharacters(Owner).FirstOrDefault();
+        runs.CanVisitAsArtisan = fields.CanVisitWithJob;
         CharacterId = existing?.CharacterId ?? "local-tester";
         if (existing is null) runs.CreateCharacter(Op("create"), "THM", a.CharacterName);
         if (existing is null && encounters.Equipment.TryGetValue("starter.thm.staff", out var staff))
@@ -591,6 +657,7 @@ public sealed class Bridge : IDisposable
         RememberStart();
         var prog = TrackProgress(Career());
         shownLevel = prog?.Level ?? 1; shownExp = prog?.Experience ?? 0;
+        AttachActivities(project);
         Console.WriteLine($"SPAWNS {territory}: " + (fields.Territories.TryGetValue(territory, out var ft)
             ? $"{ft.Spawns.Count} placements, source {(ft.Spawns.FirstOrDefault()?.StatSource ?? "none")}; issues {ft.Issues.Count}: {string.Join(" / ", ft.Issues.Take(3))}" : "not a field"));
     }
@@ -991,6 +1058,9 @@ public sealed class Bridge : IDisposable
     public void Handle(JsonObject m)
     {
         var type = (string?)m["type"] ?? "";
+        if (type is "hello" or "select" or "event-abort" or "bye" or "zonejump")
+            questHost?.ArtisanHandIns?.Invalidate();
+        if (HandleActivity(type, m)) return;
         switch (type)
         {
             case "hello":
@@ -1030,6 +1100,18 @@ public sealed class Bridge : IDisposable
             {
                 var feet = new Vector3((float)(double)m["x"]!, (float)(double)m["y"]!, (float)(double)m["z"]!);
                 var rot = (double?)m["rot"] ?? 0;
+                // Never carry a pending selection through a walk away and back. Repeated still
+                // reports are common. The hand-in also rechecks its starting position on confirm.
+                if (questHost?.ArtisanHandIns is { } handIns)
+                {
+                    var at = StudyPlayerFeet() ?? townFeet;
+                    var facing = fields.Present(CharacterId) && fields.View(Career(), tick) is { } placed
+                        ? placed.Self.Facing : townFacing;
+                    if (!float.IsFinite(Vector3.DistanceSquared(at, feet)) || !double.IsFinite(rot) ||
+                        Vector3.DistanceSquared(at, feet) > 0.01f ||
+                        Math.Abs(Math.IEEERemainder(rot - facing, Math.Tau)) > 0.1)
+                        handIns.Invalidate();
+                }
                 // E11 (e11-c1: a cast cancelled with "movement" 1.1 s after a MoveTo stop, while the client reported the same point
                 // twice): a walk is the client's own reports changing; a report equal to the previous one (the client standing still)
                 // that differs from the rules position is a stale rules position, never a manual walk
@@ -1134,7 +1216,13 @@ public sealed class Bridge : IDisposable
                 }
                 break;
             case TreasureHuntHost.MessageType when treasureHunt is not null: Emit(treasureHunt.Handle(m)); break;   // E27 c5-sys-treasure-hunt: dig (refusals are results)
-            case GoldSaucerHost.MessageType when saucer is not null: Emit(saucer.Handle(m)); break;   // E27 wire-gold-saucer: triad-talk record / mgp-sync (refusals are results)
+            case "estate-op":
+                if (estateHost is null) Emit(DisabledResult("estate-result", "estate-disabled", m));
+                else Emit(estateHost.Handle(m));
+                break;
+            case GoldSaucerHost.MessageType:
+                Emit(SaucerResult(m));
+                break;
             case "workshop-ride" when travelHost is not null && quests?.Find(66541)?.IsTrial == true:
             {
                 if (!clientReady || InDuty || deathReturning || territory!=156 || !runs.RangeAttached ||
@@ -1231,8 +1319,16 @@ public sealed class Bridge : IDisposable
                 }
                 else QuestBattleLeave((string?)m["op"] ?? "", (string?)m["mode"] ?? "");
                 break;
+            case "duty-difficulty":
+                Emit(DutyDifficultyHost.Handle(difficultyHost, m));
+                break;
             case "duty-sync" or "duty-op":
                 if (dutyHost is null) { Emit(new { type = "duty-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? type, accepted = false, reason = "duty-disabled", action = "none" }); break; }
+                if (expansionDuties?.Handle(m, runs, Owner, CharacterId, dutyHost.Active != null) is { } expansionDutyAnswer)
+                {
+                    Emit(expansionDutyAnswer);
+                    break;
+                }
                 if (dutyHost.Handle(m, tick) is { } dutyAnswer) DutyAnswer(dutyAnswer);
                 break;
             case "command":
@@ -2451,7 +2547,13 @@ public sealed class Bridge : IDisposable
         townArmed = false;
         if (fields.CanEnter(exit.DestinationTerritoryId, exit.DestinationPopId))
         {
-            fields.EnterFromTown(Career(), exit.DestinationTerritoryId, exit.DestinationPopId!.Value, tick);
+            var traveler = Career();
+            if (!fields.CanVisitWithJob(traveler, exit.DestinationTerritoryId))
+            {
+                Say("artisans: equip a combat weapon before leaving town");
+                return;
+            }
+            fields.EnterFromTown(traveler, exit.DestinationTerritoryId, exit.DestinationPopId!.Value, tick);
             territory = exit.DestinationTerritoryId;
             wantAllies = false; ApplyCompanions();
             ZoneChanged();
@@ -2508,6 +2610,7 @@ public sealed class Bridge : IDisposable
     {
         if (dest==339 && (!ward || housingHost is null ||
             !territories.Maps.TryGetValue(339,out var mist) || mist.Kind!="mist-ferry")) return false;
+        if (!fields.CanVisitWithJob(Career(), dest)) return false;
         var feet = new Vector3((float)x, (float)y, (float)z);
         try
         {
@@ -2675,7 +2778,7 @@ public sealed class Bridge : IDisposable
             all.Where(t => QuestBattleInstanceHost.Tokens.Contains(t)).ToHashSet(StringComparer.Ordinal))
         {
             DutyOn = () => dutyHost is not null,
-            Busy = () => dutyHost?.Active is not null || fields.InQuestBattle(CharacterId),
+            Busy = () => dutyHost?.Active is not null || fields.InQuestBattle(CharacterId) || ArtisanCatalog.IsClass(Career().SelectedJobId),
             InOpening = () => IsOpeningTerritory(territory),
             Now = () => tick / (double)CombatWorld.TicksPerSecond,
             IfritDestination = quests?.Find(65879)?.IsTrial==true && territories.IfritReturn(3,339,275) is {} camp
@@ -2836,14 +2939,37 @@ public sealed class Bridge : IDisposable
     /// <summary>Emit a duty-result and do the host side of it: "enter" ends the field party (recruited members belong to the duty now);
     /// "return" arrives at the launch location through the normal travel arrival (zone message). The instance territory itself is not served by
     /// this host (no field world for 1036 etc.): the front zones the client with duty_flow.zone_into_duty_steps (code only).</summary>
+    private bool HasDutyLanding(DutyDef duty)
+    {
+        if (duty.Entrance is not [var x, var y, var z] || !fields.IsField(duty.Territory)) return false;
+        var p = new Vector3((float)x, (float)y, (float)z);
+        if (!float.IsFinite(p.X) || !float.IsFinite(p.Y) || !float.IsFinite(p.Z)) return false;
+        var field = fields.Territories[duty.Territory];
+        return field.Map.Kind == "instance" && FieldTerritory.Stand(field.Map.Collision, p) != null;
+    }
+
     private void DutyAnswer(object answer)
     {
-        Emit(answer);
         var e = JsonSerializer.SerializeToElement(answer, json);
+        if (!e.TryGetProperty("action", out var act)) { Emit(answer); return; }
+        if (act.GetString() == "enter")
+        {
+            if (DutyCombat)
+            {
+                // A UI transition commits only when the character actually has an instance.
+                var pending = dutyHost!.Active!;
+                var ctx = e.GetProperty("ctx").GetInt64();
+                if (!e.TryGetProperty("territory", out var dterr) || pending.Duty.Territory != dterr.GetInt32() ||
+                    !DutyWorldEnter(e, dterr.GetInt32()))
+                {
+                    Emit(dutyHost.RefuseArrival(pending, ctx));
+                    return;
+                }
+            }
+            else LeaveParty("duty entered");
+        }
+        Emit(answer);
         Console.WriteLine($"DUTY {JsonSerializer.Serialize(answer, json)}");
-        if (!e.TryGetProperty("action", out var act)) return;
-        if (act.GetString() == "enter") LeaveParty("duty entered");
-        if (act.GetString() == "enter" && DutyCombat && e.TryGetProperty("territory", out var dterr) && fields.IsField(dterr.GetInt32())) DutyWorldEnter(e, dterr.GetInt32());
         if (act.GetString() == "return" && fields.InInstance(CharacterId)) LeaveParty("duty over: recruited members leave");   // E24: before the return arrival
         // E22: duty clear EXP shown at once (same `level` message as kills and quests), for the client op and the test aid alike
         if (act.GetString() == "award")
@@ -2865,15 +2991,21 @@ public sealed class Bridge : IDisposable
     /// launch point; the character enters the duty's instance map at the duty-result entrance (the same point the front's instanced InitZone uses,
     /// INFERRED); the duty party's recruited jobs (DutyHost.FillParty) join as AI companions under the field companion rules. No 'zone' message:
     /// the front already zones the client into the instance (duty_enter_zone); the next Diff spawns the instance monsters and the party.</summary>
-    private void DutyWorldEnter(JsonElement e, int dutyTerritory)
+    private bool DutyWorldEnter(JsonElement e, int dutyTerritory)
     {
         var s = dutyHost!.Active!;
+        if (!HasDutyLanding(s.Duty) || !fields.CanVisitWithJob(Career(), dutyTerritory)) return false;
+        var hadField = fields.Present(CharacterId);
+        var hadAllies = wantAllies;
+        var lastSync = fields.LevelSync.GetValueOrDefault(dutyTerritory);
+        var heldBefore = fields.HeldPlacements.GetValueOrDefault(dutyTerritory);
         var launch = new TownLocation(s.Launch.Territory, s.Launch.X, s.Launch.Y, s.Launch.Z, s.Launch.Rot);
         var feet = new Vector3((float)e.GetProperty("x").GetDouble(), (float)e.GetProperty("y").GetDouble(), (float)e.GetProperty("z").GetDouble());
         var rot = e.TryGetProperty("rot", out var r) ? r.GetDouble() : 0;
         try
         {
-            if (fields.Present(CharacterId)) fields.Leave(CharacterId, "duty", tick, launch);
+            LeaveParty("duty entered");
+            if (hadField) fields.Leave(CharacterId, "duty", tick, launch);
             if (s.Duty.LevelSync > 0) fields.LevelSync[dutyTerritory] = s.Duty.LevelSync;   // E24 level sync (rules kit, gear rule, HP at the sync)
             // E25 duty director (original-front-duty-director-sastasha-v1): placements the director spawns later stay out at entry
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
@@ -2887,10 +3019,38 @@ public sealed class Bridge : IDisposable
             else if (s.Duty.Cfc==830) fields.HeldPlacements[dutyTerritory]=[4305719];
             else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
             if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 ||
-                s.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]})) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
+                s.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]})) throw new RuleException("field-arrival-unavailable", "Instance arrival refused.");
         }
-        catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
+        catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
+        {
+            if (lastSync > 0) fields.LevelSync[dutyTerritory] = lastSync;
+            else fields.LevelSync.Remove(dutyTerritory);
+            if (heldBefore != null) fields.HeldPlacements[dutyTerritory] = heldBefore;
+            else fields.HeldPlacements.Remove(dutyTerritory);
+            Console.WriteLine($"DUTY WORLD refused {dutyTerritory} {error.GetType().Name}");
+            // The front is still at the launch point. Restore a field without emitting a zone transition.
+            wantAllies = hadAllies;
+            try
+            {
+                if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == dutyTerritory)
+                    fields.Leave(CharacterId, "duty-arrival-refused", tick, launch);
+                if (hadField && !fields.Present(CharacterId))
+                {
+                    var back = new Vector3((float)launch.X, (float)launch.Y, (float)launch.Z);
+                    fields.ArriveByClient(Career(), launch.TerritoryId, back, launch.Facing, tick);
+                    eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
+                    shown.Clear(); shownStatus.Clear(); lastParty = [];
+                }
+                if (hadField && fields.Present(CharacterId)) ApplyCompanions();
+            }
+            catch (Exception recovery) when (recovery is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
+            {
+                Console.WriteLine($"DUTY WORLD launch restore refused {recovery.GetType().Name}");
+            }
+            return false;
+        }
         territory = dutyTerritory;
+        questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
         eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
         dutyWipeSeen = fields.DutyWipes.Count;
@@ -2902,6 +3062,7 @@ public sealed class Bridge : IDisposable
         Command("territory-auto", new { enabled = Auto });
         var v = fields.View(Career(), tick);
         Console.WriteLine($"DUTY WORLD entered {dutyTerritory} cfc {s.Duty.Cfc} at ({v?.Self.X:F2},{v?.Self.Y:F2},{v?.Self.Z:F2}) party jobs [{jobs}] companions {fields.PartyAlive(CharacterId).Members - 1} monsters {fields.Territories[dutyTerritory].Spawns.Count} (tick {tick})");
+        return true;
     }
     private int dutyWipeSeen;
     /// <summary>Self-test diagnostics: in the duty world, party size, living placements, distinct placement names.</summary>
@@ -3014,7 +3175,7 @@ public sealed class Bridge : IDisposable
         {
             case "release":
                 if (dutyHost?.Active?.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]}) return;
-                if (dutyHost?.Active?.Duty.Cfc is 11 or 57 or 58 or 830) return;
+                if (dutyHost?.Active?.Duty.Cfc is 11 or 15 or 16 or 57 or 58 or 830) return;
                 var ids = (m["layouts"] as JsonArray ?? []).Select(x => (long)x!).ToArray();
                 var n = fields.ReleasePlacements(CharacterId, ids, tick);
                 Console.WriteLine($"DUTY DIRECTOR release [{string.Join(",", ids)}] -> {n} spawned (tick {tick})");
@@ -3085,6 +3246,7 @@ public sealed class Bridge : IDisposable
 
     private void ZoneChanged()
     {
+        questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false; RememberStart();
         eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
         EmitEntered("zone");
@@ -3273,8 +3435,7 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(FieldSpawn spawn, int nameId)
     {
         // Only confirmed deaths reach here. Retreats never enter the session receipt window.
-        if ((dutyHost!.Active?.TotoBound==true || dutyHost.Active?.ManorBound==true) && spawn.BNpcNameId!=nameId) return null;
-        if (dutyHost!.Active?.Duty.Cfc is 2 or 3 or 4 or 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn.BNpcNameId!=nameId) return null;
+        if (dutyHost?.Active == null || spawn.BNpcNameId != nameId) return null;
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
             trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId))
         {
@@ -3377,10 +3538,17 @@ public sealed class Bridge : IDisposable
         var confirmed = Defeated(events, v.TerritoryId, v.ServerTick, v.CombatTick,
             fields.TakeDefeats(CharacterId, world, v.ServerTick));
         int? dutyInstance = InDutyWorld ? dutyHost!.Active!.Instance : null;
-        if (questHost is not null)
+        if (activities.HasObservers)
             foreach (var (kill, _) in confirmed)
+                activities.Observe(new ActivityDefeat(v.TerritoryId, kill.BNpcNameId,
+                    KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), dutyInstance, career.ActiveRunId));
+        if (questHost is not null)
+            foreach (var (kill, spawn) in confirmed)
+            {
+                using var witness = jobEvents?.Observe(kill, spawn, CharacterId, dutyInstance);
                 foreach (var questUpdate in questHost.OnEnemyDefeated(kill.BNpcNameId,
                     KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), kill.MonsterId)) Emit(questUpdate);
+            }
         if (dutyInstance.HasValue)
             foreach (var (kill, spawn) in confirmed)
                 if (DutyDefeat(spawn, kill.BNpcNameId) is { } ans)
@@ -4129,7 +4297,17 @@ public sealed class Bridge : IDisposable
         var started = DateTime.UtcNow;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var period = TimeSpan.FromSeconds(1.0 / CombatWorld.TicksPerSecond);
-        TcpClient? client = null; NetworkStream? stream = null; var inbuf = new StringBuilder(); var buf = new byte[65536];
+        TcpClient? client = null; NetworkStream? stream = null; var buf = new byte[65536];
+        var input = new LocalJsonLines(m =>
+        {
+            if ((string?)m["type"] == "bye") throw new IOException("bye");
+            try { lock (gate) Handle(m); }
+            catch (Exception error) when (error is not IOException)
+            {
+                // Neither the message nor exception text may be logged here. Both can contain player data.
+                Console.WriteLine($"HANDLE ERROR {error.GetType().Name}");
+            }
+        }, reason => Console.WriteLine($"FRONT rejected {reason}"));
 #if SERVER_V2
         var output = new BatchWriter();
 #endif
@@ -4141,7 +4319,9 @@ public sealed class Bridge : IDisposable
                 if (client is null && listener.Pending())
                 {
                     client = listener.AcceptTcpClient(); client.NoDelay = true; stream = client.GetStream();
-                    Console.WriteLine("FRONT connected " + client.Client.RemoteEndPoint);
+                    input.Reset();
+                    lock (gate) questHost?.ArtisanHandIns?.ResetSession();
+                    Console.WriteLine("FRONT connected");
                 }
                 if (stream is not null)
                 {
@@ -4151,24 +4331,17 @@ public sealed class Bridge : IDisposable
                         {
                             var n = stream.Read(buf, 0, buf.Length);
                             if (n <= 0) throw new IOException("closed");
-                            inbuf.Append(Encoding.UTF8.GetString(buf, 0, n));
-                        }
-                        var text = inbuf.ToString(); var cut = text.LastIndexOf('\n');
-                        if (cut >= 0)
-                        {
-                            inbuf.Clear().Append(text[(cut + 1)..]);
-                            foreach (var line in text[..cut].Split('\n', StringSplitOptions.RemoveEmptyEntries))
-                            {
-                                var m = JsonNode.Parse(line)!.AsObject();
-                                if ((string?)m["type"] == "bye") throw new IOException("bye");
-                                try { lock (gate) Handle(m); }
-                                catch (Exception error) when (error is not IOException) { Console.WriteLine("HANDLE ERROR " + error.Message + " in " + line); }
-                            }
+                            input.Push(buf.AsSpan(0, n));
                         }
                     }
                     catch (IOException)
                     {
-                        Console.WriteLine("FRONT closed"); client!.Dispose(); client = null; stream = null; inbuf.Clear();
+                        Console.WriteLine("FRONT closed"); client!.Dispose(); client = null; stream = null; input.Reset();
+                        lock (gate)
+                        {
+                            questHost?.ArtisanHandIns?.Invalidate();
+                            outbox.Clear();
+                        }
                         if (a.Seconds <= 0) break;   // one session per process: the launcher restarts us
                         continue;
                     }
@@ -4199,6 +4372,7 @@ public sealed class Bridge : IDisposable
 
     public void Dispose()
     {
+        questHost?.ArtisanHandIns?.Invalidate();
         try { fields?.PersistAll(tick); } catch (Exception) { }
         runs?.Dispose();
     }
@@ -4436,6 +4610,24 @@ public static class SelfTest
         var fails = 0; var checks = 0;
         void Check(bool ok, string what) { checks++; if (!ok) fails++; Console.WriteLine((ok ? "PASS " : "FAIL ") + what); }
         CheckStoreDeath(Check, a.ProjectRoot);
+        DutyDifficultyHost.SelfTest(a.ProjectRoot, Check);
+        ExpansionDutyHost.SelfTest(a.ProjectRoot, Check);
+        LeveActivity.SelfTest(a.ProjectRoot, dir, Check);
+        HuntActivity.SelfTest(a.ProjectRoot, dir, Check);
+        CollectionActivity.SelfTest(a.ProjectRoot, dir, Check);
+        RetainerActivity.SelfTest(a.ProjectRoot, dir, Check);
+        CompanyActivity.SelfTest(a.ProjectRoot, dir, Check);
+        CosmeticsActivity.SelfTest(a.ProjectRoot, dir, Check);
+        AchievementActivity.SelfTest(a.ProjectRoot, dir, Check);
+        WeatherActivity.SelfTest(a.ProjectRoot, dir, Check);
+        LocalJsonLines.SelfTest(Check);
+        JobEventBridge.SelfTest(a.ProjectRoot, dir, Check);
+        FateActivity.SelfTest(a.ProjectRoot, dir, Check);
+        BlueBookActivity.SelfTest(a.ProjectRoot, dir, Check);
+        AppearanceActivity.SelfTest(a.ProjectRoot, dir, Check);
+        FishingActivity.SelfTest(a.ProjectRoot, dir, Check);
+        CardsActivity.SelfTest(a.ProjectRoot, dir, Check);
+        SaucerGamesActivity.SelfTest(a.ProjectRoot, dir, Check);
         var receipts = new HashSet<string>(StringComparer.Ordinal);
         Check(Bridge.KillReceiptKey("m102.301", 2, null) == "m102.301-2" &&
             receipts.Add(Bridge.KillReceiptKey("m102.301", 2, 1)) &&
@@ -5202,6 +5394,7 @@ public static class SelfTest
             mistMap.Exits.All(e=>e.DestinationTerritoryId==135 && e.DestinationPopId==4374794) &&
             E27.HousingHost.Served(wardCatalog)(339,mistMap.Pops[4664433].Position),
             "Mist real ferry, independent foot entrance and two grounded returns to 135");
+        EstateChecks.Run(a.ProjectRoot, dir, Check);
         E27.HousingChecks.Run(Check);   // E27 wire-housing (E27/HousingHost.cs): sets and restores OF_HOUSING itself
         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
         var teleportFailures = E27.TeleportWire.SelfCheck(TravelCatalog.Load(Path.Combine(a.ProjectRoot, "data/original-client/travel")));
@@ -5210,8 +5403,10 @@ public static class SelfTest
         TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
         E27.GatheringWireChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-gathering (own save, switches passed in, never from the shell)
         E27.CraftingWireChecks.Run(Check);   // E27 wire-crafting (E27/CraftingWireChecks.cs): stub port, reads no switch
+        SaucerServiceChecks.Run(a.ProjectRoot, dir, Check);
         GoldSaucerChecks.Run(a.ProjectRoot, Check);   // E27 wire-gold-saucer (E27/GoldSaucerHost.cs): replays work/original-client-run/e27_gold_saucer_replay.json; sets and restores OF_SAUCER
         E27MountsMinionsChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-mounts-minions: sets and restores its own switch
+        E27.RepairMateriaTransactionChecks.Run(a.ProjectRoot, dir, Check);
         { var e27rf = E27.RepairMateriaChecks.Run(); Check(e27rf.Count == 0, "E27 repair-materia checks " + (e27rf.Count == 0 ? "OK" : string.Join("; ", e27rf))); }   // E27 wire-repair-materia (E27/RepairMateriaChecks.cs, in-memory writer only)
         TreasureHuntChecks.Run(a.ProjectRoot, Check);   // E27 c5-sys-treasure-hunt (E27/TreasureHuntHost.cs): replays work/original-client-run/e27_treasure_hunt_replay.json; sets and restores OF_TREASURE_HUNT
         E27.BeastTribeChecks.Run(a.ProjectRoot, Check);   // E27 c5-sys-beast-tribes (E27/BeastTribeHost.cs): replays e27_beast_tribes_replay.json; sets and restores OF_TRIBE

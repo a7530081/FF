@@ -4,7 +4,14 @@ public sealed record GatherMember(int Slot, int GatherRow, int Item, bool Hidden
 public sealed record GatherPoint(int Id, int Base, int Territory, int Type, List<int> Bonus,
     int Subcategory, List<GatherMember> Members);
 
-// Store one visit under the character and commit it atomically with ClientInventory.
+// Only completed attempts survive a restart. The transient pending selection never reserves a bag slot.
+public sealed record GatherNodeProgress(int Point, int Attempt, int Remaining);
+public sealed class ClientGatheringState
+{
+    public GatheringJournal Journal { get; set; } = new();
+    public SortedDictionary<long, GatherNodeProgress> Nodes { get; set; } = [];
+}
+
 public sealed class GatherVisit
 {
     public string Phase { get; set; } = "new";
@@ -23,6 +30,12 @@ public sealed class GatheringJournal
 
 public sealed class GatheringRules(IReadOnlyDictionary<int, GatherPoint> points, InventoryRules inventory)
 {
+    internal GatheringRules WithInventory(InventoryRules trusted) => new(points, trusted);
+
+    // Same inferred map as the E27 host. Tool ownership and reach still require an independent host witness.
+    public int ToolFor(string job, int point)
+        => points.TryGetValue(point, out var p) && (job, p.Type) is ("MIN", 0 or 1) or ("BTN", 2 or 3) ? p.Type : -1;
+
     // The calling server must already have verified visibility, distance and current uses.
     public string? Open(GatherVisit visit, int point, long instance, int territory, int toolType, int remaining)
     {
@@ -43,7 +56,9 @@ public sealed class GatheringRules(IReadOnlyDictionary<int, GatherPoint> points,
         if (visit.Phase != "open" || visit.Instance != instance) return "inactive-or-wrong-instance";
         if (visit.PendingSlot != null) return "attempt-pending";
         var member = points[visit.Point].Members.SingleOrDefault(m => m.Slot == slot);
-        if (member is null || member.GatherRow != gatherRow || member.Hidden) return "unavailable-member";
+        if (member is null || member.GatherRow != gatherRow || member.Hidden || member.Item <= 1 || member.GatherRow <= 0)
+            return "unavailable-member";
+        if (visit.Attempt == int.MaxValue) return "attempt-limit";
         visit.PendingSlot = slot;
         visit.Attempt++;
         return null;
@@ -51,15 +66,24 @@ public sealed class GatheringRules(IReadOnlyDictionary<int, GatherPoint> points,
 
     // Authoritative outcome only: quantity and the post-action node uses come from the verified resolver.
     public string? Resolve(GatherVisit visit, GatheringJournal journal, ClientInventory bag, long instance, int attempt, int quantity, int remaining)
+        => Resolve(visit, journal, bag, instance, attempt, quantity, remaining, out _);
+
+    internal string? Resolve(GatherVisit visit, GatheringJournal journal, ClientInventory bag, long instance, int attempt, int quantity, int remaining,
+        out InventoryResult? delivery)
     {
+        delivery = null;
         if (visit.Phase != "open" || visit.Instance != instance || visit.Attempt != attempt ||
             visit.PendingSlot is not int slot) return "stale-result";
         if (quantity < 0 || remaining < 0 || remaining > visit.Remaining) return "invalid-result";
         var member = points[visit.Point].Members.Single(m => m.Slot == slot);
         if (quantity > 0)
         {
-            var result = inventory.Add(bag, member.Item, quantity);
-            if (!result.Accepted) return result.Reason ?? "delivery-refused";
+            // The crystal container has one bounded stack. Reject impossible inputs before its integer addition.
+            if (member.Item <= 19 && inventory.Items.Find(member.Item) is { } crystal &&
+                quantity > crystal.Stack - (bag.Get(InvContainers.Crystals, member.Item - 2)?.Quantity ?? 0))
+                return "stack-full";
+            delivery = inventory.Add(bag, member.Item, quantity);
+            if (!delivery.Accepted) return delivery.Reason ?? "delivery-refused";
             journal.DiscoveredGatherRows.Add(member.GatherRow);
         }
         visit.PendingSlot = null;

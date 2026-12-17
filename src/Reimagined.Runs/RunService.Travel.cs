@@ -12,6 +12,12 @@ public sealed partial class RunService
     private readonly Dictionary<string, int> pendingTeleports = [];   // character -> aetheryte, between the query (ACS 203) and the commit (after the 5 s cast)
 
     public void AttachTravel(TravelCatalog catalog) => travelCatalog = catalog;
+
+    // Check the origin before Place updates TownLocation. A saved gathering location may be resumed
+    // with the feature off. It cannot serve as proof of a new destination or a paid teleport.
+    public Func<Career, int, bool>? CanVisitAsArtisan { get; set; }
+    private bool JobRefusesTravel(Career who, int destination) =>
+        ArtisanCatalog.IsClass(who.SelectedJobId) && CanVisitAsArtisan?.Invoke(who, destination) != true;
     private TravelCatalog TCat() => travelCatalog ?? throw Error("travel-unavailable");
     private static ClientTravelState TravelOf(Career c) => c.ClientTravel ??= new ClientTravelState();
     private static SortedSet<int> AttunedOf(Career c) => (c.ClientQuests ??= new ClientQuestLog()).Attuned;
@@ -83,6 +89,7 @@ public sealed partial class RunService
         var line = cat.ZoneLines.FirstOrDefault(l => l.ExitId == exitId && (l.Candidates.Contains(here) || l.Territory == here));
         if (line is null) return TravelOutcome.No("zone-line", "unknown-exit");
         if (line.DestPos is null) return TravelOutcome.No("zone-line", "destination-not-resolved");
+        if (JobRefusesTravel(career, line.Dest)) return TravelOutcome.No("zone-line", "artisan-field-unavailable");
         pendingTeleports.Remove(career.CharacterId);
         var notes = new List<string>();
         Place(career, line.Dest, line.DestPos, line.DestFacing);
@@ -100,6 +107,7 @@ public sealed partial class RunService
         if (ctx.InCombat) return TravelOutcome.No("teleport", "in-combat", 4);
         if (!AttunedOf(career).Contains(a.Id)) return TravelOutcome.No("teleport", "not-attuned", 5);
         if (a.Arrival is null) return TravelOutcome.No("teleport", "arrival-unresolved", 4);
+        if (JobRefusesTravel(career, a.Territory)) return TravelOutcome.No("teleport", "artisan-field-unavailable", 4);
         fee = cat.Fee(ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId ?? 0, a.Territory);   // E14 merge: host territory first
         if (career.Gil < fee) return TravelOutcome.No("teleport", "not-enough-gil", 2, career.Gil) with { Fee = fee };
         return null;
@@ -179,6 +187,7 @@ public sealed partial class RunService
         if (c.ClientQuests is not { } log || !f.Required.Any(log.Completed.Contains)) return Reject("no-airship-pass");
         var st=TravelOf(c);
         if (st.Mounted!=0 || st.Diving || st.Swimming || st.Flying) return Reject("not-on-foot");
+        if (JobRefusesTravel(c, f.Destination)) return Reject("artisan-field-unavailable");
         if (c.Gil<f.Fee) return Reject("not-enough-gil");
         if (!commit) return Fill(name,c,st,cat,f.Fee);
         var notes=new List<string>();
@@ -207,6 +216,7 @@ public sealed partial class RunService
         if (ctx.InCombat) return TravelOutcome.No("return", "in-combat");
         DefaultHome(career, st, cat);
         if (st.Home == 0 || !cat.Aetherytes.TryGetValue(st.Home, out var a) || a.Arrival is null) return TravelOutcome.No("return", "no-home-point");
+        if (JobRefusesTravel(career, a.Territory)) return TravelOutcome.No("return", "artisan-field-unavailable");
         if (cat.Territories.TryGetValue(ctx.Territory, out var t) && !t.ReturnAllowed) return TravelOutcome.No("return", "return-not-enabled-here");
         if (!commit) return Fill("return", career, st, cat);
         var notes = new List<string>();
@@ -251,6 +261,7 @@ public sealed partial class RunService
         if (from.Group == 0 || from.Group != to.Group || fromId == toId) return TravelOutcome.No("aethernet", "not-same-network");
         if (!AttunedOf(career).Contains(fromId) || !AttunedOf(career).Contains(toId)) return TravelOutcome.No("aethernet", "not-attuned");
         if (to.Arrival is null) return TravelOutcome.No("aethernet", "arrival-unresolved");
+        if (JobRefusesTravel(career, to.Territory)) return TravelOutcome.No("aethernet", "artisan-field-unavailable");
         var notes = new List<string>();
         Place(career, to.Territory, to.Arrival, to.ArrivalFacing);
         var released = ArriveRules(cat, st, to.Territory, notes);

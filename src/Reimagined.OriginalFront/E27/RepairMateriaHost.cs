@@ -1,4 +1,6 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Reimagined.Runs;
 
 namespace Reimagined.OriginalFront.E27;
 
@@ -14,10 +16,13 @@ namespace Reimagined.OriginalFront.E27;
 //                   "equippedChanged":false,"gil"}   the shape inventory_flow.reply_to_server_change already reads
 //
 // The wire request that carries "repair this item" / "meld this materia" is OPEN (not in docs/original-client-*-packets.md), so no
-// front decoder exists yet; the entry points are complete so that one measured decoder is the only missing piece on the front.
+// front decoder exists yet. A verified NPC dialogue and authoritative per-slot quote must precede confirmation.
 
 /// <summary>One container slot as the host sees it (Condition 30000 = 100 %, ClientInventory.cs ItemStack).</summary>
-public sealed record RepairSlot(int Container, int Slot, int ItemId, int Quantity, bool Hq, int Condition);
+public sealed record RepairSlot(int Container, int Slot, int ItemId, int Quantity, bool Hq, int Condition)
+{
+    public ItemLook? Look { get; init; }
+}
 
 /// <summary>The inventory view a request is checked against.</summary>
 public sealed record RepairView(IReadOnlyList<RepairSlot> Slots, long Gil);
@@ -40,45 +45,89 @@ public sealed class RepairMateriaHost(Func<RepairView> view, Action<string> say)
     public static bool On(Func<string, string?> env) => env(Switch) == "1";
     public static bool SwitchOn => On(Environment.GetEnvironmentVariable);
 
-    /// <summary>NPC fee per item id. OPEN: ItemRepairPrice (101 rows, one u16) has no measured index, so the default is no quote (refused).</summary>
+    internal RepairMateriaRunsAdapter.Session? Server { get; init; }
+
+    // Legacy in-memory replay only. A bound server never consults either of these delegates.
     public Func<int, long?>? NpcQuote { get; set; }
 
-    /// <summary>The atomic writer. OPEN: RunService has no public method that sets ItemStack.Condition; null = every repair is refused.</summary>
     public Func<RepairCommit, RepairCommitResult>? Commit { get; set; }
 
-    // Keys of ACCEPTED requests only (refusals have no side effect, so the same key may succeed later). Never reset: lives as long as this
-    // host object (one rules process); zone change, character switch or a reconnect do not clear it (STATUS.md).
+    // Only used for friendly duplicate diagnostics. The authoritative one-use key is never
+    // accepted by a new session, even after this bounded cache forgets the result.
     private readonly HashSet<string> applied = new(StringComparer.Ordinal);
+    private readonly Queue<string> recent = new();
     private long? npcTarget;
-
-    /// <summary>Last repair NPC the client talked to (target u64), or null. INFERRED gate of this lane (LogMessage 1399 exists; when the
-    /// client itself enforces proximity is unmeasured). Never reset, like the ledger.</summary>
     public long? NpcTarget => npcTarget;
 
-    /// <summary>One message from the front. Returns the answer to emit, or null when the message needs no answer.</summary>
+    private static long Number(JsonNode? node, long fallback = 0)
+    {
+        if (node is null) return fallback;
+        if (node is JsonValue v && v.TryGetValue<long>(out long n)) return n;
+        if (node is JsonValue i && i.TryGetValue<int>(out int k)) return k;
+        throw new FormatException("Integer required");
+    }
+
+    internal static bool TryTarget(JsonNode? node, out RepairTarget target)
+    {
+        target = null!;
+        if (node is not JsonObject o || o.Count != 3 ||
+            Number(o["c"], -1) is < 0 or > int.MaxValue || Number(o["s"], -1) is < 0 or > int.MaxValue ||
+            Number(o["item"]) is < 1 or > int.MaxValue) return false;
+        target = new RepairTarget((int)Number(o["c"]), (int)Number(o["s"]), (int)Number(o["item"]));
+        return true;
+    }
+
     public object? Handle(JsonObject m)
     {
-        var type = (string?)m["type"] ?? "";
-        var ctx = (long?)m["ctx"] ?? 0;
-        if (type == NpcMessage)
+        string key = "", mode = "";
+        long ctx = 0;
+        bool talk = false;
+        try
         {
-            if (((int?)m["handler"] ?? 0) != RepairNpcHandler) { say("repair: npc message with a non-repair handler ignored"); return null; }
-            npcTarget = (long?)m["target"] ?? 0;
-            say($"repair: client talked to a repair NPC (target {npcTarget:x}); the CustomTalk scene answer is OPEN");
-            return null;
+            var type = (string?)m["type"] ?? "";
+            talk = type == NpcMessage;
+            if (talk)
+            {
+                npcTarget = null;
+                Server?.Observe(null);
+                if (Number(m["handler"]) != RepairNpcHandler) return null;
+                var target = Number(m["target"]);
+                if (target > 0 && (Server is null || Server.Observe(target))) npcTarget = target;
+                return null;
+            }
+
+            ctx = Number(m["ctx"]);
+            if (ctx < 0) return Refuse(0, "", "", "bad-request");
+            key = (string?)m["key"] ?? (Server is null && ctx != 0 ? $"ctx:{ctx}" : "");
+            mode = (string?)m["mode"] ?? (type == MeldMessage ? "meld" : "");
+            if (key.Length > 128 || key.Any(char.IsControl) || mode.Length > 16 || mode.Any(char.IsControl))
+                return Refuse(ctx, "", "", "bad-request");
+            if (string.IsNullOrWhiteSpace(key)) return Refuse(ctx, "", mode, "no-request-key");
+            if (applied.Contains(key)) return Refuse(ctx, key, mode, "already-applied");
+            if (type == MeldMessage) return Refuse(ctx, key, mode, Server?.MeldRefusal(m) ?? "materia-open");
+            if (type != RepairMessage) return Refuse(ctx, key, mode, "unknown-message");
+
+            if (Server is not null && m.Any(p => p.Key is not ("type" or "ctx" or "key" or "mode" or "targets")))
+                return Refuse(ctx, key, mode, "bad-request");
+            var (answer, accepted) = Repair(ctx, key, mode, m["targets"] as JsonArray);
+            if (accepted)
+            {
+                applied.Add(key);
+                recent.Enqueue(key);
+                if (recent.Count > 256) applied.Remove(recent.Dequeue());
+            }
+            return answer;
         }
-        var key = (string?)m["key"] ?? (ctx != 0 ? $"ctx:{ctx}" : "");
-        var mode = (string?)m["mode"] ?? (type == MeldMessage ? "meld" : "");
-        if (key.Length == 0) return Refuse(ctx, key, mode, "no-request-key");
-        if (applied.Contains(key)) return Refuse(ctx, key, mode, "already-applied");   // a resend: nothing applied twice, no stale values resent
-        var (answer, accepted) = type switch
+        catch (RuleException ex) { return talk ? null : Refuse(ctx, key, mode, ex.Code); }
+        catch (Exception ex) when (ex is FormatException or OverflowException or InvalidOperationException or ArgumentException or JsonException)
         {
-            RepairMessage => Repair(ctx, key, mode, m["targets"] as JsonArray),
-            MeldMessage => (Refuse(ctx, key, mode, "materia-open"), false),
-            _ => (Refuse(ctx, key, mode, "unknown-message"), false)
-        };
-        if (accepted) applied.Add(key);
-        return answer;
+            return talk ? null : Refuse(0, "", "", "bad-request");
+        }
+        catch (Exception ex)
+        {
+            say($"repair: service unavailable ({ex.GetType().Name})");
+            return talk ? null : Refuse(ctx, key, mode, "service-unavailable");
+        }
     }
 
     private (object, bool) Repair(long ctx, string key, string mode, JsonArray? targets)
@@ -88,8 +137,26 @@ public sealed class RepairMateriaHost(Func<RepairView> view, Action<string> say)
         if (mode != "npc") return No("unknown-mode");
         if (npcTarget is null) return No("no-repair-npc");    // LogMessage 1399 這裡無法進行修理。 (row only, no wire)
         if (targets is null || targets.Count == 0) return No("no-target");
+        if (targets.Count > RunService.RepairBatchLimit) return No("bad-target");
+        if (Server is not null)
+        {
+            var exact = new List<RepairTarget>();
+            var seen = new HashSet<(int, int)>();
+            foreach (var t in targets)
+            {
+                if (!TryTarget(t, out var target)) return No("bad-target");
+                if (!seen.Add((target.Container, target.Slot))) return No("duplicate-target");
+                exact.Add(target);
+            }
+            var written = Server.Confirm(key, exact);
+            return written.Accepted
+                ? (Result(ctx, key, mode, true, null, written.Changed, written.Gil), true)
+                : No(written.Reason ?? "commit-refused");
+        }
+
+        // Compatibility with the standalone in-memory Golden wire replay.
         RepairView v;
-        try { v = view(); }                                    // the hooked view is RunService.GetInventorySnapshot, a store.Mutate that may throw
+        try { v = view(); }
         catch (Exception e) { say("repair: view failed: " + e.Message); return No("view-failed"); }
         var plan = new List<RepairSlot>();
         long fee = 0;
@@ -102,7 +169,7 @@ public sealed class RepairMateriaHost(Func<RepairView> view, Action<string> say)
             if (slot is null || slot.ItemId == 0 || (item != 0 && slot.ItemId != item)) return No("item-mismatch");
             if (!Repairable(c)) return No("container-not-repairable");
             if (slot.Condition >= ConditionFull) return No("not-needed");           // LogMessage 1394
-            if (NpcQuote?.Invoke(slot.ItemId) is not { } q || q < 0) return No("fee-open");
+            if (NpcQuote?.Invoke(slot.ItemId) is not { } q || q <= 0 || q > InvContainers.MaxGil - fee) return No("fee-open");
             fee += q;
             plan.Add(slot with { Condition = ConditionFull });
         }
@@ -121,14 +188,15 @@ public sealed class RepairMateriaHost(Func<RepairView> view, Action<string> say)
 
     private object Refuse(long ctx, string key, string mode, string reason)
     {
-        say($"repair: {mode} request {key} refused: {reason}");
+        say($"repair: request refused ({reason})");
         return Result(ctx, key, mode, false, reason, [], null);
     }
 
     private static object Result(long ctx, string key, string mode, bool accepted, string? reason, IReadOnlyList<RepairSlot> changed, long? gil) => new
     {
         type = ResultMessage, ctx, key, mode, accepted, reason,
-        changed = changed.Select(c => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = false }).ToArray(),
+        changed = changed.Select(c => CosmeticFields.Slot(
+            new SlotChange(c.Container, c.Slot, c.ItemId, c.Quantity, c.Hq, c.Condition, false) { Look = c.Look })).ToArray(),
         equippedChanged = false, gil
     };
 }

@@ -26,7 +26,12 @@ public sealed partial class CombatWorld
     {
         var seconds = Gameplay.Number(ability, "gcdSeconds", 2.5);
         foreach (var effect in TraitEffects(actor, ability, "gcdSeconds")) seconds = effect.Value;
-        return (long)Math.Round(SpeedScaled(actor, seconds) * TicksPerSecond);
+        if (OptionalActor(actor, "MCH")) seconds = MachinistGcdSeconds(actor, ability, seconds);
+        if (OptionalViper(actor)) seconds *= VprGcdMultiplier(actor);
+        if (OptionalActor(actor, "PCT")) seconds = PctGcdSeconds(actor, ability, seconds);
+        var scaled = SpeedScaled(actor, seconds);
+        if (OptionalActor(actor, "SAM")) scaled = SamuraiSpeed(actor, scaled);
+        return (long)Math.Round(scaled * TicksPerSecond);
     }
 
     /// <summary>
@@ -104,7 +109,8 @@ public sealed partial class CombatWorld
     }
 
     private bool ComboReady(ActorState actor, AbilityDefinition ability) =>
-        actor.LastWeaponskill is { } last && Tick < actor.ComboUntil && ComboPredecessors(ability).Contains(last);
+        actor.LastWeaponskill is { } last && Tick < actor.ComboUntil && ComboPredecessors(ability).Contains(last) ||
+        OptionalActor(actor, "SAM") && SamuraiMeikyo(actor, ability);
 
     private bool HasComboAfter(AbilityDefinition ability) => ComboPredecessors(ability).Any();
 
@@ -153,6 +159,7 @@ public sealed partial class CombatWorld
             if (filter == "spell" && Gameplay.Flag(ability, "weaponskill")) continue;
             result *= Prop(s.Definition, "damageDealtMultiplier", 1);
         }
+        if (OptionalActor(actor, "SAM")) result *= SamuraiOutgoing(actor);
         return result;
     }
 
@@ -172,7 +179,10 @@ public sealed partial class CombatWorld
         {
             var id = PropText(definition, "id");
             if (id.Length == 0) continue;
+            if (OptionalActor(actor, "GNB") && !StatusReachedLevel(actor, definition)) continue;
+            if (OptionalActor(actor, "RPR") && !StatusLevelWindow(actor, definition)) continue;
             if (enemyScope is { } scope && scope != (PropText(definition, "target", "self") == "target")) continue;
+            if (OptionalActor(actor, "DNC") && !DancerStatusGate(actor, definition)) continue;
             var seconds = Prop(definition, "seconds");
             foreach (var effect in TraitEffects(actor, ability, "statusSeconds:" + id)) seconds = effect.Value;
             var until = Tick + Seconds(seconds);
@@ -180,6 +190,7 @@ public sealed partial class CombatWorld
             var target = PropText(definition, "target", "self");
             if (target == "target" && enemy is { Attackable: true })
             {
+                if (OptionalActor(actor, "RPR")) until = ExtendTargetUntil(actor, enemy, id, definition, until);
                 var dot = Prop(definition, "dotPotency");
                 if (catalog.TryLevelValue(actor.JobId, ability.Id, "dotPotency", actor.PermanentLevel, out var leveled) && dot > 0) dot = leveled;
                 enemy.Statuses[actor.Id + "|" + id] = new KitStatus { Id = id, SourceId = actor.Id, AbilityId = ability.Id, Definition = definition,
@@ -210,6 +221,7 @@ public sealed partial class CombatWorld
                 var shield = Prop(definition, "shieldFraction") * recipient.MaxHealth + Prop(definition, "shieldPotency") * actor.WeaponMultiplier * recipient.HealthScale;
                 if (shield > 0)
                 {
+                    if ((int)shield >= recipient.Barrier && OptionalSage()) TrackSageShield(actor, recipient, recipient.Statuses[id]);
                     recipient.Barrier = Math.Max(recipient.Barrier, (int)shield);
                     recipient.BarrierUntil = Math.Max(recipient.BarrierUntil, until);
                 }
@@ -224,6 +236,7 @@ public sealed partial class CombatWorld
         foreach (var s in actor.Statuses.Values.ToArray())
         {
             if (s.ExpiresAt <= Tick) continue;
+            if (OptionalActor(actor, "GNB") && ConsumeSkipped(s)) continue;
             var consumedBy = PropText(s.Definition, "consumedBy");
             if (consumedBy.Length == 0) continue;
             if (consumedBy == "weaponskill" && !Gameplay.Flag(ability, "weaponskill")) continue;
@@ -250,8 +263,13 @@ public sealed partial class CombatWorld
     private void UpdateKit(ActorState actor)
     {
         if (catalog.RoleActionsLoaded) RoleActionTick(actor);
+        if (OptionalActor(actor, "MCH")) MachinistUpkeep(actor);
         SyncMaxHealth(actor);
+        if (OptionalActor(actor, "DRK")) DarkKnightTick(actor);
         GenerateGauges(actor);
+        if (OptionalActor(actor, "SAM")) SamuraiUpkeep(actor);
+        if (OptionalActor(actor, "RPR")) ExpireBoundGauges(actor);
+        if (OptionalActor(actor, "DNC")) ExpireDance(actor);
         PlanWeave(actor);
         foreach (var s in actor.Statuses.Values.ToArray())
         {
@@ -405,13 +423,15 @@ public sealed partial class CombatWorld
         if (MaxCharges(actor, ability) > 1 || Gameplay.Text(ability, "cooldownGroup").Length > 0) SpendCharge(actor, ability);
         else
         {
-            var baseCooldown = Value(actor, ability, "cooldownSeconds", Gameplay.Flag(ability, "useOutsideCombat") ? 2.5 : 10);
+            var baseCooldown = Value(actor, ability, "cooldownSeconds",
+                DancerGcdAction(ability) ? Gameplay.Number(ability, "gcdSeconds") : Gameplay.Flag(ability, "useOutsideCombat") ? 2.5 : 10);
             var cooldown = Gameplay.AtLevel(ability, "cooldownByPermanentLevel", actor.PermanentLevel, baseCooldown);
             foreach (var effect in TraitEffects(actor, ability, "cooldownSeconds")) cooldown = effect.Value;
             actor.StartCooldown(ability.Id, Tick, (long)(cooldown * TicksPerSecond));
         }
         var lockTicks = AnimationLockTicks(actor, ability);
         if (lockTicks > 0) actor.AnimationLockUntil = Tick + lockTicks;
+        if (OptionalActor(actor, "DNC")) DancerStartGcd(actor, ability);
         Emit("utility-used", actor.Id, targetId, ability.Id, 0, SourceAction(ability), instance, castStartedAt: Tick, resolvesAt: Tick);
     }
 
@@ -427,15 +447,21 @@ public sealed partial class CombatWorld
     private string? GaugeRestriction(ActorState actor, AbilityDefinition ability)
     {
         if (E28MonkRestriction(actor, ability) is { } e28Monk) return e28Monk;   // E27 kit-MNK hook
+        if (OptionalActor(actor, "DRK") && DarkKnightRestriction(actor, ability, out var drk)) return drk;
+        if (OptionalViper(actor) && VprRestriction(actor, ability) is { } vpr) return vpr;
         if (GapCloserRestriction(actor, ability) is { } gap) return gap;
+        if (OptionalActor(actor, "DNC") && DancerRestriction(actor, ability) is { } dance) return dance;
+        if (OptionalActor(actor, "PCT") && PctRestriction(actor, ability) is { } canvas) return canvas;
         if (actor.JobId == "WAR" && WarKitRestriction(actor, ability) is { } waived) return waived.Length == 0 ? null : waived;   // E28 kit-WAR hook
-        foreach (var (id, amount) in GaugeMap(ability, "gaugeCost"))
+        foreach (var (id, amount) in GaugeCosts(actor, ability))
             if (actor.Gauge(id) < amount) return "insufficient-" + id;
         foreach (var (id, amount) in GaugeMap(ability, "requiresGauge"))
             if (actor.Gauge(id) < amount) return "insufficient-" + id;
         var required = Gameplay.Text(ability, "requiresStatus");
         if (required.Length > 0 && ActiveStatus(actor, required) is null && !E28MonkFormFree(actor, ability)) return "requires-" + required;   // E27 kit-MNK hook
         if (Gameplay.Flag(ability, "requiresCombat") && !enemies.Values.Any(e => e.Attackable && e.Enmity.Count > 0)) return "requires-combat";
+        if (OptionalActor(actor, "AST")) return AstGaugeRestriction(actor, ability);
+        if (OptionalActor(actor, "SAM")) return SamuraiRestriction(actor, ability);
         return null;
     }
 
@@ -443,7 +469,13 @@ public sealed partial class CombatWorld
     private void GaugeTransactions(ActorState actor, AbilityDefinition ability, bool combo)
     {
         if (actor.JobId == "WAR" && WarKitTransactions(actor, ability, combo)) return;   // E28 kit-WAR hook
-        foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
+        if (OptionalActor(actor, "DRK") && DarkKnightTransactions(actor, ability, combo)) return;
+        if (OptionalActor(actor, "DNC")) DancerUse(actor, ability);
+        if (OptionalActor(actor, "PCT")) PctUse(actor, ability);
+        if (OptionalViper(actor)) VprSpend(actor, ability);
+        var cost = GaugeCosts(actor, ability); // Resolve the MCH waiver before its one-use preparation status is consumed.
+        if (OptionalActor(actor, "MCH")) MachinistUse(actor, ability);
+        foreach (var (id, amount) in cost) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
         foreach (var (id, amount) in GaugeMap(ability, "gaugeGain")) AddGauge(actor, id, amount);
         GaugeGainInStatus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 雙龍腳 in 魔猿身形
         // comboGaugeGainFromLevel: the gain is a trait-level addition (E24 gauge diff, T1 tooltip 16462 [74-100]「獲得20點獸魂」).
@@ -451,6 +483,9 @@ public sealed partial class CombatWorld
             foreach (var (id, amount) in GaugeMap(ability, "comboGaugeGain")) AddGauge(actor, id, amount);
         var consumed = Gameplay.Text(ability, "consumesStatus");
         if (consumed.Length > 0 && ActiveStatus(actor, consumed) is { } status) actor.Statuses.Remove(status.Id);
+        if (OptionalActor(actor, "AST")) AstGaugeRules(actor, ability);
+        if (OptionalActor(actor, "SAM")) SamuraiTransactions(actor, ability, combo);
+        if (OptionalActor(actor, "RPR")) ReaperTransactions(actor, ability);
     }
 
     private void RollProc(ActorState actor, AbilityDefinition ability, string instance)

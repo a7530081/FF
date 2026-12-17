@@ -157,13 +157,13 @@ public sealed class QuestCatalog
     public QuestDef? Find(int id) => quests.GetValueOrDefault(id);
 
     // Isolated replays extend a loaded catalog without losing its companion tables.
-    public QuestCatalog WithIsolatedTrial(QuestDef trial)
+    public QuestCatalog WithIsolatedTrial(QuestDef trial, QuestExpTable? expansionExp = null)
     {
         if (!trial.IsTrial || quests.ContainsKey(trial.Id))
             throw new ArgumentException("Expected a new trial definition", nameof(trial));
         return new QuestCatalog(quests.Values.Append(trial),
             aliases.ToDictionary(pair => pair.Key, pair => pair.Value.ToHashSet()))
-            { Battles = this.Battles, QuestExp = this.QuestExp };
+            { Battles = this.Battles, QuestExp = expansionExp ?? this.QuestExp };
     }
 
     /// <summary>E24: the capabilities the original-client front serves (= work/original-client-run/event_flow.py SUPPORTED_CAPABILITIES; hand-over
@@ -1259,6 +1259,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
         if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
         if (q.Id is >=65957 and <=65960 && q.IsTrial && !ForkReady(q)) return "fork-unavailable";
         if (q.Id is 65962 or 65963 && q.IsTrial && !BanquetReady(q)) return "banquet-unavailable";
@@ -1371,8 +1372,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             var met = q.Previous.Select(p => Done(log, p)).ToList();
             if (q.PreviousJoin == "any" ? !met.Any(x => x) : !met.All(x => x)) return "prerequisite";
         }
-        if (q.StartClassJobId != 0 && q.StartClassJobId != originalClassJobId) return "class";    // a start-class variant belongs to that start class
-        if (CategoryJobs.TryGetValue(q.CategoryName, out var allowed) && !allowed.Contains(jobAbbr)) return "class";
+        if (!ClassAllows(q, jobAbbr, originalClassJobId)) return "class";
         if (log.FreeSlot() < 0) return "quest-log-full";
         return null;
     }

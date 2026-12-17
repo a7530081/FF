@@ -979,11 +979,38 @@ def _():
     assert flow.on_client(5, b'') is None
 
 
+def pre_e24_ids():
+    """Check the historical 32 IDs independently of the current playable file."""
+    data = os.path.join(REPO, 'data/original-client/quests')
+    e14 = {q['questId'] for q in F.load_json(os.path.join(data, 'playable-e14.json'))['quests']}
+    e15 = {65839, 65866, 66155, 69392, 66245}  # lane-scenes, schema 2
+    e19 = {65719, 65880}  # THM guild dialogue and follow-up
+    e20 = {65990, 65822, 66069, 66089}  # lane-batch2-prep
+    guilds = F.load_json(os.path.join(data, 'guild-join-results.json'))['classes']
+    e21 = {r['questId'] for name, r in guilds.items() if name != 'THM'}
+    assert len(e14) == 13 and len(e21) == 8 and guilds['THM']['questId'] == 65719
+    expected = e14 | e15 | e19 | e20 | e21
+    assert len(expected) == 32
+
+    backup = os.path.join(REPO, 'work/e24/quest-tools/out/playable.installed-before-e24.json')
+    if os.path.isfile(backup):
+        rows = F.load_json(backup)['quests']
+        assert len(rows) == 32 and {q['questId'] for q in rows} == expected
+    else:
+        # The copied installation omits the generated E24 backup. merge_install.py kept
+        # all 32 in the next snapshot. Check the E21 generator attribution there too.
+        rows = F.load_json(os.path.join(REPO, 'work/e25c/out/playable-before-e25c.json'))['quests']
+        installed = {q['questId'] for q in rows}
+        assert len(rows) == len(installed) == 123 and expected <= installed
+        assert {q['questId'] for q in rows if q.get('generatedBy', '').startswith('work/e21/gen_guild_joins.py')} == e21
+        assert {q['questId'] for q in rows if 'guild-join' in q['capabilities']} == e21 | {65719}
+    return expected
+
+
 @check('every_playable_quest_has_scenes_for_accept_and_report')
 def _():
+  old32 = pre_e24_ids()
   for plans, want in ((PLANS, {65866, 66155, 66245}), (PLANS_NEW, {65866})):
-    # E24: the general builder (work/e24/quest-tools, IC-QGEN-1) lists 123 quests; the 32 earlier entries are kept verbatim (merge_install.py)
-    old32 = {q['questId'] for q in F.load_json(os.path.join(REPO, 'work/e24/quest-tools/out/playable.installed-before-e24.json'))['quests']}
     assert len(plans.quests) == 189 and old32 <= set(plans.quests)   # E25-C: 123 + 41 (work/e25c/for-A.md section 6); E28 build-1: + 66284 (msq-b lane); E28 build-2: + 66086 (gap-data-1, QB37)
     assert len(old32) == 32   # E21: + 8 class-guild joins (work/e21/gen_guild_joins.py); E20: + lane-batch2-prep 65990, 65822, 66069, 66089; E15: lane-scenes playable.json schema 2 (13 old + 65839, 65866, 66155, 69392, 66245); E19: + 65719, 65880
     blocked = {q['questId'] for q in plans.quests.values() for st in q['steps'] if st.get('scenesBlocked')}

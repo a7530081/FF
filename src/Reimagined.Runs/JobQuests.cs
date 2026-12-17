@@ -54,6 +54,7 @@ public sealed partial class RunService
     /// <summary>Why the character cannot accept this quest now (null: it can). Same rules for accepting and for offers.</summary>
     private string? AcceptBlock(Career career,JobQuestDefinition quest)
     {
+        if (OriginalOwnsJobQuest(quest)) return "original-job-quest-required";
         if (quest.RequiresArmoury && !career.UnlockFlags.Contains("armoury") &&
             !catalog.JobQuests.Any(q=>q.Kind=="class" && q.RequiredLevel==10 && !q.QualificationOnly &&
                 career.JobQuests.GetValueOrDefault(q.QuestId)?.Status=="completed")) return "armoury-not-unlocked";
@@ -193,6 +194,7 @@ public sealed partial class RunService
             RequireOutsideRunOrField(state,career);
             var quest=JobQuest(questId);
             if (quest.Receiver.Id!=npcId) throw Error("wrong-job-quest-npc");
+            if (OriginalOwnsJobQuest(quest)) throw Error("original-job-quest-required");
             if (!quest.AnyCombatClass && career.SelectedJobId!=quest.BaseJobId && !(quest.QualificationOnly && career.StudyJobId==quest.BaseJobId))
                 throw Error("job-quest-level-or-class");
             if (career.JobQuests.GetValueOrDefault(questId) is not {Status:"ready"} progress)

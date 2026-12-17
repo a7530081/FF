@@ -75,7 +75,8 @@ public sealed partial class RunService
             if (E27MarketRetainers <= 0) return MarketNo("list", "retainer-missing", career, st);
             if (!InvContainers.IsBag(container) || slot < 0 || slot >= InvContainers.Capacity(container)) return MarketNo("list", "bad-container", career, st);
             if (inv.Get(container, slot) is not { } stack) return MarketNo("list", "empty-slot", career, st);
-            if (rules.Items.Find(stack.ItemId) is { Untradable: true }) return MarketNo("list", "not-marketable", career, st);
+            // Listing rows cannot carry a custom look. Refuse rather than lose it on cancellation.
+            if (stack.Look is not null || rules.Items.Find(stack.ItemId) is { Untradable: true }) return MarketNo("list", "not-marketable", career, st);
             if (qty < 1 || qty > stack.Quantity) return MarketNo("list", "bad-quantity", career, st);
             // condition only matters for gear (materials carry the ItemStack default); damaged gear is refused (LogMessage 746)
             var condition = rules.Items.Find(stack.ItemId) is { IsEquipment: true } ? stack.Condition : 30000;

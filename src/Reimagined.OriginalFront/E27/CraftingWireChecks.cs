@@ -115,8 +115,11 @@ public static class CraftingWireChecks
         who = "character";
         check(Ok(s3) && Why(x1) == "unknown-attempt" && Why(x2) == "unknown-attempt" && port.Calls.Count(c => c.StartsWith("settle")) == settlesBefore
             && Ok(Send(host, Msg("cancel", 21, 0, id3))), "E27 wire-crafting: an attempt belongs to the character that started it (another career cannot complete or cancel it)");
+        var beforeReplay = port.Calls.Count;
+        check(Why(Send(host, Msg("start", 18, Recipe))) == "stale-context" && beforeReplay == port.Calls.Count,
+            "E27 wire-crafting: replaying a completed window's start cannot create a new attempt");
         port.Throw = true;
-        var e1 = Send(host, Msg("start", 17, Recipe));
+        var e1 = Send(host, Msg("start", 22, Recipe));
         check(!Ok(e1) && Why(e1) == "stub-rule", "E27 wire-crafting: a rules exception becomes a refusal with its code");
         port.Throw = false;
         var bad = new JsonObject { ["type"] = "craft-op", ["ctx"] = "x", ["op"] = "start" };

@@ -88,6 +88,7 @@ public sealed partial class CombatWorld
     /// <summary>Immediate effects of a status that was just applied to <paramref name="recipient"/> (maximum HP, then the heal).</summary>
     private void OnStatusApplied(ActorState caster, ActorState recipient, AbilityDefinition ability, JsonElement definition, string instance)
     {
+        if (OptionalActor(caster, "GNB")) GnbStatusApplied(recipient, definition);
         if (Prop(definition, "maxHealthMultiplier", 1) == 1 && Prop(definition, "healFractionOfMax") <= 0) return;
         SyncMaxHealth(recipient);
         var heal = (int)Math.Round(recipient.MaxHealth * Prop(definition, "healFractionOfMax"));

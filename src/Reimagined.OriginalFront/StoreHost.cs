@@ -18,7 +18,7 @@ namespace Reimagined.OriginalFront;
 ///   rules -> front  {"type":"inv-loot","source":"store-currency",...}           a 戰利水晶 award (existing r_inv_loot handles it)
 ///
 /// Slot objects are the InventoryHost shape {c, s, item, qty, hq, cond, primary}. Refusals are results, never exceptions.
-/// Switches are read by the caller (Program.cs HOOK): OF_STORE (store-sync/op, item use of unlock items), OF_STORE_CURRENCY (awards).
+/// Program gates the store. The experimental customize operation additionally requires OF_STORE_SALON=1 here.
 /// </summary>
 public sealed class StoreHost(RunService runs, Func<string, Operation> op, Action<string> say)
 {
@@ -48,8 +48,11 @@ public sealed class StoreHost(RunService runs, Func<string, Operation> op, Actio
     /// <summary>store-sync / store-op. Reject malformed fields before invoking a mutation.</summary>
     public object Handle(JsonObject m)
     {
-        var name = m["op"] is JsonValue code && code.TryGetValue<string>(out var word) ? word : "";
+        var name = m["op"] is JsonValue code && code.TryGetValue<string>(out var word) &&
+            word is "buy" or "quote" or "claim" or "customize" ? word : "";
         if (m["type"] is not JsonValue tag || !tag.TryGetValue<string>(out var type)) return Refused(0, name, "bad-type", 0);
+        if ((name == "customize" || m.ContainsKey("customize")) && (name != "customize" || type != "store-op"))
+            return Refused(0, name, "bad-customize", 0);
         if (type == "store-sync") return Sync();
         if (type != "store-op") return Refused(0, name, "bad-type", 0);
         var ctx = 0L;
@@ -115,6 +118,12 @@ public sealed class StoreHost(RunService runs, Func<string, Operation> op, Actio
                     return Purchase(ctx, name, "mail", runs.StoreClaimMail(op("store-claim")));
                 case "customize":
                 {
+                    // The store switch alone never authorizes the experimental salon.
+                    if (runs.StoreCatalogue is null || Environment.GetEnvironmentVariable("OF_STORE") != "1" ||
+                        Environment.GetEnvironmentVariable("OF_STORE_SALON") != "1")
+                        return Refused(ctx, name, "salon-disabled", 0);
+                    if (ctx < 0 || m.Any(pair => pair.Key is not ("type" or "op" or "ctx" or "customize")))
+                        return Refused(ctx, name, "bad-customize", 0);
                     if (m["customize"] is not JsonArray { Count: 26 } fields) return Refused(ctx, name, "bad-customize", 0);
                     var arr = fields.Select(x => x is JsonValue value && value.TryGetValue<int>(out var n) ? n : -1).ToArray();
                     if (arr.Any(x => x is < 0 or > 255)) return Refused(ctx, name, "bad-customize", 0);

@@ -64,8 +64,10 @@ public sealed class ItemCatalog
     }
 
     /// <summary>ClassJobCategory test: does the item's category list this ClassJob abbreviation (THM, BLM, ...)?</summary>
-    public bool UsableBy(ItemRow item, string jobAbbreviation) =>
-        categoryJobs.TryGetValue(item.Cjc, out var jobs) && jobs.Contains(jobAbbreviation);
+    public bool UsableBy(ItemRow item, string jobAbbreviation) => CategoryAllows(item.Cjc, jobAbbreviation);
+
+    public bool CategoryAllows(int category, string jobAbbreviation) =>
+        categoryJobs.TryGetValue(category, out var jobs) && jobs.Contains(jobAbbreviation);
 
     public static ItemCatalog Load(string itemsJsonPath)
     {

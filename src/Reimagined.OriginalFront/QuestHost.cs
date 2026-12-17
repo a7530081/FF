@@ -3,6 +3,26 @@ using Reimagined.Runs;
 
 namespace Reimagined.OriginalFront;
 
+/// <summary>Optional job routes share the authoritative death loop. No client command supplies a death.</summary>
+public interface IJobEventRoute
+{
+    bool Handles(int id);
+    bool BlocksGrant(int id);
+    QuestOutcome Handle(Func<string, Operation> next, int id, string op, JsonObject message);
+    IReadOnlyList<StoryQuestSpawn> Filter(IReadOnlyList<StoryQuestSpawn> source);
+    QuestOutcome Defeat(Func<string, Operation> next, int id, int seq, int row, int name, string? actor, string receipt);
+}
+
+/// <summary>Optional inventory-backed deliveries. Quest-only hosts need no production module.</summary>
+public interface IQuestDelivery
+{
+    bool Handles(int id, string op);
+    bool BlocksGrant(int id);
+    QuestOutcome Handle(Func<string, Operation> next, int id, string op, JsonObject message);
+    void Invalidate();
+    void ResetSession();
+}
+
 /// <summary>
 /// Rules-side adapter between the Python protocol front (work/original-client-run/event_flow.py) and the quest log / shops of RunService.Quests.cs.
 /// It only builds the JSON-line messages and never touches sockets. The contract is documented in work/lane-events/PATCH.md:
@@ -60,6 +80,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     // Towns and interiors have no field session; never accept a client position
     // from the quest operation as an alternative to server-owned town feet.
     internal Func<System.Numerics.Vector3?>? TownPosition { get; init; }
+    internal Func<int,string,JsonObject,bool>? ExpansionGate { get; init; }
+    public IQuestDelivery? ArtisanHandIns { get; init; }
+    public IJobEventRoute? JobEvents { get; init; }
     private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
         (zone is 129 or 132 or 133 or 212 ? TownPosition?.Invoke() : null);
 
@@ -2125,7 +2148,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public void RefreshSpawns()
     {
         if (!EventEnemiesOn || setQuestSpawns is null) return;
-        try { setQuestSpawns(runs.QuestFieldSpawns(op("quest-field-spawns"))); }
+        try
+        {
+            var rows = runs.QuestFieldSpawns(op("quest-field-spawns"));
+            setQuestSpawns(JobEvents?.Filter(rows) ?? rows);
+        }
         catch (Exception e) { say("quests: spawn sync failed: " + Code(e)); }
     }
     public static bool TryEventIdentity(string? id, out int quest, out int seq, out int level)
@@ -2138,7 +2165,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     }
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
-    private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
+    private static object Slot(SlotChange c) => CosmeticFields.Slot(c);
     private static object Entry(QuestEntry e) => e.ReportTradeConfirmed==1000972 && e.Quest is 66225 or 66226 ||
         (e.Quest is 66003 or 65938) && TradeMulti.On ||
         e.Quest==65610 && RunService.StrikeEnabled ||
@@ -2156,10 +2183,15 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, reportTradeConfirmed=e.ReportTradeConfirmed }
         : new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
 
-    private static object State(QuestSnapshot s) => new
+    private object State(QuestSnapshot s)
     {
-        type = "quest-state", active = s.Active.Select(Entry).ToArray(), completed = s.Completed, attuned = s.Attuned, level = s.Level, job = s.Job, jobId = s.JobId
-    };
+        var active = s.Active.Select(Entry).ToArray();
+        var classBlocked = runs.QuestClassBlocks(op("quest-offer-classes"), s);
+        if (runs.Catalog.Artisans != null && Environment.GetEnvironmentVariable("OF_DOH_INTRO") == "1")
+            return new { type = "quest-state", active, completed = s.Completed, attuned = s.Attuned, level = s.Level,
+                job = s.Job, jobId = s.JobId, classBlocked, artisanEligible = runs.ArtisanEligible(op("artisan-eligibility")) };
+        return new { type = "quest-state", active, completed = s.Completed, attuned = s.Attuned, level = s.Level, job = s.Job, jobId = s.JobId, classBlocked };
+    }
 
     public object Sync()
     {
@@ -2208,6 +2240,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when JobEvents is { } jobs && jobs.Handles(q) => jobs.Handle(op, q, name, m),
+                        _ when ArtisanHandIns is { } deliveries && deliveries.Handles(q, name) =>
+                            deliveries.Handle(op, q, name, m),
+                        _ when name!="abandon" && ExpansionGate?.Invoke(q,name,m)==false =>
+                            new QuestOutcome(name,q,false,"invalid-expansion-site",null,false,false,null,[]),
                         _ when q is 69397 or 66273 && QuestRules.WineOn && name!="abandon" && !WineSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-wine-site",null,false,false,null,[]),
                         _ when q==69396 && QuestRules.KeepsakeOn && name!="abandon" && !KeepsakeSite(name,m) =>
@@ -2630,7 +2667,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     foreach (var n in o.Notes) say("shops: " + n);
                     if (!o.Accepted) say($"shops: {name} refused: {o.Reason}");
                     // E20: every shop answer carries the buy-back list (the window's params after the mode pair)
-                    var bb = runs.Buyback(op("shop-buyback-list").CharacterId).Select(b => new { shopId = b.ShopId, item = b.Item, qty = b.Qty, price = b.UnitPrice, hq = b.Hq, cond = b.Condition }).ToArray();
+                    var bb = runs.Buyback(op("shop-buyback-list").CharacterId).Select(CosmeticFields.Buyback).ToArray();
                     return new { type = "shop-result", ctx, op = o.Op, accepted = o.Accepted, reason = o.Reason, shopId = o.ShopId, item = o.Item, qty = o.Qty, total = o.Total, changed = o.Changed.Select(Slot).ToArray(), gil = o.GilAfter, buyback = bb };
                 }
                 case "aetheryte-op":
@@ -2641,6 +2678,14 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 case "quest-grant":
                 {
                     var ids = (m["quests"] as JsonArray)?.Select(x => (int)x!).ToList() ?? [];
+                    ArtisanHandIns?.Invalidate();
+                    if (JobEvents is { } events && ids.Any(events.BlocksGrant) ||
+                        ArtisanHandIns is { } handIns && ids.Any(handIns.BlocksGrant) ||
+                        ExpansionGate is {} gate && ids.Any(id=>!gate(id,"grant",m)))
+                    {
+                        say("quests: rejected TEST AID grant for a protected expansion route");
+                        return State(runs.GetQuestSnapshot(op("quest-sync")));
+                    }
                     say($"quests: TEST AID grant {string.Join(",", ids)}");
                     return State(runs.QuestGrant(op("quest-grant"), ids));
                 }
@@ -2648,6 +2693,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         }
         catch (Exception e)    // a rules exception or anything else (bad field type): always an answer, so the client never waits inside an open event
         {
+            if (type == "quest-op") ArtisanHandIns?.Invalidate();
             var code = Code(e);
             say($"quests: {type}/{name} failed: {code}");
             int Safe(string k) { try { return (int?)m[k] ?? 0; } catch (Exception) { return 0; } }
@@ -2854,7 +2900,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     if (quest==69398 && (!PursuitTrial || CurrentTerritory?.Invoke()!=153 || seq!=2 || row!=4293402 ||
                         bnpcNameId!=59 || monsterId==null || PursuitCorpses?.Invoke().Contains(monsterId)!=true ||
                         !long.TryParse(monsterId.AsSpan(monsterId.LastIndexOf('.')+1),out life) || life<=0)) return res;
-                    var outcome = quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
+                    var outcome = JobEvents is { } jobs && jobs.Handles(quest)
+                        ? jobs.Defeat(op, quest, seq, row, bnpcNameId, monsterId, killKey)
+                        : quest==66895 ? runs.Gates(op("gates-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==66894 ? runs.Scouts(op("scouts-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest==65610 ? runs.Strike(op("strike-kill"),"event-enemy-kill",row,bnpcNameId,life)
                         : quest is 65958 or 65959 ? runs.ForkKill(op("fork-kill"),quest,row,bnpcNameId,life)

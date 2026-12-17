@@ -22,7 +22,7 @@ public sealed class JobProgress
     public long Experience { get; set; }
 }
 
-public sealed class Career
+public sealed partial class Career
 {
     public CampaignProgress MainScenario { get; set; } = new();
     /// <summary>Main scenario step runtime state (active quests and their parts; StoryQuests.cs).</summary>
@@ -57,6 +57,12 @@ public sealed class Career
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ClientStoreState? ClientStore { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ClientMailState? ClientMail { get; set; }   // adapt-mail HOOK
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ClientEstateState? ClientEstate { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ClientSaucerState? ClientSaucer { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ClientGatheringState? ClientGathering { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public E27MarketState? E27Market { get; set; }   // E27 adapt-market (改編): NPC-simulated market board state. Null until first used.
     public SortedSet<int> RewardedQuestIds { get; set; } = [];
     public SortedSet<int> PendingRewardChoices { get; set; } = [];
