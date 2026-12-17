@@ -72,7 +72,12 @@ public static class FieldMonsterRules
 /// <summary>One ambient placement from spawns.json (BNpcName verbatim from the TC sheet via the spawn extraction).</summary>
 public sealed record FieldSpawn(string Id, long InstanceId, string GroupId, int BNpcNameId, string Name, int BNpcBaseId, int Level,
     Vector3 Home, double Facing, string Aggro, double SightRange, double HearingRange, double LeashRange, int RespawnSeconds,
-    double WanderRange, string? ModelPath, int Variant, double ModelScale, EnemyDefinition Template, string StatSource);
+    double WanderRange, string? ModelPath, int Variant, double ModelScale, EnemyDefinition Template, string StatSource)
+{
+    // Opt-in arena props stay visible at the exact point used by the combat
+    // geometry. They must never roam, enter enemy combat or grant kill credit.
+    internal bool IsStaticCover { get; init; }
+}
 
 public sealed record FieldMusicRange(string Id, Matrix4x4 Inverse, bool Cylinder, int Priority, int Situation, bool ZoneInOnly)
 {
@@ -274,11 +279,12 @@ public sealed partial class FieldWorlds
     public const int MaxRecentKills = 16, RecentEvents = 48;
     public static double MountSpeed(int groundSpeedTier) => 6.0 + 1.5 * groundSpeedTier;
 
-    private enum MonsterState { Idle, Engaged, Returning, Dead }
+    private enum MonsterState { Idle, Engaged, Returning, Dead, StaticCover }
 
     private sealed class Monster
     {
         public required FieldSpawn Spawn;
+        public MonsterState RestState => Spawn.IsStaticCover ? MonsterState.StaticCover : MonsterState.Idle;
         public MonsterState State;
         public Vector3 Position;
         public double Facing;
@@ -695,7 +701,8 @@ public sealed partial class FieldWorlds
         var held = HeldPlacements.TryGetValue(field.Map.TerritoryId, out var h) ? h : null;
         var monsters = field.Spawns.Select(spawn => held?.Contains(spawn.InstanceId) == true
             ? new Monster { Spawn = spawn, Position = spawn.Home, Facing = spawn.Facing, Health = 0, State = MonsterState.Dead, RespawnAt = long.MaxValue, Held = true }
-            : new Monster { Spawn = spawn, Position = spawn.Home, Facing = spawn.Facing, Health = spawn.Template.MaxHealth, State = MonsterState.Idle }).ToArray();
+            : new Monster { Spawn = spawn, Position = spawn.Home, Facing = spawn.Facing, Health = spawn.Template.MaxHealth,
+                State = spawn.IsStaticCover ? MonsterState.StaticCover : MonsterState.Idle }).ToArray();
         var session = new Session { Id = id, Owner = owner, Name = career.DisplayName, JobId = run.JobId, RunId = run.Id, Nonce = nonce,
             Territory = field, World = world, Defeats = new(id, world), Monsters = monsters, ById = monsters.ToDictionary(m => m.Spawn.Id, StringComparer.Ordinal),
             Feet = feet, Facing = facing, LastSeen = tick, LastSaveTick = tick, Unsaved = true, PeaceSince = tick, Random = StableSeed(nonce) | 1, Battle = battle };
@@ -940,7 +947,7 @@ public sealed partial class FieldWorlds
                         .OrderBy(m => Planar(m.Position, s.Feet)).FirstOrDefault(m => Planar(m.Position, s.Feet) <= TargetRadius && SameLevelGround(s, m))?.Spawn.Id
                         ?? throw new RuleException("no-target-nearby", "附近沒有可交戰的怪物。");
                 if (targetId is null) { s.World.SetTarget(human, null); result = new CombatCommandResult(true, "accepted"); return true; }
-                if (!s.ById.TryGetValue(targetId, out var monster) || monster.State is MonsterState.Dead or MonsterState.Returning)
+                if (!s.ById.TryGetValue(targetId, out var monster) || monster.State is MonsterState.Dead or MonsterState.Returning or MonsterState.StaticCover)
                     throw new RuleException("invalid-living-target", targetId);
                 if (Planar(monster.Position, s.Feet) > TargetRadius) throw new RuleException("target-out-of-range", targetId);
                 if (s.Mount != 0 || s.MountCall is not null) Dismount(s, tick);
@@ -961,9 +968,13 @@ public sealed partial class FieldWorlds
             case "ability":
             {
                 var targetId = args.OptionalString("targetId");
-                if (targetId is not null && s.ById.TryGetValue(targetId, out var monster) && monster.State == MonsterState.Idle &&
-                    s.Mount == 0 && s.Altitude <= 0.01 && Planar(monster.Position, s.Feet) <= TargetRadius)
-                    Engage(s, monster, human, tick);
+                if (targetId is not null && s.ById.TryGetValue(targetId, out var monster))
+                {
+                    if (monster.State == MonsterState.StaticCover) throw new RuleException("invalid-living-target", targetId);
+                    if (monster.State == MonsterState.Idle && s.Mount == 0 && s.Altitude <= 0.01 &&
+                        Planar(monster.Position, s.Feet) <= TargetRadius)
+                        Engage(s, monster, human, tick);
+                }
                 CombatPoint? destination = args.TryGetProperty("x", out _) && args.TryGetProperty("z", out _)
                     ? new CombatPoint(args.Number("x"), args.Number("z")) : null;
                 var response = s.World.RequestAbility(human, args.RequiredString("abilityId"), targetId, destination);
@@ -1464,13 +1475,13 @@ public sealed partial class FieldWorlds
                     case MonsterState.Dead:
                         if (tick >= m.RespawnAt)
                         {
-                            m.State = MonsterState.Idle; m.Position = m.Spawn.Home; m.Facing = m.Spawn.Facing; m.Health = m.Spawn.Template.MaxHealth;
+                            m.State = m.RestState; m.Position = m.Spawn.Home; m.Facing = m.Spawn.Facing; m.Health = m.Spawn.Template.MaxHealth;
                             m.Generation++; m.RoamTo = null; m.NextRoamAt = tick + 60;
                         }
                         break;
                     case MonsterState.Returning:
                         if (Walk(mover, m, m.Spawn.Home, FieldMonsterRules.ChaseSpeed) || Planar(m.Position, m.Spawn.Home) < 0.3)
-                        { m.State = MonsterState.Idle; m.Health = m.Spawn.Template.MaxHealth; m.NextRoamAt = tick + 120; m.RoamTo = null; }
+                        { m.State = m.RestState; m.Health = m.Spawn.Template.MaxHealth; m.NextRoamAt = tick + 120; m.RoamTo = null; }
                         break;
                     case MonsterState.Idle:
                         Roam(s, m, mover, tick);
@@ -1638,7 +1649,7 @@ public sealed partial class FieldWorlds
         var n = 0;
         foreach (var m in s.Monsters.Where(m => m.Held && ids.Contains(m.Spawn.InstanceId)))
         {   // alive at once (the respawn branch only runs near the human; the director watch must not see them as dead)
-            m.Held = false; m.RespawnAt = long.MaxValue; m.State = MonsterState.Idle; m.Position = m.Spawn.Home; m.Facing = m.Spawn.Facing;
+            m.Held = false; m.RespawnAt = long.MaxValue; m.State = m.RestState; m.Position = m.Spawn.Home; m.Facing = m.Spawn.Facing;
             m.Health = m.Spawn.Template.MaxHealth; m.Generation++; m.RoamTo = null; m.NextRoamAt = tick + 60; n++;
         }
         return n;
@@ -2001,7 +2012,7 @@ public sealed partial class FieldWorlds
                 new TerritoryPointView(R(centre.X), R(centre.Y), R(centre.Z)), Math.Round(distance, 3), s.InsideExit == exit.InstanceId,
                 s.StatusExit == exit.InstanceId ? s.Status : null);
         }).ToArray();
-        var alive = s.Monsters.Count(m => m.State != MonsterState.Dead);
+        var alive = s.Monsters.Count(m => m.State is not (MonsterState.Dead or MonsterState.StaticCover));
         return new FieldWorldView(s.Territory.Map.TerritoryId, s.Territory.Map.BgPath, s.Territory.Map.BgName, "ffxiv-world-metres-y-up", tick, w.Tick,
             self, companions, monsters, exits, exits.FirstOrDefault(e => e.Inside), Music(s), s.InCombat, s.Defeats.Recent.ToArray(),
             new FieldCountsView(s.Monsters.Length, alive, s.Monsters.Count(m => m.Active), s.Engaged.Count, monsters.Length), InterestRadius,

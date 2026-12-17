@@ -23,7 +23,7 @@ public sealed partial class FieldTerritory
     /// tools/original-client/check_spawns.py).</summary>
     /// <summary>E25 duty placement HP scale (OF_DUTY_PLACEMENT_HP_SCALE, default 1 = the Kawari values as is since E25 dsasdir3 (MEASURED: at 0.35 with level-synced companions bosses fell in 7-19 s); below 1 = implementation_choice).</summary>
     public static double PlacementHpScale => double.TryParse(Environment.GetEnvironmentVariable("OF_DUTY_PLACEMENT_HP_SCALE"),
-        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0 ? v : 1.0;
+        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) && v > 0 ? v : 1.0;
 
     public static List<FieldSpawn> ReadDatasetSpawns(TerritoryMap map, string path, IReadOnlyDictionary<int, EnemyDefinition> reviewed, List<string> issues,
         FieldMonsterHpTable? hpTable = null, FieldMonsterHpV3? hpV3 = null, MonsterSkillTable? skills = null)
@@ -34,13 +34,34 @@ public sealed partial class FieldTerritory
         if (root.GetProperty("territory").GetProperty("territoryType").GetInt32() != map.TerritoryId)
             throw new InvalidOperationException($"{path}: territory id differs from {map.TerritoryId}");
         // E25 original-front-duty-placement-hp-v1: per-layout max HP beside the dataset (<territory>.hp.json, REF Kawari planmap drop-in)
+        bool reviewedLayout=false;
+        var hpScale = PlacementHpScale;
         var layoutHp = new Dictionary<long, int>();
         var hpPath = Path.ChangeExtension(path, ".hp.json");
         if (File.Exists(hpPath))
         {
             using var hpDoc = JsonDocument.Parse(File.ReadAllBytes(hpPath));
-            foreach (var row in hpDoc.RootElement.GetProperty("hp").EnumerateObject()) layoutHp[long.Parse(row.Name)] = row.Value.GetInt32();
+            var header=hpDoc.RootElement;
+            reviewedLayout=header.TryGetProperty("schema",out var schema) && schema.ValueKind==JsonValueKind.String &&
+                schema.GetString()=="e25a/placement-hp/1" &&
+                header.TryGetProperty("territory",out var zone) && zone.ValueKind==JsonValueKind.Number &&
+                zone.TryGetInt32(out var territory) && territory==map.TerritoryId &&
+                header.TryGetProperty("rule",out var rule) && rule.ValueKind==JsonValueKind.String &&
+                rule.GetString()=="original-front-duty-placement-hp-v1" &&
+                header.TryGetProperty("mismatchedLayouts",out var misses) && misses.ValueKind==JsonValueKind.Array &&
+                misses.GetArrayLength()==0 && header.EnumerateObject().DistinctBy(p=>p.Name).Count()==header.EnumerateObject().Count();
+            foreach (var row in header.GetProperty("hp").EnumerateObject())
+            {
+                long site=long.Parse(row.Name, System.Globalization.CultureInfo.InvariantCulture);
+                int hp=row.Value.GetInt32();
+                if (!layoutHp.TryAdd(site,hp))
+                {
+                    reviewedLayout=false;  // Never infer from duplicate keys.
+                    layoutHp[site]=hp;     // Preserve the original direct lookup.
+                }
+            }
         }
+        var references=DutyHpReferences.Load(map,path,root,issues,reviewedLayout ? layoutHp : null);
         foreach (var group in root.GetProperty("ambient").EnumerateArray())
         {
             var nameId = group.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32();
@@ -78,6 +99,19 @@ public sealed partial class FieldTerritory
                         ? Stand(map.Collision,new Vector3(pos[0],arrival.Position.Y,pos[2]),.25f,.25f)
                         : null
                     : Stand(map.Collision, new Vector3(pos[0], pos[1], pos[2]), 1.5f, 6f);
+                // Adapt only the legacy first-room actor whose old floor disappeared.
+                // This is a checked arena anchor, not an observed spawn position.
+                bool adapted = false;
+                if (home is null && map is { TerritoryId: 1038, Kind: "instance", BgName: "w1d1" } &&
+                    (instance, baseId, nameId, level) == (2790179L, 107, 548, 17) &&
+                    Environment.GetEnvironmentVariable("OF_COPPERBELL_ARENA") == "1" &&
+                    Vector3.DistanceSquared(new(pos[0], pos[1], pos[2]), new(21.6343f, .3522f, -92.8599f)) < .01f &&
+                    map.Pops.TryGetValue(4087034, out var room) &&
+                    Vector3.DistanceSquared(room.Position, new(43.86512f, -9.924997f, -82.50287f)) < .01f)
+                {
+                    home = Stand(map.Collision, room.Position, .25f, .25f);
+                    adapted = home is not null;
+                }
                 if (home is null) { issues.Add($"{id} {nameId} {name}: no standable floor near ({pos[0]:F1},{pos[1]:F1},{pos[2]:F1}); placement skipped"); continue; }
                 // E19: with the v2 table every placement (reviewed definitions included) takes its max HP; the observed value stays
                 // in the record. Without the table: observed, else v1 (the E5 rule).
@@ -95,8 +129,13 @@ public sealed partial class FieldTerritory
                 if (layoutHp.TryGetValue(instance, out var placedHp) && placedHp > 0)
                 {   // implementation_choice: x OF_DUTY_PLACEMENT_HP_SCALE (default 1 = Kawari values; E25 dsasdir3 boss fights 7-19 s at 0.35)
                     // against retail (E25 self-test: the synced Lv18 party dealt ~11 damage/s to 銳牙夸爾 3828 HP and never killed it in 12 min)
-                    health = Math.Max(1, (int)Math.Round(placedHp * PlacementHpScale));
-                    hpSource = $"max HP original-front-duty-placement-hp-v1 {health} = {placedHp} (layout {instance}, REF Kawari planmap) x {PlacementHpScale:0.##}; {observed}";
+                    health = DutyHpReferences.Scale(placedHp, hpScale);
+                    hpSource = $"max HP original-front-duty-placement-hp-v1 {health} = {placedHp} (layout {instance}, REF Kawari planmap) x {hpScale:0.##}; {observed}";
+                }
+                else if (!observedHp.ContainsKey(level) && references?.Find(instance, baseId, nameId, level, issues) is { } reference)
+                {
+                    health = DutyHpReferences.Scale(reference.Hp, hpScale);
+                    hpSource = $"max HP {DutyHpReferences.Rule} {health} = {reference.Hp} ({(reference.Estimated ? "estimate" : reference.Historical ? "pre-6.1" : "reference")} {reference.Source}, layout {instance}, not TW measured) x {hpScale:0.##}; {observed}";
                 }
                 var where = new CombatPoint(home.Value.X, home.Value.Z, home.Value.Y);
                 var template = known is not null
@@ -113,9 +152,10 @@ public sealed partial class FieldTerritory
                         string.Join(",", kit.Select(k => k.ActionId)) + "." };
                 spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),
                     aggro, SenseRange(1), SenseRange(2), leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
-                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} legacy_layout_candidate; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : "")));
+                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} legacy_layout_candidate; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : adapted ? "; adapted arena from PopRange 4087034" : "")));
             }
         }
+        if (skills is not null) DutyCastTrial.Apply(map, path, spawns, issues);
         return spawns;
     }
 }

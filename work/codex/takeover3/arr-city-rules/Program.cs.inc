@@ -158,7 +158,7 @@ if(parallelLimsa || parallelFrost || parallelCopper || args.Length==3 && args[2]
 bool forestOnly=args.Length==3 && args[2]=="--forest";
 bool limsaEnvoyOnly=args.Length==3 && args[2]=="--limsa-envoy";
 bool limsaLightOnly=args.Length==3 && args[2]=="--limsa-light";
-bool limsaBattleOnly=args.Length==3 && args[2] is "--limsa-continuous" or "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
+bool limsaBattleOnly=args.Length==3 && args[2] is "--duty-hp" or "--duty-openers" or "--limsa-continuous" or "--limsa-qb29" or "--limsa-qb24" or "--limsa-qb36" or "--uldah-cookie" or "--uldah-captain" or "--uldah-shadow" or "--sastasha" or "--tam-tara" or "--copperbell" or "--recovery" or "--burial" or "--camp-rescue" or "--disguise" or "--exchange" or "--ifrit" or "--speeches" or "--companies" or "--milkroot" or "--contact" or "--forest-sites" or "--mushrooms" or "--supply" or "--claxio" or "--tavern" or "--keepsake" or "--wine" or "--survey" or "--pursuit" or "--toto" or "--letter" or "--beacon" or "--ambush" or "--wilred" or "--floating" or "--join" or "--chase" or "--white-trail" or "--mission" or "--crystal-theft" or "--inquiry" or "--caravan" or "--scouts" or "--gates" or "--underground" or "--unrest" or "--uprising" or "--frost" or "--frost-alt";
 var selectedJobs=args.Length==2 || limsaEnvoyOnly || limsaLightOnly || limsaBattleOnly || args[2]=="--qb37-hold" ? null : forestOnly ? jobPairs.Select(p=>p[1]).ToArray() : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 var tmp = Path.GetFullPath(args[1]);
@@ -976,7 +976,8 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     var riderRanges=QuestRangeTable.Load(root);
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
-        IfritRun(job,catalog,reopen);
+        // LimsaReplay enumerates a strided job/order matrix. QB45 runs before the order callback.
+        IfritRun(job,catalog,reopen,orders[(limsaOffset+completed*limsaStride)%orders.Length]);
     },(job,catalog,reopen,order,index)=>{
         SpeechRun(job,catalog,order,reopen);
         CompanyRun(job,catalog,index,reopen);
@@ -1067,6 +1068,28 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
+    return;
+}
+#endif
+#if ARR_COMBINED
+if(limsaBattleOnly && args[2]=="--duty-hp")
+{
+    manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+    DutyReferenceChecks.Run(root,manorMaps,skills);
+    foreach(var flag in new[]{"OF_DUTY","OF_DUTY_GARUDA_TRIAL","OF_DUTY_COMBAT","OF_SCENES_NEW",
+        "OF_QUEST_VARS","OF_DUTY_HP_REFERENCE"})
+        Environment.SetEnvironmentVariable(flag,"1");
+    var hpTrialPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"hp58"),[66055],Console.WriteLine);
+    var hpCatalog=QuestCatalog.LoadTrial(hpTrialPath,original);
+    var hpWind=LoadWind58Probe();
+    foreach(var job in new[]{"MRD","ACN"})
+    {
+        var testRun=Fresh(job,hpCatalog,oldTable);
+        testRun.GetInventorySnapshot(Op()); // the normal login path initialises starter gear
+        testRun.QuestGrant(Op(),[66511]);
+        CheckWind58(job,"agm",hpCatalog,hpWind);
+        Console.WriteLine($"PASS isolated Wind58 {job} single saved award");
+    }
     return;
 }
 #endif
@@ -1162,9 +1185,10 @@ if(limsaBattleOnly && args[2]=="--recovery")
     }
     return;
 }
-if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"))
+if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell" or "--duty-openers"))
 {
-    bool copper=args[2]=="--copperbell";
+    bool openers=args[2]=="--duty-openers";
+    bool copper=openers || args[2]=="--copperbell";
     bool chain=copper || args[2]=="--tam-tara";
     manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
     Need(manorMaps.RegisterInstance(1036,"s1d1","Sastasha"),"Sastasha terrain");
@@ -1202,11 +1226,13 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
     if(chain) Need(plain.Find(66213)==null && cat4.Find(66213) is {IsTrial:true} q2 &&
         cat4.ServedFor(q2,"instance-duty"),"Tam-Tara trial");
     Need(cat4.Find(65781) is {IsTrial:true} q4 && cat4.ServedFor(q4,"instance-duty"),"Sastasha trial");
-    var extension=copper?JoinCatalog(true):null;
+    var extension=copper && !openers?JoinCatalog(true):null;
+    int checkedOpeners=0;
     for(int routeIndex=copperWorker;routeIndex<copperJobs.Length;routeIndex+=copperWorkers)
     {
         // Preserve the serial route index for speech order, company, dance and gathering.
         var (job4,prior)=copperJobs[routeIndex];
+        if(openers && job4 is not ("MRD" or "ACN")) continue;
         var run4=Fresh(job4,cat4,null);
         RouteLevel(run4,job4,18);
         No(run4.QuestAccept(Op(),65781,1000972),"missing sea work");
@@ -1218,6 +1244,12 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
         if(copper)
         {
             CheckFirstDungeon(job4,cat4,3);
+            if(openers)
+            {
+                checkedOpeners++;
+                Console.WriteLine($"PASS duty openers {job4} CFC4/2/3 then QB44");
+                continue;
+            }
             RecoveryRun(job4,extension!,routeIndex);
             IfritRun(job4,extension!);
             SpeechRun(job4,extension!,SpeechOrders()[routeIndex%6]);
@@ -1242,6 +1274,11 @@ if(limsaBattleOnly && (args[2] is "--sastasha" or "--tam-tara" or "--copperbell"
             JoinRun(job4,extension!,routeIndex);
             Console.WriteLine($"PASS route-end {job4} index={routeIndex}");
         }
+    }
+    if(openers)
+    {
+        Need(checkedOpeners==2,"expected two complete opening dungeon routes");
+        return;
     }
     if(chain && copperWorker==0)
     {
@@ -2962,8 +2999,12 @@ void EquipTrialKit(RunService s,string job,int level)
 Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin=null)
     => StageWithEquipment(s,job,def,story,companions,origin,true);
 
-Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit,int attempt=1)
+Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit,int attempt=1,string? route=null)
 {
+    // Keep replay identity independent of all previous operation counts and worker partitioning.
+    bool walkFight=!issueKit && def.QuestBattleId is 45 or 86;
+    if(walkFight) Need(!string.IsNullOrEmpty(route) && attempt>0,"missing wave replay identity");
+    string replayNonce=$"waves-{job}-{def.QuestBattleId}-{route}-{attempt}";
     var hp=issueKit?null:JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!;
     int Health(string key,int lv)=>hp![key]?.AsArray() is {} row?(int)row[Math.Clamp(lv,1,row.Count)-1]!:1000;
     var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
@@ -2974,7 +3015,8 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
          // Continuous characters use the defaults from OriginalFront's field initialization.
          LevelHealth=issueKit?null:Health,NaturalRegen=!issueKit,OriginalCastMovement=!issueKit,SpecRotations=!issueKit,
          LegacyFieldLoot=issueKit,CompanionOpenOnPlayerCast=!issueKit,CompanionFormation=!issueKit,
-         EngageSameGround=!issueKit,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58 || (!issueKit && (def.QuestBattleId is 61 or 86 || def.QuestBattleId==45 && attempt>1))?"-"+Op().Id:"")};
+         EngageSameGround=!issueKit,NonceSource=()=>walkFight?replayNonce:
+             "waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58 || (!issueKit && def.QuestBattleId==61)?"-"+Op().Id:"")};
     world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
     const string who="test-character";
     int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
@@ -2996,6 +3038,24 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         HashSet<int> seen=[];
         long waveStarted=0;
         string? target=null;
+        var combat=walkFight?world.WorldOf(who):null;
+        var events=new List<Reimagined.Combat.CombatEvent>();
+        long sequence=combat?.LastEventSequence??0;
+        int walkInputs=0, movedSamples=0, cancelled=0, movedCasts=0, relocatedCasts=0;
+        bool walking=false;
+        void SampleCasts()
+        {
+            if(combat==null) return;
+            combat.EventsSince(sequence,events);
+            sequence=combat.LastEventSequence;
+            foreach(var ev in events)
+            {
+                if(ev.Kind!="cast-cancelled") continue;
+                cancelled++;
+                if(ev.Detail=="movement") movedCasts++;
+                if(ev.Detail=="relocated") relocatedCasts++;
+            }
+        }
         while(tick<60*300 && world.QuestBattleOutcome(who)==null)
         {
             world.Tick(++tick);
@@ -3033,14 +3093,48 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
             }
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
+            if(combat!=null)
+            {
+                // A relocation replaces the whole formation and interrupts every hardcast.
+                // These waves already have aggro. Hold ground and walk only the player to stragglers.
+                SampleCasts();
+                if(field.Self.Moving) movedSamples++;
+                double reach=job=="ACN"?20:2.7;
+                var nearby=candidates.Join(field.Monsters,a=>a.MonsterId,b=>b.Id,(_,foe)=>foe)
+                    .Where(foe=>foe.Health>0 && foe.State!="returning")
+                    .Select(foe=>(foe,dx:foe.X-field.Self.X,dz:foe.Z-field.Self.Z))
+                    .Select(p=>(p.foe,p.dx,p.dz,dist:Math.Sqrt(p.dx*p.dx+p.dz*p.dz)))
+                    .OrderBy(p=>p.dist<=reach?0:p.dist)
+                    .ThenBy(p=>p.foe.Id==target?0:1)
+                    .ThenBy(p=>p.foe.Health).ThenBy(p=>p.foe.Id,StringComparer.Ordinal).FirstOrDefault();
+                bool casting=combat.IsCasting(who);
+                if(!casting && nearby.foe!=null && nearby.dist<=Reimagined.Server.FieldWorlds.TargetRadius &&
+                    combat.TargetOf(who)!=nearby.foe.Id)
+                {
+                    if(world.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=nearby.foe.Id}),tick,out var accepted)
+                        && accepted is Reimagined.Combat.CombatCommandResult {Accepted:true})
+                        target=nearby.foe.Id;
+                }
+                else if(nearby.foe!=null && combat.TargetOf(who)==nearby.foe.Id) target=nearby.foe.Id;
+                bool step=!casting && nearby.foe!=null && nearby.dist>reach && tick-waveStarted>=180;
+                if(step || walking)
+                {
+                    double factor=step?1/nearby.dist:0;
+                    Need(world.Command(career,Op(),"field-move",JsonSerializer.SerializeToElement(
+                        new {x=nearby.dx*factor,y=0,z=nearby.dz*factor}),tick,out _),label+" walk");
+                    if(step) walkInputs++;
+                    walking=step;
+                }
+                continue;
+            }
             // Focus weakened enemies in the continuous pursuit and rescue using visible HP.
-            if(!issueKit && def.QuestBattleId is 13 or 58 or 60 or 61 or 86)
+            if(!issueKit && def.QuestBattleId is 13 or 58 or 60 or 61)
                 candidates=candidates.OrderBy(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.Health ?? int.MaxValue);
-            if(!issueKit && def.QuestBattleId is 58 or 61 or 86 && attempt==3)
+            if(!issueKit && def.QuestBattleId is 58 or 61 && attempt==3)
                 candidates=candidates.OrderByDescending(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.TargetId==field.Self.Id);
             // QB61 already engages the party. Let the first attackers approach instead of
             // moving straight to a distant enemy and leaving the healer behind.
-            bool holdLine=!issueKit && def.QuestBattleId is 61 or 86 && tick-waveStarted<60*(attempt==1?12:6);
+            bool holdLine=!issueKit && def.QuestBattleId==61 && tick-waveStarted<60*(attempt==1?12:6);
             if(holdLine)
                 candidates=candidates.OrderBy(x=>{
                     var foe=field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId);
@@ -3064,7 +3158,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 2=>new System.Numerics.Vector3(-3,0,0), _=>new System.Numerics.Vector3(0,0,-3)
             } : System.Numerics.Vector3.Zero;
             // Hold casting distance on the approach side instead of following into melee.
-            if(!issueKit && def.QuestBattleId is 58 or 86 && job=="ACN")
+            if(!issueKit && def.QuestBattleId==58 && job=="ACN")
             {
                 var away=new System.Numerics.Vector3((float)field.Self.X-position.X,0,(float)field.Self.Z-position.Z);
                 if(away.LengthSquared()>0.01f)
@@ -3087,6 +3181,12 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
             }
             if(world.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.MonsterId}),tick,out _))
                 target=mob.MonsterId;
+        }
+        if(combat!=null)
+        {
+            SampleCasts();
+            Console.Error.WriteLine($"WAVE-WALK nonce={replayNonce} inputs={walkInputs} movedSamples={movedSamples} castCancelled={cancelled} movement={movedCasts} relocated={relocatedCasts}");
+            Need(relocatedCasts==0,label+" unexpected relocation during continuous combat");
         }
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
@@ -3143,7 +3243,7 @@ void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionar
             Need(def.TerritoryTypeId==330 && def.HostTerritoryId==138 && def.Cfc==379 && def.LevelSync==46 &&
                 def.PromptScene==9 && story.Enemies.Count()==22 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,3,4,3,3,3}),"QB86 adapted waves");
-            if(stage) finish=StageWithEquipment(s,job,def,story,comp,null,issueKit:resume==null,attempt:attempt);
+            if(stage) finish=StageWithEquipment(s,job,def,story,comp,null,issueKit:resume==null,attempt:attempt,route:order);
             return (null,new QuestBattleSpot(138,1,2,3,0.5));
         }
     };
@@ -4000,7 +4100,8 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041 or 1042 or 1046 or 1047);
+    var referenceHp=Environment.GetEnvironmentVariable("OF_DUTY_HP_REFERENCE")=="1";
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || ((continuousDungeon || referenceHp) && territoryId is 1040 or 1041 or 1042 or 1046 or 1047);
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==20003 && continuousDungeon?"wind-test-"+Op().Id:content==11 && continuousDungeon?"vigil-test-"+Op().Id:content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
@@ -4026,13 +4127,16 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     Need(world.ArriveByClient(Fighter(),territoryId,new((float)entrance[0],(float)entrance[1],(float)entrance[2]),0,++clock,deferDutyParty:true),"Duty field arrival");
     var allies=string.Join(",",DutyHost.FillParty(run.Party,job).Where(x=>!x.Slot.Player).Select(x=>x.Job));
     var living=world.LivingMonsters(actor);
-    Need(living.Count==spawns.Count(x=>!held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)!=held.Contains(t.Instance)),"Duty full roster");
+    Need(living.Count==spawns.Count(x=>!x.IsStaticCover && !held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)!=held.Contains(t.Instance)),"Duty full roster");
     if(territoryId is 1040 or 1042 or 1045 or 1046 or 1047)
         Need(living.Count(x=>x.BNpcNameId==targets.Single().BNpcNameId)==1,"one active trial boss");
     Console.WriteLine($"IC{content} {job} allies={allies} active={living.Count}");
     var from=new System.Numerics.Vector3((float)entrance[0],(float)entrance[1],(float)entrance[2]);
     Need(world.Command(Fighter(),Op(),"territory-companions",JsonSerializer.SerializeToElement(
         new {enabled=true,jobs=allies}),clock,out _) && world.PartyAlive(actor).Members==4,"Duty party world");
+#if ARR_COMBINED
+    if(referenceHp && earlyDungeon) DutyStats.Apply(root,s,world,actor);
+#endif
     var actual=world.View(Fighter(),clock)!.Companions.Select(x=>x.JobId).Order().ToArray();
     Need(actual.SequenceEqual(allies.Split(',').Order()),"Duty party mismatch "+string.Join(",",actual));
     Console.WriteLine($"IC{content} actual party {job} {string.Join(",",actual)}");
@@ -4053,11 +4157,105 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
         world.Relocate(actor,mob.Home,0,++clock);
         world.Tick(++clock);
         Need(world.Command(Fighter(),Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),clock,out _),"Duty engage");
-        long deadline=clock+60*180;
+        long pull=clock;
+        if(referenceHp && territoryId==1047)
+            Need(mob.Template.MaxHealth==47300 && mob.Template.Level==44,"normal Wind58 reference did not reach the combat template");
+        // Engineering watchdog, distinct from the actual duty timer. Long reference
+        // fights can exceed the legacy three-minute smoke check.
+        long deadline=clock+60*(referenceHp ? 480 : 180);
+        var sim=world.WorldOf(actor);
+        var sampleEvents=new List<Reimagined.Combat.CombatEvent>();
+        long sampleSequence=sim.LastEventSequence;
+        var testCasts = referenceHp && Environment.GetEnvironmentVariable("OF_DUTY_CAST_TRIAL")=="1";
+        var windCasts = testCasts && territoryId==1047;
+        if (windCasts)
+        {
+            Need(mob.StatSource.Contains("duty-cast-trial-v1"),"wind kit not attached: "+string.Join(" / ",world.Territories[territoryId].Issues));
+            var shelters=spawns.Where(x=>x.IsStaticCover).ToArray();
+            Need(shelters.Length==4 && shelters.All(p=>living.All(m=>m.InstanceId!=p.InstanceId)),"shelter present in hostile roster");
+            foreach (var prop in shelters)
+                foreach (var command in new[]{"target","field-engage","ability"})
+                {
+                    try
+                    {
+                        world.Command(Fighter(),Op(),command,JsonSerializer.SerializeToElement(new { targetId=prop.Id,abilityId="fixture" }),clock,out _);
+                        throw new InvalidDataException("shelter accepted as an enemy");
+                    }
+                    catch(RuleException ex) when(ex.Code=="invalid-living-target") { }
+                }
+        }
+        var triggers = new List<int>();
+        var landings = new List<int>();
+        long watchSequence = sampleSequence;
+        int playerDown = 0, playerRevived = 0;
+        var watch = new List<Reimagined.Combat.CombatEvent>();
+        void Sample()
+        {
+            sim.EventsSince(watchSequence,watch);
+            watchSequence=sim.LastEventSequence;
+            foreach (var e in watch)
+            {
+                if (e.Kind=="actor-downed" && e.ActorId==actor) playerDown++;
+                if (e.Kind=="raised" && e.TargetId==actor) playerRevived++;
+                if(e.ActorId!=mob.Id || e.SourceActionId<=0 || e.Kind is not ("enemy-telegraph" or "enemy-attack-resolved")) continue;
+                if(e.Kind=="enemy-telegraph")
+                {
+                    triggers.Add(e.SourceActionId);
+                    if(testCasts && e.SourceActionId is not (7 or 870))
+                        Console.WriteLine($"DUTY-BEGIN zone={territoryId} tick={e.Tick} action={e.SourceActionId} id={e.AbilityId}");
+                }
+                else
+                {
+                    landings.Add(e.SourceActionId);
+                    if(testCasts && e.SourceActionId is not (7 or 870))
+                        Console.WriteLine($"DUTY-CAST zone={territoryId} tick={e.Tick} action={e.SourceActionId} shape={e.AttackFootprint?.Shape} blocks={e.AttackFootprint?.Cover?.Count ?? 0} {e.Detail}");
+                }
+            }
+        }
         while(clock<deadline && world.DutyWipes.Count==0)
         {
             world.Tick(++clock);
+            if(referenceHp && (clock-pull)%60==0) Sample();
+            // The live host observes the world throughout combat. Otherwise the first idle
+            // tick after a fight lasting over a minute can suspend the synthetic session.
+            if((clock-pull)%600==0)
+            {
+                var frame=world.View(Fighter(),clock) ?? throw new InvalidDataException($"missing duty {territoryId} session");
+                if(referenceHp && Environment.GetEnvironmentVariable("ARR_HP_TRACE")=="1")
+                {
+                    var team=sim.Snapshot().Actors;
+                    var healer=team.FirstOrDefault(c=>c.JobId=="CNJ");
+                    if(healer!=null)
+                    {
+                        sim.EventsSince(sampleSequence,sampleEvents);
+                        sampleSequence=sim.LastEventSequence;
+                        string actions=string.Join(",",sampleEvents.Where(e=>e.ActorId==healer.Id && e.Kind is "healed" or "cast-started" or "cast-cancelled" or "resource-gained" or "raised").GroupBy(e=>(e.Kind,e.AbilityId)).Select(g=>g.Key.Kind+"/"+g.Key.AbilityId+":"+g.Sum(a=>a.Amount)+"x"+g.Count()));
+                        Console.WriteLine($"DUTY-HEAL {site} t={(clock-pull)/60} mp={healer.Mana} held={healer.Cast?.AbilityId} distance={healer.Position.Distance(team.Single(a=>a.Id==actor).Position):F1} actions={actions}");
+                    }
+                    Console.WriteLine($"DUTY-TICK {site} t={(clock-pull)/60} hp={frame.Self.Health} team={string.Join(",",frame.Companions.Select(c=>c.JobId+":"+c.Health))} foes={string.Join(",",frame.Monsters.Where(m=>m.State=="engaged" || m.Id==mob.Id).Select(m=>m.Id+":"+m.State+":"+m.Health+":"+m.TargetId))}");
+                }
+            }
             if(clock%30==0 && !world.LivingMonsters(actor).Any(x=>x.InstanceId==site)) break;
+        }
+        if(referenceHp)
+        {
+            Sample();
+            if(windCasts)
+            {
+                var props=spawns.Where(p=>p.IsStaticCover).ToArray();
+                var settled=world.DirectorMobs(actor).Where(m=>props.Any(p=>p.InstanceId==m.InstanceId)).ToArray();
+                Need(settled.Length==4 && settled.All(m=>!m.Engaged && !m.Held && !m.Dead &&
+                    m.Position==props.Single(p=>p.InstanceId==m.InstanceId).Home),"shelter moved or engaged");
+                Console.WriteLine($"PASS stable shelter {job} placed=4 hostiles=0");
+                Need(landings.Where(x=>x is 667 or 662).SequenceEqual([667,667,662]) &&
+                    triggers.Contains(659) && landings.IndexOf(660)>landings.IndexOf(662),
+                    "grounded wind cast chain "+string.Join(",",landings));
+                Need(world.DutyDodgeTicks>0 || Environment.GetEnvironmentVariable("OF_DUTY_COMPANION_DODGE")!="1",
+                    "no companion reaction to a real cast");
+            }
+            var end=world.View(Fighter(),clock) ?? throw new InvalidDataException($"missing duty {territoryId} result");
+            var target=end.Monsters.FirstOrDefault(m=>m.Id==mob.Id);
+            Console.WriteLine($"DUTY-HP job={job} zone={territoryId} site={site} max={mob.Template.MaxHealth} remaining={target?.Health ?? (end.RecentKills.Any(k=>k.MonsterId==mob.Id) ? 0 : -1)} ticks={clock-pull} wipes={world.DutyWipes.Count} player={end.Self.Health} holds={world.FormationRangeHolds} dodgeTicks={world.DutyDodgeTicks} downs={playerDown} raises={playerRevived} casts={triggers.Count} actions={string.Join(",",landings.Distinct())}");
         }
         if(territoryId==1036)
         {
@@ -13926,7 +14124,7 @@ QuestCatalog IfritCatalog(bool chain)
     return cat;
 }
 
-void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
+void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null,string? route=null)
 {
     const int id=65879,obj=2001592,site=4092602;
     RunService Reopen()=>resume==null?Fresh(job,cat,null,true):resume();
@@ -13996,7 +14194,7 @@ void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
             EnterWorld=(def,story,comp)=>
             {
                 Need(def.TerritoryTypeId==275 && def.Cfc==339 && story.Enemies.Count==22,"QB45 arena");
-                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null,attempt:tries);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null,attempt:tries,route:route);
                 return (null,new QuestBattleSpot(145,launch.X,launch.Y,launch.Z,0));
             }
         };

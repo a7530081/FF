@@ -32,7 +32,7 @@ public sealed partial class FieldWorlds
     /// <summary>Living placements of the character's map (duty progress test aid and diagnostics).</summary>
     public IReadOnlyList<(long InstanceId, int BNpcNameId, string Name, Vector3 Home, bool Engaged)> LivingMonsters(string characterId) =>
         sessions.TryGetValue(characterId, out var s)
-            ? s.Monsters.Where(m => m.State != MonsterState.Dead).Select(m => (m.Spawn.InstanceId, m.Spawn.BNpcNameId, m.Spawn.Name, m.Spawn.Home, m.State == MonsterState.Engaged)).ToArray()
+            ? s.Monsters.Where(m => m.State is not (MonsterState.Dead or MonsterState.StaticCover)).Select(m => (m.Spawn.InstanceId, m.Spawn.BNpcNameId, m.Spawn.Name, m.Spawn.Home, m.State == MonsterState.Engaged)).ToArray()
             : [];
 
     /// <summary>E25 duty director watch: every placement with its layout id, held/dead/engaged state, HP percent and position.</summary>
