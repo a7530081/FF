@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET</DefineConstants>
+    <StartupObject>Reimagined.Runs.EntryTest</StartupObject>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Runs>../../../../src/Reimagined.Runs</Runs>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Runs)/*.cs" Exclude="$(Runs)/RunService.Quests.cs;$(Runs)/RunService.cs;$(Runs)/RunService.Items.cs;$(Runs)/QuestRewards.cs;$(Runs)/RunService.JobQuestProgression.cs" />
+    <Compile Include="$(BoundaryHook)/*.cs" />
+    <Compile Include="OptionalJobEntry.cs;EntryTest.cs" />
+    <Compile Include="../../../../src/Reimagined.Server/OptionalJobStats.cs" />
+    <Compile Include="../../../../src/Reimagined.Combat/*.cs" />
+    <Compile Include="../../../../src/Reimagined.Geometry/*.cs" />
+  </ItemGroup>
+</Project>

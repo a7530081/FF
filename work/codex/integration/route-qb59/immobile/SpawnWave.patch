@@ -1,0 +1,19 @@
+--- a/src/Reimagined.Server/FieldWorld.QuestBattle.cs
++++ b/src/Reimagined.Server/FieldWorld.QuestBattle.cs
+@@ -223,13 +223,15 @@
+                 false, FieldMonsterRules.RunExperience, look?.ModelPath ?? "", [FieldMonsterRules.Strike(def.Level)],
+                 $"QuestBattle {def.QuestBattleId} {param} (Level {e.LevelId}, BNpcBase {e.BNpcBaseId}); {def.Label}; stats {FieldMonsterRules.Rule} at quest level {def.Level}.",
+                 NativeMaterialVariant: look?.Variant ?? 1, PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach);
++            if (Stationary is { } roles) template = roles.Apply(b.Instance, def, e, template);
+             var spawn = new FieldSpawn(key, e.LevelId, "quest-battle." + def.QuestBattleId, e.BNpcNameId, e.DisplayName, e.BNpcBaseId, def.Level, home.Value, e.Yaw,
+                 "passive", 0, 0, 1e6, int.MaxValue / 120, 0, look?.ModelPath, look?.Variant ?? 1, e.Scale, template,
+-                $"{QuestBattleRule} ({FieldMonsterRules.Rule}); name {e.NameStatus}");
++                $"{QuestBattleRule} ({FieldMonsterRules.Rule}); name {e.NameStatus}") { IsStaticCover = !template.Targetable };
+             var monster = new Monster { Spawn = spawn, Position = home.Value, Facing = e.Yaw, Health = template.MaxHealth, State = MonsterState.Idle,
+                 QuestKey = key, NameStatus = e.NameStatus };
+             s.QuestMonsters[key] = monster;
+             s.ById[key] = monster;
++            if (spawn.IsStaticCover) { monster.State = monster.RestState; continue; }
+             // Force-engaged: the duty's enemies fight at once (no sight/hearing, no level-gap rule).
+             Engage(s, monster, contact, tick);
+             if (contact!=s.Id && monster.State==MonsterState.Engaged)
