@@ -311,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan rider, cargo and houses through 66433 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest through 66460 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -571,7 +571,9 @@ def project_sources(csproj):
     missing, copies = [], []
     for item in ET.parse(csproj).iter():
         inc = item.get('Include')
-        if not inc:
+        if not inc or (item.get('Link') == 'BatchWriter.cs' and
+                       csproj.endswith('Reimagined.OriginalFront.csproj')):
+            # The standard suite never sets ServerV2. Its opt-in build has a separate artifact root.
             continue
         pattern = os.path.normpath(os.path.join(d, inc))
         if item.tag == 'Compile':
@@ -696,15 +698,30 @@ def route_issue(s, text):
                          f'PASS saved report 66426 choice={i % 4}',
                          'PASS saved report 66433 choice=-1',
                          f'PASS houses {label} choice={i % 4} visits=3',
-                         f'PASS continuous coast {label} company={company} through=66433 reverse={order[0] > order[1]}']
+                         f'PASS coast death {job} quest=66446 zone=155 row=4293113',
+                         'PASS saved report 66446 choice=-1',
+                         f'PASS vigil {label} rescues=3',
+                         'PASS saved report 66447 choice=-1',
+                         f'PASS clues {label} crates=3 pair=2 reopen=unchanged',
+                         f'QB60 {job} confirmed',
+                         'PASS saved report 66448 choice=-1',
+                         'PASS saved report 69404 choice=-1',
+                         'PASS saved report 66460 choice=-1',
+                         f'PASS inquest {label} field=True through=66460',
+                         f'PASS continuous coast {label} company={company} through=66460 reverse={order[0] > order[1]}']
             if events != expected:
                 return 'Route evidence mismatch for ' + label + ': ' + next(
                     (want for want, got in zip(expected, events) if want != got),
                     f'expected {len(expected)} events, got {len(events)}')
             events = []
+        elif line.startswith('QB60 '):
+            match = re.fullmatch(r'QB60 (ACN|MRD) field=won waves=4/4 dead=10/10 tick=[0-9]+ companions=True kit=none target=.+', line)
+            events.append(f'QB60 {match.group(1)} confirmed' if match else line)
         elif line.startswith(('PASS cargo ', 'PASS houses ', 'PASS continuous coast ',
-                              'PASS saved report 66425 ', 'PASS saved report 66426 ', 'PASS saved report 66433 ')) or (
-                line.startswith('PASS coast death ') and ' quest=66425 ' in line):
+                              'PASS saved report 66425 ', 'PASS saved report 66426 ', 'PASS saved report 66433 ',
+                              'PASS vigil ', 'PASS clues ', 'PASS saved report 66446 ', 'PASS saved report 66447 ',
+                              'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ')) or (
+                line.startswith('PASS coast death ') and (' quest=66425 ' in line or ' quest=66446 ' in line)):
             events.append(line)
     if remaining:
         return 'Missing routes: ' + ', '.join(remaining)

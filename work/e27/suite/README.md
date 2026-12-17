@@ -37,7 +37,7 @@ work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py limsa-s
 work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py fast --parallel-offline --only ArrLimsaContinuous,ArrCities,suite-selection,ArrLimsa,arr-worker-errors,arr-limsa-errors
 ```
 
-0 至 5 為 MRD，6 至 11 為 ACN。兩組依序為 agm、amg、gam、gma、mag、mga。可用逗號指定多條，不可重複，最多兩個程序同時跑。每條都從頭跑，重現相同選項與分支，戰鬥隨機結果可能不同。快測和 ArrLimsaContinuous 都逐條核對 66425 三次擊倒、取物順序、66426 的獎勵、66433 的訪談與交付，並要求相符的 66433 終點與路線完成紀錄各一筆。延長終點時須同步更新 route_issue 和 check_selection.py。
+0 至 5 為 MRD，6 至 11 為 ACN。兩組依序為 agm、amg、gam、gma、mag、mga。可用逗號指定多條，不可重複，最多兩個程序同時跑。每條都從頭跑，重現相同選項與分支，戰鬥隨機結果可能不同。快測和 ArrLimsaContinuous 都逐條核對 66425 三次擊倒、取物順序、66426 的獎勵、66433 的訪談、66446 的擊倒和三次救援、66447 的三次搜尋與成對交付，另驗重開領獎、66448 場地戰與後續兩筆交付，並要求相符的 66460 終點與路線完成紀錄各一筆。延長終點時須同步更新 route_issue 和 check_selection.py。
 
 快測結果在 `work/e27/suite/results/latest-limsa-smoke.json`。last_stage 為最後進入的階段，stage_ms 計算相鄰標記之間的毫秒差。失敗時查看當次 logs 的 ROUTE 和 ASSIST level。補級只在這段合成連跑的接任務判定明確回覆 level 後進行。快測不計入全量，交付前跑第三行的六組回歸。
 

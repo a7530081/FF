@@ -1,3 +1,7 @@
+## 2026-12-17 新工作區與同角色重播至 66460
+
+主機 v2-2b5f2d987fcfa24a 於相鄰 server/releases 發布目錄以新 codex 為根目錄重驗 384/384。083822-fast 六組通過，12 條連跑通過 QB60 與 66460，24 次模擬補級、1 次 QB58 重試。下一段 CheckMeals、CheckSnow。實機、正式入口切換和舊目錄清理仍未完成。[遷移與資料片盤點](server-v2/migration.md) · [交接](../../docs/claude/handover-2026-12-17.md)。
+
 ## 2026-12-17 同角色重播至 66433
 
 080553-fast 六組通過。12 條連跑新增 66425、66426、66433，驗過每次擊倒重載、交付、獎勵與訪談順序。7 次模擬補級，1 次 QB58 重試。下一項 CheckSteelVigil、CheckRosaries。[交接](../../docs/claude/handover-2026-12-17.md)。

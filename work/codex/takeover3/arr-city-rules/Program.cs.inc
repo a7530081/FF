@@ -1016,6 +1016,16 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckRider(job,order,catalog,riderRanges,reopen,sample);
         CheckCargo(job,order,catalog,riderRanges,reopen);
         CheckHouses(job,order,catalog,reopen,sample);
+        CheckSteelVigil(job,order,catalog,reopen);
+        CheckRosaries(job,order,catalog,reopen);
+    },(job,catalog,reopen,order,equip)=>{
+        // Rows filters opt-in battles at read time, after this route has enabled QB60.
+        var inquestBindings=QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
+        Need(inquestBindings.TryGetValue(66448,out var qb60) && qb60.QuestBattleId==60,"continuous QB60 binding");
+        var s=reopen();
+        WearOwnedRewards(s,job);
+        equip(s);
+        CheckInquest(job,order,catalog,inquestBindings,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2954,7 +2964,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
             // Focus weakened enemies in the continuous pursuit and rescue using visible HP.
-            if(!issueKit && def.QuestBattleId is 13 or 58)
+            if(!issueKit && def.QuestBattleId is 13 or 58 or 60)
                 candidates=candidates.OrderBy(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.Health ?? int.MaxValue);
             if(!issueKit && def.QuestBattleId==58 && attempt==3)
                 candidates=candidates.OrderByDescending(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.TargetId==field.Self.Id);
@@ -2994,6 +3004,11 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
         string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={(issueKit?level.ToString():"none")} target={target}";
+        if(!issueKit && def.QuestBattleId==60)
+        {
+            var state60=world.View(career,tick)!;
+            Console.Error.WriteLine($"INQUEST {job} self={state60.Self.Health} party={string.Join(",",state60.Companions.Select(c=>c.Health))} issues={world.QuestBattleIssues.Count}");
+        }
         if(!issueKit && def.QuestBattleId==58 && seen.Count>0)
         {
             var last=world.View(career,tick)!;
@@ -3165,15 +3180,44 @@ void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictio
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB61 saved");
 }
 
-void CheckInquest(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+// Replay the player's ordinary inventory operations, using only rewards already owned.
+void WearOwnedRewards(RunService s,string job)
+{
+    var before=s.GetInventorySnapshot(Op());
+    var level=before.Level;
+    var eligible=skills.NativeItems.Where(x=>x.Slot!=null && x.RequiredLevel<=level &&
+        x.AllowedJobs.Contains(job)).Select(x=>x.SourceItemId).ToHashSet();
+    foreach(int slot in new[]{0,2,3,4,6,7,8,9,10,11,12})
+    {
+        var bag=s.GetInventorySnapshot(Op()).Slots;
+        var equipped=bag.FirstOrDefault(x=>x.Container==InvContainers.Equipped && x.Slot==slot && x.Quantity>0);
+        int old=equipped==null?-1:items.Find(equipped.ItemId)?.ItemLevel??0;
+        foreach(var piece in bag.Where(x=>x.Quantity>0 && x.Container!=InvContainers.Equipped &&
+            InvContainers.Movable(x.Container) && eligible.Contains(x.ItemId) &&
+            items.Find(x.ItemId) is {} row && row.Slots.Contains(slot) && row.ItemLevel>old)
+            .OrderByDescending(x=>items.Find(x.ItemId)!.ItemLevel))
+        {
+            var change=new InventoryRequest(equipped==null?"move":"exchange",piece.Container,piece.Slot,
+                SrcItem:piece.ItemId,DstContainer:InvContainers.Equipped,DstSlot:slot,DstItem:equipped?.ItemId??0);
+            if(s.InventoryOperate(Op(),change).Result.Accepted) break;
+        }
+    }
+    var after=s.GetInventorySnapshot(Op());
+    string Bag(InventorySnapshot snap)=>string.Join(",",snap.Slots.Where(x=>x.Quantity>0)
+        .Select(x=>$"{x.ItemId}/{x.Quantity}/{x.Hq}/{x.Condition}").Order());
+    Need(after.Job==job && before.Gil==after.Gil && Bag(before)==Bag(after),"QB60 owned equipment conservation");
+    Console.Error.WriteLine($"INQUEST gear {job} ilvl={before.ItemLevel}->{after.ItemLevel} owned-only");
+}
+
+void CheckInquest(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table,Func<RunService>? resume=null)
 {
     const int id=66448, knight=1006384, npc=1006416;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=resume==null?Fresh(job,trial,oldTable,true):resume();
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
     Func<string>? finish=null;
     bool stage=false;
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume!=null || order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -3190,12 +3234,12 @@ void CheckInquest(string job,string order,QuestCatalog trial,IReadOnlyDictionary
             Need(def.TerritoryTypeId==301 && def.HostTerritoryId==155 && def.Cfc==343 && def.LevelSync==42 &&
                 def.PromptScene==4 && story.Enemies.Count()==10 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,2,3,1}),"QB60 adapted waves");
-            if(stage) finish=StageWaves(s,job,def,story,comp);
+            if(stage) finish=StageWithEquipment(s,job,def,story,comp,null,issueKit:resume==null);
             return (null,new QuestBattleSpot(155,1,2,3,0.5));
         }
     };
     var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
-    Yes(s.QuestAccept(Op(),id,knight),"inquest offer");
+    RouteOffer(s,job,trial,id,knight,"inquest offer",resume);
     Yes(s.QuestTalk(Op(),id,1006415),"inquest witness");
     No(st.BattleEnter(id,60,knight,0,0),"inquest early scene");
     Yes(s.QuestTalk(Op(),id,knight),"inquest report");
@@ -3207,7 +3251,7 @@ void CheckInquest(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(Seq()==3 && battle.TakePendingEnter()==null,"inquest check only");
     foreach(string outcome in new[]{"lost","abandoned","won"})
     {
-        stage=order=="agm" && outcome=="won";
+        stage=(resume!=null || order=="agm") && outcome=="won";
         Yes(st.BattleEnter(id,60,npc,0,0),"inquest enter");
         Need(Seq()==3 && battle.TakePendingEnter()!=null,"inquest pending");
         var observed=stage ? finish!() : outcome;
@@ -3216,30 +3260,37 @@ void CheckInquest(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"inquest outcome");
         Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:3),"inquest retry");
     }
-    Yes(s.QuestComplete(Op(),id,knight,-1),"inquest reward");
-    s=Fresh(job,plain,oldTable,true);
+    if(resume!=null)
+    {
+        s=resume();
+        Need(Seq()==255,"inquest result after reload");
+    }
+    s=CheckedReport(s,trial,id,knight,-1,"inquest reward",resume);
+    if(resume==null) s=Fresh(job,plain,oldTable,true);
     foreach(var (qid,issuer,targets,report) in new[]{
         (69404,knight,new[]{1006434,knight,1006383},1006435),
         (66460,1006435,new[]{1006441,1006442,1006443},1006444)})
     {
-        Yes(s.QuestAccept(Op(),qid,issuer),"post-inquest offer");
+        RouteOffer(s,job,trial,qid,issuer,"post-inquest offer",resume);
         foreach(int target in targets) Yes(s.QuestTalk(Op(),qid,target),"post-inquest talk");
         var a=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==qid);
         Need(a.Seq==255 && a.Counters["UI8BH"]==1 && a.Counters["UI8BL"]==1,"post-inquest two items");
         No(s.QuestComplete(Op(),qid,report,-1),"post-inquest premature reward");
         Yes(s.QuestHandOver(Op(),qid,report),"post-inquest delivery");
-        Yes(s.QuestComplete(Op(),qid,report,-1),"post-inquest report");
-        s=Fresh(job,plain,oldTable,true);
+        s=CheckedReport(s,trial,qid,report,-1,"post-inquest report",resume);
+        if(resume==null) s=Fresh(job,plain,oldTable,true);
         Need(s.GetQuestSnapshot(Op()).Completed.Contains(qid),"post-inquest persisted");
     }
+    if(resume!=null) Console.WriteLine($"PASS inquest {job} {order} field=True through=66460");
 }
 
-void CheckRosaries(string job,string order,QuestCatalog trial)
+void CheckRosaries(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66447, knight=1006384, driver=1006413;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,knight),"clues offer");
+    RouteOffer(s,job,trial,id,knight,"clues offer",resume);
     Yes(s.QuestTalk(Op(),id,1006412),"clues inquiry");
     Yes(s.QuestTalk(Op(),id,driver),"clues permission");
     No(s.QuestInteract(Op(),id,2002137,0),"clues scenery");
@@ -3250,7 +3301,7 @@ void CheckRosaries(string job,string order,QuestCatalog trial)
         No(s.QuestHandOver(Op(),id,driver),"clues incomplete search");
         No(s.QuestInteract(Op(),id,obj,site+1),"clues wrong crate");
         Yes(s.QuestInteract(Op(),id,obj,site),"clues inspection");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         No(s.QuestInteract(Op(),id,obj,site),"clues repeat");
         if(i<2) items++;
         var a=Active();
@@ -3260,20 +3311,40 @@ void CheckRosaries(string job,string order,QuestCatalog trial)
     }
     No(s.QuestHandOver(Op(),id,knight),"clues show first");
     Yes(s.QuestHandOver(Op(),id,driver),"clues show pair");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active().Seq==255 && Active().Counters["UI8BH"]==2,"clues returned pair");
     No(s.QuestComplete(Op(),id,knight,-1),"clues trade first");
     Yes(s.QuestHandOver(Op(),id,knight),"clues deliver");
-    Yes(s.QuestComplete(Op(),id,knight,-1),"clues reward");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"clues persisted");
+    if(resume!=null)
+    {
+        s=Reopen();
+        QuestProgress Pending()=>s.GetCharacter("test-owner","test-character").Career.ClientQuests!.Active[id];
+        Need(Pending().ReportTradeConfirmed==knight && Active().Counters["UI8BH"]==2,"clues delivery persisted");
+        var confirmed=JsonSerializer.Serialize(Pending());
+        var before=JsonSerializer.Serialize(s.GetInventorySnapshot(Op()));
+        Yes(s.QuestHandOver(Op(),id,knight),"reopen clues reward");
+        s=Reopen();
+        Need(JsonSerializer.Serialize(Pending())==confirmed && JsonSerializer.Serialize(s.GetInventorySnapshot(Op()))==before,
+            "clues reopened reward changed progress or inventory");
+    }
+    s=CheckedReport(s,trial,id,knight,-1,"clues reward",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"clues persisted");
+    if(resume!=null)
+    {
+        var paid=JsonSerializer.Serialize(s.GetInventorySnapshot(Op()));
+        No(s.QuestHandOver(Op(),id,knight),"clues trade after payment");
+        Need(JsonSerializer.Serialize(Reopen().GetInventorySnapshot(Op()))==paid,"clues payment changed");
+        Console.WriteLine($"PASS clues {job} {order} crates={count} pair={items} reopen=unchanged");
+    }
 }
 
-void CheckSteelVigil(string job,string order,QuestCatalog trial)
+void CheckSteelVigil(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66446, knight=1006384, francel=1006407;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,knight),"vigil offer");
+    RouteOffer(s,job,trial,id,knight,"vigil offer",resume);
     foreach(int actor in Enumerable.Range(francel,4)) No(s.QuestTalk(Op(),id,actor),"vigil warning");
     var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155};
     var mob=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id);
@@ -3281,9 +3352,11 @@ void CheckSteelVigil(string job,string order,QuestCatalog trial)
     var key="q"+mob.Key+".1";
     No(s.QuestEventEnemyKill(Op(),id,4293113,0),"vigil missing name");
     Need(host.OnEnemyDefeated(1991,"ambient").Count==0 && host.OnEnemyDefeated(1989,"mismatch",key).Count==0 &&
-        Active().Seq==1 && host.OnEnemyDefeated(1991,"aevis",key).Count==1 &&
+        Active().Seq==1,"vigil identity");
+    if(resume!=null) CoastFieldDeath(s,job,host,mob);
+    else Need(host.OnEnemyDefeated(1991,"aevis",key).Count==1 &&
         host.OnEnemyDefeated(1991,"duplicate",key).Count==0,"vigil encounter");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active().Seq==2 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"vigil after battle");
     int count=0;
     foreach(char ch in order)
@@ -3292,15 +3365,21 @@ void CheckSteelVigil(string job,string order,QuestCatalog trial)
         No(s.QuestTalk(Op(),id,francel),"vigil reminder");
         No(s.QuestComplete(Op(),id,knight,-1),"vigil early report");
         Yes(s.QuestTalk(Op(),id,npc),"vigil rescue");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         No(s.QuestTalk(Op(),id,npc),"vigil repeat");
         if(++count<3) Need(Active().Seq==2 && Active().Counters["UI8AL"]==count,"vigil one credit per rescue");
         else Need(Active().Seq==3,"vigil all rescued");
     }
     No(s.QuestComplete(Op(),id,knight,-1),"vigil Francel pending");
     Yes(s.QuestTalk(Op(),id,francel),"vigil Francel");
-    Yes(s.QuestComplete(Op(),id,knight,-1),"vigil report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"vigil persisted");
+    if(resume!=null)
+    {
+        s=Reopen();
+        Need(Active().Seq==255,"vigil report ready after reload");
+    }
+    s=CheckedReport(s,trial,id,knight,-1,"vigil report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"vigil persisted");
+    if(resume!=null) Console.WriteLine($"PASS vigil {job} {order} rescues={count}");
 }
 
 void CheckHouses(string job,string order,QuestCatalog trial,Func<RunService>? resume=null,int sample=0)
@@ -6396,7 +6475,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
         Need(!rejected.Accepted && rejected.Reason=="wrong-bnpcname","cargo missing identity "+row);
         Need(!host.OnEnemyDefeated(1988,"wrong-name",mob.Id).Any(),"cargo wrong identity "+row);
     }
-    else if(q is not (66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
+    else if(q is not (66446 or 66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
     {
         No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
         Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);

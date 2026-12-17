@@ -22,6 +22,10 @@
 |field-hunts|16|446641|
 |towns|2|194645|
 
+## 7.3 任務 70908 的查證界線
+
+[FFXIV Online Wiki](https://ffxiv.consolegameswiki.com/wiki/Blades_in_Waiting) 與 [Gamer Escape](https://ffxiv.gamerescape.com/wiki/Blades_in_Waiting) 的步驟都先搜尋古魯加，再與他交談。與 dt-base/definitions/definitions.patch 中 70908 的次序一致。第 3 段 1054612 沒有 levelRow，第 4 段 1054614 才有 11860977。dt-base/fixed-meals/DawnTrailJourney.cs.in 第 77–78 行另將 11860975 當提示、11860973 當候選擺放，要求同一區域和場次的可見、啟用、互動與實例證據。公開資料無法判定當次狀態。維持 OPEN，不拿後一段替代。
+
 ## 既有資料片提案
 
 ```powershell
