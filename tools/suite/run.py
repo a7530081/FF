@@ -311,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest through 66460 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow and letter through 66476 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -708,7 +708,16 @@ def route_issue(s, text):
                          'PASS saved report 69404 choice=-1',
                          'PASS saved report 66460 choice=-1',
                          f'PASS inquest {label} field=True through=66460',
-                         f'PASS continuous coast {label} company={company} through=66460 reverse={order[0] > order[1]}']
+                         f'PASS coast death {job} quest=66463 zone=155 row=4293214',
+                         f'PASS saved report 66463 choice={int(order[0] != "a")}',
+                         f'PASS ice {label} zone=155 kills=3 saved=3',
+                         'PASS saved report 69405 choice=-1',
+                         'PASS saved report 66474 choice=-1',
+                         *(f'PASS coast death {job} quest=66475 zone=155 row={row}'
+                           for row in (dict(a=4297103, g=4297104, m=4297106)[ch] for ch in order)),
+                         'PASS saved report 66475 choice=-1',
+                         f'PASS saved report 66476 choice={dict(agm=1, amg=2, gam=3).get(order, 0)}',
+                         f'PASS continuous coast {label} company={company} through=66476 reverse={order[0] > order[1]}']
             if events != expected:
                 return 'Route evidence mismatch for ' + label + ': ' + next(
                     (want for want, got in zip(expected, events) if want != got),
@@ -720,8 +729,10 @@ def route_issue(s, text):
         elif line.startswith(('PASS cargo ', 'PASS houses ', 'PASS continuous coast ',
                               'PASS saved report 66425 ', 'PASS saved report 66426 ', 'PASS saved report 66433 ',
                               'PASS vigil ', 'PASS clues ', 'PASS saved report 66446 ', 'PASS saved report 66447 ',
-                              'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ')) or (
-                line.startswith('PASS coast death ') and (' quest=66425 ' in line or ' quest=66446 ' in line)):
+                              'PASS ice ', 'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ',
+                              'PASS saved report 66463 ', 'PASS saved report 69405 ', 'PASS saved report 66474 ',
+                              'PASS saved report 66475 ', 'PASS saved report 66476 ')) or (
+                line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475))):
             events.append(line)
     if remaining:
         return 'Missing routes: ' + ', '.join(remaining)

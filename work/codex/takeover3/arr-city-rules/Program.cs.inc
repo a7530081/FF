@@ -1026,6 +1026,9 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         WearOwnedRewards(s,job);
         equip(s);
         CheckInquest(job,order,catalog,inquestBindings,reopen);
+        CheckMeals(job,order,catalog,reopen);
+        CheckSnow(job,order,catalog,riderRanges,reopen);
+        CheckLetter(job,order,catalog,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2695,18 +2698,19 @@ void RouteLevel(RunService service,string job,int target)
     Need(service.GetQuestSnapshot(Op()).Level>=target,"synthetic route level");
 }
 
-void CheckLetter(string job,string order,QuestCatalog trial)
+void CheckLetter(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66476,npc=1006444;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,1006467),"letter offer");
+    RouteOffer(s,job,trial,id,1006467,"letter offer",resume);
     No(s.QuestHandOver(Op(),id,1006468),"wrong witness");
     foreach(int witness in new[]{1006466,1006468})
     {
         No(s.QuestTalk(Op(),id,witness),"letter required");
         Yes(s.QuestHandOver(Op(),id,witness),"show letter");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         Need(Active().Counters["UI8BH"]==1,"letter retained");
     }
     No(s.QuestTalk(Op(),id,1006468),"doubt required");
@@ -2715,29 +2719,30 @@ void CheckLetter(string job,string order,QuestCatalog trial)
         host.OnEmote(12,"1006468")!=null && Active().Seq==4,"targeted doubt");
     No(s.QuestInteract(Op(),id,2002175,4297163),"snow first");
     Yes(s.QuestInteract(Op(),id,2002174,4297161),"remove snow");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active().Seq==5 && Active().Counters["UI8BH"]==1 && Active().Counters.GetValueOrDefault("UI8BL")==0,"crate untouched");
     No(s.QuestInteract(Op(),id,2002625,4297163),"unplaced prop");
     No(s.QuestInteract(Op(),id,2002175,4297161),"wrong crate");
     Yes(s.QuestInteract(Op(),id,2002175,4297163),"recover necklace");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active().Seq==255 && Active().Counters["UI8BH"]==1 && Active().Counters["UI8BL"]==1,"one of each");
     No(s.QuestComplete(Op(),id,npc,0),"letter before trade");
     Yes(s.QuestHandOver(Op(),id,npc),"submit evidence");
-    Yes(s.QuestComplete(Op(),id,npc,Array.IndexOf(new[]{"agm","amg","gam"},order)+1),"letter reward");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"letter persisted");
+    s=CheckedReport(s,trial,id,npc,Array.IndexOf(new[]{"agm","amg","gam"},order)+1,"letter reward",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"letter persisted");
 }
 
-void CheckSnow(string job,string order,QuestCatalog trial)
+void CheckSnow(string job,string order,QuestCatalog trial,QuestRangeTable ranges,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66475,npc=1006467;
-    var s=Fresh(job,trial,oldTable,true);
-    s.AttachQuestRange(companyRanges);
+    var s=Reopen();
+    s.AttachQuestRange(ranges);
     var pos=new System.Numerics.Vector3(-486.58f,150.072f,-315.876f);
     QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155,FieldPosition=()=>pos};
     var host=Host();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,npc),"snow offer");
+    RouteOffer(s,job,trial,id,npc,"snow offer",resume);
     No(s.QuestRange(Op(),id,4297079,155,pos+new System.Numerics.Vector3(9,0,0)),"snow radius");
     No(s.QuestRange(Op(),id,4297079,155,pos+new System.Numerics.Vector3(0,5,0)),"snow height");
     No(s.QuestRange(Op(),id,4297079,154,pos),"snow wrong zone");
@@ -2755,9 +2760,11 @@ void CheckSnow(string job,string order,QuestCatalog trial)
         No(s.QuestInteract(Op(),id,2002170,4297129),"snow guarded");
         No(s.QuestInteract(Op(),id,2002322,4297099),"hidden body");
         var key="q"+mobs["agm".IndexOf(ch)].Key+".1";
-        Need(host.OnEnemyDefeated(46,"ambient"+ch).Count==0 && host.OnEnemyDefeated(45,"wrong"+ch,key).Count==0 &&
-            host.OnEnemyDefeated(46,"snow"+ch,key).Count==1 && host.OnEnemyDefeated(46,"dup"+ch,key).Count==0,"snow credit");
-        s=Fresh(job,trial,oldTable,true);
+        Need(host.OnEnemyDefeated(46,"ambient"+ch).Count==0 && host.OnEnemyDefeated(45,"wrong"+ch,key).Count==0,"snow identity");
+        if(resume!=null) CoastFieldDeath(s,job,host,mobs["agm".IndexOf(ch)]);
+        else Need(host.OnEnemyDefeated(46,"snow"+ch,key).Count==1 && host.OnEnemyDefeated(46,"dup"+ch,key).Count==0,"snow credit");
+        s=Reopen();
+        s.AttachQuestRange(ranges);
         host=Host();
         count++;
         Need(Active().Seq==1 && Active().Counters["UI8AL"]==count && s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==id)==3-count,"snow retained");
@@ -2767,31 +2774,38 @@ void CheckSnow(string job,string order,QuestCatalog trial)
     Need(Active().Seq==2 && Active().Counters.GetValueOrDefault("UI8AL")==0,"reset snow count");
     No(s.QuestInteract(Op(),id,2002590,4297099),"wrong corpse");
     Yes(s.QuestInteract(Op(),id,2002590,4330878),"inspect corpse");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active().Seq==255 && Active().Counters["UI8BH"]==1,"snow evidence");
     No(s.QuestComplete(Op(),id,npc,-1),"snow before trade");
     Yes(s.QuestHandOver(Op(),id,npc),"snow trade");
-    Yes(s.QuestComplete(Op(),id,npc,-1),"snow report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"snow persisted");
+    s=CheckedReport(s,trial,id,npc,-1,"snow report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"snow persisted");
 }
 
-void CheckMeals(string job,string order,QuestCatalog trial)
+void CheckMeals(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66463,cook=1006448,hospital=1007567;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,cook),"meals offer");
+    RouteOffer(s,job,trial,id,cook,"meals offer",resume);
     Need(Active().Counters["UI8BL"]==1 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"meals before search");
     No(s.QuestInteract(Op(),id,2002158,4293214),"wrong spring");
     No(s.QuestEventEnemyKill(Op(),id,4293214,2060),"early newt");
     Yes(s.QuestInteract(Op(),id,2002158,4293213),"search spring");
     No(s.QuestInteract(Op(),id,2002158,4293213),"duplicate spring");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155};
     var mob=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id);
     var key="q"+mob.Key+".1";
     Need(mob is {LayoutInstanceId:4293214,BNpcBaseId:2196} && host.OnEnemyDefeated(2060,"ambient").Count==0 &&
-        host.OnEnemyDefeated(2059,"wrong",key).Count==0 && host.OnEnemyDefeated(2060,"newt",key).Count==1 &&
+        host.OnEnemyDefeated(2059,"wrong",key).Count==0,"newt identity");
+    if(resume!=null)
+    {
+        CoastFieldDeath(s,job,host,mob);
+        s=Reopen();
+    }
+    else Need(host.OnEnemyDefeated(2060,"newt",key).Count==1 &&
         host.OnEnemyDefeated(2060,"again",key).Count==0,"one newt");
     Need(Active().Seq==2 && Active().Counters["UI8BH"]==1 && Active().Counters.GetValueOrDefault("UI8AL")==0,"raw meat");
     Yes(s.QuestHandOver(Op(),id,cook),"cook meat");
@@ -2802,7 +2816,7 @@ void CheckMeals(string job,string order,QuestCatalog trial)
         int i="agm".IndexOf(ch),npc=1006449+i;
         No(s.QuestTalk(Op(),id,cook),"meals not delivered");
         Yes(s.QuestHandOver(Op(),id,npc),"feed trooper");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         No(s.QuestHandOver(Op(),id,npc),"no second serving");
         var a=Active();
         if(++n<3) Need(a.Seq==3 && a.Counters["UI8CH"]==3-n && a.Counters["UI8AH"]==n &&
@@ -2813,19 +2827,28 @@ void CheckMeals(string job,string order,QuestCatalog trial)
     Need(Active().Seq==255 && Active().Counters["UI8BH"]==1,"hospital meal");
     No(s.QuestComplete(Op(),id,hospital,0),"hospital before trade");
     Yes(s.QuestHandOver(Op(),id,hospital),"hospital handover");
-    Yes(s.QuestComplete(Op(),id,hospital,order[0]=='a'?0:1),"hospital reward");
-    s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),69405,1006461),"Cid offer");
+    s=CheckedReport(s,trial,id,hospital,order[0]=='a'?0:1,"hospital reward",resume);
+    s=Reopen(true);
+    RouteOffer(s,job,trial,69405,1006461,"Cid offer",resume);
     for(int i=1;i<=3;i++)
     {
-        var e=s.QuestKill(Op(),114).Single(x=>x.Quest==69405);
+        QuestEntry e;
+        if(resume==null) e=s.QuestKill(Op(),114).Single(x=>x.Quest==69405);
+        else
+        {
+            var iceHost=new QuestHost(s,_=>Op(),_=>{});
+            ForestFight(s,job,132,114,(_,_)=>iceHost,false,155,i-1);
+            s=Reopen();
+            e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==69405);
+        }
         Need(e.Seq==(i==3?255:1) && e.Counters["UI8BH"]==i,"ice sprite collection");
     }
+    if(resume!=null) Console.WriteLine($"PASS ice {job} {order} zone=155 kills=3 saved=3");
     No(s.QuestComplete(Op(),69405,1006461,-1),"Cid before trade");
     Yes(s.QuestHandOver(Op(),69405,1006461),"Cid trade");
-    Yes(s.QuestComplete(Op(),69405,1006461,-1),"Cid reward");
-    RouteLevel(s,job,40);
-    Yes(s.QuestAccept(Op(),66474,1006461),"inquisitor offer");
+    s=CheckedReport(s,trial,69405,1006461,-1,"Cid reward",resume);
+    if(resume==null) RouteLevel(s,job,40);
+    RouteOffer(s,job,trial,66474,1006461,"inquisitor offer",resume);
     var targets=new[]{1006466,1006441,1006448,1007585};
     var visits=order.Select(ch=>targets["agm".IndexOf(ch)]).ToList();
     visits.Insert(job=="GLA"?0:job=="THM"?2:3,targets[3]);
@@ -2833,11 +2856,11 @@ void CheckMeals(string job,string order,QuestCatalog trial)
     {
         No(s.QuestComplete(Op(),66474,1006467,-1),"inquisitor early report");
         Yes(s.QuestTalk(Op(),66474,npc),"inquisitor talk");
-        s=Fresh(job,plain,oldTable,true);
+        s=Reopen(true);
         No(s.QuestTalk(Op(),66474,npc),"inquisitor repeat");
     }
-    Yes(s.QuestComplete(Op(),66474,1006467,-1),"inquisitor report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66474),"inquisitor persisted");
+    s=CheckedReport(s,trial,66474,1006467,-1,"inquisitor report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66474),"inquisitor persisted");
 }
 
 void CheckGuardian(string job,string order,QuestCatalog trial)
@@ -6325,6 +6348,8 @@ void ForestFight(RunService s,string job,int basis,int name,
     var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
     Need(matches.Length>0,"no grounded forest target "+name);
     if(zone==139) Need(matches.Length>=3,"not enough grounded coeurls");
+    if(zone==155 && basis==132 && name==114)
+        Need(matches.Take(3).Select(m=>m.InstanceId).Distinct().Count()==3,"three distinct grounded ice sprites");
     if(zone==137 && name==396)
         Need(matches.Take(5).Select(m=>m.InstanceId).Distinct().Count()==5,"five distinct grounded swarms");
     var target=matches[position%matches.Length];
@@ -6475,7 +6500,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
         Need(!rejected.Accepted && rejected.Reason=="wrong-bnpcname","cargo missing identity "+row);
         Need(!host.OnEnemyDefeated(1988,"wrong-name",mob.Id).Any(),"cargo wrong identity "+row);
     }
-    else if(q is not (66446 or 66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
+    else if(q is not (66463 or 66475 or 66446 or 66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
     {
         No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
         Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
@@ -16943,7 +16968,7 @@ try
             CheckRosaries(job,order,clueTrial);
             CheckInquest(job,order,inquestTrial,bindings);
             CheckMeals(job,order,mealsTrial);
-            CheckSnow(job,order,snowTrial);
+            CheckSnow(job,order,snowTrial,companyRanges);
             CheckLetter(job,order,snowLetterTrial);
             CheckDragonTrial(job,order,dragonTrial,bindings);
             CheckStone11(job,order,stone11Trial);
