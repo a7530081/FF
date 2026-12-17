@@ -6,6 +6,7 @@ from types import SimpleNamespace
 sys.path.insert(0,'work/original-client-run')
 import event_flow as ev
 import bridge_front as bf
+import arr_profile as arr
 
 def probe():
     rows=json.loads(Path('work/codex/takeover3/arr-status/arr-quest-status-v3.json').read_bytes())['quests']
@@ -13,46 +14,16 @@ def probe():
     base=dict(re.findall(r'(?im)^set (OF_\w+)=(.*)$',cmd))
     live=dict(re.findall(r'(?im)^\s+set "(OF_\w+)=(.*)"$',cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (')[1].split(')')[0]))
     base['OF_DUTY_WIRE']=re.search(r'if not defined OF_DUTY_WIRE set OF_DUTY_WIRE=(.*)',cmd)[1]
-    configs={'default':{},'uldah':live,'limsa':{'OF_QUEST_TRIAL':'65643','OF_QB35':'1','OF_QUEST_EOBJ':'1'}}
-    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665,65913,65915,65917,65923,65697,65983,65985,66043', OF_QB12='1', OF_ROOM_WARP='1', OF_QB14='1', OF_QUEST_EVENT_ENEMIES='1', OF_QB11='1', OF_QUEST_EOBJ='1',
-                                      OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_REPORT_TRADE='1')
-    configs['limsa-acn'] = dict(configs['limsa'], OF_QUEST_TRIAL='65645,65643')
-    configs['limsa-rescue'] = dict(configs['limsa-acn'], OF_QUEST_TRIAL='65643,65645,66002,66003',
-        OF_QUEST_EMOTE='1', OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_ALLOW_HANDOVER='1',
-        OF_QUEST_REPORT_TRADE='1', OF_QUEST_VARS='1', OF_SCENES_NEW='1')
-    configs['limsa-qb29'] = dict(configs['limsa-rescue'], OF_QUEST_TRIAL='65643,65645,66002,66003,66005,65938',
-        OF_QUEST_BATTLE='instance', OF_DUTY='1', OF_QB_PROMPT='1', OF_QUEST_EVENT_ENEMIES='1')
-    configs['limsa-light'] = dict(configs['limsa-qb29'], OF_QUEST_TRIAL='65643,65645,66002,66003,66005,65938,65939,65951,65949')
-    configs['limsa-ship'] = dict(configs['limsa-light'], OF_QUEST_SHIP_PARTS='1')
-    configs['limsa-qb24'] = dict(configs['limsa-ship'], OF_QB24='1',
-        OF_QUEST_TRIAL=configs['limsa-ship']['OF_QUEST_TRIAL']+',65950')
-    configs['limsa-qb36'] = dict(configs['limsa-qb24'], OF_QB36='1',
-        OF_QUEST_TRIAL=configs['limsa-qb24']['OF_QUEST_TRIAL']+',66080')
-    configs['limsa-dinner'] = dict(configs['limsa-qb36'], OF_ROOM_WARP='1',
-        OF_QUEST_TRIAL=configs['limsa-qb36']['OF_QUEST_TRIAL']+',66081')
-    configs['limsa-envoy'] = dict(configs['limsa-dinner'],
-        OF_QUEST_TRIAL=configs['limsa-dinner']['OF_QUEST_TRIAL']+',66082')
-    configs['uldah-ore'] = dict(live, OF_QUEST_TRIAL='66207,65843', OF_SCENES_NEW='1',
-        OF_QUEST_VARS='1', OF_QUEST_EOBJ='1', OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_EVENT_ENEMIES='1')
+    configs=arr.offer_presets()
+    assert {k:v for k,v in live.items() if v and base.get(k)!=v}==configs['uldah'], 'review the live Ul\'dah switch set'
+    for name in arr.PROFILES:
+        merged={**base,**configs[name],arr.SELECTOR:name}
+        arr.validate(merged,expected_profile=name)
+        assert merged=={**base,**arr.resolve({**base,arr.SELECTOR:name})}, name
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
     expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
               ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('gridania','gridania'):(11,65913), ('limsa','limsa'):(6,66002)}
-    configs['uldah-cookie'] = dict(configs['uldah-ore'], OF_QUEST_TRIAL='66207,65843,65856',
-        OF_QB18_TRIAL='1', OF_QUEST_VARS_SEED='1', OF_QUEST_TRADE_MULTI='1', OF_QUEST_ALLOW_HANDOVER='1')
-    configs['uldah-stone'] = dict(configs['uldah-cookie'], OF_QUEST_TRIAL='66207,65843,65856,66039',
-        OF_QUEST_REPORT_TRADE='1')
-    configs['uldah-baron'] = dict(configs['uldah-stone'], OF_QUEST_TRIAL='66207,65843,65856,66039,69389')
-    configs['uldah-captain'] = dict(configs['uldah-baron'], OF_QUEST_TRIAL='66207,65843,65856,66039,69389,65872',
-        OF_QB39='1')
-    configs['uldah-envoy'] = dict(configs['uldah-captain'],
-        OF_QUEST_TRIAL='66207,65843,65856,66039,69389,65872,66087,66088,66064', OF_QB38='1', OF_ROOM_WARP='1')
-    for city,origin in [('uldah','uldah-envoy'),('limsa','limsa-envoy'),('gridania','gridania-forest')]:
-        configs[city+'-sastasha']=dict(configs[origin],OF_QUEST_TRIAL=configs[origin]['OF_QUEST_TRIAL']+',65781',
-                                       OF_DUTY_COMBAT='1',OF_DUTY='1')
-        sea=configs[city+'-sastasha']
-        configs[city+'-tamtara']=dict(sea,OF_QUEST_TRIAL=sea['OF_QUEST_TRIAL']+',66213')
-        forest=configs[city+'-tamtara']
-        configs[city+'-copperbell']=dict(forest,OF_QUEST_TRIAL=forest['OF_QUEST_TRIAL']+',66196',OF_QB44='1')
+    for city in ('uldah','limsa','gridania'):
         mine=configs[city+'-copperbell']
         configs[city+'-recovery']=dict(mine,OF_QUEST_TRIAL=mine['OF_QUEST_TRIAL']+',66154',OF_QUEST_EVENT_ENEMIES='1',
             OF_QUEST_REPORT_TRADE='1',OF_QUEST_ALLOW_HANDOVER='1',OF_QUEST_TRADE_MULTI='1',OF_QUEST_VARS='1')
