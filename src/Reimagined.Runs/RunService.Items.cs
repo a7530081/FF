@@ -240,9 +240,11 @@ public sealed partial class RunService
     public string? WeaponClassChangeTarget(Operation operation, InventoryRequest request, bool safeReceipt = false)
     {
         var payload = new { kind = safeReceipt ? "class-change-probe-v2" : "class-change-probe", operation.CharacterId, request };
-        if (!safeReceipt) return store.Mutate(operation, payload, Probe);
-        // SaveStore rejects null receipts. The empty string is never a job id.
-        var job = store.Mutate(operation, payload, state => Probe(state) ?? string.Empty);
+        // Both operation kinds need a non-null receipt. Old-style probes may already
+        // have persisted JSON null before the caller saw an exception. Their own
+        // matching receipt alone can be replayed as an empty (non-job) sentinel.
+        var job = store.MutateCompatible(operation, payload, state => Probe(state) ?? string.Empty,
+            legacyNullResult: safeReceipt ? null : static () => string.Empty);
         return job.Length == 0 ? null : job;
 
         string? Probe(SaveState state)

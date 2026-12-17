@@ -90,47 +90,65 @@ internal sealed class SaveStore : IDisposable
         }
     }
 
-    public T Mutate<T>(Operation operation, object payload, Func<SaveState, T> update)
+    private static string PayloadHash(object payload) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload, Json.Options))));
+
+    public T Mutate<T>(Operation operation, object payload, Func<SaveState, T> update) =>
+        MutateCompatible(operation, payload, update);
+
+    internal T MutateCompatible<T>(Operation operation, object payload, Func<SaveState, T> update,
+        object? legacyReplayPayload = null, Func<T>? legacyNullResult = null)
     {
         if (string.IsNullOrWhiteSpace(operation.Id) || operation.Id.Length > 128 ||
             string.IsNullOrWhiteSpace(operation.OwnerId) || string.IsNullOrWhiteSpace(operation.CharacterId))
             throw new RuleException("invalid-operation", "An operation needs a bounded ID, owner and character.");
         var key = operation.OwnerId + "\0" + operation.Id;
         // Same hash as every earlier save so pre-existing receipts still bind their payloads.
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload, Json.Options))));
+        var hash = PayloadHash(payload);
+        T Reuse(SaveState current, Receipt stored)
+        {
+            // Only old receipts may use the old shape. Never write the legacy hash for new operations.
+            var match = hash;
+            if (stored.PayloadHash != hash && legacyReplayPayload != null) match = PayloadHash(legacyReplayPayload);
+            if (stored.PayloadHash == match && stored.ResultJson == "null" && legacyNullResult != null)
+                return legacyNullResult();
+            return Replay<T>(current, operation, stored, match);
+        }
         if (mode == SaveMode.WriteThrough)
         {
             using var gate = AcquireLock();
             var loaded = Load(out _);
-            if (loaded.Receipts.TryGetValue(key, out var stored)) return Replay<T>(loaded, operation, stored, hash);
+            if (loaded.Receipts.TryGetValue(key, out var stored)) return Reuse(loaded, stored);
             var runBefore = loaded.Careers.GetValueOrDefault(operation.CharacterId)?.ActiveRunId;
             var careerExisted = loaded.Careers.ContainsKey(operation.CharacterId);
             var result = update(loaded);
-            var resultJson = Commit(loaded, operation, key, hash, result, runBefore, careerExisted, null);
+            var detached = Commit(loaded, operation, key, hash, result, runBefore, careerExisted, null);
             Persist(loaded);
-            return Deserialize<T>(resultJson);
+            return detached;
         }
         lock (sync)
         {
             ThrowIfClosed();
-            if (state.Receipts.TryGetValue(key, out var stored)) return Replay<T>(state, operation, stored, hash);
+            if (state.Receipts.TryGetValue(key, out var stored)) return Reuse(state, stored);
             var characterId = operation.CharacterId;
             var careerBefore = careerJson.GetValueOrDefault(characterId);
             var runBefore = state.Careers.GetValueOrDefault(characterId)?.ActiveRunId;
-            T result;
-            try { result = update(state); }
+            T detached;
+            try
+            {
+                var result = update(state);
+                detached = Commit(state, operation, key, hash, result, runBefore, careerBefore is not null, receiptsByCharacter);
+            }
             catch
             {
                 Rollback(characterId, careerBefore, runBefore);
                 if (VerifyFragments) Verify("rollback of " + operation.Id);
                 throw;
             }
-            var resultJson = Commit(state, operation, key, hash, result, runBefore, careerBefore is not null, receiptsByCharacter);
-            RefreshFragments(characterId, runBefore);
             if (VerifyFragments) Verify("commit of " + operation.Id);
             dirty = true;
             Monitor.PulseAll(sync);
-            return Deserialize<T>(resultJson);
+            return detached;
         }
     }
 
@@ -155,16 +173,17 @@ internal sealed class SaveStore : IDisposable
             ThrowIfClosed();
             var careerBefore = careerJson.GetValueOrDefault(characterId);
             var runBefore = state.Careers.GetValueOrDefault(characterId)?.ActiveRunId;
-            bool changed;
-            try { changed = update(state); }
+            try
+            {
+                if (!update(state)) return false;
+                RefreshFragments(characterId, runBefore);
+            }
             catch
             {
                 Rollback(characterId, careerBefore, runBefore);
                 throw;
             }
-            if (!changed) return false;
             state.Revision++;
-            RefreshFragments(characterId, runBefore);
             if (VerifyFragments) Verify("untracked update of " + characterId);
             dirty = true;
             Monitor.PulseAll(sync);
@@ -240,23 +259,30 @@ internal sealed class SaveStore : IDisposable
         throw new InvalidDataException("Stored operation receipt has no result.");
     }
 
-    /// <summary>Records a successful update: revision, reconciliation, receipt and retention. Returns the result JSON.</summary>
-    private string Commit<T>(SaveState target, Operation operation, string key, string hash, T result, string? runBefore,
+    /// <summary>Validate the detached result and changed fragments before publishing any new receipt or revision.</summary>
+    private T Commit<T>(SaveState target, Operation operation, string key, string hash, T result, string? runBefore,
         bool careerExisted, Dictionary<string, List<string>>? index)
     {
-        target.Revision++;
         var resultJson = JsonSerializer.Serialize(result, Compact);
+        var detached = Deserialize<T>(resultJson);
+        var revision = checked(target.Revision + 1);
         // Previously every load reconciled every career before use; a career only changes through its own operations.
         if (target.Careers.TryGetValue(operation.CharacterId, out var career)) reconcileCareer(career);
-        var receipt = new Receipt(hash, resultJson, operation.CharacterId, runBefore ?? career?.ActiveRunId, target.Revision,
+        var receipt = new Receipt(hash, resultJson, operation.CharacterId, runBefore ?? career?.ActiveRunId, revision,
             result is CharacterView ? "view" : result is Settlement ? "settlement" : null, careerExisted ? null : true);
+        if (mode == SaveMode.Deferred)
+        {
+            var receiptBytes = JsonSerializer.SerializeToUtf8Bytes(receipt, Compact);
+            RefreshFragments(operation.CharacterId, runBefore);
+            receiptJson[key] = receiptBytes;
+        }
+        target.Revision = revision;
         target.Receipts.Add(key, receipt);
-        if (mode == SaveMode.Deferred) receiptJson[key] = JsonSerializer.SerializeToUtf8Bytes(receipt, Compact);
         var keys = index is null ? CharacterReceipts(target, operation.CharacterId) : Index(index, operation.CharacterId);
         if (index is not null) keys.Add(key);
         var activeChanged = runBefore != career?.ActiveRunId;
         ApplyRetention(target, keys, career?.ActiveRunId, sweep: index is null || activeChanged);
-        return resultJson;
+        return detached;
     }
 
     /// <summary>
@@ -565,24 +591,36 @@ internal sealed class SaveStore : IDisposable
 
     private void RefreshFragments(string characterId, string? runBefore)
     {
-        if (state.Careers.TryGetValue(characterId, out var career))
+        // Until all serialization succeeds the old fragments must still be usable by Rollback.
+        // The common path stages one career and, at most, its current run. Extra entries are
+        // rare and allocated only for insertions, never by copying the entire save.
+        state.Careers.TryGetValue(characterId, out var career);
+        var careerBytes = career == null ? null : JsonSerializer.SerializeToUtf8Bytes(career, Compact);
+        var active = career?.ActiveRunId;
+        var currentBytes = active != null && state.Runs.TryGetValue(active, out var current)
+            ? JsonSerializer.SerializeToUtf8Bytes(current, Compact) : null;
+        var oldBytes = runBefore != null && runBefore != active && state.Runs.TryGetValue(runBefore, out var previous)
+            ? JsonSerializer.SerializeToUtf8Bytes(previous, Compact) : null;
+
+        List<(SortedDictionary<string, byte[]> Map, string Key, byte[] Bytes)>? additions = null;
+        void StageNew<T>(SortedDictionary<string, T> live, SortedDictionary<string, byte[]> committed,
+            string? first = null, string? second = null)
         {
-            careerJson[characterId] = JsonSerializer.SerializeToUtf8Bytes(career, Compact);
-            if (career.ActiveRunId is { } active && state.Runs.TryGetValue(active, out var current))
-                runJson[active] = JsonSerializer.SerializeToUtf8Bytes(current, Compact);
+            if (live.Count == committed.Count) return;
+            foreach (var (id, value) in live)
+                if (id != first && id != second && !committed.ContainsKey(id))
+                    (additions ??= []).Add((committed, id, JsonSerializer.SerializeToUtf8Bytes(value, Compact)));
         }
-        else careerJson.Remove(characterId);
-        if (runBefore is not null && state.Runs.TryGetValue(runBefore, out var previous))
-            runJson[runBefore] = JsonSerializer.SerializeToUtf8Bytes(previous, Compact);
-        if (runBefore is not null && state.Settlements.TryGetValue(runBefore, out var settlement) && !settlementJson.ContainsKey(runBefore))
-            settlementJson[runBefore] = JsonSerializer.SerializeToUtf8Bytes(settlement, Compact);
-        // Defensive: any other added entry (none of the current operations add one) is captured as well.
-        if (state.Runs.Count != runJson.Count)
-            foreach (var (id, run) in state.Runs) if (!runJson.ContainsKey(id)) runJson[id] = JsonSerializer.SerializeToUtf8Bytes(run, Compact);
-        if (state.Settlements.Count != settlementJson.Count)
-            foreach (var (id, value) in state.Settlements) if (!settlementJson.ContainsKey(id)) settlementJson[id] = JsonSerializer.SerializeToUtf8Bytes(value, Compact);
-        if (state.Careers.Count != careerJson.Count)
-            foreach (var (id, value) in state.Careers) if (!careerJson.ContainsKey(id)) careerJson[id] = JsonSerializer.SerializeToUtf8Bytes(value, Compact);
+        StageNew(state.Careers, careerJson, characterId);
+        StageNew(state.Runs, runJson, active, runBefore);
+        StageNew(state.Settlements, settlementJson);
+
+        if (careerBytes == null) careerJson.Remove(characterId);
+        else careerJson[characterId] = careerBytes;
+        if (currentBytes != null) runJson[active!] = currentBytes;
+        if (oldBytes != null) runJson[runBefore!] = oldBytes;
+        if (additions != null)
+            foreach (var (map, id, bytes) in additions) map[id] = bytes;
     }
 
     private void Verify(string when)

@@ -49,14 +49,18 @@ public sealed partial class RunService
     });
 
     /// <summary>Keep the walked position (the front reports it; the host throttles). Does not change the territory.</summary>
-    public TravelOutcome TravelMove(Operation operation, double x, double y, double z, double facing) => store.Mutate(operation, new { kind = "travel-move", operation.CharacterId, x, y, z }, state =>
+    public TravelOutcome TravelMove(Operation operation, double x, double y, double z, double facing)
     {
-        var career = Own(state, operation);
-        var at = career.TownLocation;
-        if (at is null) return TravelOutcome.No("move", "no-location");
-        career.TownLocation = at with { X = Math.Round(x, 3), Y = Math.Round(y, 3), Z = Math.Round(z, 3), Facing = Math.Round(facing, 4) };
-        return Fill("move", career, TravelOf(career), TCat());
-    });
+        if (!FinitePosition(x, y, z, facing)) return TravelOutcome.No("move", "invalid-location");
+        return store.MutateCompatible(operation, new { kind = "travel-move", operation.CharacterId, x, y, z, facing }, state =>
+        {
+            var career = Own(state, operation);
+            var at = career.TownLocation;
+            if (at is null) return TravelOutcome.No("move", "no-location");
+            career.TownLocation = at with { X = Math.Round(x, 3), Y = Math.Round(y, 3), Z = Math.Round(z, 3), Facing = Math.Round(facing, 4) };
+            return Fill("move", career, TravelOf(career), TCat());
+        }, legacyReplayPayload: new { kind = "travel-move", operation.CharacterId, x, y, z });
+    }
 
     private static void Place(Career c, int territory, double[] pos, double facing) =>
         c.TownLocation = new TownLocation(territory, Math.Round(pos[0], 3), Math.Round(pos[1], 3), Math.Round(pos[2], 3), Math.Round(facing, 4));

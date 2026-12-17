@@ -3,6 +3,15 @@ namespace Reimagined.Runs;
 /// <summary>Travel between territories (teleport, warp): the fare and the new location are one receipted mutation.</summary>
 public sealed partial class RunService
 {
+    private static bool FinitePosition(double x, double y, double z, double facing) =>
+        double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z) && double.IsFinite(facing);
+
+    private static void ValidateTownLocation(TownLocation? location)
+    {
+        if (location is null || !FinitePosition(location.X, location.Y, location.Z, location.Facing))
+            throw Error("invalid-location");
+    }
+
     /// <summary>
     /// Charge <paramref name="fee"/> gil and move the stored location to <paramref name="destination"/> in one operation
     /// (a replayed request id returns the stored result and never charges twice). Refused when gil is short or during a
@@ -15,6 +24,7 @@ public sealed partial class RunService
             var career = Own(state, operation);
             RequireOutsideRunOrField(state, career);
             if (fee < 0) throw Error("invalid-fee");
+            ValidateTownLocation(destination);
             if (career.Gil < fee) throw new RuleException("travel-insufficient-gil", $"金幣不足：需要 {fee} Gil，目前 {career.Gil} Gil。");
             career.Gil -= fee;
             career.TownLocation = destination;
@@ -30,6 +40,7 @@ public sealed partial class RunService
         {
             var career = Own(state, operation);
             if (fee < 0) throw Error("invalid-fee");
+            if (previous != null) ValidateTownLocation(previous);
             career.Gil = checked(career.Gil + fee);
             career.TownLocation = previous;
             return View(state, career);

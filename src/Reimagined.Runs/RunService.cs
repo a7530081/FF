@@ -166,6 +166,7 @@ public sealed partial class RunService : IDisposable
         store.UpdateUntracked(characterId, state =>
         {
             var career = Own(state, ownerId, characterId);
+            ValidateTownLocation(location);
             if (career.ActiveRunId is not null && !InFieldRun(state, career) || career.TownLocation == location) return false;
             career.TownLocation = location;
             return true;

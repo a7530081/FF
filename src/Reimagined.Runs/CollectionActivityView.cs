@@ -1,6 +1,6 @@
 namespace Reimagined.Runs;
 
-public sealed record CollectionView(int Level, IReadOnlySet<int> UnlockLinks, IReadOnlyList<int> SongRows,
+public sealed record CollectionView(int Level, HashSet<int> UnlockLinks, IReadOnlyList<int> SongRows,
     IReadOnlyDictionary<int, int> RewardEmotes);
 
 public sealed partial class RunService
@@ -44,6 +44,12 @@ public sealed partial class RunService
     public CollectionView ReadCollection(Operation operation) => store.Read(state =>
     {
         var career = Own(state, operation);
+        return new CollectionView(Level(career, career.SelectedJobId),
+            career.ClientStore?.UnlockLinks.ToHashSet() ?? [], career.ClientStore?.Orchestrion.ToArray() ?? [], QuestEmotes(career));
+    });
+
+    private Dictionary<int, int> QuestEmotes(Career career)
+    {
         var rewards = new Dictionary<int, int>();
         if (career.ClientQuests is { } log && questRules is { } rules)
         {
@@ -56,7 +62,6 @@ public sealed partial class RunService
                 rewards.Add(emote, link);
             }
         }
-        return new CollectionView(Level(career, career.SelectedJobId),
-            career.ClientStore?.UnlockLinks.ToHashSet() ?? [], career.ClientStore?.Orchestrion.ToArray() ?? [], rewards);
-    });
+        return rewards;
+    }
 }
