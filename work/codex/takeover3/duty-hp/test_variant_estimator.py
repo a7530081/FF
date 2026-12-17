@@ -51,13 +51,13 @@ class VariantChecks(unittest.TestCase):
     def test_current_snapshot(self):
         report = analyze(*load())
         self.assertEqual((report["populated_duties"], len(report["missing_maps"])), (13, 10))
-        self.assertEqual((report["known"], report["missing"], report["without_identity_peer"]), (295, 535, 527))
+        self.assertEqual((report["known"], report["missing"], report["without_identity_peer"]), (325, 505, 497))
         self.assertEqual(report["failures"], [])
-        for mode, effective in (("site", 121), ("pack", 37)):
+        for mode, effective in (("site", 138), ("pack", 39)):
             fold = report["validation"][mode]
-            self.assertEqual((fold["total"], fold["effective"], fold["correct"]), (295, effective, effective))
+            self.assertEqual((fold["total"], fold["effective"], fold["correct"]), (325, effective, effective))
             self.assertEqual(fold["multi_source"], 0)
-            self.assertEqual(fold["no_peer"] + fold["different_behavior"] + effective, 295)
+            self.assertEqual(fold["no_peer"] + fold["different_behavior"] + effective, 325)
             by_site = {r["site"]: r[mode + "_fold"] for r in report["candidates"]}
             self.assertEqual(len(by_site), 8)
             for site in range(3425506, 3425511):

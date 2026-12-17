@@ -56,7 +56,7 @@ class TestStrength(unittest.TestCase):
             self.assertEqual(s["placements"], s["fallback"] + s["covered"])
             self.assertEqual(sum(s["sources"].values()), s["placements"])
             self.assertEqual(s["sources"]["layout"], 92)
-            self.assertEqual(s["sources"]["reference"], 203 if sim["options"]["reference"] else 0)
+            self.assertEqual(s["sources"]["reference"], 233 if sim["options"]["reference"] else 0)
             self.assertEqual(s["sources"]["estimate"], int(sim["options"]["estimates"]))  # 1036 only
             self.assertEqual(s["placements"], 830)
             for row in sim["zones"].values():
@@ -75,7 +75,7 @@ class TestStrength(unittest.TestCase):
         self.assertEqual(off,duty.compare(historical=True,duties=True))
         hist = duty.compare(True, True, True, True)
         self.assertEqual(hist["summary"]["sources"]["historical"], 5)
-        self.assertEqual(hist["summary"]["covered"], 301)
+        self.assertEqual(hist["summary"]["covered"], 331)
         self.assertEqual(hist["summary"]["unmatched"],0)
         self.assertFalse(hist["options"]["issues"])
         known = {3446839: ((259,444,24),22123,"reference")}
@@ -176,7 +176,7 @@ class TestStrength(unittest.TestCase):
         hold["territory"] = 1040
         changed = self.simulate(profile)
         self.assertEqual(changed["summary"]["sources"]["historical"], 1)
-        self.assertEqual(changed["summary"]["sources"]["reference"], 203)
+        self.assertEqual(changed["summary"]["sources"]["reference"], 233)
         self.assertEqual(changed["zones"]["encounters/1040.json"]["sources"]["historical"], 0)
         self.assertEqual(list(changed["options"]["issues"]), ["encounters/1040.json"])
         # A bad hold list is a base profile failure, not an empty list.
