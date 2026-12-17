@@ -506,7 +506,7 @@ internal static class DutyReferenceChecks
         Require(missingGroups.Count==unavailableGroups.Count && unavailableGroups.SetEquals(missingGroups),
             "review unavailable groups "+string.Join(",",missingGroups));
         Require(changed+skipped==profile.GetProperty("rows").GetArrayLength() && unavailable.Count==0 &&
-            groupCount+missingGroups.Count==160 && estimated==1 && profile.GetProperty("modelRows").GetArrayLength()==1,"reference or model coverage");
+            groupCount+missingGroups.Count==170 && estimated==1 && profile.GetProperty("modelRows").GetArrayLength()==1,"reference or model coverage");
         Console.WriteLine($"PASS duty HP comparisons changed={changed} unchanged={unchanged} unavailable={skipped} opt-in-estimates={estimated} grouped={groupCount} grouped-unavailable={missingGroups.Count} version-held=1");
     }
 }

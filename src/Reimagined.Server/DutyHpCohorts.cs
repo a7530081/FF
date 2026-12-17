@@ -12,7 +12,7 @@ internal static class DutyHpCohorts
 {
     internal const string Rule = "duty-hp-cohorts-v1";
     internal const string FileName = "duty-hp-cohorts.json";
-    private const string Reviewed = "E41CF0B9FE712CCB4F70FE41820A5F28BE9F7E5059E6F35C57ED2603E9C1B5A1";
+    private const string Reviewed = "5C1A3965A7DA7E0F0F25FBCE0E1DB65F49DB6FE304BFC42652F3A1D7B6917E1B";
 
     private static void Require(bool ok, string reason)
     {

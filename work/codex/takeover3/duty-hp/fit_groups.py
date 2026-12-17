@@ -10,6 +10,8 @@ import hashlib
 import json
 from statistics import median
 
+import pack_peers
+
 from check_references import DATA, PROFILE, SPAWNS, read, verify
 
 TARGET = SPAWNS / 'duty-hp-cohorts.json'
@@ -20,6 +22,8 @@ SOURCES = {
     "toto": BASE + "Final_Fantasy_XIV_enemies/Seedkin",
     "manor": BASE + "Final_Fantasy_XIV_enemies/Ashkin",
     "sable": "https://ffxiv.gamerescape.com/wiki/Sable_Back",
+    "violet": "https://ffxiv.gamerescape.com/wiki/Violet_Back",
+    "seedkin": BASE + "Final_Fantasy_XIV_enemies/Seedkin",
     "machines": BASE + "Final_Fantasy_XIV_enemies/Forgekin",
     "hounds": BASE + "Final_Fantasy_XIV_enemies/Beastkin",
     "mages": BASE + "Final_Fantasy_XIV_enemies/Disciples_of_Magic",
@@ -124,6 +128,21 @@ def compile_table():
     # Name 1296 has the same translated display text. Do not match it.
     add(1041,1282,425,1,702,'encounter','sable',
         'Single Runstop Frontblock add listing and adjacent group. Not base 1050 in the ordinary lane.',role='add')
+
+    # Shared packs are evidence for a tier, not observations of every spawn.
+    raw, _, _ = pack_peers.hp.load(ref)
+    match = pack_peers.scenario(raw, 1041, 32, 1289, 1043)
+    require(match == (2258, [1287, 1288], 3, 6), 'review 1289 pack donors')
+    add(1041,1289,1043,9,match[0],'encounter','seedkin',
+        'Two ordinary names 1287 (Beastkin) and 1288 (Seedkin) agree in three of six packs. Estimate by name and base, not a per-site measurement.')
+    blue = [r for r in ref['rows'] if r['territory']==1041 and r['name']==1281 and r['role']=='add']
+    require([(r['instance'],r['base'],r['hp']) for r in blue]==[(4102260,424,702)], 'changed 1281 add')
+    birds = [p for name,b,p in ambient[1041].values() if (name,b) in ((1281,424),(1282,425),(1283,426))]
+    require(len(birds)==3 and all(p['x_arr']['packId']=='1041:legacy:pack002' and p['level']==32
+        and abs(p['position'][2]+25.5)<0.25 for p in birds), 'split add pack')
+    add(1041,1283,426,1,702,'encounter','violet',
+        'Violet Back 702-3360. This pack contains the 702 Blue Back in the first arena. Select lower add endpoint only.',
+        role='add',ids={4102276})
 
     # 6.1 changed these duties. Body IDs refer to contemporary observations in
     # the local duty file. A legacy coordinate is NOT an observed numeric HP.
