@@ -126,11 +126,11 @@ public sealed partial class CombatWorld
         Emit("actor-downed", actor.Id, null, null, 0, 0, instance);
     }
 
-    private int MitigatedDamage(ActorState actor,int amount,long? at=null,string? damageKind=null)
+    private int MitigatedDamage(ActorState actor,int amount,long? at=null,string? damageKind=null,bool basedOnMaxHp=false)
     {
         var armor=damageKind switch {"physical"=>actor.ArmorMultiplier*actor.PhysicalTaken,"magical"=>actor.MagicArmorMultiplier*actor.MagicalTaken,
             _=>(actor.ArmorMultiplier*actor.PhysicalTaken+actor.MagicArmorMultiplier*actor.MagicalTaken)*.5};
-        return (int)Math.Ceiling(amount*actor.HealthScale*armor*(actor.MitigationUntil>(at ?? Tick) ? 1-actor.DamageReduction : 1)*IncomingStatusFactor(actor,at ?? Tick));
+        return (int)Math.Ceiling(amount*(basedOnMaxHp ? 1 : actor.HealthScale)*armor*(actor.MitigationUntil>(at ?? Tick) ? 1-actor.DamageReduction : 1)*IncomingStatusFactor(actor,at ?? Tick));
     }
 
     private void UpdatePoisons(ActorState actor)

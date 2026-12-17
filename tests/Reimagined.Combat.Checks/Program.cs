@@ -1039,6 +1039,35 @@ Check("boss_telegraph_and_player_movement_resolve_spatially", () =>
     Require(events.Length == 2 && events.All(item => item.AttackFootprint == footprint && item.PresentationId == "ground-pulse"),
         "Warning and release did not preserve the same authoritative footprint and presentation ID.");
 });
+Check("monster_percentage_damage_uses_actual_hp_once_and_fixed_damage_keeps_scaling", () =>
+{
+    int Hit(int hp, int reference, double percent)
+    {
+        var attack = new EnemyAttackDefinition("test-auto","single",0.01,12,Damage:percent>0?0:100,
+            RecoverySeconds:3,TargetsPlayerPosition:false,ActionId:870,IsAuto:true,DamagePercent:percent);
+        var world = new CombatWorld(catalog, Dummy(attacks:[attack]));
+        world.AddActor("player", Run(), new CombatPoint(0,0));
+        world.SetAutoCast("player",false);
+        Require(world.SetRealMaxHealth("player",hp,reference),"HP fixture");
+        world.Advance(180);
+        return world.Snapshot().Events.First(e=>e.Kind=="enemy-hit" && e.SourceActionId==870).Amount;
+    }
+    var scale=CombatWorld.MobDamageScale;
+    try
+    {
+        CombatWorld.MobDamageScale=1;
+        foreach(var hp in new[]{250,1000,2000})
+        {
+            int amount=Hit(hp,hp,20);
+            Require(amount==hp/5,$"20 percent of {hp} yielded {amount}");
+        }
+        Require(Hit(1000,250,20)==200,"reference HP changed a percent hit");
+        Require(Hit(1000,250,0)*4==Hit(1000,1000,0),"fixed hit lost reference scaling");
+        CombatWorld.MobDamageScale=0.5;
+        Require(Hit(1000,250,20)==100,"mob scale applied incorrectly");
+    }
+    finally { CombatWorld.MobDamageScale=scale; }
+});
 Check("e25_monster_kit_cooldown_cast_dodge_percent_damage_and_status", () =>
 {
     // E25 original-front-monster-skills-v1: auto fallback, a cast cone with a TC action id and a cooldown, % of max HP, stun status

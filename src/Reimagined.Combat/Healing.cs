@@ -58,10 +58,8 @@ public sealed partial class CombatWorld
             if(enemy.Health<=0 || enemy.Telegraph is not {} warning || enemy.PendingAttack is not {} attack) continue;
             var at=Math.Max(warning.ResolvesAt,Math.Max(enemy.SleepUntil,enemy.FrozenUntil));
             if(at>end || !(warning.Shape=="single" ? enemy.AttackTargetId==patient.Id : InTelegraph(ExpectedPosition(patient,at),warning))) continue;
-            var damage=enemy.AddleUntil>at?(int)Math.Ceiling(attack.Damage*(attack.DamageKind=="magical"?.9:.95)):attack.Damage;
-            if(enemy.ReprisalUntil>at) damage=(int)Math.Ceiling(damage*ReprisalFactor);
-            if (catalog.RoleActionsLoaded) damage = RoleActionOutgoing(enemy, attack.DamageKind, damage, at);
-            AddDamage(at,1,damage,attack.DamageKind);
+            var damage=IncomingAttack(enemy,patient,attack,at);
+            if(damage>0) events.Add(new(at,1,-damage));
         }
         foreach(var poison in patient.Poisons.Values)
             for(var at=poison.NextTickAt;at<=Math.Min(end,poison.ExpiresAt);at+=Math.Max(1,Seconds(poison.Definition.TickSeconds)))

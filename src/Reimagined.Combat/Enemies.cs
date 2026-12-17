@@ -46,12 +46,7 @@ public sealed partial class CombatWorld
             {
                 if (actor.Health <= 0 || !(warning.Shape=="single" ? actor==targetAtImpact : InTelegraph(actor.Position,warning))) continue;
                 hitIds.Add(actor.Id);
-                var baseDamage = attack.DamagePercent > 0 ? MonsterSkillDamage(enemy, actor, attack) : attack.Damage;   // E25
-                var incoming = enemy.AddleUntil > Tick ? (int)Math.Ceiling(baseDamage *
-                    (attack.DamageKind == "magical" ? 0.9 : 0.95)) : baseDamage;
-                if (enemy.ReprisalUntil > Tick) incoming = (int)Math.Ceiling(incoming * ReprisalFactor);
-                if (catalog.RoleActionsLoaded) incoming = RoleActionOutgoing(enemy, attack.DamageKind, incoming, Tick);
-                incoming = MitigatedDamage(actor,incoming,damageKind:attack.DamageKind);
+                var incoming = IncomingAttack(enemy, actor, attack, Tick);
                 var blocked = Math.Min(actor.Barrier, incoming);
                 actor.Barrier -= blocked;
                 var damage = ClampToHealthFloor(actor, incoming - blocked);
@@ -201,6 +196,18 @@ public sealed partial class CombatWorld
     public static double MobDamageScale { get; set; } =
         double.TryParse(Environment.GetEnvironmentVariable("OF_MOB_DAMAGE_SCALE"), System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out var f) && f >= 0 ? f : 1;
+    // Forecast and impact must agree. Only fixed amounts need conversion from tuned HP.
+    private int IncomingAttack(EnemyState enemy, ActorState actor, EnemyAttackDefinition attack, long at)
+    {
+        bool percent = attack.DamagePercent > 0;
+        int amount = percent ? MonsterSkillDamage(enemy, actor, attack) : attack.Damage;
+        if (enemy.AddleUntil > at)
+            amount = (int)Math.Ceiling(amount * (attack.DamageKind == "magical" ? 0.9 : 0.95));
+        if (enemy.ReprisalUntil > at) amount = (int)Math.Ceiling(amount * ReprisalFactor);
+        if (catalog.RoleActionsLoaded) amount = RoleActionOutgoing(enemy, attack.DamageKind, amount, at);
+        return MitigatedDamage(actor, amount, at, attack.DamageKind, basedOnMaxHp: percent);
+    }
+
     private int MonsterSkillDamage(EnemyState enemy, ActorState actor, EnemyAttackDefinition attack)
     {
         var diff = actor.PermanentLevel > 0 && enemy.Definition.Level > 0 ? actor.PermanentLevel - enemy.Definition.Level : 0;
