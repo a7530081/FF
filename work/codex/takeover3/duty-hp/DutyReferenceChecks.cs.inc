@@ -109,12 +109,55 @@ internal static class DutyReferenceChecks
         Console.WriteLine($"PASS schedule {area} rejected {cases.Count} invalid rule sets without changing a room");
     }
 
+    private static void Require(bool ok, string label)
+    {
+        if (!ok) throw new InvalidDataException(label);
+    }
+
+    // Equip through the same bag operations as a character. The two samples
+    // are level 50, item level 115, not a minimum-item-level damage benchmark.
+    internal static void EquipFifty(RunService s, string job, Func<Operation> op)
+    {
+        int[] slots = [0,2,3,4,6,7,8,9,10,11,12];
+        int[] ids = job switch {
+            "MRD" => [10598,10670,10677,10684,10698,10705,10976,10964,10970,10982,10982],
+            "ACN" => [10646,10922,10929,10936,10950,10957,11072,11060,11066,11078,11078],
+            _ => throw new InvalidDataException("unreviewed duty test job")
+        };
+        var before = s.GetInventorySnapshot(op());
+        Require(before.Level == 50 && before.Job == job, "wrong duty character");
+        foreach (var (slot,id) in slots.Zip(ids))
+        {
+            Require(s.FindItem(id)?.ItemLevel == 115 && s.GrantItem(op(),id,1).Result.Accepted, "grant " + id);
+            var bag = s.GetInventorySnapshot(op()).Slots;
+            var piece = bag.Single(x => x.ItemId == id && x.Quantity == 1 &&
+                x.Container != InvContainers.Equipped && InvContainers.Movable(x.Container));
+            var old = bag.FirstOrDefault(x => x.Container == InvContainers.Equipped && x.Slot == slot && x.Quantity > 0);
+            var move = new InventoryRequest(old == null ? "move" : "exchange",piece.Container,piece.Slot,
+                SrcItem:id,DstContainer:InvContainers.Equipped,DstSlot:slot,DstItem:old?.ItemId??0);
+            Require(s.InventoryOperate(op(),move).Result.Accepted, $"equip {id} at {slot}");
+        }
+        var gear = s.EquippedGear("test-owner","test-character").Gear;
+        var after = s.GetInventorySnapshot(op());
+        Require(slots.Zip(ids).All(x => gear.Any(g => g.Slot==x.First && g.ItemId==x.Second && g.Condition>0))
+            && before.Gil==after.Gil && after.Level==50 && after.Job==job, "level 50 equipped loadout");
+        Console.WriteLine($"PASS duty 50 gear={job} itemLevel={after.ItemLevel} weapon={ids[0]} slots={slots.Length}");
+    }
+
+    internal static void CheckFiftyBoss(FieldSpawn spawn)
+    {
+        int expected = (spawn.InstanceId, spawn.BNpcNameId, spawn.BNpcBaseId) switch {
+            (4248226,557,1882) => 66977, (4248840,2116,1883) => 77022, (4302710,2118,1438) => 108500,
+            (4304853,2134,1972) => 62291, (4305469,2135,1437) => 75000, (4305650,2136,1441) => 94000,
+            (4305689,2137,1974) => 262421, (4305719,2137,1975) => 244634,
+            _ => throw new InvalidDataException("unexpected level 50 placement")
+        };
+        Require(spawn.Template.Level == 50 && spawn.Template.MaxHealth == expected &&
+            spawn.StatSource.Contains(DutyHpCohorts.Rule), $"HP source {spawn.Id} expected {expected} got {spawn.Template.MaxHealth}");
+    }
+
     public static void Run(string root, TerritoryCatalog catalog, SkillCatalog skills)
     {
-        static void Require(bool ok, string label)
-        {
-            if (!ok) throw new InvalidDataException(label);
-        }
         string dir = Path.Combine(root, "data/original-client/spawns/encounters");
         using var data = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,DutyHpReferences.FileName)));
         var profile = data.RootElement;
@@ -506,7 +549,7 @@ internal static class DutyReferenceChecks
         Require(missingGroups.Count==unavailableGroups.Count && unavailableGroups.SetEquals(missingGroups),
             "review unavailable groups "+string.Join(",",missingGroups));
         Require(changed+skipped==profile.GetProperty("rows").GetArrayLength() && unavailable.Count==0 &&
-            groupCount+missingGroups.Count==170 && estimated==1 && profile.GetProperty("modelRows").GetArrayLength()==1,"reference or model coverage");
+            groupCount+missingGroups.Count==281 && estimated==1 && profile.GetProperty("modelRows").GetArrayLength()==1,"reference or model coverage");
         Console.WriteLine($"PASS duty HP comparisons changed={changed} unchanged={unchanged} unavailable={skipped} opt-in-estimates={estimated} grouped={groupCount} grouped-unavailable={missingGroups.Count} version-held=1");
     }
 }

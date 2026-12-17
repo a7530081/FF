@@ -12,7 +12,7 @@ from check_references import DATA, PROFILE, SPAWNS, read
 SOURCE = "https://wikiwiki.jp/ff14n/%E3%83%A2%E3%83%96%E3%83%8F%E3%83%B3%E3%83%88#mob_HP"
 # Numeric observations only. Published current table, excluding its explicitly
 # historical section, placeholders, malformed thousands separator and SS in fit.
-# Holdout controls use three per tier where possible; all 63 distinct numeric
+# A selection of controls per tier is retained here. All 63 distinct numeric
 # non-training values were checked at review time without copying the full list.
 MARKS = {
     50: ((19055, 234899, 1673788), (19158, 265760, 1703070)),

@@ -12,7 +12,7 @@ internal static class DutyHpCohorts
 {
     internal const string Rule = "duty-hp-cohorts-v1";
     internal const string FileName = "duty-hp-cohorts.json";
-    private const string Reviewed = "5C1A3965A7DA7E0F0F25FBCE0E1DB65F49DB6FE304BFC42652F3A1D7B6917E1B";
+    private const string Reviewed = "6D8C7A459FC224C827289A180F2FBA0B105C9FA137E666DEF1CA2E527A1928B8";
 
     private static void Require(bool ok, string reason)
     {
@@ -168,9 +168,12 @@ internal static class DutyHpCohorts
             string key = FormattableString.Invariant($"{territory}.ambient.{name}.{basis}");
             string method = Text(group, "method"), role = Text(group, "role");
             Require(active.Add(key) && Number(group, "level") == level &&
-                method is "layout-peer" or "encounter" or "consensus" or "mapped" &&
-                (method == "mapped") == (body != basis) &&
-                (phases ? role == "phase" : role is "normal" or "add" or "mid"),
+                method is "layout-peer" or "encounter" or "consensus" or "mapped" or "blend" &&
+                (method == "blend" ? !phases && ((territory is 1043 or 1044) == (body != basis)) :
+                                    (method == "mapped") == (body != basis)) &&
+                (phases ? role == "phase" : role is "normal" or "add" or "mid" ||
+                    role == "final" && method == "blend" &&
+                    (territory, name, basis, body) is (1043,2118,1438,14542) or (1044,2136,1441,14453)),
                 $"duplicate or invalid group {key}");
             Text(group, "source");
             Text(group, "note");
@@ -186,6 +189,13 @@ internal static class DutyHpCohorts
                 Require(target.Key == key && Number(target.Point, "level") == level && !omitted.Contains(id) &&
                     result.TryAdd(id, entry), $"wrong, omitted or repeated placement {id}");
                 string layer = Text(target.Point, "layer");
+                if (method == "blend")
+                    Require(role switch {
+                        "normal" => !layer.Contains("boss", StringComparison.OrdinalIgnoreCase),
+                        "mid" => (territory,name,id) is (1041,1280,3992765) or (1041,1284,4102301) or (1044,2135,4305469),
+                        "final" => (territory,id) is (1043,4302710) or (1044,4305650),
+                        _ => false
+                    }, $"wrong approximate role {id}");
                 layers.Add(layer);
                 if (phases) Phase(catalog, name, basis, body, id, target.Point);
                 else

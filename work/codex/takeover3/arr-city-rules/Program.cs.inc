@@ -1090,6 +1090,36 @@ if(limsaBattleOnly && args[2]=="--duty-hp")
         CheckWind58(job,"agm",hpCatalog,hpWind);
         Console.WriteLine($"PASS isolated Wind58 {job} single saved award");
     }
+    if (Environment.GetEnvironmentVariable("OF_DUTY_HP_ESTIMATES")=="1")
+    {
+        var late = DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,
+            castrumTrial:true,praetoriumTrial:true,ultimaTrial:true);
+        foreach (string job in new[]{"MRD","ACN"})
+        foreach (var (cfc,content) in new[]{(15,15),(16,86),(830,20082)})
+        {
+            var sample = Fresh(job,plain,oldTable);
+            sample.GetInventorySnapshot(Op());
+            RouteLevel(sample,job,50);
+            DutyReferenceChecks.EquipFifty(sample,job,Op);
+            var run = new DutySession(late.Duties[cfc],cfc,DutyParty.Plan(4,job=="MRD"?"tank":"damage")!,
+                (147,0,0,0,0));
+            Need(run.Enter(1)==null,"level 50 entry");
+            HashSet<long> held = cfc switch {
+                15 => [DutyCatalog.CastrumAlternate], 16 => DutyCatalog.PraetoriumHeld(), _ => [4305719]
+            };
+            int kills = 0;
+            FightTrial(sample,job,run,content,held,(site,name,basis) => {
+                Need(run.TrialDefeat(name,site,basis)==null,"credit "+site);
+                kills++;
+                bool last=kills==(cfc==830?2:3);
+                Need(run.Phase==(last?DutyPhase.Cleared:DutyPhase.Entered) &&
+                    run.BossesDown.Count==(cfc==830?kills-1:kills),"wrong defeat count "+site);
+                Need(run.TrialDefeat(name,site,basis)!=null,"duplicate credit "+site);
+            },calibrateFifty:true);
+            Need(run.Phase==DutyPhase.Cleared && kills==(cfc==830?2:3),"incomplete duty "+cfc);
+            Console.WriteLine($"PASS staged duty CFC={cfc} job={job} kills={kills} credited={run.BossesDown.Count}");
+        }
+    }
     return;
 }
 #endif
@@ -4096,13 +4126,15 @@ static void WalkCastrum(Reimagined.Combat.TerritoryCollision terrain,System.Nume
     }
 }
 
-void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long> held,Action<long,int,int> recordKill,bool continuousDungeon=false)
+void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long> held,Action<long,int,int> recordKill,bool continuousDungeon=false,bool calibrateFifty=false)
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
     var referenceHp=Environment.GetEnvironmentVariable("OF_DUTY_HP_REFERENCE")=="1";
     var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || ((continuousDungeon || referenceHp) && territoryId is 1040 or 1041 or 1042 or 1046 or 1047);
-    var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
+    bool syncParty=earlyDungeon || calibrateFifty;
+    if(calibrateFifty) Need(referenceHp && territoryId is 1043 or 1044 or 1048,"unexpected calibration duty");
+    var hp=syncParty?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
     var nonce=content==20003 && continuousDungeon?"wind-test-"+Op().Id:content==11 && continuousDungeon?"vigil-test-"+Op().Id:content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
     long clock=3;
@@ -4115,8 +4147,8 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var world=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
         skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
         id=>id==territoryId?Path.Combine(root,"data/original-client/spawns/encounters/"+territoryId+".json"):null)
-        {ClientLoadingHold=false,NonceSource=()=>nonce,AutoAttacks=true,CompanionFormation=earlyDungeon,CompanionOpenOnPlayerCast=earlyDungeon,
-         EngageSameGround=earlyDungeon,SpecRotations=earlyDungeon,OriginalCastMovement=earlyDungeon,NaturalRegen=earlyDungeon,LevelHealth=earlyDungeon?Health:null};
+        {ClientLoadingHold=false,NonceSource=()=>nonce,AutoAttacks=true,CompanionFormation=syncParty,CompanionOpenOnPlayerCast=syncParty,
+         EngageSameGround=syncParty,SpecRotations=syncParty,OriginalCastMovement=syncParty,NaturalRegen=syncParty,LevelHealth=syncParty?Health:null};
     var spawns=world.Territories[territoryId].Spawns;
     var targets=run.Duty.Bosses.Where(b=>!earlyDungeon || b.Role=="final").Select(b=>(b.RequiredSpawn!.Value.Instance,b.BNpcNameId,b.RequiredSpawn.Value.Base)).ToArray();
     foreach(var (site,nameId,baseId) in targets)
@@ -4135,7 +4167,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     Need(world.Command(Fighter(),Op(),"territory-companions",JsonSerializer.SerializeToElement(
         new {enabled=true,jobs=allies}),clock,out _) && world.PartyAlive(actor).Members==4,"Duty party world");
 #if ARR_COMBINED
-    if(referenceHp && earlyDungeon) DutyStats.Apply(root,s,world,actor);
+    if(referenceHp && syncParty) DutyStats.Apply(root,s,world,actor);
 #endif
     var actual=world.View(Fighter(),clock)!.Companions.Select(x=>x.JobId).Order().ToArray();
     Need(actual.SequenceEqual(allies.Split(',').Order()),"Duty party mismatch "+string.Join(",",actual));
@@ -4154,6 +4186,9 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     {
         var mob=spawns.Single(x=>x.InstanceId==site);
 
+#if ARR_COMBINED
+        if(calibrateFifty) DutyReferenceChecks.CheckFiftyBoss(mob);
+#endif
         world.Relocate(actor,mob.Home,0,++clock);
         world.Tick(++clock);
         Need(world.Command(Fighter(),Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),clock,out _),"Duty engage");
@@ -4162,7 +4197,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
             Need(mob.Template.MaxHealth==47300 && mob.Template.Level==44,"normal Wind58 reference did not reach the combat template");
         // Engineering watchdog, distinct from the actual duty timer. Long reference
         // fights can exceed the legacy three-minute smoke check.
-        long deadline=clock+60*(referenceHp ? 480 : 180);
+        long deadline=clock+60*(calibrateFifty ? 900 : referenceHp ? 480 : 180);
         var sim=world.WorldOf(actor);
         var sampleEvents=new List<Reimagined.Combat.CombatEvent>();
         long sampleSequence=sim.LastEventSequence;
@@ -4273,7 +4308,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
             Need(Math.Abs(who.X-checkpoint.X)<.01 && Math.Abs(who.Y-checkpoint.Y)<.01 &&
                 Math.Abs(who.Z-checkpoint.Z)<.01 && world.LivingMonsters(actor).Single().InstanceId==4305719,"second arena arrival");
         }
-        if(earlyDungeon)
+        if(syncParty)
         {
             var dead=world.DefeatedSpawn(actor,mob.Id) ?? throw new InvalidDataException("missing field death");
             recordKill(dead.InstanceId,dead.BNpcNameId,dead.BNpcBaseId);

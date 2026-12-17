@@ -22,8 +22,8 @@ class TestGroups(unittest.TestCase):
     def test_published_equals_reviewed(self):
         proposed, counts = fit.compile_table()
         self.assertEqual(fit.render(proposed),self.raw.decode().replace('\r\n','\n'))
-        self.assertEqual(counts, {'layout-peer':2,'encounter':20,'consensus':61,'mapped':87})
-        self.assertEqual(sum(len(a['groups']) for a in proposed['zones']),29)
+        self.assertEqual(counts, {'layout-peer':2,'encounter':20,'consensus':61,'mapped':87,'blend':111})
+        self.assertEqual(sum(len(a['groups']) for a in proposed['zones']),49)
         self.assertIsNone(hp.read_area(self.raw,1047))
         self.assertIsNotNone(hp.read_area(self.raw.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'),1043))
         with self.assertRaises(ValueError):
@@ -33,11 +33,11 @@ class TestGroups(unittest.TestCase):
         base, trial = (strength.compare(True,e,True) for e in (False,True))
         self.assertFalse(trial['options']['issues'])
         self.assertEqual(base['summary']['sources']['cohort'],0)
-        self.assertEqual(trial['summary']['sources']['cohort'],170)
-        self.assertEqual(trial['summary']['covered'],496)
-        self.assertEqual(trial['summary']['fallback'],334)
+        self.assertEqual(trial['summary']['sources']['cohort'],281)
+        self.assertEqual(trial['summary']['covered'],607)
+        self.assertEqual(trial['summary']['fallback'],223)
         self.assertEqual(trial['summary']['unmatched'],0)
-        released = {1036:2,1037:9,1039:41,1040:20,1041:11,1043:45,1044:40,1048:2}
+        released = {1036:2,1037:9,1039:41,1040:29,1041:25,1042:31,1043:79,1044:63,1048:2}
         for key,zone in trial['zones'].items():
             self.assertEqual(zone['sources']['cohort'],released.get(zone['territory'],0))
             for kind in ('reference','layout','observed-rank'):

@@ -75,7 +75,7 @@ class TestStrength(unittest.TestCase):
         self.assertEqual(off,duty.compare(historical=True,duties=True))
         hist = duty.compare(True, True, True, True)
         self.assertEqual(hist["summary"]["sources"]["historical"], 5)
-        self.assertEqual(hist["summary"]["covered"], 501)
+        self.assertEqual(hist["summary"]["covered"], 612)
         self.assertEqual(hist["summary"]["unmatched"],0)
         self.assertFalse(hist["options"]["issues"])
         known = {3446839: ((259,444,24),22123,"reference")}

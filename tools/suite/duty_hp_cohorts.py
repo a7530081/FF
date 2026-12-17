@@ -6,7 +6,7 @@ import math
 from duty_hp_model import held_sites
 
 RULE = 'duty-hp-cohorts-v1'
-REVIEWED = '5C1A3965A7DA7E0F0F25FBCE0E1DB65F49DB6FE304BFC42652F3A1D7B6917E1B'
+REVIEWED = '6D8C7A459FC224C827289A180F2FBA0B105C9FA137E666DEF1CA2E527A1928B8'
 OMITTED = {1042: {4270034,4240177,4240179,4240180}, 1043: {4249676},
            1044: {4329522,4329501,4312515,4323731,4334406,4305689,4305719,4305720,4331588}}
 PHASES = {4305689: (1974,14587), 4305719: (1975,14592)}
@@ -72,9 +72,12 @@ def parse(area, catalog, doc):
         key = f"{t}.ambient.{n}.{b}"
         require(key not in seen and g['level']==level and g['source'].strip() and g['note'].strip() and
                 all(type(v) is int and 0<v<2**31 for v in (n,b,body,hp)) and
-                g['method'] in ('layout-peer','encounter','consensus','mapped') and
-                (body!=b) == (g['method']=='mapped') and
-                (g['role']=='phase' if phases else g['role'] in ('normal','add','mid')),
+                g['method'] in ('layout-peer','encounter','consensus','mapped','blend') and
+                ((not phases and (body!=b)==(t in (1043,1044))) if g['method']=='blend'
+                 else (body!=b) == (g['method']=='mapped')) and
+                (g['role']=='phase' if phases else g['role'] in ('normal','add','mid') or
+                 (g['role']=='final' and g['method']=='blend' and
+                  (t,n,b,body) in ((1043,2118,1438,14542),(1044,2136,1441,14453)))),
                 f'duplicate or invalid grouping {key}')
         seen.add(key)
         if not phases:
@@ -89,6 +92,11 @@ def parse(area, catalog, doc):
             layer = p['layer']
             require(type(i) is int and key==found and p['level']==level and i not in OMITTED.get(t,()) and
                     i not in result and layer and layer.strip()==layer,'wrong or omitted placement')
+            if g['method']=='blend':
+                require((g['role']=='normal' and 'boss' not in layer.lower()) or
+                        (g['role']=='mid' and (t,n,i) in ((1041,1280,3992765),(1041,1284,4102301),(1044,2135,4305469))) or
+                        (g['role']=='final' and (t,i) in ((1043,4302710),(1044,4305650))),
+                        'wrong approximate role')
             if phases:
                 require(n==2137 and PHASES.get(i)==(b,body),'phase mismatch')
                 sample, = (v for v in catalog['observedOnlyNames'] if v['bnpcNameId']==n and v['bnpcBase']==body)

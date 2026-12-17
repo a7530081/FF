@@ -11,12 +11,18 @@ import json
 from statistics import median
 
 import pack_peers
+import blend
 
 from check_references import DATA, PROFILE, SPAWNS, read, verify
 
 TARGET = SPAWNS / 'duty-hp-cohorts.json'
 BASE = 'https://finalfantasy.fandom.com/wiki/'
 SOURCES = {
+    "film": blend.REFERENCE_FILM,
+    "dragons": BASE + "Final_Fantasy_XIV_enemies/Dragons",
+    "surf": "https://ffxiv.gamerescape.com/wiki/Surf_Eft",
+    "maid": "https://forums.somethingawful.com/showthread.php?noseen=0&pagenumber=21&perpage=40&threadid=3778738",
+    "hellbender": "https://ffxiv.gamerescape.com/wiki/Hellbender",
     "sastasha": BASE + "Sastasha_%28dungeon%29",
     "tam": BASE + "The_Tam-Tara_Deepcroft_%28dungeon%29",
     "toto": BASE + "Final_Fantasy_XIV_enemies/Seedkin",
@@ -37,7 +43,7 @@ NORMAL = {
     1039: ((151,1353,8), (153,1354,11), (157,1361,15), (158,1356,4), (117,1358,3)),
     1040: ((430,1362,10), (432,1364,4), (435,1367,6)),
 }
-DUTIES = {1036: 4, 1037: 2, 1039: 1, 1040: 6, 1041: 8, 1043: 15, 1044: 16, 1048: 830}
+DUTIES = {1036: 4, 1037: 2, 1039: 1, 1040: 6, 1041: 8, 1042: 11, 1043: 15, 1044: 16, 1048: 830}
 
 
 def require(test, reason):
@@ -187,6 +193,7 @@ def compile_table():
     modern(1044,2121,1973,14452,1,1812,'add',site=4326208)
     modern(1048,2137,1974,14587,1,262421,'phase',site=4305689)
     modern(1048,2137,1975,14592,1,244634,'phase',site=4305719)
+    blend.apply(zones, placement, ambient, raw, add)
     return dict(schema='duty-hp-cohorts-v1',sources=SOURCES,zones=list(zones.values())), dict(counts)
 
 
