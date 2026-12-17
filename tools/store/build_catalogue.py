@@ -20,7 +20,7 @@ import pickle
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
-ROOT = "D:/Download/remake"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 sys.path.insert(0, ROOT + "/work/item-data")
 from _lib import by_src, sub_rows  # noqa: E402
 

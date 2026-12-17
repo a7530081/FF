@@ -15,7 +15,7 @@ while ((Get-Date) -lt $end) {
         if ($idle -ge 1 -and $dumps -lt 12) {
             $dumps++
             $threads = (Get-Process -Id $p.ProcessId).Threads | Group-Object ThreadState,WaitReason | ForEach-Object { "$($_.Name)=$($_.Count)" }
-            $files = Get-ChildItem 'D:\Download\remake\state\test-work\perf-*\*' -File -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name):$($_.Length)" }
+            $files = Get-ChildItem -Path (Join-Path $PSScriptRoot '..\..\state\test-work\perf-*\*') -File -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name):$($_.Length)" }
             "# {0:HH:mm:ss.fff} STALL threads: {1} | files: {2}" -f (Get-Date),($threads -join '; '),($files -join ' ') | Add-Content -Encoding utf8 $Out
         }
         $last = $cpu; $lastGodot = $godot

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _pcb as P  # noqa: E402
 from _scene_common import EVIDENCE, ROOT, SHARED, TERRITORIES, read_json  # noqa: E402
 
-GODOT = "D:/Download/remake/work/engine_route/godot/Godot_v4.7.2-stable_win64_console.exe"
+GODOT = str(ROOT / "work/engine_route/godot/Godot_v4.7.2-stable_win64_console.exe")
 GD = ROOT / "tools/territory/bake_height_normals.gd"
 HEIGHT_MODE = "941820be"
 

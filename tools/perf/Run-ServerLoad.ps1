@@ -3,7 +3,7 @@
 param([string]$Mode='move',[int]$Seconds=45,[string]$Label='load-move',[switch]$Cycle,[int]$CpuHogs=0,
   [string]$ServerDll='',[string]$GcServer='')
 $ErrorActionPreference='Stop'
-$projectPath='D:\Download\remake'
+$projectPath=(Get-Item -LiteralPath (Join-Path $PSScriptRoot '..\..')).FullName
 $listener=[System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,17431)
 try{$listener.Start()}catch{throw 'port in use'}finally{$listener.Stop()}
 $env:DOTNET_CLI_HOME=Join-Path $projectPath 'work/engine_route/dotnet-home'

@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / 'store-host' / 'Program.cs'
 FW = Path('C:/Windows/Microsoft.NET/Framework64/v4.0.30319')
 CSC = FW / 'csc.exe'
-REPO = Path('D:/Download/remake')
+REPO = Path(__file__).resolve().parents[2]
 DLLS = {   # relative path in the package -> SHA-256 recorded in third-party/webview2/SOURCE.md
     'x/lib/net462/Microsoft.Web.WebView2.Core.dll': '43319abb99f77a74cc7e05c987e8e3dc9029bfd95bb2bbb9eef61c4976998313',
     'x/lib/net462/Microsoft.Web.WebView2.WinForms.dll': 'ad7fa76950f997368c17e8cc83cbaa2e75f8f9b4e66ad793ced7db82cb66caec',

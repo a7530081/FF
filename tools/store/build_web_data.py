@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from exdio import EXD, Exh, parse_exd, read_col  # noqa: E402
 
-REPO = Path("D:/Download/remake")
+REPO = Path(__file__).resolve().parents[2]
 GAME = Path("D:/Download/FINAL FANTASY XIV TC")
 DOTNET = REPO / "work/engine_route/dotnet10/dotnet.exe"
 BRIDGE = REPO / "work/engine_route/cane-bridge/AssetBridge.dll"

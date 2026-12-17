@@ -3,7 +3,7 @@ expanded schema directory is inside work/lane-travel/build (the live tools dir i
 from __future__ import annotations
 import sys
 from pathlib import Path
-ROOT = Path("D:/Download/remake")
+ROOT = Path(__file__).resolve().parents[3]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools" / "job_audit"))
 from local_excel import read_sheet  # noqa: E402

@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import _sheets as S  # noqa: E402
 
-ROOT = "D:/Download/remake"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
 OUT = os.path.join(ROOT, "work/lane-travel/changed/data/original-client/travel")
 os.makedirs(OUT, exist_ok=True)
 
