@@ -199,7 +199,23 @@ internal sealed class EnemyState
     /// <summary>E25 cooldown selection: next tick each skill (by attack id) may start; filled when the enemy first acts.</summary>
     public Dictionary<string, long> SkillReadyAt { get; } = new(StringComparer.Ordinal);
     public TelegraphSnapshot? Telegraph { get; set; }
-    public EnemyAttackDefinition? PendingAttack { get; set; }
+    public bool UsesFieldRange(EnemyAttackDefinition attack) =>
+        AttackOverride == null && !Definition.IsBoss && Definition.PursuitSpeed > 0 &&
+        attack.FieldStartRange is > 0 and <= 60 && attack.ActionId > 0 && !attack.IsAuto && !attack.RandomTarget;
+
+    // Capture the rules of this cast, not those of a new phase installed during windup.
+    // Every interruption or completion clears PendingAttack and its range together.
+    private EnemyAttackDefinition? pendingAttack;
+    public double PendingFieldRange { get; private set; }
+    public EnemyAttackDefinition? PendingAttack
+    {
+        get => pendingAttack;
+        set
+        {
+            pendingAttack = value;
+            PendingFieldRange = value is not null && UsesFieldRange(value) ? value.FieldStartRange : 0;
+        }
+    }
     public CombatPoint PendingTargetPosition { get; set; }
     public string? AttackTargetId { get; set; }
     public long FrozenUntil { get; set; }

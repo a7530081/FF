@@ -163,6 +163,72 @@ public sealed partial class FieldTerritory
             }
         }
         if (skills is not null) DutyCastTrial.Apply(map, path, spawns, issues);
+        if (map is {TerritoryId:1036,Kind:"instance",BgName:"s1d1"} &&
+            Environment.GetEnvironmentVariable("OF_SASTASHA_PRESENCE")=="1")
+            ApplySastashaPresence(root,spawns);
         return spawns;
+    }
+
+    // Only instances produced by the verified six-row batch have this capability.
+    // A similarly named spawn, a copied record or a different loader cannot opt in.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FieldSpawn,object> PresenceSites = new();
+    internal static bool IsSastashaPresence(FieldSpawn spawn) => PresenceSites.TryGetValue(spawn,out _);
+
+    private static void ApplySastashaPresence(JsonElement root,List<FieldSpawn> spawns)
+    {
+        // Sense 3 is unresolved. This is an opt-in behavioural hypothesis only.
+        var sites = new Dictionary<long,(int Base,double[] Position)> {
+            [3982023]=(1065,[6.7641,23.9507,1.784]), [3982024]=(1065,[13.7576,23.4283,1.1145]),
+            [4125433]=(1065,[-237.2001,6.1834,260.4706]), [4125434]=(1065,[-288.1621,5.8137,235.3703]),
+            [4106638]=(1066,[-101.2131,14.2671,152.2698]), [4106641]=(1066,[-101.7822,13.9,110.3973])
+        };
+        static bool Unique(JsonElement obj) => obj.EnumerateObject().Select(p=>p.Name).Distinct().Count()==obj.EnumerateObject().Count();
+        static bool Number(JsonElement obj,string key,int n) => obj.TryGetProperty(key,out var v) &&
+            v.ValueKind==JsonValueKind.Number && v.TryGetInt32(out var value) && value==n;
+        try
+        {
+            var header=root.GetProperty("territory");
+            if (!Unique(root) || !Unique(header) || header.GetProperty("bg").GetString()!="s1d1") return;
+            var seen=new HashSet<long>();
+            foreach (var group in root.GetProperty("ambient").EnumerateArray())
+            {
+                foreach (var point in group.GetProperty("points").EnumerateArray())
+                {
+                    long id=point.GetProperty("instanceId").GetInt64();
+                    if (!sites.TryGetValue(id,out var spec)) continue;
+                    var aggro=point.GetProperty("aggroRaw");
+                    var extra=group.GetProperty("x_arr");
+                    var sheet=extra.GetProperty("bnpcBaseSheet");
+                    var row=sheet.GetProperty("value");
+                    var name=group.GetProperty("bnpcName");
+                    var basis=group.GetProperty("bnpcBase");
+                    if (!seen.Add(id) || !Unique(group) || !Unique(point) || !Unique(aggro) ||
+                        !Unique(extra) || !Unique(sheet) || !Unique(row) || !Unique(name) || !Unique(basis) ||
+                        !Number(row,"rank",0) || !Number(basis,"value",spec.Base) || !Unique(name.GetProperty("id")) || !Number(name.GetProperty("id"),"value",1205) ||
+                        group.GetProperty("groupKey").GetString()!=$"1036.ambient.1205.{spec.Base}" ||
+                        !Number(group,"count",spec.Base==1065?4:2) ||
+                        group.GetProperty("points").GetArrayLength()!=(spec.Base==1065?4:2) ||
+                        !Number(point,"layerGroupId",id is 4125433 or 4125434?82747:82746) ||
+                        point.GetProperty("layer").GetString()!=(id is 4125433 or 4125434?"LVD_bnpc_ph3_1":"LVD_bnpc_ph2_1") ||
+                        !Number(point,"level",15) || !Number(point,"nonpopRaw",0) || !Number(aggro,"activeType",0) ||
+                        !point.GetProperty("position").EnumerateArray().Select(v=>v.GetDouble()).SequenceEqual(spec.Position) ||
+                        !aggro.GetProperty("sense").EnumerateArray().Select(v=>v.GetInt32()).SequenceEqual([3,0]) ||
+                        !aggro.GetProperty("senseRange").EnumerateArray().Select(v=>v.GetDouble()).SequenceEqual([15d,10d])) return;
+                }
+            }
+            if (seen.Count!=sites.Count) return;
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or FormatException) { return; }
+
+        var indices=Enumerable.Range(0,spawns.Count).Where(i=>sites.ContainsKey(spawns[i].InstanceId)).ToArray();
+        if (indices.Length!=sites.Count || indices.Select(i=>spawns[i].InstanceId).Distinct().Count()!=sites.Count ||
+            indices.Any(i=>spawns[i] is not {Aggro:"passive",Level:15,BNpcNameId:1205})) return;
+        foreach (int index in indices)
+        {
+            var spawn=spawns[index];
+            spawns[index]=spawn with {Aggro="presence",HearingRange=15,
+                StatSource=spawn.StatSource+"; Sastasha sense 3 proximity trial (inferred)"};
+            PresenceSites.Add(spawns[index],new object());
+        }
     }
 }

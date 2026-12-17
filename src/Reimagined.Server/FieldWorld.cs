@@ -1555,6 +1555,10 @@ public sealed partial class FieldWorlds
         var scale = DetectionScale(PlayerLevel(s), m.Spawn.Level, LevelSync.GetValueOrDefault(s.Territory.Map.TerritoryId));
         if (scale <= 0) return false;
         var distance = Planar(m.Position, s.Feet);
+        if (m.Spawn.Aggro=="presence")
+            return s.Territory.Map.TerritoryId==1036 && FieldTerritory.IsSastashaPresence(m.Spawn) &&
+                distance<=m.Spawn.HearingRange*scale && Math.Abs(m.Position.Y-s.Feet.Y)<=EngageVerticalLimit &&
+                s.Territory.Map.Collision.World.HasLineOfSight(m.Position+new Vector3(0,1.4f,0),s.Feet+new Vector3(0,1.4f,0));
         if (!SameLevelGround(s, m)) return false;
         if (m.Spawn.Aggro == "hearing") return distance <= m.Spawn.HearingRange * scale;
         if (m.Spawn.Aggro != "vision" || distance > m.Spawn.SightRange * scale) return false;

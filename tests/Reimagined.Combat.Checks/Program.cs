@@ -1228,6 +1228,103 @@ Check("e25_monster_kit_cooldown_cast_dodge_percent_damage_and_status", () =>
             "Stationary encounter inherited field targeting restrictions.");
     });
 
+    Check("field_single_target_rechecks_current_range_even_after_a_phase_change", () =>
+    {
+        foreach (var switchPhase in new[] {false,true})
+        foreach (var movement in new[] {"wall","height","outside","edge"})
+        {
+            var door = new HealerDoorway();
+            var phase = new EnemyPhaseDefinition("replacement",.99999,[],[swipe]);
+            var world = Fight(mob with {
+                Attacks=[spell with {Shape="single",TelegraphSeconds=2}],
+                Phases=switchPhase ? [phase] : []
+            },new(-10,0),door);
+            if (switchPhase)
+                Require(world.RequestAbility("player","thm.blizzard","mob").Accepted,"Could not schedule a phase change.");
+            world.Advance(100);
+            var cast = world.Snapshot().Enemies.Single().Telegraph;
+            Require(cast is {Shape:"single"} && !world.Snapshot().Events.Any(e=>e.Kind=="enemy-phase"),
+                "The phase must change during the pending attack.");
+            world.Advance(30);
+            var mid = world.Snapshot();
+            Require(mid.Enemies.Single().Telegraph?.InstanceId==cast!.InstanceId &&
+                mid.Events.Any(e=>e.Kind=="enemy-phase" && e.AbilityId=="replacement")==switchPhase,
+                "Phase change did not preserve the pending attack.");
+            door.Closed = movement=="wall";
+            world.PlaceActor("player",movement switch
+            {
+                "height"=>new(-10,0,6.01),
+                "outside"=>new(-12.01,0),
+                "edge"=>new(-12,0,6),
+                _=>new(-10,0)
+            });
+            world.Advance(80);
+            var result = world.Snapshot();
+            bool hit = movement=="edge";
+            var resolved = result.Events.Single(e=>e.Kind=="enemy-attack-resolved");
+            Require(resolved.InstanceId==cast!.InstanceId && resolved.Detail==(hit?"hit:player":"hit:") &&
+                result.Events.Count(e=>e.Kind=="enemy-hit")== (hit?1:0) &&
+                result.Events.Any(e=>e.Kind=="status-inflicted")==hit &&
+                result.Actors.Single().Health==(hit?963:1000),$"Bad impact {movement}, phase={switchPhase}.");
+        }
+    });
+
+    Check("field_phase_change_keeps_ground_footprint_and_individual_visibility", () =>
+    {
+        foreach (var close in new[] {true,false})
+        {
+            var door = new HealerDoorway();
+            var phase = new EnemyPhaseDefinition("replacement",.99999,[],[swipe]);
+            var world = Fight(mob with {
+                Attacks=[spell with {TelegraphSeconds=2,FieldStartRange=3}],Phases=[phase]
+            },new(-3,0),door);
+            Require(world.RequestAbility("player","thm.blizzard","mob").Accepted,"Could not schedule a phase change.");
+            world.Advance(130);
+            var mid = world.Snapshot();
+            var cast = mid.Enemies.Single().Telegraph;
+            Require(cast is {Shape:"circle"} && cast.Origin==new CombatPoint(-3,0) &&
+                mid.Events.Any(e=>e.Kind=="enemy-phase" && e.Tick>cast.StartedAt),"Missing phase during the locked circle.");
+            // Moving the original target cannot move the marker. Both edges
+            // are in the area, even though the far edge exceeds start range.
+            world.PlaceActor("player",new(-6,0));
+            foreach (var (id,position) in new[] {("near",new CombatPoint(-1,0)),
+                ("far",new CombatPoint(-5,0)),("high",new CombatPoint(-1,0,6.01))})
+            {
+                world.AddActor(id,Run(),position);
+                world.SetAutoCast(id,false);
+            }
+            door.Closed=close;
+            world.Advance(80);
+            var result = world.Snapshot();
+            var hits = result.Events.Where(e=>e.Kind=="enemy-hit").ToList();
+            Require(hits.Count==(close?1:2) && hits.All(e=>e.InstanceId==cast!.InstanceId) &&
+                hits.Any(e=>e.TargetId=="near") && hits.Any(e=>e.TargetId=="far")==!close &&
+                result.Actors.Single(a=>a.Id=="player").Health==1000 && result.Actors.Single(a=>a.Id=="high").Health==1000 &&
+                result.Events.Count(e=>e.Kind=="status-inflicted")==hits.Count,
+                $"A ground effect drifted or ignored a wall or height after changing phase (closed={close}).");
+        }
+    });
+
+    Check("field_interruption_does_not_reuse_a_cancelled_range_on_the_next_attack", () =>
+    {
+        var enemy = mob with {MeleeReach=3,Attacks=[spell with {Shape="single",FieldStartRange=1,Interruptible=true},swipe]};
+        var world = new CombatWorld(catalog,new("field-cancel","field-cancel",[enemy]));
+        world.AddActor("tank",Run("MRD",30,"mrd.foundation","tank.interject"),new(-1,0));
+        world.SetAutoCast("tank",false);
+        world.Advance(100);
+        var interrupted = world.Snapshot().Enemies.Single().Telegraph;
+        Require(interrupted?.AttackId=="field-cast" && world.RequestAbility("tank","tank.interject","mob").Accepted &&
+            world.Snapshot().Enemies.Single().Telegraph==null,"Could not cancel the first cast.");
+        world.PlaceActor("tank",new(-2.5,0));
+        world.Advance(200);
+        var result = world.Snapshot();
+        var impact = result.Events.Single(e=>e.Kind=="enemy-hit");
+        Require(impact.AbilityId=="swipe" && impact.InstanceId!=interrupted!.InstanceId &&
+            !result.Events.Any(e=>e.Kind=="status-inflicted") &&
+            !result.Events.Any(e=>e.Kind=="enemy-attack-resolved" && e.InstanceId==interrupted!.InstanceId),
+            "Interrupted effect survived or its shorter range was applied to the melee fallback.");
+    });
+
     Check("field_range_does_not_override_a_scripted_phase_replacement", () =>
     {
         var phase = new EnemyPhaseDefinition("replacement",.99999,[],[spell,swipe]);
