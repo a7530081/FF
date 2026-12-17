@@ -44,14 +44,15 @@ def cli(args, stdin=b""):
 
 class Paths(unittest.TestCase):
     def test_exact_scope(self):
-        self.assertEqual(len(v.FILES), 974)
-        self.assertEqual(len(v.ABSENT), 55)
+        self.assertEqual(len(v.FILES), 990)
+        self.assertEqual(len(v.ABSENT), 56)
+        self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
         self.assertEqual(len(v.ARTISAN_INTROS), 22)
         self.assertEqual(len(v.ARTISAN_HANDINS), 32)
         self.assertNotIn("data/story/scenes/66149.json", v.FILES)
         self.assertEqual(len(v.ARR_TRIALS), 37)
-        self.assertEqual(len(v.EXPANSION_TRIALS), 14)
+        self.assertEqual(len(v.EXPANSION_TRIALS), 16)
         self.assertEqual(len(v.UNLOCK_TRIALS), 3)
         self.assertEqual(len(v.DUTIES), 23)
         self.assertEqual(sum(map(len, v.EXPANSION_DUTIES.values())), 55)
@@ -181,21 +182,30 @@ class BindingChecks(unittest.TestCase):
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
     def test_front_modules_are_pinned(self):
-        for parent, required in [("bridge_front", ("local_services", "service_queries")),
+        for parent, required in [("bridge_front", ("local_services", "service_queries",
+                                                   "e27_housing_front", "field_model_lookup")),
+                                 ("field_model_lookup", ("expansion_quests",)),
+                                 ("expansion_quests", ("expansion_fields",)),
+                                 ("expansion_fields", ("expansion_quests",)),
                                  ("artisan_routes", ("artisan_handins",))]:
             tree = ast.parse(self.read(f"{v.FRONT}/{parent}.py"))
             imports = {item.name for node in ast.walk(tree) if isinstance(node, ast.Import)
                        for item in node.names}
+            imports.update(node.module for node in ast.walk(tree)
+                           if isinstance(node, ast.ImportFrom) and not node.level)
             for module in required:
                 self.assertIn(module, imports)
                 path = f"{v.FRONT}/{module}.py"
                 self.assertEqual(v.FILES[path], "bridge")
-                self.assertNotIn(path, v.V2_FILES)
+                if module in ("field_model_lookup", "expansion_fields"):
+                    self.assertNotIn(path, v.V4_FILES)
+                elif module not in ("e27_housing_front", "expansion_quests"):
+                    self.assertNotIn(path, v.V2_FILES)
                 ast.parse(self.read(path))
 
     def test_expansion_inputs(self):
         plans = f"{v.INTEGRATION}/expansion-quest/plans.json"
-        self.assertEqual(self.host_digest(plans), "9822a7b324960f9485707474524c584a16f88fc3d547a10078cfbedd3c1ee729")
+        self.assertEqual(self.host_digest(plans), "d2da314ddb916f71af3de92893fcab611a31f4122f23da0bd7030967dbf1d653")
         front = ast.parse(self.read(f"{v.FRONT}/expansion_quests.py"))
         constants = {n.targets[0].id: ast.literal_eval(n.value) for n in front.body
                      if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
@@ -208,11 +218,11 @@ class BindingChecks(unittest.TestCase):
         self.assertCountEqual([(q["lane"], q["questId"]) for q in rows], v.EXPANSION_TRIALS)
         steps = [s for row in rows for s in row["steps"]]
         stages = {(q["questId"], s["seq"]) for q in rows for s in q["steps"]}
-        self.assertEqual((len(stages), len(steps), sum(len(s["scenes"]) for s in steps)), (42, 44, 57))
+        self.assertEqual((len(stages), len(steps), sum(len(s["scenes"]) for s in steps)), (50, 54, 69))
         self.assertCountEqual(
             [(q["lane"], q["questId"]) for q in rows
              if any(s["territory"] in {397, 398, 401, 419, 433} for s in q["steps"])],
-            (*v.PLACEMENT_TRIALS, *v.TERRAIN_TRIALS, *v.INTERACTION_TRIALS),
+            (*v.PLACEMENT_TRIALS, *v.TERRAIN_TRIALS, *v.INTERACTION_TRIALS, *v.FIELD_TRIALS),
         )
         for step in steps:
             self.assertIn(f"{v.CLIENT}/npcs/{step['territory']}.json", v.FILES)
@@ -221,11 +231,128 @@ class BindingChecks(unittest.TestCase):
             self.assertEqual(main["id"], qid)
             base = f"{v.CLIENT}/quests/{lane}"
             inputs = [f"{base}/{qid}.json", f"{base}/scenes/{qid}.json"]
-            if qid in (67122, 67129, 67149, 67778):
+            if qid in (67121, 67122, 67128, 67129, 67149, 67778):
                 inputs.append(f"data/story/scenes/{qid}.json")
             for name in inputs:
                 row = self.table(name)
                 self.assertEqual((row["questId"], row["nativeId"]), (qid, main["nativeId"]), name)
+
+    def test_field_trial_sources(self):
+        field = ast.parse(self.read(f"{v.FRONT}/expansion_fields.py"))
+        sources, = [n.value for n in field.body if isinstance(n, ast.Assign) and
+                    isinstance(n.targets[0], ast.Name) and n.targets[0].id == "SOURCES"]
+        by_trial = {key.id: ast.literal_eval(value) for key, value in zip(sources.keys, sources.values)}
+        self.assertEqual(set(by_trial), {"SUPPLY", "PATROL"})
+        self.assertNotIn(67120, {qid for _, qid in v.EXPANSION_TRIALS})
+        base = f"{v.CLIENT}/quests/e28-xdef-hw-1"
+        model = ast.parse(self.read(f"{v.FRONT}/field_model_lookup.py"))
+        pins = {s.value for s in ast.walk(model) if isinstance(s, ast.Constant) and isinstance(s.value, str)}
+        for qid, key in ((67121, "SUPPLY"), (67128, "PATROL")):
+            self.assertEqual(by_trial[key],
+                             (self.host_digest(f"{base}/{qid}.json", f"{base}/scenes/{qid}.json",
+                                               f"data/story/msq/quests/{qid}.json"),
+                              self.host_digest(f"data/story/scenes/{qid}.json")))
+        for path in (v.ENEMY_BINDINGS, f"{base}/67121.json", f"{base}/67128.json",
+                     f"{v.CLIENT}/e27-xter-hw/spawns/397.json", f"{v.CLIENT}/npcs/401.json"):
+            self.assertIn(self.host_digest(path), pins, path)
+        rows, = [ast.literal_eval(n.value) for n in model.body if isinstance(n, ast.Assign) and
+                 isinstance(n.targets[0], ast.Name) and n.targets[0].id == "_ROWS"]
+        self.assertEqual(rows[397, 4803, 3471], (67121, "OF_HW_SUPPLY_397", 841, 3, None))
+        actors = self.table(f"{v.CLIENT}/npcs/401.json")["npcs"]
+        for base_id, name, gear_id in ((4380, 3896, 934), (4381, 3895, 935), (4382, 3897, 936)):
+            self.assertEqual(rows[401, base_id, name], (67128, "OF_HW_PATROL_401", 1101, 2, gear_id))
+            appearances = [n["appearance"] for n in actors
+                           if (n.get("appearance") or {}).get("equipmentSource") == f"NpcEquip/{gear_id}"]
+            self.assertEqual(len({(a["main"], a["off"], tuple(a["gear10"])) for a in appearances}), 1)
+            self.assertTrue(all(a["complete"] and a["modelCharaId"] == 1101 and len(a["gear10"]) == 10
+                                and a["main"] and any(a["gear10"]) for a in appearances))
+        main = self.table("data/territories/served-index.json")["territories"]
+        for zone, bg in ((397, "r2f1"), (401, "a2f1")):
+            self.assertEqual((main[bg]["territoryId"], main[bg]["served"]), (zone, "field"))
+            self.assertIn(f"{v.CLIENT}/spawns/{zone}.json", v.ABSENT)
+
+    def test_supply_397(self):
+        source = f"{v.CLIENT}/e27-xter-hw/spawns/397.json"
+        # The server hashes the raw (CRLF) file while the Python projection
+        # above normalizes newlines. Both checks must pass on the same bytes.
+        raw = self.read(source)
+        self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest()),
+                         (667311, "c8d7b971882a97cd011291844c5146c04dc65cad3d092fe6c27ab1db502a8471"))
+        area = json.loads(raw, object_pairs_hook=v.unique)
+        group, = [g for g in area["ambient"] if g["groupKey"] == "397.ambient.3471.4803"]
+        self.assertEqual((area["territory"]["territoryType"], group["bnpcBase"]["value"],
+                          group["bnpcName"]["id"]["value"], group["count"]), (397, 4803, 3471, 14))
+        self.assertEqual([(p["instanceId"], p["level"], p["layer"]) for p in group["points"]],
+                         [(2039700483 + i, 50, "mappy-cluster") for i in range(14)])
+        route, = [q for q in self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")["quests"]
+                  if q["questId"] == 67121]
+        self.assertEqual(route["previous"], [67120])
+        goal, = [s for s in route["steps"] if s["seq"] == 2]
+        self.assertEqual([goal[k] for k in ("op", "territory", "nameId", "base", "quantity", "item")],
+                         ["field-kill", 397, 3471, 4803, 3, 2001572])
+        self.assertEqual(route["steps"][-1]["scenes"], [5, 6])
+        enemy, = self.table(v.ENEMY_BINDINGS)["quests"]["67121"]["enemies"].values()
+        self.assertEqual((enemy["bnpcBaseId"], enemy["identityEvidence"]["modelCharaId"]), (4803, 841))
+        self.assertIsNone(enemy.get("layoutInstanceId"))
+
+    def test_patrol_401(self):
+        path = f"{v.INTEGRATION}/expansion-sites/sites.json"
+        self.assertEqual(self.host_digest(path), "78332c563006fe6e5bdb9252c4fb6a9cffc113c3a490b76df9dc052254eb42e9")
+        patrol, = [q for q in self.table(path)["quests"] if q["quest"] == 67128]
+        self.assertEqual((patrol["territory"], patrol["seq"], patrol["required"]), (401, 2, 3))
+        self.assertEqual([(s["object"], s["instance"], s["scene"], len(s["enemies"])) for s in patrol["sites"]],
+                         [(2005409, 5857517, 5, 2), (2005410, 5857520, 11, 2), (2005411, 5857522, 17, 0)])
+        route, = [q for q in self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")["quests"]
+                  if q["questId"] == 67128]
+        self.assertEqual(route["previous"], [67127])
+        interactions = [s for s in route["steps"] if s["seq"] == 2]
+        objects = self.table(f"{v.CLIENT}/npcs/401.json")["eobjs"]
+        layout = self.table(f"{v.CLIENT}/e27-xter-hw/spawns/401.json")["separate"]["levelSheet"]
+        bindings = self.table(v.ENEMY_BINDINGS)["quests"]["67128"]["enemies"].values()
+        self.assertCountEqual([(e["layoutInstanceId"], e["bnpcBaseId"]) for e in bindings],
+                              [(5857532, 4381), (5857533, 4382), (5857535, 4380), (5857536, 4382)])
+        for step, site in zip(interactions, patrol["sites"], strict=True):
+            self.assertEqual((step["op"], step["eobj"], step["instance"], step["scenes"]),
+                             ("interact-eobj", site["object"], site["instance"], [site["scene"]]))
+            obj, = [o for o in objects if o["instanceId"] == site["instance"]]
+            self.assertEqual((obj["eobjBaseId"], obj["position"]), (site["object"], site["position"]))
+            self.assertLess(math.dist(step["position"], obj["position"]), 0.002)
+            for enemy in site["enemies"]:
+                row, = [r for r in layout if r["levelRowId"] == enemy["instance"]]
+                self.assertEqual((row["bnpcBase"]["value"], row["position"], row["yaw"]),
+                                 (enemy["base"], enemy["position"], enemy["yaw"]))
+                binding, = [e for e in bindings if e["layoutInstanceId"] == enemy["instance"]]
+                self.assertEqual((binding["bnpcBaseId"], binding["identityEvidence"]["modelCharaId"]),
+                                 (enemy["base"], enemy["model"]))
+                self.assertIsNone(binding["bnpcNameId"])  # candidate name only
+
+    def test_mist_ferry_and_separate_walking_entrance(self):
+        warps = self.table(f"{v.CLIENT}/travel/warps.json")["warps"]
+        warp, = [w for w in warps if w["warpRow"] == 131160]
+        holder, = warp["holders"]
+        placement, = holder["placements"]
+        self.assertEqual((warp["popRange"], warp["destTerritory"], holder["requiredQuests"], holder["gil"]),
+                         (4664433, 339, [66750], 0))
+        self.assertEqual((holder["territory"], holder["sourceId"], placement["instanceId"]), (129, 1000868, 2470161))
+        npc, = [n for n in self.table(f"{v.CLIENT}/npcs/129.json")["npcs"] if n["instanceId"] == placement["instanceId"]]
+        self.assertEqual(npc["enpcBaseId"], holder["sourceId"])
+        self.assertLess(math.dist(npc["position"], placement["position"]), 0.002)
+        self.assertIn(("Warp", warp["warpRow"]), [(h["kind"], h["handlerId"]) for h in npc["handlers"]])
+        quest = self.table(f"{v.CLIENT}/quests/e27-side-lanoscea/66750.json")
+        self.assertEqual((quest["questId"], quest["e27SideLanoscea"]["hub"]["territoryId"]), (66750, 135))
+        for tid, bg, instances in ((135, "s1f2", [3882427, 4505904]), (339, "s1h1", [4575561])):
+            layout = self.table(f"{v.CLIENT}/npcs/{tid}.json")
+            self.assertEqual((layout["territory"], layout["bg"]), (tid, bg))
+            self.assertCountEqual([n["instanceId"] for n in layout["npcs"]
+                                   if any(h.get("questId") == 66750 for h in n["handlers"])], instances)
+        lines = self.table(f"{v.CLIENT}/travel/zone-lines.json")["zoneLines"]
+        pairs = [x for x in lines if {x["territory"], x["destTerritory"]} == {135, 339}]
+        self.assertTrue(all(x["paired"] for x in pairs))
+        self.assertCountEqual([(x["territory"], x["exitInstanceId"], x["destInstanceId"]) for x in pairs],
+                              [(135, 4387469, 4323020), (339, 4323017, 4374794), (339, 6066195, 4374794)])
+        walk, = [x for x in pairs if x["territory"] == 135]
+        self.assertEqual(walk["returnInstanceId"], 4374794)
+        self.assertNotEqual(walk["destInstanceId"], warp["popRange"])
 
     def test_interaction_trials(self):
         routes = self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")["quests"]
@@ -431,7 +558,7 @@ class BindingChecks(unittest.TestCase):
     def test_chapter_index_and_coast_boundary(self):
         path = f"{v.INTEGRATION}/chapters/index.json"
         self.assertEqual(self.host_digest(path),
-                         "d78f5d3a5bb2fadba9ec6951e5a5cdeea4482c68cc8af5c834173913a819d384")
+                         "321889142aee52203b5f59298eeb2e026b0064b13c7bf9789f3298373602dddc")
         chapter = self.table(path)
         rows = chapter["rows"]
         self.assertEqual((chapter["schema"], chapter["sources"]), (1, 129))
@@ -452,8 +579,11 @@ class BindingChecks(unittest.TestCase):
             self.assertTrue(set(row["prev"]) <= seen)
             self.assertIn(row["issuer"], row["zones"])
             seen.add(row["id"])
-        route, = [r for r in rows if r["id"] == 67149]
-        self.assertEqual((route["level"], route["issuer"], route["zones"], route["prev"]), (52, 398, [398], [67148]))
+        for qid, level, territory in ((67149, 52, 398), (67121, 50, 397), (67122, 50, 397),
+                                      (67128, 50, 401), (67129, 50, 401)):
+            route, = [r for r in rows if r["id"] == qid]
+            self.assertEqual((route["level"], route["issuer"], route["zones"], route["prev"]),
+                             (level, territory, [territory], [qid - 1]))
         self.assertEqual(sum(bool(r["battles"]) for r in rows), 85)
 
     def test_systems_flight_and_trade_switches(self):
@@ -726,17 +856,20 @@ class Index(unittest.TestCase):
         self.assertEqual(len(v.V1_FILES), 584)
         self.assertEqual(len(v.V2_FILES), 646)
         self.assertEqual(len(v.V3_FILES), 713)
+        self.assertEqual(len(v.V4_FILES), 974)
         self.assertLess(v.V1_FILES.items(), v.V2_FILES.items())
         self.assertLess(v.V2_FILES.items(), v.V3_FILES.items())
-        self.assertLess(v.V3_FILES.items(), v.FILES.items())
+        self.assertLess(v.V3_FILES.items(), v.V4_FILES.items())
+        self.assertLess(v.V4_FILES.items(), v.FILES.items())
         with self.assertRaises(v.CheckError):
             v.selection("not-an-index")
-        for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES)):
+        for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
+                               (v.V4, v.V4_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            self.assertEqual(doc["absent"], list(v.LEGACY_ABSENT))
+            self.assertEqual(doc["absent"], list(v.V4_ABSENT if profile == v.V4 else v.LEGACY_ABSENT))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):
                 v.read_reference(io.BytesIO(data.encode()), None, v.token(doc))

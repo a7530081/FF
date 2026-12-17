@@ -14,8 +14,9 @@ ROOT = Path(__file__).absolute().parents[4]
 LEGACY = "integration-external-v1"
 V2 = "integration-external-v2"
 V3 = "integration-external-v3"
-PROFILE = "integration-external-v4"
-PROFILES = (PROFILE, V3, V2, LEGACY)
+V4 = "integration-external-v4"
+PROFILE = "integration-external-v5"
+PROFILES = (PROFILE, V4, V3, V2, LEGACY)
 FILE_LIMIT = 32 * 1024 * 1024
 TOTAL_LIMIT = 160 * 1024 * 1024
 INDEX_LIMIT = 1024 * 1024
@@ -29,6 +30,7 @@ FRONT = "work/original-client-run"
 INTEGRATION = "work/codex/integration"
 CONTINUATION = f"{INTEGRATION}/arr-continuation/continuation.py"
 CHAIN = "data/story/msq/chain.json"
+ENEMY_BINDINGS = "data/story/msq/enemy-bindings.json"
 # Fixed union of the 30 profiles, including each possible company route.
 # Existing ARR_TRIALS covers the first 37 trial definitions and scene maps.
 COAST_TRIALS = (
@@ -75,7 +77,8 @@ PLACEMENT_TRIALS = (
 )
 TERRAIN_TRIALS = (("e28-xdef-hw-1", 67149),)
 INTERACTION_TRIALS = (("e28-xdef-hw-1", 67122), ("e28-xdef-hw-1", 67129))
-EXPANSION_TRIALS = (*V1_TRIALS, *PLACEMENT_TRIALS, *TERRAIN_TRIALS, *INTERACTION_TRIALS)
+FIELD_TRIALS = (("e28-xdef-hw-1", 67121), ("e28-xdef-hw-1", 67128))
+EXPANSION_TRIALS = (*V1_TRIALS, *PLACEMENT_TRIALS, *TERRAIN_TRIALS, *INTERACTION_TRIALS, *FIELD_TRIALS)
 UNLOCK_TRIALS = (("e27-side-north", 66957), ("e27-side-thanalan", 68553), ("e27-side-thanalan", 66235))
 ARTISAN_INTROS = (
     65720, 65674, 65721, 65827, 65722, 65809, 65723, 66144, 65724, 65641, 65725,
@@ -232,7 +235,7 @@ def table(profile=PROFILE):
             e28-kits/WAR/curated/war.kit e28-kits/WAR/spec-rotations/war e28-kits/WAR/spec-rotations/mrd
         """.split()),
     }
-    if profile in (V2, V3, PROFILE):
+    if profile in (V2, V3, V4, PROFILE):
         groups["bridge"].append(f"{FRONT}/artisan_routes.py")
         groups["npcs"].extend(paths(f"{CLIENT}/npcs", (397, 401, 433)))
         groups["expansion-quests"].extend(trials(PLACEMENT_TRIALS, "msq/quests"))
@@ -245,12 +248,12 @@ def table(profile=PROFILE):
             for code, stems in packs.items() for stem in (stems[:1] if code == "VPR-B" else stems)
         ] + [f"{JOBS}/role-actions/catalog-extension.json"]
         groups["host"] = [*HOST_TABLES, *client("opening/territories opening/exits travel/workshop-trial")]
-    if profile in (V3, PROFILE):
+    if profile in (V3, V4, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{name}.py" for name in
                                 ("service_queries", "local_services", "artisan_handins"))
         groups["artisan-handins"] = [f"{INTEGRATION}/artisan-front/handin-plans.json",
                                      *paths("data/story/scenes", ARTISAN_HANDINS)]
-    if profile == PROFILE:
+    if profile in (V4, PROFILE):
         # Reuse common item, quest and store tables, job actions, job-quests and
         # NPC layouts 128..133 and 145. inventory() rejects duplicate membership.
         groups["npcs"].extend(paths(f"{CLIENT}/npcs", (137, 153)))
@@ -303,6 +306,19 @@ def table(profile=PROFILE):
                 encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
             """),
         ]
+    if profile == PROFILE:
+        groups["bridge"].extend(f"{FRONT}/{module}.py" for module in
+                                ("field_model_lookup", "expansion_fields"))
+        groups["expansion-quests"].extend(trials(FIELD_TRIALS, "msq/quests"))
+        groups["expansion-quests"].extend(paths("data/story/scenes", (qid for _, qid in FIELD_TRIALS)))
+        # 397 is an opt-in ambient input. 401 is separate placement evidence
+        # for the site index, not a replacement for the ambient spawn table.
+        groups["expansion-fields"] = [
+            f"{INTEGRATION}/expansion-sites/sites.json", ENEMY_BINDINGS,
+            *client("e27-xter-hw/spawns/397 e27-xter-hw/spawns/401"),
+        ]
+        # 129/135, warps, territories and zone-lines already occur above.
+        groups["mist-ferry"] = client("npcs/339 quests/e27-side-lanoscea/66750")
     return groups
 
 
@@ -316,13 +332,14 @@ LEGACY_ABSENT = (
     *(f"{CLIENT}/quests/trial/scenes/{n}.json" for n in ARR_LATE if n not in LATE_OVERRIDES),
     f"{FRONT}/store-web/data.json",
 )
-ABSENT = (
+V4_ABSENT = (
     *LEGACY_ABSENT,
     # The server uses a field-specific spawn table as soon as one exists.
     *(f"{CLIENT}/spawns/{zone}.json" for zone in (397, 398)),
     *(f"{CLIENT}/quests/trial/scenes/{n}.json" for n in COAST_FALLBACK),
     *(f"{CLIENT}/spawns/encounters/{zone}.hp.json" for _, zone in COAST_DUTIES if zone != 1036),
 )
+ABSENT = (*V4_ABSENT, f"{CLIENT}/spawns/401.json")
 
 
 class CheckError(ValueError):
@@ -332,7 +349,9 @@ class CheckError(ValueError):
 def absent(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return ABSENT if profile == PROFILE else LEGACY_ABSENT
+    if profile == PROFILE:
+        return ABSENT
+    return V4_ABSENT if profile == V4 else LEGACY_ABSENT
 
 
 def validate_name(name):
@@ -347,7 +366,7 @@ def validate_name(name):
         if (stem in {"state", "credentials", "accounts", "password", "secret", "secrets"} or
                 re.fullmatch("con|prn|aux|nul|(?:com|lpt)[0-9]", stem)):
             raise CheckError("Unsafe path")
-    if name in HOST_TABLES or name in SAUCER_TABLES or name in (CONTINUATION, CHAIN):
+    if name in HOST_TABLES or name in SAUCER_TABLES or name in (CONTINUATION, CHAIN, ENEMY_BINDINGS):
         return
     if name.startswith(FRONT + "/"):
         if name == FRONT + "/store-web/data.json":
@@ -379,6 +398,7 @@ def inventory(profile=PROFILE):
 
 
 FILES = inventory()
+V4_FILES = inventory(V4)
 V3_FILES = inventory(V3)
 V2_FILES = inventory(V2)
 V1_FILES = inventory(LEGACY)
@@ -387,7 +407,7 @@ V1_FILES = inventory(LEGACY)
 def selection(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return {PROFILE: FILES, V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
+    return {PROFILE: FILES, V4: V4_FILES, V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
 
 
 def check_component(info, directory):

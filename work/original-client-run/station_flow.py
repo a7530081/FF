@@ -523,6 +523,11 @@ def spawn_objects(front):
             if terr!=152 or not mushroom_ready(flow,base):
                 retire(*allocation)
                 del table.mushroom_spawns[base]
+        for base, allocation in list(getattr(table, 'patrol_spawns', {}).items()):
+            import expansion_fields
+            if terr != 401 or not expansion_fields.visible_site(flow, base):
+                retire(*allocation)
+                del table.patrol_spawns[base]
         rows = {o['instanceId']: o for o in table.doc.get('eobjs', [])}
         for qid, act in sorted(flow.mirror.active.items()):
             if qid==69391 and act['seq']==1 and int(act['vars'][0]) & 15:
@@ -544,6 +549,10 @@ def spawn_objects(front):
                     continue
                 if qid==69394 and not mushroom_ready(flow,o['eobjBaseId']):
                     continue
+                if qid == 67128:
+                    import expansion_fields
+                    if not expansion_fields.visible_site(flow, o['eobjBaseId']):
+                        continue
                 if qid==66047:
                     import quest_vars
                     if quest_vars.target_done(act,qid,o['eobjBaseId']) is not False:
@@ -594,6 +603,8 @@ def spawn_objects(front):
                         table.__dict__.setdefault('survey_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
                     if qid==69394:
                         table.__dict__.setdefault('mushroom_spawns',{})[o['eobjBaseId']]=(inst,aid,idx)
+                    if qid == 67128:
+                        table.__dict__.setdefault('patrol_spawns', {})[o['eobjBaseId']] = (inst, aid, idx)
                     done += 1
                     front.L('STATION object spawn %r base %d layout %d for quest %d seq %d (index %d entity %#x, byte2 0, event id %d; %s=1, INFERRED values)'
                             % (row.get('name'), row['eobjBaseId'], inst, qid, act['seq'], idx, aid, event_id, SPAWN_SWITCH))
@@ -662,6 +673,9 @@ def field_cast_ready(flow,s):
 
 
 def encounter_entry(plans, qid):
+    if qid == 67128:
+        import expansion_fields
+        return expansion_fields.station_entry(plans)
     if qid in (65605,65610,65613,65618,65711,65843,66039,66156,66158,66246,66292,69394,66274,66318,66322,66323,66337,66882,66888,66255,65917,65923,65939,65951,65981,66002,66043,66047,66064,66082,66087,65879,69391):
         q = plans.get(qid)
         if not q or not q.get('trial') or not eobj_spawn_on() or (qid in (65981,66087,65879) and qid not in instance_quests()):
@@ -925,6 +939,12 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('no SceneRun (needs OF_SCENES_NEW=1)')
     if flow.plans.get(qid) is None:
         return stop('quest has no plan (not installed: OF_QUEST_TRIAL)')
+    if qid == 67128:
+        routes = getattr(flow.plans, 'expansion_quests', None)
+        if routes is None or qid not in routes or s.ctx.get('carrier'):
+            return stop('unverified patrol interaction')
+        s.ctx.update(eobj=base, eobjInstance=inst)
+        return routes.route(flow, s, step)
     act = flow.mirror.active.get(qid)
     if act is None:
         return stop('quest is not active')

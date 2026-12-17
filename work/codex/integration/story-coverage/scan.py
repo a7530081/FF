@@ -190,8 +190,25 @@ def reviewed(lanes, program):
     selected = re.search(r'Verify\(id==67122\s*\?\s*"([0-9a-f]{64})"\s*:\s*"([0-9a-f]{64})"', source)
     scripts = tuple(signature(DATA / f'story/scenes/{i}.json') for i in (67122, 67129))
     require(selected and selected.groups() == scripts, 'Action scene seals changed')
+    selected = re.search(r'Verify\(id==67121\s*\?\s*"([0-9a-f]{64})"\s*:\s*"([0-9a-f]{64})"', source)
+    scripts = tuple(signature(DATA / f'story/scenes/{i}.json') for i in (67121, 67128))
+    require(selected and selected.groups() == scripts, 'Field scene seals changed')
+    placement = signature(HERE.parent / 'expansion-sites/sites.json')
+    require(f'Verify("{placement}",placement)' in source, 'Patrol supplement seal changed')
+    # The spawn loader hashes the raw bytes, unlike the normalized quest documents.
+    spawn = CLIENT / 'e27-xter-hw/spawns/397.json'
+    require(spawn.resolve(strict=True) == spawn and not spawn.is_symlink(), 'Unexpected supply source')
+    raw = spawn.read_bytes()
+    loader = read(ROOT / 'src/Reimagined.Server/FieldWorld.Supply397.cs')
+    require(f'SupplyDigest = "{hashlib.sha256(raw).hexdigest().upper()}"' in loader and
+            f'file.Length != {len(raw)}' in loader and 'IsConfirmedSupplyDeath(' in loader and
+            'CheckSupplyBatch(' in loader, 'Supply placement seal changed')
     # Preserve all original dialogue-only plans, including field 398.
-    dialogue = dict(schema=1, quests=[r for i, r in routes.items() if i not in (67122, 67129)])
+    prior = dict(schema=1, quests=[r for i, r in routes.items() if i not in (67121, 67128)])
+    sealed = json.dumps(prior, indent=2, ensure_ascii=False) + '\n'
+    require(hashlib.sha256(sealed.encode()).hexdigest() == '9822a7b324960f9485707474524c584a16f88fc3d547a10078cfbedd3c1ee729',
+            'Review the first fourteen expansion plans')
+    dialogue = dict(schema=1, quests=[r for i, r in routes.items() if i not in (67121, 67122, 67128, 67129)])
     old = json.dumps(dialogue, indent=2, ensure_ascii=False) + '\n'
     require(hashlib.sha256(old.encode()).hexdigest() == '4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17',
             'Review the existing twelve conversation routes')
@@ -202,7 +219,16 @@ def read_module(path):
     require(path.resolve(strict=True) == path and path.is_relative_to(ROOT / 'work'), 'Unexpected import path')
     spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    if path == PY / 'expansion_quests.py':
+        # Supply exactly the audited sibling module for this import. Do not search the user's
+        # PYTHONPATH, share process settings or leave an added module in the global registry.
+        from unittest.mock import patch
+        fields = read_module(PY / 'expansion_fields.py')
+        with patch.dict(sys.modules, expansion_fields=fields):
+            spec.loader.exec_module(module)
+        require(module.fields is fields, 'Unexpected field objective source')
+    else:
+        spec.loader.exec_module(module)
     return module
 
 
@@ -333,7 +359,7 @@ def check_selections(front):
         ({}, (67122, 67129)),
         (dict(OF_EXPANSION_QUEST_TRIAL=''), ()),
         (dict(OF_EXPANSION_QUEST_TRIAL='67129,67129'), ()),
-        (dict(OF_EXPANSION_QUEST_TRIAL='67122,67121'), ()),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67122,67120'), ()),
         (dict(OF_EXPANSION_QUEST_TRIAL='67122'), (67122,)),
         (dict(OF_EXPANSION_QUEST_TRIAL='67129'), (67129,)),
         (dict(OF_SCENES_NEW='0'), ()),
@@ -346,14 +372,40 @@ def check_selections(front):
         (dict(OF_QUEST_VARS_COMPLETE='first'), (67122,)),
         (dict(OF_EXPANSION_QUEST_TRIAL='67125,67122,67129', OF_QUEST_VARS='0'), (67125,)),
     ]
+    trial = dict(OF_EXPANSION_QUEST_TRIAL='67121,67128', OF_HW_SUPPLY_397='1', OF_HW_PATROL_401='1',
+                 OF_QUEST_EOBJ='1', OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_EVENT_ENEMIES='1')
+    # Exercise the front-end selection logic independently of the server's verified placement gate.
+    tests += [(trial | changes, expected) for changes, expected in [
+        ({}, (67121, 67128)),
+        (dict(OF_EXPANSION_QUEST_TRIAL=''), ()),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67121'), (67121,)),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67128'), (67128,)),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67121,67128,67128'), ()),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67121,67120'), ()),
+        (dict(OF_SCENES_NEW='0'), ()),
+        (dict(OF_E27_EXPANSION_NPCS='0'), ()),
+        (dict(OF_QUEST_VARS='0'), ()),
+        (dict(OF_QUEST_ITEM_RECEIPTS='0'), (67128,)),
+        (dict(OF_QUEST_ALLOW_HANDOVER='0'), (67128,)),
+        (dict(OF_QUEST_VARS_SEED='off'), (67128,)),
+        (dict(OF_HW_SUPPLY_397='0'), (67128,)),
+        (dict(OF_HW_PATROL_401='0'), (67121,)),
+        (dict(OF_QUEST_EOBJ='0'), (67121,)),
+        (dict(OF_QUEST_EOBJ_SPAWN='0'), (67121,)),
+        (dict(OF_QUEST_EVENT_ENEMIES='0'), (67121,)),
+        (dict(OF_QUEST_VARS_COMPLETE='first'), (67121,)),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67121,67122,67127,67128,67129'), (67121, 67122, 67127, 67128, 67129)),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67121,67122,67127,67128,67129',
+              OF_HW_SUPPLY_397='0', OF_HW_PATROL_401='0'), (67122, 67127, 67129)),
+    ]]
     from types import SimpleNamespace
-    original = front.os
+    original, sibling = front.os, front.fields.os
     try:
         for changes, expected in tests:
-            front.os = SimpleNamespace(environ=base | changes)
+            front.os = front.fields.os = SimpleNamespace(environ=base | changes)
             require(front.ids() == expected, f'Interaction selection drift {changes}')
     finally:
-        front.os = original
+        front.os, front.fields.os = original, sibling
     return len(tests)
 
 
@@ -383,16 +435,93 @@ def interaction_rules():
             'routes.emote_target(' in read(PY / 'station_flow.py'), 'Review the scoped interaction handlers')
 
 
+def field_rules():
+    runs = ROOT / 'src/Reimagined.Runs'
+    definition = read(runs / 'ExpansionQuestTrials.cs')
+    rules = read(runs / 'ExpansionFieldObjectives.cs')
+    gates = read(runs / 'ClientQuests.cs')
+    require('requested.Contains(67121) && !supplyReady' in definition and
+            'requested.Remove(67121)' in definition and
+            'Require(ExpansionField.Configured(id)' in definition and
+            'Require(ExpansionField.Ready(def)' in definition and
+            'Require(ExpansionField.CheckPatrol(' in definition and
+            'Require(ExpansionField.IsSite(' in definition, 'Review field admission checks')
+    compact = ' '.join(rules.split())
+    require('QuestVars.On && On("OF_SCENES_NEW") && On("OF_E27_EXPANSION_NPCS")' in compact and
+            'Supply => On("OF_HW_SUPPLY_397") && QuestVars.SeedOn && On("OF_QUEST_ITEM_RECEIPTS") && On(TradeMulti.HandOverSwitch)' in compact and
+            'Patrol => On("OF_HW_PATROL_401") && QuestVars.CompleteAll && On("OF_QUEST_EOBJ") && On("OF_QUEST_EOBJ_SPAWN") && On("OF_QUEST_EVENT_ENEMIES")' in compact,
+            'Review conditional field switches')
+    require('q.Id is 67121 or 67128 && q.Capabilities.Contains(capability) ? ExpansionField.Ready(q)' in gates and
+            'if (qid is 67121 or 67128) continue;' in gates and
+            '!ExpansionField.CanReport(q,p,npc)' in gates and
+            'v.Deaths.Contains(receipt' in rules and
+            'ExpansionField.Record(' in rules and 'ExpansionField.Trigger(' in rules and
+            'out.difference_update(expansion_quests.fields.CLOSED' in read(PY / 'event_flow.py'),
+            'Review scoped field operations')
+    program = read(HOST / 'Program.cs')
+    dispatch = read(HOST / 'ExpansionQuestBridge.cs')
+    link = read(HOST / 'ExpansionFieldBridge.cs')
+    quest = read(HOST / 'QuestHost.cs')
+    require('a.SpawnDataset && ExpansionQuestTrials.RequestsSupply(' in program and
+            'FieldWorlds.ReviewedSupplyDataset(' in program and 'sites.Count==14' in program and
+            'ExpansionFieldBridge.Credit(' in program and 'FieldWorlds.IsConfirmedSupplyDeath(' in link and
+            'FieldWorlds.TryTakeExpansionDeath(' in link and 'quest!=67128' in link and
+            'runs.ExpansionDefeat(' in quest and 'runs.ExpansionPatrolSite(' in quest and
+            'runs.ExpansionSupplyReport(' in quest and 'QuestHost.ReadSupplyParcel(' in dispatch and
+            'id==67128 && op=="interact"' in dispatch, 'Review host field route links')
+
+
+def validate_field(route, projected, dispatch, complete):
+    q = route['questId']
+    supply = q == 67121
+    prev, zone, caps, closed = (
+        (67120, 397, ['event-enemies', 'hand-over'], ['event-enemies']) if supply else
+        (67127, 401, ['eobj-interact', 'event-enemies'], ['eobj-interact', 'event-enemies']))
+    require(projected['requirements']['categoryId'] == 142 and projected['level'] == 50 and
+            projected['requirements']['previous'] == route['previous'] == [prev] and
+            projected['capabilities'] == route['capabilities'] == caps and
+            projected['closedCapabilities'] == closed and projected['trial'].get('field') is True and
+            (q in complete) == supply and projected['definition']['complete'] is supply and
+            [(s['seq'], s['type']) for s in projected['steps']] ==
+            [(0, 'accept'), (1, 'talk'), (2, 'kill'), (255, 'report')], f'Changed field projection {q}')
+    sites = route['steps']
+    require({s['territory'] for s in sites} == {zone} and
+            [(s['seq'], s['op']) for s in sites] == [(0, 'accept'), (1, 'talk')] +
+            ([(2, 'field-kill')] if supply else [(2, 'interact-eobj')] * 3) + [(255, 'complete')] and
+            [s['sequence'] for s in dispatch['interactions'] if s['completesStep']] == [0, 1, 255] and
+            [s['scenes'] for s in sites] == ([[0, 1], [2], [], [5, 6]] if supply else [[0, 1], [2], [5], [11], [17], [19]]),
+            f'Changed field operation or scene order {q}')
+    if supply:
+        kills = sites[2]
+        require((kills['base'], kills['nameId'], kills['item'], kills['quantity']) == (4803, 3471, 2001572, 3)
+                and 'instance' not in kills and 'npc' not in kills, 'Supply count or placement changed')
+        return
+    # This XDEF remains incomplete. Check its local supplement without promoting the original source.
+    gaps = Counter(s['kind'] for s in projected['definition']['open'])
+    require(gaps == {'eobj-not-placed': 2, 'kill-name-open': 3}, 'Patrol XDEF gaps changed')
+    supplement = rows(doc(HERE.parent / 'expansion-sites/sites.json')['quests'], 'quest')[q]
+    actual = [(s['object'], s['instance'], s['scene'], len(s['enemies'])) for s in supplement['sites']]
+    require(supplement['seq'] == 2 and supplement['territory'] == 401 and
+            actual == [(2005409, 5857517, 5, 2), (2005410, 5857520, 11, 2), (2005411, 5857522, 17, 0)] and
+            [a[:3] for a in actual] == [(s['eobj'], s['instance'], s['scenes'][0]) for s in sites[2:-1]],
+            'Patrol placement groups changed')
+
+
 def interaction_screen(routes, lanes, simple, complete, scenes, banned, available, served, items):
-    """Separate the two confirmed definitions from the existing single-NPC conversation sieve."""
+    """Check the four scoped non-dialogue objectives independently of the conversation sieve."""
     reviewed_ids = {67122, 67129}
-    require(reviewed_ids <= (routes.keys() & complete & scenes) and not reviewed_ids & (simple | banned) and
-            not {67121, 67128} & available, 'Review interactive candidates or prerequisites')
-    require((set(routes) - reviewed_ids) <= simple, 'Unexpected reviewed capability')
+    field_ids = {67121, 67128}
+    special = reviewed_ids | field_ids
+    require(special <= (routes.keys() & scenes) and (special - complete) == {67128} and
+            not special & (simple | banned) and not {67120, 67126} & available and
+            {67121, 67127, 67128} <= available, 'Review interactive candidates or prerequisites')
+    require((set(routes) - special) <= simple, 'Unexpected reviewed capability')
     interaction_rules()
+    field_rules()
     planner = read_module(EXP / 'verify_plans.py')
     front = read_module(PY / 'expansion_quests.py')
-    require(front._manifest() == routes and set(planner.SITES) == reviewed_ids, 'Reviewed action scope changed')
+    require(front._manifest() == routes and set(planner.SITES) == reviewed_ids and
+            set(planner.FIELD_NPCS) == set(front.fields.SOURCES) == field_ids, 'Reviewed action scope changed')
     selection_tests = check_selections(front)
     for i, prev, zone, operation, step_type, targets in (
         (67122, 67121, 397, 'hand-over', 'deliver-item', [(1011903, 5789834)]),
@@ -420,7 +549,19 @@ def interaction_screen(routes, lanes, simple, complete, scenes, banned, availabl
         require(len(choices) == 5 and [r['itemId'] for r in choices] == route['optionalItems'] and
                 all(r['count'] > 0 and r['itemId'] in items and (not r.get('hq') or items[r['itemId']])
                     for r in rewards['items'] + choices), f'Review action rewards {i}')
-    return reviewed_ids, selection_tests
+    for i in sorted(field_ids):
+        route = routes[i]
+        lane = lanes[i].name.removeprefix('e28-xdef-')
+        require(planner.LANES[i] == lane and route == planner.candidate(i, lane) and
+                all(s['territory'] in served for s in route['steps']), f'Changed field plan {i}')
+        projected, dispatch = front._load(route)
+        validate_field(route, projected, dispatch, complete)
+        rewards = doc(MSQ / 'quests' / f'{i}.json')['rewards']
+        choices = rewards['optionalItems']
+        require(len(choices) == 4 and [r['itemId'] for r in choices] == route['optionalItems'] and
+                all(r['count'] > 0 and r['itemId'] in items and (not r.get('hq') or items[r['itemId']])
+                    for r in rewards['items'] + choices), f'Review field rewards {i}')
+    return reviewed_ids, field_ids, selection_tests
 
 
 def scan():
@@ -473,10 +614,10 @@ def scan():
     selectable = (trial | expansion) - banned
     screened, zone_gaps, trial_zones, served, items = screen(simple, scenes, lanes, routes, banned)
     matched = {i for i, reason in screened.items() if reason == 'match'}
-    interactions, selection_tests = interaction_screen(routes, lanes, simple, complete, scenes, banned,
-                                                       default | selectable, served, items)
-    require(expansion <= (matched | interactions) and not (matched & interactions),
-            f'Check enabled candidates {sorted(expansion - matched - interactions)}')
+    interactions, field, selection_tests = interaction_screen(
+        routes, lanes, simple, complete, scenes, banned, default | selectable, served, items)
+    require(expansion <= (matched | interactions | field) and not (matched & (interactions | field)),
+            f'Check enabled candidates {sorted(expansion - matched - interactions - field)}')
     short = matched - expansion - default - trial - banned
     npc_switch = npc_gated(routes)
     statuses = {'default': default, 'host_deny': banned, 'trial_source': trial - banned,
@@ -496,7 +637,7 @@ def scan():
     require(66347 in reachable, 'Recheck QB59 prerequisites')
     without_contest = possible(available - {66347}, chain, aliases)
     overlays.update(continuation_added=continuation, terrain_switch=set(trial_zones),
-                    conversation_trial=expansion - interactions, interaction_trial=interactions,
+                    conversation_trial=expansion - interactions - field, interaction_trial=interactions, field_trial=field,
                     source_entries=available, unregistered=msq - available,
                     excluding_qb59_closure=without_contest)
     frontier = set()
@@ -526,7 +667,7 @@ def scan():
         'ids': {k: sorted(v) for k, v in {
             'frontier': frontier, 'remaining_arr_20': groups['2.0'] - reachable,
             'host_deny': banned, 'special_source': special, 'arr_no_source': statuses['arr_no_source'],
-            'expansion_trial': expansion, 'interaction_trial': interactions,
+            'expansion_trial': expansion, 'interaction_trial': interactions, 'field_trial': field,
             'already_linked_to_another_catalog_entry': linked,
             'candidate': short, 'npc_switch': npc_switch}.items()},
         'closure_gain_if_formalized': {str(i): sorted(possible(available | {i}, chain, aliases) - reachable)
@@ -603,35 +744,53 @@ def render(report):
         f"依序排除主機禁用 {score.get('host_deny', 0)} 筆、非單一 NPC {score.get('target', 0)} 筆、"
         f"扣除專用地圖試驗後仍缺區域的 {score.get('zone', 0)} 筆。符合現有檢查 {score.get('match', 0)} 筆，"
         f"{candidates}。",
-        f"- {total['conversation_trial']} 筆對話或過場試驗沿用原清單。另有 {total['interaction_trial']} 筆需交件或動作的試驗，"
-        "兩筆各有三個日誌階段，獨立核對，不計入上列單一 NPC 篩選。",
+        f"- {total['conversation_trial']} 筆對話或過場試驗沿用原清單。{total['interaction_trial']} 筆需交件或動作的試驗，"
+        f"每筆三個階段。另有 {total['field_trial']} 筆野外試驗，每筆四個階段。這四筆均獨立核對，不計入上列單一 NPC 篩選。",
         f"- 若只缺一個區域索引，最值得先重查的三區為 {zone_head or '無'}。"
         "這只統計缺少哪些區域，補地形後仍要檢查 NPC、場景、獎勵與前置。",
         f"- 已以試驗清單、前後端允許 ID、檔案摘要、NPC 點位、演出順序與獎勵表核對 "
-        f"{len(selection)} 個任務、{report['reviewed_steps']} 個任務階段、{report['reviewed_sites']} 個目標列、"
+        f"{len(selection)} 個任務、{report['reviewed_steps']} 個任務階段、{report['reviewed_sites']} 個操作列、"
         f"{report['reviewed_scenes']} 段場景，"
-        f"涉及 {report['reviewed_zones']} 區。未載入任何區域快取。",
+        f"涉及 {report['reviewed_zones']} 區。每個任務內依階段編號去重，野外擊殺列未指定單一位置。未載入任何區域快取。",
         f"- 需 OF_SCENES_NEW=1 並用 OF_EXPANSION_QUEST_TRIAL 指定 ID。"
         f"原有 {len(selection - npc)} 筆為 {ids(sorted(selection - npc))}。"
         f"另 {len(npc)} 筆 {ids(sorted(npc))} 還需要 OF_E27_EXPANSION_NPCS=1。",
-        f"- 67122、67129 均要求 50 級、職業類別 142 與 OF_QUEST_VARS=1。前端另核對 {report['selection_checks']} 組合成設定，"
-        "包含未選取、重複選取、缺開關與混合選取。下列選項各自獨立生效。",
-        "- 67122 缺前置 67121。397 區的第 1 段連續核對場景 2、3、收件人 1011903 及道具 2001573 一件。"
-        "要求 OF_QUEST_ITEM_RECEIPTS=1、OF_QUEST_ALLOW_HANDOVER=1，OF_QUEST_VARS_SEED 不得為 off。",
-        "- 67129 缺前置 67128。401 區的第 1 段需以動作 30 分別命中三個指定位置，三個目標共計一個階段。"
-        "重複目標及一般對話不可推段。要求 OF_QUEST_EMOTE=1，OF_QUEST_VARS_COMPLETE 不得為 first。",
         "- 67149 還需要 OF_E27_HW_398=1、398 地形與雙向落點檢查通過。"
-        "只在該任務選取時檢查專用地圖，通用 served-index 不變。前置 67148 仍需另行接通。",
-        f"- 僅 {ids(sorted(linked))} 的直接前置也已列入試驗或預設清單。其餘 {len(selection - linked)} 筆缺對應的已接入前置。"
-        "前置 ID 詳見 counts.json，保留原進度檢查。",
+        "只在選取此任務時檢查專用地圖，通用 served-index 不變。前置 67148 仍需另行接通。",
+        f"- {ids(sorted(linked))} 的直接前置也已列入試驗或預設清單。其餘 {len(selection - linked)} 筆缺對應的已接入前置。"
+        "完整前置 ID 見 [counts.json](counts.json)。",
+        '',
+        '### 兩段蒼天路線',
+        '',
+        '67121 → 67122 仍缺 67120，67127 → 67128 → 67129 仍缺 67126。前置關係已核對，尚無從更早任務自然進入的證據。',
+        '',
+        f"下表四項均要求選取對應任務、50 級、職業類別 142 與 `OF_QUEST_VARS=1`。"
+        f"表內開關省略 `OF_` 前綴。前端另核對 {report['selection_checks']} 組合成設定，含未選取、重複選取、缺開關與混合選取。",
+        '',
+        '| 任務與區域 | 附加條件 | 已核對的本機規則 |',
+        '|---|---|---|',
+        '| 67121，397 | `HW_SUPPLY_397=1`、`QUEST_ITEM_RECEIPTS=1`、`QUEST_ALLOW_HANDOVER=1`、`QUEST_VARS_SEED` 不得為 `off` |'
+        ' 啟用生成資料，14 個候選位置均須通過地形核對。三次有效擊殺累計道具 2001572 三件，回報依序核對場景 5、6。 |',
+        '| 67122，397 | `QUEST_ITEM_RECEIPTS=1`、`QUEST_ALLOW_HANDOVER=1`、`QUEST_VARS_SEED` 不得為 `off` |'
+        ' 第 1 段核對場景 2、3、收件人 1011903 及道具 2001573 一件。 |',
+        '| 67128，401 | `HW_PATROL_401=1`、`QUEST_EOBJ=1`、`QUEST_EOBJ_SPAWN=1`、`QUEST_EVENT_ENEMIES=1`、'
+        '`QUEST_VARS_COMPLETE` 不得為 `first` | 三個調查點同屬第 2 段。前兩點各有兩個敵人，第三點只出訊息。按完成的地點計數。 |',
+        '| 67129，401 | `QUEST_EMOTE=1`、`QUEST_VARS_COMPLETE` 不得為 `first` |'
+        ' 第 1 段需以動作 30 分別命中三個指定位置。重複目標及一般對話不可推段。 |',
+        '',
+        '[67121 的生成位置](../supply-field/README.md)與每次擊殺取得一件均為估算。'
+        '67128 原定義仍有兩項地點、三項敵人名稱疑點，已用[補充表](../expansion-sites/sites.json)核對地點。'
+        '名稱與戰鬥等級仍屬推定，未計入完整定義。',
         '',
         '## 留給實機的項目',
         '',
         '有合法前置進度時，確認區域切換後 NPC 出現、對話結束後回到操作狀態、交付與獎勵只結算一次。'
-        '67778 第 2 段需觀察兩段演出能否依序播完、回到交付階段。'
-        '67149 待前置可用後，確認 397 往返 398、三次互動、四段場景及五選一獎勵。'
-        '67122 需確認交件取消及重開時的道具狀態和兩場景回覆。67129 需確認三個位置的動作回覆、目標提示及重登後計數。'
-        '兩筆都未實機，待前置自然可用再安排。缺入口、地圖未登錄、主機排除等先在離線環境處理。',
+        '缺入口、地圖未登錄、主機排除等先在離線環境處理。',
+        '',
+        '- 67778 第 2 段觀察兩段演出能否依序播完、回到交付階段。',
+        '- 67149 確認 397 往返 398、三次互動、四段場景及五選一獎勵。',
+        '- 67121 與 67122 尚未實機。觀察擊殺後的任務道具數量、交件回覆與取消重開後的道具狀態。',
+        '- 67128 與 67129 尚未實機。觀察三處互動順序、敵人出場、各組清除後計數，接著核對動作回覆、目標提示及重登後計數。',
         '',
         '## 重跑',
         '',
@@ -644,7 +803,8 @@ def render(report):
         '資料片採 data/original-client/quests/e28-xdef-*/register.json。'
         '接入核對依據為 Program.cs 的 QuestTrialIds 過濾、QuestTrial.cs、quest_trial.py、'
         'QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、'
-        'ExpansionInteractions.cs、ExpansionQuestBridge.cs、expansion_quests.py 與 expansion-quest/verify_plans.py。',
+        'ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、'
+        'ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。',
     ]
     return '\n'.join(lines) + '\n'
 
@@ -696,6 +856,20 @@ def self_test():
         seal = signature(DATA / f'story/scenes/{q}.json')
         reject(lambda: reviewed(lanes, program), runs / 'ExpansionQuestTrials.cs',
                seal, '0'*64, 'Action scene seals changed')
+    for q in (67121, 67128):
+        seal = signature(DATA / f'story/scenes/{q}.json')
+        reject(lambda: reviewed(lanes, program), runs / 'ExpansionQuestTrials.cs',
+               seal, '0'*64, 'Field scene seals changed')
+    seal = signature(HERE.parent / 'expansion-sites/sites.json')
+    reject(lambda: reviewed(lanes, program), runs / 'ExpansionQuestTrials.cs',
+           seal, '0'*64, 'Patrol supplement seal changed')
+    reject(field_rules, runs / 'ExpansionQuestTrials.cs', 'requested.Remove(67121)', 'true',
+           'Review field admission checks')
+    for flag in ('OF_HW_SUPPLY_397', 'OF_HW_PATROL_401', 'OF_QUEST_EOBJ_SPAWN'):
+        reject(field_rules, runs / 'ExpansionFieldObjectives.cs', f'On("{flag}")',
+               'true', 'Review conditional field switches')
+    reject(field_rules, HOST / 'ExpansionFieldBridge.cs', 'FieldWorlds.TryTakeExpansionDeath(',
+           'Unverified(', 'Review host field route links')
     print(f'Offline coverage refusals: {refused} passed.')
 
 

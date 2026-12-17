@@ -20,9 +20,9 @@ internal sealed class ExpansionQuestBridge
     }
 
     internal static ExpansionQuestBridge Attach(QuestCatalog original, string project, Func<int,bool> served,
-        Action<string> say, ItemCatalog itemData) =>
+        Action<string> say, ItemCatalog itemData,bool supplyReady=false) =>
         new(ExpansionQuestTrials.Load(original,project,Environment.GetEnvironmentVariable("OF_EXPANSION_QUEST_TRIAL"),
-            Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1",served,itemData,say),itemData);
+            Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1",served,itemData,say,supplyReady),itemData);
 
     internal bool Contains(int id) => protectedIds.Contains(id);
 
@@ -52,12 +52,20 @@ internal sealed class ExpansionQuestBridge
         if (op=="grant") return !Contains(id);
         if (!trials.Routes.TryGetValue(id,out var route)) return true;
         bool delivering = id==67122 && op=="hand-over";
-        if (feet is not {} current || !delivering && op is not ("accept" or "talk" or "complete")) return false;
+        bool siteInteraction = id==67128 && op=="interact";
+        if (feet is not {} current || !delivering && !siteInteraction && op is not ("accept" or "talk" or "complete"))
+            return false;
+        if (id is 67121 or 67128 && route.Definition.Capabilities.Any(c=>!Catalog.ServedFor(route.Definition,c)))
+            return false;
         if (id is 67122 or 67129 && !trials.Catalog.ServedFor(route.Definition,id==67122 ? "hand-over" : "emote"))
             return false;
         if (delivering)
         {
             if (QuestHost.ReadEventItem(m) is not { Seq:1, Item:2001573, Quantity:1 }) return false;
+        }
+        else if (id==67121 && op=="complete")
+        {
+            if (QuestHost.ReadSupplyParcel(m)==null) return false;
         }
         else if (m["items"]!=null || m["raw"]!=null) return false;
 
@@ -68,11 +76,12 @@ internal sealed class ExpansionQuestBridge
             m["token"]!=null || m["scenes"] is not JsonArray played ||
             m["seq"] is not JsonValue number || !number.TryGetValue<int>(out int seq)) return false;
         foreach (var key in new[] {"action","emote","eobj","eventAction","eventItem","questBattleId","cfcId"})
-            if (m[key]!=null && !Integer(m[key],0)) return false;
+            if (!(siteInteraction && key=="eobj") && m[key]!=null && !Integer(m[key],0)) return false;
 
-        var site = route.Sites.SingleOrDefault(s=>s.Seq==seq && s.Op==op);
+        var site = route.Sites.SingleOrDefault(s=>s.Seq==seq &&
+            (siteInteraction ? s.Op=="interact-eobj" && Integer(m["eobj"],s.Npc) : s.Op==op));
         if (site==null || territory!=site.Territory || !(Vector3.DistanceSquared(site.Position,current)<=36f) ||
-            !Integer(m["npc"],site.Npc) || !Integer(m["instance"],site.Instance) ||
+            !Integer(m["npc"],siteInteraction ? 0 : site.Npc) || !Integer(m["instance"],site.Instance) ||
             !Integer(m["scene"],site.Scenes[^1]) || played.Count!=site.Scenes.Length ||
             played.Where((v,i)=>!Integer(v,site.Scenes[i])).Any()) return false;
 

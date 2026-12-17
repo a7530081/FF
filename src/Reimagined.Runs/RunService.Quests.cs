@@ -306,6 +306,7 @@ public sealed partial class RunService
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
         AddStationField(operation,log,result);
+        ExpansionField.AddPending(rules.Catalog,log,result);
         if (log.Active.GetValueOrDefault(66728) is {Seq:>=3 and <=6} trail &&
             rules.Catalog.Find(66728) is {} trailQuest && WhiteTrailReady(trailQuest))
             AddTrailEnemies(WhiteRoute,trail,result);
@@ -1075,7 +1076,8 @@ public sealed partial class RunService
             : Refuse("complete",65624,"invalid-marshal-report");
 
     private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false,
-        IReadOnlyList<ArtisanSelection>? artisanItems = null) => store.Mutate(operation,
+        IReadOnlyList<ArtisanSelection>? artisanItems = null,QuestRules.EventItemReceipt? parcel=null) => store.Mutate(operation,
+        parcel != null ? (object)new { kind = "expansion-parcel", operation.CharacterId, questId, npc, choice, parcel } :
         artisanItems != null ? (object)new { kind = "artisan-hand-in", operation.CharacterId, questId, npc, choice, artisanItems } :
         new { kind = marshalReport ? "marshal-report" : scholarReport ? "scholar-report" : "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
     {
@@ -1084,6 +1086,8 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
+        if (q.Id==ExpansionField.Supply && parcel is not { Seq:255, Item:2001572, Quantity:3 })
+            return Refuse("complete",questId,"expansion-parcel-required");
         if (q.Id==65624 && !marshalReport) return Refuse("complete",65624,"marshal-scene-required");
         if (q.Id==65618 && (q.IsTrial || scholarReport) && (!scholarReport || !QuestRules.ScholarReady(q)))
             return Refuse("complete",65618,"scholar-scene-required");

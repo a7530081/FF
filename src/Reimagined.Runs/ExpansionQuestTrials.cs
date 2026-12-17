@@ -22,10 +22,12 @@ public sealed class ExpansionQuestTrials
     private ExpansionQuestTrials(QuestCatalog catalog) => Catalog = catalog;
 
     // LF-normalized UTF-8. Each row seals XDEF, scene dispatch and the MSQ reward/requirement sheet together.
-    private const string Manifest = "9822a7b324960f9485707474524c584a16f88fc3d547a10078cfbedd3c1ee729";
+    private const string Manifest = "d2da314ddb916f71af3de92893fcab611a31f4122f23da0bd7030967dbf1d653";
     private const string Experience = "0c2c615a1dca4071953f3da572a5c97d18d49285fe183d4d2fc7f92b05883398";
     private static readonly IReadOnlyDictionary<int,string> Reviewed = new Dictionary<int,string>
     {
+        [67121] = "bc0fd77e6d9e3bd595525266f7595068040a06ceebdd64a8b49f6481cf031f81",
+        [67128] = "c7dffe789962d310f7f8c5bdd23d9d2aaca46082997a0e5117fc78d65e191d51",
         [67122] = "d019f9335735cd2b19426ed2cb181bb01bf398ae8985d5e00727a38572c54353",
         [67129] = "2f024e2e9ecaed490cfaece7b59f6b639e966847dedc6cc6f9131616c15e83b0",
         [67125] = "dba5b09854cf43752675b0d78d58706ad2e9f4dc746c1b81829896bf6f98e3ce",
@@ -56,8 +58,11 @@ public sealed class ExpansionQuestTrials
     /// <summary>Selection check only. Terrain, NPC placements and scene switches remain independently required.</summary>
     public static bool RequestsTerrain398(string? selection) => ParseSelection(selection)?.Contains(67149)==true;
 
+    public static bool RequestsSupply(string? selection) => ParseSelection(selection)?.Contains(67121)==true &&
+        ExpansionField.Configured(67121);
+
     public static ExpansionQuestTrials Load(QuestCatalog original, string project, string? selection,
-        bool newScenes, Func<int,bool> served, ItemCatalog items, Action<string> say)
+        bool newScenes, Func<int,bool> served, ItemCatalog items, Action<string> say, bool supplyReady=false)
     {
         var result = new ExpansionQuestTrials(original);
         var requested = ParseSelection(selection);
@@ -71,6 +76,13 @@ public sealed class ExpansionQuestTrials
         {
             say("EXPANSION QUEST disabled: OF_SCENES_NEW=1 required");
             return result;
+        }
+
+        if (requested.Contains(67121) && !supplyReady)
+        {
+            requested.Remove(67121);
+            say("EXPANSION QUEST 67121 disabled: confirmed field placements required");
+            if (requested.Count==0) return result;
         }
 
         // 398 is an independent terrain trial. Skip all file reads for a closed single-route
@@ -128,6 +140,13 @@ public sealed class ExpansionQuestTrials
         var scenes = Read(Path.Combine(folder,"scenes",file));
         var source = Read(Path.Combine(data,"story","msq","quests",file));
         Verify(Reviewed[id], xdef, scenes, source);
+        if (id is 67121 or 67128)
+        {
+            Require(ExpansionField.Configured(id), "field switches unavailable");
+            Verify(id==67121 ? "8e75699bd41ae55cf77d66f87eb9b6ca117b1517a2ccdc0c1827946e279309d6"
+                             : "dfc7c11255849ef2ab153bc725d8f8aa9d369a36f9510ec7f2a2ab1b2b746704",
+                Read(Path.Combine(data,"story","scenes",file)));
+        }
         if (id is 67122 or 67129)
         {
             Require(ExpansionInteractions.Configured(id), "interaction switches unavailable");
@@ -148,6 +167,14 @@ public sealed class ExpansionQuestTrials
         var row = book.RootElement;
         var req = row.GetProperty("requirements");
         var previous = Ints(plan,"previous");
+        if (id==67128)
+        {
+            var placement = Read(Path.Combine(data,"..","work","codex","integration","expansion-sites","sites.json"));
+            Verify("78332c563006fe6e5bdb9252c4fb6a9cffc113c3a490b76df9dc052254eb42e9",placement);
+            using var supplement = JsonDocument.Parse(placement);
+            Require(ExpansionField.CheckPatrol(supplement.RootElement,x.GetProperty("definition")),
+                "unreviewed patrol placements");
+        }
         var capabilities = x.GetProperty("capabilities").EnumerateArray().Select(v=>v.GetString()!).ToArray();
         var level = plan.GetProperty("level").GetInt32();
         Require(x.GetProperty("questId").GetInt32() == id && row.GetProperty("id").GetInt32() == id &&
@@ -157,28 +184,53 @@ public sealed class ExpansionQuestTrials
             req.GetProperty("previousQuestJoinMeaning").GetString() == "all" &&
             (id switch
             {
+                67121 => capabilities is ["event-enemies","hand-over"],
+                67128 => capabilities is ["eobj-interact","event-enemies"],
                 67122 => capabilities is ["hand-over"],
                 67129 => capabilities is ["emote"],
                 _ => capabilities.All(c=>c=="cutscene")
             }) &&
-            (id == 67178 ? x.GetProperty("missing").GetArrayLength() == 0 : x.GetProperty("definition").GetProperty("complete").GetBoolean()),
+            (id == 67178 ? x.GetProperty("missing").GetArrayLength() == 0 : id == 67128 || x.GetProperty("definition").GetProperty("complete").GetBoolean()),
             "incomplete definition");
         var steps = new List<QuestStepDef>();
         var sites = new List<ExpansionQuestSite>();
         foreach (var step in plan.GetProperty("steps").EnumerateArray())
         {
-            var site = new ExpansionQuestSite(step.GetProperty("seq").GetInt32(),step.GetProperty("op").GetString()!,
-                step.GetProperty("npc").GetInt32(),step.GetProperty("instance").GetInt32(),
+            var op = step.GetProperty("op").GetString()!;
+            if (id==67121 && op=="field-kill")
+            {
+                Require(sites.Count==2 && step.GetProperty("seq").GetInt32()==2 &&
+                    step.GetProperty("territory").GetInt32()==397 && step.GetProperty("base").GetInt32()==4803 &&
+                    step.GetProperty("nameId").GetInt32()==3471 && step.GetProperty("quantity").GetInt32()==3 &&
+                    step.GetProperty("item").GetInt32()==2001572 && Ints(step,"scenes").Length==0, "unreviewed supply targets");
+                continue; // No client interaction can invoke a field kill.
+            }
+            bool obj = id==67128 && op=="interact-eobj";
+            var site = new ExpansionQuestSite(step.GetProperty("seq").GetInt32(),op,
+                step.GetProperty(obj ? "eobj" : "npc").GetInt32(),step.GetProperty("instance").GetInt32(),
                 step.GetProperty("territory").GetInt32(),Position(step),Ints(step,"scenes"));
             Require(served(site.Territory), $"unserved territory {site.Territory}");
             // Mirror the front's gated NPC tables (event_flow.py, EXPANSION_PLACEMENTS).
             if (site.Territory is 397 or 398 or 401 or 419 or 433)
                 Require(Environment.GetEnvironmentVariable("OF_E27_EXPANSION_NPCS")=="1",
                     $"territory {site.Territory} requires OF_E27_EXPANSION_NPCS=1");
-            ValidateNpc(client, id, level, site);
+            if (obj)
+            {
+                using var table = JsonDocument.Parse(Read(Path.Combine(client,"npcs","401.json")));
+                Require(ExpansionField.IsSite(site,table.RootElement), "unreviewed patrol site");
+            }
+            else ValidateNpc(client, id, level, site);
             sites.Add(site);
         }
-        if (id==67122)
+        if (id==67121)
+            Require(sites is [{Seq:0,Op:"accept",Scenes:[0,1]}, {Seq:1,Op:"talk",Npc:1011241,Scenes:[2]},
+                {Seq:255,Op:"complete",Npc:1011241,Scenes:[5,6]}] && sites.All(s=>s.Territory==397) &&
+                plan.GetProperty("steps").GetArrayLength()==4, "unreviewed supply sites");
+        else if (id==67128)
+            Require(sites is [{Seq:0,Op:"accept",Scenes:[0,1]}, {Seq:1,Op:"talk",Npc:1012060,Scenes:[2]},
+                {Seq:2,Op:"interact-eobj"},{Seq:2,Op:"interact-eobj"},{Seq:2,Op:"interact-eobj"},
+                {Seq:255,Op:"complete",Npc:1012060,Scenes:[19]}] && sites.All(s=>s.Territory==401), "unreviewed patrol sites");
+        else if (id==67122)
             Require(sites is [{Seq:0,Op:"accept",Scenes:[0,1]}, {Seq:1,Op:"hand-over",Npc:1011903,Instance:5789834,Scenes:[2,3]},
                     {Seq:255,Op:"complete",Scenes:[5]}] && sites.All(s=>s.Territory==397), "unreviewed trade sites");
         else if (id==67129)
@@ -194,7 +246,15 @@ public sealed class ExpansionQuestTrials
         foreach (var group in sites.GroupBy(s=>s.Seq))
         {
             var site = group.First();
-            if (id==67129 && site.Seq==1)
+            if (id==67121 && site.Seq==255)
+                steps.Add(new(2,"kill",[],[new(3471,"深瞳",3,"UI8BH")]));
+            if (id==67128 && site.Seq==2)
+                steps.Add(new(2,"interact-eobj",[],[])
+                {
+                    TargetEobjs=group.Select(s=>s.Npc).ToArray(),
+                    TargetEobjPlacements=group.Select(s=>(s.Npc,s.Instance)).ToHashSet(), Qty=3, TodoCounter="UI8AH"
+                });
+            else if (id==67129 && site.Seq==1)
                 steps.Add(new(1,"use-emote",group.Select(s=>s.Npc).ToArray(),[])
                     { Qty=3, EmoteIds=[30], TodoCounter="UI8AH" });
             else
@@ -217,9 +277,10 @@ public sealed class ExpansionQuestTrials
         var def = new QuestDef(id, x.GetProperty("name").GetString()!, level, req.GetProperty("classJobCategory").GetProperty("name").GetString()!,
             0,previous,"all",sites[0].Npc,sites[^1].Npc,steps,reward)
         {
-            IsTrial = true, Capabilities = capabilities, Vars = ExpansionInteractions.Variables(id),
+            IsTrial = true, Capabilities = capabilities, Vars = ExpansionField.Variables(id) ?? ExpansionInteractions.Variables(id),
             IssuerTerritory = sites[0].Territory, ReceiverTerritory = sites[^1].Territory
         };
+        if (id is 67121 or 67128) Require(ExpansionField.Ready(def), "unverified field rules");
         if (id is 67122 or 67129) Require(ExpansionInteractions.Ready(def), "unverified interaction rules");
         return new(def,sites);
     }

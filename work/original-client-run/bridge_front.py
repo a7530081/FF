@@ -645,6 +645,8 @@ class BridgeConn(e3.E3):
         super().__init__(conn)
         self.link = LINK
         self.models = {int(k): v for k, v in load_json('bnpc-models.json')['bases'].items()}
+        from field_model_lookup import FieldModelLookup
+        self.field_models = FieldModelLookup()
         self.actors = {}          # rules id -> dict(id, index, kind, pos, rot, name, job, hp, hp_max)
         self.free = list(range(1, 200))
         self.next_id = 0x40000001
@@ -3873,6 +3875,8 @@ class BridgeConn(e3.E3):
         self.actors[rid] = a
         if m['kind'] == 'enemy':
             info = self.models.get(m.get('bnpcBase', 0), {})
+            if not info and getattr(self, 'field_models', None) is not None:
+                info = self.field_models.lookup(self.models, int(self.a.territory), m.get('bnpcBase'), m.get('bnpcName'))
             mdl = info.get('modelChara', 0)
             if not info:      # E24: a base without a model row spawns as a bare human (ModelChara 0, no NpcEquip): say so
                 self.L('MODEL missing for BNpcBase %s (%r): not in bnpc-models.json, spawned as ModelChara 0 without equipment' % (m.get('bnpcBase'), m.get('name')))

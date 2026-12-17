@@ -183,6 +183,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        q.Id is 67121 or 67128 && q.Capabilities.Contains(capability) ? ExpansionField.Ready(q) :
         q.Id==67129 && capability=="emote" || q.Id==67122 && capability=="hand-over" ? ExpansionInteractions.Ready(q) :
         capability is "instance-duty" or "eobj-interact" && q.Id==69421 && q.IsTrial ? QuestRules.ThunderReady(q) :
         capability=="eobj-interact" && q.Id is >=65957 and <=65960 && q.IsTrial ? QuestRules.ForkReady(q) :
@@ -584,6 +585,9 @@ public sealed class QuestProgress
     public ExpansionStepProof? ExpansionReceipt { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ExpansionFieldProof? FieldProof { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? ManorRun { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -658,6 +662,8 @@ public sealed class ClientQuestLog
 /// <summary>JSON-safe views (the save store round-trips operation results through JSON).</summary>
 public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int AcceptJob, int[] Vars, SortedDictionary<string, int> Counters)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int PatrolMask { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; init; }
     public bool ReportEmoteConfirmed { get; init; }
@@ -1240,6 +1246,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         }
         return new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), counters)
         {
+            PatrolMask = questId==67128 ? p.FieldProof?.Sites ?? 0 : 0,
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = questId==66003 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1002631)==true
                 ? 1002631 : questId==65938 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1003244)==true
@@ -1270,6 +1277,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
+        if (q.Id is 67121 or 67128 && !ExpansionField.Ready(q)) return "expansion-field-disabled";
         if (q.Id is 67122 or 67129 && !ExpansionInteractions.Ready(q)) return "expansion-interaction-disabled";
         if (RequiresEventItem(q.Id) && !EventItemRouteReady(q)) return "event-item-route-disabled";
         if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
@@ -1410,6 +1418,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     /// arrival rule IC-QAREA-1 for wait/enter steps); the rules only check the step and the target.</summary>
     public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
+        if (q.Id is 67121 or 67128) return (false,"confirmed-field-action-required",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id is >=65957 and <=65960 && q.IsTrial) return (false,"fork-scene-required",null);
         if (q.Id==65962 && q.IsTrial) return (false,"banquet-scene-required",null);
@@ -2249,6 +2258,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     /// (INFERRED). Refusals: not-active, not-an-event-enemy (row not in the current step), wrong-bnpcname, already-credited.</summary>
     public (bool Ok, string? Reason, QuestEntry? Entry) EventEnemyKilled(ClientQuestLog log, QuestDef q, int levelRow, int bnpcNameId)
     {
+        if (q.Id is 67121 or 67128) return (false,"confirmed-field-action-required",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
@@ -2320,6 +2330,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     /// <summary>Talk objective: the NPC must be a target of the current talk step. Advances to the next sequence.</summary>
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
+        if (q.Id is 67121 or 67128 && !ExpansionField.Ready(q)) return (false,"expansion-field-disabled",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id==66005 && q.IsTrial && p.Seq==4) return (false,"instance-result-required",null);
         if (q.Id is >=65957 and <=65960 && q.IsTrial)
@@ -3133,6 +3144,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         var res = new List<(int, QuestEntry, bool)>();
         foreach (var (qid, p) in log.Active)
         {
+            if (qid is 67121 or 67128) continue; // placement-bound receipts only
             if (Catalog.Find(qid) is not { } q || q.Step(p.Seq) is not { } st) continue;
             var changed = false;
             if (qid==66310 && (HornRoute || p.AntelopeDeaths!=null))
@@ -3228,6 +3240,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id==66992 && (!Duel89.Ready(q) || !p.Duel89Won || npc!=1009021)) return "duel-required";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (q.Id is 67121 or 67128 && !ExpansionField.CanReport(q,p,npc)) return "expansion-field-proof-required";
         if (q.Id is 67122 or 67129 && !ExpansionInteractions.CanReport(q,p,npc)) return "expansion-proof-required";
         if (q.Id!=67122 && RequiresEventItem(q.Id) && (!EventItemRouteReady(q) || p.Seq!=255 ||
             p.ReportTradeConfirmed!=npc || !HasEventItem(q,p,npc,p.VerifiedReportItem))) return "trade-first";

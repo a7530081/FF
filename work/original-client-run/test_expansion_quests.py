@@ -18,16 +18,23 @@ import station_flow as stn
 
 DATA = HERE.parents[1] / 'data/original-client'
 REVIEWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
-ALL = REVIEWED + (67122, 67129)
+ALL = REVIEWED + (67122, 67129, 67121, 67128)
 ENV = {'OF_SCENES_NEW': '1', 'OF_QUEST_TRIAL': '', 'OF_E27_EXPANSION_NPCS': '1',
        'OF_QUEST_VARS': '1', 'OF_QUEST_VARS_SEED': 'table', 'OF_QUEST_ITEM_RECEIPTS': '1',
        'OF_QUEST_ALLOW_HANDOVER': '1', 'OF_QUEST_EMOTE': '1', 'OF_QUEST_VARS_COMPLETE': 'all',
+       'OF_HW_SUPPLY_397': '1', 'OF_HW_PATROL_401': '1', 'OF_QUEST_EOBJ': '1',
+       'OF_QUEST_EOBJ_SPAWN': '1', 'OF_QUEST_EVENT_ENEMIES': '1',
        'OF_E27_HW_398': '1', 'OF_UNLOCK_ROUTE_TRIAL': '', 'OF_DOH_INTRO': '', ex.SWITCH: ','.join(map(str, ALL))}
 
 
 def entry(q, seq, slot=4):
     values = [0, 16, 0, 0, 0, 0] if (q, seq) == (67122, 1) else [0]*6
-    return dict(quest=q, seq=seq, slot=slot, flags=0, acceptJob=25, vars=values)
+    if (q, seq) == (67121, 255):
+        values[1] = 48
+    e = dict(quest=q, seq=seq, slot=slot, flags=0, acceptJob=25, vars=values)
+    if q == 67128:
+        e['patrolMask'] = 7 if seq == 255 else 0
+    return e
 
 
 class ExpansionTests(unittest.TestCase):
@@ -198,12 +205,17 @@ class ExpansionTests(unittest.TestCase):
         self.assertNotIn('emote', ef.served_capabilities())
         self.assertIn('emote', ef.unsupported_capabilities(dict(questId=67129, capabilities=['emote'])))
         self.assertNotIn('emote', ef.unsupported_capabilities(self.plans.get(67129)))
-        for key, value, disabled in [('OF_QUEST_VARS', '0', {67122, 67129}),
-                                     ('OF_QUEST_VARS_SEED', 'off', {67122}),
-                                     ('OF_QUEST_ITEM_RECEIPTS', '', {67122}),
-                                     ('OF_QUEST_ALLOW_HANDOVER', '0', {67122}),
+        for key, value, disabled in [('OF_QUEST_VARS', '0', {67122, 67129, 67121, 67128}),
+                                     ('OF_QUEST_VARS_SEED', 'off', {67122, 67121}),
+                                     ('OF_QUEST_ITEM_RECEIPTS', '', {67122, 67121}),
+                                     ('OF_QUEST_ALLOW_HANDOVER', '0', {67122, 67121}),
                                      ('OF_QUEST_EMOTE', '0', {67129}),
-                                     ('OF_QUEST_VARS_COMPLETE', 'first', {67129})]:
+                                     ('OF_QUEST_VARS_COMPLETE', 'first', {67129, 67128}),
+                                     ('OF_HW_SUPPLY_397', '0', {67121}),
+                                     ('OF_HW_PATROL_401', '0', {67128}),
+                                     ('OF_QUEST_EOBJ', '0', {67128}),
+                                     ('OF_QUEST_EOBJ_SPAWN', '0', {67128}),
+                                     ('OF_QUEST_EVENT_ENEMIES', '0', {67128})]:
             with self.subTest(key=key), patch.dict(os.environ, {key: value}):
                 expected = [q for q in ALL if q not in disabled]
                 self.assertEqual(list(ex.ids()), expected)
@@ -213,7 +225,7 @@ class ExpansionTests(unittest.TestCase):
                     f, row = self.flow_at(q)
                     self.assertEqual(f.on_talk(self.target(row), q).finished, [q])
                     self.assertNotIn(q, f.mirror.active)
-        for q in (67122, 67129):
+        for q in (67122, 67129, 67121, 67128):
             with patch.dict(os.environ, OF_QUEST_TRIAL=str(q), OF_EXPANSION_QUEST_TRIAL=''):
                 self.assertFalse(trial.enabled())
 
@@ -394,7 +406,7 @@ class ExpansionTests(unittest.TestCase):
             reduced = ef.QuestPlans(dict(quests=[]))
             self.assertEqual(trial.apply(reduced), list(old))
             self.assertEqual(tuple(reduced.quests), old)
-            for q in (67125, 67127, 67132, 67149, 67778):
+            for q in (67125, 67127, 67132, 67149, 67778, 67121, 67122, 67128, 67129):
                 with patch.dict(os.environ, OF_EXPANSION_QUEST_TRIAL=str(q)):
                     self.assertFalse(trial.enabled())
                     self.assertEqual(trial.apply(ef.QuestPlans(dict(quests=[]))), [])

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Friend visibility for in-process FieldWorlds receipts, separate from any service executable. -->
+    <AssemblyName>Reimagined.OriginalFront</AssemblyName>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
+    <ProjectReference Include="../../../../src/Reimagined.Server/Reimagined.Server.csproj" />
+    <Compile Include="Checks.cs" />
+    <Compile Include="Scenario.cs" />
+    <Compile Include="Field.cs" />
+    <Compile Include="Objectives.cs" />
+    <Compile Include="../../../../src/Reimagined.OriginalFront/ExpansionFieldBridge.cs" Link="ExpansionFieldBridge.cs" />
+    <Compile Include="../../../../src/Reimagined.OriginalFront/ExpansionQuestBridge.cs" Link="ExpansionQuestBridge.cs" />
+    <Compile Include="../../../../src/Reimagined.OriginalFront/QuestHost.cs" Link="QuestHost.cs" />
+  </ItemGroup>
+</Project>

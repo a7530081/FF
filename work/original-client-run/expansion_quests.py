@@ -9,14 +9,15 @@ import json
 import math
 import os
 from pathlib import Path
+import expansion_fields as fields
 
 SWITCH = 'OF_EXPANSION_QUEST_TRIAL'
-ALLOWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062, 67122, 67129)
-_PLACEMENT_ROUTES = frozenset((67125, 67127, 67132, 67149, 67778, 67122, 67129))
+ALLOWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062, 67122, 67129, 67121, 67128)
+_PLACEMENT_ROUTES = frozenset((67125, 67127, 67132, 67149, 67778, 67122, 67129, *fields.SOURCES))
 _ROOT = Path(__file__).resolve().parents[2]
 _MANIFEST = _ROOT / 'work/codex/integration/expansion-quest/plans.json'
 _DATA = _ROOT / 'data/original-client/quests'
-_DIGEST = '9822a7b324960f9485707474524c584a16f88fc3d547a10078cfbedd3c1ee729'
+_DIGEST = 'd2da314ddb916f71af3de92893fcab611a31f4122f23da0bd7030967dbf1d653'
 _PARCEL = 2001573
 _HANDOVER = (1, _PARCEL, 1, 0)
 # Each NPC has a separate quest flag (UI8BL, UI8AL, UI8BH). UI8AH stores the total.
@@ -24,6 +25,8 @@ _SENTRIES = {1013498: (5885258, 1, 1), 1012359: (5857497, 0, 1), 1012360: (58575
 
 
 def _action_enabled(qid):
+    if qid in fields.SOURCES:
+        return fields.enabled(qid)
     if qid not in (67122, 67129):
         return True
     if os.environ.get('OF_QUEST_VARS') != '1':
@@ -74,6 +77,8 @@ def _linked(npc, route, row):
     roles = {'accept': ('issuer', 'issuer+target'), 'talk': ('involved',),
              'hand-over': ('involved',), 'emote': ('involved',),
              'complete': ('target', 'issuer+target')}
+    if route['questId'] in fields.SOURCES:
+        roles['talk'] = ('target',)
     return (link.get('handlerId') == route['questId'] and link.get('kind') == 'Quest'
             and link.get('level') == route['level'] and link.get('role') in roles[row['op']])
 
@@ -95,11 +100,11 @@ def _check_clips(raw, it):
             raise ValueError('cutscene order mismatch')
 
 
-def _parcel_descriptor(items):
+def _parcel_descriptor(items, raw=_HANDOVER):
     return (isinstance(items, list) and len(items) == 1 and isinstance(items[0], dict)
-            and items[0].get('define') == 'ITEM0' and items[0].get('eventItemId') == _PARCEL
+            and items[0].get('define') == 'ITEM0' and items[0].get('eventItemId') == raw[1]
             and type(items[0].get('eventItemId')) is int
-            and type(items[0].get('count', 1)) is int and items[0].get('count', 1) == 1)
+            and type(items[0].get('count', raw[2])) is int and items[0].get('count', raw[2]) == raw[2])
 
 
 def _check_sentries(q, route, raw):
@@ -127,12 +132,15 @@ def _load(route):
     """Project the reviewed steps only. Keep original cutscene metadata for SceneRun."""
     qid = route['questId']
     folder = _DATA / route['lane']
-    q = json.loads(_read(folder / f'{qid}.json'))
-    doc = json.loads(_read(folder / 'scenes' / f'{qid}.json'))
+    xdef = _read(folder / f'{qid}.json')
+    scenes_data = _read(folder / 'scenes' / f'{qid}.json')
+    q, doc = json.loads(xdef), json.loads(scenes_data)
     req = q['requirements']
     raw = None
     if qid in _PLACEMENT_ROUTES:
         script = _read(_ROOT / 'data/story/scenes' / f'{qid}.json')
+        if qid in fields.SOURCES:
+            fields.verify(qid, xdef, scenes_data, _read(_ROOT / 'data/story/msq/quests' / f'{qid}.json'), script)
         # These scripts also own the trade quantity and the three per-actor gates.
         expected_script = {67122: 'fcd04cf0a4a4328baca1167c548c69dd45415a9825762462f6c78d04df1eec57',
                            67129: 'cdaab3b6e646570db89c5a35bf114e45e436cbf698b3e6eec5f9c5637f454d05'}
@@ -141,34 +149,46 @@ def _load(route):
         raw = json.loads(script)
         if raw['questId'] != qid or raw['nativeId'] != q['nativeId']:
             raise ValueError('script mismatch')
+    # Only the sealed patrol version has stale placement warnings in its source.
+    expected_complete = qid != fields.PATROL
     if (q['questId'] != qid or doc['questId'] != qid or q['nativeId'] != doc['nativeId']
             or q['level'] != route['level'] or doc['level'] != route['level']
             or req['previous'] != route['previous'] or req['previousJoin'] != 'all'
             or req['categoryId'] != 142 or req.get('acceptChecks') or req.get('questLock')
             or q['capabilities'] != route['capabilities']
-            or (q.get('closedCapabilities') or []) != (['emote'] if qid == 67129 else [])
-            or (q['missing'] != [] if qid == 67178 else q['definition']['complete'] is not True)):
+            or (q.get('closedCapabilities') or []) != fields.CLOSED.get(qid, ['emote'] if qid == 67129 else [])
+            or (q['missing'] != [] if qid == 67178 else q['definition']['complete'] is not expected_complete)):
         raise ValueError('definition mismatch')
     selected = []
     rows = route['steps']
     if qid == 67129:
         _check_sentries(q, route, raw)
         rows = [rows[0], rows[1], rows[-1]]
+    if qid in fields.SOURCES:
+        rows = [rows[0], rows[1], rows[2], rows[-1]]
     for index, (st, row) in enumerate(zip(q['steps'], rows, strict=True)):
         if qid == 67129 and index == 1:
+            continue
+        if qid in fields.SOURCES and index == 2:
+            selected.extend(fields.review_stage(route, st, doc, raw))
             continue
         target, = st['targetEnpc']
         action, = [a for a in st['interactions'] if a['completesStep']]
         it, = [a for a in doc['interactions'] if a['sequence'] == row['seq'] and a['actor']['id'] == row['npc']]
-        trade = (qid, row['seq']) == (67122, 1)
-        expected = 'deliver-item' if trade else 'report' if row['op'] == 'complete' else row['op']
+        parcel = (qid, row['seq']) == (67122, 1)
+        supply = (qid, row['seq']) == (fields.SUPPLY, 255)
+        trade = parcel or supply
+        expected = 'deliver-item' if parcel else 'report' if row['op'] == 'complete' else row['op']
         scenes = it['scenes']
         roles = ['offer', 'talk', 'accepted'] if (qid, row['seq']) == (70062, 0) else {
             'accept': ['offer', 'accepted'], 'talk': ['talk'], 'report': ['reward'],
             'deliver-item': ['item-hand-over', 'talk']}[expected]
-        if trade and (row['op'] != 'hand-over' or row['scenes'] != [2, 3]
-                      or not _parcel_descriptor(action['tradeItems']) or action['tradeItems'] != it['tradeItems']
-                      or raw['defines']['ITEM0']['value'] != _PARCEL
+        if supply:
+            roles = ['item-hand-over', 'reward']
+        receipt = fields.SUPPLY_RAW if supply else _HANDOVER
+        if trade and (row['op'] != ('complete' if supply else 'hand-over') or row['scenes'] != ([5, 6] if supply else [2, 3])
+                      or not _parcel_descriptor(action['tradeItems'], receipt) or action['tradeItems'] != it['tradeItems']
+                      or raw['defines']['ITEM0']['value'] != receipt[1]
                       or [p['handsOverItems'] for p in scenes] != [True, False]):
             raise ValueError('unverified parcel hand-over')
         if raw is not None:
@@ -207,6 +227,8 @@ def _load(route):
     q['trial'] = {'source': route['lane'], 'order': 'offline replay', 'requires': SWITCH}
     if qid == 67129:
         q['trial']['sentries'] = True
+    if qid in fields.SOURCES:
+        q['trial']['field'] = True
     return q, dict(doc, interactions=selected)
 
 
@@ -290,8 +312,9 @@ class Expansion:
         route = self.routes[qid]
         mirror = flow.mirror
         active = mirror.active.get(qid)
-        row = next((r for r in route['steps'] if r['seq'] == seq), None)
-        if (type(seq) is not int or row is None or row['op'] == 'emote' or qid not in ids() or not flow.scene_docs
+        is_object = (qid, seq) == (fields.PATROL, 2)
+        row = fields.object_site(flow, s) if is_object else next((r for r in route['steps'] if r['seq'] == seq), None)
+        if (type(seq) is not int or row is None or row['op'] in ('emote', 'field-kill') or qid not in ids() or not flow.scene_docs
                 or qid in mirror.completed or mirror.level < route['level']
                 or not set(route['previous']).issubset(mirror.completed)
                 or 8 <= mirror.job_id <= 18 or mirror.job_id == 36
@@ -299,9 +322,14 @@ class Expansion:
                 or (seq != 0 and (not active or type(active.get('seq')) is not int or active['seq'] != seq
                                   or type(active.get('slot')) is not int or not 0 <= active['slot'] < 30
                                   or s.ctx.get('slot') != active['slot']))
-                or flow.table.territory != row['territory'] or s.ctx.get('base') != row['npc']
-                or s.target != ((1 << 32) | row['instance'])
+                or flow.table.territory != row['territory']
                 or _distance(getattr(flow, 'attune_position', None), row['position']) > 6):
+            return None
+        if qid in fields.SOURCES and (mirror.job_id <= 0 or (seq and fields.state(qid, active) is None)):
+            return None
+        if is_object:
+            return row
+        if s.ctx.get('base') != row['npc'] or s.target != ((1 << 32) | row['instance']):
             return None
         if qid in (67122, 67129) and seq:
             values = active.get('vars')
@@ -365,7 +393,8 @@ class Expansion:
             step.notes.append('expansion quest: unavailable stage or placement')
             flow._finish(s, step, result=0)
             return
-        it, = [i for i in self.docs[qid]['interactions'] if i['sequence'] == seq]
+        it, = [i for i in self.docs[qid]['interactions'] if i['sequence'] == seq
+               and ('eobj' not in row or i['actor']['id'] == row['eobj'])]
         flow._scene_begin(s, step, copy.deepcopy(it), 'expansion')
 
     def scene_return(self, flow, s, step, scene, status, params):
@@ -382,7 +411,9 @@ class Expansion:
         qid = s.handler
         row = self._site(flow, s, s.ctx.get('seq'))
         run, seen = s.ctx.get('run'), s.ctx.get('returned')
-        handing_over = (qid, s.ctx.get('seq'), scene) == (67122, 1, 2)
+        supply = (qid, s.ctx.get('seq')) == (fields.SUPPLY, 255)
+        receipt = fields.SUPPLY_RAW if supply else _HANDOVER
+        handing_over = (qid, s.ctx.get('seq'), scene) in ((67122, 1, 2), (fields.SUPPLY, 255, 5))
         if (not row or not run or run.done or type(scene) is not int or run.cur != scene
                 or not isinstance(seen, list) or seen + [scene] != row['scenes'][:len(seen)+1]
                 or not isinstance(params, (list, tuple)) or len(params) not in ((4, 6) if handing_over else (2, 3, 4))
@@ -393,7 +424,10 @@ class Expansion:
         role = run.by_scene[scene]['role']
         choice = None
         if handing_over:
-            if role != 'item-hand-over' or tuple(args) != _HANDOVER or not _parcel_descriptor(run.it.get('tradeItems')):
+            if role != 'item-hand-over' or tuple(args) != receipt or not _parcel_descriptor(run.it.get('tradeItems'), receipt):
+                return stop()
+        elif row['op'] == 'interact-eobj':
+            if qid != fields.PATROL or role != ('system-message' if scene == 17 else 'other') or args:
                 return stop()
         elif role == 'offer':
             if args != [1]:
@@ -417,9 +451,9 @@ class Expansion:
             result.rules.clear()
         if handing_over:
             # SceneRun would normally send the receipt now. The second scene is mandatory here.
-            if (run.done or run.cur != 3 or run.outcome.get('handOverConfirmed') is not True
+            if (run.done or run.cur != row['scenes'][1] or run.outcome.get('handOverConfirmed') is not True
                     or len(result.rules) != 1 or result.rules[0].get('op') != 'hand-over'
-                    or result.rules[0].get('raw') != args or not _parcel_descriptor(result.rules[0].get('items'))):
+                    or result.rules[0].get('raw') != args or not _parcel_descriptor(result.rules[0].get('items'), receipt)):
                 return stop()
             s.ctx['parcel'] = tuple(args)
             result.rules.clear()
@@ -427,7 +461,7 @@ class Expansion:
             if result.rules or result.travel or len(seen) >= len(row['scenes']) or run.cur != row['scenes'][len(seen)]:
                 return stop()
         else:
-            expected = [] if row['op'] in ('accept', 'hand-over') else [row['op']]
+            expected = [] if row['op'] in ('accept', 'hand-over', 'interact-eobj') else [row['op']]
             if (seen != row['scenes'] or result.finished != [qid]
                     or [m.get('op') for m in result.rules] != expected
                     or (row['op'] == 'accept' and run.outcome.get('offerAccepted') is not True)
@@ -435,14 +469,16 @@ class Expansion:
                 return stop()
             # A fade in 70062 is recorded by SceneRun. No inferred warp or credit
             # for reaching the recipient. A separate conversation remains mandatory.
-            request = dict(type='quest-op', op=row['op'], questId=qid, npc=row['npc'], instance=row['instance'],
+            request = dict(type='quest-op', op=row['op'], questId=qid, npc=row.get('npc', 0), instance=row['instance'],
                            seq=row['seq'], scene=scene, scenes=list(seen), result=1)
-            if row['op'] == 'hand-over':
-                if ((qid, scene) != (67122, 3) or s.ctx.get('parcel') != _HANDOVER
-                        or run.outcome.get('handOverConfirmed') is not True or run.outcome.get('handOverRaw') != list(_HANDOVER)
-                        or not _parcel_descriptor(run.it.get('tradeItems'))):
+            if row['op'] == 'interact-eobj':
+                request.update(op='interact', eobj=row['eobj'])
+            if row['op'] == 'hand-over' or supply:
+                if ((qid, scene) not in ((67122, 3), (fields.SUPPLY, 6)) or s.ctx.get('parcel') != receipt
+                        or run.outcome.get('handOverConfirmed') is not True or run.outcome.get('handOverRaw') != list(receipt)
+                        or not _parcel_descriptor(run.it.get('tradeItems'), receipt)):
                     return stop()
-                request.update(items=[dict(eventItemId=_PARCEL, count=1)], raw=list(s.ctx['parcel']))
+                request.update(items=[dict(eventItemId=receipt[1], count=receipt[2])], raw=list(s.ctx['parcel']))
             if row['op'] == 'talk' and row['cutscenes']:
                 completed = run.outcome.get('cutsceneDone')
                 if completed != row['cutscenes'] or completed != seen:
@@ -458,6 +494,10 @@ class Expansion:
     def matches_reply(self, flow, msg):
         """Before EventFlow applies rewards or changes the mirror, match the one pending operation."""
         entry = msg.get('entry')
+        if (msg.get('type') == 'quest-update' and isinstance(entry, dict)
+                and entry.get('quest') in self and entry['quest'] in fields.SOURCES):
+            qid = entry['quest']
+            return qid in ids() and fields.host_update(flow, msg, qid)
         if (67129 in self and msg.get('type') == 'quest-update'
                 and isinstance(entry, dict) and entry.get('quest') == 67129):
             return self._sentry_update(flow, msg, entry)
@@ -471,7 +511,8 @@ class Expansion:
             return False
         row = pending.ctx.get('expansion_request')
         qid = pending.handler
-        if (not row or type(msg.get('questId')) is not int or msg['questId'] != qid or msg.get('op') != row['op']
+        if (not row or type(msg.get('questId')) is not int or msg['questId'] != qid
+                or msg.get('op') != ('interact' if row['op'] == 'interact-eobj' else row['op'])
                 or type(msg.get('accepted')) is not bool or msg.get('updated')
                 or flow.table.territory != row['territory'] or qid in flow.mirror.completed):
             return False
@@ -487,6 +528,15 @@ class Expansion:
         elif (not active or active.get('seq') != row['seq'] or active.get('slot') != slot
               or pending.ctx.get('slot') != slot):
             return False
+        if qid in fields.SOURCES:
+            if qid not in ids() or row['seq'] and fields.state(qid, active) is None:
+                return False
+            if row['op'] == 'interact-eobj':
+                return (not msg.get('cleared') and not msg.get('completeFlag') and not msg.get('reward')
+                        and isinstance(entry, dict) and type(entry.get('quest')) is int and entry['quest'] == qid
+                        and fields.transition(qid, active, entry, row['eobj']))
+            if row['op'] != 'complete' and fields.state(qid, entry) != (row['seq'] + 1, 0, fields.ZERO):
+                return False
         if row['op'] == 'complete':
             return msg.get('cleared') is True and msg.get('completeFlag') is True and entry is None
         values = entry.get('vars') if isinstance(entry, dict) else None

@@ -140,8 +140,8 @@ internal static class Program
         var items = ItemCatalog.Load(Path.Combine(client,"items","items.json"));
         var adv = p with {Level=80, Completed=[69548]};
         var eligible = p with { Level=52, Completed=[67148] };
-        ExpansionQuestTrials Routes(string selection, bool map=true, bool scenes=true) =>
-            ExpansionQuestTrials.Load(basic, project, selection, scenes, id => id != 398 || map, items, _ => { });
+        ExpansionQuestTrials Routes(string selection, bool map=true, bool scenes=true, bool supply=false) =>
+            ExpansionQuestTrials.Load(basic, project, selection, scenes, id => id != 398 || map, items, _ => { },supply);
         Expect(ExpansionQuestTrials.RequestsTerrain398(list) && !ExpansionQuestTrials.RequestsTerrain398(prior)
             && !ExpansionQuestTrials.RequestsTerrain398("67149,67149"), "398 map selection");
         var closed = Routes(list);
@@ -200,6 +200,25 @@ internal static class Program
             Expect(interactive.Explain(adv with {Completed=[previous],Level=49}, "THM",id) is
                 { Status:"blocked" } low && low.Reasons.Contains("level"),"interaction level "+id);
         }
+        const string fieldActions = actions+",67121,67128";
+        string[] fieldFlags = ["OF_HW_SUPPLY_397","OF_HW_PATROL_401","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES"];
+        foreach (var flag in fieldFlags) Environment.SetEnvironmentVariable(flag,"1");
+        Expect(Routes(fieldActions).Routes.Count==15,"supply still needs confirmed spawns");
+        var fieldPack = Routes(fieldActions, supply:true);
+        var fieldIndex = ChapterReadiness.Load(project,fieldPack.Catalog,_=>true,_=>false);
+        var sixteen = fieldIndex.Inspect(adv,"THM");
+        Expect(fieldPack.Routes.Count==16 && sixteen.Registered==159 &&
+            sixteen.Chapters.Select(x=>x.Registered).SequenceEqual([106,37,12,0,3,1,0]),"two field trials");
+        foreach (var (id,previous) in new[]{(67121,67120),(67128,67127)})
+        {
+            Expect(fieldIndex.Explain(adv,"THM",id) is { Registered:true,Status:"blocked" } priorField &&
+                priorField.MissingPrerequisites.SequenceEqual([previous]),"missing field predecessor "+id);
+            Expect(fieldIndex.Explain(adv with {Completed=[previous]},"THM",id) is
+                { Registered:true,Status:"checkable",Reasons:[] },"field preflight "+id);
+            Expect(fieldIndex.Explain(adv with {Completed=[previous],Level=49},"THM",id) is
+                {Status:"blocked"} fieldLow && fieldLow.Reasons.Contains("level"),"field level "+id);
+        }
+        foreach (var flag in fieldFlags) Environment.SetEnvironmentVariable(flag,null);
         foreach (var flag in new[]{"OF_QUEST_ITEM_RECEIPTS","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS","OF_QUEST_EMOTE"})
             Environment.SetEnvironmentVariable(flag,null);
         // ExpansionQuestBridge validates category 142 against the actual item table.

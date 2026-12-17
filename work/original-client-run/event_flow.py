@@ -319,6 +319,8 @@ class QuestMirror:
                               reportEmoteConfirmed=e.get('reportEmoteConfirmed') is True, flags=int(e.get('flags', 0)), acceptJob=int(e.get('acceptJob', 0)),
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
+        if q == 67128:
+            self.active[q]['patrolMask'] = e.get('patrolMask', 0 if e.get('seq') == 1 else None)
 
         if e.get('seq') == 255 and (q, e.get('reportTradeConfirmed')) in ((66003, 1002631), (65938, 1003244), (66225, 1000972), (66226, 1000972)):
             self.active[q]['reportTradeConfirmed'] = e['reportTradeConfirmed']
@@ -618,6 +620,10 @@ def unsupported_capabilities(q):
         import expansion_quests
         if 67129 in expansion_quests.ids():
             out.discard('emote')
+    if q.get('questId') in (67121, 67128) and isinstance(q.get('trial'), dict) and q['trial'].get('field') is True:
+        import expansion_quests
+        if q['questId'] in expansion_quests.ids():
+            out.difference_update(expansion_quests.fields.CLOSED[q['questId']])
     if 'quest-battle' in caps and 'quest-battle' not in out and not (qbp is not None and qbp.quest_served(q.get('questId'))):
         out.add('quest-battle')
     return sorted(out)

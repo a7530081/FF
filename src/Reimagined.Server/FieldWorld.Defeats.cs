@@ -4,7 +4,17 @@ namespace Reimagined.Server;
 
 public sealed partial class FieldWorlds
 {
-    internal readonly record struct FieldDeath(FieldKillView Kill, FieldSpawn Spawn);
+    internal readonly record struct FieldDeath(FieldKillView Kill, FieldSpawn Spawn)
+    {
+        private readonly object? claim;
+        internal FieldDeath(FieldDeath raw, object proof) : this(raw.Kill,raw.Spawn) => claim = proof;
+
+        internal bool TryClaim(string id, out string receipt)
+        {
+            receipt = string.Empty;
+            return claim is ExpansionClaim proof && proof.TryTake(id,this,out receipt);
+        }
+    }
 
     // The view is capped for clients. The bridge consumes all placements from the last
     // two ticks, even if a quest update removes their actors before the next diff.
@@ -42,7 +52,12 @@ public sealed partial class FieldWorlds
         }
     }
 
-    internal FieldDeath[] TakeDefeats(string character, CombatWorld expected, long tick) =>
-        sessions.TryGetValue(character, out var s) && ReferenceEquals(s.World, expected)
-            ? s.Defeats.Take(character, expected, tick) : [];
+    internal FieldDeath[] TakeDefeats(string character, CombatWorld expected, long tick)
+    {
+        if (!sessions.TryGetValue(character, out var s) || !ReferenceEquals(s.World, expected)) return [];
+        var deaths = s.Defeats.Take(character, expected, tick);
+        if (deaths.Length != 0 && s.Territory.Map.TerritoryId is 397 or 401)
+            MarkExpansionDeaths(s,deaths);
+        return deaths;
+    }
 }

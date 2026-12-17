@@ -29,8 +29,14 @@ public sealed partial class FieldTerritory
         FieldMonsterHpTable? hpTable = null, FieldMonsterHpV3? hpV3 = null, MonsterSkillTable? skills = null)
     {
         var spawns = new List<FieldSpawn>();
-        using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+        bool supply = FieldWorlds.IsSupplyPath(path);
+        using var document = supply ? FieldWorlds.OpenSupplyDataset(path) : JsonDocument.Parse(File.ReadAllBytes(path));
+        if (document is null || (supply && map is not { TerritoryId:397,Kind:"field",BgName:"r2f1" }))
+        { issues.Add("397 supply candidate unavailable or disabled"); return []; }
         var root = document.RootElement;
+        if (!supply && map.TerritoryId==397 && root.TryGetProperty("tool",out var tool) &&
+            tool.ValueKind==JsonValueKind.String && tool.GetString()=="e27-xter-hw/2026-12-13.1")
+        { issues.Add("397 supply candidate requires its reviewed path"); return []; }
         if (root.GetProperty("territory").GetProperty("territoryType").GetInt32() != map.TerritoryId)
             throw new InvalidOperationException($"{path}: territory id differs from {map.TerritoryId}");
         // E25 original-front-duty-placement-hp-v1: per-layout max HP beside the dataset (<territory>.hp.json, REF Kawari planmap drop-in)
@@ -38,7 +44,7 @@ public sealed partial class FieldTerritory
         var hpScale = PlacementHpScale;
         var layoutHp = new Dictionary<long, int>();
         var hpPath = Path.ChangeExtension(path, ".hp.json");
-        if (File.Exists(hpPath))
+        if (!supply && File.Exists(hpPath))
         {
             using var hpDoc = JsonDocument.Parse(File.ReadAllBytes(hpPath));
             var header=hpDoc.RootElement;
@@ -69,6 +75,8 @@ public sealed partial class FieldTerritory
             var name = group.GetProperty("bnpcName").GetProperty("tcName").GetProperty("value").GetString() ?? "";
             var baseId = group.GetProperty("bnpcBase").GetProperty("value").GetInt32();
             var groupKey = group.GetProperty("groupKey").GetString() ?? "";
+            if (supply && groupKey != FieldWorlds.SupplyGroup) continue;
+            var placementSource = supply ? "observation_cluster (synthetic id)" : "legacy_layout_candidate";
             // observed max HP per level (exactly one distinct value only)
             var observedHp = new Dictionary<int, int>();
             if (group.TryGetProperty("hp", out var hp) && hp.TryGetProperty("value", out var hpValues) && hpValues.ValueKind == JsonValueKind.Array)
@@ -150,7 +158,7 @@ public sealed partial class FieldTerritory
                         PursuitSpeed = FieldMonsterRules.ChaseSpeed, MeleeReach = FieldMonsterRules.MeleeReach, Level = hpV3 is not null ? level : 0 }
                     : new EnemyDefinition(id, name, where, health, false, FieldMonsterRules.RunExperience, "",
                         [hpV3 is not null ? FieldMonsterRules.OriginalFrontStrikeV2(level) : FieldMonsterRules.OriginalFrontStrike(level)],
-                        $"Placement {instance} ({groupKey}, legacy_layout_candidate); {hpSource}; damage " +
+                        $"Placement {instance} ({groupKey}, {placementSource}); {hpSource}; damage " +
                         (hpV3 is not null ? FieldMonsterHpV3.DamageRule : $"{FieldMonsterRules.Rule} x {FieldMonsterRules.OriginalFrontDamageScale} ({FieldMonsterRules.OriginalFrontDamageRule})") + ".",
                         PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach, Level: hpV3 is not null ? level : 0);
                 // E25 original-front-monster-skills-v1: the placement's evidenced TC actions (BNpcName, per BNpcBase) replace the strike
@@ -159,13 +167,15 @@ public sealed partial class FieldTerritory
                         string.Join(",", kit.Select(k => k.ActionId)) + "." };
                 spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),
                     aggro, SenseRange(1), SenseRange(2), leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
-                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} legacy_layout_candidate; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : adapted ? "; adapted arena from PopRange 4087034" : "")));
+                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} {placementSource}; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : adapted ? "; adapted arena from PopRange 4087034" : "")));
             }
         }
         if (skills is not null) DutyCastTrial.Apply(map, path, spawns, issues);
         if (map is {TerritoryId:1036,Kind:"instance",BgName:"s1d1"} &&
             Environment.GetEnvironmentVariable("OF_SASTASHA_PRESENCE")=="1")
             ApplySastashaPresence(root,spawns);
+        if (supply && !FieldWorlds.CheckSupplyBatch(map,root,spawns))
+        { issues.Add("397 supply candidate rejected as a batch"); return []; }
         return spawns;
     }
 

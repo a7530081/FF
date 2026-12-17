@@ -319,10 +319,24 @@ public sealed partial class Bridge : IDisposable
                 (id!=66318 || territories.QuestBattleHost(id,58,306,146)!=null) &&
                 (id!=66260 || territories.QuestBattleHost(id,57,303,152)!=null) && (CompanyRescue.For(id) is not {} rescue ||
                     territories.QuestBattleHost(id,rescue.Battle,rescue.Arena,rescue.Zone)!=null) && (id!=65879 || ifritTrial) && (id!=66196 || copperbellTrial) && (id!=66213 || tamTaraTrial) && (id!=65781 || sastashaTrial) && (id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+        string? supplyDataset = null;
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
-            var expansion = ExpansionQuestBridge.Attach(quests, project, zone => territories.Map(zone) != null, Say, itemData);
+            if (a.SpawnDataset && ExpansionQuestTrials.RequestsSupply(Environment.GetEnvironmentVariable("OF_EXPANSION_QUEST_TRIAL")) &&
+                territories.FieldMaps.TryGetValue(397,out var supplyMap) && FieldWorlds.ReviewedSupplyDataset(project) is {} source)
+            {
+                try
+                {
+                    var sites = FieldTerritory.ReadDatasetSpawns(supplyMap,source,new Dictionary<int,EnemyDefinition>(),[]);
+                    if (sites.Count==14 && sites.All(s=>FieldWorlds.SupplySite(s.InstanceId))) supplyDataset=source;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
+                { Say("EXPANSION QUEST 67121 disabled: " + e.GetType().Name); }
+            }
+            var expansion = ExpansionQuestBridge.Attach(quests, project, zone => territories.Map(zone) != null, Say, itemData,
+                supplyDataset!=null);
+            if (expansion.Catalog.Find(67121)?.IsTrial!=true) supplyDataset=null;
             var unlock = UnlockRouteBridge.Attach(expansion.Catalog, project, zone => territories.Map(zone) != null, Say, itemData);
             var artisan = ArtisanRouteGate.Attach(unlock.Catalog, catalog.Artisans, project, territories, Say);
             jobEvents = JobEventBridge.Attach(artisan.Catalog, project, zone => territories.Map(zone) != null,
@@ -337,6 +351,7 @@ public sealed partial class Bridge : IDisposable
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
                 JobEvents = jobEvents,
+                ExpansionPatrol = quests.Find(67128)?.IsTrial==true,
                 ArtisanHandIns = artisan.CreateHandIns(runs, () => CharacterId, () => territory,
                     () => StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null),
                     () => tick,
@@ -590,7 +605,8 @@ public sealed partial class Bridge : IDisposable
                 return (target.Territory,point.X,point.Y,point.Z,target.Pop.Facing);
             };
         Func<int, string?>? dataset = a.SpawnDataset
-            ? id => File.Exists(Path.Combine(project, "data/original-client/spawns", $"{id}.json")) ? Path.Combine(project, "data/original-client/spawns", $"{id}.json")   // E8: every dataset territory (16 ARR field maps)
+            ? id => id==397 && supplyDataset!=null ? supplyDataset :
+                File.Exists(Path.Combine(project, "data/original-client/spawns", $"{id}.json")) ? Path.Combine(project, "data/original-client/spawns", $"{id}.json")   // E8: every dataset territory (16 ARR field maps)
                 : territories.FieldMaps.TryGetValue(id, out var im) && im.Kind == "instance" && File.Exists(Path.Combine(project, "data/original-client/spawns/encounters", $"{id}.json"))
                     ? Path.Combine(project, "data/original-client/spawns/encounters", $"{id}.json") : null   // E24: duty instance maps
             : null;
@@ -3551,8 +3567,11 @@ public sealed partial class Bridge : IDisposable
                 activities.Observe(new ActivityDefeat(v.TerritoryId, kill.BNpcNameId,
                     KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), dutyInstance, career.ActiveRunId));
         if (questHost is not null)
-            foreach (var (kill, spawn) in confirmed)
+            foreach (var death in confirmed)
             {
+                var (kill,spawn) = death;
+                if (kill.TerritoryId is 397 or 401 &&
+                    ExpansionFieldBridge.Credit(questHost,CharacterId,death,dutyInstance) is {} progress) Emit(progress);
                 using var witness = jobEvents?.Observe(kill, spawn, CharacterId, dutyInstance);
                 foreach (var questUpdate in questHost.OnEnemyDefeated(kill.BNpcNameId,
                     KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), kill.MonsterId)) Emit(questUpdate);

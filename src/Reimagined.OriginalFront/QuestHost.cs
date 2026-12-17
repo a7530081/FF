@@ -81,6 +81,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     // from the quest operation as an alternative to server-owned town feet.
     internal Func<System.Numerics.Vector3?>? TownPosition { get; init; }
     internal Func<int,string,JsonObject,bool>? ExpansionGate { get; init; }
+    internal bool ExpansionPatrol { get; init; }
     internal Func<int,string?,ExpansionQuestSite?>? ExpansionEmote { get; init; }
     public IQuestDelivery? ArtisanHandIns { get; init; }
     public IJobEventRoute? JobEvents { get; init; }
@@ -2148,10 +2149,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     public void RefreshSpawns()
     {
-        if (!EventEnemiesOn || setQuestSpawns is null) return;
+        if ((!EventEnemiesOn && !ExpansionPatrol) || setQuestSpawns is null) return;
         try
         {
             var rows = runs.QuestFieldSpawns(op("quest-field-spawns"));
+            if (!EventEnemiesOn) rows.RemoveAll(row=>row.QuestId!=67128);
             setQuestSpawns(JobEvents?.Filter(rows) ?? rows);
         }
         catch (Exception e) { say("quests: spawn sync failed: " + Code(e)); }
@@ -2167,7 +2169,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => CosmeticFields.Slot(c);
-    private static object Entry(QuestEntry e) => e.ReportTradeConfirmed==1000972 && e.Quest is 66225 or 66226 ||
+    private static object Entry(QuestEntry e) => e.Quest==67128
+        ? new { slot=e.Slot, quest=e.Quest, seq=e.Seq, flags=e.Flags, acceptJob=e.AcceptJob, vars=e.Vars,
+            counters=e.Counters, reportEmoteConfirmed=e.ReportEmoteConfirmed, patrolMask=e.PatrolMask }
+        : e.ReportTradeConfirmed==1000972 && e.Quest is 66225 or 66226 ||
         (e.Quest is 66003 or 65938) && TradeMulti.On ||
         e.Quest==65610 && RunService.StrikeEnabled ||
         e.Quest==66894 && RunService.ScoutsEnabled ||
@@ -2224,6 +2229,21 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public object? Handle(JsonObject m) => HandleCore(m,null);
 
     // One event item only. Scene metadata describes candidates, not the selected item.
+    // This report trades three units of a single event item before selection of a reward.
+    // Never extend the one-item receipt shape, or accept inventory indices in its place.
+    internal static QuestRules.EventItemReceipt? ReadSupplyParcel(JsonObject m)
+    {
+        static bool Is(JsonNode? n, int value) => n is JsonValue v && v.TryGetValue<int>(out var i) && i==value;
+        if (!Is(m["questId"],67121) || !Is(m["seq"],255) || !Is(m["result"],1) || !Is(m["scene"],6) ||
+            m["scenes"] is not JsonArray {Count:2} scenes || !Is(scenes[0],5) || !Is(scenes[1],6) ||
+            m["raw"] is not JsonArray {Count:4} a || !Is(a[0],1) || !Is(a[1],2001572) || !Is(a[2],3) || !Is(a[3],0) ||
+            m["items"] is not JsonArray {Count:1} items || items[0] is not JsonObject {Count:2} item ||
+            !Is(item["eventItemId"],2001572) || !Is(item["count"],3) || m["cancelled"]!=null ||
+            m["slot"]!=null || m["slots"]!=null || m["container"]!=null || m["inventory"]!=null ||
+            m["eventItem"]!=null || m["quantity"]!=null) return null;
+        return new(255,2001572,3);
+    }
+
     // Work/e28/live3.md, F34478: six values before the two-value quest tail is removed.
     internal static QuestRules.EventItemReceipt? ReadEventItem(JsonObject m)
     {
@@ -2277,6 +2297,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             deliveries.Handle(op, q, name, m),
                         _ when name!="abandon" && ExpansionGate?.Invoke(q,name,m)==false =>
                             new QuestOutcome(name,q,false,"invalid-expansion-site",null,false,false,null,[]),
+                        _ when q is 67121 or 67128 && name!="abandon" && ExpansionGate==null =>
+                            new QuestOutcome(name,q,false,"missing-expansion-gate",null,false,false,null,[]),
+                        "interact" when q==67128 && (EventEnemiesOn || ExpansionPatrol) =>
+                            runs.ExpansionPatrolSite(op("patrol-site"),I("eobj"),I("instance")),
+                        "complete" when q==67121 && ReadSupplyParcel(m) is {} parcel =>
+                            runs.ExpansionSupplyReport(op("supply-report"),npc,I("choice"),parcel),
                         _ when q is 69397 or 66273 && QuestRules.WineOn && name!="abandon" && !WineSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-wine-site",null,false,false,null,[]),
                         _ when q==69396 && QuestRules.KeepsakeOn && name!="abandon" && !KeepsakeSite(name,m) =>
@@ -2609,7 +2635,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-farm-tools",null,false,false,null,[]),
                         "hand-over" when q==66002 && LimsaRescueTrial && !RescueTrade(m,npc) =>
                             new QuestOutcome(name,q,false,"invalid-rescue-trade",null,false,false,null,[]),
-                        "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
+                        "abandon" when EventEnemiesOn || q is 67121 or 67128 && ExpansionGate!=null => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
                         "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance"), I("eventItem")),
                         // E28 qb-entry-ct9003: asked by the front at the client's CT 9003, before it answers the prompt; never changes the quest
@@ -2815,6 +2841,22 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         return null;
     }
 
+    internal object? OnExpansionDefeat(string characterId,int zone,long row,int basis,int name,Func<string?> take)
+    {
+        if (CurrentTerritory?.Invoke()!=zone || ExpansionGate==null ||
+            zone==401 && !EventEnemiesOn && !ExpansionPatrol) return null;
+        try
+        {
+            var operation = op("expansion-defeat");
+            if (operation.CharacterId!=characterId || take() is not {} receipt) return null;
+            var result = runs.ExpansionDefeat(operation,zone,row,basis,name,receipt);
+            if (!result.Accepted || result.Entry is not {} e) return null;
+            if (zone==401) RefreshSpawns();
+            return new { type="quest-update", entry=Entry(e) };
+        }
+        catch (Exception ex) { say("quests: expansion defeat failed: " + Code(ex)); return null; }
+    }
+
     public List<object> OnEnemyDefeated(int bnpcNameId, string killKey, string? monsterId = null)
     {
         var res = new List<object>();
@@ -2837,7 +2879,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             foreach (var e in entries) res.Add(new { type = "quest-update", entry = Entry(e) });
         }
         catch (Exception e) { say($"quests: kill credit failed: {Code(e)}"); }
-        if (EventEnemiesOn && TryEventIdentity(monsterId, out var quest, out var seq, out var row))
+        if (EventEnemiesOn && TryEventIdentity(monsterId, out var quest, out var seq, out var row) && quest!=67128)
         {
             try
             {
