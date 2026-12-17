@@ -10,9 +10,12 @@ from collections import defaultdict
 from copy import deepcopy
 from importlib import util
 import json
+import os
+from types import SimpleNamespace
 from math import dist, isfinite
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -37,7 +40,11 @@ SAMPLE = (67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,7006
 # Explicitly import only the repository's static checker and its two shape readers.
 spec = util.spec_from_file_location("expansion_gap", HERE.parent / "expansion-gaps/scan.py")
 gap = util.module_from_spec(spec)
-spec.loader.exec_module(gap)
+proof_spec = util.spec_from_file_location("expansion_scene_proof", FRONT / "expansion_scene_proof.py")
+proof_module = util.module_from_spec(proof_spec)
+proof_spec.loader.exec_module(proof_module)
+with patch.dict(sys.modules, expansion_scene_proof=proof_module):
+    spec.loader.exec_module(gap)
 read = gap.doc
 
 
@@ -183,7 +190,7 @@ def zone(z, bg, main, served, records, legs):
                 exactReturnToServed=trusted,blockersFor398Procedure=reasons)
 
 
-def clip_review(plan, lane):
+def clip_review(plan, lane, approved=()):
     q=plan["questId"]
     original=read(DATA / f"story/scenes/{q}.json")
     dispatch=read(CLIENT / f"quests/e28-xdef-{lane}/scenes/{q}.json")
@@ -203,7 +210,7 @@ def clip_review(plan, lane):
         if n not in selected:
             omitted.append(dict(scene=n,clips=clips,dispatch="unused" if n in unused else "outside-plan"))
         else:
-            require(n in declared and n not in unused, f"unmarked cutscene {q}/{n}")
+            require(n in declared and (n not in unused or n in approved), f"unmarked cutscene {q}/{n}")
             seen.add(n)
     require(set(declared)==seen, f"unverified planned clip {q}")
     return omitted
@@ -266,6 +273,154 @@ def alternate_travel():
     return rows
 
 
+
+def projection(selected, proof=None, read_trace=None):
+    switches = ("SCENES_NEW", "E27_EXPANSION_NPCS", "E27_HW_398", "QUEST_VARS", "QUEST_EMOTE",
+                "QUEST_ITEM_RECEIPTS", "QUEST_ALLOW_HANDOVER", "HW_SUPPLY_397", "HW_PATROL_401",
+                "QUEST_EOBJ", "QUEST_EOBJ_SPAWN", "QUEST_EVENT_ENEMIES")
+    env = {"OF_"+k:"1" for k in switches}
+    env["OF_EXPANSION_QUEST_TRIAL"]=",".join(map(str,selected))
+    if proof is not None:
+        env["OF_EXPANSION_SCENE_PROOF"]=proof
+    registry={}
+    plans=SimpleNamespace(scenes_new=True,get=registry.get,quests=registry)
+    front=gap.front
+    read_source=front._read
+    def traced(path):
+        if read_trace is not None and Path(path).name=="clips.json":
+            read_trace.append(Path(path))
+        return read_source(path)
+    with patch.dict(os.environ,env,clear=True), patch.object(front,"_read",traced):
+        enabled=front.ids()
+        active=front.apply(plans,lambda _:None)
+    require(tuple(active)==enabled and set(registry)==set(active), f"active scenes do not match selection {selected}")
+    if not active:
+        require(not hasattr(plans,"expansion_quests"),"unexpected live plans")
+        return {},{}
+    return plans.expansion_quests.routes,plans.expansion_quests.docs
+
+# The three additions are candidate interactions only. An entry in unusedScenes
+# cannot activate itself or be generalized to all other unmapped scenes.
+CLIP_IDS=(69546,69550)
+CHAINS={(69546,1):([3,4],4,2430), (69546,255):([8,9],9,2431), (69550,1):([4,5],5,2436)}
+ADDED={69546:[4,8],69550:[5]}
+CLIPS=HERE.parent/"scene-review-5x/clips.json"
+
+
+def counts(routes):
+    return dict(quests=len(routes),scenes=sum(len(s["scenes"]) for plan in routes.values() for s in plan["steps"]))
+
+
+def scene_additions(q, before, after, document):
+    require({k:v for k,v in before.items() if k!="steps"}=={k:v for k,v in after.items() if k!="steps"},
+            f"quest contract changed {q}")
+    require([r["seq"] for r in before["steps"]]==[r["seq"] for r in after["steps"]]==[0,1,255],
+            f"quest stages changed {q}")
+    additions=[]
+    ordered=[]
+    for old,new in zip(before["steps"],after["steps"]):
+        seq=new["seq"]
+        if (q,seq) not in CHAINS:
+            require(new==old,f"unreviewed interaction changed {q}/{seq}")
+            continue
+        scenes,clip_scene,clip_id=CHAINS[q,seq]
+        require(new["scenes"]==scenes and new["cutscenes"]==[clip_scene] and new["clipIds"]==[clip_id],
+                f"proof chain {q}/{seq}")
+        require(all(new[k]==old[k] for k in ("npc","instance","territory","position","op")),
+                f"target changed {q}/{seq}")
+        event=unique(it for it in document["interactions"] if it["sequence"]==seq)
+        first,last=event["scenes"]
+        require(event["actor"]["id"]==new["npc"] and event["completesStep"] and
+                [first["scene"],last["scene"]]==scenes and first["role"]=="talk" and not first["isCutscene"] and
+                last["role"]==("reward" if seq==255 else "cutscene") and last["isCutscene"] and
+                [v["id"] for v in last["cutscenes"]]==[clip_id] and
+                new["playPlan"]==event["playPlan"]==[dict(scene=scenes[0],playAfter=None,when=None),
+                                                     dict(scene=scenes[1],playAfter=scenes[0],when=None)],
+                f"play order {q}/{seq}")
+        added=[s for s in scenes if s not in old["scenes"]]
+        additions.extend(added)
+        ordered.append(dict(quest=q,seq=seq,baseline=old["scenes"],candidate=scenes,additional=added,
+                            clipScene=clip_scene,clipId=clip_id))
+    raw=read(CLIENT / f"quests/{before['lane']}/scenes/{q}.json")
+    unused={r["scene"] for r in raw["unusedScenes"]}
+    require(additions==ADDED[q] and set(additions).issubset(unused), f"unapproved added scene {q}")
+    return ordered
+
+
+def scene_proof(trials):
+    base={q:trials[q] for q in SAMPLE}
+    unaffected={q:v for q,v in base.items() if q not in CLIP_IDS}
+    off_trace,on_trace=[],[]
+    off,_=projection(SAMPLE,None,off_trace)
+    on,docs=projection(SAMPLE,"1",on_trace)
+    require(off==unaffected and not off_trace and counts(off)==dict(quests=14,scenes=61),
+            "missing switch must drop only two routes")
+    require(counts(base)==dict(quests=16,scenes=69) and counts(on)==dict(quests=16,scenes=72) and
+            set(on)==set(base) and all(on[q]==r for q,r in unaffected.items()) and on_trace==[CLIPS],
+            "unexpected scene scope")
+    require(gap.front._manifest()==trials,"base manifest changed")
+    actions=[]
+    for q in CLIP_IDS:
+        actions.extend(scene_additions(q,base[q],on[q],docs[q]))
+    for q,active in on.items():
+        lane=active["lane"].removeprefix("e28-xdef-")
+        require(not clip_review(active,lane,ADDED.get(q,())),f"uncovered projected clip {q}")
+    return dict(baseline=counts(base),withoutProof=counts(off),withProof=counts(on),
+                switch=gap.front.proof.SWITCH,clipsSha256=gap.front.proof.DIGEST,
+                changedSteps=actions,observedPlayback=False,unverifiedServerDispatch=True)
+
+
+def test_projection():
+    # Only mutate copies and the current process's scoped test environment.
+    tests=0
+    def check(condition, message):
+        nonlocal tests
+        require(condition,message)
+        tests+=1
+    for value in (None,"","0","true","01","1 "):
+        trace=[]
+        result,_=projection((69546,69549,69550),value,trace)
+        check(list(result)==[69549] and trace==[],f"unexpected proof switch {value}")
+    for ask in ((69546,),(69550,),(69549,),CLIP_IDS,(),(69546,69546)):
+        trace=[]
+        actual,_=projection(ask,"1",trace)
+        expected=ask if len(set(ask))==len(ask) else ()
+        check(tuple(actual)==expected and trace==([CLIPS] if set(expected)&set(CLIP_IDS) else []),
+              f"unrequested proof {ask}")
+    active,docs=projection(CLIP_IDS,"1")
+    proof=gap.front.proof
+    manifest=gap.front._manifest()
+    for (q,seq),(scenes,_,_) in CHAINS.items():
+        row=unique(r for r in active[q]["steps"] if r["seq"]==seq)
+        event=unique(it for it in docs[q]["interactions"] if it["sequence"]==seq)
+        run=SimpleNamespace(outcome={},plan=deepcopy(row["playPlan"]),by_scene={s["scene"]:deepcopy(s) for s in event["scenes"]})
+        check(all(proof.valid_scene(q,row,run,n) for n in scenes) and not run.outcome,"a schedule alone cannot issue proof")
+        run.outcome["cutsceneDone"]=[scenes[-1]]
+        check(not proof.valid_scene(q,row,run,scenes[0]),"pre-filled proof")
+        run.outcome={}
+        run.by_scene[scenes[-1]]["cutscenes"][0]["id"]+=1
+        check(not proof.valid_scene(q,row,run,scenes[-1]),"wrong clip")
+        for bad in (scenes[:1],scenes[::-1],scenes+[42]):
+            changed=deepcopy(active[q])
+            unique(r for r in changed["steps"] if r["seq"]==seq)["scenes"]=bad
+            try:
+                scene_additions(q,manifest[q],changed,docs[q])
+            except ValueError:
+                tests+=1
+            else:
+                raise ValueError("incomplete or out-of-scope scenes accepted")
+    for q in CLIP_IDS:
+        def bad_digest(path):
+            raw=gap.front._read(path)
+            return raw+b" " if path==CLIPS else raw
+        try:
+            proof.prepare({q:manifest[q]},{q:docs[q]},bad_digest)
+        except ValueError:
+            tests+=1
+        else:
+            raise ValueError("changed sidecar accepted")
+    return tests
+
 def report():
     require(__debug__, "planner uses assertions; omit -O")
     scoped=read(HERE.parent / "expansion-gaps/quests.json")
@@ -280,7 +435,7 @@ def report():
     single=[quest(q,[z],rows[q]) for z,ids in SINGLE.items() for q in ids]
     double=[quest(q,zs,rows[q]) for q,zs in DOUBLE.items()]
     sample=[dict(id=q,unplannedCuts=clip_review(trials[q],rows[q]["lane"])) for q in SAMPLE]
-    return dict(schema=1,control=control(),limits="static-only",regions=regions,links=list(legs.values()),
+    return dict(schema=2,sceneProof=scene_proof(trials),control=control(),limits="static-only",regions=regions,links=list(legs.values()),
                 travelSupplement=alternate_travel(),
                 single=single,double=double,comparison=sample,neighboringProof=edge_probes())
 
@@ -334,7 +489,7 @@ def self_test(snapshot):
     require(evidence[67984]["unplannedCuts"]==[dict(scene=9,clips=[1383],dispatch="unused")] and
             not evidence[67985]["unplannedCuts"] and evidence[67985]["previous"]==[67984],
             "review 635 before changing admission")
-    return n
+    return n+test_projection()
 
 
 def main():
@@ -365,7 +520,8 @@ def main():
                 checked+=1
                 found.extend((rec["bg"],name) for name,present in zip(FILES,flags) if present)
         print(f"backup metadata only: {checked} folders, {len(found)} non-empty files",found)
-    print(f"regions={len(snapshot['regions'])} exits={len(snapshot['links'])} rejected={cases}")
+    print("scene-proof",*(snapshot["sceneProof"][k] for k in ("baseline","withoutProof","withProof")))
+    print(f"regions={len(snapshot['regions'])} exits={len(snapshot['links'])} selfTests={cases}")
     for kind in ("single","double","comparison"):
         rows=snapshot[kind]
         print(kind,len(rows),"unplanned-cuts",[r["id"] for r in rows if r["unplannedCuts"]])

@@ -15,8 +15,9 @@ LEGACY = "integration-external-v1"
 V2 = "integration-external-v2"
 V3 = "integration-external-v3"
 V4 = "integration-external-v4"
-PROFILE = "integration-external-v5"
-PROFILES = (PROFILE, V4, V3, V2, LEGACY)
+V5 = "integration-external-v5"
+PROFILE = "integration-external-v6"
+PROFILES = (PROFILE, V5, V4, V3, V2, LEGACY)
 FILE_LIMIT = 32 * 1024 * 1024
 TOTAL_LIMIT = 160 * 1024 * 1024
 INDEX_LIMIT = 1024 * 1024
@@ -31,6 +32,8 @@ INTEGRATION = "work/codex/integration"
 CONTINUATION = f"{INTEGRATION}/arr-continuation/continuation.py"
 CHAIN = "data/story/msq/chain.json"
 ENEMY_BINDINGS = "data/story/msq/enemy-bindings.json"
+SCENE_PROOF = f"{INTEGRATION}/scene-review-5x/clips.json"
+SCENE_PROOF_IDS = (69546, 69550)
 # Fixed union of the 30 profiles, including each possible company route.
 # Existing ARR_TRIALS covers the first 37 trial definitions and scene maps.
 COAST_TRIALS = (
@@ -235,7 +238,7 @@ def table(profile=PROFILE):
             e28-kits/WAR/curated/war.kit e28-kits/WAR/spec-rotations/war e28-kits/WAR/spec-rotations/mrd
         """.split()),
     }
-    if profile in (V2, V3, V4, PROFILE):
+    if profile in (V2, V3, V4, V5, PROFILE):
         groups["bridge"].append(f"{FRONT}/artisan_routes.py")
         groups["npcs"].extend(paths(f"{CLIENT}/npcs", (397, 401, 433)))
         groups["expansion-quests"].extend(trials(PLACEMENT_TRIALS, "msq/quests"))
@@ -248,12 +251,12 @@ def table(profile=PROFILE):
             for code, stems in packs.items() for stem in (stems[:1] if code == "VPR-B" else stems)
         ] + [f"{JOBS}/role-actions/catalog-extension.json"]
         groups["host"] = [*HOST_TABLES, *client("opening/territories opening/exits travel/workshop-trial")]
-    if profile in (V3, V4, PROFILE):
+    if profile in (V3, V4, V5, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{name}.py" for name in
                                 ("service_queries", "local_services", "artisan_handins"))
         groups["artisan-handins"] = [f"{INTEGRATION}/artisan-front/handin-plans.json",
                                      *paths("data/story/scenes", ARTISAN_HANDINS)]
-    if profile in (V4, PROFILE):
+    if profile in (V4, V5, PROFILE):
         # Reuse common item, quest and store tables, job actions, job-quests and
         # NPC layouts 128..133 and 145. inventory() rejects duplicate membership.
         groups["npcs"].extend(paths(f"{CLIENT}/npcs", (137, 153)))
@@ -306,7 +309,7 @@ def table(profile=PROFILE):
                 encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
             """),
         ]
-    if profile == PROFILE:
+    if profile in (V5, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{module}.py" for module in
                                 ("field_model_lookup", "expansion_fields"))
         groups["expansion-quests"].extend(trials(FIELD_TRIALS, "msq/quests"))
@@ -319,6 +322,11 @@ def table(profile=PROFILE):
         ]
         # 129/135, warps, territories and zone-lines already occur above.
         groups["mist-ferry"] = client("npcs/339 quests/e27-side-lanoscea/66750")
+    if profile == PROFILE:
+        groups["bridge"].append(f"{FRONT}/expansion_scene_proof.py")
+        # The trial plan, XDEF, dispatch, MSQ and NPC tables already occur
+        # above. Do not infer more paths from the clip table or from a glob.
+        groups["scene-proof"] = [SCENE_PROOF, *paths("data/story/scenes", SCENE_PROOF_IDS)]
     return groups
 
 
@@ -339,7 +347,8 @@ V4_ABSENT = (
     *(f"{CLIENT}/quests/trial/scenes/{n}.json" for n in COAST_FALLBACK),
     *(f"{CLIENT}/spawns/encounters/{zone}.hp.json" for _, zone in COAST_DUTIES if zone != 1036),
 )
-ABSENT = (*V4_ABSENT, f"{CLIENT}/spawns/401.json")
+V5_ABSENT = (*V4_ABSENT, f"{CLIENT}/spawns/401.json")
+ABSENT = V5_ABSENT
 
 
 class CheckError(ValueError):
@@ -351,6 +360,8 @@ def absent(profile):
         raise CheckError("Unknown input profile")
     if profile == PROFILE:
         return ABSENT
+    if profile == V5:
+        return V5_ABSENT
     return V4_ABSENT if profile == V4 else LEGACY_ABSENT
 
 
@@ -398,6 +409,7 @@ def inventory(profile=PROFILE):
 
 
 FILES = inventory()
+V5_FILES = inventory(V5)
 V4_FILES = inventory(V4)
 V3_FILES = inventory(V3)
 V2_FILES = inventory(V2)
@@ -407,7 +419,7 @@ V1_FILES = inventory(LEGACY)
 def selection(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return {PROFILE: FILES, V4: V4_FILES, V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
+    return {PROFILE: FILES, V5: V5_FILES, V4: V4_FILES, V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
 
 
 def check_component(info, directory):

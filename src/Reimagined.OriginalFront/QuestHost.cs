@@ -2297,7 +2297,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             deliveries.Handle(op, q, name, m),
                         _ when name!="abandon" && ExpansionGate?.Invoke(q,name,m)==false =>
                             new QuestOutcome(name,q,false,"invalid-expansion-site",null,false,false,null,[]),
-                        _ when q is 67121 or 67128 && name!="abandon" && ExpansionGate==null =>
+                        _ when q is 67121 or 67128 or 69546 or 69550 && name!="abandon" && ExpansionGate==null =>
                             new QuestOutcome(name,q,false,"missing-expansion-gate",null,false,false,null,[]),
                         "interact" when q==67128 && (EventEnemiesOn || ExpansionPatrol) =>
                             runs.ExpansionPatrolSite(op("patrol-site"),I("eobj"),I("instance")),
@@ -2635,7 +2635,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-farm-tools",null,false,false,null,[]),
                         "hand-over" when q==66002 && LimsaRescueTrial && !RescueTrade(m,npc) =>
                             new QuestOutcome(name,q,false,"invalid-rescue-trade",null,false,false,null,[]),
-                        "abandon" when EventEnemiesOn || q is 67121 or 67128 && ExpansionGate!=null => runs.QuestAbandon(op("quest-abandon"), q),
+                        "abandon" when EventEnemiesOn || q is 67121 or 67128 or 69546 or 69550 && ExpansionGate!=null => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
                         "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance"), I("eventItem")),
                         // E28 qb-entry-ct9003: asked by the front at the client's CT 9003, before it answers the prompt; never changes the quest

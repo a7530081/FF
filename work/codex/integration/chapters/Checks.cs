@@ -135,6 +135,7 @@ internal static class Program
             .Explain(waiting,"THM",65781)!.Reasons.Contains("definition-mismatch"), "catalog mismatch");
 
         Environment.SetEnvironmentVariable("OF_E27_EXPANSION_NPCS","1");
+        Environment.SetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF","1");
         const string prior = "67125,67127,67132,67136,67178,67778,67891,69546,69549,69550,70062";
         const string list = "67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,70062";
         var items = ItemCatalog.Load(Path.Combine(client,"items","items.json"));
@@ -158,6 +159,9 @@ internal static class Program
         Environment.SetEnvironmentVariable("OF_E27_EXPANSION_NPCS","0");
         Expect(Routes("67149").Catalog.Find(67149) == null, "398 missing NPC switch");
         Environment.SetEnvironmentVariable("OF_E27_EXPANSION_NPCS","1");
+        Environment.SetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF","0");
+        Expect(Routes(list).Routes.Count==10,"unassigned scenes never use incomplete dialogue");
+        Environment.SetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF","1");
         var er = Routes(list);
         var loaded = ChapterReadiness.Load(project, er.Catalog, _ => true, _ => false);
         var summary = loaded.Inspect(adv,"THM");

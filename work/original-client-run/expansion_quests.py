@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import expansion_fields as fields
+import expansion_scene_proof as proof
 
 SWITCH = 'OF_EXPANSION_QUEST_TRIAL'
 ALLOWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062, 67122, 67129, 67121, 67128)
@@ -25,6 +26,8 @@ _SENTRIES = {1013498: (5885258, 1, 1), 1012359: (5857497, 0, 1), 1012360: (58575
 
 
 def _action_enabled(qid):
+    if qid in proof.QUESTS:
+        return os.environ.get(proof.SWITCH) == '1'
     if qid in fields.SOURCES:
         return fields.enabled(qid)
     if qid not in (67122, 67129):
@@ -241,10 +244,13 @@ def apply(plans, log):
         if any(plans.get(qid) is not None for qid in selected):
             raise ValueError('existing quest definition')
         loaded = {qid: _load(manifest[qid]) for qid in selected}
+        routes = {qid: manifest[qid] for qid in selected}
+        docs = {qid: pair[1] for qid, pair in loaded.items()}
+        proof.prepare(routes, docs, _read)
     except (OSError, KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
         log('Expansion quests disabled: reviewed sources unavailable or inconsistent (%s)' % type(exc).__name__)
         return []
-    plans.expansion_quests = Expansion({k: manifest[k] for k in selected}, {k: v[1] for k, v in loaded.items()})
+    plans.expansion_quests = Expansion(routes, docs)
     plans.quests.update({k: v[0] for k, v in loaded.items()})
     log('Expansion quest trial: %s (client confirmation pending)' % ','.join(map(str, selected)))
     return list(selected)
@@ -335,7 +341,9 @@ class Expansion:
             values = active.get('vars')
             if not _vars(values) or values != ([0, 16, 0, 0, 0, 0] if row['op'] == 'hand-over' else [0]*6):
                 return None
-        return row if _placement(flow, route, row, s.ctx.get('npc')) else None
+        if not _placement(flow, route, row, s.ctx.get('npc')):
+            return None
+        return row if proof.linked(s, seq, route['level']) else None
 
     def emote_target(self, flow, target, resolved):
         """Only a live placement can identify a sentry. The host checks the actual emote and distance."""
@@ -422,6 +430,9 @@ class Expansion:
         # A parcel receipt has four fields, optionally followed by the two quest-tail values.
         args = list(params[:4] if handing_over else params[:-2])
         role = run.by_scene[scene]['role']
+        extended = proof.changed(qid, row['seq'])
+        if extended and not proof.valid_scene(qid, row, run, scene):
+            return stop()
         choice = None
         if handing_over:
             if role != 'item-hand-over' or tuple(args) != receipt or not _parcel_descriptor(run.it.get('tradeItems'), receipt):
@@ -437,7 +448,8 @@ class Expansion:
             if choice is None:
                 return stop()
         elif role == 'cutscene':
-            if (qid, row['seq'], scene) != (67778, 2, 4) or args or not run.by_scene[scene]['isCutscene']:
+            if ((not extended and (qid, row['seq'], scene) != (67778, 2, 4))
+                    or args or not run.by_scene[scene]['isCutscene']):
                 return stop()
         elif args or role not in ('accepted', 'talk'):
             return stop()
@@ -479,9 +491,11 @@ class Expansion:
                         or not _parcel_descriptor(run.it.get('tradeItems'), receipt)):
                     return stop()
                 request.update(items=[dict(eventItemId=receipt[1], count=receipt[2])], raw=list(s.ctx['parcel']))
-            if row['op'] == 'talk' and row['cutscenes']:
+            if extended and role == 'reward' and not proof.confirm_reward(run, result, args):
+                return stop()
+            if extended or (row['op'] == 'talk' and row['cutscenes']):
                 completed = run.outcome.get('cutsceneDone')
-                if completed != row['cutscenes'] or completed != seen:
+                if completed != row['cutscenes'] or (not extended and completed != seen):
                     return stop()
                 request['cutsceneDone'] = list(completed)
             if row['op'] == 'complete':

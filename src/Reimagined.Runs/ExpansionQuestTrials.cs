@@ -154,6 +154,8 @@ public sealed class ExpansionQuestTrials
                              : "cdaab3b6e646570db89c5a35bf114e45e436cbf698b3e6eec5f9c5637f454d05",
                 Read(Path.Combine(data,"story","scenes",file)));
         }
+        if (id is 69546 or 69550)
+            Require(SceneProofEnabled, "OF_EXPANSION_SCENE_PROOF=1 required");
         if (id==67149)
             Verify("8d15dc221bcc86e75aa3ae1aaed13e13e6aeeb9a97fb4e1249114ccef06ca1f0",
                 Read(Path.Combine(data,"story","scenes",file)));
@@ -222,6 +224,8 @@ public sealed class ExpansionQuestTrials
             else ValidateNpc(client, id, level, site);
             sites.Add(site);
         }
+        if (id is 69546 or 69550)
+            ApplySceneProof(sites,id,lane,data,file);
         if (id==67121)
             Require(sites is [{Seq:0,Op:"accept",Scenes:[0,1]}, {Seq:1,Op:"talk",Npc:1011241,Scenes:[2]},
                 {Seq:255,Op:"complete",Npc:1011241,Scenes:[5,6]}] && sites.All(s=>s.Territory==397) &&
@@ -283,6 +287,43 @@ public sealed class ExpansionQuestTrials
         if (id is 67121 or 67128) Require(ExpansionField.Ready(def), "unverified field rules");
         if (id is 67122 or 67129) Require(ExpansionInteractions.Ready(def), "unverified interaction rules");
         return new(def,sites);
+    }
+
+    public static bool SceneProofEnabled => Environment.GetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF")=="1";
+
+    // Two reviewed 5.x dialogues had unassigned clips. Keep the original encounter and
+    // item sources; replace only the dispatch order for the same identified actor.
+    private static void ApplySceneProof(List<ExpansionQuestSite> sites, int id, string lane, string data, string file)
+    {
+        var content = Read(Path.Combine(data,"..","work","codex","integration","scene-review-5x","clips.json"));
+        Verify("c644cc1c8cb3503f550fe174daab74201701d0d27b6abb55d5834f3a2814a404",content);
+        using var table = JsonDocument.Parse(content);
+        var overlay = table.RootElement.GetProperty("quests").EnumerateArray().Single(t=>t.GetProperty("questId").GetInt32()==id);
+        var changes = overlay.GetProperty("steps");
+        Require(overlay.GetProperty("lane").GetString()==lane && overlay.GetProperty("sourceSha256").GetString()==Reviewed[id] &&
+            changes.GetArrayLength()==2 && sites is [{Seq:0,Op:"accept"},{Seq:1,Op:"talk"},{Seq:255,Op:"complete"}],
+            "scene source mismatch");
+        Verify(overlay.GetProperty("storySceneSha256").GetString()!,Read(Path.Combine(data,"story","scenes",file)));
+        for (int i=0; i<2; ++i)
+        {
+            var step = changes[i];
+            var site = sites[i+1];
+            var scenes = Ints(step,"scenes");
+            var clips = Ints(step,"clipIds");
+            var cut = Ints(step,"cutscenes");
+            Require(step.GetProperty("op").GetString()==site.Op && step.GetProperty("seq").GetInt32()==site.Seq &&
+                step.GetProperty("territory").GetInt32()==site.Territory && step.GetProperty("npc").GetInt32()==site.Npc &&
+                step.GetProperty("instance").GetInt32()==site.Instance && Position(step)==site.Position &&
+                ((id,site.Seq) switch
+                {
+                    (69546,1) => site.Scenes is [3] && scenes is [3,4] && cut is [4] && clips is [2430],
+                    (69546,255) => site.Scenes is [9] && scenes is [8,9] && cut is [9] && clips is [2431],
+                    (69550,1) => site.Scenes is [4] && scenes is [4,5] && cut is [5] && clips is [2436],
+                    (69550,255) => site.Scenes is [11] && scenes is [11] && cut.Length==0 && clips.Length==0,
+                    _ => false
+                }), "unsupported 5.x scene order");
+            sites[i+1]=site with { Scenes=scenes };
+        }
     }
 
     private static void ValidateNpc(string client, int id, int level, ExpansionQuestSite site)

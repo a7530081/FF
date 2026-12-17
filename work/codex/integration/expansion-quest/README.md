@@ -1,6 +1,6 @@
 # 資料片主線條件式試驗
 
-14 筆試驗均預設關閉。737 筆資料片主線中，下表原有 12 條對話路線涵蓋 36 個階段、49 場景。加上 [67122 和 67129 的互動](interaction_notes.md)後，合計 42 個階段、44 個目標列、57 場景。只有 69549 完成後可直接銜接 69550。其他入口仍缺前置，尚不能從 3.0 一路通關至 7.3。
+16 筆試驗均預設關閉。[原索引](plans.json)涵蓋 50 個階段、54 個目標列、69 場景。啟用 [5.x 過場試驗](../scene-review-5x/README.md)後，下表 12 條對話路線仍有 36 個階段，場景從 49 增至 52。加上[兩筆互動](interaction_notes.md)及[兩筆野外任務](../field-objectives/README.md)，合計 72 場景。已離線驗收 69549 → 69550、67121 → 67122、67127 → 67128 → 67129 的接續，其他入口仍需各自的前置。
 
 | 任務 | 等級 | 前置 | 主機檢查的區域順序 | 同一站的場景用 + 標記 |
 | --- | ---: | ---: | --- | --- |
@@ -12,24 +12,41 @@
 | 67178 | 57 | 67177 | 418 → 418 | 0+1 → 4 |
 | 67778 | 60 | 67777 | 419 → 433 → 418 → 418 | 0+1 → 2 → 4 → 6 |
 | 67891 | 60 | 67890 | 152 → 351 | 0+1 → 7 |
-| 69546 | 80 | 69545 | 351 → 128 → 128 | 0+1 → 3 → 9 |
+| 69546 | 80 | 69545 | 351 → 128 → 128 | 0+1 → 3+4 → 8+9 |
 | 69549 | 80 | 69548 | 129 → 135 → 135 | 0+1 → 4 → 7 |
-| 69550 | 80 | 69549 | 135 → 198 → 198 | 0+1 → 4 → 11 |
+| 69550 | 80 | 69549 | 135 → 198 → 198 | 0+1 → 4+5 → 11 |
 | 70062 | 90 | 70000 | 351 → 156 | 0+1+2 → 4 |
 
 | 額外試驗 | 等級 | 前置 | 對象與順序 | 場景 |
 | --- | ---: | ---: | --- | --- |
+| 67121 | 50 | 67120 | 397 接取、交談、三次確認擊殺、交付並回報 | 0+1 → 2 → 野外擊殺 → 5+6 |
 | 67122 | 50 | 67121 | 397 接取、單件交付、回報 | 0+1 → 2+3 → 5 |
+| 67128 | 50 | 67127 | 401 接取、交談、三個巡查點及四次確認擊殺、回報 | 0+1 → 2 → 5、11、17 任意順序 → 19 |
 | 67129 | 50 | 67128 | 401 接取、三個不同目標各一次動作 30、回報 | 0+1 → 指定動作 → 13 |
 
 ## 啟用與拒絕條件
 
-兩筆新增任務均須選取該編號，啟用場景、資料片 NPC 與 `OF_QUEST_VARS=1`。67122 還須 `OF_QUEST_ITEM_RECEIPTS=1`、`OF_QUEST_ALLOW_HANDOVER=1` 且未停用 `OF_QUEST_VARS_SEED`。場景 2 只暫存交件，場景 3 結束才確認 2001573 一件及當前持有計數，保留結算憑證。67129 另須 `OF_QUEST_EMOTE=1` 且 `OF_QUEST_VARS_COMPLETE` 不為 `first`。限定三個生成實例，不接受只填 NPC 編號或以對話、任務指令取代動作。
+四筆互動和野外任務均須選取該編號，啟用場景、資料片 NPC 與 `OF_QUEST_VARS=1`。67121 和 67128 另有各自的[野外驗收](../field-objectives/README.md)。67122 還須 `OF_QUEST_ITEM_RECEIPTS=1`、`OF_QUEST_ALLOW_HANDOVER=1` 且未停用 `OF_QUEST_VARS_SEED`。場景 2 只暫存交件，場景 3 結束才確認 2001573 一件及當前持有計數，保留結算憑證。67129 另須 `OF_QUEST_EMOTE=1` 且 `OF_QUEST_VARS_COMPLETE` 不為 `first`。限定三個生成實例，不接受只填 NPC 編號或以對話、任務指令取代動作。
 
-主機和前端同時設定 `OF_SCENES_NEW=1` 和 `OF_EXPANSION_QUEST_TRIAL=69549,69550` 即選擇兩筆試驗。可從表中另選，逗號前後可有空白。空項、重複、未知編號、`all`、萬用字元及 67116–67119 均不接受。原有 67116–67119 路由保留。
+主機和前端同時設定 `OF_SCENES_NEW=1`、`OF_EXPANSION_QUEST_TRIAL=69549,69550` 及 `OF_EXPANSION_SCENE_PROOF=1` 可選擇這兩筆試驗。可從表中另選，逗號前後可有空白。空項、重複、未知編號、`all`、萬用字元及 67116–67119 均不接受。原有 67116–67119 路由保留。
 
-* 67125、67127、67132、67778 額外需要 `OF_E27_EXPANSION_NPCS=1`。這些路線使用 `event_flow.py` 的 `EXPANSION_PLACEMENTS` 管理的 397、401、419、433 區資料。與下列 67149 及新增兩筆合計有 7 筆需要此開關。關閉它時，保留原有 7 筆的選取規則。
-* 要載入 67149，必須明列 `OF_EXPANSION_QUEST_TRIAL=67149` 或在合法清單內包含這個編號，並且開啟 `OF_E27_HW_398=1`、`OF_E27_EXPANSION_NPCS=1`、`OF_SCENES_NEW=1`。主機只透過已核對的地圖條件加入 398，保留原始地圖索引。缺少任一開關、入口或落地點即停用該路線。只關閉 398 時仍可按原有條件選其餘 13 筆。另查 `data/story/scenes/67149.json` 的角色定義，保留 67148 的真實前置要求。
+### 5.x 過場試驗
+
+69546 與 69550 還須 `OF_EXPANSION_SCENE_PROOF=1`。主機額外讀取 [clips.json](../scene-review-5x/clips.json)，只重訂兩筆任務的第 1 段及回報，不改接取階段或共用索引。開關關閉或補充索引缺失、遭改動時，這兩筆均不載入。單一任務的原始場景檔損壞時只排除該筆。註冊後關閉開關會阻擋兩筆任務的接取、交談及回報，仍允許放棄。其他任務維持原條件。
+
+| 任務與階段 | 依序返回的場景 | `cutsceneDone` | 影片編號 |
+| --- | --- | --- | --- |
+| 69546 第 1 段 | 3 → 4 | `[4]` | 2430 |
+| 69546 回報 | 8 → 9 | `[9]` | 2431 |
+| 69550 第 1 段 | 4 → 5 | `[5]` | 2436 |
+| 69550 回報 | 11 | 省略 | 無 |
+
+主機核對場景順序與返回值。影片編號只用於本機資料核對，不能代替場景編號。仍須實機確認每組相鄰兩場是否由一次互動觸發，及取消後重新點擊的行為。
+
+### 其他條件
+
+* 67125、67127、67132、67778 額外需要 `OF_E27_EXPANSION_NPCS=1`。這些路線使用 `event_flow.py` 的 `EXPANSION_PLACEMENTS` 管理的 397、401、419、433 區資料。與下列 67149 及四筆互動和野外任務合計有 9 筆需要此開關。關閉它後，若已開啟上述過場試驗，最多仍有 7 筆可載入，否則最多 5 筆。
+* 要載入 67149，必須明列 `OF_EXPANSION_QUEST_TRIAL=67149` 或在合法清單內包含這個編號，並且開啟 `OF_E27_HW_398=1`、`OF_E27_EXPANSION_NPCS=1`、`OF_SCENES_NEW=1`。主機只透過已核對的地圖條件加入 398，保留原始地圖索引。缺少任一開關、入口或落地點即停用該路線。只關閉 398 時仍可按原有條件選其餘 15 筆。另查 `data/story/scenes/67149.json` 的角色定義，保留 67148 的真實前置要求。
 * 連續交談依定義和場景表核對各段的唯一完成對象、順序、下一段及任務處理器。67125、67132、67136 的一段對應含排序推定，各自另有 `isAcceptPin` 佐證。67778 第 2 段另查 `data/story/scenes/67778.json`。場景 4 要依序播放 1171、1172，整場以空參數返回。前端驗證場景結束後才送 `cutsceneDone=[4]`，主機拒絕遺漏、重複或以片段編號代替場景編號。實際播放仍待觀察。
 * 固定讀取本目錄的 `plans.json`，以及專案的 `data/original-client/quests/e28-xdef-*`、該批 `scenes`、`data/story/msq/quests`、`data/original-client/npcs`。路徑由核對過的清單指定。主機不讀修補檔。
 * 清單、任務定義、場景、主線表和百級經驗表均核對 LF 正規化後的 SHA-256。NPC 表核對該個體的區域、實例、原型、三維座標、出現條件及任務處理器身分和職責，參照層限常駐或明列本任務的閘控層。任一資料不符就關閉對應任務。共用清單或經驗表不符會關閉整批。
@@ -47,26 +64,28 @@ $env:NUGET_PACKAGES = (Resolve-Path 'work/engine_route/nuget').Path
 $env:DOTNET_PROCESSOR_COUNT = '2'
 & work/original-client-study/venv/Scripts/python.exe -B -X utf8 work/codex/integration/expansion-quest/verify_plans.py
 if ($LASTEXITCODE -ne 0) { throw '來源核對失敗' }
-& work/engine_route/dotnet/dotnet.exe build work/codex/integration/expansion-quest/ExpansionQuest.Checks.csproj -c Release --artifacts-path work/e27/suite/results/xq-intake-mapcheck --source work/engine_route/nuget -p:NuGetAudit=false -p:UseSharedCompilation=false --disable-build-servers -v:q -m:1 -p:LocalMaps=true
+$out = Join-Path (Get-Location) ('work/e27/suite/results/xq-scene-proof-' + [Guid]::NewGuid().ToString('N'))
+& work/engine_route/dotnet/dotnet.exe build work/codex/integration/expansion-quest/ExpansionQuest.Checks.csproj -c Release --artifacts-path $out --source work/engine_route/nuget -p:NuGetAudit=false -p:UseSharedCompilation=false --disable-build-servers -v:q -m:1 -p:LocalMaps=true
 if ($LASTEXITCODE -ne 0) { throw '獨立建置失敗' }
-& work/engine_route/dotnet/dotnet.exe work/e27/suite/results/xq-intake-mapcheck/bin/ExpansionQuest.Checks/release/ExpansionQuest.Checks.dll
+& work/engine_route/dotnet/dotnet.exe (Join-Path $out 'bin/ExpansionQuest.Checks/release/ExpansionQuest.Checks.dll')
 if ($LASTEXITCODE -ne 0) { throw '主機驗收失敗' }
 ```
 
 2026-12-17 離線結果如下。
 
 * `verify_plans.py` 由原始表重建記憶體中的數值索引，與共用清單逐項相同。
-* 標準模式 1,028 項通過。加入 `LocalMaps=true` 後，`TerritoryCatalog.Load(eager:false)` 實際辨認出所需 14 張地圖，通過 1,029 項，兩次均 0 警告和 0 錯誤。這一項驗證地圖已載入，尚未驗證步行動線或場景結束的角色控制。
+* 標準模式 1,193 項通過。加入 `LocalMaps=true` 後，`TerritoryCatalog.Load(eager:false)` 辨認出所需 14 張地圖，通過 1,197 項，兩次均 0 警告和 0 錯誤。地圖模式也驗證 397 的生成資料與全部 16 筆任務的註冊條件，關閉過場試驗只排除 69546、69550，保留其餘 14 筆。步行動線和場景結束時的角色控制仍待實機。
+* 上述兩種模式各含 60 次 5.x 拒絕操作。逐次比對角色資料未改變，涵蓋遺漏場景、沿用舊單場、顛倒順序、偽造影片編號、無場景檢查、取消、同一請求或換請求編號後重送。另驗證關閉開關仍可放棄、重新啟用後可依正常順序重接。
 * `Checks.cs` 直接使用主機的 `QuestHost`、`ExpansionQuestBridge`、`RunService`，以獨立測試角色及測試專用前置進行接任務、交談、領獎、重放防護。69549 到 69550 採原始前置銜接。受損資料測試只修改獨立輸出目錄內的拷貝，未讀取玩家存檔。
 * 主機入口在 `src/Reimagined.OriginalFront/Program.cs` 的 `ExpansionQuestBridge.Attach` 與 `ExpansionGate`。規則與資料驗證在 `src/Reimagined.Runs/ExpansionQuestTrials.cs`。前端使用 `work/original-client-run/expansion_quests.py`，該端獨立 19 項測試通過，未計入主機驗收。
-* [互動驗收](../expansion-interactions/README.md) 5,884 項通過，含 70 次合成結算、221 次重讀、14 組背包滿重試。重建 14 條計畫並拒絕 52 份有誤的資料。
+* [互動驗收](../expansion-interactions/README.md) 原先 5,884 項通過，含 70 次合成結算、221 次重讀、14 組背包滿重試。另見[野外驗收](../field-objectives/README.md)的 67121 與 67128。這些獨立測試均未計入上述 12 條對話驗收。
 
 ## 待實機核對
 
 待自然前置具備後集中測試，無須為此強行發放任何任務。
 
-1. 先走 69549 → 69550，包括同一位 NPC 在完成前一任務後改成發起下一任務，以及 198 內同一 NPC 的交談與回報分別只推進一次。驗證場景回傳、標記更新、選擇獎勵及取消後能否再點。
+1. 先走 69549 → 69550，包括同一位 NPC 在完成前一任務後改成發起下一任務，以及 198 內同一 NPC 的交談與回報分別只推進一次。驗證 4 → 5 是否在一次對話中播放 2436，回報場 11 是否不需過場回傳。再看標記更新、選擇獎勵及取消後能否再點。
 2. 核對 70062 接受時 0、1、2 三場連續播放。場景 2 帶淡出標記，記錄是否恢復視野與控制、是否需要額外抵達通知。現階段不猜測跨區落點，不以淡出視為抵達。
 3. 先驗 67778 的場景 4 僅在完成兩段過場後推進一次，確認能到下一位 NPC。67127 在同一區連續交談，67132 需換區，核對不得越級領獎。67125 中途場景 5、67132 場景 7 和 67136 場景 3 仍屬靜態推定。
-4. 核對 67178、69546 的回報過場能否正常結束，以及 69546 選取高品質獎勵後的品項。67891 核對跨區後的回報與物品入包。所有場次先看現有本機日誌，僅在缺少返回值、客戶端畫面或操作證據時追加實機。
+4. 核對 67178 回報過場，以及 69546 的 3 → 4 與 8 → 9 能否分別播完 2430 和 2431。確認取消回報後從哪一場恢復，並檢視選取高品質獎勵後的品項。67891 核對跨區後的回報與物品入包。所有場次先看現有本機日誌，僅在缺少返回值、客戶端畫面或操作證據時追加實機。
 5. 67149 需待 67148 自然完成後才排實機。確認從 397 進入 398、三位 NPC 顯示、場景 1 與 8 的鏡頭還原、獎勵五選一，以及回到 397 時能移動。離線雙向驗收見 [八區與 67149](../extra-quest-check/README.md)。

@@ -25,16 +25,7 @@ coverage = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(coverage)
 require, doc = coverage.require, coverage.doc
 planner = coverage.read_module(HERE.parent / 'expansion-quest/verify_plans.py')
-# Bind only the pinned sibling for this import. Do not search arbitrary working directories.
-if 'expansion_fields' in sys.modules:
-    require(Path(sys.modules['expansion_fields'].__file__)==PY/'expansion_fields.py', 'untrusted field module')
-    front = coverage.read_module(PY/'expansion_quests.py')
-else:
-    sys.modules['expansion_fields'] = coverage.read_module(PY/'expansion_fields.py')
-    try:
-        front = coverage.read_module(PY/'expansion_quests.py')
-    finally:
-        del sys.modules['expansion_fields']
+front = coverage.read_module(PY / 'expansion_quests.py')
 VERSIONS = tuple(coverage.XDEFS.values())
 INDEXES = (
     CLIENT/'e27-xter-hw/served-expected.json', TERR/'served-expected-sb.json',
@@ -233,7 +224,7 @@ def route_checks(q, directory, x, scenes, expanded, simple):
                 details.append(f'planner:{type(exc).__name__}')
         else:
             try:
-                front._load(plan)
+                coverage.load_projection(front,plan)
             except REVIEW_ERRORS as exc:
                 route = 'front-rejected'
                 if not flags:
@@ -316,7 +307,7 @@ def examine(q,directory,context):
         # Generic dialogue rejects the objective by design. Validate this exact alternative independently.
         require(q in approved and flags==INTERACTIVE[q] and route=='not-applicable',
                 f'conditional objective changed {q} {flags} {notes}')
-        loaded, _ = front._load(approved[q])
+        loaded, _ = coverage.load_projection(front,approved[q])
         if q in FIELD_OBJECTIVES:
             require(loaded['trial']['field'] is True, f'field review missing {q}')
         flags.difference_update(INTERACTIVE[q])
@@ -516,6 +507,114 @@ def field_evidence():
                 conditionalTrialOnly=True, reference='../supply-field/README.md')
 
 
+PROOF_QUESTS = (69546,69550)
+PROOF_SWITCH = 'OF_EXPANSION_SCENE_PROOF'
+
+
+def compare_dispatch(plan, overlay, dispatch):
+    """A scene number, a cutscene-containing scene and a movie ID are distinct."""
+    q = plan['questId']
+    require(q == overlay['questId'] == dispatch['questId'] and
+            [x['sequence'] for x in dispatch['interactions']]==[0,1,255], f'projection identity {q}')
+    stages = []
+    for original, expected, actual in zip(plan['steps'], [plan['steps'][0], *overlay['steps']],
+                                          dispatch['interactions'], strict=True):
+        numbers = [s['scene'] for s in actual['scenes']]
+        clips = [c['id'] for s in actual['scenes'] for c in s.get('cutscenes',[])]
+        cuts = [s['scene'] for s in actual['scenes'] if s['isCutscene']]
+        require(all(original[key]==expected[key] for key in ('seq','op','npc','instance','territory','position'))
+                and actual['actor']['id']==expected['npc'] and actual['sequence']==expected['seq']
+                and actual['headScene']==numbers[0] and actual['playPlan']==expected['playPlan']
+                and numbers==expected['scenes'] and cuts==expected['cutscenes']
+                and clips==expected.get('clipIds',[]), f'projection mismatch {q} / {expected["seq"]}')
+        stages.append(dict(seq=expected['seq'], npc=expected['npc'], instance=expected['instance'],
+                           original=original['scenes'], effective=numbers, cutscenes=cuts, clipIds=clips))
+    return stages
+
+
+def scene_evidence(approved, indexed):
+    """Review all requested IDs with other conditions met. No environment or session changes."""
+    verify = coverage.read_module(HERE.parent/'scene-review-5x/verify.py')
+    sidecar = HERE.parent/'scene-review-5x/clips.json'
+    require(verify.render()==coverage.read(sidecar), '5.x supplemental scene sources changed')
+    records = coverage.rows(doc(sidecar)['quests'], 'questId')
+    host = coverage.read(ROOT/'src/Reimagined.Runs/ExpansionQuestTrials.cs')
+    bridge = coverage.read(coverage.HOST/'ExpansionQuestBridge.cs')
+    require(tuple(records)==PROOF_QUESTS==front.proof.QUESTS and front.proof.SWITCH==PROOF_SWITCH and
+            coverage.signature(sidecar)==front.proof.DIGEST and front.proof.DIGEST in host and
+            'Require(SceneProofEnabled' in host and 'ApplySceneProof(sites,' in host and
+            '69546 or 69550 && !ExpansionQuestTrials.SceneProofEnabled' in bridge and
+            all(gate in bridge for gate in ('(69546,1) => 4','(69546,255) => 9','(69550,1) => 5')),
+            '5.x host or client proof gate changed')
+    with_gate = coverage.trial_settings(front, proof=True)
+    no_gate = coverage.trial_settings(front, proof=False)
+    on = coverage.selected_ids(front,with_gate)
+    off = coverage.selected_ids(front,no_gate)
+    require(tuple(approved)==on and off==tuple(q for q in on if q not in records),
+            '5.x gate affected an unexpected route')
+    for q, plan in approved.items():
+        row = indexed[q]
+        original = sum(len(st['scenes']) for st in plan['steps'])
+        effective = original
+        if q in records:
+            _, dispatch = coverage.load_projection(front,plan)
+            stages = compare_dispatch(plan,records[q],dispatch)
+            effective = sum(len(st['effective']) for st in stages)
+            row['sceneProof'] = dict(requires=PROOF_SWITCH+'=1', stages=stages, liveConfirmation='OPEN')
+            row['route'] = 'scene-proof-checked'
+        row['trialSceneCounts'] = dict(manifest=original, proofOn=effective, proofOff=original if q in off else 0)
+    # The batch path must agree with the one-route check. No other quest may inherit this overlay.
+    off_routes, _ = coverage.project_trials(front,{q:approved[q] for q in off})
+    on_routes, loaded = coverage.project_trials(front,approved)
+    require(all(off_routes[q]==on_routes[q]==approved[q] for q in off),
+            '5.x supplement changed another route')
+    for q in records:
+        require(compare_dispatch(approved[q], records[q], loaded[q][1])==indexed[q]['sceneProof']['stages'],
+                '5.x batch and single-route dispatch diverge')
+    for key, table in (('proofOn',on_routes), ('proofOff',off_routes)):
+        require(all(indexed[q]['trialSceneCounts'][key]==sum(len(st['scenes']) for st in r['steps'])
+                    for q,r in table.items()), '5.x ordered scene count mismatch')
+    require(approved==front._manifest(), 'base manifest changed during projection')
+
+
+def scene_negative_tests():
+    from copy import deepcopy
+    from types import SimpleNamespace
+    source = coverage.rows(doc(HERE.parent/'scene-review-5x/clips.json')['quests'],'questId')
+    original = front._manifest()
+    for q in PROOF_QUESTS:
+        _, dispatch = coverage.load_projection(front,original[q])
+        compare_dispatch(original[q],source[q],dispatch)
+        for failure in ('clip','order','actor','report'):
+            changed = deepcopy(dispatch)
+            _, talk, report = changed['interactions']
+            if failure=='clip':
+                talk['scenes'][-1]['cutscenes'][0]['id'] += 1
+            elif failure=='order':
+                talk['scenes'].reverse()
+            elif failure=='actor':
+                talk['actor']['id'] += 1
+            else:
+                report['scenes'][0]['scene'] += 1
+            try:
+                compare_dispatch(original[q],source[q],changed)
+            except ValueError as exc:
+                require(str(exc).startswith('projection mismatch'), 'unexpected scene rejection')
+            else:
+                raise ValueError(f'{failure} not rejected for {q}')
+    # A choice must agree with the successful return, and the proof cannot be credited twice.
+    run = SimpleNamespace(q=69546,done=True,outcome=dict(rewardTaken=True,rewardChoice=1))
+    result = SimpleNamespace(finished=[69546],rules=[dict(op='complete',choice=1)])
+    require(not front.proof.confirm_reward(run,result,[1,0]) and 'cutsceneDone' not in run.outcome and
+            front.proof.confirm_reward(run,result,[1,1]) and run.outcome['cutsceneDone']==[9] and
+            not front.proof.confirm_reward(run,result,[1,1]), '69546 reward proof or repeat changed')
+    for value in ('0','true','01'):
+        settings = coverage.trial_settings(front,proof=True)
+        settings[PROOF_SWITCH] = value
+        require(not set(coverage.selected_ids(front,settings)).intersection(PROOF_QUESTS),
+                'invalid scene switch accepted')
+
+
 def scan():
     chain = coverage.rows(doc(MSQ/'chain.json')['quests'])
     groups = {version:set() for version in VERSIONS}
@@ -547,6 +646,7 @@ def scan():
         condition['prerequisiteStatus'] = indexed[condition['previous']]['status']
         condition['genericBlockers'] = sorted(INTERACTIVE[q])
     indexed[67121]['fieldEvidence'] = field_evidence()
+    scene_evidence(approved,indexed)
     # Do not infer flight from a current. Explicitly check the separate flight policy.
     currents = {}
     for subset in doc(CLIENT/'travel/flight.json')['compFlgSets']:
@@ -621,7 +721,10 @@ def summarize(rows, info, chain, groups, simple, scenes):
                                  unregistered=counts['unregistered'], simple=len(simple & ids),
                                  oneZone=len(one & ids), twoZones=len(ids & doubles.keys()), priority=picks)
     snapshot = dict(
-        schema=2, total=len(rows), versions=versions, reviewedDialogue=sorted(dialogue),
+        schema=3, total=len(rows), versions=versions, reviewedDialogue=sorted(dialogue),
+        sceneProofRequired=[q for q,r in by_id.items() if 'sceneProof' in r],
+        trialSceneCounts={key:sum(by_id[q]['trialSceneCounts'][key] for q in reviewed)
+                          for key in ('manifest','proofOff','proofOn')},
         conditionalInteractions=sorted(interactions), excluded=held,
         dispatchFiles=len(scenes), broadScreen=len(simple), flags=dict(sorted(
             Counter(f for r in rows for f in r['flags']).items())),
@@ -646,6 +749,10 @@ def verify(s):
             s['conditionalInteractions']==[67121,67122,67128,67129] and
             sum(v['unregistered'] for v in s['versions'].values())==717 and
             s['excluded']==[67116,67117,67118,67119], 'review denominator')
+    require(s['sceneProofRequired']==list(PROOF_QUESTS) and
+            s['trialSceneCounts']==dict(manifest=69,proofOff=61,proofOn=72) and
+            [by_id[q]['trialSceneCounts']['proofOn'] for q in PROOF_QUESTS]==[6,5],
+            'review 5.x counts before regenerating')
     require(len(s['oneZone'])==11 and sum(map(len,s['oneZone'].values()))==17 and
             len(s['twoZones'])==7 and s['oneZone'][635]==[67984,67985], 'review zone screening')
     require(s['links']==dict(trial=[[67121,67122],[67127,67128],[67128,67129],[69549,69550]], sameTier=[[67984,67985]], fromTrial=[],
@@ -717,6 +824,7 @@ def field_transitions():
 
 def self_test():
     field_transitions()
+    scene_negative_tests()
     # Mutate only an in-memory copy. Neither a different prerequisite nor a repeated instance may pass.
     from copy import deepcopy
     manifest = coverage.rows(doc(HERE.parent/'expansion-quest/plans.json')['quests'], 'questId')
@@ -788,6 +896,7 @@ def main():
             require(target.read_text(encoding='utf-8')==body, f'check {file} before regenerating')
     print(f"Expansion gap audit OK. {s['total']} quests, {len(s['reviewedDialogue'])} dialogue, "
           f"{len(s['conditionalInteractions'])} conditional interactions, "
+          f"{s['trialSceneCounts']['proofOff']} / {s['trialSceneCounts']['proofOn']} scenes (proof off/on), "
           f"{sum(map(len,s['oneZone'].values()))} single-zone and {len(s['twoZones'])} two-zone candidates.")
 
 

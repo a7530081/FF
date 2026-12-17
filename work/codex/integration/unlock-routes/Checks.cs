@@ -63,6 +63,7 @@ static int CheckAll()
     var noJuice=new ItemCatalog(items.Rows.Values.Where(r=>r.Id!=4745),new Dictionary<int,string[]>(),new Dictionary<string,int>());
     var noTrade=UnlockRouteTrials.Load(quests,root,Served,_=>{},noJuice);
     Check(noTrade.Routes.Count==2 && !noTrade.Routes.ContainsKey(66235),"missing inventory item");
+    Set("OF_EXPANSION_SCENE_PROOF","1");
     Set("OF_EXPANSION_QUEST_TRIAL","67136,67178,67891,69546,69549,69550,70062");
     var expansion=ExpansionQuestBridge.Attach(quests,root,Served,_=>{},items);
     var bridge=UnlockRouteBridge.Attach(expansion.Catalog,root,Served,_=>{},items);

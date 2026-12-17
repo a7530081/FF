@@ -10,7 +10,22 @@
 |6.x|155|1|0|0|154|1|1|
 |7.0–7.3|125|0|0|0|125|3|1|
 
-對話試驗為 67125、67127、67132、67136、67149、67178、67778、67891、69546、69549、69550、70062。純對話之間只有 69549 → 69550 直接相接。67149 的 398 區另需指定選取及地形核驗。主機排除 67116、67117、67118、67119，不併入指定試驗。以上均無實機通關結論。
+對話試驗為 67125、67127、67132、67136、67149、67178、67778、67891、69546、69549、69550、70062。其中 69546、69550 另需過場開關。純對話只有 69549 → 69550 直接相接，且須開啟該開關。67149 的 398 區另需指定選取及地形核驗。主機排除 67116、67117、67118、67119，不併入指定試驗。以上均無實機通關結論。
+
+## 5.x 過場的選取條件
+
+在前端要求全部 16 筆、其他開關均符合時，OF_EXPANSION_SCENE_PROOF 只有值為 1 才會選入 69546、69550。表中的 5.x 對話試驗 3 筆已包含這兩筆。原始清單用於比對，未開啟時不會退回舊版場次。
+
+|核對項目|任務數|場次|
+|---|---:|---:|
+|[原始清單](../expansion-quest/plans.json)|16|69|
+|未開過場開關|14|61|
+|開啟並套用[補充資料](../scene-review-5x/clips.json)|16|72|
+
+- **69546** 第 1 段由場景 3 接 4（影片 2430），回報在場景 9（影片 2431）前補對話 8。領獎結果須與該次回傳一致。
+- **69550** 第 1 段由場景 4 接 5（影片 2436）。回報保留 11，與前一段同一位 NPC，仍需另一次互動。
+
+共增加兩場影片及一場對話。逐段新舊對照收在 sceneProof。離線核對了順序、對象、影片及領獎回傳，原版客戶端是否在同一輪點擊連播仍為 OPEN。
 
 ## 有條件的互動試驗
 
@@ -71,7 +86,7 @@
 
 [逐筆結果](quests.json) 的 flags 可重疊。定義未完 610，場景 537，缺獨立場景檔 34，NPC 綁定 138，交付 112，一般戰鬥 117，任務戰鬥 52，副本 65。缺獨立檔僅指對話入口所需格式。types、capabilities、openKinds 及 details 可追溯各段原因。
 
-由 lane 和 id 定位 data/original-client/quests/e28-xdef-{lane}/{id}.json 與同目錄 scenes/{id}.json，對照 data/story/msq/quests/{id}.json、data/original-client/npcs/{區域}.json 和 data/territories/served-index.json。route 的 shape-checked 指對話資料通過兩個離線載入器，interaction-checked 指專用條件與載入器核對通過，not-applicable 代表未進入該檢查。實際掛載仍須 [伺服器檢查](../../../../src/Reimagined.Runs/ExpansionQuestTrials.cs)、前端清單、雜湊、地形、NPC 開關及角色前置。未修改任何清單，未啟動遊戲或服務。
+由 lane 和 id 定位 data/original-client/quests/e28-xdef-{lane}/{id}.json 與同目錄 scenes/{id}.json，對照 data/story/msq/quests/{id}.json、data/original-client/npcs/{區域}.json 和 data/territories/served-index.json。route 的 shape-checked 指對話資料通過兩個離線載入器，interaction-checked 指專用條件與載入器核對通過，scene-proof-checked 指補充過場核對通過，not-applicable 代表未進入該檢查。實際掛載仍須 [伺服器檢查](../../../../src/Reimagined.Runs/ExpansionQuestTrials.cs)、前端清單、雜湊、地形、NPC 開關及角色前置。未修改任何清單，未啟動遊戲或服務。
 
 反例測試另比對 397 區 16 組計數變化，401 區 32 種狀態與 4 類動作共 4,096 組轉換，合法 64 組。這些離線測試只核對前端規則及主機靜態條件，沒有執行主機或遊戲。
 

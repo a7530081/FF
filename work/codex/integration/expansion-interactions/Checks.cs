@@ -49,11 +49,8 @@ static int Run(string[] args)
     var book=expansion.Catalog;
     foreach (int prior in new[]{67121,67128})
     {
-        // Lower-level fixture for these absent prerequisites. No synthetic scene or completion flag
-        // is ever injected into the new quest. If either prerequisite ships, revisit this assumption.
+        // The predecessor has its own field test. This selection only includes its successor.
         Check(book.Find(prior)==null && expansion.Contains(prior),"unexpected prerequisite availability");
-        book=book.WithIsolatedTrial(new QuestDef(prior,"fixture",1,"",0,[],"all",11,12,
-            [new(0,"accept",[11],[]),new(255,"report",[12],[])],new(0,0,[],[])){IsTrial=true});
     }
     void Registrations(string? chosen,bool hasDelivery,bool hasEmote,Func<int,bool>? maps=null,ItemCatalog? inventory=null)
     {
@@ -66,8 +63,14 @@ static int Run(string[] args)
             $"unexpected selection {chosen}: delivery={hasDelivery}, emote={hasEmote}");
     }
     const string both="67122,67129";
-    foreach (string? bad in new string?[]{null,"","*","67122,67122","67129,","67121,67122","67129,67128","067129","67122,0"})
+    foreach (string? bad in new string?[]{null,"","*","67122,67122","67129,","67121,67121","67129,67130","067129","67122,0"})
         Registrations(bad,false,false);
+    // The two field routes are valid choices now. Missing local switches close
+    // only those routes, not their independently selected successors.
+    Set("OF_HW_SUPPLY_397",null);
+    Set("OF_HW_PATROL_401",null);
+    Registrations("67121,67122",true,false);
+    Registrations("67129,67128",false,true);
     Registrations("67122",true,false);
     Registrations("67129",false,true);
     Registrations(" 67129, 67122 ",true,true);
@@ -296,6 +299,8 @@ static int Run(string[] args)
                 Check(!Apply(Op("different-proof"),false).Accepted && Fingerprint()==before,label+" proof accepted twice");
             }
             runs.CreateCharacter(Op("create"),"PGL");
+            // Inventory is lazy. The isolated predecessor has no payout to initialise it.
+            _=runs.GetInventorySnapshot(Op("fixture-inventory"));
             runs.GrantCareerExperience(Op("level"),"PGL",Enumerable.Range(1,48).Sum(RunService.CareerExperienceToNext));
             int previous=q.Previous.Single();
             Check(Snapshot().Level==49,label+" initial level");
@@ -315,8 +320,8 @@ static int Run(string[] args)
                 Check(!runs.QuestAccept(Op("peer-no-prior") with {CharacterId="peer"},id,q.IssuerNpc).Accepted,
                     label+" prerequisite missing at level 50");
             }
-            Check(runs.QuestAccept(Op("fixture-accept"),previous,11).Accepted &&
-                  runs.QuestComplete(Op("fixture-report"),previous,12,-1).Accepted,"prerequisite fixture");
+            // Seed this synthetic actor only. The host's quest-grant rejection is checked above.
+            Check(runs.QuestGrant(Op("fixture-prerequisite"),[previous]).Completed.Contains(previous),"prerequisite fixture");
             Check(Snapshot().Completed.Contains(previous) && !Snapshot().Completed.Contains(id),"fresh test actor");
             Refuse("level 49 with prerequisite",Message(offer));
             Check(!runs.QuestAccept(Op("below-level"),id,q.IssuerNpc).Accepted,label+" level gate");

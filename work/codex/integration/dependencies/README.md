@@ -1,8 +1,8 @@
 # 候選版本的外部檔案核對
 
-`integration-external-v5` 比對 Codex 專案中 990 份靜態輸入，另查 56 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
+`integration-external-v6` 比對 Codex 專案中 994 份靜態輸入，另查 56 個應不存在的高優先來源或替代檔。核對時只輸出相對路徑、分組、位元組數與 SHA-256，沒有複製遊戲資料。這份清單獨立於 [v2 封裝器](../../server-v2/build.py) 的 `arr-duty-v1` 和候選目錄，不會在目錄內新增檔案。兩個檢查都要通過。
 
-v5 比 v4 多 16 份輸入，涵蓋 67121、67128 的野外目標、模型查詢、海霧村渡輪與步行入口。另查 401 區是否出現優先使用的野外生成表。共用檔只計一次。核對舊候選請按原清單傳入 `--profile integration-external-v4`（974 檔，55 筆不得存在）、`--profile integration-external-v3`（713 檔）、`--profile integration-external-v2`（646 檔）或 `--profile integration-external-v1`（584 檔）。v1 到 v3 各保留 45 筆不得存在的路徑。各版摘要不能混用。舊版核對也會檢查當前檔案內容，無法還原歷史版本。
+v6 只加入 69546、69550 過場試驗的四份檔案。核對舊候選請按原清單傳入 `--profile integration-external-v5`（990 檔，56 筆不得存在）、`--profile integration-external-v4`（974 檔，55 筆不得存在）、`--profile integration-external-v3`（713 檔）、`--profile integration-external-v2`（646 檔）或 `--profile integration-external-v1`（584 檔）。v1 到 v3 各保留 45 筆不得存在的路徑。各版摘要不能混用。
 
 ## 操作方式
 
@@ -11,7 +11,7 @@ v5 比 v4 多 16 份輸入，涵蓋 67121、67128 的野外目標、模型查詢
 ```powershell
 $py = 'work/original-client-study/venv/Scripts/python.exe'
 $check = 'work/codex/integration/dependencies/verify.py'
-$profile = 'integration-external-v5'
+$profile = 'integration-external-v6'
 $release = 'v2-0123456789abcdef'  # 範例，請替換為受測版本
 & $py -I -S -B work/codex/integration/dependencies/test_verify.py
 if ($LASTEXITCODE) { throw '靜態測試未通過' }
@@ -38,6 +38,17 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 - 缺檔、空檔、非一般檔、連結、重複鍵、超出範圍、讀取期間偵測到的變更、意外高優先檔或摘要不同，都會傳回非零結束碼。單檔上限 32 MiB，全組上限 160 MiB。核對時請避免並行改動，讀取不會鎖住整個專案。
 - 工具不會執行索引內的 Python，也不從輸入的 JSON 產生讀檔路徑。唯一的目錄列舉限於 `data/jobs/generated` 的直接子層名稱與屬性，對照 `JobData.QuestLockedActions` 所搜尋的職業資料夾，禁止跟隨重新導向。
 
+### 核對已封存的 v5
+
+新版的 `test_verify.py` 會驗全部版本，單獨複驗 v5 請用下列命令。沿用封存時的 `$release`、`$digest` 和 `$index`，不重新產生摘要。
+
+```powershell
+$index | & $py -I -S -B $check --profile integration-external-v5 --release $release --expect $digest --compare
+if ($LASTEXITCODE) { throw 'v5 與原封存資料不同' }
+```
+
+v5 只查舊有 990 檔及 56 個替代路徑。它會讀取當前版本的共用檔，無法還原歷史內容。若 `expansion_quests.py` 等共用檔已修改，應出現差異。務必保留原封存時的摘要。
+
 ### 候選版本與啟動路徑
 
 主機 DLL 與外部檔案分開核對。`Play-Original.ps1` 此輪預設載入 `work/original-front-build`，`verify_host.py` 預設載入 `integration-main` 的建置結果。後者的 `--host` 限制在 `work/e27/suite` 內。要驗收 `server/releases` 的候選，可指定 `build.py` 輸出的同批 `package/Reimagined.OriginalFront.dll`，再比對 `checks.json` 中的 `modules` 與已通過 `build.py --verify` 的 `manifest.json` 中 `sha256` 下同名 DLL 的集合和摘要。
@@ -50,7 +61,7 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 
 | 分組 | 檔案數 | 取用依據與限制 |
 |---|---:|---|
-| bridge | 47 | 任務、背包、商店、活動、交通及副本的指定 Python 模組，含野外任務與模型查詢 |
+| bridge | 48 | 任務、背包、商店、活動、交通及副本的指定 Python 模組，含野外任務、模型查詢及過場試驗 |
 | common | 29 | 物品、商店、商城、市場、任務、等級及移動表 |
 | activities | 27 | 成就、友好部族、陸行鳥、收藏、軍團、狩獵、理符、雇員、尋寶、房屋、外觀、修理、採集、製作、釣魚與天氣 |
 | artisan-intros | 23 | 11 職入門的 22 份場景及共用計畫 |
@@ -68,6 +79,7 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 | arr-late | 39 | 66514 至 70058 路線的 19 份指定場景和 20 份候選資料，未認定均能進場 |
 | expansion-quests | 56 | 16 個主線試驗的定義、場景、主線表，另含計畫、經驗表及 67121、67122、67128、67129、67149、67778 原始場景 |
 | expansion-fields | 4 | 野外互動點清單、敵人對照表、397 區觀察位置與 401 區位置核對用表 |
+| scene-proof | 3 | 69546、69550 的原始場景與 `scene-review-5x/clips.json`。兩份任務定義、派送表與主線表列在 expansion-quests |
 | mist-ferry | 2 | 339 區 NPC 與前置任務 66750。129、135 區 NPC 及渡輪、區域、出口表已列在 npcs 和 common |
 | field-398 | 2 | 398 區 NPC 及 `e27-xter-hw/served-expected.json`，既有區域索引列在 host |
 | duty-stats | 2 | 玩家傷害特性與隊友裝備參考，物品及屬性上限表列在 common |
@@ -93,6 +105,7 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 - 67128 另需 `OF_HW_PATROL_401=1`、`OF_QUEST_EOBJ=1`、`OF_QUEST_EOBJ_SPAWN=1`、`OF_QUEST_EVENT_ENEMIES=1`，不能設成只計第一個目標。401 區第 2 階段有三處互動，場景 5、11 各兩名敵人，場景 17 只顯示訊息。位置分別核對互動點、區域物件與 `separate.levelSheet`。另核對模型 1101 及三組裝備 934、935、936，三個敵人名稱仍為推定。401 區的 `e27-xter-hw` 生成表只用來核對位置。
 - `OF_HOUSING=1` 下，129 區的渡輪 131160 要求完成 66750，前往 339 區的 4664433。135 區的步行入口 4387469 對應 4323020，339 區的兩個出口 4323017、6066195 都回到 135 區的 4374794。66750 的支線資料缺少步驟，只核對任務編號及兩區 NPC。靜態清單不驗證實際落地、接取與完成前置，這些仍需主機或實機確認。
 - 67122 與 67129 都需要 `OF_QUEST_VARS=1`。67122 另需 `OF_QUEST_ITEM_RECEIPTS=1`、`OF_QUEST_ALLOW_HANDOVER=1` 且不可停用初始物品，核對 397 區事件物品 2001573 與交件場景 2。67129 另需 `OF_QUEST_EMOTE=1`，不能設成只計第一位目標。401 區三位 NPC 同屬第 1 階段，均使用情感動作 30，該階段沒有對話場景。
+- 69546、69550 需要另開 `OF_EXPANSION_SCENE_PROOF=1`。在上述 69 次基礎引用之外，[過場試驗](../scene-review-5x/README.md) 另有三次引用。69546 第 1 段改試 3 → 4，回報試 8 → 9。69550 第 1 段改試 4 → 5，回報維持場景 11。三段影片編號為 2430、2431、2436。試驗不含 69549，原始場景能核對影片，連續播放與回報順序仍待實測。
 - 67149 額外要求 `OF_E27_HW_398=1`，保留 67148 前置。核對 398 區主索引與候選資料差異、三個 NPC、場景順序和五項選擇獎勵。397、398 如果新增野外生成表，需要重新核對。工具不讀 `state`，不判定地形快取是否存在。雙向出口、碰撞與實際站立點仍由主機的 `TryReviewedField398` 驗證，見 [398 區驗收](../extra-quest-check/README.md)。
 - `OF_DUTY_ITEM_SYNC=1` 使用物品表、屬性上限、`e27-level-cap/duty-sync.json` 和指定副本定義。核對 CFC 15、16、830 入場要求 42、同步上限 60，以及 CFC 6 沒有裝備品級限制。屬性計算和隊友建議裝備另由 `trait-damage.json` 與 `items/starter-and-progression.json` 支援。
 - 生產與採集入門使用 `OF_SCENES_NEW=1`、`OF_DOH=1`、`OF_DOH_INTRO=1`。核對 `artisan-front/plans.json` 的 22 筆任務、33 次互動，逐筆對照入門表與場景的摘要。
@@ -110,4 +123,4 @@ if ($LASTEXITCODE) { throw '外部檔案與受測版本不同' }
 
 ## 離線驗收
 
-2026-12-17 已執行 44 組測試，涵蓋實際專案靜態讀取、上述資料對照、同一代號與索引反覆比對、新舊清單隔離、失效摘要、錯誤清單、路徑跳脫、連結與掃描中途改動。代號採測試值，實際候選仍須以該次版本代號核對。未啟動遊戲、伺服器或監聽服務。
+2026-12-17 已執行 47 組測試，涵蓋實際專案靜態讀取、上述資料對照、同一代號與索引反覆比對、新舊清單隔離、失效摘要、錯誤清單、路徑跳脫、連結與掃描中途改動。另比對 v5 封存時的路徑、分組及替代路徑集合摘要，並逐次攔截查檔確認 v5 不檢查 v6 新增檔。代號採測試值，實際候選仍須以該次版本代號核對。未啟動遊戲、伺服器或監聽服務。

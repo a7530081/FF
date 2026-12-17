@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import event_flow as ef
 import expansion_quests as ex
+import expansion_scene_proof as proof
 import quest_trial as trial
 import station_flow as stn
 
@@ -20,6 +21,7 @@ DATA = HERE.parents[1] / 'data/original-client'
 REVIEWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
 ALL = REVIEWED + (67122, 67129, 67121, 67128)
 ENV = {'OF_SCENES_NEW': '1', 'OF_QUEST_TRIAL': '', 'OF_E27_EXPANSION_NPCS': '1',
+       'OF_EXPANSION_SCENE_PROOF': '1',
        'OF_QUEST_VARS': '1', 'OF_QUEST_VARS_SEED': 'table', 'OF_QUEST_ITEM_RECEIPTS': '1',
        'OF_QUEST_ALLOW_HANDOVER': '1', 'OF_QUEST_EMOTE': '1', 'OF_QUEST_VARS_COMPLETE': 'all',
        'OF_HW_SUPPLY_397': '1', 'OF_HW_PATROL_401': '1', 'OF_QUEST_EOBJ': '1',
@@ -41,6 +43,12 @@ class ExpansionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.routes = {q['questId']: q for q in json.loads(ex._MANIFEST.read_bytes())['quests']}
+        for projection in json.loads(proof.CLIPS.read_bytes())['quests']:
+            steps = cls.routes[projection['questId']]['steps']
+            for item in projection['steps']:
+                if item['clipIds']:
+                    row, = (r for r in steps if r['seq'] == item['seq'])
+                    row.update(item)
         cls.tables = {}
         with patch.dict(os.environ, ENV):
             cls.plans = ef.QuestPlans.load(str(DATA / 'quests/playable.json'))
@@ -95,7 +103,7 @@ class ExpansionTests(unittest.TestCase):
                 args = [1]
             if row['op'] == 'hand-over' and i == 0:
                 args = [1, 2001573, 1, 0]
-            if row['op'] == 'complete':
+            if row['op'] == 'complete' and scene == row['scenes'][-1]:
                 args = [1, 0 if choice is None else choice]
             step = f.on_scene_return(q, scene, 0, args + [9, 12])
             self.assertFalse(step.finished)
@@ -109,8 +117,8 @@ class ExpansionTests(unittest.TestCase):
         expected = dict(type='quest-op', questId=q, op=row['op'], seq=row['seq'], npc=row['npc'],
                         instance=row['instance'], scene=row['scenes'][-1], scenes=row['scenes'], result=1,
                         ctx=f.open[q].pending_ctx)
-        if (q, row['seq']) == (67778, 2):
-            expected['cutsceneDone'] = [4]
+        if (q, row['seq']) in ((67778, 2), (69546, 1), (69546, 255), (69550, 1)):
+            expected['cutsceneDone'] = row['cutscenes']
         if row['op'] == 'hand-over':
             expected.update(raw=[1, 2001573, 1, 0], items=[dict(eventItemId=2001573, count=1)])
         if row['op'] == 'complete':
@@ -196,7 +204,7 @@ class ExpansionTests(unittest.TestCase):
                         self.assertEqual(mirror.active[q]['seq'], self.routes[q]['steps'][ix+1]['seq'])
                     steps += 1
                     scenes += len(row['scenes'])
-        self.assertEqual((steps, scenes), (36, 49))
+        self.assertEqual((steps, scenes), (36, 52))
         self.assertEqual(len(self.tables), 14)
 
     def test_action_gates_keep_the_original_conversations(self):
@@ -642,14 +650,18 @@ class ExpansionTests(unittest.TestCase):
             for args in ([], [1], [0, 0], [1, len(items)], [1, 0xffffffff], [1, -1], [1, True]):
                 f, row = self.flow_at(q, -1)
                 self.start(f, q, row)
-                step = f.on_scene_return(q, row['scenes'][0], 0, args + [0, 0])
+                for scene in row['scenes'][:-1]:
+                    self.assertFalse(f.on_scene_return(q, scene, 0, [0, 0]).rules)
+                step = f.on_scene_return(q, row['scenes'][-1], 0, args + [0, 0])
                 self.assertEqual(step.finished, [q])
                 self.assertFalse(step.rules)
                 self.assertNotIn(q, f.mirror.completed)
             f, row = self.flow_at(q, -1)
             self.start(f, q, row)
+            for scene in row['scenes'][:-1]:
+                self.assertFalse(f.on_scene_return(q, scene, 0, [0, 0]).rules)
             f.mirror.active[q]['slot'] += 1
-            self.assertFalse(f.on_scene_return(q, row['scenes'][0], 0, [1, 0, 0, 0]).rules)
+            self.assertFalse(f.on_scene_return(q, row['scenes'][-1], 0, [1, 0, 0, 0]).rules)
 
     def test_late_or_malformed_receipts_cannot_touch_the_journal(self):
         q = 67136

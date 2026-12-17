@@ -51,6 +51,7 @@ internal sealed class ExpansionQuestBridge
         // separately implemented prerequisite is still handled by that quest's original rules.
         if (op=="grant") return !Contains(id);
         if (!trials.Routes.TryGetValue(id,out var route)) return true;
+        if (id is 69546 or 69550 && !ExpansionQuestTrials.SceneProofEnabled) return false;
         bool delivering = id==67122 && op=="hand-over";
         bool siteInteraction = id==67128 && op=="interact";
         if (feet is not {} current || !delivering && !siteInteraction && op is not ("accept" or "talk" or "complete"))
@@ -85,10 +86,17 @@ internal sealed class ExpansionQuestBridge
             !Integer(m["scene"],site.Scenes[^1]) || played.Count!=site.Scenes.Length ||
             played.Where((v,i)=>!Integer(v,site.Scenes[i])).Any()) return false;
 
-        // SceneRun must have received scene 4's own completion before it can send the intermediate talk.
-        if (id==67778 && seq==2)
+        // The front returns the completed scene ID, not the clip ID or every scene in the batch.
+        var requiredScene = (id,seq) switch
         {
-            if (m["cutsceneDone"] is not JsonArray { Count:1 } done || !Integer(done[0],4)) return false;
+            (67778,2) or (69546,1) => 4,
+            (69546,255) => 9,
+            (69550,1) => 5,
+            _ => 0
+        };
+        if (requiredScene!=0)
+        {
+            if (m["cutsceneDone"] is not JsonArray {Count:1} done || !Integer(done[0],requiredScene)) return false;
         }
         else if (m["cutsceneDone"]!=null) return false;
 

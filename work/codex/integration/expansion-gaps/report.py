@@ -24,8 +24,25 @@ def render(s):
                      ('total','dialogue','interactions','excluded','unregistered','oneZone','twoZones')), '|')+'|')
     lines += [
         '',
-        f"對話試驗為 {ids(s['reviewedDialogue'])}。純對話之間只有 69549 → 69550 直接相接。67149 的 398 區另需指定選取及地形核驗。"
+        f"對話試驗為 {ids(s['reviewedDialogue'])}。其中 69546、69550 另需過場開關。純對話只有 69549 → 69550 直接相接，且須開啟該開關。67149 的 398 區另需指定選取及地形核驗。"
         f"主機排除 {ids(s['excluded'])}，不併入指定試驗。以上均無實機通關結論。",
+        '',
+        '## 5.x 過場的選取條件',
+        '',
+        '在前端要求全部 16 筆、其他開關均符合時，OF_EXPANSION_SCENE_PROOF 只有值為 1 才會選入 69546、69550。'
+        '表中的 5.x 對話試驗 3 筆已包含這兩筆。原始清單用於比對，未開啟時不會退回舊版場次。',
+        '',
+        '|核對項目|任務數|場次|',
+        '|---|---:|---:|',
+        f"|[原始清單](../expansion-quest/plans.json)|16|{s['trialSceneCounts']['manifest']}|",
+        f"|未開過場開關|14|{s['trialSceneCounts']['proofOff']}|",
+        f"|開啟並套用[補充資料](../scene-review-5x/clips.json)|16|{s['trialSceneCounts']['proofOn']}|",
+        '',
+        '- **69546** 第 1 段由場景 3 接 4（影片 2430），回報在場景 9（影片 2431）前補對話 8。領獎結果須與該次回傳一致。',
+        '- **69550** 第 1 段由場景 4 接 5（影片 2436）。回報保留 11，與前一段同一位 NPC，仍需另一次互動。',
+        '',
+        '共增加兩場影片及一場對話。逐段新舊對照收在 sceneProof。'
+        '離線核對了順序、對象、影片及領獎回傳，原版客戶端是否在同一輪點擊連播仍為 OPEN。',
         '',
         '## 有條件的互動試驗',
         '',
@@ -111,7 +128,7 @@ def render(s):
         '',
         '由 lane 和 id 定位 data/original-client/quests/e28-xdef-{lane}/{id}.json 與同目錄 scenes/{id}.json，'
         '對照 data/story/msq/quests/{id}.json、data/original-client/npcs/{區域}.json 和 data/territories/served-index.json。'
-        'route 的 shape-checked 指對話資料通過兩個離線載入器，interaction-checked 指專用條件與載入器核對通過，not-applicable 代表未進入該檢查。'
+        'route 的 shape-checked 指對話資料通過兩個離線載入器，interaction-checked 指專用條件與載入器核對通過，scene-proof-checked 指補充過場核對通過，not-applicable 代表未進入該檢查。'
         '實際掛載仍須 [伺服器檢查](../../../../src/Reimagined.Runs/ExpansionQuestTrials.cs)、前端清單、雜湊、地形、NPC 開關及角色前置。'
         '未修改任何清單，未啟動遊戲或服務。',
         '',

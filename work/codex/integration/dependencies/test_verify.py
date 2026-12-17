@@ -44,7 +44,7 @@ def cli(args, stdin=b""):
 
 class Paths(unittest.TestCase):
     def test_exact_scope(self):
-        self.assertEqual(len(v.FILES), 990)
+        self.assertEqual(len(v.FILES), 994)
         self.assertEqual(len(v.ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
@@ -185,7 +185,7 @@ class BindingChecks(unittest.TestCase):
         for parent, required in [("bridge_front", ("local_services", "service_queries",
                                                    "e27_housing_front", "field_model_lookup")),
                                  ("field_model_lookup", ("expansion_quests",)),
-                                 ("expansion_quests", ("expansion_fields",)),
+                                 ("expansion_quests", ("expansion_fields", "expansion_scene_proof")),
                                  ("expansion_fields", ("expansion_quests",)),
                                  ("artisan_routes", ("artisan_handins",))]:
             tree = ast.parse(self.read(f"{v.FRONT}/{parent}.py"))
@@ -197,7 +197,9 @@ class BindingChecks(unittest.TestCase):
                 self.assertIn(module, imports)
                 path = f"{v.FRONT}/{module}.py"
                 self.assertEqual(v.FILES[path], "bridge")
-                if module in ("field_model_lookup", "expansion_fields"):
+                if module == "expansion_scene_proof":
+                    self.assertNotIn(path, v.V5_FILES)
+                elif module in ("field_model_lookup", "expansion_fields"):
                     self.assertNotIn(path, v.V4_FILES)
                 elif module not in ("e27_housing_front", "expansion_quests"):
                     self.assertNotIn(path, v.V2_FILES)
@@ -236,6 +238,68 @@ class BindingChecks(unittest.TestCase):
             for name in inputs:
                 row = self.table(name)
                 self.assertEqual((row["questId"], row["nativeId"]), (qid, main["nativeId"]), name)
+
+    def test_selected_5x_clip_inputs(self):
+        self.assertEqual(v.SCENE_PROOF_IDS, (69546, 69550))
+        self.assertEqual({p for p, group in v.FILES.items() if group == "scene-proof"},
+                         {v.SCENE_PROOF, "data/story/scenes/69546.json", "data/story/scenes/69550.json"})
+        self.assertNotIn("data/story/scenes/69549.json", v.FILES)
+        self.assertEqual(self.host_digest(v.SCENE_PROOF),
+                         "c644cc1c8cb3503f550fe174daab74201701d0d27b6abb55d5834f3a2814a404")
+        front = ast.parse(self.read(f"{v.FRONT}/expansion_scene_proof.py"))
+        spec = {n.targets[0].id: ast.literal_eval(n.value) for n in front.body
+                if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                and n.targets[0].id in ("QUESTS", "DIGEST", "CHAINS", "SWITCH")}
+        self.assertEqual((spec["QUESTS"], spec["DIGEST"], spec["SWITCH"]),
+                         (v.SCENE_PROOF_IDS, self.host_digest(v.SCENE_PROOF), "OF_EXPANSION_SCENE_PROOF"))
+        self.assertIn(v.SCENE_PROOF, [n.value for n in ast.walk(front) if isinstance(n, ast.Constant)])
+        doc = self.table(v.SCENE_PROOF)
+        self.assertEqual((doc["schema"], [q["questId"] for q in doc["quests"]]), (1, list(v.SCENE_PROOF_IDS)))
+        base = f"{v.CLIENT}/quests/e28-xdef-shb-4"
+        plans = self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")["quests"]
+        # Keep dispatch evidence separate from the optional ordering hypothesis.
+        gates = {69546: [(1, 3, [3, 4], [2430]), (255, 9, [8, 9], [2431])],
+                 69550: [(1, 4, [4, 5], [2436]), (255, 11, [11], [])]}
+        self.assertEqual(set(spec["CHAINS"]), {(q, s) for q in gates for s in (1, 255)})
+        for qid, q in zip(v.SCENE_PROOF_IDS, doc["quests"], strict=True):
+            self.assertEqual(q["lane"], "e28-xdef-shb-4")
+            script_path = f"data/story/scenes/{qid}.json"
+            self.assertEqual(q["sourceSha256"], self.host_digest(f"{base}/{qid}.json", f"{base}/scenes/{qid}.json",
+                                                                  f"data/story/msq/quests/{qid}.json"))
+            self.assertEqual(q["storySceneSha256"], self.host_digest(script_path))
+            script = self.table(script_path)
+            self.assertEqual(script["questId"], qid)
+            calls = [(s["scene"], op["cutsceneIds"]) for s in script["scenes"]
+                     for op in s["steps"] if op["method"] == "PlayCutScene"]
+            self.assertEqual(calls, [(scenes[-1], ids) for _, _, scenes, ids in gates[qid] if ids])
+            plan, = [r for r in plans if r["questId"] == qid]
+            for s, (seq, original, scenes, ids) in zip(q["steps"], gates[qid], strict=True):
+                current, = [r for r in plan["steps"] if r["seq"] == seq]
+                original_ids, new_ids, clip_id, role = spec["CHAINS"][qid, seq]
+                self.assertEqual((original_ids, new_ids, clip_id), ([original], scenes, ids[0] if ids else None))
+                self.assertEqual(current["scenes"], [original])
+                self.assertEqual((s["seq"], s["scenes"], s["cutscenes"], s["clipIds"]),
+                                 (seq, scenes, scenes[-1:] if ids else [], ids))
+                self.assertEqual(s["playPlan"], [dict(scene=n, playAfter=scenes[i - 1] if i else None, when=None)
+                                                 for i, n in enumerate(scenes)])
+                for key in ("op", "npc", "instance", "territory", "position"):
+                    self.assertEqual(s[key], current[key])
+                self.assertIn(s["territory"], (128, 198))
+                actors = self.table(f"{v.CLIENT}/npcs/{s['territory']}.json")["npcs"]
+                actor, = [a for a in actors if a["instanceId"] == s["instance"]]
+                self.assertEqual(actor["enpcBaseId"], s["npc"])
+                self.assertLess(math.dist(actor["position"], s["position"]), 0.02)
+                link, = [h for h in actor["handlers"] if h.get("questId") == qid]
+                self.assertEqual((link["kind"], link["handlerId"], link["role"], link["level"]),
+                                 ("Quest", qid, role, plan["level"]))
+
+    def test_v6_only_adds_5x_proof(self):
+        self.assertEqual(set(v.FILES) - set(v.V5_FILES), {
+            "work/original-client-run/expansion_scene_proof.py",
+            "work/codex/integration/scene-review-5x/clips.json",
+            "data/story/scenes/69546.json", "data/story/scenes/69550.json",
+        })
+        self.assertEqual(v.ABSENT, v.V5_ABSENT)
 
     def test_field_trial_sources(self):
         field = ast.parse(self.read(f"{v.FRONT}/expansion_fields.py"))
@@ -852,24 +916,46 @@ class BindingChecks(unittest.TestCase):
 
 
 class Index(unittest.TestCase):
+    def test_v5_never_probes_v6_inputs(self):
+        # Seal of the path/group map and negative probes from the released v5.
+        # This excludes volatile file contents, which the archived index pins.
+        self.assertEqual(v.token(dict(profile=v.V5, files=v.V5_FILES, absent=v.V5_ABSENT)),
+                         "cde5f4ce2c788be636da356d5fd3103bfbf6aa30846bbaf8aa7f8fa8d2c20108")
+        inspect = v.inspect
+        visited = set()
+
+        def guard(name, probe=False):
+            self.assertIn(name, v.V5_ABSENT if probe else v.V5_FILES)
+            visited.add(name)
+            return inspect(name, probe)
+
+        with patch.object(v, "inspect", side_effect=guard):
+            snap = v.snapshot(profile=v.V5)
+        self.assertEqual(visited, set(v.V5_FILES).union(v.V5_ABSENT))
+        self.assertEqual(set(snap["files"]), set(v.V5_FILES))
+        self.assertFalse(visited.intersection(set(v.FILES) - set(v.V5_FILES)))
+
     def test_legacy_profile_is_explicit_and_separate(self):
         self.assertEqual(len(v.V1_FILES), 584)
         self.assertEqual(len(v.V2_FILES), 646)
         self.assertEqual(len(v.V3_FILES), 713)
         self.assertEqual(len(v.V4_FILES), 974)
+        self.assertEqual(len(v.V5_FILES), 990)
         self.assertLess(v.V1_FILES.items(), v.V2_FILES.items())
         self.assertLess(v.V2_FILES.items(), v.V3_FILES.items())
         self.assertLess(v.V3_FILES.items(), v.V4_FILES.items())
-        self.assertLess(v.V4_FILES.items(), v.FILES.items())
+        self.assertLess(v.V4_FILES.items(), v.V5_FILES.items())
+        self.assertLess(v.V5_FILES.items(), v.FILES.items())
         with self.assertRaises(v.CheckError):
             v.selection("not-an-index")
         for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
-                               (v.V4, v.V4_FILES)):
+                               (v.V4, v.V4_FILES), (v.V5, v.V5_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            self.assertEqual(doc["absent"], list(v.V4_ABSENT if profile == v.V4 else v.LEGACY_ABSENT))
+            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT}
+            self.assertEqual(doc["absent"], list(pins.get(profile, v.LEGACY_ABSENT)))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):
                 v.read_reference(io.BytesIO(data.encode()), None, v.token(doc))

@@ -33,16 +33,27 @@
 - 資料片 703 筆有場景索引，126 筆定義標為完整。其中 63 筆符合單一前置且只需對話或過場的初篩。依序排除主機禁用 2 筆、非單一 NPC 3 筆、扣除專用地圖試驗後仍缺區域的 46 筆。符合現有檢查 12 筆，未發現可直接增列的額外項目。
 - 12 筆對話或過場試驗沿用原清單。2 筆需交件或動作的試驗，每筆三個階段。另有 2 筆野外試驗，每筆四個階段。這四筆均獨立核對，不計入上列單一 NPC 篩選。
 - 若只缺一個區域索引，最值得先重查的三區為 620 區 5 筆、612 區 4 筆、635 區 3 筆。這只統計缺少哪些區域，補地形後仍要檢查 NPC、場景、獎勵與前置。
-- 已以試驗清單、前後端允許 ID、檔案摘要、NPC 點位、演出順序與獎勵表核對 16 個任務、50 個任務階段、54 個操作列、69 段場景，涉及 14 區。每個任務內依階段編號去重，野外擊殺列未指定單一位置。未載入任何區域快取。
-- 需 OF_SCENES_NEW=1 並用 OF_EXPANSION_QUEST_TRIAL 指定 ID。原有 7 筆為 67136、67178、67891、69546、69549、69550、70062。另 9 筆 67121、67122、67125、67127、67128、67129、67132、67149、67778 還需要 OF_E27_EXPANSION_NPCS=1。
+- 已以試驗清單、前後端允許 ID、檔案摘要、NPC 點位、演出順序與獎勵表核對 16 個任務、50 個任務階段、54 個操作列，涉及 14 區。每個任務內依階段編號去重，野外擊殺列未指定單一位置。未載入任何區域快取。前端另核對 49 組模擬設定，含未選取、重複選取、缺開關與混合選取。
+- 需 OF_SCENES_NEW=1 並用 OF_EXPANSION_QUEST_TRIAL 指定 ID。其中 7 筆不需額外 NPC 開關，包含 67136、67178、67891、69546、69549、69550、70062。另 9 筆 67121、67122、67125、67127、67128、67129、67132、67149、67778 還需要 OF_E27_EXPANSION_NPCS=1。
 - 67149 還需要 OF_E27_HW_398=1、398 地形與雙向落點檢查通過。只在選取此任務時檢查專用地圖，通用 served-index 不變。前置 67148 仍需另行接通。
 - 67122、67128、67129、69550 的直接前置也已列入試驗或預設清單。其餘 12 筆缺對應的已接入前置。完整前置 ID 見 [counts.json](counts.json)。
+
+### 5.x 過場試驗
+
+[原清單](../expansion-quest/plans.json)保留 16 筆，共列出 69 次場景回覆。套用[過場補表](../scene-review-5x/clips.json)後增加 3 次回覆，不增加任務或階段。同時選取全部 ID 並開啟其他必要條件，缺少 `OF_EXPANSION_SCENE_PROOF=1` 時，前端排除 69546、69550，可選 14 筆、共 61 次場景回覆。開啟後可選 16 筆、共 72 次。這是離線預期次數，尚未實機。
+
+| 任務 | 第 1 段 | 回報 | 前置缺口 |
+|---|---|---|---|
+| 69546 | 3 → 4，演出 2430 | 8 → 9，演出 2431 與獎勵 | 缺 69545 |
+| 69550 | 4 → 5，演出 2436 | 保留 11，不加演出 | 69549 可選，仍缺 69548 |
+
+兩筆都是 80 級、職業類別 142。規則端要求依序回覆場景，演出完成值為對應的 4、9、5。69550 回報無演出完成值。任務與演出編號已核對，觸發順序仍待實機確認。
 
 ### 兩段蒼天路線
 
 67121 → 67122 仍缺 67120，67127 → 67128 → 67129 仍缺 67126。前置關係已核對，尚無從更早任務自然進入的證據。
 
-下表四項均要求選取對應任務、50 級、職業類別 142 與 `OF_QUEST_VARS=1`。表內開關省略 `OF_` 前綴。前端另核對 35 組合成設定，含未選取、重複選取、缺開關與混合選取。
+下表四項均要求選取對應任務、50 級、職業類別 142 與 `OF_QUEST_VARS=1`。表內開關省略 `OF_` 前綴。
 
 | 任務與區域 | 附加條件 | 已核對的本機規則 |
 |---|---|---|
@@ -57,6 +68,7 @@
 
 有合法前置進度時，確認區域切換後 NPC 出現、對話結束後回到操作狀態、交付與獎勵只結算一次。缺入口、地圖未登錄、主機排除等先在離線環境處理。
 
+- 69546、69550 尚未實機。觀察完整播放、跳過與取消後的回覆順序，69546 回報前取消應保留領獎資格，69550 回報應只出現 11。
 - 67778 第 2 段觀察兩段演出能否依序播完、回到交付階段。
 - 67149 確認 397 往返 398、三次互動、四段場景及五選一獎勵。
 - 67121 與 67122 尚未實機。觀察擊殺後的任務道具數量、交件回覆與取消重開後的道具狀態。
@@ -64,6 +76,6 @@
 
 ## 重跑
 
-在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對 counts.json 與本報告。反例只在記憶體替換設定、來源摘要與副本條件，確認錯誤資料會被拒絕。更新快照時加 `--write`，只會更新本目錄的兩份輸出。使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。
+在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對 counts.json 與本報告。反例只在記憶體替換設定、來源摘要、場景順序、回覆值與副本條件，確認錯誤資料會被拒絕。更新快照時加 `--write`，只會更新本目錄的兩份輸出。使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。
 
-索引以 data/story/msq/chain.json 為母表。2.x 採 work/codex/arr-post/scope.json，資料片採 data/original-client/quests/e28-xdef-*/register.json。接入核對依據為 Program.cs 的 QuestTrialIds 過濾、QuestTrial.cs、quest_trial.py、QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。
+索引以 data/story/msq/chain.json 為母表。2.x 採 work/codex/arr-post/scope.json，資料片採 data/original-client/quests/e28-xdef-*/register.json。接入核對依據為 Program.cs 的 QuestTrialIds 過濾、QuestTrial.cs、quest_trial.py、QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion_scene_proof.py、scene-review-5x/verify.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。

@@ -21,6 +21,7 @@ MSQ = DATA / 'story/msq'
 PY = ROOT / 'work/original-client-run'
 HOST = ROOT / 'src/Reimagined.OriginalFront'
 EXP = HERE.parent / 'expansion-quest'
+CLIPS = HERE.parent / 'scene-review-5x/clips.json'
 XDEFS = {'hw': '3.x', 'sb': '4.x', 'shb': '5.x', 'ew': '6.x', 'dt': '7.0–7.3'}
 SPECIAL = {65645: 'quests/e27-gap-data-2/65645.json', 65665: 'quests/e27-gap-order-4/65665.json',
            65697: 'quest-battles/instance-qb14.json', 65917: 'quests/e27-gap-cap-2/65917.json',
@@ -224,12 +225,141 @@ def read_module(path):
         # PYTHONPATH, share process settings or leave an added module in the global registry.
         from unittest.mock import patch
         fields = read_module(PY / 'expansion_fields.py')
-        with patch.dict(sys.modules, expansion_fields=fields):
+        proof = read_module(PY / 'expansion_scene_proof.py')
+        with patch.dict(sys.modules, expansion_fields=fields, expansion_scene_proof=proof):
             spec.loader.exec_module(module)
         require(module.fields is fields, 'Unexpected field objective source')
+        require(module.proof is proof, 'Unexpected scene proof source')
     else:
         spec.loader.exec_module(module)
     return module
+
+
+def selected_ids(front, settings):
+    """Evaluate the reviewed front-end filters without touching the process environment."""
+    from types import SimpleNamespace
+    original, sibling = front.os, front.fields.os
+    try:
+        front.os = front.fields.os = SimpleNamespace(environ=dict(settings))
+        return front.ids()
+    finally:
+        front.os, front.fields.os = original, sibling
+
+
+def trial_settings(front, proof=True):
+    """Request every reviewed ID, separately from any character's prerequisite checks."""
+    settings = dict(OF_SCENES_NEW='1', OF_E27_EXPANSION_NPCS='1', OF_E27_HW_398='1',
+                    OF_QUEST_VARS='1', OF_QUEST_ITEM_RECEIPTS='1', OF_QUEST_ALLOW_HANDOVER='1',
+                    OF_QUEST_EMOTE='1', OF_HW_SUPPLY_397='1', OF_HW_PATROL_401='1',
+                    OF_QUEST_EOBJ='1', OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_EVENT_ENEMIES='1',
+                    OF_EXPANSION_QUEST_TRIAL=','.join(map(str, front.ALLOWED)))
+    if proof:
+        settings['OF_EXPANSION_SCENE_PROOF'] = '1'
+    return settings
+
+
+def project_trials(front, plans):
+    """Mirror the two load stages only. No journal, NPC installation, or application runner."""
+    routes = dict(plans)
+    loaded = {i: front._load(plan) for i, plan in routes.items()}
+    docs = {i: d for i, (_, d) in loaded.items()}
+    front.proof.prepare(routes, docs, front._read)
+    return routes, {i: (q, docs[i]) for i, (q, _) in loaded.items()}
+
+
+def load_projection(front, plan):
+    """Read one candidate like _load(), including the enabled 5.x clip supplement."""
+    qid = plan['questId']
+    if qid not in front.proof.QUESTS:
+        return front._load(plan)
+    settings = dict(OF_SCENES_NEW='1', OF_EXPANSION_SCENE_PROOF='1', OF_EXPANSION_QUEST_TRIAL=str(qid))
+    require(selected_ids(front, settings) == (qid,), f'5.x trial not selectable {qid}')
+    return project_trials(front, {qid: plan})[1][qid]
+
+
+def scene_contract():
+    """Check the unchanged source manifest, the separate proof, and both admission gates."""
+    path = ROOT / 'src/Reimagined.Runs/ExpansionQuestTrials.cs'
+    client = read(PY / 'expansion_quests.py')
+    host, bridge = (' '.join(read(p).split()) for p in (path, HOST / 'ExpansionQuestBridge.cs'))
+    require(signature(EXP / 'plans.json') == 'd2da314ddb916f71af3de92893fcab611a31f4122f23da0bd7030967dbf1d653',
+            'Review the sixteen expansion plans')
+    digest = signature(CLIPS)
+    require(digest == 'c644cc1c8cb3503f550fe174daab74201701d0d27b6abb55d5834f3a2814a404' and
+            digest == constant(PY / 'expansion_scene_proof.py', 'DIGEST') and
+            f'Verify("{digest}",content)' in host and 'GetProperty("sourceSha256").GetString()==Reviewed[id]' in host and
+            'Verify(overlay.GetProperty("storySceneSha256").GetString()!,Read(Path.Combine(data,"story","scenes",file)))' in host,
+            'Review 5.x source seals')
+    require('SceneProofEnabled => Environment.GetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF")=="1"' in host and
+            'if (id is 69546 or 69550) Require(SceneProofEnabled,' in host and
+            'if (id is 69546 or 69550) ApplySceneProof(sites,id,lane,data,file)' in host and
+            'if (id is 69546 or 69550 && !ExpansionQuestTrials.SceneProofEnabled) return false' in bridge,
+            'Review 5.x host switches')
+    require('proof.prepare(routes, docs, _read)' in client and 'proof.valid_scene(qid, row, run, scene)' in client and
+            'not proof.confirm_reward(run, result, args)' in client and "completed != row['cutscenes']" in client and
+            'played.Where((v,i)=>!Integer(v,site.Scenes[i])).Any()' in bridge and
+            'm["cutsceneDone"] is not JsonArray {Count:1} done || !Integer(done[0],requiredScene)' in bridge and
+            'else if (m["cutsceneDone"]!=null) return false' in bridge and
+            'sites[i+1]=site with { Scenes=scenes }' in host, 'Review 5.x completion proof')
+    for key, before, after, clip in [('69546,1', 3, '3,4', 2430), ('69546,255', 9, '8,9', 2431),
+                                     ('69550,1', 4, '4,5', 2436), ('69550,255', 11, '11', None)]:
+        last = after.split(',')[-1]
+        rule = f'({key}) => site.Scenes is [{before}] && scenes is [{after}] && '
+        rule += f'cut is [{last}] && clips is [{clip}]' if clip else 'cut.Length==0 && clips.Length==0'
+        require(rule in host and (f'({key}) => {last},' in bridge if clip else f'({key})' not in bridge),
+                f'Review 5.x server return {key}')
+
+
+def scene_counts(front, plans, available):
+    scene_contract()
+    proof_ids = (69546, 69550)
+    require(front.proof.QUESTS == proof_ids and front.proof.CLIPS == CLIPS and
+            read_module(CLIPS.with_name('verify.py')).render() == read(CLIPS), 'Review 5.x reconstructed clip table')
+    supplement = rows(doc(CLIPS)['quests'], 'questId')
+    require(tuple(supplement) == proof_ids and not {69545, 69548} & available and 69549 in available and
+            [plans[i]['previous'] for i in (69546, 69549, 69550)] == [[69545], [69548], [69549]],
+            'Review 5.x prerequisites')
+    selected = selected_ids(front, trial_settings(front))
+    routes, loaded = project_trials(front, {i: plans[i] for i in selected})
+    require(plans == front._manifest() and routes.keys() == plans.keys(), 'Changed 5.x source plan')
+    for i, route in routes.items():
+        base = plans[i]
+        expected = base
+        if i in supplement:
+            # The overlay changes only playback. Keep the base offer, every listener and every location.
+            steps = [base['steps'][0]]
+            for row, patch in zip(base['steps'][1:], supplement[i]['steps'], strict=True):
+                require(all(row[k] == patch[k] for k in ('seq', 'npc', 'instance', 'op', 'territory', 'position')),
+                        f'Changed 5.x placement {i}')
+                steps.append(row | patch if patch['clipIds'] else row)
+            expected = base | dict(steps=steps)
+        require(route == expected, f'Unexpected projection {i}')
+        dispatch = loaded[i][1]['interactions']
+        for row, it in zip((s for s in route['steps'] if s['scenes']), dispatch, strict=True):
+            require(it['sequence'] == row['seq'] and it['headScene'] == row['scenes'][0] and
+                    [s['scene'] for s in it['scenes']] == row['scenes'] and it['playPlan'] == row['playPlan'],
+                    f'Changed dispatch {i}/{row["seq"]}')
+            if i in supplement:
+                require(it['actor']['id'] == row['npc'] and
+                        [s['scene'] for s in it['scenes'] if s['isCutscene']] == row['cutscenes'] and
+                        [c['id'] for s in it['scenes'] for c in s.get('cutscenes', ())] == row.get('clipIds', []),
+                        f'Changed clip or actor {i}/{row["seq"]}')
+    off = selected_ids(front, trial_settings(front, proof=False))
+    raw = sum(len(s['scenes']) for r in plans.values() for s in r['steps'])
+    subset = {i: plans[i] for i in off}
+    disabled, plain = project_trials(front, subset)
+    require(disabled == subset and plain == {i: loaded[i] for i in off}, '5.x proof changed unrelated routes')
+
+    def scene_returns(table):
+        return sum(len(it['scenes']) for _, d in table.values() for it in d['interactions'])
+
+    full, reduced = scene_returns(loaded), scene_returns(plain)
+    require((len(routes), len(off), raw, reduced, full) == (16, 14, 69, 61, 72), 'Review scene counts')
+    return dict(planned_scenes=raw, reviewed_scenes=full, scene_proof={
+        'switch': front.proof.SWITCH, 'ids': list(proof_ids), 'without_switch_trials': len(off),
+        'without_switch_scenes': reduced, 'added_returns': full - raw,
+        'routes': {str(i): [{'seq': s['seq'], 'scenes': s['scenes'], 'clip_ids': s['clipIds']}
+                            for s in supplement[i]['steps']] for i in proof_ids}})
 
 
 def npc_gated(routes):
@@ -304,7 +434,7 @@ def screen(simple, scenes, lanes, routes, banned):
             lane = lanes[i].name.removeprefix('e28-xdef-')
             try:
                 plan = planner.candidate(i, lane)
-                frontend._load(plan)
+                load_projection(frontend, plan)
             except (AssertionError, FileNotFoundError, KeyError, TypeError, ValueError):
                 if i in routes:
                     raise
@@ -398,15 +528,30 @@ def check_selections(front):
         (dict(OF_EXPANSION_QUEST_TRIAL='67121,67122,67127,67128,67129',
               OF_HW_SUPPLY_397='0', OF_HW_PATROL_401='0'), (67122, 67127, 67129)),
     ]]
-    from types import SimpleNamespace
-    original, sibling = front.os, front.fields.os
-    try:
-        for changes, expected in tests:
-            front.os = front.fields.os = SimpleNamespace(environ=base | changes)
-            require(front.ids() == expected, f'Interaction selection drift {changes}')
-    finally:
-        front.os, front.fields.os = original, sibling
-    return len(tests)
+    for changes, expected in tests:
+        require(selected_ids(front, base | changes) == expected, f'Interaction selection drift {changes}')
+    all_on = trial_settings(front)
+    without_proof = tuple(q for q in front.ALLOWED if q not in (69546, 69550))
+    trial = dict(OF_SCENES_NEW='1', OF_EXPANSION_QUEST_TRIAL='69546,69549,69550')
+    proof = trial | dict(OF_EXPANSION_SCENE_PROOF='1')
+    extra = [
+        (trial_settings(front, proof=False), without_proof),
+        (all_on, front.ALLOWED),
+        (all_on | dict(OF_EXPANSION_SCENE_PROOF='0'), without_proof),
+        (trial, (69549,)),
+        (trial | dict(OF_EXPANSION_SCENE_PROOF='true'), (69549,)),
+        (proof, (69546, 69549, 69550)),
+        (proof | dict(OF_SCENES_NEW='0'), ()),
+        (proof | dict(OF_EXPANSION_QUEST_TRIAL=''), ()),
+        (proof | dict(OF_EXPANSION_QUEST_TRIAL='69546,69546'), ()),
+        (proof | dict(OF_EXPANSION_QUEST_TRIAL='69546,69545'), ()),
+    ]
+    for q in (69546, 69550):
+        extra += [(trial | dict(OF_EXPANSION_QUEST_TRIAL=str(q)), ()),
+                  (proof | dict(OF_EXPANSION_QUEST_TRIAL=str(q)), (q,))]
+    for settings, expected in extra:
+        require(selected_ids(front, settings) == expected, f'5.x selection drift {settings}')
+    return len(tests) + len(extra)
 
 
 def interaction_rules():
@@ -561,7 +706,7 @@ def interaction_screen(routes, lanes, simple, complete, scenes, banned, availabl
         require(len(choices) == 4 and [r['itemId'] for r in choices] == route['optionalItems'] and
                 all(r['count'] > 0 and r['itemId'] in items and (not r.get('hq') or items[r['itemId']])
                     for r in rewards['items'] + choices), f'Review field rewards {i}')
-    return reviewed_ids, field_ids, selection_tests
+    return reviewed_ids, field_ids, selection_tests, scene_counts(front, routes, available)
 
 
 def scan():
@@ -614,7 +759,7 @@ def scan():
     selectable = (trial | expansion) - banned
     screened, zone_gaps, trial_zones, served, items = screen(simple, scenes, lanes, routes, banned)
     matched = {i for i, reason in screened.items() if reason == 'match'}
-    interactions, field, selection_tests = interaction_screen(
+    interactions, field, selection_tests, scene_info = interaction_screen(
         routes, lanes, simple, complete, scenes, banned, default | selectable, served, items)
     require(expansion <= (matched | interactions | field) and not (matched & (interactions | field)),
             f'Check enabled candidates {sorted(expansion - matched - interactions - field)}')
@@ -657,7 +802,7 @@ def scan():
         'continuation_profiles': len(stages) * len(cities),
         'conditional_zones': {str(i): sorted(zones) for i, zones in trial_zones.items()},
         'reviewed_zones': len({s['territory'] for r in routes.values() for s in r['steps']}),
-        'reviewed_scenes': sum(len(s['scenes']) for r in routes.values() for s in r['steps']),
+        **scene_info,
         'reviewed_steps': sum(len({s['seq'] for s in r['steps']}) for r in routes.values()),
         'reviewed_sites': sum(len(r['steps']) for r in routes.values()),
         'selection_checks': selection_tests,
@@ -687,6 +832,7 @@ def render(report):
     npc = set(cases['npc_switch'])
     linked = set(cases['already_linked_to_another_catalog_entry'])
     score = report['screen']
+    proof = report['scene_proof']
     zone_head = '、'.join(f"{z} 區 {len(qs)} 筆" for z, qs in list(report['single_zone_rechecks'].items())[:3])
     candidates = '額外待審 ID 為 ' + ids(cases['candidate']) if cases['candidate'] else '未發現可直接增列的額外項目'
     lines = [
@@ -749,23 +895,39 @@ def render(report):
         f"- 若只缺一個區域索引，最值得先重查的三區為 {zone_head or '無'}。"
         "這只統計缺少哪些區域，補地形後仍要檢查 NPC、場景、獎勵與前置。",
         f"- 已以試驗清單、前後端允許 ID、檔案摘要、NPC 點位、演出順序與獎勵表核對 "
-        f"{len(selection)} 個任務、{report['reviewed_steps']} 個任務階段、{report['reviewed_sites']} 個操作列、"
-        f"{report['reviewed_scenes']} 段場景，"
-        f"涉及 {report['reviewed_zones']} 區。每個任務內依階段編號去重，野外擊殺列未指定單一位置。未載入任何區域快取。",
+        f"{len(selection)} 個任務、{report['reviewed_steps']} 個任務階段、{report['reviewed_sites']} 個操作列，"
+        f"涉及 {report['reviewed_zones']} 區。每個任務內依階段編號去重，野外擊殺列未指定單一位置。未載入任何區域快取。"
+        f"前端另核對 {report['selection_checks']} 組模擬設定，含未選取、重複選取、缺開關與混合選取。",
         f"- 需 OF_SCENES_NEW=1 並用 OF_EXPANSION_QUEST_TRIAL 指定 ID。"
-        f"原有 {len(selection - npc)} 筆為 {ids(sorted(selection - npc))}。"
+        f"其中 {len(selection - npc)} 筆不需額外 NPC 開關，包含 {ids(sorted(selection - npc))}。"
         f"另 {len(npc)} 筆 {ids(sorted(npc))} 還需要 OF_E27_EXPANSION_NPCS=1。",
         "- 67149 還需要 OF_E27_HW_398=1、398 地形與雙向落點檢查通過。"
         "只在選取此任務時檢查專用地圖，通用 served-index 不變。前置 67148 仍需另行接通。",
         f"- {ids(sorted(linked))} 的直接前置也已列入試驗或預設清單。其餘 {len(selection - linked)} 筆缺對應的已接入前置。"
         "完整前置 ID 見 [counts.json](counts.json)。",
         '',
+        '### 5.x 過場試驗',
+        '',
+        f"[原清單](../expansion-quest/plans.json)保留 {len(selection)} 筆，共列出 {report['planned_scenes']} 次場景回覆。"
+        f"套用[過場補表](../scene-review-5x/clips.json)後增加 {proof['added_returns']} 次回覆，不增加任務或階段。"
+        f"同時選取全部 ID 並開啟其他必要條件，缺少 `{proof['switch']}=1` 時，前端排除 {ids(proof['ids'])}，"
+        f"可選 {proof['without_switch_trials']} 筆、共 {proof['without_switch_scenes']} 次場景回覆。"
+        f"開啟後可選 {len(selection)} 筆、共 {report['reviewed_scenes']} 次。這是離線預期次數，尚未實機。",
+        '',
+        '| 任務 | 第 1 段 | 回報 | 前置缺口 |',
+        '|---|---|---|---|',
+        '| 69546 | 3 → 4，演出 2430 | 8 → 9，演出 2431 與獎勵 | 缺 69545 |',
+        '| 69550 | 4 → 5，演出 2436 | 保留 11，不加演出 | 69549 可選，仍缺 69548 |',
+        '',
+        '兩筆都是 80 級、職業類別 142。規則端要求依序回覆場景，演出完成值為對應的 4、9、5。'
+        '69550 回報無演出完成值。任務與演出編號已核對，觸發順序仍待實機確認。',
+        '',
         '### 兩段蒼天路線',
         '',
         '67121 → 67122 仍缺 67120，67127 → 67128 → 67129 仍缺 67126。前置關係已核對，尚無從更早任務自然進入的證據。',
         '',
         f"下表四項均要求選取對應任務、50 級、職業類別 142 與 `OF_QUEST_VARS=1`。"
-        f"表內開關省略 `OF_` 前綴。前端另核對 {report['selection_checks']} 組合成設定，含未選取、重複選取、缺開關與混合選取。",
+        "表內開關省略 `OF_` 前綴。",
         '',
         '| 任務與區域 | 附加條件 | 已核對的本機規則 |',
         '|---|---|---|',
@@ -787,6 +949,7 @@ def render(report):
         '有合法前置進度時，確認區域切換後 NPC 出現、對話結束後回到操作狀態、交付與獎勵只結算一次。'
         '缺入口、地圖未登錄、主機排除等先在離線環境處理。',
         '',
+        '- 69546、69550 尚未實機。觀察完整播放、跳過與取消後的回覆順序，69546 回報前取消應保留領獎資格，69550 回報應只出現 11。',
         '- 67778 第 2 段觀察兩段演出能否依序播完、回到交付階段。',
         '- 67149 確認 397 往返 398、三次互動、四段場景及五選一獎勵。',
         '- 67121 與 67122 尚未實機。觀察擊殺後的任務道具數量、交件回覆與取消重開後的道具狀態。',
@@ -795,7 +958,7 @@ def render(report):
         '## 重跑',
         '',
         '在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對 counts.json 與本報告。'
-        '反例只在記憶體替換設定、來源摘要與副本條件，確認錯誤資料會被拒絕。'
+        '反例只在記憶體替換設定、來源摘要、場景順序、回覆值與副本條件，確認錯誤資料會被拒絕。'
         '更新快照時加 `--write`，只會更新本目錄的兩份輸出。'
         '使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。',
         '',
@@ -804,7 +967,8 @@ def render(report):
         '接入核對依據為 Program.cs 的 QuestTrialIds 過濾、QuestTrial.cs、quest_trial.py、'
         'QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、'
         'ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、'
-        'ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。',
+        'ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion_scene_proof.py、'
+        'scene-review-5x/verify.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。',
     ]
     return '\n'.join(lines) + '\n'
 
@@ -870,6 +1034,21 @@ def self_test():
                'true', 'Review conditional field switches')
     reject(field_rules, HOST / 'ExpansionFieldBridge.cs', 'FieldWorlds.TryTakeExpansionDeath(',
            'Unverified(', 'Review host field route links')
+    host = runs / 'ExpansionQuestTrials.cs'
+    bridge = HOST / 'ExpansionQuestBridge.cs'
+    for path in (host, PY / 'expansion_scene_proof.py'):
+        reject(scene_contract, path, signature(CLIPS), '0'*64, 'Review 5.x source seals')
+    reject(scene_contract, CLIPS, '2431', '2430', 'Review 5.x source seals')
+    reject(scene_contract, host, 'Require(SceneProofEnabled,', 'Require(true,', 'Review 5.x host switches')
+    reject(scene_contract, bridge, '!ExpansionQuestTrials.SceneProofEnabled', 'false', 'Review 5.x host switches')
+    reject(scene_contract, PY / 'expansion_quests.py', 'proof.prepare(routes, docs, _read)', 'pass',
+           'Review 5.x completion proof')
+    reject(scene_contract, bridge, '!Integer(done[0],requiredScene)', 'false', 'Review 5.x completion proof')
+    reject(scene_contract, host, 'scenes is [8,9]', 'scenes is [9,8]', 'Review 5.x server return 69546,255')
+    reject(scene_contract, host, 'scenes is [11]', 'scenes is [11,12]', 'Review 5.x server return 69550,255')
+    for key, scene, clip in (('69546,1', 4, 2430), ('69546,255', 9, 2431), ('69550,1', 5, 2436)):
+        reject(scene_contract, bridge, f'({key}) => {scene},', f'({key}) => {clip},',
+               f'Review 5.x server return {key}')
     print(f'Offline coverage refusals: {refused} passed.')
 
 
