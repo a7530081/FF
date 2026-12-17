@@ -302,22 +302,125 @@ def examine(q,directory,context):
                 notes.append(f'item-hq-{i}')
             if item['count'] <= 0:
                 notes.append(f'item-count-{i}')
-    if q in approved:
+    if q in INTERACTIVE:
+        # Generic dialogue rejects the objective by design. Validate this exact alternative independently.
+        require(q in approved and flags=={INTERACTIVE[q]} and route=='not-applicable',
+                f'conditional objective changed {q} {flags} {notes}')
+        front._load(approved[q])
+        flags.remove(INTERACTIVE[q])
+        route = 'interaction-checked'
+    elif q in approved:
         require(not flags and route == 'shape-checked', f'approved route changed {q} {flags} {notes}')
-    if not flags and route != 'shape-checked':
+    elif not flags and route != 'shape-checked':
         flags.add('unverified')
     open_data = x.get('definition',{}).get('open') or x.get('missing') or x.get('open') or []
     causes = Counter(k.get('kind','other') if isinstance(k,dict) else 'other' for k in open_data)
     return dict(id=q,lane=directory.name.removeprefix('e28-xdef-'),previous=prev,
-                status='reviewed-trial' if q in approved else 'excluded' if q in banned else 'unregistered',
+                status='conditional-interaction' if q in INTERACTIVE else 'reviewed-trial' if q in approved else 'excluded' if q in banned else 'unregistered',
                 route=route, zones=sorted(zones),missing=sorted(missing),flags=sorted(flags),details=notes,
                 capabilities=sorted(caps),types=[s['type'] for s in steps],openKinds=dict(sorted(causes.items())))
+
+
+INTERACTIVE = {67122: 'delivery', 67129: 'action'}
+
+
+def interaction_evidence(approved):
+    """Cross-check the two opt-in exceptions. Never enable the flags or simulate a receipt."""
+    require(set(planner.SITES) == set(INTERACTIVE) <= approved.keys(), 'review conditional interactions')
+    rules_path = ROOT / 'src/Reimagined.Runs'
+    rules = coverage.read(rules_path/'ExpansionInteractions.cs')
+    quest = coverage.read(rules_path/'ClientQuests.cs')
+    bridge = coverage.read(coverage.HOST/'ExpansionQuestBridge.cs')
+    host = coverage.read(rules_path/'ExpansionQuestTrials.cs')
+    client = coverage.read(PY/'expansion_quests.py')
+    for q in INTERACTIVE:
+        digest = coverage.signature(ROOT/f'data/story/scenes/{q}.json')
+        require(digest in host and digest in client, f'script signature mismatch {q}')
+    require('ExpansionInteractions.Ready(def)' in host and 'ExpansionInteractions.Configured(id)' in host and
+            'ExpansionInteractions.CanReport(q,p,npc)' in quest and
+            'p.ExpansionReceipt is {Seq:1} proof && proof.Quest==q.Id' in rules and
+            'q.Previous.All(state.Completed.Contains)' in bridge and '_action_enabled(q)' in client,
+            'conditional action/receipt gate changed')
+    parcel, emote = approved[67122], approved[67129]
+    trade, = [s for s in parcel['steps'] if s['seq']==1]
+    require(parcel['previous']==[67121] and parcel['capabilities']==['hand-over'] and
+            (trade['op'],trade['npc'],trade['instance'],trade['territory'],trade['scenes']) ==
+            ('hand-over',1011903,5789834,397,[2,3]) and front._HANDOVER==(1,2001573,1,0) and
+            'QuestHost.ReadEventItem(m) is not { Seq:1, Item:2001573, Quantity:1 }' in bridge and
+            '67122 => proof is { Item:2001573, Targets:[1011903] }' in rules and
+            'p.ExpansionReceipt = new(q.Id,proof.Seq,proof.Item,[npc])' in quest and
+            'handOverConfirmed' in client and 'handOverRaw' in client, 'parcel proof changed')
+    sentries = [(1013498,5885258),(1012359,5857497),(1012360,5857501)]
+    sites = [s for s in emote['steps'] if s['seq']==1]
+    require(emote['previous']==[67128] and emote['capabilities']==['emote'] and
+            [(s['npc'],s['instance']) for s in sites]==sentries and
+            all(s['territory']==401 and s['op']=='emote' and not s['scenes'] for s in sites) and
+            all(front._SENTRIES[npc][0]==i and f'({npc},{i})' in rules for npc,i in sentries) and
+            'emote!=30' in bridge and 'placed:{s.Npc}:{s.Instance}' in bridge and
+            '67129 => proof is { Item:0, Targets:[1013498,1012359,1012360] }' in rules and
+            'p.ExpansionReceipt = new(q.Id,1,0,step.TargetNpcs.ToArray())' in rules,
+            'three placed targets or proof changed')
+    variables = coverage.read(rules_path/'QuestVars.cs')
+    trade_rules = coverage.read(rules_path/'QuestTradeMulti.cs')
+    require('QuestVars.SeedOn && On("OF_QUEST_ITEM_RECEIPTS") && On(TradeMulti.HandOverSwitch)' in rules
+            and 'QuestVars.CompleteAll && On("OF_QUEST_EMOTE")' in rules
+            and 'HandOverSwitch = "OF_QUEST_ALLOW_HANDOVER"' in trade_rules
+            and 'SeedOn => Environment.GetEnvironmentVariable(SeedSwitch) != "off"' in variables
+            and 'CompleteAll => Environment.GetEnvironmentVariable(CompleteSwitch) != "first"' in variables
+            and all(k in client and k in variables for k in ('OF_QUEST_VARS','OF_QUEST_VARS_SEED',
+                                                              'OF_QUEST_VARS_COMPLETE')),
+            'review interaction switches')
+    base = ['OF_SCENES_NEW=1','OF_E27_EXPANSION_NPCS=1','OF_QUEST_VARS=1']
+    return {
+        67122:dict(kind='hand-over', previous=67121, territory=397, seq=1, scenes=[2,3],
+                   npc=1011903, instance=5789834, item=2001573, count=1, reportProof=True,
+                   gates=base+['OF_EXPANSION_QUEST_TRIAL=67122','OF_QUEST_ITEM_RECEIPTS=1',
+                               'OF_QUEST_ALLOW_HANDOVER=1','OF_QUEST_VARS_SEED!=off']),
+        67129:dict(kind='emote', previous=67128, territory=401, seq=1, emote=30, reportProof=True,
+                   targets=[dict(npc=n,instance=i) for n,i in sentries],
+                   gates=base+['OF_EXPANSION_QUEST_TRIAL=67129','OF_QUEST_EMOTE=1',
+                               'OF_QUEST_VARS_COMPLETE!=first'])}
+
+
+def field_evidence():
+    """Compare the existing isolated result with its candidate table; do not access live caches."""
+    source = doc(CLIENT/'e27-xter-hw/spawns/397.json')
+    group, = [g for g in source['ambient'] if g['groupKey']=='397.ambient.3471.4803']
+    points = coverage.rows(group['points'],'instanceId')
+    desc = coverage.read(HERE.parent/'supply-field/README.md')
+    cited = {int(i):int(n) for i,n in re.findall(r'^\| (\d{10}) \| (\d+) \|',desc,re.M)}
+    objective, = doc(CLIENT/'quests/e28-xdef-hw-1/67121.json')['steps'][2]['kills']
+    require(objective['bnpcBaseId']==4803 and objective['names'][0]['bnpcNameId']==3471 and
+            objective['qty']==3 and objective['placement']['instances']==0 and
+            'runtime_ready=false' in source['status'] and
+            len(points)==group['count']==14 and set(points)==set(cited) and
+            all('synthetic' in p['instanceIdTier'] for p in points.values()) and
+            sum(cited.values())==group['observedInMappy']['rows']==40,
+            'review 67121 placement provenance')
+    # Existing local run outputs are optional on another checkout. Use only cited, bounded paths.
+    runs = set(re.findall(r'\(\.\./\.\./\.\./e27/suite/results/(supply-field-[0-9a-f]{32}/run-[0-9a-f]{32})/'
+                          r'(?:placements|summary)\.json\)',desc))
+    require(len(runs)==1, 'review supply-field links')
+    run = ROOT/'work/e27/suite/results'/runs.pop()
+    if (run/'placements.json').is_file() or (run/'summary.json').is_file():
+        result, placements = doc(run/'summary.json'), doc(run/'placements.json')
+        matches = coverage.rows(placements['rows'],'instance')
+        require(result['status']=='verified-offline-only' and result['quest']==67121 and
+                result['withoutCandidate']==0 and result['summary']==placements['summary'] and
+                result['summary']['loaded']==14 and matches.keys()==points.keys() and
+                all(r['loaded'] and r['observations']==cited[i] and r['walkableDirections']==4 and
+                    max(abs(a-b) for a,b in zip(r['raw'],points[i]['position'],strict=True)) < .001
+                    for i,r in matches.items()), 'review isolated supply-field results')
+    return dict(territory=397, group=group['groupKey'], basis='observation-cluster', observations=40,
+                instances=sorted(points), reportedOfflineLoaded=14, runtimeReady=False,
+                questIntegrated=False, reference='../supply-field/README.md')
 
 
 def scan():
     chain = coverage.rows(doc(MSQ/'chain.json')['quests'])
     groups = {version:set() for version in VERSIONS}
     lanes,complete,scenes,simple = coverage.xdef_lanes(chain, groups)
+    simple = simple - INTERACTIVE.keys()  # Dedicated objectives are never pure dialogues.
     program = coverage.read(coverage.HOST/'Program.cs')
     approved = coverage.reviewed(lanes,program)
     require(set(approved) == set(planner.LANES) and coverage.npc_gated(approved) == front._PLACEMENT_ROUTES,
@@ -329,6 +432,7 @@ def scan():
     require(__debug__, 'static plan assertions require Python without -O')
     require(planner.render() == coverage.read(HERE.parent/'expansion-quest/plans.json'),
             'reviewed plan contents no longer match source')
+    conditions = interaction_evidence(approved)
     index,served,info = zone_catalog()
     conditional = coverage.terrain_trials(index, approved)
     raw = coverage.read(PY/'event_flow.py')
@@ -336,6 +440,11 @@ def scan():
     items = {r['id']:r.get('canHq',False) for r in doc(CLIENT/'items/items.json')['rows']}
     context = chain,approved,simple,complete,banned,served,conditional,placements,items
     rows = [examine(q,lanes[q],context) for q in chain if q in lanes]
+    indexed = {r['id']:r for r in rows}
+    for q, condition in conditions.items():
+        indexed[q]['interaction'] = condition
+        condition['prerequisiteStatus'] = indexed[condition['previous']]['status']
+    indexed[67121]['fieldEvidence'] = field_evidence()
     # Do not infer flight from a current. Explicitly check the separate flight policy.
     currents = {}
     for subset in doc(CLIENT/'travel/flight.json')['compFlgSets']:
@@ -362,13 +471,15 @@ def scan():
 
 
 # The order is a review decision, not a gameplay unlock. Rank connected steps, then shared maps.
-PRIORITY = ((67892,67122,67129), (67984,67985,67988), (68877,69158,69298),
+PRIORITY = ((67128,67121,67892), (67984,67985,67988), (68877,69158,69298),
             (69937,70287,70206), (70416,70446,70454))
 
 
 def summarize(rows, info, chain, groups, simple, scenes):
     by_id = {r['id']:r for r in rows}
-    reviewed = {q for q,r in by_id.items() if r['status']=='reviewed-trial'}
+    dialogue = {q for q,r in by_id.items() if r['status']=='reviewed-trial'}
+    interactions = {q for q,r in by_id.items() if r['status']=='conditional-interaction'}
+    reviewed = dialogue | interactions
     held = [q for q,r in by_id.items() if r['status']=='excluded']
     singles = defaultdict(list)
     doubles = {}
@@ -403,11 +514,13 @@ def summarize(rows, info, chain, groups, simple, scenes):
         require(set(picks) <= ids and all(by_id[q]['status']=='unregistered' for q in picks),
                 f'review {version} priority')
         counts = Counter(by_id[q]['status'] for q in ids)
-        versions[version] = dict(total=len(ids), trial=counts['reviewed-trial'], excluded=counts['excluded'],
+        versions[version] = dict(total=len(ids), dialogue=counts['reviewed-trial'],
+                                 interactions=counts['conditional-interaction'], excluded=counts['excluded'],
                                  unregistered=counts['unregistered'], simple=len(simple & ids),
                                  oneZone=len(one & ids), twoZones=len(ids & doubles.keys()), priority=picks)
     snapshot = dict(
-        schema=1, total=len(rows), versions=versions, reviewed=sorted(reviewed), excluded=held,
+        schema=2, total=len(rows), versions=versions, reviewedDialogue=sorted(dialogue),
+        conditionalInteractions=sorted(interactions), excluded=held,
         dispatchFiles=len(scenes), broadScreen=len(simple), flags=dict(sorted(
             Counter(f for r in rows for f in r['flags']).items())),
         coarse=coarse, passedPlanner=planned, passedFront=accepted,
@@ -423,11 +536,13 @@ def summarize(rows, info, chain, groups, simple, scenes):
 
 def verify(s):
     by_id = {r['id']:r for r in s['rows']}
-    examples = {67892:['definition','scene'], 67122:['delivery'], 67129:['action'], 67783:['definition'],
+    examples = {67892:['definition','scene'], 67122:[], 67129:[], 67783:['definition'],
                 67986:['scene','zone'], 68003:['npc-binding','zone'], 68006:['scene','zone'],
                 70206:['scene','zone'], 70424:['current-reward','zone'],
                 70431:['current-reward','npc-binding','zone']}
-    require(s['total']==len(by_id)==737 and len(s['reviewed'])==12 and
+    require(s['total']==len(by_id)==737 and len(s['reviewedDialogue'])==12 and
+            s['conditionalInteractions']==[67122,67129] and
+            sum(v['unregistered'] for v in s['versions'].values())==719 and
             s['excluded']==[67116,67117,67118,67119], 'review denominator')
     require(len(s['oneZone'])==11 and sum(map(len,s['oneZone'].values()))==17 and
             len(s['twoZones'])==7 and s['oneZone'][635]==[67984,67985], 'review zone screening')
@@ -435,7 +550,7 @@ def verify(s):
                              toTrial=[], fromOneToTwo=[[68053,68054]]), 'review adjacency')
     require(s['broadScreen']==63 and s['dispatchFiles']==703 and
             [len(s[k]) for k in ('coarse','passedPlanner','passedFront')]==[30,21,20] and
-            s['noZoneOneFlag']==[67122,67129,67783], 'review filter changes')
+            s['noZoneOneFlag']==[67783], 'review filter changes')
     require(all(by_id[q]['flags']==v for q,v in examples.items()), 'review individual blockers')
     require(all(row['collision'] is False and row['markers'] is False and not row['indexed']
                 for z in s['oneZone'] for row in s['zones'][z]), 'check availability before reporting')
@@ -446,10 +561,37 @@ def verify(s):
     absent = {d for r in s['rows'] for d in r['details'] if d.startswith('item-missing-')}
     require(len(absent)==21 and s['flags']['item']==6 and 'item-count-41759' in by_id[70493]['details'],
             'review item coverage')
-    require(all(r['flags'] for r in s['rows'] if r['status']!='reviewed-trial'), 'new candidate needs review')
+    require(all(r['flags'] for r in s['rows'] if r['status'] in ('unregistered','excluded')),
+            'new candidate needs review')
+    require(all(by_id[q]['route']=='interaction-checked' and by_id[q]['interaction']['reportProof'] and
+                by_id[q]['interaction']['prerequisiteStatus']=='unregistered' for q in INTERACTIVE),
+            're-evaluate interaction predecessors')
+    require(by_id[67121]['next']==[67122] and not by_id[67121]['fieldEvidence']['questIntegrated'] and
+            by_id[67128]['adjacentTrials']==dict(before=[67127],after=[67129]),
+            'review 67121/67128 frontier')
 
 
 def self_test():
+    # Mutate only an in-memory copy. Neither a different prerequisite nor a repeated instance may pass.
+    from copy import deepcopy
+    manifest = coverage.rows(doc(HERE.parent/'expansion-quest/plans.json')['quests'], 'questId')
+    for q, field in ((67122,'previous'),(67122,'scenes'),(67129,'previous'),(67129,'instance')):
+        altered = deepcopy(manifest)
+        row = altered[q]
+        if field == 'previous':
+            row['previous'] = [67120]
+        elif field == 'scenes':
+            row['steps'][1]['scenes'] = [3]
+        else:
+            row['steps'][2]['instance'] = row['steps'][1]['instance']
+        try:
+            interaction_evidence(altered)
+        except ValueError as error:
+            require(str(error) in ('parcel proof changed','three placed targets or proof changed'),
+                    f'unrelated failure in interaction test: {error}')
+        else:
+            raise ValueError(f'unsafe {q} {field} accepted')
+
     def reward(i=4, hq=False, qty=1, **other):
         return reward_issues(dict(items=[], optionalItems=[dict(itemId=i, count=qty, hq=hq)], **other),
                              {4:False, 5:True})
@@ -489,7 +631,8 @@ def main():
             target.write_text(body,encoding='utf-8',newline='\n')
         else:
             require(target.read_text(encoding='utf-8')==body, f'check {file} before regenerating')
-    print(f"Expansion gap audit OK. {s['total']} quests, {len(s['reviewed'])} trials, "
+    print(f"Expansion gap audit OK. {s['total']} quests, {len(s['reviewedDialogue'])} dialogue, "
+          f"{len(s['conditionalInteractions'])} conditional interactions, "
           f"{sum(map(len,s['oneZone'].values()))} single-zone and {len(s['twoZones'])} two-zone candidates.")
 
 

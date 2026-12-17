@@ -81,6 +81,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     // from the quest operation as an alternative to server-owned town feet.
     internal Func<System.Numerics.Vector3?>? TownPosition { get; init; }
     internal Func<int,string,JsonObject,bool>? ExpansionGate { get; init; }
+    internal Func<int,string?,ExpansionQuestSite?>? ExpansionEmote { get; init; }
     public IQuestDelivery? ArtisanHandIns { get; init; }
     public IJobEventRoute? JobEvents { get; init; }
     private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
@@ -2224,7 +2225,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
 
     // One event item only. Scene metadata describes candidates, not the selected item.
     // Work/e28/live3.md, F34478: six values before the two-value quest tail is removed.
-    private static QuestRules.EventItemReceipt? ReadEventItem(JsonObject m)
+    internal static QuestRules.EventItemReceipt? ReadEventItem(JsonObject m)
     {
         static int Read(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : -1;
         if (m["raw"] is not JsonArray {Count:4} a || Read(a[0])!=1 || Read(a[3])!=0 ||
@@ -2237,8 +2238,16 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
             descriptors.Count is <1 or >2 || descriptors.Any(x=>x is not JsonObject || x["count"]!=null && Read(x["count"])!=1))
             return null;
         var ids=descriptors.Select(x=>Read(x!["eventItemId"])).ToArray();
-        if (Read(m["questId"])==65839 ? !ids.SequenceEqual([2000199,2000238]) : !ids.SequenceEqual([id]))
-            return null;
+        // Both copies of the same descriptor refer to a single event item in these two scenes.
+        // Never add their quantities or accept that shape for any other task.
+        bool matches = Read(m["questId"]) switch
+        {
+            65839 => ids.SequenceEqual([2000199,2000238]),
+            65864 => id==2000368 && ids.SequenceEqual([id,id]),
+            66225 => id==2000520 && ids.SequenceEqual([id,id]),
+            _ => ids.SequenceEqual([id])
+        };
+        if (!matches) return null;
         return new(Read(m["seq"]),id,1);
     }
 
@@ -2781,9 +2790,17 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
         }
         // E25-B: when the front passes the target's ENpcBase id (numeric target; work/e25b/for-A.md R4), every active quest whose current step
         // is a use-emote step for that NPC gets the emote (QuestRules.Emote refuses every other quest; refusals are not logged here)
-        if (!int.TryParse(target, out var npc) || npc <= 0) return null;
         try
         {
+            if (target?.StartsWith("placed:",StringComparison.Ordinal)==true)
+            {
+                if (ExpansionEmote?.Invoke(emote,target) is not { } site) return null;
+                var observed = runs.QuestPlacedEmote(op("expansion-emote"),site,emote);
+                if (!observed.Accepted || observed.Entry is not { } credited) return null;
+                RefreshSpawns();
+                return new { type="quest-update", entry=Entry(credited) };
+            }
+            if (!int.TryParse(target, out var npc) || npc <= 0) return null;
             foreach (var a in runs.GetQuestSnapshot(op("quest-sync")).Active)
             {
                 // No quest-op shortcut: only an observed, targeted emote at the receiver.

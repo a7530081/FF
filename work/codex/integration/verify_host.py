@@ -24,8 +24,8 @@ from dependencies.verify import ARTISAN_INTROS, ARTISAN_HANDINS
 
 DLL = "Reimagined.OriginalFront.dll"
 PRIMARY = SUITE / "integration-main/bin/Reimagined.OriginalFront/release" / DLL
-ALL = """SERVICE_INDEX DUTY DUTY_DIFFICULTY EXPANSION_DUTIES SCENES_NEW QUEST_VARS QUEST_ALLOW_HANDOVER CLASS_CHANGE SOUL_CRYSTALS DOH DOH_INTRO DOH_FIELD CRAFT GATHER REPAIR HOUSING ESTATE SAUCER SAUCER_GAMES SAUCER_CARDS E27_EXPANSION_NPCS E27_HW_398 ADAPT_MAIL ADAPT_MAIL_STORE STORE E27_MARKET TRIBE TREASURE_HUNT E27_CHOCOBO_COMPANION E27_HUNTS E27_LEVES E27_GC COLLECTIONS E27_EMOTES E27_ACHIEVEMENTS E27_RETAINERS E27_GLAMOUR E27_WEATHER_TIME E27_FISHING E27_FATES E27_BLUE_MAGE APPEARANCE CHAPTERS FLIGHT_PROGRESS QUEST_ITEM_RECEIPTS QUEST_REPORT_TRADE""".split()
-EXPANSION = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
+ALL = """SERVICE_INDEX DUTY DUTY_DIFFICULTY EXPANSION_DUTIES SCENES_NEW QUEST_VARS QUEST_ALLOW_HANDOVER CLASS_CHANGE SOUL_CRYSTALS DOH DOH_INTRO DOH_FIELD CRAFT GATHER REPAIR HOUSING ESTATE SAUCER SAUCER_GAMES SAUCER_CARDS E27_EXPANSION_NPCS E27_HW_398 ADAPT_MAIL ADAPT_MAIL_STORE STORE E27_MARKET TRIBE TREASURE_HUNT E27_CHOCOBO_COMPANION E27_HUNTS E27_LEVES E27_GC COLLECTIONS E27_EMOTES E27_ACHIEVEMENTS E27_RETAINERS E27_GLAMOUR E27_WEATHER_TIME E27_FISHING E27_FATES E27_BLUE_MAGE APPEARANCE CHAPTERS FLIGHT_PROGRESS QUEST_ITEM_RECEIPTS QUEST_REPORT_TRADE QUEST_EMOTE""".split()
+EXPANSION = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062, 67122, 67129)
 UNLOCK = (66235, 66957, 68553)
 OPTIONAL_PACKS = ("DRK", "MCH", "AST", "SGE-B", "VPR-B", "SAM", "GNB", "RPR", "DNC", "PCT")
 OPTIONAL = tuple(code.split("-")[0] for code in OPTIONAL_PACKS)
@@ -57,7 +57,16 @@ TERRAIN = {
     "field-invalid": (1, 1, (67149, 99999), ()),
     "field-authorized": (1, 1, (67149,), (67149,)),
 }
-NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN)
+# Dialogue, a receipt and a three-target action can coexist, but the latter two
+# have independent preconditions. No override to an explicitly disabled systems flag.
+INTERACTIONS = {
+    "actions-all": (dict(OF_QUEST_EMOTE="1"), (67125, 67122, 67129)),
+    "actions-no-emote": ({}, (67125, 67122)),
+    "actions-no-seed": (dict(OF_QUEST_VARS_SEED="off", OF_QUEST_EMOTE="1"), (67125, 67129)),
+    "actions-first": (dict(OF_QUEST_VARS_COMPLETE="first", OF_QUEST_EMOTE="1"), (67125, 67122)),
+    "actions-neither": (dict(OF_QUEST_VARS_SEED="off"), (67125,)),
+}
+NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS)
 
 
 def csv(ids):
@@ -67,6 +76,9 @@ def csv(ids):
 def settings(name):
     if name == "disabled":
         return {}
+    if name in INTERACTIONS:
+        return dict(OF_LOCAL_SERVICES="systems", OF_E27_EXPANSION_NPCS="1",
+                    OF_EXPANSION_QUEST_TRIAL="67125,67122,67129", **INTERACTIONS[name][0])
     if name in TERRAIN:
         terrain, npcs, requested, _ = TERRAIN[name]
         return dict(OF_LOCAL_SERVICES="systems", OF_E27_HW_398=str(terrain), OF_E27_EXPANSION_NPCS=str(npcs),
@@ -121,7 +133,7 @@ def validate(name, result):
                 and row["soulCrystalItemId"] > 0, "missing job evidence " + job)
         if job in ("DRK", "MCH", "AST"):
             require(row["requiredLevel"] == 50 and row["startingLevel"] == 30, "job level mixup " + job)
-    system_mode = name == "systems" or name in STACKED or name in DELIVERY or name in JOB_TRIALS or name in TERRAIN
+    system_mode = name == "systems" or name in STACKED or name in DELIVERY or name in JOB_TRIALS or name in TERRAIN or name in INTERACTIONS
     expected_switches = list(local_services.SYSTEMS) if system_mode else []
     require(result["serviceProfile"] == expected_switches, "service profile drift")
     require(result["terrain398"] == (name in ("combined", "field-authorized")), "unrequested or missing field 398")
@@ -196,11 +208,14 @@ def validate(name, result):
             require(checks[route]["accepted"] is False and checks[route]["reason"] == REJECTIONS.get(route) and route in REJECTIONS,
                     "operation check " + route)
         extra = set(EXPANSION + UNLOCK) if name == "combined" else set()
+        if name in INTERACTIONS:
+            extra.update(INTERACTIONS[name][1])
+            require(result["chapterRegistered"] == 143 + len(extra), "chapter interaction registration")
         if name in TERRAIN:
             extra.update(TERRAIN[name][3])
             require(result["chapterRegistered"] == 143 + len(extra), "chapter field registration")
         if name == "combined":
-            require(result["chapterRegistered"] == 155, "combined chapter count")
+            require(result["chapterRegistered"] == 143 + len(EXPANSION), "combined chapter count")
         if name == "job-brd":
             extra.update(JOB_TRIALS[name])
         if name in STACKED:
@@ -212,7 +227,8 @@ def validate(name, result):
         require(state["artisanDelivery"] == bool(approved), "hand-in host mismatch")
         require(state["questDefinitions"] == 189 + len(trial_ids), "unexpected loaded definitions")
         if system_mode:
-            requested = set(TERRAIN[name][3]) if name in TERRAIN else set()
+            requested = set(TERRAIN[name][3]) if name in TERRAIN else (
+                set(INTERACTIONS[name][1]) if name in INTERACTIONS else set())
             require(trial_ids.intersection(EXPANSION + UNLOCK) == requested, "trial leaked into service preset")
     elif name == "disabled":
         for key in ("duty", "difficultyChecks", "expansionDutyChecks", "estate", "saucer", "repair", "gathering", "crafting", "soulChange", "store", "market", "mail"):

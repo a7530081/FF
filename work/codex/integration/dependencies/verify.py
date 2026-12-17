@@ -74,7 +74,8 @@ PLACEMENT_TRIALS = (
     ("e28-xdef-hw-4", 67778),
 )
 TERRAIN_TRIALS = (("e28-xdef-hw-1", 67149),)
-EXPANSION_TRIALS = (*V1_TRIALS, *PLACEMENT_TRIALS, *TERRAIN_TRIALS)
+INTERACTION_TRIALS = (("e28-xdef-hw-1", 67122), ("e28-xdef-hw-1", 67129))
+EXPANSION_TRIALS = (*V1_TRIALS, *PLACEMENT_TRIALS, *TERRAIN_TRIALS, *INTERACTION_TRIALS)
 UNLOCK_TRIALS = (("e27-side-north", 66957), ("e27-side-thanalan", 68553), ("e27-side-thanalan", 66235))
 ARTISAN_INTROS = (
     65720, 65674, 65721, 65827, 65722, 65809, 65723, 66144, 65724, 65641, 65725,
@@ -257,8 +258,9 @@ def table(profile=PROFILE):
         # Check the reviewed overlay against the existing served index. The
         # host alone checks real collision, markers and Stand in both directions.
         groups["field-398"] = client("npcs/398 e27-xter-hw/served-expected")
-        groups["expansion-quests"].extend(trials(TERRAIN_TRIALS, "msq/quests"))
-        groups["expansion-quests"].append("data/story/scenes/67149.json")
+        more_routes = (*TERRAIN_TRIALS, *INTERACTION_TRIALS)
+        groups["expansion-quests"].extend(trials(more_routes, "msq/quests"))
+        groups["expansion-quests"].extend(paths("data/story/scenes", (qid for _, qid in more_routes)))
         groups["duty-stats"] = client("trait-damage items/starter-and-progression")
         groups["fates"] = client("""
             e27-fate-1/register e27-fate-1/fates e27-fate-2/register e27-fate-2/fates

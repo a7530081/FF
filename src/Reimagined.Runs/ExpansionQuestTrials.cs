@@ -22,10 +22,12 @@ public sealed class ExpansionQuestTrials
     private ExpansionQuestTrials(QuestCatalog catalog) => Catalog = catalog;
 
     // LF-normalized UTF-8. Each row seals XDEF, scene dispatch and the MSQ reward/requirement sheet together.
-    private const string Manifest = "4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17";
+    private const string Manifest = "9822a7b324960f9485707474524c584a16f88fc3d547a10078cfbedd3c1ee729";
     private const string Experience = "0c2c615a1dca4071953f3da572a5c97d18d49285fe183d4d2fc7f92b05883398";
     private static readonly IReadOnlyDictionary<int,string> Reviewed = new Dictionary<int,string>
     {
+        [67122] = "d019f9335735cd2b19426ed2cb181bb01bf398ae8985d5e00727a38572c54353",
+        [67129] = "2f024e2e9ecaed490cfaece7b59f6b639e966847dedc6cc6f9131616c15e83b0",
         [67125] = "dba5b09854cf43752675b0d78d58706ad2e9f4dc746c1b81829896bf6f98e3ce",
         [67127] = "b4cb13cdcb0c8bac7ea03b910363c7e2543ac2f6beee31f0276c7093a7636332",
         [67132] = "17ee1839f0a6a9b593285619af1941728d21fee42cdf64e34d3ab2667c835eee",
@@ -126,6 +128,13 @@ public sealed class ExpansionQuestTrials
         var scenes = Read(Path.Combine(folder,"scenes",file));
         var source = Read(Path.Combine(data,"story","msq","quests",file));
         Verify(Reviewed[id], xdef, scenes, source);
+        if (id is 67122 or 67129)
+        {
+            Require(ExpansionInteractions.Configured(id), "interaction switches unavailable");
+            Verify(id==67122 ? "fcd04cf0a4a4328baca1167c548c69dd45415a9825762462f6c78d04df1eec57"
+                             : "cdaab3b6e646570db89c5a35bf114e45e436cbf698b3e6eec5f9c5637f454d05",
+                Read(Path.Combine(data,"story","scenes",file)));
+        }
         if (id==67149)
             Verify("8d15dc221bcc86e75aa3ae1aaed13e13e6aeeb9a97fb4e1249114ccef06ca1f0",
                 Read(Path.Combine(data,"story","scenes",file)));
@@ -146,7 +155,12 @@ public sealed class ExpansionQuestTrials
             req.GetProperty("classJobCategory").GetProperty("id").GetInt32() == 142 &&
             previous.Length == 1 && req.GetProperty("previousQuests").EnumerateArray().Single().GetProperty("id").GetInt32() == previous[0] &&
             req.GetProperty("previousQuestJoinMeaning").GetString() == "all" &&
-            capabilities.All(c=>c=="cutscene") &&
+            (id switch
+            {
+                67122 => capabilities is ["hand-over"],
+                67129 => capabilities is ["emote"],
+                _ => capabilities.All(c=>c=="cutscene")
+            }) &&
             (id == 67178 ? x.GetProperty("missing").GetArrayLength() == 0 : x.GetProperty("definition").GetProperty("complete").GetBoolean()),
             "incomplete definition");
         var steps = new List<QuestStepDef>();
@@ -163,12 +177,31 @@ public sealed class ExpansionQuestTrials
                     $"territory {site.Territory} requires OF_E27_EXPANSION_NPCS=1");
             ValidateNpc(client, id, level, site);
             sites.Add(site);
-            steps.Add(new(site.Seq,site.Op=="complete" ? "report" : site.Op,[site.Npc],[]));
+        }
+        if (id==67122)
+            Require(sites is [{Seq:0,Op:"accept",Scenes:[0,1]}, {Seq:1,Op:"hand-over",Npc:1011903,Instance:5789834,Scenes:[2,3]},
+                    {Seq:255,Op:"complete",Scenes:[5]}] && sites.All(s=>s.Territory==397), "unreviewed trade sites");
+        else if (id==67129)
+            Require(sites is [{Seq:0,Op:"accept",Scenes:[0,1]},_,_,_,{Seq:255,Op:"complete",Scenes:[13]}] &&
+                sites.All(s=>s.Territory==401) && sites.Skip(1).Take(3).All(ExpansionInteractions.Matches),
+                "unreviewed emote sites");
+        else
+            Require(sites.Count>=2 && sites[0] is {Seq:0,Op:"accept"} && sites[^1] is {Seq:255,Op:"complete"} &&
+                sites.Skip(1).SkipLast(1).Select((s,i)=>s.Seq==i+1 && s.Op=="talk").All(v=>v),
+                "unsupported conversation sequence");
+
+        // Three distinct placements can satisfy a single objective, never three parallel steps.
+        foreach (var group in sites.GroupBy(s=>s.Seq))
+        {
+            var site = group.First();
+            if (id==67129 && site.Seq==1)
+                steps.Add(new(1,"use-emote",group.Select(s=>s.Npc).ToArray(),[])
+                    { Qty=3, EmoteIds=[30], TodoCounter="UI8AH" });
+            else
+                steps.Add(new(site.Seq,site.Op switch { "complete"=>"report","hand-over"=>"deliver-item",_=>site.Op },
+                    [site.Npc],[]));
         }
 
-        Require(sites.Count>=2 && sites[0] is {Seq:0,Op:"accept"} && sites[^1] is {Seq:255,Op:"complete"} &&
-            sites.Skip(1).SkipLast(1).Select((site,i)=>site.Seq==i+1 && site.Op=="talk").All(v=>v),
-            "unsupported conversation sequence");
         var rewards = row.GetProperty("rewards");
         QuestRewardItemDef[] Prizes(string name) => rewards.GetProperty(name).EnumerateArray().Select(r =>
         {
@@ -184,8 +217,10 @@ public sealed class ExpansionQuestTrials
         var def = new QuestDef(id, x.GetProperty("name").GetString()!, level, req.GetProperty("classJobCategory").GetProperty("name").GetString()!,
             0,previous,"all",sites[0].Npc,sites[^1].Npc,steps,reward)
         {
-            IsTrial = true, Capabilities = capabilities, IssuerTerritory = sites[0].Territory, ReceiverTerritory = sites[^1].Territory
+            IsTrial = true, Capabilities = capabilities, Vars = ExpansionInteractions.Variables(id),
+            IssuerTerritory = sites[0].Territory, ReceiverTerritory = sites[^1].Territory
         };
+        if (id is 67122 or 67129) Require(ExpansionInteractions.Ready(def), "unverified interaction rules");
         return new(def,sites);
     }
 
@@ -205,6 +240,8 @@ public sealed class ExpansionQuestTrials
             {
                 "accept" => role is "issuer" or "issuer+target",
                 "talk" => role is "involved" or "target",
+                "hand-over" when id==67122 => role=="involved",
+                "emote" when id==67129 => role is "involved" or "target",
                 "complete" => role is "target" or "issuer+target",
                 _ => false
             }), $"NPC handler {site.Instance} mismatch");

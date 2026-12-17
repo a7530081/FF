@@ -342,6 +342,11 @@ public sealed partial class Bridge : IDisposable
                     () => tick,
                     () => !fields.Present(CharacterId) ? (float)townFacing :
                         fields.View(Career(), tick) is { } v ? (float)v.Self.Facing : null),
+                ExpansionEmote = (emote, target) =>
+                {
+                    var feet = StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null);
+                    return expansion.EmoteTarget(emote, target, territory, feet, () => runs.GetQuestSnapshot(Op("quest-sync")));
+                },
                 ExpansionGate = (q, action, m) =>
                 {
                     if (!expansion.Contains(q) && !unlock.Contains(q) && !artisan.Contains(q)) return true;

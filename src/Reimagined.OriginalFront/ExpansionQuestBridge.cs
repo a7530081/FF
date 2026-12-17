@@ -26,19 +26,46 @@ internal sealed class ExpansionQuestBridge
 
     internal bool Contains(int id) => protectedIds.Contains(id);
 
+    // This is reached only from the targeted emote path. A dialogue or quest-op can never supply it.
+    internal ExpansionQuestSite? EmoteTarget(int emote, string? target, int territory, Vector3? feet,
+        Func<QuestSnapshot> readSnapshot)
+    {
+        const int id = 67129;
+        if (emote!=30 || target is not {Length:22} || territory!=401 || feet is not {} current ||
+            !trials.Routes.TryGetValue(id,out var route) || !trials.Catalog.ServedFor(route.Definition,"emote"))
+            return null;
+        var site = route.Sites.SingleOrDefault(s=>s.Seq==1 && s.Op=="emote" &&
+            target==$"placed:{s.Npc}:{s.Instance}" && s.Territory==territory);
+        if (site==null || !(Vector3.DistanceSquared(site.Position,current)<=36f)) return null;
+        var q = route.Definition;
+        var state = readSnapshot();
+        if (state.Level<q.Level || !items.CategoryAllows(142,state.Job) || state.Completed.Contains(id) ||
+            !q.Previous.All(state.Completed.Contains) || state.Active.Where(e=>e.Quest==id).ToArray() is not [{Seq:1}])
+            return null;
+        return site;
+    }
+
     internal bool Allow(int id,string op,JsonObject m,int territory,Vector3? feet,Func<QuestSnapshot> readSnapshot)
     {
         // Test-aid grants must never open a route via the preceding quest. Ordinary gameplay on a
         // separately implemented prerequisite is still handled by that quest's original rules.
         if (op=="grant") return !Contains(id);
         if (!trials.Routes.TryGetValue(id,out var route)) return true;
-        if (feet is not {} current || op is not ("accept" or "talk" or "complete")) return false;
+        bool delivering = id==67122 && op=="hand-over";
+        if (feet is not {} current || !delivering && op is not ("accept" or "talk" or "complete")) return false;
+        if (id is 67122 or 67129 && !trials.Catalog.ServedFor(route.Definition,id==67122 ? "hand-over" : "emote"))
+            return false;
+        if (delivering)
+        {
+            if (QuestHost.ReadEventItem(m) is not { Seq:1, Item:2001573, Quantity:1 }) return false;
+        }
+        else if (m["items"]!=null || m["raw"]!=null) return false;
 
         static bool Integer(JsonNode? value, int expected) =>
             value is JsonValue scalar && scalar.TryGetValue<int>(out int actual) && actual==expected;
         if (!Integer(m["questId"],id) || !Integer(m["result"],1) ||
             m["cancelled"] is {} cancel && (cancel is not JsonValue flag || !flag.TryGetValue<bool>(out var b) || b) ||
-            m["items"]!=null || m["token"]!=null || m["scenes"] is not JsonArray played ||
+            m["token"]!=null || m["scenes"] is not JsonArray played ||
             m["seq"] is not JsonValue number || !number.TryGetValue<int>(out int seq)) return false;
         foreach (var key in new[] {"action","emote","eobj","eventAction","eventItem","questBattleId","cfcId"})
             if (m[key]!=null && !Integer(m[key],0)) return false;

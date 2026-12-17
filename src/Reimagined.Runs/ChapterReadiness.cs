@@ -22,7 +22,7 @@ public sealed record ChapterOverview(int Total, int Registered, int Completed, i
 /// </summary>
 public sealed class ChapterReadiness
 {
-    public const string IndexHash = "cd45a78741a100a70ab1521637a9dcfcec4beaa50f6c2845802ed81f9b873a9b";
+    public const string IndexHash = "d78f5d3a5bb2fadba9ec6951e5a5cdeea4482c68cc8af5c834173913a819d384";
     private static readonly string[] Versions = ["2.0", "2.x", "3.x", "4.x", "5.x", "6.x", "7.0-7.3"];
     private static readonly int[] Sizes = [218, 80, 138, 162, 157, 155, 125];
 

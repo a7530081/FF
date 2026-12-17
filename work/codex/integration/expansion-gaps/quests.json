@@ -1,24 +1,26 @@
 {
-  "schema": 1,
+  "schema": 2,
   "total": 737,
   "versions": {
     "3.x": {
       "total": 138,
-      "trial": 8,
+      "dialogue": 8,
+      "interactions": 2,
       "excluded": 4,
-      "unregistered": 126,
+      "unregistered": 124,
       "simple": 10,
       "oneZone": 0,
       "twoZones": 0,
       "priority": [
-        67892,
-        67122,
-        67129
+        67128,
+        67121,
+        67892
       ]
     },
     "4.x": {
       "total": 162,
-      "trial": 0,
+      "dialogue": 0,
+      "interactions": 0,
       "excluded": 0,
       "unregistered": 162,
       "simple": 22,
@@ -32,7 +34,8 @@
     },
     "5.x": {
       "total": 157,
-      "trial": 3,
+      "dialogue": 3,
+      "interactions": 0,
       "excluded": 0,
       "unregistered": 154,
       "simple": 11,
@@ -46,7 +49,8 @@
     },
     "6.x": {
       "total": 155,
-      "trial": 1,
+      "dialogue": 1,
+      "interactions": 0,
       "excluded": 0,
       "unregistered": 154,
       "simple": 8,
@@ -60,7 +64,8 @@
     },
     "7.0–7.3": {
       "total": 125,
-      "trial": 0,
+      "dialogue": 0,
+      "interactions": 0,
       "excluded": 0,
       "unregistered": 125,
       "simple": 12,
@@ -73,7 +78,7 @@
       ]
     }
   },
-  "reviewed": [
+  "reviewedDialogue": [
     67125,
     67127,
     67132,
@@ -87,6 +92,10 @@
     69550,
     70062
   ],
+  "conditionalInteractions": [
+    67122,
+    67129
+  ],
   "excluded": [
     67116,
     67117,
@@ -96,13 +105,13 @@
   "dispatchFiles": 703,
   "broadScreen": 63,
   "flags": {
-    "action": 20,
+    "action": 19,
     "attune": 1,
     "battle": 52,
     "combat": 119,
     "current-reward": 34,
     "definition": 611,
-    "delivery": 114,
+    "delivery": 113,
     "dispatch-file": 34,
     "duty": 65,
     "host-hold": 4,
@@ -509,8 +518,6 @@
     ]
   },
   "noZoneOneFlag": [
-    67122,
-    67129,
     67783
   ],
   "links": {
@@ -541,16 +548,16 @@
     {"id":67118,"lane":"hw-1","previous":[67117],"status":"excluded","route":"planner-rejected","zones":[418,433],"missing":[],"flags":["host-hold","scene"],"details":["2:roles=cutscene"],"capabilities":["cutscene"],"types":["accept","talk","talk","report"],"openKinds":{},"next":[67119,67126],"adjacentTrials":{"before":[],"after":[]}},
     {"id":67119,"lane":"hw-1","previous":[67118],"status":"excluded","route":"not-applicable","zones":[397,418,433],"missing":[],"flags":["host-hold","location","scene","secondary","transition","unknown-step"],"details":[],"capabilities":["cutscene","scene-zone-move"],"types":["accept","talk","unknown","talk","report"],"openKinds":{},"next":[67120],"adjacentTrials":{"before":[],"after":[]}},
     {"id":67120,"lane":"hw-1","previous":[67119],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["combat","definition","location","npc-binding","object","scene","secondary"],"details":["1@5787491:placement-role"],"capabilities":["eobj-interact","event-enemies"],"types":["accept","talk","kill","report"],"openKinds":{"eobj-not-placed":3,"scene-pin-open":1},"next":[67121],"adjacentTrials":{"before":[],"after":[]}},
-    {"id":67121,"lane":"hw-1","previous":[67120],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["combat","delivery","location","npc-binding"],"details":["1@5787644:placement-role"],"capabilities":["event-enemies","hand-over"],"types":["accept","talk","kill","report"],"openKinds":{},"next":[67122],"adjacentTrials":{"before":[],"after":[]}},
-    {"id":67122,"lane":"hw-1","previous":[67121],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["delivery"],"details":[],"capabilities":["hand-over"],"types":["accept","deliver-item","report"],"openKinds":{},"next":[67123],"adjacentTrials":{"before":[],"after":[]}},
-    {"id":67123,"lane":"hw-1","previous":[67122],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["combat","definition","location"],"details":[],"capabilities":["event-enemies"],"types":["accept","talk","talk","talk","kill","report"],"openKinds":{"kill-name-open":3},"next":[67124],"adjacentTrials":{"before":[],"after":[]}},
+    {"id":67121,"lane":"hw-1","previous":[67120],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["combat","delivery","location","npc-binding"],"details":["1@5787644:placement-role"],"capabilities":["event-enemies","hand-over"],"types":["accept","talk","kill","report"],"openKinds":{},"fieldEvidence":{"territory":397,"group":"397.ambient.3471.4803","basis":"observation-cluster","observations":40,"instances":[2039700483,2039700484,2039700485,2039700486,2039700487,2039700488,2039700489,2039700490,2039700491,2039700492,2039700493,2039700494,2039700495,2039700496],"reportedOfflineLoaded":14,"runtimeReady":false,"questIntegrated":false,"reference":"../supply-field/README.md"},"next":[67122],"adjacentTrials":{"before":[],"after":[67122]}},
+    {"id":67122,"lane":"hw-1","previous":[67121],"status":"conditional-interaction","route":"interaction-checked","zones":[397],"missing":[],"flags":[],"details":[],"capabilities":["hand-over"],"types":["accept","deliver-item","report"],"openKinds":{},"interaction":{"kind":"hand-over","previous":67121,"territory":397,"seq":1,"scenes":[2,3],"npc":1011903,"instance":5789834,"item":2001573,"count":1,"reportProof":true,"gates":["OF_SCENES_NEW=1","OF_E27_EXPANSION_NPCS=1","OF_QUEST_VARS=1","OF_EXPANSION_QUEST_TRIAL=67122","OF_QUEST_ITEM_RECEIPTS=1","OF_QUEST_ALLOW_HANDOVER=1","OF_QUEST_VARS_SEED!=off"],"prerequisiteStatus":"unregistered"},"next":[67123],"adjacentTrials":{"before":[],"after":[]}},
+    {"id":67123,"lane":"hw-1","previous":[67122],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["combat","definition","location"],"details":[],"capabilities":["event-enemies"],"types":["accept","talk","talk","talk","kill","report"],"openKinds":{"kill-name-open":3},"next":[67124],"adjacentTrials":{"before":[67122],"after":[]}},
     {"id":67124,"lane":"hw-1","previous":[67123],"status":"unregistered","route":"not-applicable","zones":[397],"missing":[],"flags":["battle","definition","location","object","scene","transition"],"details":[],"capabilities":["cutscene","eobj-interact","quest-battle","scene-zone-move"],"types":["accept","interact-eobj","quest-battle","report"],"openKinds":{"eobj-not-placed":1,"scene-pin-open":1},"next":[67125],"adjacentTrials":{"before":[],"after":[67125]}},
     {"id":67125,"lane":"hw-1","previous":[67124],"status":"reviewed-trial","route":"shape-checked","zones":[397,433],"missing":[],"flags":[],"details":[],"capabilities":[],"types":["accept","talk","report"],"openKinds":{},"next":[67133],"adjacentTrials":{"before":[],"after":[]}},
     {"id":67126,"lane":"hw-1","previous":[67118],"status":"unregistered","route":"not-applicable","zones":[401,419,433],"missing":[],"flags":["location","scene","secondary","transition","unknown-step"],"details":[],"capabilities":["cutscene","scene-zone-move"],"types":["accept","talk","unknown","talk","report"],"openKinds":{},"next":[67127],"adjacentTrials":{"before":[],"after":[67127]}},
     {"id":67127,"lane":"hw-1","previous":[67126],"status":"reviewed-trial","route":"shape-checked","zones":[401],"missing":[],"flags":[],"details":[],"capabilities":[],"types":["accept","talk","talk","report"],"openKinds":{},"next":[67128],"adjacentTrials":{"before":[],"after":[]}},
-    {"id":67128,"lane":"hw-1","previous":[67127],"status":"unregistered","route":"not-applicable","zones":[401],"missing":[],"flags":["combat","definition","npc-binding","object","secondary"],"details":["1@5814139:placement-role"],"capabilities":["eobj-interact","event-enemies"],"types":["accept","talk","kill","report"],"openKinds":{"eobj-not-placed":2,"kill-name-open":3},"next":[67129],"adjacentTrials":{"before":[67127],"after":[]}},
-    {"id":67129,"lane":"hw-1","previous":[67128],"status":"unregistered","route":"not-applicable","zones":[401],"missing":[],"flags":["action"],"details":[],"capabilities":["emote"],"types":["accept","use-emote","report"],"openKinds":{},"next":[67130],"adjacentTrials":{"before":[],"after":[]}},
-    {"id":67130,"lane":"hw-1","previous":[67129],"status":"unregistered","route":"not-applicable","zones":[401],"missing":[],"flags":["definition","delivery","location","object","scene"],"details":[],"capabilities":["eobj-interact","hand-over"],"types":["accept","talk","talk","talk","interact-eobj","report"],"openKinds":{"eobj-not-placed":1},"next":[67131],"adjacentTrials":{"before":[],"after":[]}},
+    {"id":67128,"lane":"hw-1","previous":[67127],"status":"unregistered","route":"not-applicable","zones":[401],"missing":[],"flags":["combat","definition","npc-binding","object","secondary"],"details":["1@5814139:placement-role"],"capabilities":["eobj-interact","event-enemies"],"types":["accept","talk","kill","report"],"openKinds":{"eobj-not-placed":2,"kill-name-open":3},"next":[67129],"adjacentTrials":{"before":[67127],"after":[67129]}},
+    {"id":67129,"lane":"hw-1","previous":[67128],"status":"conditional-interaction","route":"interaction-checked","zones":[401],"missing":[],"flags":[],"details":[],"capabilities":["emote"],"types":["accept","use-emote","report"],"openKinds":{},"interaction":{"kind":"emote","previous":67128,"territory":401,"seq":1,"emote":30,"reportProof":true,"targets":[{"npc":1013498,"instance":5885258},{"npc":1012359,"instance":5857497},{"npc":1012360,"instance":5857501}],"gates":["OF_SCENES_NEW=1","OF_E27_EXPANSION_NPCS=1","OF_QUEST_VARS=1","OF_EXPANSION_QUEST_TRIAL=67129","OF_QUEST_EMOTE=1","OF_QUEST_VARS_COMPLETE!=first"],"prerequisiteStatus":"unregistered"},"next":[67130],"adjacentTrials":{"before":[],"after":[]}},
+    {"id":67130,"lane":"hw-1","previous":[67129],"status":"unregistered","route":"not-applicable","zones":[401],"missing":[],"flags":["definition","delivery","location","object","scene"],"details":[],"capabilities":["eobj-interact","hand-over"],"types":["accept","talk","talk","talk","interact-eobj","report"],"openKinds":{"eobj-not-placed":1},"next":[67131],"adjacentTrials":{"before":[67129],"after":[]}},
     {"id":67131,"lane":"hw-1","previous":[67130],"status":"unregistered","route":"not-applicable","zones":[401],"missing":[],"flags":["battle","definition","location","object","scene","transition"],"details":[],"capabilities":["cutscene","eobj-interact","quest-battle","scene-zone-move"],"types":["accept","interact-eobj","interact-eobj","talk","quest-battle","report"],"openKinds":{"eobj-not-placed":2,"scene-pin-open":2},"next":[67132],"adjacentTrials":{"before":[],"after":[67132]}},
     {"id":67132,"lane":"hw-1","previous":[67131],"status":"reviewed-trial","route":"shape-checked","zones":[401,419,433],"missing":[],"flags":[],"details":[],"capabilities":[],"types":["accept","talk","talk","report"],"openKinds":{},"next":[67133],"adjacentTrials":{"before":[],"after":[]}},
     {"id":67133,"lane":"hw-1","previous":[67125,67132],"status":"unregistered","route":"not-applicable","zones":[418,419,433],"missing":[],"flags":["battle","definition","npc-binding","requirements","scene","special-reward"],"details":["3@5853398:placement-role"],"capabilities":["cutscene","quest-battle"],"types":["accept","talk","talk","talk","report"],"openKinds":{"scene-pin-open":3},"next":[67134],"adjacentTrials":{"before":[67125,67132],"after":[]}},

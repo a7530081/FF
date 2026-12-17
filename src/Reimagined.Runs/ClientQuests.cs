@@ -183,6 +183,7 @@ public sealed class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        q.Id==67129 && capability=="emote" || q.Id==67122 && capability=="hand-over" ? ExpansionInteractions.Ready(q) :
         capability is "instance-duty" or "eobj-interact" && q.Id==69421 && q.IsTrial ? QuestRules.ThunderReady(q) :
         capability=="eobj-interact" && q.Id is >=65957 and <=65960 && q.IsTrial ? QuestRules.ForkReady(q) :
         capability=="eobj-interact" && q.Id==65962 && q.IsTrial ? QuestRules.BanquetReady(q) :
@@ -578,6 +579,9 @@ public sealed class QuestProgress
     // Old acknowledgements only record an NPC. Do not reuse them as item evidence.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int VerifiedReportItem { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ExpansionStepProof? ExpansionReceipt { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? ManorRun { get; set; }
@@ -1239,7 +1243,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             ReportEmoteConfirmed = p.ReportEmoteConfirmed,
             ReportTradeConfirmed = questId==66003 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1002631)==true
                 ? 1002631 : questId==65938 && p.Seq==255 && TradeMulti.On && p.Credited?.Contains(1003244)==true
-                ? 1003244 : questId is 66225 or 66226 && ReportTrades && p.Seq==255 && p.ReportTradeConfirmed==1000972
+                ? 1003244 : questId is 66225 or 66226 && ReportTrades && p.Seq==255 && p.ReportTradeConfirmed==1000972 &&
+                  (questId!=66225 || !RequiresEventItem(questId) ||
+                      p.VerifiedReportItem==2000520 && p.Counters.GetValueOrDefault("UI8BH")==1)
                 ? 1000972 : (questId==65610 && RunService.StrikeEnabled || questId==66898 && p.UndergroundLetter || questId==66894 && RunService.ScoutsEnabled || questId==66335 && RunService.JoinEnabled || questId==66336 && RunService.ManorEnabled ||
                 questId is 66292 or 66310 && RunService.BeaconEnabled ||
                 questId==66280 && RunService.SylphLetterEnabled || questId==66323 && RunService.FloatingEnabled || questId==66312 && p.AmbushLetter || questId==66279 && p.TotoGift || questId is 69397 or 66273 && WineOn || questId==69396 && KeepsakeOn || questId==65808 && ExchangeOn || questId==66246 && RunService.MilkrootEnabled || questId==66251 && ContactEnabled ||
@@ -1264,6 +1270,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
+        if (q.Id is 67122 or 67129 && !ExpansionInteractions.Ready(q)) return "expansion-interaction-disabled";
         if (RequiresEventItem(q.Id) && !EventItemRouteReady(q)) return "event-item-route-disabled";
         if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
         if (q.Id is >=65957 and <=65960 && q.IsTrial && !ForkReady(q)) return "fork-unavailable";
@@ -1855,6 +1862,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     /// (records emoteIds; Lua static). Qty &gt; 1 (e.g. 69393: three NPCs) needs that many distinct NPCs.</summary>
     public (bool Ok, string? Reason, QuestEntry? Entry) Emote(ClientQuestLog log, QuestDef q, int npc, int emote)
     {
+        if (q.Id==67129) return (false,"verified-placement-required",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
         if (q.Id==66979)
@@ -2641,10 +2649,10 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     // Narrow scope: only direct NpcTrade calls with one literal event item.
     // Ordinary inventory deliveries still require an authoritative stack selection.
     public readonly record struct EventItemReceipt(int Seq, int Item, int Quantity);
-    public static bool RequiresEventItem(int id) =>
-        (id is 65839 or 65916 or 65982) && Environment.GetEnvironmentVariable("OF_QUEST_ITEM_RECEIPTS") == "1";
+    public static bool RequiresEventItem(int id) => id==67122 ||
+        (id is 65839 or 65916 or 65982 or 65864 or 66225) && Environment.GetEnvironmentVariable("OF_QUEST_ITEM_RECEIPTS") == "1";
 
-    private static bool EventItemRouteReady(QuestDef q) =>
+    private static bool EventItemRouteReady(QuestDef q) => q.Id==67122 ? ExpansionInteractions.Ready(q) :
         QuestVars.On && QuestVars.SeedOn && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
         Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1" &&
         (q.Id==65839 || ReportTrades) && q.Trade==null &&
@@ -2654,9 +2662,11 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         string? counter = (q.Id,p.Seq,npc,item) switch
         {
-            (65839,1,1001455,2000199) or (65916,1,1001280,2000186) or (65982,255,1000100,2000240) => "UI8BH",
+            (65839,1,1001455,2000199) or (65916,1,1001280,2000186) or (65982,255,1000100,2000240) or
+            (65864,255,1002061,2000368) or (66225,255,1000972,2000520) => "UI8BH",
             (65839,255,1001541,2000238) or (65916,2,1000483,2000187) => "UI8BL",
             (65916,255,1000741,2000188) => "UI8CH",
+            (67122,1,1011903,2001573) => "UI8BH",
             _ => null
         };
         var stage = q.Step(p.Seq);
@@ -2680,6 +2690,14 @@ public sealed partial class QuestRules(QuestCatalog catalog)
             if (!EventItemRouteReady(q) || receipt is not { Quantity:1 } proof || proof.Seq!=p.Seq ||
                 eventItem!=0 || !HasEventItem(q,p,npc,proof.Item))
                 return (false,"event-item-proof-required",null);
+            if (q.Id==67122)
+            {
+                if (p.ExpansionReceipt!=null || p.Counters.GetValueOrDefault("UI8AL")!=0)
+                    return (false,"inconsistent-delivery",null);
+                Advance(q,p);
+                p.ExpansionReceipt = new(q.Id,proof.Seq,proof.Item,[npc]);
+                return (true,null,View(q.Id,p));
+            }
             if (p.Seq==255)
             {
                 // Keep the item until reward settlement. A retry certifies the same transfer.
@@ -3210,7 +3228,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id==66992 && (!Duel89.Ready(q) || !p.Duel89Won || npc!=1009021)) return "duel-required";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
-        if (RequiresEventItem(q.Id) && (!EventItemRouteReady(q) || p.Seq!=255 ||
+        if (q.Id is 67122 or 67129 && !ExpansionInteractions.CanReport(q,p,npc)) return "expansion-proof-required";
+        if (q.Id!=67122 && RequiresEventItem(q.Id) && (!EventItemRouteReady(q) || p.Seq!=255 ||
             p.ReportTradeConfirmed!=npc || !HasEventItem(q,p,npc,p.VerifiedReportItem))) return "trade-first";
         if (q.Id==66292 && q.IsTrial && (!RunService.BeaconReady(q) || npc!=1006196 ||
             !RunService.BeaconRecovered(p) || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0))

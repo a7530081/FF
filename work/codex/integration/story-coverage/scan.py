@@ -187,6 +187,14 @@ def reviewed(lanes, program):
         clip = signature(DATA / f'story/scenes/{i}.json')
         require(i in routes and re.search(rf'if \(id=={i}\)\s+Verify\("{clip}"', source),
                 f'Native scene seal changed {i}')
+    selected = re.search(r'Verify\(id==67122\s*\?\s*"([0-9a-f]{64})"\s*:\s*"([0-9a-f]{64})"', source)
+    scripts = tuple(signature(DATA / f'story/scenes/{i}.json') for i in (67122, 67129))
+    require(selected and selected.groups() == scripts, 'Action scene seals changed')
+    # Preserve all original dialogue-only plans, including field 398.
+    dialogue = dict(schema=1, quests=[r for i, r in routes.items() if i not in (67122, 67129)])
+    old = json.dumps(dialogue, indent=2, ensure_ascii=False) + '\n'
+    require(hashlib.sha256(old.encode()).hexdigest() == '4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17',
+            'Review the existing twelve conversation routes')
     return routes
 
 
@@ -249,7 +257,7 @@ def screen(simple, scenes, lanes, routes, banned):
     served = {r['territoryId'] for r in territories.values() if isinstance(r.get('served'), str)}
     trial_zones = terrain_trials(territories, routes)
     items = {r['id']: r.get('canHq', False) for r in doc(CLIENT / 'items/items.json')['rows']}
-    # Both modules are data-only at import. Never call apply(), ids() or any runner.
+    # Both modules are data-only at import. Never call apply() or any runner.
     planner = read_module(EXP / 'verify_plans.py')
     frontend = read_module(PY / 'expansion_quests.py')
     require(npc_gated(routes) == frontend._PLACEMENT_ROUTES, 'Check client NPC switches')
@@ -285,7 +293,134 @@ def screen(simple, scenes, lanes, routes, banned):
                 checks[i] = 'item'
             else:
                 checks[i] = 'match'
-    return checks, zone_gaps, trial_zones
+    return checks, zone_gaps, trial_zones, served, items
+
+
+def duty_regression(banned):
+    """Only static cross-checks. An offline result contract is not proof of admission."""
+    front = read(PY / 'quest_trial.py')
+    host = read(HOST / 'QuestTrial.cs')
+    skip = re.search(r'_OFFLINE_DUTIES\s*=\s*frozenset\((\([0-9, ]+\))\)', front)
+    require(skip and set(ast.literal_eval(skip[1])) == {65902, 65905} and
+            'int(x) not in _OFFLINE_DUTIES' in front and {65902, 65905, 65620} <= banned,
+            'Review offline duty exclusions on both sides')
+    require(front.count('if qid==65620:') == 1 and host.count('if (id==65620 &&') == 1,
+            'Review 65620 admission checks')
+    ice = front.split('if qid==65620:', 1)[1].split('continue', 1)[0]
+    selector = host.split('if (id==65620 &&', 1)[1].split('say(', 1)[0]
+    require(re.findall(r"'result-contracts','(\d+)\.json'", ice) == ['79'] and
+            re.findall(r'result-contracts/(\d+)\.json', selector) == ['79'] and
+            'cfc-79.json' in ice and 'cfc-79.json' in selector, 'Review 65620 result contract')
+    base = CLIENT / 'duties'
+    contract = doc(base / 'result-contracts/79.json')
+    duty = doc(base / 'cfc-79.json')['duty']
+    steps = doc(Q / 'trial/65620.json')['steps']
+    require((contract['cfc'], contract['quest'], contract['territory'], contract['clearSequence']) ==
+            (79, 65620, 377, [4]) and contract['registered'] is False and
+            (duty['cfc'], duty['unlock']['msqQuest']['id'], duty['territoryType']) == (79, 65620, 377) and
+            [(s['seq'], s.get('dutyClearCfcId'), s.get('arrivalTerritory')) for s in steps
+             if s['type'] == 'instance-entry'] == [(4, 79, None), (5, None, 155)] and
+            [(o['seq'], o['territories'], o['acceptsClear']) for o in contract['objectives']] ==
+            [(4, [377], True), (5, [155], False)], 'Review 65620 clear and return')
+
+
+def check_selections(front):
+    """Use an isolated module's synthetic configuration only, never update os.environ."""
+    base = dict(OF_SCENES_NEW='1', OF_E27_EXPANSION_NPCS='1', OF_QUEST_VARS='1',
+                OF_QUEST_ITEM_RECEIPTS='1', OF_QUEST_ALLOW_HANDOVER='1', OF_QUEST_EMOTE='1',
+                OF_EXPANSION_QUEST_TRIAL='67122,67129')
+    tests = [
+        ({}, (67122, 67129)),
+        (dict(OF_EXPANSION_QUEST_TRIAL=''), ()),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67129,67129'), ()),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67122,67121'), ()),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67122'), (67122,)),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67129'), (67129,)),
+        (dict(OF_SCENES_NEW='0'), ()),
+        (dict(OF_E27_EXPANSION_NPCS='0'), ()),
+        (dict(OF_QUEST_VARS='0'), ()),
+        (dict(OF_QUEST_ITEM_RECEIPTS='0'), (67129,)),
+        (dict(OF_QUEST_ALLOW_HANDOVER='0'), (67129,)),
+        (dict(OF_QUEST_VARS_SEED='off'), (67129,)),
+        (dict(OF_QUEST_EMOTE='0'), (67122,)),
+        (dict(OF_QUEST_VARS_COMPLETE='first'), (67122,)),
+        (dict(OF_EXPANSION_QUEST_TRIAL='67125,67122,67129', OF_QUEST_VARS='0'), (67125,)),
+    ]
+    from types import SimpleNamespace
+    original = front.os
+    try:
+        for changes, expected in tests:
+            front.os = SimpleNamespace(environ=base | changes)
+            require(front.ids() == expected, f'Interaction selection drift {changes}')
+    finally:
+        front.os = original
+    return len(tests)
+
+
+def interaction_rules():
+    runs = ROOT / 'src/Reimagined.Runs'
+    definition = read(runs / 'ExpansionQuestTrials.cs')
+    rules = read(runs / 'ExpansionInteractions.cs')
+    gates = read(runs / 'ClientQuests.cs')
+    variables = read(runs / 'QuestVars.cs')
+    coordinator = read(HOST / 'ExpansionQuestBridge.cs')
+    require('Require(ExpansionInteractions.Configured(id)' in definition and
+            'Require(ExpansionInteractions.Ready(def)' in definition and
+            'QuestVars.On && On("OF_SCENES_NEW") && On("OF_E27_EXPANSION_NPCS")' in rules and
+            '67122 => QuestVars.SeedOn && On("OF_QUEST_ITEM_RECEIPTS") && On(TradeMulti.HandOverSwitch)' in rules and
+            '67129 => QuestVars.CompleteAll && On("OF_QUEST_EMOTE")' in rules and
+            'HandOverSwitch = "OF_QUEST_ALLOW_HANDOVER"' in read(runs / 'QuestTradeMulti.cs') and
+            all(t in variables for t in ('Switch = "OF_QUEST_VARS"', 'CompleteSwitch = "OF_QUEST_VARS_COMPLETE"',
+                                          'SeedSwitch = "OF_QUEST_VARS_SEED"', 'GetEnvironmentVariable(SeedSwitch) != "off"',
+                                          'GetEnvironmentVariable(CompleteSwitch) != "first"')), 'Review interaction settings')
+    require('q.Id==67129 && capability=="emote"' in gates and 'q.Id==67122 && capability=="hand-over"' in gates and
+            '!ExpansionInteractions.CanReport(q,p,npc)' in gates and 'p.ExpansionReceipt' in rules and
+            'QuestHost.ReadEventItem(m) is not { Seq:1, Item:2001573, Quantity:1 }' in coordinator and
+            'EmoteTarget(' in coordinator and 's.Seq==1 && s.Op=="emote"' in coordinator and
+            's.Territory==territory' in coordinator and 's.Instance' in coordinator and
+            'ExpansionEmote = ' in read(HOST / 'Program.cs') and
+            '67129 in expansion_quests.ids()' in read(PY / 'event_flow.py') and
+            'routes.emote_target(' in read(PY / 'station_flow.py'), 'Review the scoped interaction handlers')
+
+
+def interaction_screen(routes, lanes, simple, complete, scenes, banned, available, served, items):
+    """Separate the two confirmed definitions from the existing single-NPC conversation sieve."""
+    reviewed_ids = {67122, 67129}
+    require(reviewed_ids <= (routes.keys() & complete & scenes) and not reviewed_ids & (simple | banned) and
+            not {67121, 67128} & available, 'Review interactive candidates or prerequisites')
+    require((set(routes) - reviewed_ids) <= simple, 'Unexpected reviewed capability')
+    interaction_rules()
+    planner = read_module(EXP / 'verify_plans.py')
+    front = read_module(PY / 'expansion_quests.py')
+    require(front._manifest() == routes and set(planner.SITES) == reviewed_ids, 'Reviewed action scope changed')
+    selection_tests = check_selections(front)
+    for i, prev, zone, operation, step_type, targets in (
+        (67122, 67121, 397, 'hand-over', 'deliver-item', [(1011903, 5789834)]),
+        (67129, 67128, 401, 'emote', 'use-emote', [(1013498, 5885258), (1012359, 5857497), (1012360, 5857501)]),
+    ):
+        route = routes[i]
+        lane = lanes[i].name.removeprefix('e28-xdef-')
+        require(planner.LANES[i] == lane and route == planner.candidate(i, lane), f'Changed action plan {i}')
+        projected, dispatch = front._load(route)
+        require(projected['requirements']['categoryId'] == 142 and projected['level'] == 50 and
+                projected['requirements']['previous'] == route['previous'] == [prev] and
+                projected['capabilities'] == route['capabilities'] == [operation] and
+                (projected.get('closedCapabilities') or []) == (['emote'] if i == 67129 else []) and
+                [(s['seq'], s['type']) for s in projected['steps']] == [(0, 'accept'), (1, step_type), (255, 'report')],
+                f'Projected journal changed {i}')
+        sites = route['steps']
+        require(zone in served and {s['territory'] for s in sites} == {zone} and
+                [(s['seq'], s['op']) for s in sites] == [(0, 'accept')] + [(1, operation)] * len(targets) + [(255, 'complete')] and
+                [(s['npc'], s['instance']) for s in sites[1:-1]] == targets and
+                [s['scenes'] for s in sites] == ([[0, 1], [2, 3], [5]] if i == 67122 else [[0, 1], [], [], [], [13]]) and
+                [s['sequence'] for s in dispatch['interactions'] if s['completesStep']] ==
+                ([0, 1, 255] if i == 67122 else [0, 255]), f'Action sites or scene order changed {i}')
+        rewards = doc(MSQ / 'quests' / f'{i}.json')['rewards']
+        choices = rewards['optionalItems']
+        require(len(choices) == 5 and [r['itemId'] for r in choices] == route['optionalItems'] and
+                all(r['count'] > 0 and r['itemId'] in items and (not r.get('hq') or items[r['itemId']])
+                    for r in rewards['items'] + choices), f'Review action rewards {i}')
+    return reviewed_ids, selection_tests
 
 
 def scan():
@@ -318,6 +453,7 @@ def scan():
     trial = direct | special
     host = read(HOST / 'Program.cs')
     banned = exclusions(host)
+    duty_regression(banned)
     profile_count, presets = profile_ids()
     extra = HERE.parent / 'arr-continuation/continuation.py'
     stages = constant(extra, 'STEPS')
@@ -335,9 +471,12 @@ def scan():
     require(not (default & trial or (default | trial) & expansion), 'Overlapping delivery modes')
     require(banned <= trial, 'Review missing host exclusions')
     selectable = (trial | expansion) - banned
-    screened, zone_gaps, trial_zones = screen(simple, scenes, lanes, routes, banned)
+    screened, zone_gaps, trial_zones, served, items = screen(simple, scenes, lanes, routes, banned)
     matched = {i for i, reason in screened.items() if reason == 'match'}
-    require(expansion <= matched, f'Check enabled candidates {sorted(expansion - matched)}')
+    interactions, selection_tests = interaction_screen(routes, lanes, simple, complete, scenes, banned,
+                                                       default | selectable, served, items)
+    require(expansion <= (matched | interactions) and not (matched & interactions),
+            f'Check enabled candidates {sorted(expansion - matched - interactions)}')
     short = matched - expansion - default - trial - banned
     npc_switch = npc_gated(routes)
     statuses = {'default': default, 'host_deny': banned, 'trial_source': trial - banned,
@@ -357,6 +496,7 @@ def scan():
     require(66347 in reachable, 'Recheck QB59 prerequisites')
     without_contest = possible(available - {66347}, chain, aliases)
     overlays.update(continuation_added=continuation, terrain_switch=set(trial_zones),
+                    conversation_trial=expansion - interactions, interaction_trial=interactions,
                     source_entries=available, unregistered=msq - available,
                     excluding_qb59_closure=without_contest)
     frontier = set()
@@ -377,14 +517,17 @@ def scan():
         'conditional_zones': {str(i): sorted(zones) for i, zones in trial_zones.items()},
         'reviewed_zones': len({s['territory'] for r in routes.values() for s in r['steps']}),
         'reviewed_scenes': sum(len(s['scenes']) for r in routes.values() for s in r['steps']),
-        'reviewed_steps': sum(len(r['steps']) for r in routes.values()),
+        'reviewed_steps': sum(len({s['seq'] for s in r['steps']}) for r in routes.values()),
+        'reviewed_sites': sum(len(r['steps']) for r in routes.values()),
+        'selection_checks': selection_tests,
         'versions': {k: tally(v) for k, v in groups.items()}, 'all': tally(msq),
         'screen': dict(sorted(Counter(screened.values()).items())),
         'single_zone_rechecks': {str(k): v for k, v in sorted(zone_gaps.items(), key=lambda p: (-len(p[1]), p[0]))},
         'ids': {k: sorted(v) for k, v in {
             'frontier': frontier, 'remaining_arr_20': groups['2.0'] - reachable,
             'host_deny': banned, 'special_source': special, 'arr_no_source': statuses['arr_no_source'],
-            'expansion_trial': expansion, 'already_linked_to_another_catalog_entry': linked,
+            'expansion_trial': expansion, 'interaction_trial': interactions,
+            'already_linked_to_another_catalog_entry': linked,
             'candidate': short, 'npc_switch': npc_switch}.items()},
         'closure_gain_if_formalized': {str(i): sorted(possible(available | {i}, chain, aliases) - reachable)
                                       for i in sorted(frontier)},
@@ -426,6 +569,9 @@ def render(report):
         '',
         f"- playable.json 共 {report['catalog_entries']} 筆，其中 {report['catalog_entries'] - total['default']} 筆在主線之外。"
         f"主線試驗檔 {total['trial_file']} 筆加上 {total['special_source']} 筆特殊載入來源，已扣除主機明確排除的 {total['host_deny']} 筆才計入 ARR 試驗。",
+        "- 65902、65905 同時受前端 quest_trial.py 與主機 Program.cs 排除，各計一次。"
+        "65620 的前端與規則載入器均核對副本 79。第 4 段才接受 377 區通關，第 5 段要回到 155 區。"
+        "結果表仍標為未登錄，主機也排除此任務。三筆均在表內的主機排除欄。",
         f"- Play-Trial.cmd 一般路徑開啟新場景，沒有直接選取 ARR 設定組或資料片試驗。"
         f"OF_ARR_PROFILE 的 {report['profiles']} 組設定合併去重僅涵蓋 {total['preset_union']} 個試驗 ID。"
         f"獨立的 arr-continuation 有 {report['continuation_profiles']} 組，另涵蓋 {total['continuation_added']} 個試驗 ID，止於 66346。"
@@ -457,14 +603,23 @@ def render(report):
         f"依序排除主機禁用 {score.get('host_deny', 0)} 筆、非單一 NPC {score.get('target', 0)} 筆、"
         f"扣除專用地圖試驗後仍缺區域的 {score.get('zone', 0)} 筆。符合現有檢查 {score.get('match', 0)} 筆，"
         f"{candidates}。",
+        f"- {total['conversation_trial']} 筆對話或過場試驗沿用原清單。另有 {total['interaction_trial']} 筆需交件或動作的試驗，"
+        "兩筆各有三個日誌階段，獨立核對，不計入上列單一 NPC 篩選。",
         f"- 若只缺一個區域索引，最值得先重查的三區為 {zone_head or '無'}。"
         "這只統計缺少哪些區域，補地形後仍要檢查 NPC、場景、獎勵與前置。",
         f"- 已以試驗清單、前後端允許 ID、檔案摘要、NPC 點位、演出順序與獎勵表核對 "
-        f"{len(selection)} 個任務、{report['reviewed_steps']} 次互動、{report['reviewed_scenes']} 段場景，"
+        f"{len(selection)} 個任務、{report['reviewed_steps']} 個任務階段、{report['reviewed_sites']} 個目標列、"
+        f"{report['reviewed_scenes']} 段場景，"
         f"涉及 {report['reviewed_zones']} 區。未載入任何區域快取。",
         f"- 需 OF_SCENES_NEW=1 並用 OF_EXPANSION_QUEST_TRIAL 指定 ID。"
         f"原有 {len(selection - npc)} 筆為 {ids(sorted(selection - npc))}。"
         f"另 {len(npc)} 筆 {ids(sorted(npc))} 還需要 OF_E27_EXPANSION_NPCS=1。",
+        f"- 67122、67129 均要求 50 級、職業類別 142 與 OF_QUEST_VARS=1。前端另核對 {report['selection_checks']} 組合成設定，"
+        "包含未選取、重複選取、缺開關與混合選取。下列選項各自獨立生效。",
+        "- 67122 缺前置 67121。397 區的第 1 段連續核對場景 2、3、收件人 1011903 及道具 2001573 一件。"
+        "要求 OF_QUEST_ITEM_RECEIPTS=1、OF_QUEST_ALLOW_HANDOVER=1，OF_QUEST_VARS_SEED 不得為 off。",
+        "- 67129 缺前置 67128。401 區的第 1 段需以動作 30 分別命中三個指定位置，三個目標共計一個階段。"
+        "重複目標及一般對話不可推段。要求 OF_QUEST_EMOTE=1，OF_QUEST_VARS_COMPLETE 不得為 first。",
         "- 67149 還需要 OF_E27_HW_398=1、398 地形與雙向落點檢查通過。"
         "只在該任務選取時檢查專用地圖，通用 served-index 不變。前置 67148 仍需另行接通。",
         f"- 僅 {ids(sorted(linked))} 的直接前置也已列入試驗或預設清單。其餘 {len(selection - linked)} 筆缺對應的已接入前置。"
@@ -475,11 +630,13 @@ def render(report):
         '有合法前置進度時，確認區域切換後 NPC 出現、對話結束後回到操作狀態、交付與獎勵只結算一次。'
         '67778 第 2 段需觀察兩段演出能否依序播完、回到交付階段。'
         '67149 待前置可用後，確認 397 往返 398、三次互動、四段場景及五選一獎勵。'
-        '缺入口、地圖未登錄、主機排除等先在離線環境處理。',
+        '67122 需確認交件取消及重開時的道具狀態和兩場景回覆。67129 需確認三個位置的動作回覆、目標提示及重登後計數。'
+        '兩筆都未實機，待前置自然可用再安排。缺入口、地圖未登錄、主機排除等先在離線環境處理。',
         '',
         '## 重跑',
         '',
-        '在本目錄執行 `python -B -X utf8 scan.py`。預設只讀，比對 counts.json 與本報告。'
+        '在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對 counts.json 與本報告。'
+        '反例只在記憶體替換設定、來源摘要與副本條件，確認錯誤資料會被拒絕。'
         '更新快照時加 `--write`，只會更新本目錄的兩份輸出。'
         '使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。',
         '',
@@ -487,9 +644,59 @@ def render(report):
         '資料片採 data/original-client/quests/e28-xdef-*/register.json。'
         '接入核對依據為 Program.cs 的 QuestTrialIds 過濾、QuestTrial.cs、quest_trial.py、'
         'QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、'
-        'expansion_quests.py 與 expansion-quest/verify_plans.py。',
+        'ExpansionInteractions.cs、ExpansionQuestBridge.cs、expansion_quests.py 與 expansion-quest/verify_plans.py。',
     ]
     return '\n'.join(lines) + '\n'
+
+
+def self_test():
+    """Test scanner failures by changing only the in-memory view of one source at a time."""
+    from unittest.mock import patch
+    original = read
+    program = original(HOST / 'Program.cs')
+    banned = exclusions(program)
+    plans = doc(EXP / 'plans.json')['quests']
+    lanes = {r['questId']: Q / r['lane'] for r in plans}
+    refused = 0
+
+    def reject(check, path, previous, replacement, expected):
+        nonlocal refused
+        baseline = original(path)
+        require(baseline.count(previous) == 1, f'Check test fixture {path.name}')
+        altered = baseline.replace(previous, replacement)
+        with patch.dict(globals(), read=lambda p: altered if p == path else original(p)):
+            try:
+                check()
+            except ValueError as error:
+                require(str(error) == expected, f'Unexpected refusal {error}')
+                refused += 1
+                return
+        raise ValueError(f'Unexpected acceptance {path.name}')
+
+    def contracts():
+        duty_regression(banned)
+
+    reject(contracts, PY / 'quest_trial.py', 'int(x) not in _OFFLINE_DUTIES', 'True',
+           'Review offline duty exclusions on both sides')
+    reject(contracts, PY / 'quest_trial.py', "'result-contracts','79.json'", "'result-contracts','27.json'",
+           'Review 65620 result contract')
+    reject(contracts, HOST / 'QuestTrial.cs', 'result-contracts/79.json', 'result-contracts/27.json',
+           'Review 65620 result contract')
+    reject(contracts, CLIENT / 'duties/result-contracts/79.json', '"acceptsClear": false',
+           '"acceptsClear": true', 'Review 65620 clear and return')
+    runs = ROOT / 'src/Reimagined.Runs'
+    for flag in ('OF_QUEST_ITEM_RECEIPTS', 'OF_QUEST_EMOTE'):
+        reject(interaction_rules, runs / 'ExpansionInteractions.cs', f'On("{flag}")',
+               'true', 'Review interaction settings')
+    reject(interaction_rules, HOST / 'ExpansionQuestBridge.cs', 'Item:2001573, Quantity:1',
+           'Item:2001573, Quantity:2', 'Review the scoped interaction handlers')
+    reject(interaction_rules, PY / 'event_flow.py', '67129 in expansion_quests.ids()',
+           'True', 'Review the scoped interaction handlers')
+    for q in (67122, 67129):
+        seal = signature(DATA / f'story/scenes/{q}.json')
+        reject(lambda: reviewed(lanes, program), runs / 'ExpansionQuestTrials.cs',
+               seal, '0'*64, 'Action scene seals changed')
+    print(f'Offline coverage refusals: {refused} passed.')
 
 
 def main():
@@ -497,9 +704,12 @@ def main():
     options = parser.add_mutually_exclusive_group()
     options.add_argument('--write', action='store_true', help='Refresh counts.json and report.md here')
     options.add_argument('--check', action='store_true', help='Read-only snapshot check (default)')
+    parser.add_argument('--self-test', action='store_true', help='Verify refusals with in-memory source changes')
     args = parser.parse_args()
     require(__debug__, 'Do not use -O')
     report = scan()
+    if args.self_test:
+        self_test()
     outputs = {'counts.json': json.dumps(report, indent=2, ensure_ascii=False) + '\n',
                'report.md': render(report)}
     for name, content in outputs.items():

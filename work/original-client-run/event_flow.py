@@ -614,6 +614,10 @@ def unsupported_capabilities(q):
     an instance-bindings.json battle the instance host can serve), mirrored by QuestCatalog.Reachable on the rules host."""
     caps = set(q.get('capabilities') or [])
     out = caps - served_capabilities()
+    if q.get('questId') == 67129 and isinstance(q.get('trial'), dict) and q['trial'].get('sentries') is True:
+        import expansion_quests
+        if 67129 in expansion_quests.ids():
+            out.discard('emote')
     if 'quest-battle' in caps and 'quest-battle' not in out and not (qbp is not None and qbp.quest_served(q.get('questId'))):
         out.add('quest-battle')
     return sorted(out)
@@ -3345,6 +3349,8 @@ class EventFlow:
             danced=(e.get('quest')==66251 and e.get('seq')==255 and msg.get('accepted',True)
                     and (self.mirror.active.get(66251) or {}).get('seq')==3)
             self._apply_quest_msg(msg, step)
+            if e.get('quest') == 67129 and hasattr(self, 'sentry_target'):
+                del self.sentry_target
             if lookout:
                 _lookout_feedback(self,step)
             if danced:

@@ -182,6 +182,26 @@ internal static class Program
         Expect(loaded.Explain(next,"THM",69550) is {Status:"checkable"}, "unlock follow-up");
         foreach (var id in list.Split(',').Select(int.Parse))
             Expect(!loaded.Explain(adv,"THM",id)!.Reasons.Contains("definition-mismatch"), "expansion matching " + id);
+        const string actions = list+",67122,67129";
+        Expect(Routes(actions).Routes.Count==12,"missing action switches do not disturb the dialogue selection");
+        foreach (var flag in new[]{"OF_QUEST_ITEM_RECEIPTS","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS","OF_QUEST_EMOTE"})
+            Environment.SetEnvironmentVariable(flag,"1");
+        var extra=Routes(actions);
+        var interactive=ChapterReadiness.Load(project, extra.Catalog,_=>true,_=>false);
+        var fourteen=interactive.Inspect(adv,"THM");
+        Expect(extra.Routes.Count==14 && fourteen.Registered==157 &&
+            fourteen.Chapters.Select(x=>x.Registered).SequenceEqual([106,37,10,0,3,1,0]),"two extra interactive routes");
+        foreach (var (id,previous) in new[]{(67122,67121),(67129,67128)})
+        {
+            Expect(interactive.Explain(adv,"THM",id) is { Registered:true,Status:"blocked" } missing &&
+                missing.MissingPrerequisites.SequenceEqual([previous]),"missing interaction predecessor "+id);
+            Expect(interactive.Explain(adv with {Completed=[previous]}, "THM",id) is
+                { Registered:true,Status:"checkable",Reasons:[] },"preflight only "+id);
+            Expect(interactive.Explain(adv with {Completed=[previous],Level=49}, "THM",id) is
+                { Status:"blocked" } low && low.Reasons.Contains("level"),"interaction level "+id);
+        }
+        foreach (var flag in new[]{"OF_QUEST_ITEM_RECEIPTS","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS","OF_QUEST_EMOTE"})
+            Environment.SetEnvironmentVariable(flag,null);
         // ExpansionQuestBridge validates category 142 against the actual item table.
         // Do not recommend a battle-only quest to a crafter when OF_DOH makes that a known job.
         Environment.SetEnvironmentVariable("OF_DOH", "1");

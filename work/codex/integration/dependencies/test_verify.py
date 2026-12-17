@@ -44,14 +44,14 @@ def cli(args, stdin=b""):
 
 class Paths(unittest.TestCase):
     def test_exact_scope(self):
-        self.assertEqual(len(v.FILES), 966)
+        self.assertEqual(len(v.FILES), 974)
         self.assertEqual(len(v.ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
         self.assertEqual(len(v.ARTISAN_INTROS), 22)
         self.assertEqual(len(v.ARTISAN_HANDINS), 32)
         self.assertNotIn("data/story/scenes/66149.json", v.FILES)
         self.assertEqual(len(v.ARR_TRIALS), 37)
-        self.assertEqual(len(v.EXPANSION_TRIALS), 12)
+        self.assertEqual(len(v.EXPANSION_TRIALS), 14)
         self.assertEqual(len(v.UNLOCK_TRIALS), 3)
         self.assertEqual(len(v.DUTIES), 23)
         self.assertEqual(sum(map(len, v.EXPANSION_DUTIES.values())), 55)
@@ -194,16 +194,25 @@ class BindingChecks(unittest.TestCase):
                 ast.parse(self.read(path))
 
     def test_expansion_inputs(self):
-        plan = self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")
+        plans = f"{v.INTEGRATION}/expansion-quest/plans.json"
+        self.assertEqual(self.host_digest(plans), "9822a7b324960f9485707474524c584a16f88fc3d547a10078cfbedd3c1ee729")
+        front = ast.parse(self.read(f"{v.FRONT}/expansion_quests.py"))
+        constants = {n.targets[0].id: ast.literal_eval(n.value) for n in front.body
+                     if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                     and n.targets[0].id in ("ALLOWED", "_DIGEST")}
+        self.assertEqual(constants["_DIGEST"], self.host_digest(plans))
+        self.assertCountEqual(constants["ALLOWED"], [qid for _, qid in v.EXPANSION_TRIALS])
+        plan = self.table(plans)
         self.assertEqual(plan["schema"], 1)
         rows = plan["quests"]
         self.assertCountEqual([(q["lane"], q["questId"]) for q in rows], v.EXPANSION_TRIALS)
         steps = [s for row in rows for s in row["steps"]]
-        self.assertEqual((len(steps), sum(len(s["scenes"]) for s in steps)), (36, 49))
+        stages = {(q["questId"], s["seq"]) for q in rows for s in q["steps"]}
+        self.assertEqual((len(stages), len(steps), sum(len(s["scenes"]) for s in steps)), (42, 44, 57))
         self.assertCountEqual(
             [(q["lane"], q["questId"]) for q in rows
              if any(s["territory"] in {397, 398, 401, 419, 433} for s in q["steps"])],
-            (*v.PLACEMENT_TRIALS, *v.TERRAIN_TRIALS),
+            (*v.PLACEMENT_TRIALS, *v.TERRAIN_TRIALS, *v.INTERACTION_TRIALS),
         )
         for step in steps:
             self.assertIn(f"{v.CLIENT}/npcs/{step['territory']}.json", v.FILES)
@@ -212,11 +221,47 @@ class BindingChecks(unittest.TestCase):
             self.assertEqual(main["id"], qid)
             base = f"{v.CLIENT}/quests/{lane}"
             inputs = [f"{base}/{qid}.json", f"{base}/scenes/{qid}.json"]
-            if qid in (67149, 67778):
+            if qid in (67122, 67129, 67149, 67778):
                 inputs.append(f"data/story/scenes/{qid}.json")
             for name in inputs:
                 row = self.table(name)
                 self.assertEqual((row["questId"], row["nativeId"]), (qid, main["nativeId"]), name)
+
+    def test_interaction_trials(self):
+        routes = self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")["quests"]
+        cases = {
+            67122: (397, "hand-over", [(1011903, 5789834)],
+                    "d019f9335735cd2b19426ed2cb181bb01bf398ae8985d5e00727a38572c54353",
+                    "fcd04cf0a4a4328baca1167c548c69dd45415a9825762462f6c78d04df1eec57"),
+            67129: (401, "emote", [(1013498, 5885258), (1012359, 5857497), (1012360, 5857501)],
+                    "2f024e2e9ecaed490cfaece7b59f6b639e966847dedc6cc6f9131616c15e83b0",
+                    "cdaab3b6e646570db89c5a35bf114e45e436cbf698b3e6eec5f9c5637f454d05"),
+        }
+        base = f"{v.CLIENT}/quests/e28-xdef-hw-1"
+        for qid, (zone, op, targets, digest, native) in cases.items():
+            plan, = [q for q in routes if q["questId"] == qid]
+            self.assertEqual(self.host_digest(f"{base}/{qid}.json", f"{base}/scenes/{qid}.json",
+                                              f"data/story/msq/quests/{qid}.json"), digest)
+            self.assertEqual(self.host_digest(f"data/story/scenes/{qid}.json"), native)
+            self.assertEqual((plan["level"], plan["previous"], plan["capabilities"]), (50, [qid - 1], [op]))
+            self.assertEqual([(s["npc"], s["instance"]) for s in plan["steps"] if s["seq"] == 1], targets)
+            actors = self.table(f"{v.CLIENT}/npcs/{zone}.json")["npcs"]
+            for step in plan["steps"]:
+                self.assertEqual(step["territory"], zone)
+                actor, = [a for a in actors if a["instanceId"] == step["instance"]]
+                self.assertEqual(actor["enpcBaseId"], step["npc"])
+                self.assertLess(math.dist(actor["position"], step["position"]), 0.02)
+                self.assertIn(qid, [h.get("questId") for h in actor["handlers"]])
+                if step["seq"] == 1:
+                    self.assertEqual((step["op"], step["scenes"]), (op, [2, 3] if qid == 67122 else []))
+        transfer, = self.table(f"{base}/67122.json")["items"]["trade"]
+        item, = transfer["items"]
+        self.assertEqual((transfer["sequence"], transfer["scenes"], item["eventItemId"]), (1, [2], 2001573))
+        emote, = self.table(f"{base}/67129.json")["steps"][1]["emotes"]
+        self.assertEqual((emote["status"], emote["emoteRows"]), ("bound", [30]))
+        self.assertEqual([t["enpcBaseId"] for t in emote["targets"]], [t[0] for t in cases[67129][2]])
+        action = self.table(f"{v.CLIENT}/e27-sys-emotes/emotes.json")["emotes"]["30"]
+        self.assertEqual((emote["name"], action["unlockLink"]), (action["name"], 0))
 
     def test_terrain_398_static_identity(self):
         main = self.table("data/territories/served-index.json")["territories"]
@@ -236,7 +281,6 @@ class BindingChecks(unittest.TestCase):
 
     def test_67149_route(self):
         plans = f"{v.INTEGRATION}/expansion-quest/plans.json"
-        self.assertEqual(self.host_digest(plans), "4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17")
         base = f"{v.CLIENT}/quests/e28-xdef-hw-1"
         self.assertEqual(self.host_digest(f"{base}/67149.json", f"{base}/scenes/67149.json",
                                           "data/story/msq/quests/67149.json"),
@@ -387,7 +431,7 @@ class BindingChecks(unittest.TestCase):
     def test_chapter_index_and_coast_boundary(self):
         path = f"{v.INTEGRATION}/chapters/index.json"
         self.assertEqual(self.host_digest(path),
-                         "cd45a78741a100a70ab1521637a9dcfcec4beaa50f6c2845802ed81f9b873a9b")
+                         "d78f5d3a5bb2fadba9ec6951e5a5cdeea4482c68cc8af5c834173913a819d384")
         chapter = self.table(path)
         rows = chapter["rows"]
         self.assertEqual((chapter["schema"], chapter["sources"]), (1, 129))
@@ -440,6 +484,8 @@ class BindingChecks(unittest.TestCase):
             65916: [(1, 1001280, 2000186, "UI8BH"), (2, 1000483, 2000187, "UI8BL"),
                     (255, 1000741, 2000188, "UI8CH")],
             65982: [(255, 1000100, 2000240, "UI8BH")],
+            65864: [(255, 1002061, 2000368, "UI8BH")],
+            66225: [(255, 1000972, 2000520, "UI8BH")],
         }
         for qid, checks in cases.items():
             scene = self.table(f"{v.CLIENT}/quests/scenes/{qid}.json")
@@ -451,6 +497,14 @@ class BindingChecks(unittest.TestCase):
                 self.assertEqual([(t["eventItemId"], t["var"]) for t in step["items"] if t["seed"] == 1],
                                  [(item, counter)])
                 self.assertIn((seq, npc), [(r["sequence"], r["actor"]["id"]) for r in scene["interactions"]])
+                if qid in (65864, 66225):
+                    # QuestHost accepts duplicate descriptors here, but the
+                    # active event counter proves a single transferred item.
+                    report, = [r for r in scene["interactions"] if r["sequence"] == seq]
+                    self.assertTrue(report["handsOverItems"])
+                    self.assertEqual([t["eventItemId"] for t in report["tradeItems"]], [item, item])
+                    self.assertTrue(all(t.get("count", 1) == 1 for t in report["tradeItems"]))
+                    self.assertEqual([s["role"] for s in report["scenes"]], ["item-hand-over", "reward"])
                 self.assertIn((seq, item, counter), [(s["sequence"], i["eventItemId"], i["var"])
                              for s in scene["eventItemVars"] for i in s["items"]])
 

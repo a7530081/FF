@@ -1397,11 +1397,18 @@ def emote_target(front, tgt):
     of a client-placed or front-spawned NPC, else the rules id of a rules-side actor exactly as before (None when unknown).
     INFERRED: the target of an emote at a client-placed NPC is (layout instance id, type 1) like a Talk target; seen live only with no target."""
     old = front.rules_id(tgt & 0xFFFFFFFF) if tgt else None
+    if isinstance(old, str) and old.startswith('placed:'):
+        old = None  # This namespace requires the live placement checks below.
     try:
         flow = getattr(front, 'evflow', None)
         if flow is None or not tgt:
             return old
         got = flow.table.resolve_target(tgt) or flow.table.resolve_target((tgt & 0xFFFFFFFF) | (1 << 32))
+        routes = getattr(getattr(flow, 'plans', None), 'expansion_quests', None)
+        if routes is not None and 67129 in routes:
+            placed = routes.emote_target(flow, tgt, got)
+            if placed is not NotImplemented:
+                return placed
         # The generic resolver also accepts a base id or a truncated layout. Neither proves
         # that the player targeted the particular man at No Hope for the Unrest trial.
         if (os.environ.get('OF_UNREST')=='1' and (flow.plans.get(66979) or {}).get('trial')

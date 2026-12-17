@@ -16,17 +16,14 @@ catch (Exception error)
 
 static void CheckAll(string mode)
 {
-#if TEST_PATCH
-    bool proposal = true;
-#else
-    bool proposal = false;
-#endif
+    bool proposal = mode=="proposal";
     var here = new DirectoryInfo(Environment.CurrentDirectory);
     if (here.Name!="handover-guard" || here.Parent?.Name!="integration" || mode!=(proposal ? "proposal" : "original"))
         throw new InvalidOperationException("Run via verify.ps1");
     var root = Path.GetFullPath(Path.Combine(here.FullName,"../../../.."));
-    var trial = Path.GetFullPath(Path.Combine(root,"work/e27/suite/handover-guard",mode));
-    if (!AppContext.BaseDirectory.StartsWith(trial+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+    var privateRoot = Path.GetFullPath(Path.Combine(root,"work/e27/suite/handover-guard"));
+    var trial = Path.Combine(privateRoot,mode);
+    if (!AppContext.BaseDirectory.StartsWith(Path.Combine(privateRoot,"shared",".artifacts")+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("Use the designated scratch path");
     string FileQ(string file) => Path.Combine(root,"data/original-client/quests",file);
     static JsonNode Read(string file) => JsonNode.Parse(File.ReadAllBytes(file))!;
@@ -83,7 +80,11 @@ static void CheckAll(string mode)
         (Quest:65916,Seq:1,Npc:1001280,Scene:1,Item:2000186,Key:"UI8BH"),
         (Quest:65916,Seq:2,Npc:1000483,Scene:2,Item:2000187,Key:"UI8BL"),
         (Quest:65916,Seq:255,Npc:1000741,Scene:3,Item:2000188,Key:"UI8CH"),
-        (Quest:65982,Seq:255,Npc:1000100,Scene:1,Item:2000240,Key:"UI8BH") };
+        (Quest:65982,Seq:255,Npc:1000100,Scene:1,Item:2000240,Key:"UI8BH"),
+        (Quest:65864,Seq:255,Npc:1002061,Scene:1,Item:2000368,Key:"UI8BH"),
+        (Quest:66225,Seq:255,Npc:1000972,Scene:2,Item:2000520,Key:"UI8BH") };
+    var requests = Read(Path.Combine(privateRoot,"proposal","scene-requests.json"));
+    var results = new JsonObject();
     var skills=JobData.LoadManifest(Path.Combine(root,"data/jobs"));
     var scratch=Path.Combine(trial,".artifacts","synthetic-"+Guid.NewGuid().ToString("N")+".json");
     using var runs=new RunService(skills,scratch,saveMode:SaveMode.Deferred) { QuestLockInterim=false };
@@ -105,6 +106,10 @@ static void CheckAll(string mode)
         var lua = Read(Path.Combine(root,$"data/story/scenes/{id}.json"));
         var map = Read(FileQ($"scenes/{id}.json"));
         var rows=checkedRoutes.Where(x=>x.Quest==id).ToList();
+        bool paired = id is 65864 or 66225;
+        var sent = paired ? requests[id.ToString()]! : null;
+        var answers = new JsonObject();
+        if (paired) results[id.ToString()]=answers;
         actor=$"synthetic-{id}";
         runs.CreateCharacter(Op("new"),"ARC");
         runs.GrantCareerExperience(Op("level"),"ARC",Enumerable.Range(1,19).Sum(RunService.CareerExperienceToNext));
@@ -123,7 +128,7 @@ static void CheckAll(string mode)
                   actorStep.TargetNpcs.SequenceEqual([row.Npc]) && Active(id).Seq==row.Seq &&
                   Active(id).Counters.GetValueOrDefault(row.Key)==1,
                   $"literal item and server counter {id}/{row.Seq}");
-            var descriptors=id==65839
+            var descriptors=paired || id==65839
                 ? map["interactions"]!.AsArray().Single(x=>(int)x!["sequence"]! == row.Seq && (int)x["actor"]!["id"]! == row.Npc)!["tradeItems"]!.DeepClone()
                 : new JsonArray(new JsonObject {["define"]=key,["eventItemId"]=row.Item,["count"]=1});
             // Reconstruct only the existing scene -> host envelope. No packets, login or process startup.
@@ -132,6 +137,22 @@ static void CheckAll(string mode)
                 ["npc"]=row.Npc, ["seq"]=row.Seq, ["items"]=descriptors.DeepClone(),
                 ["raw"]=new JsonArray(1,row.Item,1,0)
             };
+            if (paired)
+            {
+                Check(q.Previous.SequenceEqual([id==65864 ? 66159 : 65950]) &&
+                      q.IssuerNpc==(id==65864 ? 1002065 : 1002237) && q.NextSeq(0)==255 &&
+                      actorStep.ReportTradeNpc==q.ReceiverNpc && q.ReceiverNpc==row.Npc &&
+                      descriptors.AsArray().Count==2 && descriptors.AsArray().All(t=>
+                        (string?)t!["define"]==key && (int)t["eventItemId"]! == row.Item && t["count"]==null) &&
+                      JsonNode.DeepEquals(sent!["trade"], Message()), $"scene and source identity {id}");
+                if (proposal)
+                {
+                    var career=JsonSerializer.Serialize(runs.GetCharacter("offline",actor).Career);
+                    Check(!runs.QuestComplete(Op("premature"),id,row.Npc,0).Accepted &&
+                          career==JsonSerializer.Serialize(runs.GetCharacter("offline",actor).Career),
+                          $"no payment before trade {id}");
+                }
+            }
             bool Try(JsonObject body) => (bool)Send(body)["accepted"]!;
             var wrongNpc=Message();
             wrongNpc["npc"]=row.Npc+10000;
@@ -144,7 +165,16 @@ static void CheckAll(string mode)
                Check((rules.CompleteBlock(fromLog,q,row.Npc)!=null)==proposal,$"old NPC-only acknowledgment {id}");
             var wrong=Message();
             wrong["raw"]=new JsonArray(1,2999999,1,0);
-            bool allowedWrong=Try(wrong);
+            if (id==66225)
+            {
+                Check(QuestRules.View(id,old).ReportTradeConfirmed==(proposal ? 0 : row.Npc),
+                      "NPC-only legacy marker must not skip a required receipt");
+                Check(QuestRules.View(66226,old).ReportTradeConfirmed==row.Npc,"66226 resume unaffected");
+            }
+            if (paired) Check(JsonNode.DeepEquals(sent!["wrong"],wrong),$"negative request from scene {id}");
+            var refused = Send(wrong);
+            if (paired) answers["wrong"]=refused;
+            bool allowedWrong=(bool)refused["accepted"]!;
             Check(allowedWrong!=proposal,$"wrong item {id}/{row.Seq}");
             int denied=0;
             if(proposal)
@@ -175,26 +205,61 @@ static void CheckAll(string mode)
                 Negative("wrong descriptor",m=>m["items"]=new JsonArray(new JsonObject {["eventItemId"]=2999999}));
                 Negative("conflicting explicit item",m=>m["eventItem"]=row.Item+1);
                 Check(!runs.QuestHandOver(Op("npc-only"),id,row.Npc).Accepted,$"legacy NPC only {id}");
-                Check(Try(Message()),$"typed receipt accepted {id}/{row.Seq}");
+                if (paired)
+                {
+                    Negative("single descriptor",m=>m["items"]!.AsArray().RemoveAt(1));
+                    Negative("wrong first reference",m=>m["items"]![0]!["eventItemId"]=row.Item+1);
+                    Negative("wrong second reference",m=>m["items"]![1]!["eventItemId"]=row.Item+1);
+                    Negative("second count",m=>m["items"]![1]!["count"]=2);
+                    Negative("other direct route",m=>{
+                        int other=id==65864 ? 2000520 : 2000368;
+                        m["items"]![0]!["eventItemId"]=other;
+                        m["items"]![1]!["eventItemId"]=other;
+                        m["raw"]=new JsonArray(1,other,1,0);
+                    });
+                }
+                else if (id!=65839)
+                    Negative("duplicate on unique descriptor",m=>m["items"]!.AsArray().Add(m["items"]![0]!.DeepClone()));
+                var acceptedTrade=Send(paired ? sent!["trade"]!.AsObject() : Message());
+                Check((bool)acceptedTrade["accepted"]!,$"typed receipt accepted {id}/{row.Seq}");
+                if (paired)
+                {
+                    answers["trade"]=acceptedTrade;
+                    Check(acceptedTrade["entry"]!["reportTradeConfirmed"]?.GetValue<int>()==(id==66225 ? row.Npc : (int?)null),
+                        $"reward reopen marker {id}");
+                }
             }
             var entry=Active(id);
             Check(entry.Seq==(q.NextSeq(row.Seq)??255),$"state change {id}/{row.Seq}");
-#if TEST_PATCH
-            var proof=new QuestRules.EventItemReceipt(row.Seq,row.Item,1);
-            old.Counters[row.Key]=0;
-            Check(!rules.HandOver(fromLog,q,row.Npc,receipt:proof).Ok,$"missing owned count {id}/{row.Seq}");
-            old.Counters[row.Key]=1;
-            Check(rules.HandOver(fromLog,q,row.Npc,receipt:proof).Ok,$"verified identity {id}/{row.Seq}");
+            if (proposal)
+            {
+                var proof=new QuestRules.EventItemReceipt(row.Seq,row.Item,1);
+                old.Counters[row.Key]=0;
+                Check(!rules.HandOver(fromLog,q,row.Npc,receipt:proof).Ok,$"missing owned count {id}/{row.Seq}");
+                old.Counters[row.Key]=1;
+                Check(rules.HandOver(fromLog,q,row.Npc,receipt:proof).Ok,$"verified identity {id}/{row.Seq}");
+                if(row.Seq==255)
+                {
+                    Check(rules.CompleteBlock(fromLog,q,row.Npc)==null,$"verified report {id}");
+                    old.Counters[row.Key]=0;
+                    Check(rules.CompleteBlock(fromLog,q,row.Npc)=="trade-first",$"recheck count before reward {id}");
+                    if (id==66225)
+                    {
+                        Check(QuestRules.View(id,old).ReportTradeConfirmed==0,"cannot reopen without holding");
+                        old.Counters[row.Key]=1;
+                        old.VerifiedReportItem++;
+                        Check(QuestRules.View(id,old).ReportTradeConfirmed==0 &&
+                              rules.CompleteBlock(fromLog,q,row.Npc)=="trade-first","cannot reopen with wrong item");
+                    }
+                }
+            }
             if(row.Seq==255)
             {
-                Check(rules.CompleteBlock(fromLog,q,row.Npc)==null,$"verified report {id}");
-                old.Counters[row.Key]=0;
-                Check(rules.CompleteBlock(fromLog,q,row.Npc)=="trade-first",$"recheck count before reward {id}");
-            }
-#endif
-            if(row.Seq==255)
-                Check(Try(Message()) && JsonSerializer.Serialize(Active(id))==JsonSerializer.Serialize(entry),
+                var again=Send(Message());
+                if (paired) answers["retry"]=again;
+                Check((bool)again["accepted"]! && JsonSerializer.Serialize(Active(id))==JsonSerializer.Serialize(entry),
                       $"same confirmation is idempotent {id}");
+            }
             else
                 Check(!Try(Message()),$"stale receipt denied {id}/{row.Seq}");
             samples.Add(new {quest=id, seq=row.Seq, item=row.Item, expectedNpc=row.Npc,
@@ -202,8 +267,32 @@ static void CheckAll(string mode)
         }
         if (proposal)
         {
+            if (paired)
+            {
+                // Reload an isolated, just-created checkpoint before settlement. No production save is used.
+                runs.Flush();
+                string checkpoint=Path.ChangeExtension(scratch, $"{id}.pending.json");
+                File.Copy(scratch,checkpoint);
+                using var reopened=new RunService(skills,checkpoint,saveMode:SaveMode.Deferred){QuestLockInterim=false};
+                reopened.AttachQuests(book);
+                reopened.AttachItems(itemData,starter);
+                var pending=reopened.GetQuestSnapshot(Op("pending")).Active.Single(x=>x.Quest==id);
+                var owned=reopened.GetCharacter("offline",actor).Career;
+                Check(pending.Seq==255 && pending.Counters.GetValueOrDefault("UI8BH")==1 &&
+                      pending.ReportTradeConfirmed==(id==66225 ? 1000972 : 0) &&
+                      !owned.RewardedQuestIds.Contains(id) && owned.ClientQuests!.Active[id].VerifiedReportItem==rows.Single().Item,
+                      $"pending proof persisted without auto-reward {id}");
+                var rehost=new QuestHost(reopened,Op,_=>{});
+                var earned=JsonSerializer.SerializeToNode(rehost.Handle(sent!["complete"]!.AsObject()))!;
+                answers["complete"]=earned;
+                Check((bool)earned["accepted"]! && (bool)earned["cleared"]! &&
+                      reopened.GetCharacter("offline",actor).Career.RewardedQuestIds.Contains(id),
+                      $"complete from pending reload {id}");
+                Check(!(bool)JsonSerializer.SerializeToNode(rehost.Handle(sent["complete"]!.AsObject()))!["accepted"]!,
+                      $"duplicate completion after reload {id}");
+            }
             var settle=Op("reward");
-            int choice=q.Rewards.OptionalItems.Count>0 ? 0 : -1;
+            int choice=paired || q.Rewards.OptionalItems.Count>0 ? 0 : -1;
             var receipt=runs.QuestComplete(settle,id,q.ReceiverNpc,choice);
             Check(receipt.Accepted && receipt.Cleared && receipt.Reward?.Gil==q.Rewards.Gil,
                 $"settle item proof {id}: {receipt.Reason}");
@@ -271,6 +360,7 @@ static void CheckAll(string mode)
             ["OF_QB12","OF_QB14","OF_QB11"]);
     Profile("limsa-envoy",[65643,65645,66002,66003,66005,65938,65939,65951,65949,65950,66080,66081,66082],
             ["OF_QB35","OF_QUEST_EMOTE","OF_QUEST_SHIP_PARTS","OF_QB24","OF_QB36"]);
+    if (proposal) File.WriteAllText(Path.Combine(trial,"scene-results.json"),results.ToJsonString());
     var data=new {mode, tableQuests=table.Count, targets=columns.Count-1,
         catalogReachableTargets=CountRows(5), wrongItemAccepted=CountRows(6), emptyAndWrongAccepted=CountRows(7),
         completeWithoutReceipt=CountRows(8), completeAfterWrong=CountRows(9),

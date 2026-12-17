@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -13,15 +14,20 @@ sys.path.insert(0, str(HERE))
 import event_flow as ef
 import expansion_quests as ex
 import quest_trial as trial
+import station_flow as stn
 
 DATA = HERE.parents[1] / 'data/original-client'
 REVIEWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
+ALL = REVIEWED + (67122, 67129)
 ENV = {'OF_SCENES_NEW': '1', 'OF_QUEST_TRIAL': '', 'OF_E27_EXPANSION_NPCS': '1',
-       'OF_E27_HW_398': '1', 'OF_UNLOCK_ROUTE_TRIAL': '', 'OF_DOH_INTRO': '', ex.SWITCH: ','.join(map(str, REVIEWED))}
+       'OF_QUEST_VARS': '1', 'OF_QUEST_VARS_SEED': 'table', 'OF_QUEST_ITEM_RECEIPTS': '1',
+       'OF_QUEST_ALLOW_HANDOVER': '1', 'OF_QUEST_EMOTE': '1', 'OF_QUEST_VARS_COMPLETE': 'all',
+       'OF_E27_HW_398': '1', 'OF_UNLOCK_ROUTE_TRIAL': '', 'OF_DOH_INTRO': '', ex.SWITCH: ','.join(map(str, ALL))}
 
 
 def entry(q, seq, slot=4):
-    return dict(quest=q, seq=seq, slot=slot, flags=0, acceptJob=25, vars=[0]*6)
+    values = [0, 16, 0, 0, 0, 0] if (q, seq) == (67122, 1) else [0]*6
+    return dict(quest=q, seq=seq, slot=slot, flags=0, acceptJob=25, vars=values)
 
 
 class ExpansionTests(unittest.TestCase):
@@ -80,6 +86,8 @@ class ExpansionTests(unittest.TestCase):
             args = []
             if row['op'] == 'accept' and i == 0:
                 args = [1]
+            if row['op'] == 'hand-over' and i == 0:
+                args = [1, 2001573, 1, 0]
             if row['op'] == 'complete':
                 args = [1, 0 if choice is None else choice]
             step = f.on_scene_return(q, scene, 0, args + [9, 12])
@@ -96,6 +104,8 @@ class ExpansionTests(unittest.TestCase):
                         ctx=f.open[q].pending_ctx)
         if (q, row['seq']) == (67778, 2):
             expected['cutsceneDone'] = [4]
+        if row['op'] == 'hand-over':
+            expected.update(raw=[1, 2001573, 1, 0], items=[dict(eventItemId=2001573, count=1)])
         if row['op'] == 'complete':
             items = self.routes[q]['optionalItems']
             expected['choice'] = -1 if not items else items.index(choice) if choice in items else (choice or 0)
@@ -112,7 +122,7 @@ class ExpansionTests(unittest.TestCase):
                     updated=[], reward=None)
 
     def test_default_off_strict_selection_and_separate_legacy_ids(self):
-        self.assertEqual(self.added, list(REVIEWED))
+        self.assertEqual(self.added, list(ALL))
         self.assertEqual(self.plans.expansion_quests.routes, self.routes)
         with patch.object(ex, '_manifest', side_effect=AssertionError('should not open any file')):
             for value in ('', ' ', 'all', '67136,', ',67136', '67136, 67136', '067136', '+67136',
@@ -182,6 +192,201 @@ class ExpansionTests(unittest.TestCase):
         self.assertEqual((steps, scenes), (36, 49))
         self.assertEqual(len(self.tables), 14)
 
+    def test_action_gates_keep_the_original_conversations(self):
+        self.assertEqual(self.routes[67122]['previous'], [67121])
+        self.assertEqual(self.routes[67129]['previous'], [67128])
+        self.assertNotIn('emote', ef.served_capabilities())
+        self.assertIn('emote', ef.unsupported_capabilities(dict(questId=67129, capabilities=['emote'])))
+        self.assertNotIn('emote', ef.unsupported_capabilities(self.plans.get(67129)))
+        for key, value, disabled in [('OF_QUEST_VARS', '0', {67122, 67129}),
+                                     ('OF_QUEST_VARS_SEED', 'off', {67122}),
+                                     ('OF_QUEST_ITEM_RECEIPTS', '', {67122}),
+                                     ('OF_QUEST_ALLOW_HANDOVER', '0', {67122}),
+                                     ('OF_QUEST_EMOTE', '0', {67129}),
+                                     ('OF_QUEST_VARS_COMPLETE', 'first', {67129})]:
+            with self.subTest(key=key), patch.dict(os.environ, {key: value}):
+                expected = [q for q in ALL if q not in disabled]
+                self.assertEqual(list(ex.ids()), expected)
+                plans = ef.QuestPlans(dict(quests=[]))
+                self.assertEqual(trial.apply(plans), expected)
+                for q in disabled:
+                    f, row = self.flow_at(q)
+                    self.assertEqual(f.on_talk(self.target(row), q).finished, [q])
+                    self.assertNotIn(q, f.mirror.active)
+        for q in (67122, 67129):
+            with patch.dict(os.environ, OF_QUEST_TRIAL=str(q), OF_EXPANSION_QUEST_TRIAL=''):
+                self.assertFalse(trial.enabled())
+
+    def test_parcel_requires_both_scenes_and_one_authoritative_receipt(self):
+        q = 67122
+        mirror = None
+        for ix, row in enumerate(self.routes[q]['steps']):
+            f, _ = self.flow_at(q, ix, mirror)
+            mirror = f.mirror
+            before = copy.deepcopy(mirror.active)
+            request = self.deliver(f, q, row)
+            self.assertEqual(before, mirror.active)
+            self.assertFalse(f.on_scene_return(q, row['scenes'][-1], 0, [0, 0]).rules)
+            reply = self.reply(request)
+            if ix < 2:
+                bad = copy.deepcopy(reply)
+                bad['entry']['vars'][1] ^= 16
+                self.assertTrue(f.on_rules(bad).ignored_reply)
+                self.assertEqual(mirror.active, before)
+            self.assertEqual(f.on_rules(reply).finished, [q])
+            self.assertTrue(f.on_rules(reply).ignored_reply)
+        self.assertIn(q, mirror.completed)
+        self.assertNotIn(q, mirror.active)
+
+    def test_parcel_malformed_or_cancelled_never_consumes_the_item(self):
+        q, raw = 67122, [1, 2001573, 1, 0]
+        for scene, status, args in [(2, 0x32, object()), (3, 0, [0, 0]), (2, 0, []), (2, 0, [1, 0, 0]),
+                                     (2, 0, raw + [0]), (2, 0, raw + [0, True]), (2, 0, raw + [0, 0, 0]),
+                                     (2, 0, [False] + raw[1:]), (2, 0, [1, 2001574, 1, 0]),
+                                     (2, 0, [1, 2001573, 2, 0]), (2, 0, [1, 2001573, 1, 1])]:
+            with self.subTest(args=args):
+                f, row = self.flow_at(q, 1)
+                self.start(f, q, row)
+                stopped = f.on_scene_return(q, scene, status, args)
+                self.assertFalse(stopped.rules)
+                self.assertEqual(stopped.finished, [q])
+                self.assertEqual(f.mirror.active[q]['vars'][1], 16)
+                self.assertFalse(f.on_scene_return(q, 3, 0, [0, 0]).rules)
+        for bad in ('descriptor', 'changed', 'seed', 'slot', 'missing', 'cancel', 'again', 'switch', 'moved', 'extra'):
+            with self.subTest(bad=bad):
+                f, row = self.flow_at(q, 1)
+                self.start(f, q, row)
+                run = f.open[q].ctx['run']
+                if bad == 'descriptor':
+                    run.it['tradeItems'][0]['eventItemId'] += 1
+                stage = f.on_scene_return(q, 2, 0, raw)
+                self.assertFalse(stage.rules)
+                if bad == 'descriptor':
+                    self.assertEqual(stage.finished, [q])
+                    continue
+                self.assertEqual(run.cur, 3)
+                if bad == 'changed':
+                    run.it['tradeItems'][0]['count'] = 2
+                if bad == 'seed':
+                    f.mirror.active[q]['vars'][1] = 0
+                if bad == 'slot':
+                    f.mirror.active[q]['slot'] += 1
+                if bad == 'missing':
+                    del f.open[q].ctx['parcel']
+                if bad == 'moved':
+                    f.attune_position[0] += 10
+                with patch.dict(os.environ, {'OF_QUEST_ITEM_RECEIPTS': '0'} if bad == 'switch' else {}):
+                    ended = f.on_scene_return(q, 2 if bad == 'again' else 3, 0x32 if bad == 'cancel' else 0,
+                                              [1, 0, 0] if bad == 'extra' else [0, 0])
+                self.assertFalse(ended.rules)
+                self.assertEqual(ended.finished, [q])
+                self.assertEqual(f.mirror.active[q]['seq'], 1)
+
+    @staticmethod
+    def sentry_target(f, target, fallback=None):
+        front = SimpleNamespace(evflow=f, rules_id=lambda _: fallback, L=lambda _: None)
+        return stn.emote_target(front, target)
+
+    def test_sentries_all_orders_only_advance_on_valid_host_updates(self):
+        q = 67129
+        rows = self.routes[q]['steps'][1:4]
+        self.assertEqual([(r['npc'], r['instance']) for r in rows],
+                         [(1013498, 5885258), (1012359, 5857497), (1012360, 5857501)])
+        for order in itertools.permutations(rows):
+            f, offer = self.flow_at(q)
+            request = self.deliver(f, q, offer)
+            self.assertEqual(f.on_rules(self.reply(request)).finished, [q])
+            visited = set()
+            for row in order:
+                f.attune_position = row['position']
+                before = copy.deepcopy(f.mirror.active)
+                target = self.target(row)
+                talk = f.on_talk(target, q)
+                self.assertFalse(talk.rules)
+                self.assertEqual(talk.finished, [q])
+                self.assertFalse(any('flow error' in note for note in talk.notes))
+                self.assertEqual(self.sentry_target(f, target), 'placed:%s:%s' % (row['npc'], row['instance']))
+                self.assertEqual(f.mirror.active, before)
+                visited.add(row['npc'])
+                e = entry(q, 255 if len(visited) == 3 else 1)
+                if e['seq'] == 1:
+                    e['vars'][0] = 16 * len(visited) + int(1012359 in visited)
+                    e['vars'][1] = int(1013498 in visited) + 16 * int(1012360 in visited)
+                response = dict(type='quest-update', entry=e)
+                result = f.on_rules(response)
+                self.assertFalse(result.ignored_reply, result.notes)
+                self.assertEqual(f.mirror.active[q]['seq'], e['seq'])
+                self.assertEqual(f.mirror.active[q]['vars'], e['vars'])
+                self.assertTrue(f.on_rules(response).ignored_reply)
+                self.assertIsNone(self.sentry_target(f, target))
+                self.assertNotIn(q, f.mirror.completed)
+            f, row = self.flow_at(q, -1, f.mirror)
+            request = self.deliver(f, q, row, choice=5825)
+            self.assertEqual(f.on_rules(self.reply(request)).finished, [q])
+            self.assertIn(q, f.mirror.completed)
+
+    def test_sentries_reject_unknown_or_ambiguous_placements(self):
+        q = 67129
+        f, row = self.flow_at(q, 1)
+        f.table = copy.deepcopy(f.table)
+        instance = row['instance']
+        npc = f.table.by_instance[instance]
+        for target in (row['npc'], instance, (1 << 32) | row['npc'], (2 << 32) | instance,
+                       (1 << 40) | self.target(row), 0):
+            self.assertIsNone(self.sentry_target(f, target, 'placed:1013498:5885258'))
+        # Other NPCs keep their existing target format and cannot count as a sentry.
+        self.assertEqual(self.sentry_target(f, (1 << 32) | 5885259), '1013499')
+        actor = 0x40001111
+        f.table.spawned[actor] = ('npc', npc)
+        self.assertIsNone(self.sentry_target(f, actor))
+        f.table.entity_of[('npc', instance)] = actor
+        self.assertEqual(self.sentry_target(f, actor), 'placed:1013498:5885258')
+        for bad in ('zone', 'job', 'level', 'prerequisite', 'range', 'nan', 'role', 'gate', 'count', 'switch', 'slot'):
+            with self.subTest(bad=bad):
+                f, row = self.flow_at(q, 1)
+                f.table = copy.deepcopy(f.table)
+                npc = f.table.by_instance[instance]
+                if bad == 'zone':
+                    f.table.territory = 397
+                if bad == 'job':
+                    f.mirror.job_id = 36
+                if bad == 'level':
+                    f.mirror.level -= 1
+                if bad == 'prerequisite':
+                    f.mirror.completed.clear()
+                if bad == 'range':
+                    f.attune_position[1] += 6.01
+                if bad == 'nan':
+                    f.attune_position[0] = float('nan')
+                if bad == 'role':
+                    npc['handlers'] = []
+                if bad == 'gate':
+                    npc['spawn']['questIds'] = []
+                if bad == 'count':
+                    f.mirror.active[q]['vars'][0] = 16
+                if bad == 'slot':
+                    f.mirror.active[q]['slot'] = 30
+                with patch.dict(os.environ, {'OF_QUEST_EMOTE': '0'} if bad == 'switch' else {}):
+                    self.assertIsNone(self.sentry_target(f, self.target(row)))
+
+    def test_sentries_reject_wrong_and_unrequested_progress(self):
+        q = 67129
+        f, row = self.flow_at(q, 1)
+        before = copy.deepcopy(f.mirror.active)
+        e = entry(q, 1)
+        e['vars'][:2] = [16, 1]
+        response = dict(type='quest-update', entry=e)
+        self.assertTrue(f.on_rules(response).ignored_reply)
+        self.assertEqual(self.sentry_target(f, self.target(row)), 'placed:1013498:5885258')
+        bad_entries = [entry(q, 255), entry(q, 1), dict(e, slot=5), dict(e, seq=True), dict(e, vars=[16, 1]),
+                       dict(e, vars=[17, 0, 0, 0, 0, 0]), dict(e, vars=[16, 1, 1, 0, 0, 0])]
+        for msg in [dict(response, entry=bad) for bad in bad_entries] + [
+                dict(response, type='quest-result', questId=q, op='emote'),
+                dict(response, reward=dict(gil=545)), dict(response, completeFlag=True)]:
+            self.assertTrue(f.on_rules(msg).ignored_reply)
+            self.assertEqual(f.mirror.active, before)
+        self.assertFalse(f.on_rules(response).ignored_reply)
+
     def test_new_placement_pack_is_optional_and_preserves_prior_routes(self):
         old = (67136, 67178, 67891, 69546, 69549, 69550, 70062)
         with patch.dict(os.environ, OF_E27_EXPANSION_NPCS='0'):
@@ -201,7 +406,7 @@ class ExpansionTests(unittest.TestCase):
             self.assertFalse(trial.enabled())
 
     def test_67149_requires_explicit_territory_and_quest_selection(self):
-        previous = tuple(q for q in REVIEWED if q != 67149)
+        previous = tuple(q for q in ALL if q != 67149)
         for off in ('', '0', 'true'):
             with patch.dict(os.environ, OF_E27_HW_398=off):
                 self.assertEqual(ex.ids(), previous)
@@ -320,7 +525,7 @@ class ExpansionTests(unittest.TestCase):
             self.assertEqual(trial.apply(ef.QuestPlans(dict(quests=[]))), [])
 
     def test_unavailable_actor_phase_and_wrong_job(self):
-        for q in REVIEWED:
+        for q in ALL:
             for bad in ('prev', 'level', 'job', 'limited', 'done', 'stage', 'actor', 'zone', 'position', 'distance', 'nan'):
                 with self.subTest(q=q, bad=bad):
                     f, row = self.flow_at(q)
@@ -416,7 +621,7 @@ class ExpansionTests(unittest.TestCase):
                 self.assertFalse(f.on_scene_return(q, 2, 0, [0, 0]).rules)
 
     def test_reward_choice_and_slot_change(self):
-        for q in (67125, 67127, 67132, 67149, 67778, 69546, 69550):
+        for q in (67125, 67127, 67132, 67149, 67778, 69546, 69550, 67122, 67129):
             items = self.routes[q]['optionalItems']
             for choice in (len(items)-1, items[-1]):
                 f, row = self.flow_at(q, -1)
