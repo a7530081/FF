@@ -311,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter, QB61, Stone Vigil and crystals through 66499 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter, QB61, Stone Vigil and crystals and QB86 and guardian, Garuda and counterattack through 66514 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -729,6 +729,7 @@ def route_issue(s, text):
                          *(f'PASS coast death {job} quest=66475 zone=155 row={row}'
                            for row in (dict(a=4297103, g=4297104, m=4297106)[ch] for ch in order)),
                          'PASS saved report 66475 choice=-1',
+                         f'PASS weapon {label} shop=262286 item={1781 if job=="MRD" else 2169} cost={7725 if job=="MRD" else 6635} replay=1',
                          f'PASS saved report 66476 choice={dict(agm=1, amg=2, gam=3).get(order, 0)}',
                          f'QB61 {job} confirmed',
                          'PASS saved report 66477 choice=-1',
@@ -740,7 +741,18 @@ def route_issue(s, text):
                            for q in (66489, 66491, 66492, 66495)),
                          *(f'PASS saved report {q} choice=-1' for q in (66496, 66497, 66498, 66499)),
                          f'PASS crystals {label} tools=2 surveys=2 through=66499',
-                         f'PASS continuous coast {label} company={company} through=66499 reverse={order[0] > order[1]}']
+                         f'QB86 {job} confirmed',
+                         'PASS saved report 66503 choice=-1',
+                         f'PASS campfire {label} saved=4 handover=1',
+                         f'PASS coast death {job} quest=69406 zone=148 row=4300668',
+                         'PASS saved report 69406 choice=-1',
+                         f'PASS saved report 66511 choice={"agm".index(order[0])}',
+                         'IC20003 final confirmed',
+                         'PASS saved report 66055 choice=0',
+                         f'PASS Wind58 {label} field=True return=130 award=1',
+                         f'PASS saved report 66056 choice={"agm".index(order[0])}',
+                         f'PASS saved report 66514 choice={"agm".index(order[0])}',
+                         f'PASS continuous coast {label} company={company} through=66514 reverse={order[0] > order[1]}']
             # A real defeat must be paired with persisted seq 1 before a fresh attempt.
             index = expected.index(f'QB61 {job} confirmed')
             for attempt in (1, 2):
@@ -748,15 +760,27 @@ def route_issue(s, text):
                     break
                 expected[index:index] = [f'QB61 {job} lost', f'RETRY dragon {label} failed={attempt} saved=1']
                 index += 2
+            index = expected.index(f'QB86 {job} confirmed')
+            for attempt in (1, 2):
+                if events[index:index + 1] != [f'QB86 {job} lost']:
+                    break
+                expected[index:index] = [f'QB86 {job} lost', f'RETRY campfire {label} failed={attempt} saved=3']
+                index += 2
             if events != expected:
                 return 'Route evidence mismatch for ' + label + ': ' + next(
                     (want for want, got in zip(expected, events) if want != got),
                     f'expected {len(expected)} events, got {len(events)}')
             events = []
+        elif line.startswith('IC20003 isolated party defeat '):
+            events.append('IC20003 final confirmed' if re.fullmatch(
+                r'IC20003 isolated party defeat 4246177/239/1644 tick=[0-9]+', line) else line)
         elif line.startswith('IC11 isolated party defeat '):
             events.append('IC11 final confirmed' if re.fullmatch(
                 r'IC11 isolated party defeat 4001014/1455/1680 tick=[0-9]+', line) else line)
-        elif line.startswith('RETRY dragon '):
+        elif line.startswith('QB86 '):
+            match = re.fullmatch(r'QB86 (ACN|MRD) field=(won waves=6/6 dead=22/22|lost waves=[1-6]/6 dead=([0-9]|1[0-9]|2[01])/22) tick=[0-9]+ companions=True kit=none target=.+', line)
+            events.append(f'QB86 {match.group(1)} ' + ('confirmed' if match.group(2).startswith('won') else 'lost') if match else line)
+        elif line.startswith(('RETRY dragon ', 'RETRY campfire ', 'PASS campfire ', 'PASS saved report 66503 ', 'PASS saved report 69406 ', 'PASS saved report 66511 ', 'PASS saved report 66055 ', 'PASS Wind58 ', 'PASS saved report 66056 ', 'PASS saved report 66514 ')):
             events.append(line)
         elif re.fullmatch(r'QB61 (ACN|MRD) field=lost waves=[1-4]/4 dead=[0-9]/10 tick=[0-9]+ companions=True kit=none target=.+', line):
             events.append(' '.join(line.split()[:2]) + ' lost')
@@ -766,14 +790,14 @@ def route_issue(s, text):
         elif line.startswith(('PASS cargo ', 'PASS houses ', 'PASS continuous coast ',
                               'PASS saved report 66425 ', 'PASS saved report 66426 ', 'PASS saved report 66433 ',
                               'PASS vigil ', 'PASS clues ', 'PASS saved report 66446 ', 'PASS saved report 66447 ',
-                              'PASS ice ', 'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ',
+                              'PASS ice ', 'PASS weapon ', 'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ',
                               'PASS saved report 66463 ', 'PASS saved report 69405 ', 'PASS saved report 66474 ',
                               'PASS saved report 66475 ', 'PASS saved report 66476 ',
                               'PASS saved report 66477 ', 'PASS dragon ', 'PASS Stone11 ', 'PASS saved report 66488 ',
                               'PASS crystals ', 'PASS saved report 66489 ', 'PASS saved report 66491 ',
                               'PASS saved report 66492 ', 'PASS saved report 66495 ', 'PASS saved report 66496 ',
                               'PASS saved report 66497 ', 'PASS saved report 66498 ', 'PASS saved report 66499 ')) or (
-                line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475))):
+                line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475, 69406))):
             events.append(line)
     if remaining:
         return 'Missing routes: ' + ', '.join(remaining)

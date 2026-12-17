@@ -171,6 +171,7 @@ var items = ItemCatalog.Load(itemsPath);
 var starter = StarterData.Load(root);
 var shops = ShopCatalog.Load(Path.Combine(root, "data/original-client/items/shops.json"), itemsPath);
 var skills = JobData.LoadManifest(Path.Combine(root, "data/jobs"));
+shops.RegisterWeapons(items,skills);
 var towns = OpeningData.Load(root).ToDictionary(t => t.OpeningTerritory, t => t.CityTerritory);
 var original = Path.Combine(root, "data/original-client/quests/playable.json");
 var plain = QuestCatalog.Load(original);
@@ -971,6 +972,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
     var continuousBray=LoadBrayProbe();
     var continuousTitan=LoadTitanProbe();
     var continuousStone=LoadStone11Probe();
+    var continuousWind=LoadWind58Probe();
     var riderRanges=QuestRangeTable.Load(root);
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
@@ -1029,11 +1031,39 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckInquest(job,order,catalog,inquestBindings,reopen);
         CheckMeals(job,order,catalog,reopen);
         CheckSnow(job,order,catalog,riderRanges,reopen);
+        // The Coerthas merchant sells these two weapons without a quest gate.
+        // Buy using only the route balance. Verify the receipt is idempotent.
+        var buyer=reopen();
+        var (line,weapon,cost)=job=="MRD"?(1,1781,7725):(13,2169,6635);
+        var gil=buyer.GetInventorySnapshot(Op()).Gil;
+        var purchase=Op();
+        var receipt=buyer.ShopBuy(purchase,262286,line,1);
+        Need(receipt.Accepted && receipt.Item==weapon && receipt.Total==cost && receipt.GilAfter==gil-cost &&
+            buyer.ShopBuy(purchase,262286,line,1).GilAfter==gil-cost,$"merchant {job} gil={gil} {receipt.Reason}");
+        var armed=reopen();
+        WearOwnedRewards(armed,job,"SNOW");
+        var worn=reopen().GetInventorySnapshot(Op());
+        Need(worn.Gil==gil-cost && worn.Slots.Count(x=>x.ItemId==weapon && x.Quantity>0)==1 &&
+            worn.Slots.Any(x=>x.Container==InvContainers.Equipped && x.Slot==0 && x.ItemId==weapon) &&
+            reopen().GetCharacter("test-owner","test-character").Career.Equipment.GetValueOrDefault("weapon")=="item."+weapon,
+            "merchant equipped "+weapon);
+        equip(armed);
+        Console.WriteLine($"PASS weapon {job} {order} shop=262286 item={weapon} cost={cost} replay=1");
         CheckLetter(job,order,catalog,reopen);
         Need(inquestBindings.TryGetValue(66477,out var qb61) && qb61.QuestBattleId==61,"continuous QB61 binding");
         CheckDragonTrial(job,order,catalog,inquestBindings,reopen);
         CheckStone11(job,order,catalog,continuousStone,reopen);
         CheckCrystals(job,order,catalog,reopen);
+        Need(inquestBindings.TryGetValue(66503,out var qb86) && qb86.QuestBattleId==86,"continuous QB86 binding");
+        var atFire=reopen();
+        WearOwnedRewards(atFire,job,"CAMPFIRE");
+        equip(atFire);
+        CheckCampfire(job,order,catalog,inquestBindings,reopen);
+        CheckGuardian(job,order,catalog,reopen);
+        var atWind=reopen();
+        WearOwnedRewards(atWind,job,"WIND");
+        equip(atWind);
+        CheckWind58(job,order,catalog,continuousWind,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2873,13 +2903,14 @@ void CheckMeals(string job,string order,QuestCatalog trial,Func<RunService>? res
     Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66474),"inquisitor persisted");
 }
 
-void CheckGuardian(string job,string order,QuestCatalog trial)
+void CheckGuardian(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
     const int id=69406,hedyn=1006710,site=4300667,obj=2002195;
-    var s=Fresh(job,trial,oldTable,true);
-    RouteLevel(s,job,43);
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,43);
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,1006497),"guardian offer");
+    RouteOffer(s,job,trial,id,1006497,"guardian offer",resume);
     Yes(s.QuestTalk(Op(),id,hedyn),"guardian directions");
     Need(Active().Seq==2 && Active().Counters["UI8BH"]==1,"guardian item");
     No(s.QuestInteract(Op(),id,obj,site),"no menu credit");
@@ -2889,26 +2920,28 @@ void CheckGuardian(string job,string order,QuestCatalog trial)
     Need(!s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"no early spawn");
     Yes(s.QuestInteract(Op(),id,obj,site,eventItem:2003019),"guardian item use");
     No(s.QuestInteract(Op(),id,obj,site,eventItem:2003019),"one guardian only");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     var mob=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id);
-    Need(mob is {LayoutInstanceId:4300668,BNpcBaseId:1894},"guardian placement");
+    Need(mob is {TerritoryId:148,LayoutInstanceId:4300668,BNpcBaseId:1894,BNpcNameId:1982},"guardian placement");
     var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>148};
     var key="q"+mob.Key+".1";
     No(s.QuestEventEnemyKill(Op(),id,4300668,0),"guardian missing name");
     Need(host.OnEnemyDefeated(1982,"ambient").Count==0 && host.OnEnemyDefeated(1981,"wrong",key).Count==0 &&
-        Active().Seq==2 && host.OnEnemyDefeated(1982,"guardian",key).Count==1 &&
+        Active().Seq==2,"guardian identity");
+    if(resume!=null) CoastFieldDeath(s,job,host,mob);
+    else Need(host.OnEnemyDefeated(1982,"guardian",key).Count==1 &&
         host.OnEnemyDefeated(1982,"duplicate",key).Count==0,"guardian encounter");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active().Seq==255 && Active().Counters["UI8BH"]==1 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"guardian crystal");
     No(s.QuestComplete(Op(),id,hedyn,-1),"guardian trade first");
     Yes(s.QuestHandOver(Op(),id,hedyn),"guardian trade");
-    Yes(s.QuestComplete(Op(),id,hedyn,-1),"guardian report");
-    s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),66511,hedyn),"Enterprise offer");
+    s=CheckedReport(s,trial,id,hedyn,-1,"guardian report",resume);
+    if(resume==null) s=Reopen(true);
+    RouteOffer(s,job,trial,66511,hedyn,"Enterprise offer",resume);
     No(s.QuestComplete(Op(),66511,1006492,0),"Enterprise trade first");
     Yes(s.QuestHandOver(Op(),66511,1006492),"Enterprise trade");
-    Yes(s.QuestComplete(Op(),66511,1006492,"agm".IndexOf(order[0])),"Enterprise reward");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66511),"Enterprise saved");
+    s=CheckedReport(s,trial,66511,1006492,"agm".IndexOf(order[0]),"Enterprise reward",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66511),"Enterprise saved");
 }
 
 // Exercise the companion trial with a level-appropriate test kit. Stage beside each target.
@@ -2941,7 +2974,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
          // Continuous characters use the defaults from OriginalFront's field initialization.
          LevelHealth=issueKit?null:Health,NaturalRegen=!issueKit,OriginalCastMovement=!issueKit,SpecRotations=!issueKit,
          LegacyFieldLoot=issueKit,CompanionOpenOnPlayerCast=!issueKit,CompanionFormation=!issueKit,
-         EngageSameGround=!issueKit,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58 || (!issueKit && def.QuestBattleId==61)?"-"+Op().Id:"")};
+         EngageSameGround=!issueKit,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId+(def.QuestBattleId==58 || (!issueKit && (def.QuestBattleId is 61 or 86 || def.QuestBattleId==45 && attempt>1))?"-"+Op().Id:"")};
     world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
     const string who="test-character";
     int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
@@ -3001,13 +3034,13 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
             }
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
             // Focus weakened enemies in the continuous pursuit and rescue using visible HP.
-            if(!issueKit && def.QuestBattleId is 13 or 58 or 60 or 61)
+            if(!issueKit && def.QuestBattleId is 13 or 58 or 60 or 61 or 86)
                 candidates=candidates.OrderBy(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.Health ?? int.MaxValue);
-            if(!issueKit && def.QuestBattleId is 58 or 61 && attempt==3)
+            if(!issueKit && def.QuestBattleId is 58 or 61 or 86 && attempt==3)
                 candidates=candidates.OrderByDescending(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.TargetId==field.Self.Id);
             // QB61 already engages the party. Let the first attackers approach instead of
             // moving straight to a distant enemy and leaving the healer behind.
-            bool holdLine=!issueKit && def.QuestBattleId==61 && tick-waveStarted<60*(attempt==1?12:6);
+            bool holdLine=!issueKit && def.QuestBattleId is 61 or 86 && tick-waveStarted<60*(attempt==1?12:6);
             if(holdLine)
                 candidates=candidates.OrderBy(x=>{
                     var foe=field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId);
@@ -3031,7 +3064,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 2=>new System.Numerics.Vector3(-3,0,0), _=>new System.Numerics.Vector3(0,0,-3)
             } : System.Numerics.Vector3.Zero;
             // Hold casting distance on the approach side instead of following into melee.
-            if(!issueKit && def.QuestBattleId==58 && job=="ACN")
+            if(!issueKit && def.QuestBattleId is 58 or 86 && job=="ACN")
             {
                 var away=new System.Numerics.Vector3((float)field.Self.X-position.X,0,(float)field.Self.Z-position.Z);
                 if(away.LengthSquared()>0.01f)
@@ -3058,6 +3091,12 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
         string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={(issueKit?level.ToString():"none")} target={target}";
+        if(!issueKit && def.QuestBattleId==86)
+        {
+            var snapshot=world.View(career,tick)!;
+            Console.Error.WriteLine($"CAMPFIRE {job} attempt={attempt} castHolds={world.FormationCastHolds} self={snapshot.Self.Health} party={string.Join(",",snapshot.Companions.Select(c=>c.Health))} issues={world.QuestBattleIssues.Count} {log}");
+            Need(world.QuestBattleIssues.Count==0,"QB86 issues "+string.Join(",",world.QuestBattleIssues));
+        }
         if(!issueKit && def.QuestBattleId==61)
         {
             var snapshot=world.View(career,tick)!;
@@ -3085,15 +3124,17 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
     };
 }
 
-void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66503, fire=2002189, site=4300218;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
     Func<string>? finish=null;
     bool stage=false;
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
+    int attempt=0;
+    QuestBattleInstanceHost MakeBattle()=>new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume!=null || order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -3102,12 +3143,14 @@ void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionar
             Need(def.TerritoryTypeId==330 && def.HostTerritoryId==138 && def.Cfc==379 && def.LevelSync==46 &&
                 def.PromptScene==9 && story.Enemies.Count()==22 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,3,4,3,3,3}),"QB86 adapted waves");
-            if(stage) finish=StageWaves(s,job,def,story,comp);
+            if(stage) finish=StageWithEquipment(s,job,def,story,comp,null,issueKit:resume==null,attempt:attempt);
             return (null,new QuestBattleSpot(138,1,2,3,0.5));
         }
     };
-    var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
-    Yes(s.QuestAccept(Op(),id,1006503),"song offer");
+    var battle=MakeBattle();
+    StationTrial MakeStation()=>new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
+    var st=MakeStation();
+    RouteOffer(s,job,trial,id,1006503,"song offer",resume);
     Yes(s.QuestTalk(Op(),id,1006507),"dock");
     No(st.BattleEnter(id,86,1007716,0,0),"no early song");
     Yes(s.QuestTalk(Op(),id,1007716),"briefing");
@@ -3119,24 +3162,39 @@ void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionar
     No(st.BattleEnter(id,61,0,fire,site),"wrong instance");
     Yes(st.BattleCheck(id,86,0,fire,site),"campfire check");
     Need(Seq()==3 && battle.TakePendingEnter()==null,"check only");
-    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
+    foreach(string outcome in new[]{"lost","abandoned","timeout"}.Concat(Enumerable.Repeat("won",resume==null?1:3)))
     {
-        stage=order=="agm" && outcome=="won";
+        stage=(resume!=null || order=="agm") && outcome=="won";
+        if(stage) attempt++;
         Yes(st.BattleEnter(id,86,0,fire,site),"QB86 enter");
         Need(Seq()==3 && battle.TakePendingEnter()!=null,"QB86 pending");
         var observed=stage ? finish!() : outcome;
-        Need(observed==outcome,$"QB86 {job} {observed}");
+        bool retry=resume!=null && stage && observed=="lost";
+        Need(observed==outcome || retry,$"QB86 {job} {observed}");
         var result=battle.Result(observed)!.Value;
-        Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB86 outcome");
-        Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?4:3),"QB86 retry");
+        Need(result.Quest.Count==(observed=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB86 outcome");
+        Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(observed=="won"?4:3),"QB86 retry");
+        if(observed=="won") break;
+        if(resume!=null)
+        {
+            s=Reopen();
+            Need(Seq()==3,"QB86 non-win persisted");
+            No(s.QuestComplete(Op(),id,1006497,-1),"QB86 reward before retry");
+            battle=MakeBattle();
+            st=MakeStation();
+            Yes(st.BattleCheck(id,86,0,fire,site),"QB86 retry prompt");
+            if(retry) Console.WriteLine($"RETRY campfire {job} {order} failed={attempt} saved=3");
+        }
     }
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
+    Need(Seq()==4,$"QB86 no persisted victory after {attempt} attempts {job} {order}");
     Yes(s.QuestTalk(Op(),id,1007716),"ship graveyard");
     Yes(s.QuestTalk(Op(),id,1006503),"lighthouse");
     No(s.QuestComplete(Op(),id,1006497,-1),"need jar");
     Yes(s.QuestHandOver(Op(),id,1006497),"deliver jar");
-    Yes(s.QuestComplete(Op(),id,1006497,-1),"song report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB86 persisted");
+    s=CheckedReport(s,trial,id,1006497,-1,"song report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB86 persisted");
+    if(resume!=null) Console.WriteLine($"PASS campfire {job} {order} saved=4 handover=1");
 }
 
 void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
@@ -3942,10 +4000,10 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041 or 1042 or 1046);
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041 or 1042 or 1046 or 1047);
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
-    var nonce=content==11 && continuousDungeon?"vigil-test-"+Op().Id:content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
+    var nonce=content==20003 && continuousDungeon?"wind-test-"+Op().Id:content==11 && continuousDungeon?"vigil-test-"+Op().Id:content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
     long clock=3;
     // Stage at each arena with the same encounter roster as the opt-in host.
     // No encounter order, navigation or native director completion is inferred.
@@ -4917,15 +4975,46 @@ void CheckFootprints(string job,string order,QuestCatalog snow)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66517),"snow saved");
 }
 
-void CheckWind58(string job,string order,QuestCatalog trial)
+(DutyCatalog Catalog,Reimagined.Server.FieldSpawn[] Targets) LoadWind58Probe()
 {
+    Need(manorMaps.RegisterInstance(1047,"r1fa","Garuda"),"Garuda arena collision");
+    var garudaPath=Path.Combine(root,"data/original-client/spawns/encounters/1047.json");
+    var garudaRows=JsonNode.Parse(File.ReadAllBytes(garudaPath))!;
+    DutyBoss WindCandidate()=>DutyCatalog.GarudaCandidate(JsonSerializer.SerializeToElement(garudaRows));
+    var windBoss=WindCandidate();
+    var windCatalog=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,garudaTrial:windBoss);
+    var windArena=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1047],root,[],datasetPath:garudaPath);
+    var windTargets=windArena.Spawns.Where(x=>x.BNpcNameId==1644).OrderBy(x=>x.InstanceId).ToArray();
+    Need(!DutyCatalog.Load(Path.Combine(root,"data/original-client/duties")).Duties.ContainsKey(58) && !windCatalog.Duties.ContainsKey(57) &&
+        windTargets.Select(x=>(x.InstanceId,x.BNpcBaseId)).SequenceEqual([(4246177L,239),(4246419L,1570)]),"Garuda same-name placements");
+    Need(manorMaps.RegisterGarudaStaging() && manorMaps.Maps.ContainsKey(331) && !manorMaps.FieldMaps.ContainsKey(331) &&
+        QuestTrial.AfterStepMove(root,66055,1) is { Territory:331,PopRange:4313619 } && QuestTrial.AfterStepMove(root,66055,2)==null,"Garuda staging");
+    var windDuty=windCatalog.Duties[58];
+    var windEntry=windDuty.Entrance!;
+    using(var markers58=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"state/conversion-cache/territories/r1fa/scene/markers.json"))))
+    {
+        var marker=markers58.RootElement.GetProperty("markers").GetProperty("eventObjects").EnumerateArray()
+            .Single(x=>x.GetProperty("InstanceId").GetInt32()==4247837);
+        Need(marker.GetProperty("nativeData").GetProperty("BoundInstanceId").GetInt32()==4246117 &&
+            marker.GetProperty("position").EnumerateArray().Select(x=>x.GetDouble()).SequenceEqual(windEntry),"Garuda adapted entry source");
+    }
+    var windFloor=Reimagined.Server.FieldTerritory.Stand(windArena.Map.Collision,new((float)windEntry[0],(float)windEntry[1],(float)windEntry[2]));
+    Need(windFloor is {} ground58 && Math.Abs(ground58.Y-windEntry[1])<1,"Garuda adapted entry ground");
+    return (windCatalog,windTargets);
+}
+
+void CheckWind58(string job,string order,QuestCatalog trial,
+    (DutyCatalog Catalog,Reimagined.Server.FieldSpawn[] Targets) probe,Func<RunService>? resume=null)
+{
+    var (catalog58,targets58)=probe;
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66055,npc=1007690;
-    var s=Fresh(job,trial,oldTable,true);
-    RouteLevel(s,job,44);
-    var host=new DutyHost(windCatalog,s,_=>Op(),_=>{},()=>
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,44);
+    var host=new DutyHost(catalog58,s,_=>Op(),_=>{},()=>
     {
         var snap=s.GetQuestSnapshot(Op());
-        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+        return (job,job is "GLA" or "MRD"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
             (331,-110.703,6.36321,-36.2384,0.0));
     });
     long tick=0;
@@ -4934,7 +5023,7 @@ void CheckWind58(string job,string order,QuestCatalog trial)
     var quests=new QuestHost(s,_=>Op(),_=>{});
     bool Credit()=> (bool)JsonSerializer.SerializeToNode(quests.OnDutyAward(58,host.Active))!["accepted"]!;
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
-    Yes(s.QuestAccept(Op(),id,1006492),"Garuda offer");
+    RouteOffer(s,job,trial,id,1006492,"Garuda offer",resume);
     Need((string?)Duty("register")["reason"]=="duty-locked","Garuda locked");
     Yes(s.QuestTalk(Op(),id,npc),"Garuda open");
     No(s.QuestTalk(Op(),id,npc),"Garuda reminder");
@@ -4962,19 +5051,30 @@ void CheckWind58(string job,string order,QuestCatalog trial)
         Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==3 &&
             host.OnInstanceDefeat(1047,nameId,false,++tick,site,basis)==null,"Garuda one award");
     }
-    Need(host.Active!.BossDown(windTargets[0].BNpcNameId)!=null && !Credit(),"Garuda no name-only result");
-    if(order=="agm") FightTrial(s,job,host.Active!,20003,DutyCatalog.GarudaHeld(),Defeat);
-    else Defeat(windTargets[0].InstanceId,windTargets[0].BNpcNameId,windTargets[0].BNpcBaseId);
+    Need(host.Active!.BossDown(targets58[0].BNpcNameId)!=null && !Credit(),"Garuda no name-only result");
+    if(resume!=null || order=="agm") FightTrial(s,job,host.Active!,20003,DutyCatalog.GarudaHeld(),Defeat,continuousDungeon:resume!=null);
+    else Defeat(targets58[0].InstanceId,targets58[0].BNpcNameId,targets58[0].BNpcBaseId);
     var exit=Duty("leave");
     Need((int)exit["returnTerritory"]! ==130 && (double)exit["x"]! ==-40.7974 && !Credit(),"Garuda airship");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
+    Need(Seq()==3,"Garuda saved award");
     No(s.QuestComplete(Op(),id,1006730,0),"Garuda no early report");
     No(s.QuestRoomArrival(Op(),id,331),"Garuda wrong arrival");
     Yes(s.QuestRoomArrival(Op(),id,130),"Garuda arrival");
     No(s.QuestRoomArrival(Op(),id,130),"Garuda arrival once");
     Need(Seq()==255,"Garuda report ready");
-    Yes(s.QuestComplete(Op(),id,1006730,0),"Garuda report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Garuda persisted");
+    s=CheckedReport(s,trial,id,1006730,0,"Garuda report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"Garuda persisted");
+    if(resume==null) return;
+    Console.WriteLine($"PASS Wind58 {job} {order} field=True return=130 award=1");
+    int choice="agm".IndexOf(order[0]);
+    No(s.QuestAccept(Op(),66514,1007473),"spark first");
+    RouteOffer(s,job,trial,66056,1006730,"spark",resume);
+    No(s.QuestComplete(Op(),66056,1006730,choice),"wrong Alphinaud");
+    s=CheckedReport(s,trial,66056,1007630,choice,"Sands reward",resume);
+    RouteOffer(s,job,trial,66514,1007473,"counterattack",resume);
+    s=CheckedReport(s,trial,66514,1006380,choice,"observatory",resume);
+    Need(Reopen().GetQuestSnapshot(Op()).Completed.Contains(66514),"observatory saved");
 }
 
 void CheckStone11(string job,string order,QuestCatalog trial,
@@ -6556,7 +6656,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
     // Legacy encounters trust a matching field event. Never credit a synthetic death before combat.
-    if(q==66425)
+    if(q is 66425 or 69406)
     {
         var rejected=s.QuestEventEnemyKill(Op(),q,row,0);
         Need(!rejected.Accepted && rejected.Reason=="wrong-bnpcname","cargo missing identity "+row);
@@ -13883,8 +13983,10 @@ void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
     var dir=Path.Combine(root,"data/original-client/quest-battles");
     var candidate=manorMaps.IfritReturn(3,339,275) ?? throw new InvalidDataException("missing 4165046");
     var captive=candidate.Pop.Position;
-    foreach(var result in new[]{"lost","timeout","abandoned","fight"})
+    int tries=0;
+    foreach(var result in new[]{"lost","timeout","abandoned"}.Concat(Enumerable.Repeat("fight",resume==null?1:3)))
     {
+        if(result=="fight") tries++;
         Func<string>? finish=null;
         var battle=new QuestBattleInstanceHost(defs,cat,s,_=>Op(),Console.WriteLine,QuestBattleInstanceHost.ParseTokens(""))
         {
@@ -13894,7 +13996,7 @@ void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
             EnterWorld=(def,story,comp)=>
             {
                 Need(def.TerritoryTypeId==275 && def.Cfc==339 && story.Enemies.Count==22,"QB45 arena");
-                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null);
+                if(result=="fight") finish=StageWithEquipment(s,job,def,story,comp,launch,issueKit:resume==null,attempt:tries);
                 return (null,new QuestBattleSpot(145,launch.X,launch.Y,launch.Z,0));
             }
         };
@@ -13906,8 +14008,8 @@ void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
             Scene("battle-check",2,0,site,8) && battle.TakePendingEnter()==null && Seq()==2,"wait site");
         Need(Scene("battle-enter",2,0,site,8) && battle.TakePendingEnter()!=null && Seq()==2,"QB45 start");
         var outcome=result=="fight"?finish!():result;
-        bool win=result=="fight";
-        Need(!win || outcome=="won","QB45 outcome "+outcome+" "+job);
+        bool win=result=="fight" && outcome=="won";
+        Need(result!="fight" || win || (resume!=null && outcome=="lost"),"QB45 outcome "+outcome+" "+job);
         var answer=battle.Result(outcome)!.Value;
         Need(answer.Quest.Count==(win?1:0) && answer.Quest.All(x=>x.Accepted) && battle.Result("won")==null,"QB45 single result");
         var ret=JsonSerializer.SerializeToNode(battle.Return())!;
@@ -13918,7 +14020,10 @@ void IfritRun(string job,QuestCatalog cat,Func<RunService>? resume=null)
         Need(Seq()==(win?3:2),"ambush reload");
         if(!win) Need((int)ret["returnTerritory"]! ==145 && Math.Abs((double)ret["x"]!-launch.X)<.01,"loss origin");
         Locked();
+        if(win) break;
+        if(result=="fight") Console.WriteLine($"RETRY ambush {job} failed={tries} saved=2");
     }
+    Need(Seq()==3,"QB45 victory missing after "+tries+" attempts "+job);
     Need(manorMaps.IfritReturn(2,339,275)==null && manorMaps.IfritReturn(3,56,1045)==null,"no early captive return");
     var arrival=manorMaps.IfritReturn(Seq(),339,275) ?? throw new InvalidDataException("missing QB45 return");
     Need(arrival.Territory==146 && arrival.Pop.InstanceId==4165046,"captive candidate");
@@ -17037,7 +17142,7 @@ try
             CheckCrystals(job,order,crystalTrial);
             CheckCampfire(job,order,song86Trial,bindings);
             CheckGuardian(job,order,guardianTrial);
-            CheckWind58(job,order,wind58Trial);
+            CheckWind58(job,order,wind58Trial,(windCatalog,windTargets));
             CheckFootprints(job,order,footprintTrial);
             CheckCave(job,order,caveTrial);
             CheckRescue62Trial(job,order,rescue62Trial,bindings);

@@ -137,7 +137,7 @@ assert all(s.tier == 'limsa-smoke' and s.argv[-2:] == ['--limsa-sample', str(i)]
            s.needs_dll == (s.argv[1],) for i, s in zip((0,7,11), smoke))
 assert not {s.name for s in smoke}.intersection(s.name for s in every)
 end = 'PASS route-complete ACN amg'
-coast = 'PASS continuous coast ACN amg company=2 through=66499 reverse=False'
+coast = 'PASS continuous coast ACN amg company=2 through=66514 reverse=False'
 done = '''PASS coast death ACN quest=66425 zone=155 row=4290078
 PASS coast death ACN quest=66425 zone=155 row=4290079
 PASS coast death ACN quest=66425 zone=155 row=4290080
@@ -165,6 +165,7 @@ PASS coast death ACN quest=66475 zone=155 row=4297103
 PASS coast death ACN quest=66475 zone=155 row=4297106
 PASS coast death ACN quest=66475 zone=155 row=4297104
 PASS saved report 66475 choice=-1
+PASS weapon ACN amg shop=262286 item=2169 cost=6635 replay=1
 PASS saved report 66476 choice=2
 QB61 ACN field=won waves=4/4 dead=10/10 tick=1234 companions=True kit=none target=fixture
 PASS saved report 66477 choice=-1
@@ -181,11 +182,22 @@ PASS saved report 66497 choice=-1
 PASS saved report 66498 choice=-1
 PASS saved report 66499 choice=-1
 PASS crystals ACN amg tools=2 surveys=2 through=66499
+QB86 ACN field=won waves=6/6 dead=22/22 tick=4321 companions=True kit=none target=fixture
+PASS saved report 66503 choice=-1
+PASS campfire ACN amg saved=4 handover=1
+PASS coast death ACN quest=69406 zone=148 row=4300668
+PASS saved report 69406 choice=-1
+PASS saved report 66511 choice=0
+IC20003 isolated party defeat 4246177/239/1644 tick=1234
+PASS saved report 66055 choice=0
+PASS Wind58 ACN amg field=True return=130 award=1
+PASS saved report 66056 choice=0
+PASS saved report 66514 choice=0
 ''' + coast + '\n' + end
-for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', '4293113', 'rescues=3', 'crates=3', 'pair=2', 'reopen=unchanged', 'waves=4/4', 'dead=10/10', 'kit=none', 'field=True', '69404', '4293214', '66463 choice=0', 'kills=3 saved=3', '69405', '66474', '4297106', '66475 choice=-1', '66476 choice=2', 'QB61 ACN', '66477 choice=-1', 'saved=255', '4001014', '66488 choice=-1', 'return=132', 'award=1', '66492 choice=2', '66499 choice=-1', 'tools=2 surveys=2', 'company=2', 'reverse=False'):
+for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', '4293113', 'rescues=3', 'crates=3', 'pair=2', 'reopen=unchanged', 'waves=4/4', 'dead=10/10', 'kit=none', 'field=True', '69404', '4293214', '66463 choice=0', 'kills=3 saved=3', '69405', '66474', '4297106', '66475 choice=-1', 'item=2169', 'cost=6635', 'replay=1', '66476 choice=2', 'QB61 ACN', '66477 choice=-1', 'saved=255', '4001014', '66488 choice=-1', 'return=132', 'award=1', '66492 choice=2', '66499 choice=-1', '66503 choice=-1', '4300668', '69406 choice=-1', '66511 choice=0', '4246177/239/1644', '66055 choice=0', 'return=130', '66056 choice=0', '66514 choice=0', 'dead=22/22', 'waves=6/6', 'saved=4 handover=1', 'tools=2 surveys=2', 'company=2', 'reverse=False'):
     assert run.verdict(smoke[1], 0, done.replace(bad, 'incorrect', 1)) == 'fail'
 assert run.verdict(next(s for s in every if s.name == 'ArrLimsaContinuous'), 0, done) == 'fail'
-for incomplete in (coast, end, done.replace('through=66499 reverse', 'through=66488 reverse'), done.replace('QB61 ACN field=won waves=4/4', 'QB61 ACN field=won waves=3/4'), done.replace('4297104', '4297106'), done.replace('ACN', 'MRD', 1)):
+for incomplete in (coast, end, done.replace('through=66514 reverse', 'through=66488 reverse'), done.replace('QB61 ACN field=won waves=4/4', 'QB61 ACN field=won waves=3/4'), done.replace('4297104', '4297106'), done.replace('ACN', 'MRD', 1)):
     assert run.verdict(smoke[1], 0, incomplete) == 'fail'
 assert run.verdict(smoke[1], 0, done) == 'pass'
 loss = 'QB61 ACN field=lost waves=4/4 dead=9/10 tick=4000 companions=True kit=none target=fixture\n'
@@ -193,6 +205,13 @@ retry = 'RETRY dragon ACN amg failed=1 saved=1\n'
 for seq, verdict in [(loss, 'fail'), (retry, 'fail'), (loss + retry, 'pass'),
                      (loss + retry.replace('saved=1', 'saved=255'), 'fail'), ((loss + retry) * 2, 'fail')]:
     assert run.verdict(smoke[1], 0, done.replace('QB61 ACN', seq + 'QB61 ACN')) == verdict
+loss86 = 'QB86 ACN field=lost waves=6/6 dead=21/22 tick=4000 companions=True kit=none target=fixture\n'
+retry86 = 'RETRY campfire ACN amg failed=1 saved=3\n'
+for seq, verdict in [(loss86, 'fail'), (retry86, 'fail'), (loss86 + retry86, 'pass'),
+                     (loss86 + retry86.replace('saved=3', 'saved=4'), 'fail'),
+                     ((loss86 + retry86) * 2, 'fail'),
+                     (loss86 + retry86 + loss86 + retry86.replace('failed=1', 'failed=2'), 'pass')]:
+    assert run.verdict(smoke[1], 0, done.replace('QB86 ACN', seq + 'QB86 ACN')) == verdict
 assert run.verdict(smoke[1], 1, done) == 'fail'
 for log in ('', 'PASS route-complete MRD amg', done + '\n' + done):
     assert run.verdict(smoke[1], 0, log) == "fail"
