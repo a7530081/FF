@@ -1019,7 +1019,10 @@ public sealed partial class RunService
                       : Refuse("hand-over",questId,reason ?? "refused");
         });
 
-    public QuestOutcome QuestHandOver(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-hand-over", operation.CharacterId, questId, npc }, state =>
+    public QuestOutcome QuestHandOver(Operation operation, int questId, int npc,
+        QuestRules.EventItemReceipt? receipt=null) => store.Mutate(operation,
+        receipt==null ? (object)new { kind = "quest-hand-over", operation.CharacterId, questId, npc }
+                      : new { kind = "quest-hand-over", operation.CharacterId, questId, npc, receipt }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
@@ -1033,7 +1036,7 @@ public sealed partial class RunService
                   (p.Seq==255 && npc==1002626 && p.Counters.GetValueOrDefault("UI8BL")==1)))
                 return Refuse("hand-over",questId,"wrong-severin-trade");
         }
-        var (ok, reason, entry) = rules.HandOver(LogOf(career), q, npc);
+        var (ok, reason, entry) = rules.HandOver(LogOf(career), q, npc, receipt:receipt);
         // Keep the coin pouch visible until the reward commits. Cancelling the reward
         // and repeating the farm trade must be idempotent even across a reload.
         if (ok && q.Id==66002 && q.IsTrial && npc==1002630)

@@ -11,7 +11,7 @@ namespace Reimagined.OriginalFront.E27;
 // Messages (JSON lines, same transport as InventoryHost):
 //   front -> rules {"type":"e27-repair-npc","handler":720915,"target":<u64>}   a Talk 766 to a repair CustomTalk NPC (observe only)
 //   front -> rules {"type":"e27-repair","ctx":..,"key":"..","mode":"npc|self","targets":[{"c":1000,"s":0,"item":..}]}
-//   front -> rules {"type":"e27-meld","ctx":..,"key":"..", ...}                                          always refused (materia-open)
+//   front -> rules {"type":"e27-meld","ctx":..,"key":"..", ...}                                          always refused, optional read-only preview
 //   rules -> front {"type":"e27-repair-result","ctx","key","mode","accepted","reason","changed":[{c,s,item,qty,hq,cond,primary}],
 //                   "equippedChanged":false,"gil"}   the shape inventory_flow.reply_to_server_change already reads
 //
@@ -104,7 +104,24 @@ public sealed class RepairMateriaHost(Func<RepairView> view, Action<string> say)
                 return Refuse(ctx, "", "", "bad-request");
             if (string.IsNullOrWhiteSpace(key)) return Refuse(ctx, "", mode, "no-request-key");
             if (applied.Contains(key)) return Refuse(ctx, key, mode, "already-applied");
-            if (type == MeldMessage) return Refuse(ctx, key, mode, Server?.MeldRefusal(m) ?? "materia-open");
+            if (type == MeldMessage)
+            {
+                if (Server is null) return Refuse(ctx, key, mode, "materia-open");
+                if (mode != "meld" || m.Any(p => p.Key is not ("type" or "ctx" or "key" or "mode" or "gear" or "materia")))
+                    return Refuse(ctx, key, mode, "bad-request");
+                var reason = Server.MeldRefusal(m, out var preview);
+                var refusal = Refuse(ctx, key, mode, reason);
+                if (preview is null) return refusal;
+                var response = JsonSerializer.SerializeToNode(refusal)!.AsObject();
+                response["preview"] = new JsonObject
+                {
+                    ["readOnly"] = true, ["grade"] = preview.Grade, ["baseParamId"] = preview.BaseParamId,
+                    ["estimatedBaseValue"] = preview.EstimatedBaseValue, ["minimumItemLevel"] = preview.MinimumItemLevel,
+                    ["gearItemLevel"] = preview.GearItemLevel, ["totalStandardSlots"] = preview.TotalStandardSlots,
+                    ["remainingSlots"] = null, ["effectiveValue"] = null
+                };
+                return response;
+            }
             if (type != RepairMessage) return Refuse(ctx, key, mode, "unknown-message");
 
             if (Server is not null && m.Any(p => p.Key is not ("type" or "ctx" or "key" or "mode" or "targets")))

@@ -33,10 +33,13 @@ class TestLocalServices(unittest.TestCase):
                          "OF_COPPERBELL_ARENA", "OF_DUTY_CAST_TRIAL", "OF_MOB_SKILLS",
                          "OF_DUTY_COMPANION_DODGE"} <= selected.keys())
         for key in selected:
-            if key == "OF_DUTY_CAST_TRIAL":
+            # REPORT_TRADE checks the report-stage handover. Its PORT substring is not a network setting.
+            if key in ("OF_DUTY_CAST_TRIAL", "OF_QUEST_REPORT_TRADE"):
                 continue
             self.assertFalse(any(x in key for x in ("GRANT", "TRIAL", "HANDIN", "OWNER", "TEST", "DEBUG",
                 "BYPASS", "CREDENTIAL", "PORT", "LOGIN", "DUMP", "NETWORK", "PASSWORD")))
+        self.assertTrue({"OF_QUEST_ITEM_RECEIPTS", "OF_QUEST_REPORT_TRADE",
+                         "OF_QUEST_ALLOW_HANDOVER", "OF_QUEST_VARS", "OF_FLIGHT_PROGRESS"} <= selected.keys())
         self.assertNotIn("OF_QUEST_LOCK_INTERIM", selected)
         self.assertNotIn("OF_OPTIONAL_JOBS", selected)
         services.apply(env)

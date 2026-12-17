@@ -44,7 +44,7 @@ def cli(args, stdin=b""):
 
 class Paths(unittest.TestCase):
     def test_exact_scope(self):
-        self.assertEqual(len(v.FILES), 964)
+        self.assertEqual(len(v.FILES), 966)
         self.assertEqual(len(v.ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
         self.assertEqual(len(v.ARTISAN_INTROS), 22)
@@ -411,6 +411,96 @@ class BindingChecks(unittest.TestCase):
         route, = [r for r in rows if r["id"] == 67149]
         self.assertEqual((route["level"], route["issuer"], route["zones"], route["prev"]), (52, 398, [398], [67148]))
         self.assertEqual(sum(bool(r["battles"]) for r in rows), 85)
+
+    def test_systems_flight_and_trade_switches(self):
+        # Read only the literal switch list. Do not apply it to this process.
+        tree = ast.parse(self.read(f"{v.FRONT}/local_services.py"))
+        assignment, = [n.value for n in tree.body if isinstance(n, ast.Assign)
+                       and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "SYSTEMS"]
+        words, = [node.value.split() for node in ast.walk(assignment) if isinstance(node, ast.Constant)
+                  and isinstance(node.value, str) and "QUEST_REPORT_TRADE" in node.value]
+        self.assertEqual(len(words), len(set(words)))
+        self.assertTrue({"QUEST_ALLOW_HANDOVER", "QUEST_REPORT_TRADE", "QUEST_ITEM_RECEIPTS",
+                         "SCENES_NEW", "QUEST_VARS", "FLIGHT_PROGRESS"} <= set(words))
+        queries = ast.parse(self.read(f"{v.FRONT}/service_queries.py"))
+        flight, = [n for node in ast.walk(queries) if isinstance(node, ast.Dict)
+                   for k, n in zip(node.keys, node.values) if isinstance(k, ast.Constant) and k.value == "flight"]
+        self.assertIsInstance(flight, ast.Call)
+        self.assertEqual([ast.literal_eval(a) for a in flight.args],
+                         ["flight-op", "status", "flight-result", ("OF_FLIGHT_PROGRESS",)])
+
+    def test_systems_event_item_receipts(self):
+        for name in ("scene_flow", "event_flow", "trade_multi"):
+            self.assertEqual(v.FILES[f"{v.FRONT}/{name}.py"], "bridge")
+        self.assertIn(f"{v.CLIENT}/quests/trade-multi.json", v.FILES)
+        definitions = self.table(f"{v.CLIENT}/quests/playable.json")["quests"]
+        variables = self.table(f"{v.CLIENT}/quests/quest-vars.json")["quests"]
+        cases = {
+            65839: [(1, 1001455, 2000199, "UI8BH"), (255, 1001541, 2000238, "UI8BL")],
+            65916: [(1, 1001280, 2000186, "UI8BH"), (2, 1000483, 2000187, "UI8BL"),
+                    (255, 1000741, 2000188, "UI8CH")],
+            65982: [(255, 1000100, 2000240, "UI8BH")],
+        }
+        for qid, checks in cases.items():
+            scene = self.table(f"{v.CLIENT}/quests/scenes/{qid}.json")
+            quest, = [row for row in definitions if row["questId"] == qid]
+            var, = [row for row in variables if row["questId"] == qid]
+            self.assertEqual((scene["nativeId"], var["nativeId"]), (quest["nativeId"], quest["nativeId"]))
+            for seq, npc, item, counter in checks:
+                step, = [s for s in var["seqs"] if s["seq"] == seq]
+                self.assertEqual([(t["eventItemId"], t["var"]) for t in step["items"] if t["seed"] == 1],
+                                 [(item, counter)])
+                self.assertIn((seq, npc), [(r["sequence"], r["actor"]["id"]) for r in scene["interactions"]])
+                self.assertIn((seq, item, counter), [(s["sequence"], i["eventItemId"], i["var"])
+                             for s in scene["eventItemVars"] for i in s["items"]])
+
+    def test_flight_progress_sources(self):
+        # Match FlightDocument: normalize CRLF only. The release digest still
+        # uses the original, unmodified bytes of each input.
+        def checked(name, digest):
+            data = self.read(name)
+            self.assertLessEqual(len(data), 131072)
+            normalized = data.decode("utf-8").replace("\r\n", "\n")
+            self.assertEqual(hashlib.sha256(normalized.encode("utf-8")).hexdigest(), digest)
+            return json.loads(normalized, object_pairs_hook=v.unique)
+
+        index = checked(f"{v.INTEGRATION}/flight-progress/main.json",
+                        "0a944a515fc4c8f641eebe3c0f63b6237b57f88d6f0e39fb10eeb869ff6e63e3")
+        sheet = checked(f"{v.CLIENT}/travel/flight.json", index["sourceSha256"])
+        self.assertEqual((index["schema"], sheet["kind"], sheet["schema"]), ("flight-progress/1", "flight-unlock", 1))
+        self.assertEqual(sheet["arrFlight"]["sharedCompFlgSet"], 19)
+        self.assertEqual(len(sheet["compFlgSets"]), 31)
+        routes = {row["quest"]: row for row in index["routes"]}
+        self.assertEqual((len(routes), len(index["routes"])), (34, 34))
+        self.assertEqual([sum(r["exVersion"] == ex for r in routes.values()) for ex in range(1, 6)], [10, 6, 6, 6, 6])
+        main = {r["id"] for r in self.table(v.CHAIN)["quests"]}
+        self.assertLessEqual(set(routes), main)
+        areas, currents, quests = set(), set(), set()
+        field_count = 0
+        for group in sheet["compFlgSets"]:
+            ex, zone, gid = group["exVersion"], group["territory"], group["compFlgSetRow"]
+            self.assertEqual(ex == 0, gid == 19)
+            if ex == 0:
+                continue
+            self.assertNotIn(zone, areas)
+            areas.add(zone)
+            story = []
+            for current in group["currents"]:
+                key, quest = current["aetherCurrentRow"], current["quest"]
+                self.assertNotIn(key, currents)
+                currents.add(key)
+                if quest == 0:
+                    field_count += 1
+                    continue
+                self.assertNotIn(quest, quests)
+                quests.add(quest)
+                if quest in main:
+                    self.assertEqual(routes.pop(quest), dict(exVersion=ex, territory=zone, compFlgSetRow=gid,
+                                                            aetherCurrentRow=key, quest=quest))
+                    story.append(quest)
+            self.assertTrue(story)
+        self.assertEqual(routes, {})
+        self.assertEqual((len(areas), len(currents), len(quests - main), field_count), (30, 302, 116, 152))
 
     def test_continuation_inputs_without_executing_profiles(self):
         # Only compare literals with the closed inventory. Never use a value

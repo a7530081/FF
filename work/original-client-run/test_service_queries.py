@@ -23,6 +23,7 @@ CASES = {
     "artisan": ("artisan-op", "actions", "artisan-result", ("OF_DOH",), {}),
     "company": ("company-op", "status", "company-result", ("OF_E27_GC",), {}),
     "weather": ("weather-op", "status", "weather-result", ("OF_E27_WEATHER_TIME",), {}),
+    "flight": ("flight-op", "status", "flight-result", ("OF_FLIGHT_PROGRESS",), {}),
     "retainer": ("retainer-op", "status", "retainer-result", ("OF_E27_RETAINERS",), {}),
     "fishing": ("fishing-op", "sync", "fishing-result", ("OF_E27_FISHING",), {}),
     "fates": ("fates-op", "status", "fates-result", ("OF_E27_FATES",), {}),
@@ -108,8 +109,8 @@ class Queries(unittest.TestCase):
 
     def test_activity_status_does_not_touch_any_activity(self):
         names = ("achievement appearance blue-book cards chapters collection company cosmetics fates "
-                 "fishing hunts leves retainer saucer-games weather").split()
-        self.assertEqual(len(names), 15)
+                 "fishing flight hunts leves retainer saucer-games weather").split()
+        self.assertEqual(len(names), 16)
         for present in ([], names, ["cards", "collection", "saucer-games"]):
             answer = self.f.query("activities")
             self.assertEqual(self.f.sent[-1], dict(type="service-index", op="status", ctx=answer["ctx"]))
@@ -164,6 +165,34 @@ class Queries(unittest.TestCase):
             self.assertEqual(self.f.lines[-1], "SERVICES %s accepted=1" % topic)
         self.assertFalse(self.f._service_queries_pending)
 
+    def test_flight_status_is_current_zone_only_and_does_not_inspect(self):
+        answer = self.f.query("flight")
+        self.assertEqual(self.f.sent, [dict(type="flight-op", op="status", ctx=answer["ctx"])])
+        for bad in (dict(answer, op="inspect"), dict(answer, type="flight-state"),
+                    dict(answer, ctx=answer["ctx"] + 1)):
+            self.assertTrue(sq.on_result(self.f, bad))
+        self.assertFalse(self.f.lines)
+        full = dict(territory=398, applicable=True, requiredQuests=5, verifiedQuests=3, requiredField=4,
+                    verifiedField=2, evidenceComplete=False, owner="secret", pointIds=[42], coordinates=[1, 2, 3])
+        self.assertTrue(sq.on_result(self.f, dict(answer, **full)))
+        self.assertEqual(self.f.lines[-1], "SERVICES flight accepted=1 applicable=1 territory=398 "
+                         "requiredQuests=5 verifiedQuests=3 requiredField=4 verifiedField=2 evidenceComplete=0")
+        sq.on_result(self.f, dict(self.f.query("flight"), **dict(full, applicable=False)))
+        self.assertEqual(self.f.lines[-1], "SERVICES flight accepted=1 applicable=0 territory=398")
+        sq.on_result(self.f, dict(self.f.query("flight"), **dict(full, applicable=1)))
+        self.assertEqual(self.f.lines[-1], "SERVICES flight accepted=1")
+
+    def test_flight_field_evidence_never_guesses_missing_values(self):
+        for invalid in (None, "secret", {}, [], True, -1, 1.25, 1_000_001):
+            reply = dict(self.f.query("flight"), applicable=True, territory=invalid, requiredField=4,
+                         verifiedField=invalid, verifiedQuests=invalid, requiredQuests=0, evidenceComplete=1)
+            sq.on_result(self.f, reply)
+            self.assertEqual(self.f.lines[-1], "SERVICES flight accepted=1 applicable=1 requiredQuests=0 requiredField=4")
+        sq.on_result(self.f, dict(self.f.query("flight"), applicable=True, territory=398,
+                                  requiredField=0, verifiedField=0, evidenceComplete=True))
+        self.assertEqual(self.f.lines[-1], "SERVICES flight accepted=1 applicable=1 territory=398 "
+                         "requiredField=0 verifiedField=0 evidenceComplete=1")
+
     def test_flags_fail_closed_before_and_after_send(self):
         for topic, (_, _, _, flags, _) in CASES.items():
             for flag in ("OF_SERVICE_INDEX", *flags):
@@ -191,6 +220,8 @@ class Queries(unittest.TestCase):
         for value in ("cards", "leves", "collection", "games", "hunts", "cosmetics", "achievement",
                       "activities cards", "activities sync", "jobs unlock", "progress 1", "progress claim",
                       "progress owner=private", "progress {}",
+                      "flight inspect", "flight status", "flight 398", "flight territory=398", "flight {}",
+                      "flight-sync", "flight grant", "flight-op", "flight\n",
                       "saucer mgp.exchange", "mini.open", "estate buy", "artisan equip", "company quote",
                       "weather 12", "retainer send", "fishing hook", "duties clear", "duties 1", "savage 2",
                       "expansions register", "extreme\n", "\tcompany", "never-log-" * 18, "foo\x00bar", "ｃards"):

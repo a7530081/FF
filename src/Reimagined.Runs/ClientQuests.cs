@@ -575,6 +575,10 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; set; }
 
+    // Old acknowledgements only record an NPC. Do not reuse them as item evidence.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int VerifiedReportItem { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? ManorRun { get; set; }
 
@@ -1260,6 +1264,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
+        if (RequiresEventItem(q.Id) && !EventItemRouteReady(q)) return "event-item-route-disabled";
         if (q.Id==65906 && FlowersOn && !FlowersReady(q)) return "flowers-unavailable";
         if (q.Id is >=65957 and <=65960 && q.IsTrial && !ForkReady(q)) return "fork-unavailable";
         if (q.Id is 65962 or 65963 && q.IsTrial && !BanquetReady(q)) return "banquet-unavailable";
@@ -1810,6 +1815,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (p.Station != null && !(q.Id is 69398 or 66311 or 66314 or 66318 or 66322 or 66323 or 66335 or 66337 or 69410 or 66728 or 66882 or 66888 or 66894 or 66895 or 65958 or 65959 or 65954 or 65904 or 65900 or 65613 or 66995 or 65589 or 65610 or 69419 && q.IsTrial) && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
+        p.VerifiedReportItem = 0;
         p.ReportEmoteConfirmed = false;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
@@ -2632,14 +2638,57 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         return Credit(q, p, st, npc, st.Type == "talk" ? Math.Min(st.Qty, Math.Max(1, st.TargetNpcs.Count)) : 1);
     }
 
-    /// <summary>E16 hand-over (NpcTrade) step, opt-in (OF_QUEST_ALLOW_HANDOVER=1 on the host): the NPC must be a target of the current step.
+    // Narrow scope: only direct NpcTrade calls with one literal event item.
+    // Ordinary inventory deliveries still require an authoritative stack selection.
+    public readonly record struct EventItemReceipt(int Seq, int Item, int Quantity);
+    public static bool RequiresEventItem(int id) =>
+        (id is 65839 or 65916 or 65982) && Environment.GetEnvironmentVariable("OF_QUEST_ITEM_RECEIPTS") == "1";
+
+    private static bool EventItemRouteReady(QuestDef q) =>
+        QuestVars.On && QuestVars.SeedOn && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1" &&
+        (q.Id==65839 || ReportTrades) && q.Trade==null &&
+        q.Step(255)?.ReportTradeNpc==q.ReceiverNpc;
+
+    private static bool HasEventItem(QuestDef q, QuestProgress p, int npc, int item)
+    {
+        string? counter = (q.Id,p.Seq,npc,item) switch
+        {
+            (65839,1,1001455,2000199) or (65916,1,1001280,2000186) or (65982,255,1000100,2000240) => "UI8BH",
+            (65839,255,1001541,2000238) or (65916,2,1000483,2000187) => "UI8BL",
+            (65916,255,1000741,2000188) => "UI8CH",
+            _ => null
+        };
+        var stage = q.Step(p.Seq);
+        return counter!=null && stage?.Type==(p.Seq==255 ? "report" : "deliver-item") &&
+            stage.TargetNpcs is [var target] && target==npc &&
+            q.Vars?.At(p.Seq)?.Items.Where(x=>x.Seed==1).ToArray() is [{EventItemId:var expected,Var:var key}] &&
+            expected==item && key==counter && p.Counters.GetValueOrDefault(counter)==1;
+    }
+
+    /// <summary>Event-item routes require the server counter and a matching receipt. Legacy E16 hand-over (NpcTrade) step, opt-in (OF_QUEST_ALLOW_HANDOVER=1 on the host): the NPC must be a target of the current step.
     /// A "deliver-item" step advances to the next sequence (the hand-over IS the objective); on the "report" step the hand-over is acknowledged
     /// without a change (the reward scene's complete op finishes the quest). implementation_choice: the handed items are quest event items
     /// (EventItem 2000xxx, e.g. 65839) that the TC inventory model does not hold, so nothing is removed; the answer carrier of the client's trade
     /// window is unmeasured (M2).</summary>
-    public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,int eventItem=0)
+    public (bool Ok, string? Reason, QuestEntry? Entry) HandOver(ClientQuestLog log, QuestDef q, int npc,
+        int eventItem=0, EventItemReceipt? receipt=null)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (RequiresEventItem(q.Id))
+        {
+            if (!EventItemRouteReady(q) || receipt is not { Quantity:1 } proof || proof.Seq!=p.Seq ||
+                eventItem!=0 || !HasEventItem(q,p,npc,proof.Item))
+                return (false,"event-item-proof-required",null);
+            if (p.Seq==255)
+            {
+                // Keep the item until reward settlement. A retry certifies the same transfer.
+                p.ReportTradeConfirmed=npc;
+                p.VerifiedReportItem=proof.Item;
+                return (true,null,View(q.Id,p));
+            }
+        }
+        else if (receipt!=null) return (false,"unsupported-event-item",null);
         if (q.Id==65962 && q.IsTrial)
         {
             if (!BanquetReady(q) || p.Seq!=255 || p.BanquetObjects!=3 || npc!=1001353 || eventItem!=2001545 ||
@@ -3161,6 +3210,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id==66992 && (!Duel89.Ready(q) || !p.Duel89Won || npc!=1009021)) return "duel-required";
         var st = q.Step(p.Seq);
         if (st is null || st.Type != "report") return "not-ready";
+        if (RequiresEventItem(q.Id) && (!EventItemRouteReady(q) || p.Seq!=255 ||
+            p.ReportTradeConfirmed!=npc || !HasEventItem(q,p,npc,p.VerifiedReportItem))) return "trade-first";
         if (q.Id==66292 && q.IsTrial && (!RunService.BeaconReady(q) || npc!=1006196 ||
             !RunService.BeaconRecovered(p) || p.ReportTradeConfirmed!=npc || p.Counters.GetValueOrDefault("UI8BH")!=0))
             return "amulet-trade-required";

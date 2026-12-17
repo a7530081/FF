@@ -24,7 +24,7 @@ from dependencies.verify import ARTISAN_INTROS, ARTISAN_HANDINS
 
 DLL = "Reimagined.OriginalFront.dll"
 PRIMARY = SUITE / "integration-main/bin/Reimagined.OriginalFront/release" / DLL
-ALL = """SERVICE_INDEX DUTY DUTY_DIFFICULTY EXPANSION_DUTIES SCENES_NEW QUEST_VARS QUEST_ALLOW_HANDOVER CLASS_CHANGE SOUL_CRYSTALS DOH DOH_INTRO DOH_FIELD CRAFT GATHER REPAIR HOUSING ESTATE SAUCER SAUCER_GAMES SAUCER_CARDS E27_EXPANSION_NPCS E27_HW_398 ADAPT_MAIL ADAPT_MAIL_STORE STORE E27_MARKET TRIBE TREASURE_HUNT E27_CHOCOBO_COMPANION E27_HUNTS E27_LEVES E27_GC COLLECTIONS E27_EMOTES E27_ACHIEVEMENTS E27_RETAINERS E27_GLAMOUR E27_WEATHER_TIME E27_FISHING E27_FATES E27_BLUE_MAGE APPEARANCE CHAPTERS""".split()
+ALL = """SERVICE_INDEX DUTY DUTY_DIFFICULTY EXPANSION_DUTIES SCENES_NEW QUEST_VARS QUEST_ALLOW_HANDOVER CLASS_CHANGE SOUL_CRYSTALS DOH DOH_INTRO DOH_FIELD CRAFT GATHER REPAIR HOUSING ESTATE SAUCER SAUCER_GAMES SAUCER_CARDS E27_EXPANSION_NPCS E27_HW_398 ADAPT_MAIL ADAPT_MAIL_STORE STORE E27_MARKET TRIBE TREASURE_HUNT E27_CHOCOBO_COMPANION E27_HUNTS E27_LEVES E27_GC COLLECTIONS E27_EMOTES E27_ACHIEVEMENTS E27_RETAINERS E27_GLAMOUR E27_WEATHER_TIME E27_FISHING E27_FATES E27_BLUE_MAGE APPEARANCE CHAPTERS FLIGHT_PROGRESS QUEST_ITEM_RECEIPTS QUEST_REPORT_TRADE""".split()
 EXPANSION = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
 UNLOCK = (66235, 66957, 68553)
 OPTIONAL_PACKS = ("DRK", "MCH", "AST", "SGE-B", "VPR-B", "SAM", "GNB", "RPR", "DNC", "PCT")
@@ -35,6 +35,7 @@ REJECTIONS = {
     "achievement-op": "unsupported-operation", "blue-book-op": "blue-book-operation-disabled",
     "cards-op": "cards-unknown-operation", "collection-op": "unknown-operation",
     "chapters-op": "chapters-operation",
+    "flight-op": "flight-operation",
     "company-op": "company-invalid-operation-or-fields", "cosmetics-op": "cosmetics-message",
     "fates-op": "fates-invalid", "fishing-op": "fishing-unknown-operation", "hunts-op": "hunts-operation",
     "leves-op": "bad-op", "retainer-op": "retainer-request", "saucer-games-op": "unknown-operation",
@@ -105,6 +106,7 @@ def validate(name, result):
             failures.append(label)
 
     for key in ("invalid", "payment", "estate-refuse", "unknown-duty", "entry", "register",
+                "flight-unknown", "flight-invalid", "flight-spoof", "flight-player", "flight-grant", "flight-type",
                 "chapter-player", "chapter-inject", "chapter-unknown", "chapter-wrong-type"):
         require(checks[key]["accepted"] is False, "unsafe acceptance " + key)
     for key in ("quests", "inventory", "travel"):
@@ -151,6 +153,11 @@ def validate(name, result):
     if name != "disabled":
         require(state["dutyDefinitions"] == (7 if coast else 6), "unexpected duty registrations")
     if name == "combined" or system_mode:
+        require(all(checks[key]["accepted"] is True for key in ("flight", "flight-quest-only", "flight-field"))
+                and checks["flight-unknown"]["reason"] == "flight-unknown"
+                and all(checks[key]["reason"] == "flight-invalid"
+                        for key in ("flight-invalid", "flight-spoof", "flight-player", "flight-grant", "flight-type")),
+                "flight progress coverage or invalid evidence")
         require(checks["chapters"]["total"] == 1035 and checks["chapter-last"]["accepted"] is True,
                 "chapter coverage")
         require(checks["chapter-unknown"]["reason"] == "chapters-unknown" and
@@ -213,7 +220,7 @@ def validate(name, result):
         require(not state["trialIds"] and not state["activities"] and not state["artisanClasses"]
                 and not state["artisanDelivery"], "default trials")
         for key in ("index", "progress", "estate", "saucer", "actions", "difficulty", "expansions",
-                    "company", "weather", "retainer", "fishing", "extreme", "savage", "ultimate", "fates", "blue-book", "appearance", "chapters"):
+                    "company", "weather", "retainer", "fishing", "extreme", "savage", "ultimate", "fates", "blue-book", "appearance", "chapters", "flight", "flight-quest-only", "flight-field"):
             require(checks[key]["accepted"] is False, "enabled off " + key)
     else:
         expected = set(map(int, settings(name)["OF_QUEST_TRIAL"].split(",")))

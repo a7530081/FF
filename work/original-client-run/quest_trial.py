@@ -32,6 +32,9 @@ import artisan_routes
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRIAL_DIR = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'trial')
 SWITCH = 'OF_QUEST_TRIAL'
+# These isolated result checks have no corresponding front-end arrival handlers.
+# Match the host exclusion in Program.cs for both offer plans and scene overrides.
+_OFFLINE_DUTIES = frozenset((65902, 65905))
 MOVE_COMMAND = 'trial move '      # + quest id; rules host: QuestTrial.LiftCommand (E26-fix)
 
 
@@ -55,7 +58,8 @@ def ids():
     out = []
     for x in (os.environ.get(SWITCH) or '').split(','):
         x = x.strip()
-        if (x.isdigit() and int(x) not in out and int(x) not in expansion_quests.ALLOWED
+        if (x.isdigit() and int(x) not in out and int(x) not in _OFFLINE_DUTIES
+                and int(x) not in expansion_quests.ALLOWED
                 and int(x) not in unlock_routes.ALLOWED and int(x) not in artisan_routes.ALLOWED):
             out.append(int(x))
     return out
@@ -1034,7 +1038,7 @@ def apply(plans, log=None, root=None):
                     or os.environ.get('OF_QUEST_VARS_COMPLETE','').strip().lower()=='first'
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65620.json'))
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..','duties','cfc-79.json'))
-                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..','duties','result-contracts','27.json'))
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..','duties','result-contracts','79.json'))
                     or q['requirements']['previous']!=[65618] or q['level']!=50
                     or [s['seq'] for s in q['steps']]!=[0,1,2,3,4,5,255]
                     or [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry']!=[(4,79),(5,None)]

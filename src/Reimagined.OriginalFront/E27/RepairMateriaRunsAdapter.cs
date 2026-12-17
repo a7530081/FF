@@ -107,12 +107,13 @@ public static class RepairMateriaRunsAdapter
             return new(true, null, result.Changed.Select(ToSlot).ToArray(), result.Gil);
         }
 
-        internal string MeldRefusal(JsonObject m)
+        internal string MeldRefusal(JsonObject m, out RepairMateriaCatalog.Preview? preview)
         {
+            preview = null;
             if (m["gear"] is null && m["materia"] is null) return "materia-open";
             if (!RepairMateriaHost.TryTarget(m["gear"], out var gear) ||
                 !RepairMateriaHost.TryTarget(m["materia"], out var stone)) return "bad-target";
-            return materia.Value.Check(runs.ReadInventorySlots(owner, character()), gear, stone);
+            return materia.Value.Check(runs.ReadInventorySlots(owner, character()), gear, stone, runs.FindItem, out preview);
         }
     }
 }

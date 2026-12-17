@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET</DefineConstants>
+    <RunsSource Condition="'$(RunsSource)' == ''">../../../../src/Reimagined.Runs</RunsSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Seed new synthetic envelopes only, without any server host or account files. -->
+    <Compile Include="$(RunsSource)/*.cs" LinkBase="Runs" />
+    <Compile Include="Checks.cs" />
+  </ItemGroup>
+</Project>

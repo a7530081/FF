@@ -279,6 +279,11 @@ def table(profile=PROFILE):
             134, 135, 138, 139, 140, 141, 146, 148, 152, 153, 154,
         ))
         groups["chapters"] = [f"{INTEGRATION}/chapters/index.json"]
+        # FlightRequirementsFrom opens these two files. The separate travel
+        # config and flight-e17 reference are already covered by host/common.
+        groups["flight-progress"] = [
+            f"{INTEGRATION}/flight-progress/main.json", f"{CLIENT}/travel/flight.json",
+        ]
         groups["coast-quests"] = [
             CONTINUATION, CHAIN,
             *client("quests/guild-join-results quests/trial/scenes/65808"),

@@ -236,6 +236,8 @@ def audit():
             for key, file in DUTY_SWITCHES.items()}
     duty["DUTY_ITEM_SYNC"] = dict(profile="DUTY_ITEM_SYNC" in keys,
         evidence=locate(HOST / "DutyDifficultyHost.cs", '"OF_DUTY_ITEM_SYNC"'))
+    require("Flight" in registered and "FLIGHT_PROGRESS" in keys and
+            activity("Flight")[1] == topics.get("flight") == "flight-op", "風脈掛接或查詢有變")
     require("Chapter" in registered and "CHAPTERS" in keys and
             activity("Chapter")[1] == topics.get("chapters") == "chapters-op", "章節掛接或查詢有變")
     require(topics.get("progress") == "service-index", "角色摘要入口有變")
@@ -247,8 +249,8 @@ def audit():
         except ValueError as error:
             raise ValueError(row["名稱"] + " " + str(error)) from error
     mapped = {r["主機"][2:] for r in rows if r["主機"].startswith("A:")}
-    # Chapters are an additional read-only diagnostic, outside the original 47 systems.
-    require(mapped | {"Chapter"} == registered, f"請核對活動變動 {sorted(registered ^ (mapped | {'Chapter'}))}")
+    # Chapters and currents provide additional diagnostics outside the original 47 systems.
+    require(mapped | {"Chapter", "Flight"} == registered, f"請核對活動變動 {sorted(registered ^ (mapped | {'Chapter', 'Flight'}))}")
     counts = Counter(r["category"] for r in reports)
     return dict(mode="source-only", duty=duty, profile=["OF_" + x for x in keys], registered=sorted(registered),
                 counts={key: counts[key] for key in MODES}, rows=reports)
@@ -277,7 +279,7 @@ def markdown(report):
         f"{link('唯讀查詢', QUERY)}另需 `OF_SERVICE_INDEX`。"
         "前端欄只標本次找到的接點，唯讀查詢只寫本機日誌。觀察或回覆無法證明原版介面可操作。— 表示此層未確認。",
         "",
-        f"主機共掛接 {len(report['registered'])} 個活動處理器。另掛接的[章節查詢](../chapters/README.md)不在原 47 項內。"
+        f"主機共掛接 {len(report['registered'])} 個活動處理器。另掛接的[章節查詢](../chapters/README.md)和[風脈查詢](../flight-progress/README.md)不在原 47 項內。"
         "[進度查詢](../queries/README.md)只傳回目前角色的統計，不會領獎或啟動交易。",
         "",
         "戰鬥另核對 " + duty + "。本表只核對開關與程式入口，實際血量、品級同步、怪物射程和同伴迴避依各場規則驗證，不計入 47 項。",

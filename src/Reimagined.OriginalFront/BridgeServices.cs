@@ -41,6 +41,7 @@ public sealed partial class Bridge
         activities.Register(FateActivity.Attach(ctx));
         activities.Register(BlueBookActivity.Attach(ctx));
         activities.Register(AppearanceActivity.Attach(ctx));
+        activities.Register(FlightActivity.Attach(ctx));
         activities.Register(ChapterActivity.Attach(ctx, quests, id => territories.Map(id) != null, id =>
             dutyHost is { FieldAvailable: { } verified } host &&
             host.Catalog.Duties.TryGetValue(id, out var duty) && verified(duty)));
@@ -61,6 +62,7 @@ public sealed partial class Bridge
     {
         var op = OperationName(message);
         if (type == "service-result" && op is not ("status" or "progress")) op = "";
+        if (type == "flight-result" && op is not ("status" or "inspect")) op = "";
         if (type == "chapters-result" && op is not ("status" or "check")) op = "";
         if (type == "appearance-result" && op is not ("status" or "npc" or "hairstyle")) op = "";
         return new { type, ctx = ContextId(message), op, accepted = false, reason };
@@ -121,7 +123,7 @@ public sealed partial class Bridge
         if (activities.TryHandle(type, message, Emit)) return true;
         if (type is "hunts-op" or "company-op" or "leves-op" or "achievement-op" or "collection-op"
             or "cosmetics-op" or "retainer-op" or "weather-op" or "fishing-op" or "cards-op" or "saucer-games-op"
-            or "fates-op" or "blue-book-op" or "appearance-op" or "chapters-op")
+            or "fates-op" or "blue-book-op" or "appearance-op" or "chapters-op" or "flight-op")
         {
             var name = type[..^3];
             Emit(DisabledResult(name + "-result", name + "-disabled", message));

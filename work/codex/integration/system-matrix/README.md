@@ -3,9 +3,9 @@
 按[原清單](../../systems/task25-coverage.md)逐列核對 47 項，操作 16 項、預檢 24 項、規則 5 項、歷史 2 項。總類與子活動各占一列，不能拿來計算可玩率。
 本表只核對原始碼、資料檔存在和既有離線結果，沒有新增實機驗收。「操作」有局部操作或練習可測，「預檢」只能驗資格、查詢或拒絕條件，「規則」尚缺對應的正式主機輸入，「歷史」未列入現行活動。
 
-[主機](../../../../src/Reimagined.OriginalFront/LocalServiceProfile.cs)與[前端](../../../original-client-run/local_services.py)預設不套用服務組合。選用 `OF_LOCAL_SERVICES=systems` 才同時指定 50 個開關。表內省略 `OF_`，† 表示組合未包含。各欄列相關選項，部分只控制額外檢查。`GATHER_HANDLER_TYPE` 須先確認數值。[唯讀查詢](../../../original-client-run/service_queries.py)另需 `OF_SERVICE_INDEX`。前端欄只標本次找到的接點，唯讀查詢只寫本機日誌。觀察或回覆無法證明原版介面可操作。— 表示此層未確認。
+[主機](../../../../src/Reimagined.OriginalFront/LocalServiceProfile.cs)與[前端](../../../original-client-run/local_services.py)預設不套用服務組合。選用 `OF_LOCAL_SERVICES=systems` 才同時指定 53 個開關。表內省略 `OF_`，† 表示組合未包含。各欄列相關選項，部分只控制額外檢查。`GATHER_HANDLER_TYPE` 須先確認數值。[唯讀查詢](../../../original-client-run/service_queries.py)另需 `OF_SERVICE_INDEX`。前端欄只標本次找到的接點，唯讀查詢只寫本機日誌。觀察或回覆無法證明原版介面可操作。— 表示此層未確認。
 
-主機共掛接 15 個活動處理器。另掛接的[章節查詢](../chapters/README.md)不在原 47 項內。[進度查詢](../queries/README.md)只傳回目前角色的統計，不會領獎或啟動交易。
+主機共掛接 16 個活動處理器。另掛接的[章節查詢](../chapters/README.md)和[風脈查詢](../flight-progress/README.md)不在原 47 項內。[進度查詢](../queries/README.md)只傳回目前角色的統計，不會領獎或啟動交易。
 
 戰鬥另核對 [`DUTY_HP_REFERENCE`](../../../../src/Reimagined.Server/DutyHpReferences.cs) [`DUTY_HP_ESTIMATES`](../../../../src/Reimagined.Server/DutyHpReferences.cs) [`DUTY_HP_HISTORICAL`](../../../../src/Reimagined.Server/DutyHpReferences.cs) [`DUTY_CAST_TRIAL`](../../../../src/Reimagined.Server/DutyCastTrial.cs) [`DUTY_COMPANION_DODGE`](../../../../src/Reimagined.Server/FieldWorld.cs) [`COPPERBELL_ARENA`](../../../../src/Reimagined.Server/FieldWorld.OriginalSpawns.cs) [`FIELD_ACTION_RANGE`](../../../../src/Reimagined.Server/FieldWorld.OriginalSpawns.cs) [`MOB_SKILLS`](../../../../src/Reimagined.Server/MonsterSkills.cs) [`DUTY_ITEM_SYNC`](../../../../src/Reimagined.OriginalFront/DutyDifficultyHost.cs)。本表只核對開關與程式入口，實際血量、品級同步、怪物射程和同伴迴避依各場規則驗證，不計入 47 項。
 

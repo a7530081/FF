@@ -2222,6 +2222,26 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     /// <summary>Handles quest-op, shop-op, aetheryte-op and quest-grant. Returns the answer message, or null for an unknown type.</summary>
     public object? Handle(JsonObject m) => HandleCore(m,null);
 
+    // One event item only. Scene metadata describes candidates, not the selected item.
+    // Work/e28/live3.md, F34478: six values before the two-value quest tail is removed.
+    private static QuestRules.EventItemReceipt? ReadEventItem(JsonObject m)
+    {
+        static int Read(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : -1;
+        if (m["raw"] is not JsonArray {Count:4} a || Read(a[0])!=1 || Read(a[3])!=0 ||
+            m["cancelled"]!=null || m["slot"]!=null || m["container"]!=null ||
+            m["slots"]!=null || m["inventory"]!=null || m["quantity"]!=null && Read(m["quantity"])!=1 ||
+            m["result"]!=null && Read(m["result"])!=1 || m["eventItem"]!=null && Read(m["eventItem"])!=Read(a[1]))
+            return null;
+        var id=Read(a[1]);
+        if (Read(a[2])!=1 || m["items"] is not JsonArray descriptors ||
+            descriptors.Count is <1 or >2 || descriptors.Any(x=>x is not JsonObject || x["count"]!=null && Read(x["count"])!=1))
+            return null;
+        var ids=descriptors.Select(x=>Read(x!["eventItemId"])).ToArray();
+        if (Read(m["questId"])==65839 ? !ids.SequenceEqual([2000199,2000238]) : !ids.SequenceEqual([id]))
+            return null;
+        return new(Read(m["seq"]),id,1);
+    }
+
     internal object? OnDutyAward(int cfc,DutySession? session) => HandleCore(new JsonObject
         {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=cfc},session);
 
@@ -2646,7 +2666,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         // E27-handover: a per-npc trade quest (trade-multi.json) is never served by the legacy hand-over, whatever the accept path
                         "hand-over" when runs.TradeMultiHandles(q) && !TradeMulti.On => new QuestOutcome(name, q, false, "trade-multi-off", null, false, false, null, []),
                         // E16: opt-in like the front's offer gate (the NpcTrade answer carrier is unmeasured, M2)
-                        "hand-over" when Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER") == "1" => runs.QuestHandOver(op("quest-hand-over"), q, npc),
+                        "hand-over" when Environment.GetEnvironmentVariable("OF_QUEST_ALLOW_HANDOVER") == "1" =>
+                            runs.QuestHandOver(op("quest-hand-over"), q, npc,
+                                QuestRules.RequiresEventItem(q) ? ReadEventItem(m) : null),
                         "hand-over" => new QuestOutcome(name, q, false, "hand-over-disabled", null, false, false, null, []),
                         _ => new QuestOutcome(name, q, false, "unknown-op", null, false, false, null, [])
                     };

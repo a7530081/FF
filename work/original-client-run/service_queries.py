@@ -26,6 +26,7 @@ _ROUTES = {
     "artisan": _Query("artisan-op", "actions", "artisan-result", ("OF_DOH",)),
     "company": _Query("company-op", "status", "company-result", ("OF_E27_GC",)),
     "weather": _Query("weather-op", "status", "weather-result", ("OF_E27_WEATHER_TIME",)),
+    "flight": _Query("flight-op", "status", "flight-result", ("OF_FLIGHT_PROGRESS",)),
     "retainer": _Query("retainer-op", "status", "retainer-result", ("OF_E27_RETAINERS",)),
     "fishing": _Query("fishing-op", "sync", "fishing-result", ("OF_E27_FISHING",)),
     "fates": _Query("fates-op", "status", "fates-result", ("OF_E27_FATES",)),
@@ -42,7 +43,7 @@ _MODULES = ("duty", "difficultyChecks", "expansionDutyChecks", "inventory", "cla
             "artisanDelivery", "travel", "housing", "estate", "saucer", "crafting", "gathering", "repair",
             "mail", "store", "market", "tribes", "treasure", "companion")
 _ACTIVITIES = ("achievement", "appearance", "blue-book", "cards", "chapters", "collection", "company",
-               "cosmetics", "fates", "fishing", "hunts", "leves", "retainer", "saucer-games", "weather")
+               "cosmetics", "fates", "fishing", "flight", "hunts", "leves", "retainer", "saucer-games", "weather")
 _PROGRESS = ("achievements", "titles", "pendingRewards", "emotes", "songs", "leves", "cards",
              "questsCompleted", "questsActive", "jobs")
 _RESULTS = frozenset(q.result for q in _ROUTES.values())
@@ -190,6 +191,16 @@ def _summary(topic, msg):
         number("candidates", msg.get("candidateCount"))
     elif topic == "weather" and type(msg.get("data")) is dict:
         number("weather", msg["data"].get("weatherId"))
+    elif topic == "flight" and type(msg.get("applicable")) is bool:
+        number("applicable", int(msg["applicable"]))
+        number("territory", msg.get("territory"))
+        if msg["applicable"]:
+            # A missing field count is unknown, never zero. No point IDs,
+            # coordinates or other inspection details belong in a status line.
+            for key in ("requiredQuests", "verifiedQuests", "requiredField", "verifiedField"):
+                number(key, msg.get(key))
+            if type(msg.get("evidenceComplete")) is bool:
+                number("evidenceComplete", int(msg["evidenceComplete"]))
     elif topic == "fishing" and type(msg.get("data")) is dict:
         count("sites", msg["data"].get("localSites"))
         count("hints", msg["data"].get("questHints"))

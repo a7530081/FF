@@ -86,6 +86,26 @@ internal static class LocalIntegrationCheck
             Query("fates", "fates-op", "status");
             Query("blue-book", "blue-book-op", "status");
             Query("appearance", "appearance-op", "status");
+            var beforeFlight = host.IntegrationRevision;
+            var flight = Query("flight", "flight-op", "status");
+            var sky = Query("flight-quest-only", "flight-op", "inspect", new JsonObject { ["territory"] = 402 });
+            var land = Query("flight-field", "flight-op", "inspect", new JsonObject { ["territory"] = 1188 });
+            Query("flight-unknown", "flight-op", "inspect", new JsonObject { ["territory"] = int.MaxValue });
+            Query("flight-invalid", "flight-op", "inspect", new JsonObject { ["territory"] = -1 });
+            Query("flight-spoof", "flight-op", "status", new JsonObject { ["territory"] = 402 });
+            Query("flight-player", "flight-op", "status", new JsonObject { ["owner"] = "untrusted" });
+            Query("flight-grant", "flight-op", "inspect", new JsonObject { ["territory"] = 402, ["granted"] = true });
+            Query("flight-type", "flight-op", "inspect", new JsonObject { ["territory"] = "402" });
+            if (beforeFlight != host.IntegrationRevision)
+                throw new InvalidDataException("Flight query changed progress.");
+            if ((bool?)flight["accepted"] == true &&
+                ((bool?)flight["applicable"] != false || (int?)flight["territory"] != 130 || flight.ContainsKey("requiredQuests") ||
+                 (bool?)sky["applicable"] != true || (int?)sky["territory"] != 402 || (int?)sky["requiredQuests"] != 5 ||
+                 (int?)sky["verifiedQuests"] != 0 || (int?)sky["requiredField"] != 0 || (int?)sky["verifiedField"] != 0 ||
+                 (bool?)sky["evidenceComplete"] != false || (bool?)land["applicable"] != true || (int?)land["territory"] != 1188 ||
+                 (int?)land["requiredField"] is not > 0 || land["verifiedField"] != null || (int?)land["verifiedQuests"] != 0 ||
+                 (bool?)land["evidenceComplete"] != false))
+                throw new InvalidDataException("Missing or over-credited flight evidence.");
             var story = Query("chapters", "chapters-op", "status");
             var end = Query("chapter-last", "chapters-op", "check", new JsonObject { ["quest"] = 70907 });
             Query("chapter-inject", "chapters-op", "check", new JsonObject { ["quest"] = 70907, ["completed"] = true });
