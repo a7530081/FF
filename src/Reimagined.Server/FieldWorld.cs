@@ -303,6 +303,10 @@ public sealed partial class FieldWorlds
         public required int Slot;
         public double Facing;
         public bool Fighting;
+        public long FormationSampleAt = -1;
+        public Vector3 FormationSample;
+        public double FormationGap;
+        public bool HoldingRange;
         public long StrandedSince = -1;     // E19 companion-strand-recover-v1
     }
 
@@ -328,7 +332,7 @@ public sealed partial class FieldWorlds
         public bool Grounded = true;
         public long? InsideExit, StatusExit;
         public string? Status;
-        public readonly List<FieldKillView> Kills = [];
+        public required DefeatWindow Defeats;
         public readonly HashSet<Monster> Engaged = [];
         public ulong Random;
         public long Ticks, LevelReadAt = -1;
@@ -693,7 +697,7 @@ public sealed partial class FieldWorlds
             ? new Monster { Spawn = spawn, Position = spawn.Home, Facing = spawn.Facing, Health = 0, State = MonsterState.Dead, RespawnAt = long.MaxValue, Held = true }
             : new Monster { Spawn = spawn, Position = spawn.Home, Facing = spawn.Facing, Health = spawn.Template.MaxHealth, State = MonsterState.Idle }).ToArray();
         var session = new Session { Id = id, Owner = owner, Name = career.DisplayName, JobId = run.JobId, RunId = run.Id, Nonce = nonce,
-            Territory = field, World = world, Monsters = monsters, ById = monsters.ToDictionary(m => m.Spawn.Id, StringComparer.Ordinal),
+            Territory = field, World = world, Defeats = new(id, world), Monsters = monsters, ById = monsters.ToDictionary(m => m.Spawn.Id, StringComparer.Ordinal),
             Feet = feet, Facing = facing, LastSeen = tick, LastSaveTick = tick, Unsaved = true, PeaceSince = tick, Random = StableSeed(nonce) | 1, Battle = battle };
         var profile = runs.GetCharacter(owner, id);
         AddActor(world, profile, ToCombat(feet), false);
@@ -1089,6 +1093,7 @@ public sealed partial class FieldWorlds
     private void TickSession(Session s, long tick)
     {
         s.Ticks++;
+        s.Defeats.Expire(tick);
         var w = s.World;
         if (tick > s.InputUntil || tick < s.LoadingUntil) s.Dx = s.Dz = s.Dy = 0;
         if (s.MountCall is { } call && tick >= call.CompletesAt) { s.Mount = call.MountId; s.MountCall = null; }
@@ -1204,6 +1209,15 @@ public sealed partial class FieldWorlds
                         StrandRecoveries++;
                         continue;
                     }
+                    Vector3? dodgeSlot = DutyCompanionDodge && !stranded && s.Territory.Map.Kind == "instance"
+                        ? FormationPoint(s, companion, at, foe.At) : null;
+                    if (dodgeSlot is { } destination && w.TryAvoidGround(companion.Id, ToCombat(destination)))
+                    {
+                        companion.FormationSampleAt = -1;
+                        companion.HoldingRange = false;
+                        DutyDodgeTicks++;
+                        continue;
+                    }
                     // A small formation correction must not interrupt a companion's own cast.
                     // Keep recovery above this guard so an unreachable spot cannot hold the group.
                     if (OriginalCastMovement && !stranded && w.IsCasting(companion.Id))
@@ -1212,9 +1226,17 @@ public sealed partial class FieldWorlds
                         FormationCastHolds++;
                         continue;
                     }
-                    var spot = FormationPoint(s, companion, at, foe.At);
+                    var spot = dodgeSlot ?? FormationPoint(s, companion, at, foe.At);
                     var gap = Planar(at, spot);
-                    if (gap > 0.6f)
+                    if (OriginalCastMovement && !stranded && !MeleeJobs.Contains(companion.JobId) &&
+                        s.Territory.Map.Kind == "instance" && HoldCastPosition(s, companion, at, spot, gap, foe.At, s.Feet, tick))
+                    {
+                        w.SetMoveInput(companion.Id, 0, 0);
+                        FormationRangeHolds++;
+                    }
+                    else if (gap > 0.6f && s.Territory.Map.Kind == "instance" && !stranded)
+                        w.MoveToFormation(companion.Id, ToCombat(spot));
+                    else if (gap > 0.6f)
                     {
                         var mx = spot.X - at.X; var mz = spot.Z - at.Z; var ml = MathF.Sqrt(mx * mx + mz * mz);
                         w.SetMoveInput(companion.Id, mx / ml, mz / ml, noDrop: true);
@@ -1226,6 +1248,8 @@ public sealed partial class FieldWorlds
                 if (!companion.Fighting) { w.SetAutoPilot(companion.Id, true); w.SetAutoCast(companion.Id, true); companion.Fighting = true; }
                 continue;
             }
+            companion.FormationSampleAt = -1;
+            companion.HoldingRange = false;
             if (companion.Fighting) { w.SetAutoPilot(companion.Id, false); companion.Fighting = false; }
             // Holding (field-companion-hold-v1): no auto-casting until the fight is opened; out of combat they rest anyway.
             if (s.InCombat) w.SetAutoCast(companion.Id, false);
@@ -1258,8 +1282,49 @@ public sealed partial class FieldWorlds
     /// own walk (SetMoveInput, same speed and collision as before); the combat autopilot is not used for these companions.
     /// Off by default; only Reimagined.OriginalFront turns it on.
     /// </summary>
+    // A ranged companion can keep sliding against the edge of an arena while
+    // trying to reach a slot behind the boss. Stop chasing that slot after a
+    // second without progress. A shifted slot or a distant target resumes pursuit.
+    private static bool HoldCastPosition(Session s, Companion c, Vector3 at, Vector3 spot, double gap, Vector3 foe, Vector3 leader, long tick)
+    {
+        if (gap <= .6f || Planar(at, foe) > 20 || Planar(at, leader) > 20 ||
+            c.FormationSampleAt < 0 || Planar(spot,c.FormationSample) > 1.5f)
+        {
+            c.HoldingRange = false;
+            c.FormationSampleAt = gap > .6f ? tick : -1;
+            c.FormationSample = spot;
+            c.FormationGap = gap;
+        }
+        // While holding, lack of movement is expected and is not fresh evidence
+        // of a blocked route. Retry after the next spell finishes or five seconds,
+        // whichever is later. IsCasting above keeps this retry from cancelling it.
+        else if (c.HoldingRange)
+        {
+            if (tick - c.FormationSampleAt >= 5L * CombatWorld.TicksPerSecond)
+            {
+                c.HoldingRange = false;
+                c.FormationSampleAt = tick;
+                c.FormationSample = spot;
+                c.FormationGap = gap;
+            }
+        }
+        else if (tick - c.FormationSampleAt >= CombatWorld.TicksPerSecond)
+        {
+            var lift = new Vector3(0,1.5f,0);
+            c.HoldingRange = c.FormationGap - gap < .25f &&
+                s.Territory.Map.Collision.World.HasLineOfSight(at+lift,foe+lift) &&
+                s.Territory.Map.Collision.World.HasLineOfSight(at+lift,leader+lift);
+            c.FormationSampleAt = tick;
+            c.FormationGap = gap;
+        }
+        return c.HoldingRange;
+    }
+
+    public long FormationRangeHolds { get; private set; }
     public long FormationCastHolds { get; private set; }
     internal bool CompanionFormation { get; set; }
+    internal bool DutyCompanionDodge { get; set; } = Environment.GetEnvironmentVariable("OF_DUTY_COMPANION_DODGE") == "1";
+    public long DutyDodgeTicks { get; private set; }
     public const float StrandHeight = 4f, StrandPlanar = 35f; public const double StrandSeconds = 1.5;
     public int StrandRecoveries { get; private set; }
     public const string CompanionFormationRule = "original-front-formation-v3";
@@ -1602,19 +1667,17 @@ public sealed partial class FieldWorlds
         m.RespawnAt = s.Territory.Map.Kind == "instance" ? long.MaxValue : tick + m.Spawn.RespawnSeconds * (long)CombatWorld.TicksPerSecond;
         // A retreat ends the placement for the director but is not a kill. Never publish
         // it to the reward, recent kills, event or quest paths.
-        if (reason == "retreat")
+        if (s.Defeats.Record(m.Spawn, tick, s.Territory.Map.TerritoryId, m.Generation, reason) is not { } kill)
         {
             RetreatedIds.Add(m.Spawn.Id);
             return;
         }
         RetreatedIds.Remove(m.Spawn.Id);
         Reward(s, m);
-        s.Kills.Add(new FieldKillView(tick, m.Spawn.Id, m.Spawn.BNpcNameId, m.Spawn.Name, m.Spawn.Level, s.Territory.Map.TerritoryId, m.Generation));
-        if (s.Kills.Count > MaxRecentKills) s.Kills.RemoveAt(0);
-        KillEvents.Add(s.Kills[^1]);
+        KillEvents.Add(kill);
         if (KillEvents.Count > 256) KillEvents.RemoveAt(0);
         // Main scenario kill steps count normal field kills (the party's kills credit the human's quests).
-        try { KillListener?.Invoke(s.Owner, s.Id, s.RunId + "-" + s.Nonce + "-" + m.Spawn.Id + "-" + m.Generation, s.Kills[^1]); }
+        try { KillListener?.Invoke(s.Owner, s.Id, s.RunId + "-" + s.Nonce + "-" + m.Spawn.Id + "-" + m.Generation, kill); }
         catch (Exception) { /* quest counting never aborts the field tick; the listener records its own failures */ }
     }
 
@@ -1940,7 +2003,7 @@ public sealed partial class FieldWorlds
         }).ToArray();
         var alive = s.Monsters.Count(m => m.State != MonsterState.Dead);
         return new FieldWorldView(s.Territory.Map.TerritoryId, s.Territory.Map.BgPath, s.Territory.Map.BgName, "ffxiv-world-metres-y-up", tick, w.Tick,
-            self, companions, monsters, exits, exits.FirstOrDefault(e => e.Inside), Music(s), s.InCombat, s.Kills.ToArray(),
+            self, companions, monsters, exits, exits.FirstOrDefault(e => e.Inside), Music(s), s.InCombat, s.Defeats.Recent.ToArray(),
             new FieldCountsView(s.Monsters.Length, alive, s.Monsters.Count(m => m.Active), s.Engaged.Count, monsters.Length), InterestRadius,
             s.StatusExit is null ? s.Status : null, territories.Npcs.Near(s.Territory.Map.TerritoryId, s.Feet), s.Territory.Map.PlaceName,
             s.Territory.Map.Defects, s.Territory.Spawns.Count == 0 ? "no-spawn-table" : null, s.Battle is null ? TerritoryTravel.Options(territories, runs, career, s.Territory.Map.TerritoryId, s.Feet) : null, BattleView(s, tick));

@@ -4823,7 +4823,29 @@ class BridgeConn(e3.E3):
         self.L('COMBAT %s' % on)
 
     def r_party(self, m):
-        ids = [x['id'] for x in m.get('members', [])]
+        # Party rows may follow an existing spawn with the same rules id. Local
+        # respawn refreshes send only ids, so keep every omitted field unchanged.
+        ids = []
+        rows = m.get('members')
+        if not isinstance(rows, list):
+            return
+        for member in rows:
+            rid = member.get('id') if isinstance(member, dict) else None
+            if not isinstance(rid, str) or rid in ids:
+                continue
+            ally = self.actors.get(rid)
+            if not ally or ally.get('kind') != 'ally' or ally.get('rid') != rid:
+                continue
+            name, job, level = member.get('name'), member.get('jobId'), member.get('level')
+            if isinstance(name, str) and name.strip() and '\x00' not in name:
+                ally['name'] = name
+            if isinstance(job, str) and job in CLASSJOB:
+                ally['job'] = job
+            if type(level) is int and 1 <= level <= 100:
+                ally['level'] = level
+            ids.append(rid)
+        if rows and not ids:
+            return  # Only a deliberate empty list should clear a valid roster.
         old = self.party_ids
         if self.a.e3_party in ('helpers', 'both'):
             # slot 0 = the player (HUD index 0 is the player's own row), allies in slots 1..n.

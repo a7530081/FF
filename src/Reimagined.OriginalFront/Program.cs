@@ -86,7 +86,15 @@ public sealed class Bridge : IDisposable
     private bool inCombat;
     private long nextEngageTick;
     private readonly BridgeOperations operations = new();
-    private string partyKey = "";
+    internal readonly record struct PartyEntry(string id, string name, string jobId, int level);
+    private PartyEntry[] lastParty = [];
+
+    internal static bool UpdateParty(ref PartyEntry[] previous, PartyEntry[] next)
+    {
+        if (previous.SequenceEqual(next)) return false;
+        previous = next;
+        return true;
+    }
     public bool Auto { get; private set; } = true;
     private bool wantAllies;
     /// <summary>E5: the front reported the client finished loading (`ready`); auto-engage waits for it (re-armed on zone change).</summary>
@@ -530,6 +538,9 @@ public sealed class Bridge : IDisposable
                 : territories.FieldMaps.TryGetValue(id, out var im) && im.Kind == "instance" && File.Exists(Path.Combine(project, "data/original-client/spawns/encounters", $"{id}.json"))
                     ? Path.Combine(project, "data/original-client/spawns/encounters", $"{id}.json") : null   // E24: duty instance maps
             : null;
+        string? fixedSeed=Environment.GetEnvironmentVariable("OF_FIELD_NONCE");
+        if (string.IsNullOrEmpty(fixedSeed))
+            fixedSeed=Path.GetFileName(a.StateDir).StartsWith("of-selftest-", StringComparison.Ordinal) ? SelfTestNonce : null;
         fields = new FieldWorlds(territories, runs, catalog, travel, encounters.Equipment, encounters.FieldRoutes, dataset)
         {
             ClientLoadingHold = false,
@@ -549,18 +560,15 @@ public sealed class Bridge : IDisposable
             EngageSameGround = true,            // E7: notice/auto-engage only within 6 m height and line of sight (run e6b stall)
             AutoAttacks = a.AutoAttacks,        // E8 item 3: CombatWorld.AutoAttacks (physical allies swing; implementation_choice)
             LevelHealth = a.LevelHp ? LoadLevelHealth(project) : null,  // E8 item 2: data/original-client/level-health.json
-            // E8 item 7: the self-test replays one fixed session seed (default "e8seed1", override OF_FIELD_NONCE); never outside
-            // of-selftest state dirs, where every session keeps its own Guid nonce
-            NonceSource = Path.GetFileName(a.StateDir).StartsWith("of-selftest-", StringComparison.Ordinal)
-                ? () => Environment.GetEnvironmentVariable("OF_FIELD_NONCE") is { Length: > 0 } n ? n : SelfTestNonce
-                // E10 (fixed scenario): a live run may name its seed too (OF_FIELD_NONCE), so runs are comparable; logged at start
-                : Environment.GetEnvironmentVariable("OF_FIELD_NONCE") is { Length: > 0 } live ? () => live : null
+            // Fixed scenarios must be deterministic without reusing an operation
+            // ID after returning to a territory. A normal host still uses GUIDs.
+            NonceSource = fixedSeed is null ? null : VisitSequence(fixedSeed)
         };
         if (dutyHost is not null && DutyCombat)
             foreach (var d in dutyHost.Catalog.Duties.Values.Where(d => fields.IsField(d.Territory)))
                 fields.InstanceFinalBosses[d.Territory] = d.Bosses.Where(b => b.Role == "final").Select(b => b.BNpcNameId).ToHashSet();
         LoadSheetActions(project);
-        Console.WriteLine($"FIELD NONCE {(Environment.GetEnvironmentVariable("OF_FIELD_NONCE") is { Length: > 0 } fn ? fn : "random (one Guid per session)")}; roam {(a.Roam ? "on (--roam)" : "off")}");
+        Console.WriteLine($"FIELD NONCE {(fixedSeed is null ? "random (one Guid per session)" : "fixed visit sequence")}; roam {(a.Roam ? "on (--roam)" : "off")}");
         foreach (var ability in catalog.Abilities)
             foreach (var source in ability.SourceActionIds) abilityByAction.TryAdd(source, ability.Id);
         if (catalog.RoleActionsLoaded)
@@ -759,6 +767,15 @@ public sealed class Bridge : IDisposable
     public CombatSnapshot? StudySnapshot() => fields.Present(CharacterId) ? fields.WorldOf(CharacterId).Snapshot() : null;
 
     public const string SelfTestNonce = "e8seed1";
+    internal static Func<string> VisitSequence(string seed)
+    {
+        int visit=0;
+        return () =>
+        {
+            int n=Interlocked.Increment(ref visit);
+            return n==1 ? seed : seed+"-"+n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        };
+    }
     private bool heldLogged;
     private long heldSinceTick;          // E28 event-abort-cleanup: HOLD diagnostics (log only)
     private string lastEventAbort = "none";
@@ -977,13 +994,13 @@ public sealed class Bridge : IDisposable
         switch (type)
         {
             case "hello":
-                shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge; clientReady = false;
+                shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
                 eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
                 EmitEntered("entered");
                 break;
             case "select":
                 // Charamake (docs/original-client-charamake.md): the lobby's GameLogin picked a lobby record.
-                shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge; clientReady = false;
+                shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
                 var before = CharacterId;
                 try { SelectCharacter(m); }
                 catch (Exception e) when (e is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
@@ -999,7 +1016,7 @@ public sealed class Bridge : IDisposable
                 break;
             case "sync":
                 // The front attached this zone connection (PlayerSpawn sent): everything visible is (re)sent by the next diff.
-                shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge;
+                shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge;
                 break;
             case "ready":
                 // E5: the client finished loading (FinishZoning trigger): auto-engage may start.
@@ -2511,7 +2528,9 @@ public sealed class Bridge : IDisposable
         }
         catch (Exception ex) when (ex is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
         {
-            Say($"travel {why}: arrival at {dest} refused: {(ex is RuleException r ? r.Code : ex.GetType().Name)} {ex.Message}");
+            var reason=ex is RuleException r ? r.Code : ex.GetType().Name;
+            Console.WriteLine($"TRAVEL refused ({why}): territory {dest} tick {tick} reason {reason}");
+            Say($"travel {why}: arrival at {dest} refused: {reason} {ex.Message}");
             return false;
         }
         Console.WriteLine($"TRAVEL arrive ({why}): territory {dest} at ({x:F2},{y:F2},{z:F2}) rot {rot:F3} tick {tick} present={fields.Present(CharacterId)}");
@@ -2706,7 +2725,7 @@ public sealed class Bridge : IDisposable
             return ("quest-battle-start-failed", none);
         }
         territory = def.TerritoryTypeId;
-        shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge; clientReady = false;
+        shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
         eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
         Command("territory-auto", new { enabled = Auto });
         Console.WriteLine($"QB WORLD entered {def.TerritoryTypeId} QB{def.QuestBattleId} (host field {def.HostTerritoryId}, sync {def.LevelSync}) enemies {story.Enemies.Count} " +
@@ -2872,7 +2891,7 @@ public sealed class Bridge : IDisposable
         }
         catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
         territory = dutyTerritory;
-        shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge; clientReady = false;
+        shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
         eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
         dutyWipeSeen = fields.DutyWipes.Count;
         var jobs = e.TryGetProperty("party", out var party)
@@ -3066,7 +3085,7 @@ public sealed class Bridge : IDisposable
 
     private void ZoneChanged()
     {
-        shown.Clear(); shownStatus.Clear(); partyKey = ""; shownGauge = NoGauge; clientReady = false; RememberStart();
+        shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false; RememberStart();
         eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
         EmitEntered("zone");
     }
@@ -3251,27 +3270,58 @@ public sealed class Bridge : IDisposable
     private readonly List<CombatEvent> events = [];
     private readonly List<(string? Id, object Msg)> deferredIntents = [];
 
-    private object? DutyDefeat(string slain, int nameId)
+    private object? DutyDefeat(FieldSpawn spawn, int nameId)
     {
-        var spawn = fields.DefeatedSpawn(CharacterId,slain);
-        if ((dutyHost!.Active?.TotoBound==true || dutyHost.Active?.ManorBound==true) && spawn?.BNpcNameId!=nameId) return null;
-        if (dutyHost!.Active?.Duty.Cfc is 2 or 3 or 4 or 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn?.BNpcNameId!=nameId) return null;
+        // Only confirmed deaths reach here. Retreats never enter the session receipt window.
+        if ((dutyHost!.Active?.TotoBound==true || dutyHost.Active?.ManorBound==true) && spawn.BNpcNameId!=nameId) return null;
+        if (dutyHost!.Active?.Duty.Cfc is 2 or 3 or 4 or 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 && spawn.BNpcNameId!=nameId) return null;
         if (dutyHost.Active is {Duty.Cfc:830,UltimaSecondPhase:false} trial &&
-            spawn!=null && trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId) &&
-            !fields.RetreatedIds.Contains(slain))
+            trial.ExpectedUltima(nameId,spawn.InstanceId,spawn.BNpcBaseId))
         {
             if (!fields.OpenUltimaRoom(CharacterId,tick)) { Say("Ultima second arena unavailable"); return null; }
             if (fields.View(Career(),tick) is {} room)
                 Emit(new {type="warp",x=room.Self.X,y=room.Self.Y,z=room.Self.Z,rot=room.Self.Facing,reason="ultima phase two"});
         }
-        return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,fields.RetreatedIds.Contains(slain),tick,
-            spawn?.InstanceId ?? 0,spawn?.BNpcBaseId ?? 0);
+        return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,false,tick,
+            spawn.InstanceId,spawn.BNpcBaseId);
     }
 
-    /// <summary>E13: BNpcName and generation of a monster defeated this tick (view first, else the field's recent kill record).</summary>
-    private static (int BNpcNameId, int Generation)? Defeated(FieldWorldView v, string slain) =>
-        v.Monsters.FirstOrDefault(x => x.Id == slain) is { } m ? (m.BNpcNameId, m.Generation) :
-        v.RecentKills.LastOrDefault(k => k.MonsterId == slain) is { } k ? (k.BNpcNameId, k.Generation) : null;
+    // Match the authoritative session receipts to combat events once, before any lane can
+    // remove a dynamic quest actor. Unmatched, duplicate and stale events give no credit.
+    internal static FieldWorlds.FieldDeath[] Defeated(IEnumerable<CombatEvent> observed, int territory,
+        long serverTick, long combatTick, FieldWorlds.FieldDeath[] deaths)
+    {
+        if (deaths.Length == 0) return [];
+        var available = new Dictionary<string, FieldWorlds.FieldDeath>(StringComparer.Ordinal);
+        foreach (var d in deaths)
+            if (d.Kill.TerritoryId == territory && d.Kill.Generation >= 0 && d.Spawn.Id == d.Kill.MonsterId &&
+                d.Spawn.BNpcNameId == d.Kill.BNpcNameId && d.Spawn.Level == d.Kill.Level &&
+                serverTick - d.Kill.Tick is 0 or 1)
+                available[d.Kill.MonsterId] = d;
+        var matched = new List<FieldWorlds.FieldDeath>();
+        foreach (var e in observed)
+        {
+            if (e.Kind != "enemy-defeated" || e.TargetId is not { } id || !available.TryGetValue(id, out var d)) continue;
+            // An instant hit may resolve one combat tick before Kill records the death.
+            var combatAge = combatTick - e.Tick;
+            if (combatAge < 0 || combatAge > serverTick - d.Kill.Tick + 1) continue;
+            available.Remove(id);
+            matched.Add(d);
+        }
+        return matched.ToArray();
+    }
+
+    internal static (int Level, int Rank, int Generation)? StoreDeath(FieldWorlds.FieldDeath death, int baseline)
+    {
+        var dead = death.Spawn;
+        if (dead.Template.Id != dead.Id || dead.Level <= 0 || dead.Template.MaxHealth <= 0) return null;
+        var rank = baseline > 0 ? Math.Clamp((int)Math.Round(dead.Template.MaxHealth / (double)baseline), 1, 9) : 1;
+        return (death.Kill.Level, rank, death.Kill.Generation);
+    }
+
+    // One duty registration per attempt. All three hosts keep their own receipt sets across duty exits.
+    internal static string KillReceiptKey(string id, int generation, int? instance) =>
+        instance is int run ? $"duty/{run}/{id}-{generation}" : $"{id}-{generation}";
 
     private void Diff()
     {
@@ -3324,38 +3374,31 @@ public sealed class Bridge : IDisposable
         }
         // combat events before removals, so a monster killed this tick still exists for its effect and death (read above)
         foreach (var e in events) { Translate(e, snap); NoteStatusEvent(e); }
-        // events lane: kill credit for quest counters (BNpcName of the corpse; E13: from the kill record when the view no longer lists it)
-        foreach (var e in events)
-            if (e.Kind == "enemy-defeated" && e.TargetId is { } slainQ && questHost is not null && Defeated(v, slainQ) is { } corpseQ)
-                foreach (var questUpdate in questHost.OnEnemyDefeated(corpseQ.BNpcNameId, $"{slainQ}-{corpseQ.Generation}", slainQ)) Emit(questUpdate);
-        // E24 duty combat world: a duty boss BNpcName dying in the instance -> duty-op event boss-down (clear on the final boss)
-        if (InDutyWorld)
-            foreach (var e in events)
-                if (e.Kind == "enemy-defeated" && e.TargetId is { } slainD && Defeated(v, slainD) is { } corpseD &&
-                    DutyDefeat(slainD,corpseD.BNpcNameId) is { } ans)
+        var confirmed = Defeated(events, v.TerritoryId, v.ServerTick, v.CombatTick,
+            fields.TakeDefeats(CharacterId, world, v.ServerTick));
+        int? dutyInstance = InDutyWorld ? dutyHost!.Active!.Instance : null;
+        if (questHost is not null)
+            foreach (var (kill, _) in confirmed)
+                foreach (var questUpdate in questHost.OnEnemyDefeated(kill.BNpcNameId,
+                    KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), kill.MonsterId)) Emit(questUpdate);
+        if (dutyInstance.HasValue)
+            foreach (var (kill, spawn) in confirmed)
+                if (DutyDefeat(spawn, kill.BNpcNameId) is { } ans)
                 {
-                    Console.WriteLine($"DUTY WORLD boss down {corpseD.BNpcNameId} (tick {tick})");
+                    Console.WriteLine($"DUTY WORLD boss down {kill.BNpcNameId} (tick {tick})");
                     DutyAnswer(ans);
                     if (!InDuty) break;
                 }
-        // items lane: the human's kill loot (loot.json BNpcName relations); the monster still exists in this view (removals come after events)
-        // E13 (MEASURED e13-l2: 25 kills, 0 drops): the view lists visible monsters only, so a monster killed this tick is no longer in
-        // v.Monsters; its BNpcName and generation come from the field's kill record (v.RecentKills) instead.
-        foreach (var e in events)
-            if (e.Kind == "enemy-defeated" && e.TargetId is { } slain && inventory is not null && Defeated(v, slain) is { } corpse &&
-                inventory.OnEnemyDefeated(corpse.BNpcNameId, $"{slain}-{corpse.Generation}") is { } dropped) Emit(dropped);
-        // store lane: 戰利水晶 by chance per kill (store-currency-v1, implementation_choice). OF_STORE_CURRENCY=1 only
+        if (inventory is not null)
+            foreach (var (kill, _) in confirmed)
+                if (inventory.OnEnemyDefeated(kill.BNpcNameId, KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance)) is { } dropped)
+                    Emit(dropped);
         if (storeHost is not null && Environment.GetEnvironmentVariable("OF_STORE_CURRENCY") == "1")
-            foreach (var e in events)
-                if (e.Kind == "enemy-defeated" && e.TargetId is { } slainS && Defeated(v, slainS) is { } corpseS)
-                {
-                    var lvS = v.Monsters.FirstOrDefault(x => x.Id == slainS)?.Level ?? v.RecentKills.LastOrDefault(k => k.MonsterId == slainS)?.Level ?? 1;
-                    // E21: kill rank = the monster's max HP over the hp-v3 rank-1 value of its level (rank snap 1..9), instead of rank 1
-                    var mhS = v.Monsters.FirstOrDefault(x => x.Id == slainS)?.MaxHealth ?? 0;
-                    var baseS = FieldMonsterHpV3.For(a.ProjectRoot)?.Health(lvS) ?? 0;
-                    var rankS = mhS > 0 && baseS > 0 ? Math.Clamp((int)Math.Round(mhS / (double)baseS), 1, 9) : 1;
-                    if (storeHost.OnEnemyDefeated(lvS, rankS, $"{slainS}-{corpseS.Generation}") is { } crystals) Emit(crystals);
-                }
+            foreach (var death in confirmed)
+                if (StoreDeath(death, FieldMonsterHpV3.For(a.ProjectRoot)?.Health(death.Kill.Level) ?? 0) is { } drop &&
+                    storeHost.OnEnemyDefeated(drop.Level, drop.Rank,
+                        KillReceiptKey(death.Kill.MonsterId, drop.Generation, dutyInstance)) is { } crystals)
+                    Emit(crystals);
         foreach (var id in shown.Keys.Where(k => !seen.Contains(k)).ToList())
         {
             var s = shown[id];
@@ -3392,12 +3435,8 @@ public sealed class Bridge : IDisposable
         foreach (var intent in deferredIntents) Emit(intent.Msg);
         deferredIntents.Clear();
         // party
-        var key = string.Join(",", v.Companions.Select(c => c.Id));
-        if (key != partyKey)
-        {
-            partyKey = key;
-            Emit(new { type = "party", members = v.Companions.Select(c => new { id = c.Id, name = c.Name, jobId = c.JobId, level = CompanionLevel(c.Id, c.JobId) }).ToArray() });
-        }
+        var members = v.Companions.Select(c => new PartyEntry(c.Id, c.Name, c.JobId, CompanionLevel(c.Id, c.JobId))).ToArray();
+        if (UpdateParty(ref lastParty, members)) Emit(new { type = "party", members });
         if (v.InCombat != inCombat) { inCombat = v.InCombat; Emit(new { type = "combat", on = inCombat }); }
     }
 
@@ -3589,14 +3628,11 @@ public sealed class Bridge : IDisposable
         var hash = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(w);
         foreach (var c in w.Snapshot().Actors.Where(x => x.Id != CharacterId && x.Health > 0))
         {
-            int lvl;
-            try { lvl = runs.GetCharacter(Owner, c.Id).Run is { } r ? r.PermanentLevelAtEntry : CompanionLevel(c.Id, c.JobId); }
-            catch (Exception) { lvl = CompanionLevel(c.Id, c.JobId); }
-            // E25 (dsasdir2 MEASURED: companions kept Lv44 sets inside the Lv18-synced Sastasha, bosses died in 13-18 s): the duty level
-            // sync (ContentFinderCondition ClassJobLevelSync, FieldWorld.LevelSync) applies to companions as it does to the player.
-            if (fields.TerritoryOf(CharacterId) is int here && fields.LevelSync.TryGetValue(here, out var sync) && sync > 0) lvl = Math.Min(lvl, sync);
-            lvl = Math.Clamp(lvl, 1, 50);
-            var key = $"{c.JobId}/{lvl}/{hash}";
+            // Bind stats to this active combat run. A dismissal followed by recruitment
+            // can reuse the companion id and job in the same world.
+            if (fields.CompanionRunLevel(CharacterId, c.Id, c.JobId, w, c.RunId) is not int active) continue;
+            int lvl = Math.Clamp(active, 1, 50);
+            var key = $"{c.JobId}/{lvl}/{hash}/{c.RunId}";
             if (companionStatsKeys.TryGetValue(c.Id, out var k0) && k0 == key) continue;
             companionStatsKeys[c.Id] = key;
             PlayerStatsResult? st = null;
@@ -3806,15 +3842,30 @@ public sealed class Bridge : IDisposable
 
     private int CompanionLevel(string id, string jobId)
     {
-        try
-        {
-            var c = runs.GetCharacter(Owner, id).Career;
-            var requested = catalog.Jobs.Any(j=>j.Id==jobId) ? TrackProgress(c,jobId) : null;
-            if ((requested ?? TrackProgress(c)) is {} p) return p.Level;
-        }
-        catch (RuleException) { }
-        var me = Career();
-        return TrackProgress(me)?.Level ?? 1;
+        if (fields.CompanionRunLevel(CharacterId, id, jobId) is int active) return active;
+        // Legacy UI fallback only. Never use the leader's career to equip a missing actor.
+        int level = TrackProgress(Career())?.Level ?? 1;
+        int cap = fields.TerritoryOf(CharacterId) is int here ? fields.LevelSync.GetValueOrDefault(here) : 0;
+        return cap > 0 ? Math.Min(level, cap) : level;
+    }
+
+    internal int CareerLevelForTest() => TrackProgress(Career())?.Level ?? 1;
+
+    internal bool CheckPartyLevelsForTest(int cap)
+    {
+        if (!fields.Present(CharacterId)) return false;
+        var world = fields.WorldOf(CharacterId);
+        var members = world.Snapshot().Actors;
+        var player = members.SingleOrDefault(m => m.Id == CharacterId);
+        var party = members.Where(m => m.Id != CharacterId).ToArray();
+        return player is not null && world.ActorRunLevel(player.Id, player.JobId, player.RunId)==cap &&
+            party.Length == 3 && party.All(m =>
+            fields.CompanionRunLevel(CharacterId, m.Id, m.JobId, world, m.RunId) is int active &&
+            active == cap && world.ActorRunLevel(m.Id, m.JobId, m.RunId) == cap &&
+            CompanionLevel(m.Id, m.JobId) == active &&
+            fields.CompanionRunLevel(CharacterId, m.Id, m.JobId, world, m.RunId + "-stale") is null &&
+            fields.CompanionRunLevel(CharacterId, m.Id, m.JobId + "-other") is null &&
+            fields.CompanionRunLevel(m.Id, m.Id, m.JobId) is null);
     }
 
     /// <summary>E5: player defeat (rules revive in place after FieldWorlds.ReviveTicks; this host then returns the character to
@@ -4316,11 +4367,101 @@ public static class SelfTest
         finally { foreach(var (k,v) in old) Environment.SetEnvironmentVariable(k,v); }
     }
 
+    private static void CheckStoreDeath(Action<bool, string> check, string root)
+    {
+        const string id = "m102.301";
+        var dead = new FieldSpawn(id, 301, "test", 111, "sample", 222, 44, default, 0, "passive",
+            0, 0, 40, 30, 0, null, 1, 1, new EnemyDefinition(id, "sample", default, 50_000), "synthetic");
+        var hit = new CombatEvent(8, 25, "enemy-defeated", "player", id, null, 0, 0, null);
+        var kill = new FieldKillView(90, id, 111, "sample", 44, 102, 2);
+        (int Level, int Rank, int Generation)? TestDeath(CombatEvent e, int territory, long tick, long combat,
+            FieldKillView[] kills, FieldSpawn? spawn, int baseline)
+        {
+            if (spawn == null) return null;
+            var matches = Bridge.Defeated([e], territory, tick, combat,
+                kills.Select(k => new FieldWorlds.FieldDeath(k, spawn)).ToArray());
+            return matches.Length == 1 ? Bridge.StoreDeath(matches[0], baseline) : null;
+        }
+        (int Level, int Rank, int Generation)? Drop(FieldSpawn? spawn, int baseline = 2010) =>
+            TestDeath(hit, 102, 90, 25, [kill], spawn, baseline);
+        check(Drop(dead) == (44, 9, 2) && Drop(dead, 0) == (44, 1, 2),
+            "store death uses placement HP, clamps rank and keeps the no-table fallback");
+        check(Drop(dead with { Template = dead.Template with { MaxHealth = 100 } }) == (44, 1, 2) &&
+            Drop(dead with { Template = dead.Template with { MaxHealth = 4020 } }) == (44, 2, 2),
+            "store death lower bound and intermediate rank");
+        check(TestDeath(hit, 102, 91, 27, [kill with { Generation = 1, Tick = 1 }, kill], dead, 2010) == (44, 9, 2) &&
+            TestDeath(hit, 102, 91, 25, [kill], dead, 2010) == (44, 9, 2),
+            "store death current generation across diff interval, instant casts and paused combat");
+        check(Drop(null) is null && Drop(dead with { Id = "m102.302" }) is null &&
+            Drop(dead with { BNpcNameId = 112 }) is null && Drop(dead with { Level = 45 }) is null &&
+            TestDeath(hit, 101, 90, 25, [kill], dead, 2010) is null &&
+            TestDeath(hit, 102, 90, 25, [], dead, 2010) is null,
+            "store death rejects live or absent placement, wrong identity, level, territory and absent kill");
+        check(TestDeath(hit, 102, 92, 25, [kill], dead, 2010) is null &&
+            TestDeath(hit, 102, 89, 25, [kill], dead, 2010) is null &&
+            TestDeath(hit, 102, 90, 50, [kill], dead, 2010) is null &&
+            TestDeath(hit with { Kind = "damage" }, 102, 90, 25, [kill], dead, 2010) is null,
+            "store death rejects stale or future records, delayed events from old spawns and damage events");
+        var skills = JobData.LoadManifest(Path.Combine(root,"data/jobs"));
+        var world = new CombatWorld(skills);
+        var window = new FieldWorlds.DefeatWindow("player", world);
+        var hits = new List<CombatEvent>();
+        for (int i = 0; i < 20; i++)
+        {
+            string target = i == 0 ? "qq-first" : $"m102.{i}";
+            var spawn = dead with { Id = target, Template = dead.Template with { Id = target } };
+            window.Record(spawn, 90, 102, 2, "defeated");
+            hits.Add(hit with { TargetId = target });
+        }
+        window.Record(dead, 90, 102, 2, "retreat");
+        hits.Add(hit);
+        hits.Add(hits[0]);
+        check(window.Recent.Count == 16 && window.Recent[0].MonsterId == "m102.4" &&
+            window.Take("other", world, 91).Length == 0 &&
+            window.Take("player", new CombatWorld(skills), 91).Length == 0,
+            "display history capped, wrong character and other world cannot drain receipts");
+        var batch = Bridge.Defeated(hits, 102, 91, 26, window.Take("player", world, 91));
+        check(batch.Length == 20 && batch[0].Kill.MonsterId == "qq-first" &&
+            batch.All(d => d.Kill.MonsterId != id && Bridge.StoreDeath(d, 2010) == (44, 9, 2)) &&
+            batch.Select(d => d.Kill.MonsterId).Distinct().Count() == 20 &&
+            window.Take("player", world, 91).Length == 0 && window.Recent.Count == 16,
+            "twenty simultaneous kills including first dynamic spawn, no retreat or duplicate credit");
+        window.Record(dead, 92, 102, 3, "defeated");
+        check(window.Take("player", world, 94).Length == 0, "undrained kills expire after two ticks");
+    }
+
     public static int Run(Args a)
     {
         var dir = Path.Combine(Path.GetTempPath(), "of-selftest-" + Guid.NewGuid().ToString("N")[..8]);
         var fails = 0; var checks = 0;
         void Check(bool ok, string what) { checks++; if (!ok) fails++; Console.WriteLine((ok ? "PASS " : "FAIL ") + what); }
+        CheckStoreDeath(Check, a.ProjectRoot);
+        var receipts = new HashSet<string>(StringComparer.Ordinal);
+        Check(Bridge.KillReceiptKey("m102.301", 2, null) == "m102.301-2" &&
+            receipts.Add(Bridge.KillReceiptKey("m102.301", 2, 1)) &&
+            !receipts.Add(Bridge.KillReceiptKey("m102.301", 2, 1)) &&
+            receipts.Add(Bridge.KillReceiptKey("m102.301", 2, 2)) &&
+            receipts.Add(Bridge.KillReceiptKey("m102.301", 3, 2)),
+            "kill deduplication follows duty instance and generation, preserving overworld keys");
+        var repeatedDeaths = new[] { 1, 1, 2, 2, 3, 3 }.Select(instance =>
+            Bridge.KillReceiptKey("same-placement", 0, instance)).ToArray();
+        Check(repeatedDeaths.Distinct(StringComparer.Ordinal).Count() == 3 &&
+            !repeatedDeaths.Contains(Bridge.KillReceiptKey("same-placement", 0, null)),
+            "three duty visits admit the same placement once each without consuming its field key");
+        var firstSeed=Bridge.VisitSequence("fixed");
+        var replaySeed=Bridge.VisitSequence("fixed");
+        var visits=Enumerable.Range(0,4).Select(_=>firstSeed()).ToArray();
+        Check(visits[0]=="fixed" && visits.Distinct().Count()==4 &&
+            visits.SequenceEqual(Enumerable.Range(0,4).Select(_=>replaySeed())),
+            "replay preserves the first field seed and gives each later visit a distinct operation identity");
+        Bridge.PartyEntry[] previousParty = [];
+        var sampleAlly = new Bridge.PartyEntry("ally", "sample", "GLA", 18);
+        Check(Bridge.UpdateParty(ref previousParty, [sampleAlly]) &&
+            !Bridge.UpdateParty(ref previousParty, [sampleAlly]) &&
+            Bridge.UpdateParty(ref previousParty, [sampleAlly with { level = 17 }]) &&
+            Bridge.UpdateParty(ref previousParty, [sampleAlly with { level = 17, jobId = "MRD" }]) &&
+            Bridge.UpdateParty(ref previousParty, []) && !Bridge.UpdateParty(ref previousParty, []),
+            "party updates on synced level, job or departure even with reused ids, no unchanged repeats");
         // E26-intro: a switch set in the launching shell must not reach the self-test bridges; the intro block sets it itself (restored at the end)
         var introShell = Environment.GetEnvironmentVariable(IntroTourTable.Switch);
         Environment.SetEnvironmentVariable(IntroTourTable.Switch, null);
@@ -4663,13 +4804,16 @@ public static class SelfTest
         // E16 lane-duty merge (OF_DUTY=1, code only): start -> the field world is frozen while in the instance -> leave -> a 'zone' arrival
         // at the launch territory (same territory too), and the default host (no OF_DUTY) refuses duty ops.
         {
+            // GrantTestLevel and the fixed test nonce deliberately key off the
+            // last directory component, even under a temporary self-test root.
+            // Keep every independent fixture under that contract.
             var dutyDir = Path.Combine(dir, "duty");
             var before = Environment.GetEnvironmentVariable("OF_DUTY");
             List<JsonObject> D(Bridge bb) => bb.Drain().Select(l => JsonNode.Parse(l)!.AsObject()).ToList();
             try
             {
                 Environment.SetEnvironmentVariable("OF_DUTY", null);
-                using (var off = new Bridge(a with { StateDir = Path.Combine(dutyDir, "off"), TestCareerLevel = 24 }))
+                using (var off = new Bridge(a with { StateDir = Path.Combine(dutyDir, "of-selftest-off"), TestCareerLevel = 24 }))
                 {
                     off.Load(); off.Handle(new JsonObject { ["type"] = "hello" }); D(off);
                     off.Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 1L, ["op"] = "register", ["cfc"] = 4 });
@@ -4677,7 +4821,7 @@ public static class SelfTest
                 }
                 Environment.SetEnvironmentVariable("OF_DUTY", "1");
                 Environment.SetEnvironmentVariable("OF_DUTY_COMBAT", "0");   // E24: the E16 hold path stays available (opt-out)
-                using var db = new Bridge(a with { StateDir = Path.Combine(dutyDir, "on"), TestCareerLevel = 24 });
+                using var db = new Bridge(a with { StateDir = Path.Combine(dutyDir, "of-selftest-on"), TestCareerLevel = 24 });
                 db.Load(); db.Handle(new JsonObject { ["type"] = "hello" }); db.Handle(new JsonObject { ["type"] = "ready" });
                 var hello = D(db);
                 var launch = hello.First(m => (string?)m["type"] == "entered");
@@ -4711,9 +4855,11 @@ public static class SelfTest
             try
             {
                 Environment.SetEnvironmentVariable("OF_DUTY", "1");
-                using var dw = new Bridge(a with { StateDir = Path.Combine(dutyDir, "world"), TestCareerLevel = 24 });
+                using var dw = new Bridge(a with { StateDir = Path.Combine(dutyDir, "of-selftest-world"), TestCareerLevel = 24 });
                 dw.Load(); dw.Handle(new JsonObject { ["type"] = "hello" }); dw.Handle(new JsonObject { ["type"] = "ready" });
                 var hello = D(dw);
+                var levelBeforeDuty=dw.CareerLevelForTest();
+                Check(levelBeforeDuty==24, $"CFC4 isolated character reached Lv24 before sync (actual {levelBeforeDuty})");
                 var launch = hello.First(m => (string?)m["type"] == "entered");
                 for (var i = 0; i < 20; i++) dw.Tick();
                 D(dw);
@@ -4730,6 +4876,7 @@ public static class SelfTest
                     (bool?)sprints[1]["accepted"]==false && ((string?)sprints[1]["reason"])?.StartsWith("recast ")==true,
                     "CFC4 Sprint allowed after entry, immediate repeat on cooldown");
                 var (inWorld, members, living, names) = dw.DutyWorldSummary();
+                Check(dw.CheckPartyLevelsForTest(18), "CFC4 leader and all three allies actually synchronized to Lv18, rejecting stale runs and wrong jobs");
                 var heldAtEntry = dw.DirectorHeldFor(4)?.Count ?? 0;
                 Check(inWorld && members == 4 && living >= 80 && heldAtEntry == 17 && !ent.Any(m => (string?)m["type"] == "zone"),
                     $"E24/E25: duty start 4 -> the rules stand in the Sastasha instance map (1036) with a party of {members} (3 recruited), {living} living placements, {heldAtEntry} held for the director (director-4.json), no extra 'zone' message");
@@ -4741,26 +4888,47 @@ public static class SelfTest
                 Check(living2 == living + heldAtEntry - 1 && mobs.All(m => (string?)m["ev"] != "dead"), $"E25: duty-director release spawns the {heldAtEntry - 1} held placements (scene Madison 4334189 stays held) ({living} -> {living2} living); duty-mob events so far {mobs.Count}");
                 var tc = new[] { "古殼蟹", "壞血野狗", "巨蚌", "影火", "沙斯塔夏歐羅彭", "洞穴海月水母", "海虎牙 鄧恩", "蛇尾海盜", "蛇爪海盜", "蛇眼海盜", "蛇鱗海盜", "鄧恩的護衛", "銳牙夸爾", "麥迪森船長", "黑蝙蝠" };
                 Check(names.All(tc.Contains) && names.Contains("鄧恩的護衛"), "E24: every instance placement name is a TC BNpcName of encounters/1036.json: " + string.Join(",", names));
-                var all = new List<JsonObject>();
-                for (var step = 0; step < 24 && dw.InDuty && !all.Any(m => (string?)m["action"] == "award"); step++)
+                // Give this host a clean synthetic client. Bare Tick() would
+                // expire every player cast and test only the companions' DPS.
+                due.Clear(); timeline.Clear(); stepTick=clientBusyUntil=fakeReportAt=0; seqN=100;
+                walkTo=fakeFeet=null;
+                var all=new List<JsonObject>();
+                bool awarded=false;
+                void Collect(IEnumerable<JsonObject> messages)
                 {
-                    if (!dw.DutyInCombat) dw.Handle(new JsonObject { ["type"] = "command", ["name"] = "duty next bosses" });   // E25: never pull the party out of a boss fight
-                    for (var i = 0; i < 60 * CombatWorld.TicksPerSecond && !all.Any(m => (string?)m["action"] == "award"); i++)
+                    foreach (var m in messages)
                     {
-                        dw.Tick();
-                        if (i % 30 == 0) all.AddRange(D(dw));
+                        var type=(string?)m["type"];
+                        if (type is "spawn" or "duty-result") all.Add(m);
+                        if (type=="duty-result" && (string?)m["action"]=="award") awarded=true;
+                    }
+                }
+                for (var step=0; step<24 && dw.InDuty && !awarded; step++)
+                {
+                    if (!dw.DutyInCombat) dw.Handle(new JsonObject { ["type"]="command", ["name"]="duty next bosses" });
+                    for (var i=0; i<60*CombatWorld.TicksPerSecond && !awarded; i++)
+                    {
+                        Collect(Step(dw));
                         if (dw.PartyDown) break;
                     }
-                    all.AddRange(D(dw));
+                    Collect(D(dw));
+                }
+                if (a.ClientTimed)
+                {
+                    int asked=timeline.Count(m=>m.Kind=="intent"), accepted=timeline.Count(m=>m.Kind=="confirmed");
+                    Check(accepted>0 && asked>=accepted,$"CFC4 simulated cast acknowledgements {accepted}/{asked}");
                 }
                 var downs = all.Where(m => (string?)m["type"] == "duty-result" && (string?)m["op"] == "event").Select(m => m.ToJsonString()).ToList();
                 var clear = all.FirstOrDefault(m => (string?)m["type"] == "duty-result" && (string?)m["action"] == "award" && (string?)m["op"] == "event");
-                Check(all.Any(m => (string?)m["type"] == "spawn" && (int?)m["bnpcName"] == 1206) && clear is not null && (long?)clear["exp"] == 23500,
+                Check(all.Any(m => (string?)m["type"] == "spawn" && (int?)m["bnpcName"] == 1206) && clear is not null && (long?)clear["exp"] == 23500 &&
+                    all.Count(m=>(string?)m["type"]=="duty-result" && (string?)m["action"]=="award")==1,
                     "E24: the bosses were fought by the combat rules in the instance; 海虎牙 鄧恩 (1206) down -> clear award (exp 23500): " + string.Join(" | ", downs));
                 dw.Handle(new JsonObject { ["type"] = "command", ["name"] = "duty leave" });
                 var after = D(dw);
                 var zone = after.FirstOrDefault(m => (string?)m["type"] == "zone");
                 var (inW2, members2, _, _) = dw.DutyWorldSummary();
+                Check(!dw.CheckPartyLevelsForTest(18), "CFC4 party levels are no longer available after leaving");
+                Check(dw.CareerLevelForTest()>=levelBeforeDuty, "CFC4 exit preserved the permanent level");
                 Check(zone is not null && (int)zone["territory"]! == (int)launch["territory"]! && !dw.InDuty && !inW2 && members2 <= 1,
                     $"E24: leave -> back at the launch territory, recruited members gone (party {members2}): " + zone?.ToJsonString());
             }
