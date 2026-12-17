@@ -155,6 +155,7 @@ public sealed partial class TerritoryCatalog
             // The old main index predates a single reviewed cache. Validate that
             // entry and its paired return in isolation. Never import a whole lane.
             catalog.TryReviewedField398(entries);
+            catalog.LoadExpansionMaps();
             // A baked pack the index does not know (stale index): reported, not served.
             var known = entries.EnumerateObject().Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
             if (Directory.Exists(root))
@@ -199,6 +200,7 @@ public sealed partial class TerritoryCatalog
     /// </summary>
     public bool RegisterInstance(int territoryId, string bgName, string? placeName)
     {
+        if (RegisterExpansionInstance(territoryId,bgName) is {} accepted) return accepted;
         if (fieldMaps.ContainsKey(territoryId) || maps.ContainsKey(territoryId)) return fieldMaps.TryGetValue(territoryId, out var known) && known.Kind == "instance";
         var root = Path.Combine(ProjectRoot, "state/conversion-cache/territories", bgName);
         var rcol = Path.Combine(root, "collision/collision.rcol");
