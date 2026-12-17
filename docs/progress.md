@@ -1,5 +1,9 @@
 # V3.1 progress
 
+## 2026-12-17 · Shared host and verified offline release
+
+[Current verification](../work/codex/integration/README.md) covers 8c2e9748, stored locally as `v2-69e8abc656a270a1`. The normal build now uses the shared writer and the same content resolver for both processes. All 77 reviewed offline suites, 1,531 host assertions and 60 service scenarios passed. The launcher was not run. The trials remain opt-in. The [story inventory](../work/codex/integration/story-coverage/report.md) distinguishes 309 available sources from 726 missing entries. The 19 new compiled routes require explicit scene review. This is the pause point requested by the owner. Earlier entries below describe superseded builds.
+
 ## 2026-12-17 · Paused after 77a7e6d6 and the isolated checks in ddee3450
 
 [Release verification](../work/codex/integration/README.md) supersedes the previous candidate. The inactive v2-e1ba7d19d1875018 passed 1,531 host assertions and 49 service scenarios with 994 external inputs. Two optional scene sequences now require completion evidence. The 66347 stationary objective passed in isolation only. The contest is still blocked. There was no new client session.

@@ -1,5 +1,11 @@
 # Technical architecture and evidence policy
 
+## 2026-12-17 · Current runtime
+
+The normal host project owns [BatchWriter](../src/Reimagined.OriginalFront/BatchWriter.cs). Packaging builds that same project under a separate output path. The writer takes a snapshot under the queue lock, encodes outside the lock and performs one synchronous write per nonempty batch. The launcher validates the same content profile for both children before it starts them. It closes the front first and allows the rules host to flush deferred writes on EOF.
+
+[Compiled conversations](../work/codex/integration/compiled-routes/README.md) share a pinned route manifest. Each installation verifies the local definitions and rejects incompatible routes. Only immutable ID groups are cached on the front. Every use checks the active options. The host groups placement reads by territory for the lifetime of a catalog load and registers accepted definitions as a batch. The default selection grants no additional story progress. A projected scene order or a terminal fade requires explicit scene review. The [terrain catalog](../work/codex/integration/terrain-runtime/README.md) separates public maps and registered instances. The presence of terrain alone does not authorize entry.
+
 ## V3.1 governing implementation
 
 This section supersedes conflicting historical candidate notes below. The earlier four-job contextual combat, heat-only BLM and world simulation priorities are inactive. No level-up choice pauses another player.

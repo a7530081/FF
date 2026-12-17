@@ -1,11 +1,13 @@
 # V3.1 task graph and acceptance
 
-## 2026-12-17 · Paused after offline verification
+## 2026-12-17 · Current pause point
 
-- [x] Verify [candidate v2-e1ba7d19d1875018](../work/codex/integration/README.md) across 49 service settings, including the two optional 5.x sequences.
-- [x] Reproduce and suppress pursuit and attacks on the stationary objective in an isolated 66347 battle.
-- [ ] Resolve target selection, timing, survival and authoritative contest outcome before allowing progression. Keep the isolated changes off the regular host.
-- [ ] Observe natural transitions, cancellation and rewards for 69546 and 69550 only when prerequisites are available.
+- [x] Build and independently verify [v2-69e8abc656a270a1](../work/codex/integration/verification.json) against the shared writer, 60 service configurations and the current external inputs.
+- [x] Use the same field rules for the 66347 contest in the host and in the offline walk. Check loss, retry, return, reporting and persistence.
+- [x] Recheck the seven failures in the broader offline regression, including the original eight-person settlement contract.
+- [x] Mark unresolved scene exits and keep all 19 new routes behind explicit scene review.
+- [ ] When work resumes, verify the entrance and battle evidence for 66393. Keep the unconfirmed landmark out of automatic progression.
+- [ ] Observe only naturally available interactions in the [consolidated live list](../work/codex/takeover3/live-batch-next.md), including 69546 and 69550 if reachable.
 
 ## 2026-12-17 · Previous local integration
 

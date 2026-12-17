@@ -1,5 +1,7 @@
 # Research sources and provenance
 
+2026-12-17 的[資料片任務比對](../work/codex/integration/compiled-routes/README.md)列出公開任務流程、台服場景編號、需再確認的五條路線及淡出位置。[66347 競賽](../work/codex/integration/route-qb59/README.md)與[金碟練習](../work/codex/integration/gold-activity/README.md)分別標明公開說明與本機估計值。公開流程可用於核對目標與互動順序。實際數值、台服畫面復原與回傳時機仍須另驗。
+
 完整台服 7.3 參考包已放在本機 [CODEX_START_HERE](../state/reference-pack/ffxiv_codex_reference/CODEX_START_HERE.md)。新增綁定前對照[素材綁定指南](../state/reference-pack/ffxiv_codex_reference/ASSET_BINDING_GUIDE.md)與[實作契約](../state/reference-pack/ffxiv_codex_reference/IMPLEMENTATION_CONTRACT.md)。分卷及包內清單核對結果、實際安裝與提取建置記於[來源證據](../evidence/asset-audit/source-verification.json)。表列的候選路徑仍需從本地容器讀取並核對事件；引擎內播放和伺服器傷害取樣各自驗證。
 
 使用者提供的[台服 7.3 資料與實作參考](references/tw-7-3/FFXIV_TW_7_3_Reference.md)供查找怪物、動作、受擊、音訊與事件關聯。[職業 UI 圖鑑](references/tw-7-3/ui_reference_gallery.html)收錄 33 張分類卡，可依職業搜尋；官方圖例需連線載入。圖鑑標明戰鬥指南以 7.2 為底，變更另查 7.3 筆記。實作時從既有本機索引核對原生資料列與使用事件，畫面和聲音使用玩家提供的安裝檔。

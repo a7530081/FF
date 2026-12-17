@@ -1,8 +1,8 @@
-## 2026-12-17 本批已暫停
+## 2026-12-17 架構轉換完成，依擁有者要求暫停
 
-[整合驗收](integration/README.md)及[核對摘要](integration/verification.json)記錄 77a7e6d6 候選 v2-e1ba7d19d1875018。主機 1,531 項、49 組服務設定均通過。另驗章節 1,534 項、交件與動作 5,886 項。69546、69550 新增有條件過場檢查，預設關閉。保留原啟動版本，未開遊戲。
+主樹 8c2e9748 的候選 `v2-69e8abc656a270a1` 已完成[整合驗收](integration/README.md)和[同版複驗](integration/verification.json)。77 組離線回歸、1,531 項主機自測與 60 組服務設定通過。兩端共用設定和路線清單。正式建置已使用共用訊息寫入程式。未啟動遊戲或服務。
 
-ddee3450 保存[靜止目標](integration/route-qb59/immobile/README.md)與其他隔離試驗。恢復時先核對 66347 的目標、競賽先後、存活與判勝。745 個主線編號尚未接入。需要玩家觀察的項目已列入[集中實測清單](takeover3/live-batch-next.md)。
+[66347 競賽](integration/route-qb59/host/README.md)通過失敗、重試、回區和單次領獎。[三城](integration/arr-continuation/README.md)可選至 66392。恢復時先核對 66393 的場地與戰果，避免用推定位置當作進度證據。主線有 309 個可選來源，726 個缺入口。[19 筆新路線](integration/compiled-routes/README.md)均需明確啟用場景試驗，24 處淡出後能否恢復仍待實機。需玩家觀察的項目集中在[一趟清單](takeover3/live-batch-next.md)。
 
 ## 2026-12-17 前一版主機與實測準備
 
