@@ -1,6 +1,7 @@
 {
   "about": "tools/suite/run.py changed tier: path prefix -> suites. Longest prefix wins. An empty list = nothing to run (docs, other agents' notes, outputs). A path no prefix matches selects the whole fast tier. Tokens: a suite name, a name prefix ending in *, a @group below, @fast, or @py-module (the front tests that import that module, directly or through other front modules). Source: work/e27/test-audit.md 5.1 plus the suites added in tools/suite.",
   "groups": {
+    "@integration": ["services", "JobProgression", "Artisans", "selftest", "py:test_arr_profile.py", "py:test_local_services.py", "py:test_service_queries.py", "py:test_artisan_routes.py", "py:test_artisan_handins.py", "py:test_unlock_routes.py", "py:test_expansion_quests.py"],
     "@duty-balance": ["duty-hp-evidence", "ArrDutyHp", "ArrDutyOpeners", "Combat", "Duty", "py:test_duty_director.py"],
     "@core": ["Combat", "Runs", "JobEngine", "JobQuests"],
     "@lanes": ["Items", "Quests", "Travel", "Duty", "Store", "IntroTour", "QuestTrial", "QuestRange", "RoomWarp", "StationTrial", "TradeMulti", "QuestVars"],
@@ -12,6 +13,15 @@
     "@jobsim": ["rotation", "roles", "starters", "@job-checks"]
   },
   "rules": [
+    {"prefix": "work/codex/integration/", "suites": ["@integration"]},
+    {"prefix": "work/original-client-run/local_services.py", "suites": ["services", "py:test_local_services.py"]},
+    {"prefix": "src/Reimagined.OriginalFront/LocalServiceProfile.cs", "suites": ["services", "py:test_local_services.py"]},
+    {"prefix": "work/original-client-run/service_queries.py", "suites": ["services", "py:test_service_queries.py"]},
+    {"prefix": "tests/Reimagined.Artisan.Checks/", "suites": ["Artisans", "services"]},
+    {"prefix": "tests/Reimagined.JobQuestProgression.Checks/", "suites": ["JobProgression", "JobQuests"]},
+    {"prefix": "src/Reimagined.OriginalFront/BridgeServices.cs", "suites": ["@integration"]},
+    {"prefix": "src/Reimagined.OriginalFront/LocalIntegrationCheck.cs", "suites": ["services"]},
+    {"prefix": "src/Reimagined.OriginalFront/ActivityRouter.cs", "suites": ["@integration"]},
     {"prefix": "work/codex/takeover3/duty-hp/", "suites": ["@duty-balance"]},
     {"prefix": "tools/suite/check_duty_strength.py", "suites": ["duty-hp-evidence"]},
     {"prefix": "tools/suite/duty_hp_model.py", "suites": ["@duty-balance"]},
@@ -80,7 +90,7 @@
     {"prefix": "src/Reimagined.OriginalFront/QuestHost.cs", "suites": ["@host", "Quests", "IntroTour", "QuestTrial", "QuestRange", "StationTrial", "TradeMulti", "QuestVars", "@quest-py"]},
     {"prefix": "src/Reimagined.OriginalFront/QuestTrial.cs", "suites": ["registration-audit", "@host", "QuestTrial", "TradeMulti", "QuestVars", "py:test_quest_trial.py"]},
     {"prefix": "src/Reimagined.OriginalFront/StationTrial.cs", "suites": ["@host", "StationTrial", "py:test_station_flow.py"]},
-    {"prefix": "src/Reimagined.OriginalFront/Program.cs", "suites": ["registration-audit", "@host", "@lanes", "replay-kit"]},
+    {"prefix": "src/Reimagined.OriginalFront/Program.cs", "suites": ["registration-audit", "@integration", "@host", "@lanes", "replay-kit"]},
     {"prefix": "src/Reimagined.OriginalFront/TravelHost.cs", "suites": ["Travel", "travel-isolation", "@host", "@lanes", "replay-kit"]},
     {"prefix": "src/Reimagined.OriginalFront/", "suites": ["@host", "@lanes", "replay-kit"]},
 

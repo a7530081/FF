@@ -1065,6 +1065,31 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         WearOwnedRewards(atWind,job,"WIND");
         equip(atWind);
         CheckWind58(job,order,catalog,continuousWind,reopen);
+        CheckFootprints(job,order,catalog,reopen);
+        CheckCave(job,order,catalog,reopen);
+        Need(inquestBindings.TryGetValue(66519,out var qb62) && qb62.QuestBattleId==62,"continuous QB62 binding");
+        CheckRescue62Trial(job,order,catalog,inquestBindings,reopen);
+        CheckMarsh(job,order,catalog,reopen);
+        bool relayFirst=order.IndexOf('g')<order.IndexOf('m');
+        if(relayFirst) CheckRelays(job,order,catalog,reopen);
+        else CheckImperialUniform(job,order,catalog,riderRanges,reopen);
+        var branch=reopen().GetQuestSnapshot(Op());
+        Need(branch.Completed.Contains(66537)==relayFirst && branch.Completed.Contains(69407)!=relayFirst,
+            "only one prerequisite is complete");
+        var patrol=catalog.Find(66540)!;
+        var probe=new ClientQuestLog();
+        foreach(int quest in branch.Completed) probe.Completed.Add(quest);
+        Need(new QuestRules(catalog).AcceptBlock(probe,patrol,job,patrol.Level,job=="MRD"?3:26)=="prerequisite",
+            "both branches required regardless of level");
+        if(relayFirst) CheckImperialUniform(job,order,catalog,riderRanges,reopen);
+        else CheckRelays(job,order,catalog,reopen);
+        var ready=reopen().GetQuestSnapshot(Op());
+        Need(ready.Completed.Contains(66537) && ready.Completed.Contains(69407),"branches saved");
+        Console.WriteLine($"PASS fort {job} {order} first={(relayFirst?"relay":"disguise")} join=all");
+        Need(inquestBindings[66540].QuestBattleId==63 && inquestBindings[66541].QuestBattleId==64 &&
+            inquestBindings[66057].QuestBattleId==65,"continuous fort bindings");
+        CheckFortEscape(job,order,catalog,inquestBindings,reopen(),riderRanges,
+            TravelCatalog.Load(Path.Combine(root,"data/original-client/travel")),reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -3032,7 +3057,7 @@ Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,Story
 Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions,TownLocation? origin,bool issueKit,int attempt=1,string? route=null)
 {
     // Keep replay identity independent of all previous operation counts and worker partitioning.
-    bool walkFight=!issueKit && def.QuestBattleId is 45 or 86;
+    bool walkFight=!issueKit && def.QuestBattleId is 45 or 62 or 63 or 64 or 65 or 86;
     if(walkFight) Need(!string.IsNullOrEmpty(route) && attempt>0,"missing wave replay identity");
     string replayNonce=$"waves-{job}-{def.QuestBattleId}-{route}-{attempt}";
     var hp=issueKit?null:JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!;
@@ -3073,6 +3098,27 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         long sequence=combat?.LastEventSequence??0;
         int walkInputs=0, movedSamples=0, cancelled=0, movedCasts=0, relocatedCasts=0;
         bool walking=false;
+        // The tower's two fronts are separated by walls. Use the same ground
+        // route as a walking player, and re-plan as the enemy moves.
+        bool tower=walkFight && def.QuestBattleId==65;
+        var path=new List<System.Numerics.Vector3>();
+        var hazards=new Dictionary<string,Reimagined.Combat.TelegraphSnapshot>();
+        long replan=0;
+        string? pathTarget=null, trackedFoe=null;
+        int trackedHp=0, closeIns=0, flanks=0, approaches=0, tightTurns=0;
+        long lastProgress=0, inspectedSearches=0;
+        double routeWait=0;
+        var sight=tower ? new Reimagined.Combat.PcbCombatGeometry(arena.Collision,System.Numerics.Vector3.Zero) : null;
+        bool Clear(System.Numerics.Vector3 from, System.Numerics.Vector3 to)=>
+            sight!.HasLineOfSight(sight.ToLocal(from),sight.ToLocal(to));
+        if(tower)
+        {
+            // Wait on host time, not the fight clock. An incomplete graph at
+            // the old 30 s cut-off made routes depend on worker contention.
+            var coverage=world.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(180));
+            Console.Error.WriteLine($"FORT routes {job} {route} outside={coverage.Missing.Count} waitMs={coverage.Ms:F0}");
+            Need(coverage.Missing.Count==0,label+" unfinished tower navigation at "+coverage.Missing.FirstOrDefault());
+        }
         void SampleCasts()
         {
             if(combat==null) return;
@@ -3080,6 +3126,8 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
             sequence=combat.LastEventSequence;
             foreach(var ev in events)
             {
+                if(tower && ev.Kind=="enemy-telegraph" && ev.AttackFootprint is {Shape:"circle"} warning)
+                    hazards[ev.ActorId]=warning;
                 if(ev.Kind!="cast-cancelled") continue;
                 cancelled++;
                 if(ev.Detail=="movement") movedCasts++;
@@ -3128,8 +3176,18 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 // A relocation replaces the whole formation and interrupts every hardcast.
                 // These waves already have aggro. Hold ground and walk only the player to stragglers.
                 SampleCasts();
+                // The first graph set covers the start and the placements,
+                // not every intermediate tile searched during a chase.
+                // Settle new field searches before issuing the next input.
+                if(tower && inspectedSearches!=combat.PathSearches)
+                {
+                    inspectedSearches=combat.PathSearches;
+                    var settled=world.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(180));
+                    routeWait+=settled.Ms;
+                    Need(settled.Missing.Count==0 && settled.Ms<180000,label+" incomplete chase navigation");
+                }
                 if(field.Self.Moving) movedSamples++;
-                double reach=job=="ACN"?20:2.7;
+                double reach=job=="ACN"?(tower?9:20):2.7;
                 var nearby=candidates.Join(field.Monsters,a=>a.MonsterId,b=>b.Id,(_,foe)=>foe)
                     .Where(foe=>foe.Health>0 && foe.State!="returning")
                     .Select(foe=>(foe,dx:foe.X-field.Self.X,dz:foe.Z-field.Self.Z))
@@ -3137,6 +3195,23 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                     .OrderBy(p=>p.dist<=reach?0:p.dist)
                     .ThenBy(p=>p.foe.Id==target?0:1)
                     .ThenBy(p=>p.foe.Health).ThenBy(p=>p.foe.Id,StringComparer.Ordinal).FirstOrDefault();
+                if(tower && nearby.foe!=null)
+                {
+                    // Planar range is not proof that a spell can land. After
+                    // several casts without progress, close to the enemy on
+                    // foot until its visible HP changes or the target changes.
+                    if(trackedFoe!=nearby.foe.Id || trackedHp!=nearby.foe.Health || nearby.dist>reach)
+                    {
+                        trackedFoe=nearby.foe.Id;
+                        trackedHp=nearby.foe.Health;
+                        lastProgress=tick;
+                    }
+                    else if(tick-lastProgress>=60*10)
+                    {
+                        if(tick-lastProgress==60*10) closeIns++;
+                        reach=1.3;
+                    }
+                }
                 bool casting=combat.IsCasting(who);
                 if(!casting && nearby.foe!=null && nearby.dist<=Reimagined.Server.FieldWorlds.TargetRadius &&
                     combat.TargetOf(who)!=nearby.foe.Id)
@@ -3146,12 +3221,148 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                         target=nearby.foe.Id;
                 }
                 else if(nearby.foe!=null && combat.TargetOf(who)==nearby.foe.Id) target=nearby.foe.Id;
-                bool step=!casting && nearby.foe!=null && nearby.dist>reach && tick-waveStarted>=180;
+                bool obstacle=false;
+                if(tower && nearby.foe!=null && nearby.dist<=reach)
+                {
+                    var from=new System.Numerics.Vector3((float)field.Self.X,(float)field.Self.Y,(float)field.Self.Z);
+                    var to=new System.Numerics.Vector3((float)nearby.foe.X,(float)nearby.foe.Y,(float)nearby.foe.Z);
+                    obstacle=!Clear(from,to);
+                }
+                bool step=!casting && nearby.foe!=null && (nearby.dist>reach || obstacle) &&
+                    tick-waveStarted>=(tower && view.Wave==2?(job=="ACN"?1800:900):180);
+                double walkX=nearby.dx,walkZ=nearby.dz;
+                bool shortTurn=false;
+                if(tower)
+                {
+                    var here=new System.Numerics.Vector3((float)field.Self.X,(float)field.Self.Y,(float)field.Self.Z);
+                    if(step && nearby.foe!=null)
+                    {
+                        var goal=new System.Numerics.Vector3((float)nearby.foe.X,(float)nearby.foe.Y,(float)nearby.foe.Z);
+                        // A target may be directly above/below the bridge.
+                        // A planar vector then points nowhere. Seek a clear
+                        // firing angle that is actually within attack range.
+                        bool hidden=nearby.dist<10 && !Clear(here,goal);
+                        if(pathTarget!=nearby.foe.Id || tick>=replan || (hidden && path.Count==0))
+                        {
+                            pathTarget=nearby.foe.Id;
+                            path.Clear();
+                            if(hidden)
+                            {
+                                System.Numerics.Vector3? side=null;
+                                foreach(float radius in new[]{2.5f,4f,6f,9f,12f})
+                                {
+                                    for(int k=0;k<16;k++)
+                                    {
+                                        double angle=k*Math.PI/8;
+                                        var next=here+new System.Numerics.Vector3((float)Math.Cos(angle)*radius,0,(float)Math.Sin(angle)*radius);
+                                        var feet=Reimagined.Server.FieldTerritory.Stand(arena.Collision,next,1.5f,3);
+                                        if(feet is not {} at || System.Numerics.Vector3.Distance(at,goal)>(job=="ACN"?9:2.7) ||
+                                            !Clear(at,goal) || !world.DirectlyWalkable(who,here,at)) continue;
+                                        side=at;
+                                        break;
+                                    }
+                                    if(side!=null) break;
+                                }
+                                // Returning to the entrance here made both
+                                // jobs turn around at the bridge indefinitely.
+                                // Keep the real target floor as the path goal.
+                                if(side is {} attackPoint) { goal=attackPoint; flanks++; }
+                            }
+                            if(!world.DirectlyWalkable(who,here,goal))
+                            {
+                                var resultPath=world.FindWalkPathToward(who,here,goal,path);
+                                if(resultPath==Reimagined.Combat.PcbCombatGeometry.TowardResult.Pending)
+                                {
+                                    world.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(30));
+                                    world.FindWalkPathToward(who,here,goal,path);
+                                }
+                                // A moving target below the bridge may be off the
+                                // upper tile's graph. Walk to a reachable point on
+                                // its floor first. Never aim at the underside of
+                                // the bridge when routing returned no path.
+                                if(path.Count==0 && Math.Abs(here.Y-goal.Y)>0.8f)
+                                {
+                                    foreach(float radius in new[]{2f,4f,6f,8f,12f,16f})
+                                    {
+                                        for(int k=0;k<16;k++)
+                                        {
+                                            double angle=k*Math.PI/8;
+                                            var near=goal+new System.Numerics.Vector3((float)Math.Cos(angle)*radius,0,(float)Math.Sin(angle)*radius);
+                                            if(world.FindWalkPath(who,here,near,path) && path.Count>0 &&
+                                                Math.Abs(path[^1].Y-goal.Y)<=0.8f) break;
+                                            path.Clear();
+                                        }
+                                        if(path.Count>0) { approaches++; break; }
+                                    }
+                                }
+                            }
+                            replan=tick+90;
+                        }
+                        while(path.Count>0 && System.Numerics.Vector3.Distance(here,path[0])<1.1f)
+                        {
+                            // A short corner can be the only way around the
+                            // railing. Do not cut it if the next leg is blocked.
+                            if(path.Count>1 && System.Numerics.Vector3.Distance(here,path[0])>0.2f &&
+                                !world.DirectlyWalkable(who,here,path[1]))
+                            {
+                                shortTurn=true;
+                                tightTurns++;
+                                break;
+                            }
+                            path.RemoveAt(0);
+                        }
+                        if(path.Count>0)
+                        {
+                            walkX=path[0].X-here.X;
+                            walkZ=path[0].Z-here.Z;
+                        }
+                    }
+                    // Only dodge announced ground circles. Pick an accessible
+                    // point close to the target so a melee player can keep hitting.
+                    var threats=field.Monsters.Where(m=>m.Health>0)
+                        .Select(m=>hazards.GetValueOrDefault(m.Id))
+                        .Where(t=>t is {Shape:"circle"} && t.ResolvesAt>combat.Tick && t.ResolvesAt-combat.Tick<=60)
+                        .Select(t=>(center:new System.Numerics.Vector3((float)t!.Origin.X,here.Y,(float)t.Origin.Z),t.Radius))
+                        .Where(t=>System.Numerics.Vector3.Distance(here,t.center)<t.Radius+5).ToArray();
+                    bool Unsafe(System.Numerics.Vector3 at)=>threats.Any(t=>
+                        System.Numerics.Vector3.Distance(at,t.center)<t.Radius+0.3);
+                    if(Unsafe(here))
+                    {
+                        double best=double.MaxValue;
+                        foreach(float radius in new[]{1.52f,2.5f,3.2f,4.5f})
+                        {
+                            for(int k=0;k<16;k++)
+                            {
+                                double angle=k*Math.PI/8;
+                                var to=here+new System.Numerics.Vector3((float)Math.Cos(angle)*radius,0,(float)Math.Sin(angle)*radius);
+                                if(Unsafe(to) || !world.DirectlyWalkable(who,here,to)) continue;
+                                double dist=nearby.foe==null ? 0 : Math.Sqrt(Math.Pow(to.X-nearby.foe.X,2)+Math.Pow(to.Z-nearby.foe.Z,2));
+                                double cost=radius+Math.Max(0,dist-reach)*1.5;
+                                if(cost>=best) continue;
+                                best=cost;
+                                walkX=to.X-here.X;
+                                walkZ=to.Z-here.Z;
+                                step=true;
+                            }
+                            if(best<=radius) break;
+                        }
+                    }
+                    else if(step && threats.Length!=0)
+                    {
+                        var dir=new System.Numerics.Vector3((float)walkX,0,(float)walkZ);
+                        if(dir.LengthSquared()>0.01 && Unsafe(here+System.Numerics.Vector3.Normalize(dir)*1.5f))
+                            step=false;
+                    }
+                    if(tick%600==2) Console.Error.WriteLine($"FORT move {job} {route} tick={tick} at={here} hp={field.Self.Health} foe={nearby.foe?.Id} foeHp={nearby.foe?.Health} dist={nearby.dist:F1} path={path.Count} step={step} losBlocked={obstacle} closeIns={closeIns} flanks={flanks} foeY={nearby.foe?.Y:F2}");
+                }
                 if(step || walking)
                 {
-                    double factor=step?1/nearby.dist:0;
+                    // Commands are held for 15 ticks. Stop at a sharp corner
+                    // rather than overshooting it before the next decision.
+                    double stride=shortTurn?15*Reimagined.Combat.CombatWorld.OnFootSpeed/Reimagined.Combat.CombatWorld.TicksPerSecond:1;
+                    double factor=step?1/Math.Max(stride,Math.Sqrt(walkX*walkX+walkZ*walkZ)):0;
                     Need(world.Command(career,Op(),"field-move",JsonSerializer.SerializeToElement(
-                        new {x=nearby.dx*factor,y=0,z=nearby.dz*factor}),tick,out _),label+" walk");
+                        new {x=walkX*factor,y=0,z=walkZ*factor}),tick,out _),label+" walk");
                     if(step) walkInputs++;
                     walking=step;
                 }
@@ -3215,17 +3426,19 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         if(combat!=null)
         {
             SampleCasts();
+            if(tower) Console.Error.WriteLine($"FORT chase {job} {route} searches={inspectedSearches} waitMs={routeWait:F0} flanks={flanks} turns={tightTurns} approaches={approaches}");
             Console.Error.WriteLine($"WAVE-WALK nonce={replayNonce} inputs={walkInputs} movedSamples={movedSamples} castCancelled={cancelled} movement={movedCasts} relocated={relocatedCasts}");
             Need(relocatedCasts==0,label+" unexpected relocation during continuous combat");
         }
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
         string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={(issueKit?level.ToString():"none")} target={target}";
-        if(!issueKit && def.QuestBattleId==86)
+        if(!issueKit && def.QuestBattleId is 62 or 63 or 64 or 65 or 86)
         {
             var snapshot=world.View(career,tick)!;
-            Console.Error.WriteLine($"CAMPFIRE {job} attempt={attempt} castHolds={world.FormationCastHolds} self={snapshot.Self.Health} party={string.Join(",",snapshot.Companions.Select(c=>c.Health))} issues={world.QuestBattleIssues.Count} {log}");
-            Need(world.QuestBattleIssues.Count==0,"QB86 issues "+string.Join(",",world.QuestBattleIssues));
+            string kind=def.QuestBattleId switch {62=>"RESCUE", 86=>"CAMPFIRE", _=>"FORT"};
+            Console.Error.WriteLine($"{kind} {job} attempt={attempt} castHolds={world.FormationCastHolds} self={snapshot.Self.Health} party={string.Join(",",snapshot.Companions.Select(c=>c.Health))} issues={world.QuestBattleIssues.Count} {log}");
+            Need(world.QuestBattleIssues.Count==0,label+" issues "+string.Join(",",world.QuestBattleIssues));
         }
         if(!issueKit && def.QuestBattleId==61)
         {
@@ -3327,15 +3540,30 @@ void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionar
     if(resume!=null) Console.WriteLine($"PASS campfire {job} {order} saved=4 handover=1");
 }
 
-void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+void VerifyFortReturn(QuestBattleInstanceHost battle,int qb,QuestBattleSpot origin)
+{
+    var reply=JsonSerializer.SerializeToNode(battle.Return())!;
+    Need(reply!=null && (bool)reply["accepted"]! && (int)reply["questBattleId"]! ==qb &&
+        (int)reply["returnTerritory"]! ==origin.Territory && (double)reply["x"]! ==origin.X &&
+        (double)reply["y"]! ==origin.Y && (double)reply["z"]! ==origin.Z &&
+        (double)reply["rot"]! ==origin.Rot && battle.Return()==null,"QB"+qb+" return to prompt once");
+}
+
+void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table,Func<RunService>? resume=null)
 {
     const int id=66519, wedge=1006520, npc=1006525;
-    var s=Fresh(job,trial,oldTable,true);
+    var npcs=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/npcs/155.json")))!["npcs"]!.AsArray();
+    var prompt=npcs.Single(x=>(int)x!["enpcBaseId"]! ==npc && (int)x["instanceId"]! ==4274613)!;
+    var pos=prompt["position"]!;
+    var origin=new QuestBattleSpot(155,(double)pos[0]!, (double)pos[1]!, (double)pos[2]!, (double)prompt["yaw"]!);
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
+    var s=Reopen();
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
     Func<string>? finish=null;
     bool stage=false;
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
+    int attempt=0;
+    QuestBattleInstanceHost MakeBattle()=>new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume!=null || order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -3344,12 +3572,16 @@ void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDict
             Need(def.TerritoryTypeId==304 && def.HostTerritoryId==155 && def.Cfc==351 && def.LevelSync==48 &&
                 def.PromptScene==3 && story.Enemies.Count()==17 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,6,7}),"QB62 adapted waves");
-            if(stage) finish=StageWaves(s,job,def,story,comp);
-            return (null,new QuestBattleSpot(155,1,2,3,0.5));
+            if(stage) finish=StageWithEquipment(s,job,def,story,comp,
+                new TownLocation(origin.Territory,origin.X,origin.Y,origin.Z,origin.Rot),
+                issueKit:resume==null,attempt:attempt,route:order);
+            return (null,origin);
         }
     };
-    var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
-    Yes(s.QuestAccept(Op(),id,wedge),"QB62 offer");
+    var battle=MakeBattle();
+    StationTrial MakeStation()=>new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
+    var st=MakeStation();
+    RouteOffer(s,job,trial,id,wedge,"QB62 offer",resume);
     No(st.BattleCheck(id,62,npc,0,0),"QB62 before Ignace");
     Yes(s.QuestTalk(Op(),id,1006522),"QB62 Ignace");
     No(s.QuestTalk(Op(),id,npc),"QB62 no talk bypass");
@@ -3359,23 +3591,38 @@ void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDict
     No(st.BattleEnter(id,60,npc,0,0),"QB62 wrong battle");
     Yes(st.BattleCheck(id,62,npc,0,0),"QB62 check");
     Need(Seq()==2 && battle.TakePendingEnter()==null,"QB62 check only");
-    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
+    foreach(string outcome in new[]{"lost","abandoned","timeout"}.Concat(Enumerable.Repeat("won",resume==null?1:3)))
     {
-        stage=order=="agm" && outcome=="won";
+        stage=(resume!=null || order=="agm") && outcome=="won";
+        if(stage) attempt++;
         Yes(st.BattleEnter(id,62,npc,0,0),"QB62 enter");
         Need(Seq()==2 && battle.TakePendingEnter()!=null,"QB62 pending");
         var observed=stage ? finish!() : outcome;
-        Need(observed==outcome,$"QB62 {job} {observed}");
+        bool retry=resume!=null && stage && observed=="lost";
+        Need(observed==outcome || retry,$"QB62 {job} {observed}");
         var result=battle.Result(observed)!.Value;
-        Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB62 outcome");
-        Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:2),"QB62 retry");
+        Need(result.Quest.Count==(observed=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB62 outcome");
+        Need(battle.Result("won")==null && Seq()==(observed=="won"?255:2),"QB62 retry");
+        VerifyFortReturn(battle,62,origin);
+        if(observed=="won") break;
+        if(resume!=null)
+        {
+            s=Reopen();
+            Need(Seq()==2,"QB62 non-win persisted");
+            No(s.QuestComplete(Op(),id,wedge,-1),"QB62 no reward after non-win");
+            battle=MakeBattle();
+            st=MakeStation();
+            Yes(st.BattleCheck(id,62,npc,0,0),"QB62 retry prompt");
+            if(retry) Console.WriteLine($"RETRY rescue62 {job} {order} failed={attempt} saved=2");
+        }
     }
-    s=Fresh(job,trial,oldTable,true);
-    Need(Seq()==255,"QB62 victory persisted");
+    s=Reopen();
+    Need(Seq()==255,$"QB62 no persisted victory after {attempt} attempts {job} {order}");
     No(s.QuestComplete(Op(),id,1006522,-1),"QB62 wrong report");
-    Yes(s.QuestComplete(Op(),id,wedge,-1),"QB62 reward");
-    No(s.QuestComplete(Op(),id,wedge,-1),"QB62 no duplicate reward");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB62 saved");
+    s=CheckedReport(s,trial,id,wedge,-1,"QB62 reward",resume);
+    if(resume==null) No(s.QuestComplete(Op(),id,wedge,-1),"QB62 no duplicate reward");
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB62 saved");
+    if(resume!=null) Console.WriteLine($"PASS rescue62 {job} {order} rejected=lost,abandoned,timeout saved=255");
 }
 
 void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table,Func<RunService>? resume=null)
@@ -4320,15 +4567,16 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 
 }
 
-void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+RunService CheckImperialUniform(string job,string order,QuestCatalog trial,QuestRangeTable ranges,Func<RunService>? resume=null)
 {
     const int salute=66538,uniform=69407,giver=1006552,smith=1006988;
-    var s=Fresh(job,trial,oldTable,true);
-    s.AttachQuestRange(companyRanges);
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
+    var s=Reopen();
+    s.AttachQuestRange(ranges);
     var pos=new System.Numerics.Vector3(-502.741f,-2.016f,-470.709f);
     QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     No(s.QuestAccept(Op(),uniform,giver),"salute first");
-    Yes(s.QuestAccept(Op(),salute,1006531),"salute offer");
+    RouteOffer(s,job,trial,salute,1006531,"salute offer",resume);
     No(s.QuestRange(Op(),salute,4324033,155,pos),"salute wrong zone");
     No(s.QuestRange(Op(),salute,4324033,156,pos+new System.Numerics.Vector3(6,0,0)),"salute radius");
     No(s.QuestRange(Op(),salute,4324033,156,pos+new System.Numerics.Vector3(0,4,0)),"salute height");
@@ -4343,31 +4591,75 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     foreach(int site in order.IndexOf('a')<order.IndexOf('m')?new[]{4300144,4300145}:new[]{4300145,4300144})
     {
         No(s.QuestInteract(Op(),salute,2002238,4300142),"wait blocked");
-        Yes(s.QuestEventEnemyKill(Op(),salute,site,57),"salute defeat");
+        if(resume==null) Yes(s.QuestEventEnemyKill(Op(),salute,site,57),"salute defeat");
+        else
+        {
+            var target=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==salute && x.LayoutInstanceId==site);
+            Need(target.BNpcNameId==57 && target.TerritoryId==156,"salute enemy");
+            CoastFieldDeath(s,job,host,target);
+        }
         No(s.QuestEventEnemyKill(Op(),salute,site,57),"salute duplicate");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
+        host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>156,FieldPosition=()=>pos};
         Need(Active(salute).Counters["UI8AL"]==++i,"salute retained");
     }
     No(s.QuestInteract(Op(),salute,2002546,4325071),"hidden patrol");
     Yes(s.QuestInteract(Op(),salute,2002238,4300142),"observe salute");
-    Yes(s.QuestComplete(Op(),salute,1006531,-1),"salute report");
-    Yes(s.QuestAccept(Op(),uniform,giver),"uniform offer");
+    s=CheckedReport(s,trial,salute,1006531,-1,"salute report",resume);
+    RouteOffer(s,job,trial,uniform,giver,"uniform offer",resume);
     No(s.QuestHandOver(Op(),uniform,giver),"missing gear");
     Need(!s.QuestKill(Op(),57).Any(x=>x.Quest==uniform),"patrol cannot drop gear");
-    foreach(char ch in order) s.QuestKill(Op(),1811+"agm".IndexOf(ch));
+    void Cloth(int name,int basis,int position)
+    {
+        if(resume==null) { s.QuestKill(Op(),name); return; }
+        var fieldHost=new QuestHost(s,_=>Op(),_=>{}){CurrentTerritory=()=>156};
+        ForestFight(s,job,basis,name,(_,_)=>fieldHost,false,156,position);
+        s=Reopen();
+    }
+    int coats=0;
+    foreach(char ch in order)
+    {
+        int row="agm".IndexOf(ch);
+        Cloth(1811+row,62+row,0);
+        Need(Active(uniform).Counters["UI8BL"]==++coats,"coat retained");
+    }
     Need(Active(uniform).Seq==1 && Active(uniform).Counters["UI8BL"]==3 && Active(uniform).Counters["UI8CH"]==0,"three coats");
-    foreach(int mob in new[]{1809,1810,1809}) s.QuestKill(Op(),mob);
+    Cloth(1809,55,0);
+    Need(Active(uniform).Counters["UI8CH"]==1,"first helmet retained");
+    Cloth(1810,61,0);
+    Need(Active(uniform).Counters["UI8CH"]==2,"second helmet retained");
+    Cloth(1809,55,1);
     Need(Active(uniform).Seq==2,"three helmets");
     No(s.QuestHandOver(Op(),uniform,smith),"inspection first");
     Yes(s.QuestHandOver(Op(),uniform,giver),"inspection");
     Yes(s.QuestHandOver(Op(),uniform,smith),"repair");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     No(s.QuestComplete(Op(),uniform,giver,-1),"trade before reward");
     Yes(s.QuestHandOver(Op(),uniform,giver),"return repaired pair");
-    var result=s.QuestComplete(Op(),uniform,giver,-1);
-    Yes(result,"uniform report");
-    Need(result.Reward!.Items.Select(x=>x.ItemId).Order().SequenceEqual([6223,6224]),"uniform reward pair");
-    No(s.QuestComplete(Op(),uniform,giver,-1),"no duplicate pair");
+    Need(trial.Find(uniform)!.Rewards.Items.Select(x=>x.ItemId).Order().SequenceEqual([6223,6224]),"uniform reward pair");
+    if(resume==null)
+    {
+        var result=s.QuestComplete(Op(),uniform,giver,-1);
+        Yes(result,"uniform report");
+        Need(result.Reward!.Items.Select(x=>x.ItemId).Order().SequenceEqual([6223,6224]),"uniform actual reward pair");
+        No(s.QuestComplete(Op(),uniform,giver,-1),"no duplicate pair");
+    }
+    else
+    {
+        s=CheckedReport(s,trial,uniform,giver,-1,"uniform report",resume);
+        Console.WriteLine($"PASS disguise {job} {order} zone=156 coats=3 helmets=3 items=6223,6224");
+    }
+    return s;
+}
+
+void CheckFortEscape(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table,
+    RunService s, QuestRangeTable ranges, TravelCatalog rides, Func<RunService>? resume=null)
+{
+    const int uniform=69407;
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
+    QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    var originalSlots=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.Container==1000 && x.Slot is 2 or 3 && x.Quantity>0)
+        .ToDictionary(x=>x.Slot,x=>x);
     void EquipUniform(int item,int slot)
     {
         var inventory=s.GetInventorySnapshot(Op()).Slots;
@@ -4379,8 +4671,8 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         Need(move.Result.Accepted,"equip uniform "+item+": "+move.Result.Reason);
     }
     const int patrol=66540,centurion=1006709;
-    RouteLevel(s,job,46);
-    Yes(s.QuestAccept(Op(),patrol,1006531),"patrol offer");
+    if(resume==null) RouteLevel(s,job,46);
+    RouteOffer(s,job,trial,patrol,1006531,"patrol offer",resume);
     void MissingUniform()
     {
         var denied=s.QuestEmote(Op(),patrol,centurion,59);
@@ -4391,7 +4683,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     EquipUniform(headFirst?6223:6224,headFirst?2:3);
     MissingUniform();
     EquipUniform(headFirst?6224:6223,headFirst?3:2);
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     var gear=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.Container==1000).ToDictionary(x=>x.Slot,x=>x.ItemId);
     Need(gear.GetValueOrDefault(2)==6223 && gear.GetValueOrDefault(3)==6224,"uniform persisted");
     No(s.QuestTalk(Op(),patrol,centurion),"talk cannot replace salute");
@@ -4400,7 +4692,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(Active(patrol).Seq==1,"salute pending");
     Yes(s.QuestEmote(Op(),patrol,centurion,59),"imperial salute");
     No(s.QuestEmote(Op(),patrol,centurion,59),"duplicate salute");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(patrol).Seq==2,"salute persisted");
     No(s.QuestInteract(Op(),patrol,2002329,4302067,0,2000771),"bait alone cannot clear battle");
     var station=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{});
@@ -4419,7 +4711,63 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Probe(2000771,2002329,4302068,"patrol-item-or-site");
     Probe(2000771,2002329,4302067,"quest-battle-data-incomplete");
     var dir=Path.Combine(root,"data/original-client/quest-battles");
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    Func<string>? finish=null;
+    int attempt=0;
+    bool stage=false;
+    QuestBattleSpot? launch=null;
+    (string?,QuestBattleSpot) Enter(QuestBattleInstanceDef def,StoryQuestBattle story,bool comp,QuestBattleSpot spot)
+    {
+        launch=spot;
+        if(stage)
+        {
+            Need(comp,"missing companion trial "+def.QuestBattleId);
+            var origin=new TownLocation(spot.Territory,spot.X,spot.Y,spot.Z,spot.Rot);
+            finish=StageWithEquipment(s,job,def,story,comp,origin,issueKit:false,attempt:attempt,route:order);
+        }
+        return (null,spot);
+    }
+
+    // Keep rejection probes separate from the decision to advance. Only a
+    // completed field encounter can win during the continuous replay.
+    void Outcomes(int battleId,int quest,int seq,int next,Func<QuestBattleInstanceHost> make,
+        Action<StationTrial> enter,Action<StationTrial> verify,Action<StationTrial>? busy=null)
+    {
+        attempt=0;
+        foreach(string expected in new[]{"lost","abandoned","timeout"}.Concat(Enumerable.Repeat("won",resume==null?1:3)))
+        {
+            string label="QB"+battleId;
+            var fight=make();
+            var stationHost=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=fight};
+            verify(stationHost);
+            Need(fight.TakePendingEnter()==null && Active(quest).Seq==seq,label+" check only");
+            stage=resume!=null && expected=="won";
+            finish=null;
+            launch=null;
+            if(stage) attempt++;
+            enter(stationHost);
+            Need(Active(quest).Seq==seq && fight.TakePendingEnter()!=null && fight.TakePendingEnter()==null,label+" pending");
+            busy?.Invoke(stationHost);
+            string observed=stage ? finish!() : expected;
+            bool retry=stage && observed=="lost";
+            Need(observed==expected || retry,label+" unexpected outcome "+observed);
+            var result=fight.Result(observed)!.Value;
+            bool won=observed=="won";
+            Need(result.Quest.Count==(won?1:0) && result.Quest.All(x=>x.Accepted),label+" outcome");
+            Need(fight.Result("won")==null && launch!=null && Active(quest).Seq==(won?next:seq),
+                label+" duplicate or advancement");
+            VerifyFortReturn(fight,battleId,launch!);
+            if(resume!=null)
+            {
+                s=Reopen();
+                Need(Active(quest).Seq==(won?next:seq),label+" persisted stage");
+                if(retry) Console.WriteLine($"RETRY fort{battleId} {job} {order} failed={attempt} saved={seq}");
+            }
+            if(won) return;
+        }
+        throw new InvalidDataException($"QB{battleId} no confirmed victory after {attempt} tries");
+    }
+
+    QuestBattleInstanceHost Make63()=>new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume==null?"":"companions"))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -4428,49 +4776,42 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
             Need(def.TerritoryTypeId==308 && def.HostTerritoryId==156 && def.Cfc==357 && def.LevelSync==50 &&
                 def.PromptScene==12 && story.Enemies.Count()==9 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,3}),"QB63 adapted waves");
-            return (null,new QuestBattleSpot(156,-169.839,14.135,-609.446,0.5));
+            return Enter(def,story,comp,new QuestBattleSpot(156,-169.839,14.135,-609.446,0.5));
         }
     };
-    var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
+    var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=Make63()};
     No(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 early reward");
     No(st.BattleCheck(patrol,63,1006553,2002329,4302067),"QB63 stray actor");
     No(st.BattleEnter(patrol,63,0,2002329,4302067),"QB63 no item");
-    Yes(st.BattleCheck(patrol,63,0,2002329,4302067),"QB63 check");
-    Need(battle.TakePendingEnter()==null,"QB63 check only");
-    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
-    {
-        Yes(st.BattleEnter(patrol,63,0,2002329,4302067,2000771),"QB63 enter");
-        Need(Active(patrol).Seq==2 && battle.TakePendingEnter()!=null,"QB63 pending");
-        No(st.BattleEnter(patrol,63,0,2002329,4302067,2000771),"QB63 busy");
-        var battleResult=battle.Result(outcome)!.Value;
-        Need(battleResult.Quest.Count==(outcome=="won"?1:0) && battleResult.Quest.All(x=>x.Accepted),"QB63 outcome");
-        Need(battle.Result("won")==null && battle.Return()!=null && Active(patrol).Seq==(outcome=="won"?255:2),"QB63 retry");
-    }
-    s=Fresh(job,trial,oldTable,true);
+    Outcomes(63,patrol,2,255,Make63,
+        h=>Yes(h.BattleEnter(patrol,63,0,2002329,4302067,2000771),"QB63 enter"),
+        h=>Yes(h.BattleCheck(patrol,63,0,2002329,4302067),"QB63 check"),
+        h=>No(h.BattleEnter(patrol,63,0,2002329,4302067,2000771),"QB63 busy"));
+    s=Reopen();
     Need(Active(patrol).Seq==255,"QB63 victory persisted");
     No(s.QuestComplete(Op(),patrol,1006531,-1),"QB63 wrong report");
-    Yes(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 report");
-    No(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 duplicate report");
-    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed;
+    s=CheckedReport(s,trial,patrol,1006555,-1,"QB63 report",resume);
+    if(resume==null) No(s.QuestComplete(Op(),patrol,1006555,-1),"QB63 duplicate report");
+    var done=Reopen(true).GetQuestSnapshot(Op()).Completed;
     Need(done.Contains(66537) && done.Contains(uniform) && done.Contains(patrol),"patrol saved");
     const int core=66541, mechanic=1006557;
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     No(s.QuestAccept(Op(),core,1006530),"guide cannot issue core");
-    Yes(s.QuestAccept(Op(),core,1006555),"core offer");
+    RouteOffer(s,job,trial,core,1006555,"core offer",resume);
     No(s.QuestHandOver(Op(),core,mechanic),"early core");
     Yes(s.QuestTalk(Op(),core,mechanic),"core request");
     Need(Active(core).Seq==2 && Active(core).Counters.GetValueOrDefault("UI8BH")==0,"no core before guild");
     Yes(s.QuestTalk(Op(),core,1004093),"guild supplies core");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(core).Seq==3 && Active(core).Counters.GetValueOrDefault("UI8BH")==1,"core retained");
     No(s.QuestTalk(Op(),core,mechanic),"core requires trade");
     No(s.QuestHandOver(Op(),core,1006530),"wrong recipient");
     Yes(s.QuestHandOver(Op(),core,mechanic),"deliver core");
     No(s.QuestHandOver(Op(),core,mechanic),"duplicate core");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(core).Seq==4 && Active(core).Counters.GetValueOrDefault("UI8BH")==0,"core delivered once");
-    s.AttachTravel(rideCatalog);
-    s.AttachQuestRange(companyRanges);
+    s.AttachTravel(rides);
+    s.AttachQuestRange(ranges);
     var beforeRide=s.TravelSync(Op());
     var start=new System.Numerics.Vector3(-57.716f,3.801f,-636.662f);
     var context=new TravelCtx(156,false);
@@ -4502,13 +4843,13 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         No(s.QuestRange(Op(),core,row,156,point),"duplicate checkpoint");
     }
     Need(!s.Dismount(Op()).Accepted && !Ride().Accepted && s.TravelSync(Op()).Mounts.SequenceEqual(beforeRide.Mounts),"end ride");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Yes(s.QuestTalk(Op(),core,1006559),"ride report");
     No(s.QuestEmote(Op(),core,1006559,41),"welcome target");
     No(s.QuestEmote(Op(),core,1006561,59),"wrong gesture on armor");
     Yes(s.QuestEmote(Op(),core,1006561,41),"welcome armor");
     Need(Active(core).Seq==10,"before QB64");
-    var defense=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    QuestBattleInstanceHost Make64()=>new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume==null?"":"companions"))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -4516,31 +4857,24 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         {
             Need(def.TerritoryTypeId==309 && def.HostTerritoryId==156 && def.Cfc==358 && def.LevelSync==50 &&
                 def.PromptScene==44 && story.Enemies.Count()==4 && story.Enemies.Select(x=>x.Wave).Distinct().Count()==1,"QB64 adapted wave");
-            return (null,new QuestBattleSpot(156,-60.117,3.081,-641.34,0.5));
+            return Enter(def,story,comp,new QuestBattleSpot(156,-60.117,3.081,-641.34,0.5));
         }
     };
-    var host64=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=defense};
+    var host64=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=Make64()};
     No(s.QuestTalk(Op(),core,1006560),"QB64 no talk bypass");
     No(s.QuestComplete(Op(),core,1006555,-1),"QB64 early report");
     No(host64.BattleEnter(core,64,1006559,0,0),"QB64 wrong actor");
     No(host64.BattleEnter(core,63,1006560,0,0),"QB64 wrong battle");
-    Yes(host64.BattleCheck(core,64,1006560,0,0),"QB64 check");
-    Need(defense.TakePendingEnter()==null,"QB64 check only");
-    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
-    {
-        Yes(host64.BattleEnter(core,64,1006560,0,0),"QB64 enter");
-        Need(Active(core).Seq==10 && defense.TakePendingEnter()!=null,"QB64 pending");
-        var award=defense.Result(outcome)!.Value;
-        Need(award.Quest.Count==(outcome=="won"?1:0) && award.Quest.All(x=>x.Accepted),"QB64 outcome");
-        Need(defense.Result("won")==null && defense.Return()!=null && Active(core).Seq==(outcome=="won"?255:10),"QB64 retry");
-    }
-    s=Fresh(job,trial,oldTable,true);
+    Outcomes(64,core,10,255,Make64,
+        h=>Yes(h.BattleEnter(core,64,1006560,0,0),"QB64 enter"),
+        h=>Yes(h.BattleCheck(core,64,1006560,0,0),"QB64 check"));
+    s=Reopen();
     No(s.QuestComplete(Op(),core,1006530,-1),"QB64 guide cannot reward");
-    Yes(s.QuestComplete(Op(),core,1006555,-1),"QB64 report");
-    No(s.QuestComplete(Op(),core,1006555,-1),"QB64 duplicate report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(core),"QB64 persisted");
+    s=CheckedReport(s,trial,core,1006555,-1,"QB64 report",resume);
+    if(resume==null) No(s.QuestComplete(Op(),core,1006555,-1),"QB64 duplicate report");
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(core),"QB64 persisted");
     const int escape=66057, officer=1007611, biggs=1006562, cid=1007537;
-    Yes(s.QuestAccept(Op(),escape,1006555),"escape offer");
+    RouteOffer(s,job,trial,escape,1006555,"escape offer",resume);
     void RemoveUniform(int item,int slot)
     {
         var used=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.ItemId!=0).Select(x=>(x.Container,x.Slot)).ToHashSet();
@@ -4565,7 +4899,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         No(s.QuestEmote(Op(),escape,guard,41),"guard wrong gesture");
         Yes(s.QuestEmote(Op(),escape,guard,59),"guard salute");
         No(s.QuestEmote(Op(),escape,guard,59),"duplicate guard");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
         if (++intel<3)
         {
             var progress=Active(escape);
@@ -4581,16 +4915,16 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     EquipUniform(6223,2);
     Yes(s.QuestEmote(Op(),escape,officer,59),"receive key");
     No(s.QuestEmote(Op(),escape,officer,59),"no second key");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(escape).Seq==4 && Active(escape).Counters.GetValueOrDefault("UI8BH")==1,"key persisted");
     No(s.QuestHandOver(Op(),escape,cid),"wrong key recipient");
     No(s.QuestTalk(Op(),escape,biggs),"key requires trade");
     Yes(s.QuestHandOver(Op(),escape,biggs),"deliver key");
     No(s.QuestHandOver(Op(),escape,biggs),"duplicate key");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(escape).Seq==5 && Active(escape).Counters.GetValueOrDefault("UI8BH")==0,"key spent");
     const int tower=2002376, door=4305420, minfilia=1006573;
-    var siege=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    QuestBattleInstanceHost Make65()=>new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume==null?"":"companions"))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -4599,48 +4933,67 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
             Need(def.TerritoryTypeId==305 && def.HostTerritoryId==156 && def.Cfc==352 && def.LevelSync==50 &&
                 def.PromptScene==35 && story.Enemies.Count()==21 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,15}),"QB65 adapted waves");
-            return (null,new QuestBattleSpot(335,-427.737,-0.763,-273.819,0.5));
+            return Enter(def,story,comp,new QuestBattleSpot(335,-427.737,-0.763,-273.819,0.5));
         }
     };
-    var host65=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=siege};
+    var host65=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=Make65()};
     No(s.QuestInteract(Op(),escape,tower,door),"tower cannot bypass battle");
     No(s.QuestRoomArrival(Op(),escape,130),"tower no early arrival");
     No(host65.BattleEnter(escape,65,1006531,0,0),"tower wrong actor");
     No(host65.BattleEnter(escape,65,0,tower,door+1),"tower wrong placement");
     No(host65.BattleEnter(escape,64,0,tower,door),"tower wrong battle");
-    Yes(host65.BattleCheck(escape,65,0,tower,door),"QB65 check");
-    Need(siege.TakePendingEnter()==null,"QB65 check only");
-    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
-    {
-        Yes(host65.BattleEnter(escape,65,0,tower,door),"QB65 enter");
-        Need(Active(escape).Seq==5 && siege.TakePendingEnter()!=null,"QB65 pending");
-        var award=siege.Result(outcome)!.Value;
-        Need(award.Quest.Count==(outcome=="won"?1:0) && award.Quest.All(x=>x.Accepted),"QB65 outcome");
-        Need(siege.Result("won")==null && siege.Return()!=null && Active(escape).Seq==(outcome=="won"?6:5),"QB65 retry");
-    }
-    s=Fresh(job,trial,oldTable,true);
+    Outcomes(65,escape,5,6,Make65,
+        h=>Yes(h.BattleEnter(escape,65,0,tower,door),"QB65 enter"),
+        h=>Yes(h.BattleCheck(escape,65,0,tower,door),"QB65 check"));
+    s=Reopen();
     No(s.QuestComplete(Op(),escape,minfilia,-1),"arrival before report");
     No(s.QuestRoomArrival(Op(),escape,335),"no report at tower");
     Yes(s.QuestRoomArrival(Op(),escape,130),"airship landing");
     No(s.QuestRoomArrival(Op(),escape,130),"landing once");
     No(s.QuestComplete(Op(),escape,cid,-1),"wrong report");
+    // Return the earned uniform to the bag and restore the same owned
+    // equipment. No items, levels or knowledge of a later quest are granted.
+    if(resume!=null)
+    {
+        foreach(var (slot,item) in new[]{(2,6223),(3,6224)})
+        {
+            if(!originalSlots.TryGetValue(slot,out var old)) { RemoveUniform(item,slot); continue; }
+            var stored=s.GetInventorySnapshot(Op()).Slots.First(x=>x.Container!=1000 && x.Quantity>0 &&
+                x.ItemId==old.ItemId && x.Hq==old.Hq && x.Condition==old.Condition);
+            var move=s.InventoryOperate(Op(),new InventoryRequest("exchange",stored.Container,stored.Slot,
+                SrcItem:old.ItemId,DstContainer:1000,DstSlot:slot,DstItem:item));
+            Need(move.Result.Accepted,"restore uniform slot "+slot+" "+move.Result.Reason);
+        }
+        s=Reopen();
+        var bag=s.GetInventorySnapshot(Op()).Slots;
+        Need(bag.Count(x=>x.Quantity>0 && x.Container!=1000 && x.ItemId is 6223 or 6224)==2,"uniform returned to inventory");
+    }
     const int council=66058,usher=1001821,sandsLeader=1006690;
     No(s.QuestAccept(Op(),council,minfilia),"council before escape report");
-    Yes(s.QuestComplete(Op(),escape,minfilia,-1),"escape report");
-    No(s.QuestComplete(Op(),escape,minfilia,-1),"escape duplicate");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(escape),"escape saved");
-    s=Fresh(job,trial,oldTable,true);
+    s=CheckedReport(s,trial,escape,minfilia,-1,"escape report",resume);
+    if(resume==null) No(s.QuestComplete(Op(),escape,minfilia,-1),"escape duplicate");
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(escape),"escape saved");
+    s=Reopen();
     No(s.QuestAccept(Op(),council,sandsLeader),"wrong Minfilia");
-    Yes(s.QuestAccept(Op(),council,minfilia),"council accepted");
+    RouteOffer(s,job,trial,council,minfilia,"council accepted",resume);
     No(s.QuestComplete(Op(),council,sandsLeader,-1),"meeting pending");
     No(s.QuestTalk(Op(),council,minfilia),"wrong usher");
     Yes(s.QuestTalk(Op(),council,usher),"meeting");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(council).Seq==255,"meeting persisted");
     No(s.QuestComplete(Op(),council,minfilia,-1),"old Minfilia");
-    Yes(s.QuestComplete(Op(),council,sandsLeader,-1),"council report");
-    No(s.QuestComplete(Op(),council,sandsLeader,-1),"duplicate council report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(council),"council saved");
+    s=CheckedReport(s,trial,council,sandsLeader,-1,"council report",resume);
+    if(resume==null) No(s.QuestComplete(Op(),council,sandsLeader,-1),"duplicate council report");
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(council),"council saved");
+    if(resume!=null) Console.WriteLine($"PASS council {job} {order} ride=3 salutes=3 landing=130 restored=1");
+}
+
+void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+{
+    const int minfilia=1006573,sandsLeader=1006690;
+    var s=CheckImperialUniform(job,order,trial,companyRanges);
+    CheckFortEscape(job,order,trial,table,s,companyRanges,rideCatalog);
+    QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     const int west=70057,liaison=1006578,adalbert=1006633;
     s=Fresh(job,trial,oldTable,true);
     RouteLevel(s,job,49);
@@ -5025,22 +5378,30 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     ChaseBatch(job,westChoice);
 }
 
-void CheckRelays(string job,string order,QuestCatalog trial)
+void CheckRelays(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
     const int id=66537,cid=1006535,meter=2000766;
-    var s=Fresh(job,trial,oldTable,true);
-    RouteLevel(s,job,45);
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,45);
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
     QuestOutcome Scan(int i)=>s.QuestInteract(Op(),id,2002230+i,4300103+i,0,meter);
     void Count(int n)=>Need(Active().Seq==1 && Active().Counters.GetValueOrDefault("UI8AH")==n,"relay count "+n);
     int[] Pending()=>s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).Select(x=>(int)x.LayoutInstanceId).Order().ToArray();
     void Kill(int row)
     {
-        Yes(s.QuestEventEnemyKill(Op(),id,row,46),"relay death");
+        if(resume==null) Yes(s.QuestEventEnemyKill(Op(),id,row,46),"relay death");
+        else
+        {
+            var mob=s.QuestFieldSpawns(Op()).Single(m=>m.QuestId==id && m.LayoutInstanceId==row);
+            Need(mob.BNpcNameId==46 && mob.TerritoryId==156,"relay enemy identity");
+            var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>156};
+            CoastFieldDeath(s,job,host,mob);
+        }
         No(s.QuestEventEnemyKill(Op(),id,row,46),"duplicate death");
-        s=Fresh(job,trial,oldTable,true);
+        s=Reopen();
     }
-    Yes(s.QuestAccept(Op(),id,cid),"meter issued");
+    RouteOffer(s,job,trial,id,cid,"meter issued",resume);
     Need(Active().Counters["UI8DH"]==1 && Pending().Length==0,"meter and dormant groups");
     No(s.QuestInteract(Op(),id,2002230,4300103,0,meter+1),"wrong meter");
     No(s.QuestInteract(Op(),id,2002230,4300104,0,meter),"wrong survey position");
@@ -5085,23 +5446,25 @@ void CheckRelays(string job,string order,QuestCatalog trial)
     Need(Active().Seq==255 && Active().Counters["UI8BH"]==1 && Pending().Length==0,"meter return");
     No(s.QuestComplete(Op(),id,cid,-1),"handover first");
     Yes(s.QuestHandOver(Op(),id,cid),"return meter");
-    Yes(s.QuestComplete(Op(),id,cid,-1),"relay report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"relay saved");
+    s=CheckedReport(s,trial,id,cid,-1,"relay report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"relay saved");
+    if(resume!=null) Console.WriteLine($"PASS relays {job} {order} scans=5 kills=4 handed=1");
 }
 
-void CheckMarsh(string job,string order,QuestCatalog trial)
+void CheckMarsh(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
     const int id=66522;
-    var s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),66520,1006528),"fort offer");
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
+    var s=Reopen(true);
+    RouteOffer(s,job,trial,66520,1006528,"fort offer",resume);
     No(s.QuestComplete(Op(),66520,1006531,-1),"fort briefing first");
     Yes(s.QuestTalk(Op(),66520,1006530),"fort briefing");
-    Yes(s.QuestComplete(Op(),66520,1006531,-1),"fort report");
-    s=Fresh(job,trial,oldTable,true);
+    s=CheckedReport(s,trial,66520,1006531,-1,"fort report",resume);
+    if(resume==null) s=Reopen();
     QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>156};
     var host=Host();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,1006531),"marsh offer");
+    RouteOffer(s,job,trial,id,1006531,"marsh offer",resume);
     No(s.QuestInteract(Op(),id,2002201,4301946),"marsh swapped placement");
     No(s.QuestInteract(Op(),id,2002202,4301936),"marsh swapped object");
     No(s.QuestEventEnemyKill(Op(),id,4301976,43),"marsh before search");
@@ -5111,38 +5474,43 @@ void CheckMarsh(string job,string order,QuestCatalog trial)
     var mobs=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).OrderBy(x=>x.LayoutInstanceId).ToArray();
     Need(mobs.Length==4 && mobs[0].LayoutInstanceId==4301976 && mobs[1].LayoutInstanceId==4301980 &&
         mobs[2].LayoutInstanceId==4301981 && mobs[3].LayoutInstanceId==4301983 &&
-        mobs.All(x=>x.BNpcBaseId==43),"marsh distinct spawns");
+        mobs.All(x=>x.BNpcBaseId==43 && x.BNpcNameId==43 && x.TerritoryId==156),"marsh distinct spawns");
     No(s.QuestEventEnemyKill(Op(),id,4301982,43),"marsh unrelated");
     No(s.QuestEventEnemyKill(Op(),id,4301976,0),"marsh name required");
-    int count=0;
+    var pending=mobs.Select(x=>x.LayoutInstanceId).ToHashSet();
     foreach(char ch in order.Insert(job=="GLA"?0:job=="PGL"?2:3,"x"))
     {
         No(s.QuestInteract(Op(),id,2002202,4301946),"marsh guarded");
-        var key="q"+mobs["agmx".IndexOf(ch)].Key+".1";
-        Need(host.OnEnemyDefeated(43,"ambient"+ch).Count==0 && host.OnEnemyDefeated(42,"wrong"+ch,key).Count==0 &&
-            host.OnEnemyDefeated(43,"marsh"+ch,key).Count==1 && host.OnEnemyDefeated(43,"dup"+ch,key).Count==0,"marsh credit");
-        s=Fresh(job,trial,oldTable,true);
+        var target=mobs["agmx".IndexOf(ch)];
+        var key="q"+target.Key+".1";
+        Need(host.OnEnemyDefeated(43,"ambient"+ch).Count==0 && host.OnEnemyDefeated(42,"wrong"+ch,key).Count==0,"marsh identity");
+        if(resume!=null) CoastFieldDeath(s,job,host,target);
+        else Need(host.OnEnemyDefeated(43,"marsh"+ch,key).Count==1 && host.OnEnemyDefeated(43,"dup"+ch,key).Count==0,"marsh credit");
+        s=Reopen();
         host=Host();
-        count++;
-        Need(Active().Seq==(count==4?2:1) && s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==id)==4-count,"marsh retained");
+        var remaining=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).Select(x=>x.LayoutInstanceId).ToArray();
+        Need(pending.Remove(target.LayoutInstanceId) && pending.Count==remaining.Length && pending.SetEquals(remaining) &&
+            Active().Seq==(pending.Count==0?2:1),"marsh retained "+target.LayoutInstanceId);
     }
     No(s.QuestInteract(Op(),id,2002201,4301936),"marsh cleared");
     No(s.QuestTalk(Op(),id,1006534),"marsh listen first");
     Yes(s.QuestInteract(Op(),id,2002202,4301946),"marsh listen");
     No(s.QuestInteract(Op(),id,2002202,4301946),"marsh only once");
     Yes(s.QuestTalk(Op(),id,1006534),"marsh Alphinaud");
-    Yes(s.QuestComplete(Op(),id,1006535,-1),"marsh Cid");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"marsh saved");
+    s=CheckedReport(s,trial,id,1006535,-1,"marsh Cid",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"marsh saved");
+    if(resume!=null) Console.WriteLine($"PASS marsh {job} {order} kills=4 saved=4");
 }
 
-void CheckCave(string job,string order,QuestCatalog trial)
+void CheckCave(string job,string order,QuestCatalog trial,Func<RunService>? resume=null)
 {
     const int id=66518,site=4301773,obj=2002265;
-    var s=Fresh(job,trial,oldTable,true);
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
+    var s=Reopen();
     QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155};
     var host=Host();
     QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
-    Yes(s.QuestAccept(Op(),id,1006520),"cave offer");
+    RouteOffer(s,job,trial,id,1006520,"cave offer",resume);
     No(s.QuestInteract(Op(),id,obj,site),"cave briefing required");
     Yes(s.QuestTalk(Op(),id,1006521),"cave directions");
     No(s.QuestInteract(Op(),id,obj,site+1),"wrong cave site");
@@ -5153,48 +5521,68 @@ void CheckCave(string job,string order,QuestCatalog trial)
     No(s.QuestInteract(Op(),id,obj,site),"cave repeat");
     var mobs=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).OrderBy(x=>x.LayoutInstanceId).ToArray();
     Need(mobs.Length==3 && mobs[0].LayoutInstanceId==4301775 && mobs[1].LayoutInstanceId==4301776 &&
-        mobs[2].LayoutInstanceId==4301778 && mobs.All(x=>x.BNpcBaseId==305),"cave distinct spawns");
+        mobs[2].LayoutInstanceId==4301778 && mobs.All(x=>x.BNpcBaseId==305 && x.BNpcNameId==236 && x.TerritoryId==155),
+        "cave distinct spawns");
     No(s.QuestEventEnemyKill(Op(),id,4301777,236),"cave missing row");
     No(s.QuestEventEnemyKill(Op(),id,4301775,0),"cave name required");
-    int count=0;
+    var pending=mobs.Select(x=>x.LayoutInstanceId).ToHashSet();
     foreach(char ch in order)
     {
         No(s.QuestComplete(Op(),id,1006520,-1),"cave premature");
-        var key="q"+mobs["agm".IndexOf(ch)].Key+".1";
-        Need(host.OnEnemyDefeated(236,"ambient"+ch).Count==0 && host.OnEnemyDefeated(235,"wrong"+ch,key).Count==0 &&
-            host.OnEnemyDefeated(236,"cave"+ch,key).Count==1 && host.OnEnemyDefeated(236,"dup"+ch,key).Count==0,"cave credit");
-        s=Fresh(job,trial,oldTable,true);
+        var target=mobs["agm".IndexOf(ch)];
+        var key="q"+target.Key+".1";
+        Need(host.OnEnemyDefeated(236,"ambient"+ch).Count==0 && host.OnEnemyDefeated(235,"wrong"+ch,key).Count==0,"cave identity");
+        if(resume!=null) CoastFieldDeath(s,job,host,target);
+        else Need(host.OnEnemyDefeated(236,"cave"+ch,key).Count==1 && host.OnEnemyDefeated(236,"dup"+ch,key).Count==0,"cave credit");
+        s=Reopen();
         host=Host();
-        count++;
-        Need(Active().Seq==(count==3?255:2) && s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==id)==3-count,"cave retained");
+        var remaining=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).Select(x=>x.LayoutInstanceId).ToArray();
+        Need(pending.Remove(target.LayoutInstanceId) && remaining.Length==pending.Count && pending.SetEquals(remaining) &&
+            Active().Seq==(pending.Count==0?255:2),"cave retained "+target.LayoutInstanceId);
     }
-    Yes(s.QuestComplete(Op(),id,1006520,-1),"cave report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"cave saved");
+    Need(pending.Count==0,"cave incomplete");
+    s=CheckedReport(s,trial,id,1006520,-1,"cave report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"cave saved");
+    if(resume!=null) Console.WriteLine($"PASS cave {job} {order} kills=3 saved=3");
 }
 
-void CheckFootprints(string job,string order,QuestCatalog snow)
+void CheckFootprints(string job,string order,QuestCatalog snow,Func<RunService>? resume=null)
 {
-    var s=Fresh(job,plain,oldTable,true);
-    RouteLevel(s,job,44);
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:snow,oldTable,true):resume();
+    var s=Reopen(true);
     int choice="agm".IndexOf(order[0]);
-    No(s.QuestAccept(Op(),66514,1007473),"spark first");
-    Yes(s.QuestAccept(Op(),66056,1006730),"spark");
-    No(s.QuestComplete(Op(),66056,1006730,choice),"wrong Alphinaud");
-    Yes(s.QuestComplete(Op(),66056,1007630,choice),"Sands reward");
-    Yes(s.QuestAccept(Op(),66514,1007473),"counterattack");
-    Yes(s.QuestComplete(Op(),66514,1006380,choice),"observatory");
-    Yes(s.QuestAccept(Op(),66516,1006380),"letter");
+    if(resume==null)
+    {
+        RouteLevel(s,job,44);
+        No(s.QuestAccept(Op(),66514,1007473),"spark first");
+        Yes(s.QuestAccept(Op(),66056,1006730),"spark");
+        No(s.QuestComplete(Op(),66056,1006730,choice),"wrong Alphinaud");
+        Yes(s.QuestComplete(Op(),66056,1007630,choice),"Sands reward");
+        Yes(s.QuestAccept(Op(),66514,1007473),"counterattack");
+        Yes(s.QuestComplete(Op(),66514,1006380,choice),"observatory");
+    }
+    else
+    {
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(66514),"observatory before letter");
+        choice=order switch { "agm"=>1,"amg"=>2,"gam"=>3,_=>0 };
+        No(s.QuestAccept(Op(),66517,1006518),"letter required before footprints");
+    }
+    RouteOffer(s,job,snow,66516,1006380,"letter",resume);
     No(s.QuestComplete(Op(),66516,1006518,choice),"letter missing");
     No(s.QuestHandOver(Op(),66516,1006518),"wrong recipient");
     Yes(s.QuestHandOver(Op(),66516,1006517),"letter received");
+    if(resume!=null) s=Reopen();
     No(s.QuestHandOver(Op(),66516,1006517),"duplicate letter");
-    Yes(s.QuestComplete(Op(),66516,1006518,choice),"letter reward");
-    s=Fresh(job,snow,oldTable,true);
-    Yes(s.QuestAccept(Op(),66517,1006518),"snow offer");
+    s=CheckedReport(s,snow,66516,1006518,choice,"letter reward",resume);
+    if(resume==null) s=Reopen();
+    else No(s.QuestAccept(Op(),66518,1006520),"footprints required before cave");
+    RouteOffer(s,job,snow,66517,1006518,"snow offer",resume);
+    int Footstep()=>s.GetQuestSnapshot(Op()).Active.Single(q=>q.Quest==66517).Seq;
     int[] sites=[4301694,4301697,4301701,4301704,4301713];
     for(int i=0;i<sites.Length;i++)
     {
-        if(i==2) s=Fresh(job,snow,oldTable,true);
+        if(i==2) s=Reopen();
+        Need(Footstep()==i+1,"footprint sequence "+i);
         int obj=2002196+i;
         No(s.QuestInteract(Op(),66517,2002681+i,4358197+i),"snow incidental");
         No(s.QuestInteract(Op(),66517,obj,sites[(i+1)%5]),"snow wrong site");
@@ -5202,10 +5590,13 @@ void CheckFootprints(string job,string order,QuestCatalog snow)
         Yes(s.QuestInteract(Op(),66517,obj,sites[i]),"snow step "+i);
         No(s.QuestInteract(Op(),66517,obj,sites[i]),"snow repeat");
     }
+    Need(Footstep()==6,"footprints completed");
     No(s.QuestComplete(Op(),66517,1006521,-1),"snow talk first");
     Yes(s.QuestTalk(Op(),66517,1006519),"under bridge");
-    Yes(s.QuestComplete(Op(),66517,1006521,-1),"snow report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66517),"snow saved");
+    Need(Footstep()==255,"footprints ready to report");
+    s=CheckedReport(s,snow,66517,1006521,-1,"snow report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(66517),"snow saved");
+    if(resume!=null) Console.WriteLine($"PASS footprints {job} {order} steps=5 reopen=2 talk=1");
 }
 
 (DutyCatalog Catalog,Reimagined.Server.FieldSpawn[] Targets) LoadWind58Probe()
@@ -6743,6 +7134,8 @@ void ForestFight(RunService s,string job,int basis,int name,
     var matches=area.Spawns.Where(m=>m.BNpcBaseId==basis && m.BNpcNameId==name).OrderBy(m=>m.InstanceId).ToArray();
     Need(matches.Length>0,"no grounded forest target "+name);
     if(zone==139) Need(matches.Length>=3,"not enough grounded coeurls");
+    if(zone==156 && name==1809) Need(matches.Length>=2 && matches[0].InstanceId!=matches[1].InstanceId,
+        "different soldiers for the two helmet drops");
     if(zone==155 && basis==132 && name==114)
         Need(matches.Take(3).Select(m=>m.InstanceId).Distinct().Count()==3,"three distinct grounded ice sprites");
     if(zone==137 && name==396)
@@ -6889,7 +7282,7 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
     // Legacy encounters trust a matching field event. Never credit a synthetic death before combat.
-    if(q is 66425 or 69406)
+    if(q is 66425 or 69406 or 66518 or 66522 or 66537 or 66538)
     {
         var rejected=s.QuestEventEnemyKill(Op(),q,row,0);
         Need(!rejected.Accepted && rejected.Reason=="wrong-bnpcname","cargo missing identity "+row);

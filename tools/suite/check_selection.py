@@ -137,7 +137,7 @@ assert all(s.tier == 'limsa-smoke' and s.argv[-2:] == ['--limsa-sample', str(i)]
            s.needs_dll == (s.argv[1],) for i, s in zip((0,7,11), smoke))
 assert not {s.name for s in smoke}.intersection(s.name for s in every)
 end = 'PASS route-complete ACN amg'
-coast = 'PASS continuous coast ACN amg company=2 through=66514 reverse=False'
+coast = 'PASS continuous coast ACN amg company=2 through=66058 reverse=False'
 done = '''PASS coast death ACN quest=66425 zone=155 row=4290078
 PASS coast death ACN quest=66425 zone=155 row=4290079
 PASS coast death ACN quest=66425 zone=155 row=4290080
@@ -193,13 +193,75 @@ PASS saved report 66055 choice=0
 PASS Wind58 ACN amg field=True return=130 award=1
 PASS saved report 66056 choice=0
 PASS saved report 66514 choice=0
+PASS saved report 66516 choice=2
+PASS saved report 66517 choice=-1
+PASS footprints ACN amg steps=5 reopen=2 talk=1
+PASS coast death ACN quest=66518 zone=155 row=4301775
+PASS coast death ACN quest=66518 zone=155 row=4301778
+PASS coast death ACN quest=66518 zone=155 row=4301776
+PASS saved report 66518 choice=-1
+PASS cave ACN amg kills=3 saved=3
+QB62 ACN field=won waves=3/3 dead=17/17 tick=1 companions=True kit=none target=fixture
+PASS saved report 66519 choice=-1
+PASS rescue62 ACN amg rejected=lost,abandoned,timeout saved=255
+PASS saved report 66520 choice=-1
+PASS coast death ACN quest=66522 zone=156 row=4301976
+PASS coast death ACN quest=66522 zone=156 row=4301981
+PASS coast death ACN quest=66522 zone=156 row=4301980
+PASS coast death ACN quest=66522 zone=156 row=4301983
+PASS saved report 66522 choice=-1
+PASS marsh ACN amg kills=4 saved=4
+PASS coast death ACN quest=66538 zone=156 row=4300144
+PASS coast death ACN quest=66538 zone=156 row=4300145
+PASS saved report 66538 choice=-1
+PASS forest 62/1811 grounded=12 site=4295886 credit=1
+PASS forest 64/1813 grounded=4 site=4296056 credit=1
+PASS forest 63/1812 grounded=4 site=4295887 credit=1
+PASS forest 55/1809 grounded=6 site=4295884 credit=1
+PASS forest 61/1810 grounded=6 site=4296054 credit=1
+PASS forest 55/1809 grounded=6 site=4296053 credit=1
+PASS saved report 69407 choice=-1
+PASS disguise ACN amg zone=156 coats=3 helmets=3 items=6223,6224
+PASS coast death ACN quest=66537 zone=156 row=4300128
+PASS coast death ACN quest=66537 zone=156 row=4300124
+PASS coast death ACN quest=66537 zone=156 row=4300120
+PASS coast death ACN quest=66537 zone=156 row=4300125
+PASS saved report 66537 choice=-1
+PASS relays ACN amg scans=5 kills=4 handed=1
+PASS fort ACN amg first=disguise join=all
+QB63 ACN field=won waves=2/2 dead=9/9 tick=1 companions=True kit=none target=fixture
+PASS saved report 66540 choice=-1
+QB64 ACN field=won waves=1/1 dead=4/4 tick=1 companions=True kit=none target=fixture
+PASS saved report 66541 choice=-1
+QB65 ACN field=won waves=2/2 dead=21/21 tick=1 companions=True kit=none target=fixture
+PASS saved report 66057 choice=-1
+PASS saved report 66058 choice=-1
+PASS council ACN amg ride=3 salutes=3 landing=130 restored=1
 ''' + coast + '\n' + end
-for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', '4293113', 'rescues=3', 'crates=3', 'pair=2', 'reopen=unchanged', 'waves=4/4', 'dead=10/10', 'kit=none', 'field=True', '69404', '4293214', '66463 choice=0', 'kills=3 saved=3', '69405', '66474', '4297106', '66475 choice=-1', 'item=2169', 'cost=6635', 'replay=1', '66476 choice=2', 'QB61 ACN', '66477 choice=-1', 'saved=255', '4001014', '66488 choice=-1', 'return=132', 'award=1', '66492 choice=2', '66499 choice=-1', '66503 choice=-1', '4300668', '69406 choice=-1', '66511 choice=0', '4246177/239/1644', '66055 choice=0', 'return=130', '66056 choice=0', '66514 choice=0', 'dead=22/22', 'waves=6/6', 'saved=4 handover=1', 'tools=2 surveys=2', 'company=2', 'reverse=False'):
+for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', '4293113', 'rescues=3', 'crates=3', 'pair=2', 'reopen=unchanged', 'waves=4/4', 'dead=10/10', 'kit=none', 'field=True', '69404', '4293214', '66463 choice=0', 'kills=3 saved=3', '69405', '66474', '4297106', '66475 choice=-1', 'item=2169', 'cost=6635', 'replay=1', '66476 choice=2', 'QB61 ACN', '66477 choice=-1', 'saved=255', '4001014', '66488 choice=-1', 'return=132', 'award=1', '66492 choice=2', '66499 choice=-1', '66503 choice=-1', '4300668', '69406 choice=-1', '66511 choice=0', '4246177/239/1644', '66055 choice=0', 'return=130', '66056 choice=0', '66514 choice=0',
+            '66516 choice=2', '66517 choice=-1', 'steps=5 reopen=2', 'row=4301778',
+            '66518 choice=-1', 'PASS cave ACN amg',
+            'QB62 ACN', 'dead=17/17', '66519 choice=-1', '66520 choice=-1', '4301983', '66522 choice=-1',
+            'kills=4 saved=4', '4300145', '4296053', '66538 choice=-1', 'items=6223,6224', '69407 choice=-1',
+            'kills=4 handed=1', 'join=all', 'first=disguise', '66537 choice=-1',
+            'QB63 ACN', '66540 choice=-1', 'QB64 ACN', '66541 choice=-1',
+            'QB65 ACN', '66057 choice=-1', '66058 choice=-1', 'salutes=3', 'restored=1', 'dead=22/22', 'waves=6/6', 'saved=4 handover=1', 'tools=2 surveys=2', 'company=2', 'reverse=False'):
     assert run.verdict(smoke[1], 0, done.replace(bad, 'incorrect', 1)) == 'fail'
 assert run.verdict(next(s for s in every if s.name == 'ArrLimsaContinuous'), 0, done) == 'fail'
-for incomplete in (coast, end, done.replace('through=66514 reverse', 'through=66488 reverse'), done.replace('QB61 ACN field=won waves=4/4', 'QB61 ACN field=won waves=3/4'), done.replace('4297104', '4297106'), done.replace('ACN', 'MRD', 1)):
+for incomplete in (coast, end, done.replace('through=66058 reverse', 'through=66518 reverse'), done.replace('QB61 ACN field=won waves=4/4', 'QB61 ACN field=won waves=3/4'), done.replace('4297104', '4297106'), done.replace('ACN', 'MRD', 1)):
     assert run.verdict(smoke[1], 0, incomplete) == 'fail'
 assert run.verdict(smoke[1], 0, done) == 'pass'
+# Synthetic log fixtures exercise the validator only. These never count as gameplay evidence.
+for fight, waves, deaths, retry_name, seq in ((62, 3, '1/17', 'rescue62', 2), (63, 2, '1/9', 'fort63', 2),
+                                              (64, 1, '1/4', 'fort64', 10), (65, 2, '1/21', 'fort65', 5)):
+    key = f'QB{fight} ACN'
+    defeat = f'{key} field=lost waves=1/{waves} dead={deaths} tick=2 companions=True kit=none target=fixture\n'
+    resume = f'RETRY {retry_name} ACN amg failed=1 saved={seq}\n'
+    for prefix, expected in ((defeat, 'fail'), (resume, 'fail'), (defeat + resume, 'pass'),
+                             (defeat + resume.replace(f'saved={seq}', 'saved=255'), 'fail'),
+                             (defeat.replace('dead=1/', 'dead=99/') + resume, 'fail')):
+        assert run.verdict(smoke[1], 0, done.replace(key, prefix + key)) == expected, (fight, prefix)
+assert run.verdict(smoke[1], 0, done.replace('site=4296053', 'site=4295884')) == 'fail'
 loss = 'QB61 ACN field=lost waves=4/4 dead=9/10 tick=4000 companions=True kit=none target=fixture\n'
 retry = 'RETRY dragon ACN amg failed=1 saved=1\n'
 for seq, verdict in [(loss, 'fail'), (retry, 'fail'), (loss + retry, 'pass'),
@@ -257,6 +319,16 @@ for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.js
     assert not unknown and required <= selected <= names, (path, required - selected, selected - names)
     assert all(why[name] == path for name in selected)
 assert {s.name for s in run.select_only('ThmRotation*,ThmRotation', every)} == {'ThmRotation', 'ThmRotation-enabled'}
+integrated = {s.name for s in run.select_only('@integration', every)}
+assert {'services', 'Artisans', 'JobProgression', 'selftest', 'AdaptMarket.Glue', 'py:test_artisan_routes.py', 'py:test_local_services.py', 'py:test_service_queries.py', 'py:test_artisan_handins.py'} <= integrated
+assert all('services' in run.select_changed([p], every, set())[0]
+           for p in ('src/Reimagined.OriginalFront/Program.cs', 'work/codex/integration/verify_host.py',
+                     'work/original-client-run/service_queries.py',
+                     'src/Reimagined.OriginalFront/BridgeServices.cs', 'src/Reimagined.OriginalFront/ActivityRouter.cs'))
+assert next(s for s in every if s.name == 'JobQuests').argv[-1] == '--isolated'
+assert next(s for s in every if s.name == 'JobEngine').argv[-1] == '--isolated'
+services = next(s for s in every if s.name == 'services')
+assert services.needs_dll == (services.argv[-1],) and services.group == 'arr-terrain'
 route = {s.name for s in run.select_only('@arr-route', every)}
 systems = {s.name for s in run.select_only('@arr-systems', every)}
 assert {'ArrCities', 'registration-audit', 'arr-worker-errors', 'arr-limsa-errors', 'ArrLimsa', 'arr-entry', 'arr-status', 'QuestVars', 'QuestTrial', 'arr-gridania', 'py:test_qb_instance.py'} <= route

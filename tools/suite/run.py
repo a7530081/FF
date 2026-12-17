@@ -116,8 +116,14 @@ def suites(args, rundir):
     dotnet('Combat', 'Reimagined.Combat.Checks', 'fast', 'CombatWorld 規則（詠唱、狀態、坦克、治療、範圍、極限技），前端整個戰鬥模擬都用它', [ROOT])
     dotnet('Runs', 'Reimagined.Runs.Checks', 'fast', '存檔、晉升、外觀、結算只發一次、延遲寫入在程序被殺後重放', [ROOT], retry='runs-flake')
     dotnet('RoleActions', 'Reimagined.RoleActions.Checks', 'fast', 'Role action opt-in, job grants and level 12 confirmation', [ROOT])
-    dotnet('JobEngine', 'Reimagined.JobEngine.Checks', 'fast', '各職業技能等級與任務鎖、威力表對 TC 表、Lv1/30/50 腳本戰鬥', [ROOT])
-    dotnet('JobQuests', 'Reimagined.JobQuests.Checks', 'fast', '職業任務編號與其解鎖的技能', [ROOT])
+    dotnet('JobEngine', 'Reimagined.JobEngine.Checks', 'fast', '各職業技能等級與任務鎖、威力表對 TC 表、Lv1/30/50 腳本戰鬥', [ROOT, '--isolated'])
+    dotnet('JobQuests', 'Reimagined.JobQuests.Checks', 'fast', '職業任務編號與其解鎖的技能', [ROOT, '--isolated'])
+    dotnet('JobProgression', 'Reimagined.JobQuestProgression.Checks', 'fast', 'Job hand-in, crystal ownership and switching', [ROOT])
+    dotnet('Artisans', 'Reimagined.Artisan.Checks', 'fast', 'Trade enrollment, tools, passive field and return visits', [ROOT])
+    probe = bin_dll('Reimagined.OriginalFront')
+    out.append(Suite('services', 'fast', [PY, '-B', '-I', '-X', 'utf8', os.path.join(ROOT, 'work/codex/integration/verify_host.py'),
+                      '--host', probe], needs_dll=[probe], group='arr-terrain',
+                      protects='Isolated offline host with disabled flags, combined systems and twelve ARR selections'))
     dotnet('Server', 'Reimagined.Server.Checks', 'fast', 'Server 行程內：territory／field／pacing／limit（＋town，無旗標可關）；不跑 story 與 HTTP',
            env={'FFXIV_SERVER_CHECKS_SKIP_STORY': '1', 'FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY': '1', 'FFXIV_SERVER_CHECKS_SKIP_WALK': '1',
                 'FFXIV_SERVER_CHECKS_PARALLEL': os.environ.get('SUITE_PARALLEL_SERVER', '0')})
@@ -324,7 +330,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter, QB61, Stone Vigil and crystals and QB86 and guardian, Garuda and counterattack through 66514 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter, QB61, Stone Vigil and crystals and QB86 and guardian, Garuda and counterattack through the cave, both branches, the fort and council 66058 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -772,7 +778,14 @@ def route_issue(s, text):
                          f'PASS Wind58 {label} field=True return=130 award=1',
                          f'PASS saved report 66056 choice={"agm".index(order[0])}',
                          f'PASS saved report 66514 choice={"agm".index(order[0])}',
-                         f'PASS continuous coast {label} company={company} through=66514 reverse={order[0] > order[1]}']
+                         f'PASS saved report 66516 choice={dict(agm=1, amg=2, gam=3).get(order, 0)}',
+                         'PASS saved report 66517 choice=-1',
+                         f'PASS footprints {label} steps=5 reopen=2 talk=1',
+                         *(f'PASS coast death {job} quest=66518 zone=155 row={row}'
+                           for row in (dict(a=4301775, g=4301776, m=4301778)[ch] for ch in order)),
+                         'PASS saved report 66518 choice=-1',
+                         f'PASS cave {label} kills=3 saved=3',
+                         f'PASS continuous coast {label} company={company} through=66058 reverse={order[0] > order[1]}']
             # A real defeat must be paired with persisted seq 1 before a fresh attempt.
             index = expected.index(f'QB61 {job} confirmed')
             for attempt in (1, 2):
@@ -800,7 +813,9 @@ def route_issue(s, text):
         elif line.startswith('QB86 '):
             match = re.fullmatch(r'QB86 (ACN|MRD) field=(won waves=6/6 dead=22/22|lost waves=[1-6]/6 dead=([0-9]|1[0-9]|2[01])/22) tick=[0-9]+ companions=True kit=none target=.+', line)
             events.append(f'QB86 {match.group(1)} ' + ('confirmed' if match.group(2).startswith('won') else 'lost') if match else line)
-        elif line.startswith(('RETRY dragon ', 'RETRY campfire ', 'PASS campfire ', 'PASS saved report 66503 ', 'PASS saved report 69406 ', 'PASS saved report 66511 ', 'PASS saved report 66055 ', 'PASS Wind58 ', 'PASS saved report 66056 ', 'PASS saved report 66514 ')):
+        elif line.startswith(('RETRY dragon ', 'RETRY campfire ', 'PASS campfire ', 'PASS saved report 66503 ', 'PASS saved report 69406 ', 'PASS saved report 66511 ', 'PASS saved report 66055 ', 'PASS Wind58 ', 'PASS saved report 66056 ', 'PASS saved report 66514 ',
+                              'PASS saved report 66516 ', 'PASS saved report 66517 ', 'PASS footprints ',
+                              'PASS saved report 66518 ', 'PASS cave ')):
             events.append(line)
         elif re.fullmatch(r'QB61 (ACN|MRD) field=lost waves=[1-4]/4 dead=[0-9]/10 tick=[0-9]+ companions=True kit=none target=.+', line):
             events.append(' '.join(line.split()[:2]) + ' lost')
@@ -817,11 +832,14 @@ def route_issue(s, text):
                               'PASS crystals ', 'PASS saved report 66489 ', 'PASS saved report 66491 ',
                               'PASS saved report 66492 ', 'PASS saved report 66495 ', 'PASS saved report 66496 ',
                               'PASS saved report 66497 ', 'PASS saved report 66498 ', 'PASS saved report 66499 ')) or (
-                line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475, 69406))):
+                line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475, 69406, 66518))):
             events.append(line)
     if remaining:
         return 'Missing routes: ' + ', '.join(remaining)
-    return 'Trailing route evidence' if events else None
+    if events:
+        return 'Trailing route evidence'
+    from check_arr_continuous import post_cave_issue
+    return post_cave_issue(text, {route_label(i) for i in indices})
 
 
 def verdict(s, rc, text):
@@ -979,6 +997,10 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
+    '@integration': ('services', 'Artisans', 'JobProgression', 'JobQuests', 'selftest', 'AdaptMail',
+                     'AdaptMarket', 'AdaptMarket.Glue', 'Items', 'Store', 'Quests', 'Travel', 'Duty', 'JobEngine',
+                     'py:test_arr_profile.py', 'py:test_local_services.py', 'py:test_service_queries.py', 'py:test_expansion_quests.py', 'py:test_unlock_routes.py',
+                     'py:test_artisan_routes.py', 'py:test_artisan_handins.py', 'py:test_event_flow.py', 'py:test_quest_trial.py', 'suite-selection'),
     '@duty-balance': ('duty-hp-evidence', 'ArrDutyHp', 'ArrDutyOpeners', 'Combat', 'Duty', 'py:test_duty_director.py'),
     '@arr-route': ('ArrCities', 'arr-worker-errors', 'arr-limsa-errors', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrLimsaContinuous', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'hw-patrol-data', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'registration-audit', 'arr-status', 'arr-fixtures', 'arr-gridania',
@@ -1311,8 +1333,8 @@ def main():
                 time.sleep(20)
         foreign = foreign_runs()
         if foreign:
-            print('NOTE: %d suite process(es) not started by this runner are running (timings will be slower; Combat/Runs/JobEngine/'
-                  'JobQuests/JobSim write fixed evidence/ files that a concurrent run-suites.sh also writes):' % len(foreign))
+            print('NOTE: %d suite process(es) not started by this runner are running (timings will be slower; Combat/Runs/'
+                  'JobSim write fixed evidence/ files that a concurrent run-suites.sh also writes):' % len(foreign))
             for f in foreign[:6]:
                 print('   ' + f)
         os.makedirs(os.path.join(rundir, 'logs'), exist_ok=True)
