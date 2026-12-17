@@ -41,3 +41,9 @@ work/original-client-study/venv/Scripts/python.exe -B work/codex/server-v2/build
 最後欄按暫存提案無 OF_ 覆寫時逐筆呼叫 ServedFor，未驗場景、正式註冊、前置遞迴可達性或實機。另有 401 筆超出一般能力集合，與最後一欄重疊。
 
 7.3 的 70900、70901、70902、70904、70905、70907 缺 eobj-interact，70907 另缺 instance-duty。70908 第二段場景 10 有靜態候選，第三段 11860975 是提示，11860973 是候選 NPC 實例。不能將兩者混用。仍缺同場啟用與互動證據，詳見 [位置核對](../expansion-handoff/active-locations/EVIDENCE.md)。即使能力清單沒有缺項，也不代表可以自然完成。
+
+## 7.3 規則提案的合併建置
+
+以本機 Python 執行 `-B work/codex/server-v2/check_dt_rules.py`。基準 7c3def03，從 lab-objects、escort-bridge、object-routes、multi-talk、fixed-meals、70909-bindings 六份 verified.json 取得歷史修補順序，去重後逐份檢查原順序，限定規則專案。313 份修補涉及 214 個檔案。暫存 Git 索引逐份檢查及套用，匯出單一 Runs 專案，Release 建置零警告零錯誤。
+
+只證明提案能共存編譯。未將測試專用憑據當成玩家操作，未自動註冊或重跑六份合成重播。70907 的副本流程與 70908 的啟用證據需分開處理。正式專案和角色資料不隨此檢查變動。
