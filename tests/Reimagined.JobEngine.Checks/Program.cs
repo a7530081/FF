@@ -124,7 +124,24 @@ Check("every_job_kit_and_draft_pool_opens_exactly_at_the_sheet_level_1_to_100", 
 Check("quest_gated_abilities_match_the_sheet_and_open_only_after_their_quest_1_to_100", () =>
 {
     // Sheet gates (TC Action.UnlockLink via the acquisition audit) for the implemented jobs; sheet values win over the guide page.
-    var applied = JsonDocument.Parse(File.ReadAllText(Path.Combine(project, "evidence/jobs/quest-gates-applied.json"))).RootElement;
+    // The checked-in projection is an independent historical baseline. Do not regenerate it from the code under test.
+    var historical = Path.Combine(project, "evidence/jobs/quest-gates-applied.json");
+    var reference = Path.Combine(project, "tests/Reimagined.JobEngine.Checks/quest-gates.json");
+    var applied = JsonDocument.Parse(File.ReadAllText(reference)).RootElement;
+    Require(applied.GetProperty("gates").GetArrayLength() == 37 &&
+        applied.GetProperty("questGatedTraits").GetProperty("traits").GetArrayLength() == 32, "incomplete gate baseline");
+    if (File.Exists(historical))
+    {
+        var original = JsonDocument.Parse(File.ReadAllText(historical)).RootElement;
+        static IEnumerable<(string?, int)> Actions(JsonElement row) =>
+            row.GetProperty("gates").EnumerateArray().Select(g => (g.GetProperty("abilityId").GetString(), g.GetProperty("requiredQuestId").GetInt32()))
+                .OrderBy(t => t.Item1, StringComparer.Ordinal).ThenBy(t => t.Item2);
+        static IEnumerable<(int, int)> Traits(JsonElement row) =>
+            row.GetProperty("questGatedTraits").GetProperty("traits").EnumerateArray()
+                .Select(g => (g.GetProperty("traitId").GetInt32(), g.GetProperty("questId").GetInt32())).Order();
+        Require(Actions(original).SequenceEqual(Actions(applied)) && Traits(original).SequenceEqual(Traits(applied)),
+            "historical quest gates disagree with the test baseline");
+    }
     var quests = JsonDocument.Parse(File.ReadAllText(Path.Combine(dataDir, "job-quests.json"))).RootElement.GetProperty("jobQuests")
         .EnumerateArray().ToDictionary(q => q.GetProperty("questId").GetInt32(), q => q.Clone());
     var problems = new List<string>();
@@ -261,7 +278,10 @@ Check("base_class_actions_use_the_job_copy_after_promotion_and_the_class_copy_be
     var gla = Hit("GLA"); var pld = Hit("PLD");
     bracketReport.Add(new { engineHit = "gla.fast_blade Lv84", gla, pld, ratio = Math.Round(pld / gla, 3), sheetRatio = Math.Round(200.0 / 150, 3) });
     if (Math.Abs(pld / gla - 200.0 / 150) > 0.05) problems.Add($"engine hit ratio PLD/GLA {pld}/{gla}, sheet 200/150");
-    File.WriteAllText(Path.Combine(project, "evidence/jobs/level-bracket-job-copy.json"),
+    var reportDir = args.Contains("--isolated") ? Path.Combine(AppContext.BaseDirectory, "reports") :
+        Path.Combine(project, "evidence/jobs");
+    Directory.CreateDirectory(reportDir);
+    File.WriteAllText(Path.Combine(reportDir, "level-bracket-job-copy.json"),
         JsonSerializer.Serialize(new { scope = "engineering check: TryLevelValue (Kit.cs Value) and one engine hit; not a client or play check", rows = bracketReport },
             new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     Require(problems.Count == 0, string.Join("; ", problems));

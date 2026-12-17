@@ -279,12 +279,19 @@ try
         lockedAfter=after.LockedAbilities.Count,companionExemptFromQuestNotLevel=true};
     Console.WriteLine("PASS quest-gated skills "+JsonSerializer.Serialize(gateReport));
 
-    var report = Path.Combine(project, "evidence", "job-quest-journeys.json");
+    var report = args is [_, "--isolated"]
+        ? Path.Combine(AppContext.BaseDirectory, "job-quest-journeys.json")
+        : Path.Combine(project, "evidence", "job-quest-journeys.json");
     File.WriteAllText(report, JsonSerializer.Serialize(new { passed = result.Count, routes = result,
         legacyRewardRecovery=true,exclusiveChoiceAndWardrobe=true,sameCityArcherEnrollment=true,
         legacyArcherStudyRestored=true,crossJobWeaponPersistence=true,overLevelLootCollectedButCannotEquip=true,
         activeCompanionStarterMigration=true,legacyBardQualificationRestored=true,legacyBardPracticeUpgraded=true,
         bardObjectivesPersistAcrossReload=true, questGatedSkills=gateReport }, new JsonSerializerOptions {WriteIndented = true}));
+}
+catch (Exception error) when (args is [_, "--isolated"])
+{
+    Console.Error.WriteLine("FAIL job quest journeys " + error);
+    Environment.ExitCode = 1;
 }
 finally { temp.Delete(true); }
 
