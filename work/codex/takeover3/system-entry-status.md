@@ -1,0 +1,28 @@
+# 玩家系統接入與驗收 · 2026-12-17
+
+以下按原版客戶端入口與實際操作分類。每一列都要另查目前啟動方式有沒有開啟，離線通過不代表玩家能完成整個流程。玩家只需看 [集中實測](live-batch-next.md)。
+
+|系統|目前證據|仍要處理|
+|---|---|---|
+|一般 NPC 商店|第四場實機能買、賣、回購。095252-fast 通過交易重播|買回後清單是否立即更新待看畫面|
+|水晶商城|OF_STORE=1 且存在 catalogue.json 才掛載本地改編商城。另有頁面和網頁選項。五個 EXD 頁面已從舊資料夾中按 outSha256 選用相符版本，只放本機|未驗收玩家開窗、購買及收件全程，沒有連官方商店或進行付款|
+|郵件|OF_ADAPT_MAIL=1 有改編指令及領取測試，OF_ADAPT_MAIL_STORE 另控商城信件接收|原版未讀圖示、分類、收件清單和操作待接|
+|市場|OF_E27_MARKET=1 的 NPC 模擬，規則、前端及庫存關聯自測通過|不能視作原版玩家間市場交易|
+|房屋|OF_HOUSING=1 只能試已知落點的住宅區移動，拒絕未知入口。離線補驗 8 公尺邊界、非有限座標、騎乘、死亡回城、副本及到達被拒|區號、門與地號、室內外落點、購地與擺設未接|
+|金碟|OF_SAUCER=1 辨識九宮幻卡對話，記錄挑戰。已避免錯誤訊息多記挑戰或拒絕時拋出例外|對戰介面、金碟幣顯示與持久化、小遊戲仍缺完整入口|
+|製作、採集、釣魚、雇員、修理、坐騎寵物、旅行|094724-fast 對應離線檢查通過|製作僅部分配方。各入口、原版畫面與跨區保存尚未全面驗收|
+
+## 參照和驗收條件
+
+- [繁中商城道具領取](https://www.ffxiv.com.tw/web/store/item_redemption_guide.aspx) 要能從郵件通知進到主城郵差莫古利再領取。以 [台服配送說明](https://www.ffxiv.com.tw/web/news/news_content.aspx?id=2Q9w001YBBWe) 核對特典與商城分類容量，不能用一般郵件上限代替。
+- [國際版購地指南](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/housing_land/) 將土地取得、抽籤及退款與進區分開驗。住宅區移動不能充當所有權證據。
+- [國際版金碟](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/goldsaucer/) 和 [九宮幻卡](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/goldsaucer/tripletriad/) 分開驗解鎖、卡片登錄、牌組、挑戰與結算。另驗 [機台小遊戲](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/goldsaucer/minigames/) 操作與退出。國際版僅作參照。
+- 7.3 任務 70907 的 [本機提案](../dt-base/duty-results/README.md) 第 2 段為 1028、第 4 段為 1061，分別對照 [官方四人副本資料](https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/abbf8a4eef4/) 與 [八人討伐資料](https://na.finalfantasyxiv.com/lodestone/playguide/db/duty/8fc44efcf27/)。階段先後依本機任務，不將單一通關回報套用兩次。
+
+## 離線證據
+
+- work/e27/suite/results/20261217-094724-fast 十二組通過，包含資料與測試工具檢查。房屋 22/22、金碟 29/29。
+- 095003-fast 商城頁面誤讀舊產物。補齊五個相符檔案後，095252-fast 十組通過，其中一般商店和前一輪重疊。不含需視窗或監聽的測試。
+- 伺服器來源見 [HousingHost](../../../src/Reimagined.OriginalFront/E27/HousingHost.cs)、[GoldSaucerHost](../../../src/Reimagined.OriginalFront/E27/GoldSaucerHost.cs)、[主機註冊](../../../src/Reimagined.OriginalFront/Program.cs)與 [前端](../../original-client-run/bridge_front.py)。
+
+- v2-0lc0u9ur/selftest.log 主機 397/397 通過，候選 v2-80e2df905d394bb7 七個檔案已複驗，未切換服務。

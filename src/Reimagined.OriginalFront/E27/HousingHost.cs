@@ -81,7 +81,8 @@ public sealed class HousingHost
         if (s.InCombat) return new(false, "in-combat", warpRow, r.DestTerritory);
         if (s.Mounted) return new(false, "mounted", warpRow, r.DestTerritory);
         if (r.HolderTerritory != s.Territory) return new(false, "wrong-territory", warpRow, r.DestTerritory);
-        if (Vector3.Distance(r.HolderPosition, s.Feet) > MaxDistance) return new(false, "too-far", warpRow, r.DestTerritory);
+        var distance = Vector3.Distance(r.HolderPosition, s.Feet);
+        if (!float.IsFinite(distance) || distance > MaxDistance) return new(false, "too-far", warpRow, r.DestTerritory);
         if (r.RequiredQuest != 0 && !s.CompletedQuests.Contains(r.RequiredQuest)) return new(false, "quest-required-" + r.RequiredQuest, warpRow, r.DestTerritory);
         if (r.Dest is not { } dest) return new(false, "destination-point-open", warpRow, r.DestTerritory);
         if (!served(r.DestTerritory, dest)) return new(false, "destination-not-served", warpRow, r.DestTerritory);
@@ -130,6 +131,13 @@ public static class HousingChecks
             var host = HousingHost.FromEnvironment();
             check(host is not null, "housing: OF_HOUSING=1 -> host");
             if (host is null) return;
+            var ferry = HousingHost.WardWarps.Single(w => w.WarpRow == 131160);
+            var stateAtGate = new RoomWarpState(129, ferry.HolderPosition, false, false, false, false, false, new HashSet<int> { 66750 });
+            int attempts = 0;
+            var refusing = new RoomWarpPorts(() => stateAtGate, (_, _, _, _, _, _) => { attempts++; return false; },
+                _ => throw new InvalidOperationException("unexpected interior"), _ => {}, _ => {});
+            var refusal = host.Handle(new JsonObject { ["warpRow"] = 131160 }, (_, _) => true, refusing);
+            check(!refusal.Ok && refusal.Reason == "arrival-refused" && attempts == 1, "housing: failed arrival must not retry or report success");
             foreach (var (name, line, state, served, reason, arrive) in Cases())
             {
                 var says = new List<string>(); var logs = new List<string>(); var arrivals = new List<string>();
@@ -160,6 +168,17 @@ public static class HousingChecks
         yield return ("enter-house door outside a housing area", enter, S(129, Vector3.Zero, none), yes, "not-in-housing-area", null);
         yield return ("exit-house door in 282", exit, S(282, Vector3.Zero, none), yes, "house-exit-open", null);
         yield return ("exit-house door outside a house", exit, S(339, Vector3.Zero, none), yes, "not-in-house", null);
+        var origin = HousingHost.WardWarps.Single(w => w.WarpRow == 131160).HolderPosition;
+        foreach (var axis in new[] { Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ })
+        {
+            var invalid = new Vector3(axis.X == 1 ? float.NaN : origin.X, axis.Y == 1 ? float.NaN : origin.Y, axis.Z == 1 ? float.NaN : origin.Z);
+            yield return ($"Mist invalid {axis}", mist, S(129, invalid, mistDone), yes, "too-far", null);
+        }
+        yield return ("Mist at radius", mist, S(129, origin + Vector3.UnitY * 8f, mistDone), yes, "ok", "339 -64.066 2.066 93.610 -3.1416");
+        yield return ("Mist outside radius", mist, S(129, origin + Vector3.UnitY * 8.01f, mistDone), yes, "too-far", null);
+        yield return ("Mist in duty", mist, S(129, limsa, mistDone) with { InDuty = true }, yes, "in-duty", null);
+        yield return ("Mist returning", mist, S(129, limsa, mistDone) with { DeathReturning = true }, yes, "death-return", null);
+        yield return ("Mist mounted", mist, S(129, limsa, mistDone) with { Mounted = true }, yes, "mounted", null);
         yield return ("Mist ferry without 66750", mist, S(129, limsa, none), yes, "quest-required-66750", null);
         yield return ("Mist ferry in combat", mist, S(129, limsa, mistDone, combat: true), yes, "in-combat", null);
         yield return ("Mist ferry while a zone change is pending", mist, S(129, limsa, mistDone, pending: true), yes, "zone-change-pending", null);

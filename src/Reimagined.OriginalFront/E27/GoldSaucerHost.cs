@@ -51,9 +51,19 @@ public sealed class GoldSaucerHost
     /// <summary>The answer when the Bridge has no host (switch off) but a saucer-op still arrived.</summary>
     public static JsonObject Disabled(JsonObject m) => Result(m, false, "saucer-disabled");
 
+    private static long? Context(JsonNode? node)
+    {
+        if (node is not JsonValue value) return null;
+        if (value.TryGetValue<long>(out var id)) return id;
+        return value.TryGetValue<int>(out var small) ? small : null;
+    }
+
+    private static string? Text(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
     private static JsonObject Result(JsonObject m, bool accepted, string? reason) => new()
     {
-        ["type"] = ResultType, ["ctx"] = (long?)m["ctx"] ?? 0, ["op"] = (string?)m["op"] ?? "", ["accepted"] = accepted, ["reason"] = reason
+        ["type"] = ResultType, ["ctx"] = Context(m["ctx"]) ?? 0, ["op"] = Text(m["op"]) ?? "", ["accepted"] = accepted, ["reason"] = reason
     };
 
     /// <summary>One saucer-op. Refusals are results, never exceptions.</summary>
@@ -62,7 +72,9 @@ public sealed class GoldSaucerHost
         try
         {
             if (!SwitchOn) return Disabled(m);
-            switch ((string?)m["op"])
+            if ((m["ctx"] != null && Context(m["ctx"]) == null) || (m["op"] != null && Text(m["op"]) == null))
+                return Result(m, false, "bad-message");
+            switch (Text(m["op"]))
             {
                 case "triad-talk": return Talk(m);
                 case "mgp-sync":
@@ -94,9 +106,10 @@ public sealed class GoldSaucerHost
         else if (baseId is null) reason = "unknown-npc";
         else
         {
+            if (m["npc"] != null && Text(m["npc"]) == null) return Result(m, false, "bad-message");
             challenges.Add((handler, baseId.Value, (long?)m["target"] ?? 0));
             reason = "triad-window-open";
-            r["enpcBaseId"] = baseId.Value; r["npc"] = (string?)m["npc"]; r["challenges"] = challenges.Count;
+            r["enpcBaseId"] = baseId.Value; r["npc"] = Text(m["npc"]); r["challenges"] = challenges.Count;
         }
         r["reason"] = reason;
         return r;
@@ -138,6 +151,17 @@ public static class GoldSaucerChecks
             check(replayed > 0 && same == replayed && host.Challenges.Count == 1 && host.Balance == 0,
                 $"E27-saucer replay: {same}/{replayed} host replies equal the fixture; {host.Challenges.Count} challenge recorded; no MGP moved");
 
+            foreach (var key in new[] { "ctx", "op", "npc" })
+            {
+                var bad = JsonNode.Parse("""{"op":"triad-talk","ctx":1,"handler":2293760,"row":0,"enpcBaseId":1}""")!.AsObject();
+                bad[key] = new JsonObject();
+                var reply = host.Handle(bad);
+                check((string?)reply["reason"] == "bad-message" && (bool?)reply["accepted"] == false &&
+                      (string?)GoldSaucerHost.Disabled(bad)["reason"] == "saucer-disabled" &&
+                      host.Challenges.Count == 1 && host.Balance == 0, $"E27-saucer malformed {key} leaves ledger intact");
+            }
+            var sync = host.Handle(JsonNode.Parse("""{"op":"mgp-sync","ctx":7}""")!.AsObject());
+            check((bool?)sync["accepted"] == true && (long?)sync["ctx"] == 7, "E27-saucer sync after refusals");
             var l = new GoldSaucerHost();
             var a1 = l.TryApply("a", 5, out var b1);
             var a2 = l.TryApply("a", 5, out var b2);
