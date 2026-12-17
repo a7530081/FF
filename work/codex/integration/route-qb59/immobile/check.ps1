@@ -1,6 +1,8 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([ValidatePattern('^[a-f0-9]{32}$')][string]$Bucket = [Guid]::NewGuid().ToString('N'))
+param([ValidatePattern('^[a-f0-9]{32}$')][string]$Bucket = [Guid]::NewGuid().ToString('N'),
+      [switch]$Baseline)
+if ($Baseline) { Write-Verbose '-Baseline is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../../..')).Path
 $dotnet = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
@@ -62,26 +64,8 @@ function Invoke-QbImmobile([string[]]$Arguments) {
     } finally { $child.Dispose() }
 }
 Write-Output "Output work/e27/suite/results/qb59-immobile-$Bucket/$run"
-$patch = Join-Path $output 'FieldWorld.QuestBattle.cs'
-$wave = [IO.File]::ReadAllText((Join-Path $root 'src/Reimagined.Server/FieldWorld.QuestBattle.cs')).Replace("`r`n","`n")
-$before = '            var spawn = new FieldSpawn(key, e.LevelId, "quest-battle." + def.QuestBattleId, e.BNpcNameId, e.DisplayName, e.BNpcBaseId, def.Level, home.Value, e.Yaw,'
-$after = '            if (Stationary is { } roles) template = roles.Apply(b.Instance, def, e, template);
-            var spawn = new FieldSpawn(key, e.LevelId, "quest-battle." + def.QuestBattleId, e.BNpcNameId, e.DisplayName, e.BNpcBaseId, def.Level, home.Value, e.Yaw,'
-if ([regex]::Matches($wave,[regex]::Escape($before)).Count -ne 1) { throw 'Review SpawnWave hooks before replay' }
-$wave = $wave.Replace($before,$after.Replace("`r`n","`n"))
-$before = '                $"{QuestBattleRule} ({FieldMonsterRules.Rule}); name {e.NameStatus}");'
-$after = '                $"{QuestBattleRule} ({FieldMonsterRules.Rule}); name {e.NameStatus}") { IsStaticCover = !template.Targetable };'
-if ([regex]::Matches($wave,[regex]::Escape($before)).Count -ne 1) { throw 'Review SpawnWave hooks before replay' }
-$wave = $wave.Replace($before,$after.Replace("`r`n","`n"))
-$before = '            s.ById[key] = monster;'
-$after = '            s.ById[key] = monster;
-            if (spawn.IsStaticCover) { monster.State = monster.RestState; continue; }'
-if ([regex]::Matches($wave,[regex]::Escape($before)).Count -ne 1) { throw 'Review SpawnWave hooks before replay' }
-$wave = $wave.Replace($before,$after.Replace("`r`n","`n"))
-[IO.File]::WriteAllText($patch, $wave, [Text.UTF8Encoding]::new($false))
 Invoke-QbImmobile @('build', (Join-Path $PSScriptRoot 'Immobile.csproj'),
     '--configfile', (Join-Path $PSScriptRoot 'NuGet.Config'), '--source', (Join-Path $root 'work/engine_route/nuget'),
     '-c','Release','--artifacts-path',$output,'--disable-build-servers','-m:1','-v:q',
-    '-p:NuGetAudit=false','-p:UseSharedCompilation=false','-p:ServerV2=true',
-    ("-p:PatchedWave=" + $patch),("-p:CustomAfterMicrosoftCommonTargets=" + (Join-Path $PSScriptRoot 'ServerProbe.targets')))
+    '-p:NuGetAudit=false','-p:UseSharedCompilation=false')
 Invoke-QbImmobile @((Join-Path $output 'bin/Immobile/release/Reimagined.Server.Checks.dll'),$root)

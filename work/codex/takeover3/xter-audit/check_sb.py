@@ -6,10 +6,13 @@ usage: check_sb.py [--root <tree>] [--selftest]
 
 Engineering checks only (internal consistency, cross-files, TC sheet names when the install is readable); nothing here was run in a client.
 """
-import sys, os, json, copy, re, gzip
+import sys, json, copy, re, gzip
 from pathlib import Path
 AUDIT_ROOT = Path(__file__).resolve().parents[4]
-TC_TABLES = Path(os.environ.get('FFXIV_TC_EXD') or AUDIT_ROOT.parent / 'FINAL FANTASY XIV TC/素材提取/named_tables/exd')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from xter_inputs import tc_tables
+
+TC_TABLES = tc_tables(AUDIT_ROOT)
 
 ROOT = Path(sys.argv[sys.argv.index("--root") + 1]).resolve() if "--root" in sys.argv else AUDIT_ROOT
 SB_SET = [403, 612, 613, 614, 620, 621, 622, 628, 634, 635, 639, 659, 665, 670, 671, 674, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688,

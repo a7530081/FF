@@ -259,6 +259,9 @@ public sealed partial class RunService : IDisposable
             var career = Own(state, operation);
             RequireOutsideRun(career);
             var job = catalog.Job(jobId);
+            // A standalone optional kit also has no base class. Its first level
+            // must never be created by the generic unlock path, even with a flag.
+            if (EntryJob(job.Id)) throw Error("hw-entry-mainhand-only");
             if (job.IsArtisan) throw Error("artisan-enrollment-required");
             if (job.BaseJobId is not null && !career.UnlockedJobs.Contains(job.BaseJobId)) throw Error("base-job-locked");
             var level = job.BaseJobId is null ? career.Progress.Values.Max(progress => progress.Level) : Level(career, job.BaseJobId);
@@ -365,6 +368,7 @@ public sealed partial class RunService : IDisposable
             RequireOutsideRun(career);
             var job = catalog.Job(career.SelectedJobId);
             var build = catalog.Build(buildId);
+            if (GuardedEntryJob(job.Id)) throw Error("hw-entry-field-only");
             var permanentLevel = Level(career, job.Id);
             if (!build.JobIds.Contains(job.Id)) throw Error("build-job-mismatch");
             if (permanentLevel < dungeon.MinimumPermanentLevel) throw Error("dungeon-locked");
@@ -400,10 +404,12 @@ public sealed partial class RunService : IDisposable
     /// <param name="levelCap">E24 level sync (ContentFinderCondition ClassJobLevelSync of a duty): above it the run plays at the cap
     /// (kit, gear rule, HP); 0 = none. The career level is untouched.</param>
     public CharacterView EnterFieldRun(Operation operation, string fieldId, string buildId, ulong seed, int levelCap = 0) => store.Mutate(operation,
-        new { kind = "enter-field-run", operation.CharacterId, fieldId, buildId, seed }, state =>
+        EntryReviewed is null ? (object)new { kind = "enter-field-run", operation.CharacterId, fieldId, buildId, seed } :
+            new { kind = "enter-field-run", operation.CharacterId, fieldId, buildId, seed, levelCap }, state =>
         {
             var career = Own(state, operation);
             RequireOutsideRun(career);
+            if (GuardedEntryJob(career.SelectedJobId)) GuardEntryField(career,levelCap);
             if (string.IsNullOrWhiteSpace(fieldId)) throw Error("invalid-field");
             if (ArtisanCatalog.IsClass(career.SelectedJobId))
                 return StartArtisanVisit(state, operation, career, fieldId, buildId, seed, levelCap);
@@ -925,8 +931,12 @@ public sealed partial class RunService : IDisposable
         .Concat(catalog.Kits.Values.SelectMany(kit => kit.Traits).Select(t => t.RequiredQuestId))
         .Where(id => id > 0).Distinct();
 
-    private HashSet<int> CompletedAbilityQuests(Career career) => SkillGateQuestIds()
-        .Where(id => IsCompanion(career) || AbilityQuestDone(career, id) || InterimSatisfied(id)).ToHashSet();
+    private HashSet<int> CompletedAbilityQuests(Career career)
+    {
+        var verifiedOnly = GuardedEntryJob(career.SelectedJobId);
+        return SkillGateQuestIds().Where(id => verifiedOnly ? EntryPaid(career,id) :
+            IsCompanion(career) || AbilityQuestDone(career, id) || InterimSatisfied(id)).ToHashSet();
+    }
 
     /// <summary>A gate quest is done from either quest path: the rules job-quest chain (UnlockFlags jobquest.N) or the original client route (ClientQuests.Completed).</summary>
     internal static bool AbilityQuestDone(Career career, int questId) =>

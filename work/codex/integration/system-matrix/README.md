@@ -1,11 +1,11 @@
 # 本機系統對照
 
-按[原清單](../../systems/task25-coverage.md)逐列核對 47 項，操作 16 項、預檢 24 項、規則 5 項、歷史 2 項。總類與子活動各占一列，不能拿來計算可玩率。
+按[原清單](../../systems/task25-coverage.md)逐列核對 47 項，操作 22 項、預檢 22 項、規則 1 項、歷史 2 項。總類與子活動各占一列，不能拿來計算可玩率。
 本表只核對原始碼、資料檔存在和既有離線結果，沒有新增實機驗收。「操作」有局部操作或練習可測，「預檢」只能驗資格、查詢或拒絕條件，「規則」尚缺對應的正式主機輸入，「歷史」未列入現行活動。
 
 [主機](../../../../src/Reimagined.OriginalFront/LocalServiceProfile.cs)與[前端](../../../original-client-run/local_services.py)預設不套用服務組合。選用 `OF_LOCAL_SERVICES=systems` 才同時指定 53 個開關。表內省略 `OF_`，† 表示組合未包含。各欄列相關選項，部分只控制額外檢查。`GATHER_HANDLER_TYPE` 須先確認數值。[唯讀查詢](../../../original-client-run/service_queries.py)另需 `OF_SERVICE_INDEX`。前端欄只標本次找到的接點，唯讀查詢只寫本機日誌。觀察或回覆無法證明原版介面可操作。— 表示此層未確認。
 
-主機共掛接 16 個活動處理器。另掛接的[章節查詢](../chapters/README.md)和[風脈查詢](../flight-progress/README.md)不在原 47 項內。[進度查詢](../queries/README.md)只傳回目前角色的統計，不會領獎或啟動交易。
+主機共掛接 17 個活動處理器。另掛接的[章節查詢](../chapters/README.md)和[風脈查詢](../flight-progress/README.md)不在原 47 項內。[進度查詢](../queries/README.md)只傳回目前角色的統計，不會領獎或啟動交易。
 
 戰鬥另核對 [`DUTY_HP_REFERENCE`](../../../../src/Reimagined.Server/DutyHpReferences.cs) [`DUTY_HP_ESTIMATES`](../../../../src/Reimagined.Server/DutyHpReferences.cs) [`DUTY_HP_HISTORICAL`](../../../../src/Reimagined.Server/DutyHpReferences.cs) [`DUTY_CAST_TRIAL`](../../../../src/Reimagined.Server/DutyCastTrial.cs) [`DUTY_COMPANION_DODGE`](../../../../src/Reimagined.Server/FieldWorld.cs) [`COPPERBELL_ARENA`](../../../../src/Reimagined.Server/FieldWorld.OriginalSpawns.cs) [`FIELD_ACTION_RANGE`](../../../../src/Reimagined.Server/FieldWorld.OriginalSpawns.cs) [`MOB_SKILLS`](../../../../src/Reimagined.Server/MonsterSkills.cs) [`DUTY_ITEM_SYNC`](../../../../src/Reimagined.OriginalFront/DutyDifficultyHost.cs)。本表只核對開關與程式入口，實際血量、品級同步、怪物射程和同伴迴避依各場規則驗證，不計入 47 項。
 
@@ -46,20 +46,20 @@
 |31|[金碟・時尚品鑑](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs)|預檢|`SAUCER` `SAUCER_GAMES`|—|核對解鎖與受檢部位|週主題、評分和給獎|
 |32|[理髮、改名與自訂 NPC 對話](../../../../data/original-client/e27-sys-npc/evidence.json) [主機](../../../../src/Reimagined.OriginalFront/AppearanceActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/AppearanceActivity.cs) [檔案](../../../../data/original-client/store/unlock-items.json) [報告](../appearance/README.md)|預檢|`APPEARANCE`|[唯讀查詢 appearance](../../../original-client-run/service_queries.py)|查詢前置、已學髮型及三城對話，陸行鳥改名不能當作玩家改名|費用、確認套用、玩家改名資格|
 |33|[金碟・空軍裝甲駕駛員](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs)|預檢|`SAUCER` `SAUCER_GAMES`|—|僅列於第 36、38 池|射擊、目標與分數|
-|34|[金碟・怪物投籃](../../systems/gold-saucer/round25-event/STATUS.md) [規則](../../../../src/Reimagined.Runs/RunService.SaucerArcade.cs)|規則|—|—|按進球數分級結算|實際投籃與可信進球數|
-|35|[金碟・孤樹無援](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs) [檔案](../../systems/gold-saucer/round25-challenge/verified.json)|預檢|`SAUCER` `SAUCER_GAMES`|—|三種速度的機台條件|打擊判定、費用與結算|
+|34|[金碟・怪物投籃](../gold-activity/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [檔案](../../systems/gold-saucer/round25-event/verified.json)|操作|`SAUCER` `SAUCER_GAMES` `SAUCER_PRACTICE`†|—|30 秒倒數與命中計數練習|進場、介面、實際時序、費用與給獎|
+|35|[金碟・孤樹無援](../gold-activity/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [檔案](../../systems/gold-saucer/round25-challenge/verified.json)|操作|`SAUCER` `SAUCER_GAMES` `SAUCER_PRACTICE`†|—|三種速度的打擊練習|進場、介面、實際時序、費用與給獎|
 |36|[金碟・從天而降的送貨人](../../systems/gold-saucer/activities/gates/README.md)|歷史|—|—|只有歷史送貨提案|不在現行候選池，先不排實機|
 |37|[金碟・舞蹈大師的特訓](../../systems/gold-saucer/activities/gates/README.md)|歷史|—|—|只有歷史舞蹈提案|不在現行候選池，先不排實機|
-|38|[金碟・重擊伽美什](../../systems/gold-saucer/round25-event/STATUS.md) [規則](../../../../src/Reimagined.Runs/RunService.SaucerArcade.cs)|規則|—|—|按可信等第結算|實際擊打與判定來源|
+|38|[金碟・重擊伽美什](../gold-activity/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [檔案](../../systems/gold-saucer/round25-event/verified.json)|操作|`SAUCER` `SAUCER_GAMES` `SAUCER_PRACTICE`†|—|中央計時擊打練習|進場、介面、實際時序、費用與給獎|
 |39|[金碟・登高跳跳樂](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs)|預檢|`SAUCER` `SAUCER_GAMES`|—|只查三組候選場地|路線、抵達與結算|
 |40|[金碟・多瑪方城戰](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [檔案](../../../../data/original-client/npcs/144.json)|操作|`SAUCER` `SAUCER_GAMES`|—|三桌單人單局練習、摸打與自摸|自然解鎖、鳴牌、榮和與多局|
 |41|[郵件](../mail/README.md) [主機](../../../../src/Reimagined.OriginalFront/Program.cs) [規則](../../../../src/Reimagined.OriginalFront/MailHost.cs)|操作|`ADAPT_MAIL` `ADAPT_MAIL_STORE` `ADAPT_MAIL_352`†|[本機命令](../../../original-client-run/bridge_front.py)|本機寄送、領取、防重與滿包保留|原版信箱顯示與領取按鈕|
 |42|[市場與交易](../market-coverage/README.md) [主機](../../../../src/Reimagined.OriginalFront/Program.cs) [規則](../../../../src/Reimagined.OriginalFront/E27AdaptMarketHost.cs) [檔案](../../../../data/original-client/e27-adapt-market/market-items.json)|操作|`E27_MARKET` `E27_MARKET_VIRTUAL_RETAINER`†|[本機命令](../../../original-client-run/bridge_front.py)|本機模擬市場，主機隱藏背包未知項|雇員與原版介面，低層表仍含未知項|
-|43|[金碟・礦脈探索](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs) [檔案](../../systems/gold-saucer/round25-challenge/verified.json)|預檢|`SAUCER` `SAUCER_GAMES`|—|三種可嘗試次數的條件|採掘命中、費用與結算|
-|44|[金碟・莫古抓球機](../../systems/gold-saucer/round25-event/STATUS.md) [規則](../../../../src/Reimagined.Runs/RunService.SaucerArcade.cs)|規則|—|—|視球種分級結算|實際抓球與可信球種|
+|43|[金碟・礦脈探索](../gold-activity/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [檔案](../../systems/gold-saucer/round25-challenge/verified.json)|操作|`SAUCER` `SAUCER_GAMES` `SAUCER_PRACTICE`†|—|三種次數的採掘練習|進場、介面、實際時序、費用與給獎|
+|44|[金碟・莫古抓球機](../gold-activity/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [檔案](../../systems/gold-saucer/round25-event/verified.json)|操作|`SAUCER` `SAUCER_GAMES` `SAUCER_PRACTICE`†|—|先橫後縱定位與抓球分級練習|進場、介面、實際時序、費用與給獎|
 |45|[金碟・必中一閃快刀斬魔](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs)|預檢|`SAUCER` `SAUCER_GAMES`|—|僅列於第 37、38 池|斬擊、命中與判定|
 |46|[金碟・暴風倖存者](../saucer-games/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerGamesActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerGamesActivityRules.cs)|預檢|`SAUCER` `SAUCER_GAMES`|—|僅列於第 37 池|吹飛、存活與判定|
-|47|[金碟・強襲水晶塔](../../systems/gold-saucer/round25-event/STATUS.md) [規則](../../../../src/Reimagined.Runs/RunService.SaucerArcade.cs)|規則|—|—|按可信等第結算|實際擊打與判定來源|
+|47|[金碟・強襲水晶塔](../gold-activity/README.md) [主機](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [規則](../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs) [檔案](../../systems/gold-saucer/round25-event/verified.json)|操作|`SAUCER` `SAUCER_GAMES` `SAUCER_PRACTICE`†|—|右端計時擊打練習|進場、介面、實際時序、費用與給獎|
 
 ## 重查
 

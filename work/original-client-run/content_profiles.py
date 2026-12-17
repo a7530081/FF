@@ -1,6 +1,6 @@
-"""Resolve a named ARR overlay for both children before either one starts.
+"""Resolve named route overlays for both children before either one starts.
 
-Run with -I -S -B. No arguments prints only changed ARR settings as JSON.
+Run with -I -S -B. No arguments prints only changed route settings as JSON.
 --keys and --list display the output allowlist and the supported selectors.
 The existing service selector is expanded by each child, never exported here.
 """
@@ -16,24 +16,35 @@ _HERE = Path(__file__).resolve().parent
 _ROOT = _HERE.parents[1]
 _DATA = _ROOT / "data" / "original-client"
 
-# The two existing presets remain the only sources of quest IDs and stages.
+# Reuse both existing menus. New stages extend an already validated coast route.
 sys.path[:0] = [str(_HERE), str(_HERE.parent / "codex/integration/arr-continuation")]
 try:
     import arr_profile
     import continuation
     import local_services
+    import expansion_quests
 finally:
     del sys.path[:2]
 
 SELECTOR = arr_profile.SELECTOR
 _CONTEST = "OF_QB59_CONTEST"
-_CONTEST_BASE = {f"{city}-contest": f"{city}-coast" for city in continuation.CITIES}
+_BRAY = "OF_DUTY_BRAY_TRIAL"
+_CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
+                 for stage in ("contest", "banquet") for city in continuation.CITIES}
+# chain.json rows 145..160. The old segment replay uses these trial IDs as a
+# continuation of the coast. Only 66391 overrides the ordinary scene file.
+BANQUET = (
+    (66348, "trial"), (66350, "base"), (69401, "trial"), (66357, "trial"),
+    (66358, "trial"), (66367, "base"), (66368, "trial"), (69402, "base"),
+    (66376, "base"), (66379, "base"), (66381, "base"), (66382, "base"),
+    (66384, "trial"), (66386, "trial"), (66391, "trial-scene"), (66392, "trial"),
+)
 PROFILES = arr_profile.PROFILES + continuation.PROFILES + tuple(_CONTEST_BASE)
 _LOCK = "OF_QUEST_LOCK_INTERIM"
 
 # Deliberately independent of preset expansion: a new switch needs review here.
 KEYS = frozenset("OF_" + key for key in """
-AMBUSH BEACON CONTACT DUTY DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
+AMBUSH BEACON CONTACT DUTY DUTY_BRAY_TRIAL DUTY_COMBAT DUTY_MANOR_TRIAL DUTY_TOTO_TRIAL DUTY_WIRE
 E27_GC FLOATING KEEPSAKE LIMSA_TOOLS MILKROOT MUSHROOMS OPENING
 QB11 QB12 QB13 QB14 QB18_TRIAL QB24 QB35 QB36 QB38 QB39 QB44 QB45 QB46 QB47 QB48
 QB57 QB57_NAMES QB58 QB58_NAMES QB59_CONTEST QB_PROMPT QUEST_ALLOW_HANDOVER QUEST_BATTLE
@@ -89,11 +100,11 @@ def _exists(relative):
 
 def _dependency(relative, limit):
     if not _exists(relative):
-        raise ValueError("Missing contest dependency: " + relative)
+        raise ValueError("Missing profile dependency: " + relative)
     with (_DATA / relative).open("rb") as source:
         raw = source.read(limit + 1)
     if not 0 < len(raw) <= limit:
-        raise ValueError("Invalid contest dependency size")
+        raise ValueError("Invalid profile dependency size")
     return raw
 
 
@@ -124,9 +135,70 @@ def _validate_contest():
             raise ValueError("Ambiguous or mismatched contest route")
     except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
         raise ValueError("Malformed contest catalogue") from exc
+    return quests["quests"]
 
 
-def resolve(env):
+def _check_bray():
+    # Match the host's CFC 8 clearance path. Multiple distinct NPC bases
+    # have the same display name. Only the upper placement can issue credit.
+    if _exists("spawns/1041.json"):
+        raise ValueError("Ambiguous Brayflox encounter source")
+    doc = json.loads(_dependency("duties/cfc-8.json", 1024*1024))
+    duty = doc["duty"]
+    if ((duty["cfc"], duty["territoryType"], duty["bg"], duty["unlock"]["msqQuest"]["id"],
+         duty["totalPlayers"], duty["levelRequired"]) != (8, 1041, "s1d2", 66368, 4, 32)
+            or [(b["role"], b["bnpcNameId"]) for b in doc["bosses"]] != [("final", 1279)]):
+        raise ValueError("Mismatched Brayflox duty")
+    data = json.loads(_dependency("spawns/encounters/1041.json", 1024*1024))
+    target = [(g["bnpcBase"]["value"], g["bnpcName"]["id"]["value"], p["layer"])
+              for g in data["ambient"] for p in g["points"] if p["instanceId"] == 3977791]
+    if (data["territory"]["territoryType"] != 1041 or data["territory"]["bg"] != "s1d2"
+            or data["x_arr"]["contentFinderCondition"]["contentFinderConditionId"] != 8
+            or target != [(428, 1279, "LVD_BNPC_02")]):
+        raise ValueError("Mismatched Brayflox target")
+
+
+def _banquet_trials(base):
+    """Check the entire next stage before adding any trial to the requested list."""
+    previous = 66347
+    additions = []
+    try:
+        for qid, source in BANQUET:
+            trial = f"quests/trial/{qid}.json"
+            scene = f"scenes/{qid}.json"
+            override = "quests/trial/" + scene
+            matches = [q for q in base if q["questId"] == qid]
+            if source == "base":
+                if len(matches) != 1 or _exists(trial):
+                    raise ValueError(f"Ambiguous base quest {qid}")
+                q = matches[0]
+            else:
+                if matches:
+                    raise ValueError(f"Unexpected base quest {qid}")
+                q = json.loads(_dependency(trial, 256*1024))
+                additions.append(str(qid))
+            req = q["requirements"]
+            if (q["questId"] != qid or req["previous"] != [previous] or req["previousJoin"] != "all"):
+                raise ValueError(f"Broken prerequisite for {qid}")
+            duties = [(s["seq"], s["dutyClearCfcId"]) for s in q["steps"] if s.get("dutyClearCfcId")]
+            if duties != ([(3, 8)] if qid == 66368 else []):
+                raise ValueError(f"Unexpected duty requirement for {qid}")
+            expected = ("data/original-client/" + override) if source == "trial-scene" else scene
+            if q["sceneMapFile"] != expected or _exists(override) != (source == "trial-scene"):
+                raise ValueError(f"Ambiguous scene source for {qid}")
+            for path in (["quests/" + scene, override] if source == "trial-scene" else ["quests/" + scene]):
+                doc = json.loads(_dependency(path, 256*1024))
+                if (doc["questId"] != qid or doc["nativeId"] != q["nativeId"]
+                        or doc["schema"] != "original-client-quest-scenes/1" or not doc["interactions"]):
+                    raise ValueError(f"Mismatched scene for {qid}")
+            previous = qid
+        _check_bray()
+    except (KeyError, TypeError, json.JSONDecodeError, UnicodeError) as exc:
+        raise ValueError("Malformed banquet source") from exc
+    return additions
+
+
+def _arr(env):
     """Pure overlay relative to the initial environment. Resolve exactly once."""
     options = _options(env)
     if not options:
@@ -134,6 +206,8 @@ def resolve(env):
     selected = options[SELECTOR]
     name = _CONTEST_BASE.get(selected, selected)
     provider = continuation if name in continuation.PROFILES else arr_profile
+    if _BRAY in options:
+        raise ValueError("The Brayflox switch must come from a named profile")
     if options.get(_LOCK, "") not in ("", "0"):
         raise ValueError("Temporary skill grants conflict with ARR progression")
     request = {**options, SELECTOR: name}
@@ -148,13 +222,78 @@ def resolve(env):
         raise ValueError("Conflicting continuation switches")
     merged = {**request, **services, **overlay}
     provider.validate(merged, expected_profile=name, exists=_exists)
-    if overlay.pop(SELECTOR, None) != name or _CONTEST in overlay or not overlay.keys() <= KEYS:
+    if overlay.pop(SELECTOR, None) != name or {_BRAY, _CONTEST}.intersection(overlay):
         raise ValueError("Unapproved ARR profile output")
     if selected in _CONTEST_BASE:
-        _validate_contest()
+        base = _validate_contest()
         overlay[_CONTEST] = "1"
+        if selected.endswith("-banquet"):
+            overlay[continuation.IDS] += "," + ",".join(_banquet_trials(base))
+            overlay[_BRAY] = "1"
+    if not overlay.keys() <= KEYS:
+        raise ValueError("Unapproved ARR setting")
     overlay[_LOCK] = "0"
     return {k: v for k, v in overlay.items() if options.get(k) != v}
+
+
+# Chapters share the same launch boundary. They never grant their own prerequisites.
+CONTENT = "OF_CONTENT_PROFILE"
+CHAPTER_PROFILES = ("chapters", "chapters-scenes")
+_CHAPTER_BASE = dict.fromkeys(("OF_" + name for name in """
+EXPANSION_ROUTES EXPANSION_TERRAIN SCENES_NEW E27_EXPANSION_NPCS E27_HW_398
+QUEST_ALLOW_HANDOVER QUEST_ITEM_RECEIPTS QUEST_VARS QUEST_REPORT_TRADE QUEST_EMOTE
+HW_SUPPLY_397 HW_PATROL_401 QUEST_EOBJ QUEST_EOBJ_SPAWN QUEST_EVENT_ENEMIES
+""".split()), "1")
+_CHAPTER_BASE[_LOCK] = "0"
+CHAPTER_KEYS = frozenset(_CHAPTER_BASE) | {"OF_EXPANSION_QUEST_TRIAL", "OF_EXPANSION_SCENE_PROOF"}
+
+
+def _chapters(env):
+    selectors = [k for k in env if k.upper() == CONTENT]
+    if len(selectors) > 1:
+        raise ValueError("Duplicate content selector")
+    mode = env[selectors[0]] if selectors else ""
+    if not mode:
+        return {}
+    if mode not in CHAPTER_PROFILES:
+        raise ValueError("Unknown chapter profile")
+    wanted = dict(_CHAPTER_BASE)
+    # Reuse the reviewed selection. The scene gate owns the extra routes in both catalogs.
+    proof = mode == "chapters-scenes"
+    wanted[expansion_quests.SWITCH] = ",".join(str(i) for i in expansion_quests.ALLOWED
+                                                if proof or i not in expansion_quests.proof.QUESTS)
+    wanted[expansion_quests.proof.SWITCH] = str(int(proof))
+    if wanted.keys() != CHAPTER_KEYS or not _exists("quests/expansion-routes.json"):
+        raise ValueError("Chapter index is unavailable")
+    guarded = {}
+    for raw in env:
+        k = raw.upper()
+        if k in _OFF_ONLY | {"OF_PREGRANT", "OF_INV_TEST_KIT", "OF_OPENING_TESTAID_EXIT"}:
+            if env[raw] not in ("", "0"):
+                raise ValueError("Incompatible chapter aid")
+        elif k in {"OF_QUEST_TRIAL", "OF_QUEST_VARS_COMPLETE", "OF_EXPANSION_QUEST_TRIAL"}:
+            if env[raw]:
+                raise ValueError("Manual quest selection conflicts with chapters")
+        elif k == "OF_QUEST_VARS_SEED" and env[raw] not in ("1", ""):
+            raise ValueError("Conflicting quest variables")
+        elif k in wanted or k in local_services.SYSTEMS or k == local_services.SELECTOR:
+            if k in guarded or k in wanted and env[raw] not in (wanted[k], ""):
+                raise ValueError("Conflicting chapter setting")
+            guarded[k] = env[raw]
+        elif k.startswith(("OF_TEST_", "OF_SELFTEST_", "OF_EXPANSION_")):
+            raise ValueError("Unreviewed chapter setting")
+    local_services.resolve(guarded)
+    return {k: v for k, v in wanted.items() if guarded.get(k) != v}
+
+
+def resolve(env):
+    # Validate the original request independently. Neither menu can smuggle
+    # adjustments through the other menu's validation or replace a shared key.
+    current = _arr(env)
+    chapters = _chapters(env)
+    if any(current[k] != chapters[k] for k in current.keys() & chapters.keys()):
+        raise ValueError("Incompatible route profiles")
+    return {**current, **chapters}
 
 
 def main(argv):
@@ -162,16 +301,18 @@ def main(argv):
         if not argv:
             result = resolve(os.environ)
         elif argv == ["--keys"]:
-            result = sorted(KEYS)
+            result = sorted(KEYS | CHAPTER_KEYS)
+        elif argv == ["--chapters"]:
+            result = CHAPTER_PROFILES
         elif argv == ["--list"]:
             result = PROFILES
         else:
-            raise ValueError("Expected no arguments, --keys or --list")
+            raise ValueError("Expected no arguments, --keys, --chapters or --list")
     except (OSError, RuntimeError, ValueError) as error:
         # Validation messages contain fixed descriptions and known option names.
         # Do not expose OS paths from file-system exceptions.
         message = str(error) if isinstance(error, ValueError) else "Dependency check failed"
-        print("ARR profile refused:", message, file=sys.stderr)
+        print("Content profile refused:", message, file=sys.stderr)
         return 2
     print(json.dumps(result, separators=(",", ":"), sort_keys=True))
     return 0

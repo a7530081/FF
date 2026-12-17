@@ -14,7 +14,8 @@
 
 ## 衝突處理
 
-- 68498 兩份來源都指向前置 68089，以及區域 635 的事件物件 2009050、Level 7074867。核對 data/story/quests/quests/68498.json、data/original-client/npcs/635.json 與 e27-x-sb-4/register.json，依第 123 站保留 xdef-sb-4。移除新候選第三段的重複定義、場景、登記摘要與區域引用，統一四段界線。第四段原始 openItems 為 454。此任務仍缺 eobj-interact。
+- 68498 兩份來源都指向前置 68089，以及區域 635 的事件物件 2009050、Level 7074867。核對 data/story/msq/quests/68498.json 第 73–79 行、data/original-client/npcs/635.json 與 e27-x-sb-4/register.json，依第 123 站保留 xdef-sb-4。移除新候選第三段的重複定義、場景、登記摘要與區域引用，統一四段界線。第四段原始 openItems 為 454。此任務仍缺 eobj-interact。
+- 68498 改用版本庫內的主線紀錄，同時核對兩份候選的任務 ID、原始代號與前置。tools/story/build_msq.py 第 650–664 行共用同一個 target，全任務匯出另標記 inMsq。驗收不再依賴 .gitignore 排除的全任務副本。
 - 67136 只取 xdef-hw-1，67886、67891 只取 xdef-hw-4。67886 仍不完整。原本 e27-x-hw-* 未更動，不可重複合入。
 - 漆黑第一、二段共 79 筆修正 groups 為 msq:shadowbringers。紅蓮第二段的舊檢查器為空殼，改由本目錄共用檢查器全量核對。未導入或執行來源修補內的 Python 程式。
 

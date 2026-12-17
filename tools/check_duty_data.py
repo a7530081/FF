@@ -1,17 +1,33 @@
 """Engineering checks of data/original-client/duties/*.json against the installed TC sheets. Run: python -B tools/check_duty_data.py [duties-dir]
-Reads sheets via tools/story/_msq_schema.py (read-only)."""
-import json, sys
+Reads via the project story and job audit sheet decoders (read-only)."""
+import json, os, sys
 from pathlib import Path
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent  # E16 merge: project root relative to tools/
 sys.path.insert(0, str(ROOT / "tools/story"))
 import _msq_schema as S  # noqa: E402
-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
-SD = ROOT / "state/test-work/story-schemas"
+sys.path.insert(0, str(ROOT / "tools/job_audit"))
+from local_excel import read_sheet  # noqa: E402
+
+EXD = Path(os.environ.get("E27_EXD") or os.environ.get("TC_EXD") or os.environ.get("E27_TC_EXD")
+           or ROOT.parent / "素材提取/named_tables/exd")
+SD = ROOT / "tools/job_audit/schemas"
+
+
+def read_actions():
+    # The project already pins the TC 70-column Action adaptation. Resolve the
+    # physical fields by name so we never depend on a state/test-work copy.
+    columns = read_sheet(EXD, "Action", SD, row_ids=set()).columns
+    wanted = {c["sourceColumn"] for c in columns if c["name"] in {"Name", "Cast100ms"}}
+    if len(wanted) != 2:
+        raise ValueError("Expected Name and Cast100ms in Action")
+    return read_sheet(EXD, "Action", SD, source_columns=wanted).rows
+
+
 duties = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/original-client/duties"
 bnn = S.read(EXD, "BNpcName"); eobj = S.read(EXD, "EObjName")
-act = S.read(EXD, "Action", SD / "Action.yml", want={"Name", "Cast100ms"})
+act = read_actions()
 n = ok = 0
 def check(name, cond):
     global n, ok

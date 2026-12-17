@@ -8,7 +8,10 @@ Inputs re-read independently of the builder: installed TC sheets (TerritoryType,
 import sys, os, json, gzip, math, copy, collections
 from pathlib import Path
 AUDIT_ROOT = Path(__file__).resolve().parents[4]
-TC_TABLES = Path(os.environ.get('FFXIV_TC_EXD') or AUDIT_ROOT.parent / 'FINAL FANTASY XIV TC/素材提取/named_tables/exd')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from xter_inputs import tc_tables, weather_rows
+
+TC_TABLES = tc_tables(AUDIT_ROOT)
 
 REPO = Path(os.environ.get("XTER_REPO", str(AUDIT_ROOT)))
 HERE = Path(__file__).resolve().parent
@@ -37,7 +40,7 @@ POINT_KEYS = ["instanceId", "position", "rotationRad", "level", "layer", "layerG
 
 TT = S.read("TerritoryType", named=False).rows
 PN = S.read("PlaceName").rows
-WR = S.read("WeatherRate").rows
+WR = weather_rows(S)
 NAMES = read_sheet(TABLES, "BNpcName", source_columns={0})
 WARP = S.read("Warp").rows
 AE = S.read("Aetheryte").rows

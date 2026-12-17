@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([switch]$ServerV2)
+if ($ServerV2) { Write-Verbose '-ServerV2 is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $net = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
@@ -33,8 +34,7 @@ try {
     if ($LASTEXITCODE -or !$request) { throw 'Mist front contract failed' }
     $fixture = Join-Path $session 'request.json'
     [IO.File]::WriteAllText($fixture, $request)
-    $flag = '-p:ServerV2=' + $ServerV2.IsPresent.ToString().ToLowerInvariant()
-    & $net build $project --source (Join-Path $root 'work/engine_route/nuget') --disable-build-servers --artifacts-path $session -c Release -p:UseSharedCompilation=false -p:NuGetAudit=false $flag -m:1 --nologo --verbosity quiet
+    & $net build $project --source (Join-Path $root 'work/engine_route/nuget') --disable-build-servers --artifacts-path $session -c Release -p:UseSharedCompilation=false -p:NuGetAudit=false -m:1 --nologo --verbosity quiet
     if ($LASTEXITCODE) { throw 'Mist host build failed' }
     & $net (Join-Path $session 'bin/MistGate/release/Reimagined.OriginalFront.dll') $root $fixture
     if ($LASTEXITCODE) { throw 'Mist replay failed' }

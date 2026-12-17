@@ -16,8 +16,9 @@ V2 = "integration-external-v2"
 V3 = "integration-external-v3"
 V4 = "integration-external-v4"
 V5 = "integration-external-v5"
-PROFILE = "integration-external-v6"
-PROFILES = (PROFILE, V5, V4, V3, V2, LEGACY)
+V6 = "integration-external-v6"
+PROFILE = "integration-external-v7"
+PROFILES = (PROFILE, V6, V5, V4, V3, V2, LEGACY)
 FILE_LIMIT = 32 * 1024 * 1024
 TOTAL_LIMIT = 160 * 1024 * 1024
 INDEX_LIMIT = 1024 * 1024
@@ -34,6 +35,25 @@ CHAIN = "data/story/msq/chain.json"
 ENEMY_BINDINGS = "data/story/msq/enemy-bindings.json"
 SCENE_PROOF = f"{INTEGRATION}/scene-review-5x/clips.json"
 SCENE_PROOF_IDS = (69546, 69550)
+STARTUP_FILES = ("Play-Original.ps1", f"{FRONT}/content_profile.ps1")
+ARCADE_POINTS = "work/codex/systems/gold-saucer/round25-event/verified.json"
+SAUCER_ROUTES = f"{INTEGRATION}/gold-activity/routes.json"
+TERRAIN_PACKS = f"{INTEGRATION}/terrain-runtime/packs.json"
+ROUTE_INDEX = f"{CLIENT}/quests/expansion-routes.json"
+# Source selection is compiled here. Never derive local filenames from either
+# catalog, including a route that asks for an unexpected lane or territory.
+ROUTE_LANES = {
+    "e28-xdef-sb-1": (67984, 67985, 67988, 67990, 67992, 67998, 68007,),
+    "e28-xdef-sb-3": (68053, 68057, 68063, 68067, 68075, 68077, 68081,),
+    "e28-xdef-shb-2": (68877,),
+    "e28-xdef-shb-3": (69298,),
+    "e28-xdef-ew-2": (69937,),
+    "e28-xdef-ew-4": (70287,),
+    "e28-xdef-dt-1": (70416,),
+}
+ROUTE_NPCS = (612, 614, 620, 621, 622, 817, 844, 959, 1188)
+BANQUET_TRIALS = (66348, 69401, 66357, 66358, 66368, 66384, 66386, 66391, 66392)
+BANQUET_BASE = (66350, 66367, 69402, 66376, 66379, 66381, 66382)
 # Fixed union of the 30 profiles, including each possible company route.
 # Existing ARR_TRIALS covers the first 37 trial definitions and scene maps.
 COAST_TRIALS = (
@@ -238,7 +258,7 @@ def table(profile=PROFILE):
             e28-kits/WAR/curated/war.kit e28-kits/WAR/spec-rotations/war e28-kits/WAR/spec-rotations/mrd
         """.split()),
     }
-    if profile in (V2, V3, V4, V5, PROFILE):
+    if profile != LEGACY:
         groups["bridge"].append(f"{FRONT}/artisan_routes.py")
         groups["npcs"].extend(paths(f"{CLIENT}/npcs", (397, 401, 433)))
         groups["expansion-quests"].extend(trials(PLACEMENT_TRIALS, "msq/quests"))
@@ -251,12 +271,12 @@ def table(profile=PROFILE):
             for code, stems in packs.items() for stem in (stems[:1] if code == "VPR-B" else stems)
         ] + [f"{JOBS}/role-actions/catalog-extension.json"]
         groups["host"] = [*HOST_TABLES, *client("opening/territories opening/exits travel/workshop-trial")]
-    if profile in (V3, V4, V5, PROFILE):
+    if profile not in (LEGACY, V2):
         groups["bridge"].extend(f"{FRONT}/{name}.py" for name in
                                 ("service_queries", "local_services", "artisan_handins"))
         groups["artisan-handins"] = [f"{INTEGRATION}/artisan-front/handin-plans.json",
                                      *paths("data/story/scenes", ARTISAN_HANDINS)]
-    if profile in (V4, V5, PROFILE):
+    if profile not in (LEGACY, V2, V3):
         # Reuse common item, quest and store tables, job actions, job-quests and
         # NPC layouts 128..133 and 145. inventory() rejects duplicate membership.
         groups["npcs"].extend(paths(f"{CLIENT}/npcs", (137, 153)))
@@ -309,7 +329,7 @@ def table(profile=PROFILE):
                 encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
             """),
         ]
-    if profile in (V5, PROFILE):
+    if profile in (V5, V6, PROFILE):
         groups["bridge"].extend(f"{FRONT}/{module}.py" for module in
                                 ("field_model_lookup", "expansion_fields"))
         groups["expansion-quests"].extend(trials(FIELD_TRIALS, "msq/quests"))
@@ -322,11 +342,42 @@ def table(profile=PROFILE):
         ]
         # 129/135, warps, territories and zone-lines already occur above.
         groups["mist-ferry"] = client("npcs/339 quests/e27-side-lanoscea/66750")
-    if profile == PROFILE:
+    if profile in (V6, PROFILE):
         groups["bridge"].append(f"{FRONT}/expansion_scene_proof.py")
         # The trial plan, XDEF, dispatch, MSQ and NPC tables already occur
         # above. Do not infer more paths from the clip table or from a glob.
         groups["scene-proof"] = [SCENE_PROOF, *paths("data/story/scenes", SCENE_PROOF_IDS)]
+    if profile == PROFILE:
+        # Profile sources arr_profile, local_services and continuation, plus
+        # station_flow, event_flow and scene_flow, already occur above.
+        groups["startup"] = list(STARTUP_FILES)
+        groups["bridge"].extend((f"{FRONT}/content_profiles.py", f"{FRONT}/qb_prompt.py"))
+        # Flight desks in 128, 130, 132 and 144 and the Warp table are
+        # already included. Only the return desk territory needs adding.
+        groups["saucer"].extend((ARCADE_POINTS, SAUCER_ROUTES))
+        groups["npcs"].append(f"{CLIENT}/npcs/388.json")
+        groups["contest"] = [
+            *client("""
+                quest-battles/instance-qb59 quest-battles/59 quest-battles/e27-3/qb-59
+                quest-battles/blk-qb-enemies/enemy-bindings quests/scenes/66347
+            """),
+            "data/story/msq/quests/66347.json", "data/story/scenes/66347.json",
+        ]
+        routes = [(lane, qid) for lane, ids in ROUTE_LANES.items() for qid in ids]
+        groups["expansion-routes"] = [
+            ROUTE_INDEX, *trials(routes, "msq/quests"),
+            *paths("data/story/scenes", (qid for _, qid in routes)),
+        ]
+        groups["npcs"].extend(paths(f"{CLIENT}/npcs", ROUTE_NPCS))
+        # Hash the small static manifest. The host checks geometry separately.
+        groups["terrain"] = [TERRAIN_PACKS]
+        groups["bridge"].append(f"{FRONT}/compiled_routes.py")
+        # CFC 8 and the negative check for spawns/1041 are already pinned.
+        groups["banquet"] = [
+            *paths(f"{CLIENT}/quests/scenes", (*BANQUET_BASE, *BANQUET_TRIALS)),
+            *paths(f"{CLIENT}/quests/trial", BANQUET_TRIALS),
+            *client("quests/trial/scenes/66391 spawns/encounters/1041"),
+        ]
     return groups
 
 
@@ -348,7 +399,14 @@ V4_ABSENT = (
     *(f"{CLIENT}/spawns/encounters/{zone}.hp.json" for _, zone in COAST_DUTIES if zone != 1036),
 )
 V5_ABSENT = (*V4_ABSENT, f"{CLIENT}/spawns/401.json")
-ABSENT = V5_ABSENT
+V6_ABSENT = V5_ABSENT
+# 66347 already belongs to playable.json. The dispatcher refuses either override.
+ABSENT = (
+    *V6_ABSENT, f"{CLIENT}/quests/trial/66347.json", f"{CLIENT}/quests/trial/scenes/66347.json",
+    *(f"{CLIENT}/quests/trial/{qid}.json" for qid in BANQUET_BASE),
+    *(f"{CLIENT}/quests/trial/scenes/{qid}.json" for qid in (*BANQUET_BASE, *BANQUET_TRIALS) if qid != 66391),
+    f"{CLIENT}/spawns/encounters/1041.hp.json",
+)
 
 
 class CheckError(ValueError):
@@ -360,6 +418,8 @@ def absent(profile):
         raise CheckError("Unknown input profile")
     if profile == PROFILE:
         return ABSENT
+    if profile == V6:
+        return V6_ABSENT
     if profile == V5:
         return V5_ABSENT
     return V4_ABSENT if profile == V4 else LEGACY_ABSENT
@@ -377,7 +437,7 @@ def validate_name(name):
         if (stem in {"state", "credentials", "accounts", "password", "secret", "secrets"} or
                 re.fullmatch("con|prn|aux|nul|(?:com|lpt)[0-9]", stem)):
             raise CheckError("Unsafe path")
-    if name in HOST_TABLES or name in SAUCER_TABLES or name in (CONTINUATION, CHAIN, ENEMY_BINDINGS):
+    if name in (*HOST_TABLES, *SAUCER_TABLES, *STARTUP_FILES, CONTINUATION, CHAIN, ENEMY_BINDINGS, ARCADE_POINTS):
         return
     if name.startswith(FRONT + "/"):
         if name == FRONT + "/store-web/data.json":
@@ -409,6 +469,7 @@ def inventory(profile=PROFILE):
 
 
 FILES = inventory()
+V6_FILES = inventory(V6)
 V5_FILES = inventory(V5)
 V4_FILES = inventory(V4)
 V3_FILES = inventory(V3)
@@ -419,7 +480,8 @@ V1_FILES = inventory(LEGACY)
 def selection(profile):
     if profile not in PROFILES:
         raise CheckError("Unknown input profile")
-    return {PROFILE: FILES, V5: V5_FILES, V4: V4_FILES, V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
+    return {PROFILE: FILES, V6: V6_FILES, V5: V5_FILES, V4: V4_FILES,
+            V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
 
 
 def check_component(info, directory):

@@ -44,8 +44,9 @@ def cli(args, stdin=b""):
 
 class Paths(unittest.TestCase):
     def test_exact_scope(self):
-        self.assertEqual(len(v.FILES), 994)
-        self.assertEqual(len(v.ABSENT), 56)
+        self.assertEqual(len(v.FILES), 1123)
+        self.assertEqual(len(v.ABSENT), 81)
+        self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
         self.assertEqual(len(v.LEGACY_ABSENT), 45)
         self.assertEqual(len(v.ARTISAN_INTROS), 22)
@@ -67,7 +68,8 @@ class Paths(unittest.TestCase):
         for path in (*v.FILES, *v.ABSENT):
             v.validate_name(path)
             self.assertFalse(Path(path).is_absolute())
-            self.assertIn(Path(path).suffix, (".py", ".json"))
+            if path not in v.STARTUP_FILES:
+                self.assertIn(Path(path).suffix, (".py", ".json"))
 
     def test_malformed_paths(self):
         for name in ("", "../x.json", "C:/x.json", "file://x", "//machine/x.json",
@@ -75,6 +77,7 @@ class Paths(unittest.TestCase):
                      "data/jobs/abc./x.json", "data/jobs/AUX.json", "data/jobs/com1.json",
                      "data/jobs/nul.txt.json", "data/jobs/lPt4.json", "data/jobs/hidden.json:stream.json",
                      "data/jobs/x.py", "data/jobs/x.dll", "data/jobs/*.json", "data/jobs/?.json",
+                     "Play-Trial.ps1", "work/original-client-run/other.ps1", "play-original.ps1",
                      "data/jobs/x\n.json", "data/jobs/xxx\\x.json", "data/jobs/credentials.json",
                      "config/secret.json", "config/travel/other.json", "tools/gold_saucer/other.json",
                      "work/codex/systems/gold-saucer/round25-challenge/other.json",
@@ -294,12 +297,262 @@ class BindingChecks(unittest.TestCase):
                                  ("Quest", qid, role, plan["level"]))
 
     def test_v6_only_adds_5x_proof(self):
-        self.assertEqual(set(v.FILES) - set(v.V5_FILES), {
+        self.assertEqual(set(v.V6_FILES) - set(v.V5_FILES), {
             "work/original-client-run/expansion_scene_proof.py",
             "work/codex/integration/scene-review-5x/clips.json",
             "data/story/scenes/69546.json", "data/story/scenes/69550.json",
         })
-        self.assertEqual(v.ABSENT, v.V5_ABSENT)
+        self.assertEqual(v.V6_ABSENT, v.V5_ABSENT)
+
+    def test_profile_entry_and_contest_gate(self):
+        self.assertEqual({p for p in v.FILES if p.endswith(".ps1")},
+                         {"Play-Original.ps1", f"{v.FRONT}/content_profile.ps1"})
+        launch = self.read("Play-Original.ps1").decode("utf-8-sig")
+        self.assertIn("content_profile.ps1", launch)
+        self.assertLess(launch.index("Get-ProjectContentOverlay"), launch.index("Invoke-WithProjectContent"))
+        self.assertIn(b"content_profiles.py", self.read(f"{v.FRONT}/content_profile.ps1"))
+        profile = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
+        imports = {item.name for node in ast.walk(profile) if isinstance(node, ast.Import)
+                   for item in node.names}
+        self.assertTrue({"arr_profile", "continuation", "local_services", "expansion_quests"} <= imports)
+        values = {node.value for node in ast.walk(profile) if isinstance(node, ast.Constant)}
+        self.assertIn("OF_QB59_CONTEST", values)
+        for name in ("content_profiles", "arr_profile", "local_services", "event_flow",
+                     "scene_flow", "station_flow", "qb_prompt"):
+            self.assertEqual(v.FILES[f"{v.FRONT}/{name}.py"], "bridge")
+        for fixed in ("quest-battles/instance-qb59.json", "quests/scenes/66347.json"):
+            self.assertIn(fixed, values)
+            self.assertIn(self.host_digest(f"{v.CLIENT}/{fixed}"), values)
+        for fixed in ("quests/trial/66347.json", "quests/trial/scenes/66347.json"):
+            self.assertIn(fixed, values)
+            self.assertIn(f"{v.CLIENT}/{fixed}", v.ABSENT)
+
+    def test_contest_sources_and_distinct_placements(self):
+        # All paths here are constants. Never open an entry from 'sources'.
+        base = f"{v.CLIENT}/quest-battles"
+        binding, = self.table(f"{base}/instance-qb59.json")["battles"]
+        battle = self.table(f"{base}/59.json")
+        layout = self.table(f"{base}/e27-3/qb-59.json")
+        enemies = self.table(f"{base}/blk-qb-enemies/enemy-bindings.json")["rows"]
+        main = self.table("data/story/msq/quests/66347.json")
+        script = self.table("data/story/scenes/66347.json")
+        scenes = self.table(f"{v.CLIENT}/quests/scenes/66347.json")
+        self.assertEqual((main["id"], script["questId"], scenes["questId"]), (66347,)*3)
+        self.assertEqual((main["nativeId"], script["nativeId"]), (scenes["nativeId"],)*2)
+        self.assertEqual([r["id"] for r in main["requirements"]["previousQuests"]], [66346])
+        self.assertEqual((binding["questBattleId"], battle["questBattleId"], layout["questBattleId"],
+                          script["defines"]["QUESTBATTLE0"]["value"]), (59,)*4)
+        self.assertEqual((binding["questId"], binding["territoryTypeId"], binding["hostTerritoryId"],
+                          binding["cfc"], binding["levelSync"]), (66347, 307, 135, 354, 34))
+        self.assertEqual((binding["promptSeq"], binding["battleSeq"], binding["promptScene"]), (1, 1, 2))
+        self.assertEqual(scenes["sequences"], [0, 1, 255])
+        prompt, = [r for r in scenes["interactions"] if r.get("startsQuestBattle")]
+        self.assertEqual((prompt["actor"]["id"], prompt["headScene"], prompt["startsQuestBattle"]["questBattleId"]),
+                         (1006265, 2, 59))
+        self.assertIsNone(battle["resultSequence"])  # No automatic victory from the prompt.
+        report, = [r for r in scenes["interactions"] if r["sequence"] == 255]
+        self.assertEqual((report["actor"]["id"], report["headScene"]), (1006266, 5))
+        observed = [r for r in enemies if r["questBattleId"] == 59 and r["role"] == "enemy"]
+        self.assertCountEqual([row["levelRow"] for row in binding["enemies"]],
+                              [4295469, 4295470, 4295472, 4295473])
+        fields = ("levelRow", "bnpcBaseId", "bnpcNameId", "name", "status", "matchLevel")
+        self.assertCountEqual([tuple(r[k] for k in fields) for r in binding["enemies"]],
+                              [tuple(r[k] for k in fields) for r in observed])
+        self.assertCountEqual([(r["levelRow"], r["position"]) for r in binding["enemies"]],
+                              [(r["levelRow"], r["position"]) for r in layout["enemies"]])
+
+    def test_banquet_sources(self):
+        self.assertEqual((len(v.BANQUET_BASE), len(v.BANQUET_TRIALS)), (7, 9))
+        profile = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
+        progression, = [ast.literal_eval(n.value) for n in profile.body if isinstance(n, ast.Assign)
+                        and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "BANQUET"]
+        self.assertEqual(tuple(q for q, kind in progression if kind == "base"), v.BANQUET_BASE)
+        self.assertEqual(tuple(q for q, kind in progression if kind in ("trial", "trial-scene")), v.BANQUET_TRIALS)
+        self.assertEqual([q for q, kind in progression if kind == "trial-scene"], [66391])
+        self.assertEqual(len(progression), 16)
+        quests = f"{v.CLIENT}/quests"
+        base = self.table(f"{quests}/playable.json")["quests"]
+        previous = 66347
+        for qid, kind in progression:
+            trial = f"{quests}/trial/{qid}.json"
+            scene = f"{quests}/trial/scenes/{qid}.json"
+            self.assertEqual(self.table(f"{quests}/scenes/{qid}.json")["questId"], qid)
+            definitions = [q for q in base if q["questId"] == qid]
+            if qid in v.BANQUET_TRIALS:
+                self.assertFalse(definitions)
+                quest = self.table(trial)
+                self.assertEqual(quest["questId"], qid)
+            else:
+                self.assertIn(trial, v.ABSENT)
+                quest, = definitions
+            req = quest["requirements"]
+            self.assertEqual((req["previous"], req["previousJoin"]), ([previous], "all"))
+            duties = [(s["seq"], s["dutyClearCfcId"]) for s in quest["steps"] if s.get("dutyClearCfcId")]
+            self.assertEqual(duties, [(3, 8)] if qid == 66368 else [])
+            self.assertEqual(quest["sceneMapFile"], scene if kind == "trial-scene" else f"scenes/{qid}.json")
+            previous = qid
+            if qid == 66391:
+                self.assertEqual(self.table(scene)["questId"], qid)
+            else:
+                self.assertIn(scene, v.ABSENT)
+        duty = self.table(f"{v.CLIENT}/duties/cfc-8.json")["duty"]
+        field = self.table(f"{v.CLIENT}/spawns/encounters/1041.json")["territory"]
+        self.assertEqual((duty["cfc"], duty["territoryType"], duty["unlock"]["msqQuest"]["id"]), (8, 1041, 66368))
+        self.assertEqual((field["territoryType"], field["bg"]), (1041, duty["bg"]))
+        self.assertIn(f"{v.CLIENT}/spawns/1041.json", v.ABSENT)
+        self.assertIn(f"{v.CLIENT}/spawns/encounters/1041.hp.json", v.ABSENT)
+
+    def test_chapter_selections(self):
+        # Check both sets without executing a selector or changing the environment.
+        profile = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
+        names = {n.targets[0].id: ast.literal_eval(n.value) for n in profile.body
+                 if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                 and n.targets[0].id in ("CONTENT", "CHAPTER_PROFILES")}
+        self.assertEqual(names["CONTENT"], "OF_CONTENT_PROFILE")
+        self.assertEqual(names["CHAPTER_PROFILES"], ("chapters", "chapters-scenes"))
+        self.assertIn(b"OF_CONTENT_PROFILE", self.read(f"{v.FRONT}/content_profile.ps1"))
+        select, = [n for n in profile.body if isinstance(n, ast.FunctionDef) and n.name == "_chapters"]
+        self.assertIn("chapters-scenes", {n.value for n in ast.walk(select) if isinstance(n, ast.Constant)})
+        self.assertTrue({"ALLOWED", "QUESTS", "SWITCH"} <= {n.attr for n in ast.walk(select)
+                                                             if isinstance(n, ast.Attribute)})
+        legacy = {q for _, q in v.EXPANSION_TRIALS}
+        routes = self.table(v.ROUTE_INDEX)["quests"]
+        self.assertFalse(legacy.intersection(q["questId"] for q in routes))
+        # Overlay ownership and a final fade-out are independent reasons
+        # to keep a route behind the same scene proof switch.
+        overlays = {q["questId"] for q in routes if q["requiresSceneProof"] is True}
+        plain = [q for q in routes if q["requiresSceneProof"] is False]
+        self.assertEqual((len(plain), sum(len(q["steps"]) for q in plain)), (15, 55))
+        self.assertEqual(overlays, {67984, 67988, 69298, 70287})
+        fades = {q["questId"] for q in routes if q["terminalFadeSites"]}
+        self.assertEqual((len(fades), sum(len(q["terminalFadeSites"]) for q in routes)), (17, 24))
+        self.assertEqual(fades & overlays, {67988, 70287})
+        gated = fades | overlays
+        self.assertEqual(gated, {q for ids in v.ROUTE_LANES.values() for q in ids})
+        for mode, counts in zip(names["CHAPTER_PROFILES"], [(14, 0, 0), (16, 19, 65)], strict=True):
+            proof = mode == "chapters-scenes"
+            older = legacy if proof else legacy.difference(v.SCENE_PROOF_IDS)
+            newer = [q for q in routes if proof or q["questId"] not in gated]
+            self.assertEqual((len(older), len(newer), sum(len(q["steps"]) for q in newer)), counts)
+
+    def test_route_scene_gate(self):
+        loader = ast.parse(self.read(f"{v.FRONT}/compiled_routes.py"))
+        proof, = [ast.literal_eval(n.value) for n in loader.body if isinstance(n, ast.Assign)
+                  and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "PROOF"]
+        self.assertEqual(proof, "OF_EXPANSION_SCENE_PROOF")
+        functions = {n.name: n for n in loader.body if isinstance(n, ast.FunctionDef)}
+        check = functions["_requires_proof"]
+        self.assertTrue({"requiresSceneProof", "terminalFadeSites"} <=
+                        {n.value for n in ast.walk(check) if isinstance(n, ast.Constant)})
+        result, = [n.value for n in check.body if isinstance(n, ast.Return)]
+        self.assertIsInstance(result, ast.BoolOp)
+        self.assertIsInstance(result.op, ast.Or)
+        for name in ("_groups", "enabled"):
+            self.assertIn("_requires_proof", {n.func.id for n in ast.walk(functions[name])
+                                               if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)})
+        for name in ("identifiers", "enabled"):
+            self.assertIn("PROOF", {n.id for n in ast.walk(functions[name]) if isinstance(n, ast.Name)})
+
+    def test_route_bundle(self):
+        catalog = self.table(v.ROUTE_INDEX)
+        loader = ast.parse(self.read(f"{v.FRONT}/compiled_routes.py"))
+        expected, = [ast.literal_eval(n.value) for n in loader.body if isinstance(n, ast.Assign)
+                     and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "MANIFEST_SHA256"]
+        self.assertEqual(expected, self.host_digest(v.ROUTE_INDEX))
+        self.assertEqual(expected, "0ff0902f76b6546d6ff4359707a718ce404fae55e9d9d475670acb16ac4c0119")
+        routes = [(lane, qid) for lane, ids in v.ROUTE_LANES.items() for qid in ids]
+        self.assertEqual((catalog["schema"], len(routes), len({q for _, q in routes})), (1, 19, 19))
+        self.assertCountEqual([(r["lane"], r["questId"]) for r in catalog["quests"]], routes)
+        self.assertFalse(set(v.ROUTE_NPCS).intersection(v.NPC_ZONES))
+        indexed = {r["questId"]: r for r in catalog["quests"]}
+        actors = {zone: self.table(f"{v.CLIENT}/npcs/{zone}.json")["npcs"]
+                  for zone in (*v.ROUTE_NPCS, 129, 628, 635, 962, 963)}
+        zones = set()
+        # Iterate only the fixed reviewed list even after checking the index.
+        for lane, qid in routes:
+            folder = f"{v.CLIENT}/quests/{lane}"
+            main = self.table(f"data/story/msq/quests/{qid}.json")
+            definition = self.table(f"{folder}/{qid}.json")
+            dispatch = self.table(f"{folder}/scenes/{qid}.json")
+            script = self.table(f"data/story/scenes/{qid}.json")
+            self.assertEqual(main["id"], qid)
+            for source in (definition, dispatch, script):
+                self.assertEqual((source["questId"], source["nativeId"]), (qid, main["nativeId"]))
+            route = indexed[qid]
+            self.assertEqual(route["sourceSha256"], self.host_digest(
+                f"{folder}/{qid}.json", f"{folder}/scenes/{qid}.json", f"data/story/msq/quests/{qid}.json"))
+            self.assertEqual(route["storySceneSha256"], self.host_digest(f"data/story/scenes/{qid}.json"))
+            self.assertEqual(route["previous"], [p["id"] for p in main["requirements"]["previousQuests"]])
+            self.assertEqual([s["seq"] for s in route["steps"]], dispatch["sequences"])
+            self.assertIs(route["requiresSceneProof"], any("original" in s for s in route["steps"]))
+            sites = route["terminalFadeSites"]
+            self.assertIsInstance(sites, list)
+            for site in sites:
+                self.assertEqual(set(site), {"seq", "scene", "i"})
+                self.assertTrue(all(type(value) is int and value >= 0 for value in site.values()))
+            # Independently reconstruct the last fade of each interaction in
+            # playback order. A later FadeIn in the same click clears the site.
+            scripts = {s["scene"]: s["steps"] for s in script["scenes"]}
+            self.assertEqual(len(scripts), len(script["scenes"]))
+            observed = []
+            zones.update(s["territory"] for s in route["steps"])
+            for step in route["steps"]:
+                fades = [(scene, i, call) for scene in step["scenes"] for i, call in enumerate(scripts[scene])
+                         if call["method"] in ("FadeOut", "FadeIn") or call.get("kind") == "fade"]
+                for scene, i, call in fades:
+                    self.assertIn(call["method"], ("FadeOut", "FadeIn"))
+                    self.assertEqual((call["kind"], call["i"], call.get("condition")), ("fade", i, None))
+                if fades and fades[-1][2]["method"] == "FadeOut":
+                    scene, index, _ = fades[-1]
+                    observed.append({"seq": step["seq"], "scene": scene, "i": index})
+                npc, = [n for n in actors[step["territory"]] if n["instanceId"] == step["instance"]]
+                self.assertEqual(npc["enpcBaseId"], step["npc"])
+                self.assertLess(math.dist(npc["position"], step["position"]), 0.02)
+                self.assertIn(qid, [h.get("questId") for h in npc["handlers"] if h["kind"] == "Quest"])
+            self.assertEqual(sites, observed, qid)
+        self.assertEqual(zones, set(actors))
+        self.assertEqual(zones - set(v.NPC_ZONES), set(v.ROUTE_NPCS))
+        for zone in v.ROUTE_NPCS:
+            self.assertEqual(self.table(f"{v.CLIENT}/npcs/{zone}.json")["territory"], zone)
+
+    def test_late_cross_zone_scene_proof(self):
+        routes = {q["questId"]: q for q in self.table(v.ROUTE_INDEX)["quests"]}
+        for qid, expected in (
+                (69298, [(0, 621, [0, 1], []), (255, 844, [2, 3], [2233])]),
+                (70287, [(0, 963, [0, 1], []), (1, 962, [2, 3], []), (255, 962, [4, 5, 6], [3180])])):
+            rows = routes[qid]["steps"]
+            self.assertEqual([(r["seq"], r["territory"], r["scenes"], r.get("clipIds", [])) for r in rows],
+                             expected)
+            raw = self.table(f"data/story/scenes/{qid}.json")
+            scripts = {s["scene"]: s["steps"] for s in raw["scenes"]}
+            for row in rows[1:]:
+                original, overlay = row["original"], row["interaction"]
+                for key in ("seq", "npc", "instance", "territory", "position", "op"):
+                    self.assertEqual(row[key], original[key])
+                self.assertEqual([s["scene"] for s in overlay["scenes"]], row["scenes"])
+                self.assertEqual(overlay["playPlan"], row["playPlan"])
+                self.assertEqual([c for n in row["scenes"] for call in scripts[n]
+                                  if call["method"] == "PlayCutScene" for c in call["cutsceneIds"]], row["clipIds"])
+                self.assertEqual([s["scene"] for s in overlay["scenes"] if s["reward"]],
+                                 [row["scenes"][-1]] if row["op"] == "complete" else [])
+
+    def test_terrain_manifest(self):
+        # Geometry is kept outside this profile. Check declared identities,
+        # never traverse to data based on a path embedded in the manifest.
+        catalog = self.table(v.TERRAIN_PACKS)
+        self.assertEqual(self.host_digest(v.TERRAIN_PACKS),
+                         "8cc06ffb87d7f9ea52768aaf4577ca03beffe990a5de565f179bc4d0018c4a9d")
+        self.assertEqual(catalog["schema"], 1)
+        rows = catalog["packs"]
+        self.assertEqual(len(rows), 27)
+        self.assertEqual(len({r["territoryId"] for r in rows}), len(rows))
+        for entry in rows:
+            self.assertGreater(entry["territoryId"], 0)
+            self.assertRegex(entry["bgName"], r"^[a-z0-9]+\Z")
+            for key in ("marker", "collision"):
+                self.assertRegex(entry[key + "Sha256"], r"^[a-fA-F0-9]{64}\Z")
+                self.assertGreater(entry[key + "Bytes"], 0)
+        self.assertFalse(any(p.startswith("work/codex/cache/") for p in v.FILES))
 
     def test_field_trial_sources(self):
         field = ast.parse(self.read(f"{v.FRONT}/expansion_fields.py"))
@@ -611,6 +864,17 @@ class BindingChecks(unittest.TestCase):
             self.assertEqual(desk["enpcBaseId"], npc)
             self.assertIn(handler, [h["handlerId"] for h in desk["handlers"] if h["kind"] == "TripleTriad"])
         challenge = self.table("work/codex/systems/gold-saucer/round25-challenge/verified.json")
+        main = self.table(v.ARCADE_POINTS)
+        self.assertEqual(self.host_digest(v.ARCADE_POINTS),
+                         "d612d04d7d007bab74a3b5a89956505023fd569f6d85b636e4aa05934211b6d7")
+        stations = main["catalog"]["machines"]
+        self.assertEqual(len(stations), 4)
+        main_ids = [(row["object"], place) for row in stations.values() for place in row["placements"]]
+        self.assertEqual(len(set(main_ids)), 8)
+        # The same document also has a non-machine NPC on a different layer.
+        self.assertCountEqual(main_ids, [(p["object"], p["instance"]) for p in main["points"]
+                                        if p["kind"] == 45 and p["file"] == "planmap"
+                                        and p["layer"] == 105800 and p["include"] == 97642])
         machines, points = challenge["machines"], challenge["points"]
         self.assertEqual((len(machines), len(points)), (2, 4))
         self.assertCountEqual(
@@ -618,6 +882,48 @@ class BindingChecks(unittest.TestCase):
             [(p["object"], p["placement"], p["zone"]) for p in points],
         )
 
+    def test_saucer_route_dependencies(self):
+        doc = self.table(v.SAUCER_ROUTES)
+        front = ast.parse(self.read(f"{v.FRONT}/event_flow.py"))
+        desks_fn, = [n for n in front.body if isinstance(n, ast.FunctionDef) and n.name == "_saucer_desks"]
+        self.assertIn(self.host_digest(v.SAUCER_ROUTES),
+                      {n.value for n in ast.walk(desks_fn) if isinstance(n, ast.Constant)})
+        self.assertCountEqual([r["row"] for r in doc["routes"]], range(131177, 131185))
+        # Read only our fixed zone list. The return keeper supplements the
+        # existing 388 table. A new native keeper would need revalidation.
+        desks = {z: self.table(f"{v.CLIENT}/npcs/{z}.json")["npcs"] for z in (128, 130, 132, 144, 388)}
+        desks[388].append(doc["keeper"])
+        self.assertTrue({144, 388} <= {r["territoryId"] for r in self.table(v.TERRAIN_PACKS)["packs"]})
+        warps = self.table(f"{v.CLIENT}/travel/warps.json")["warps"]
+        pairs = {(r["territory"], r["dest"]) for r in doc["routes"]}
+        self.assertEqual(len(pairs), 8)
+        self.assertEqual(pairs, {(dest, source) for source, dest in pairs})
+        for route in doc["routes"]:
+            npc, = [n for n in desks[route["territory"]] if n["instanceId"] == route["instance"]]
+            self.assertEqual((npc["enpcBaseId"], npc["position"]), (route["base"], route["position"]))
+            handler, = [h for h in npc["handlers"] if h["kind"] == "Warp" and h["handlerId"] == route["row"]]
+            self.assertEqual(handler["condition"], dict(row=route["condition"], gil=route["fee"],
+                                                        requiredQuests=route["required"], classLevel=0))
+            warp, = [w for w in warps if w["warpRow"] == route["row"]]
+            self.assertEqual((warp["destTerritory"], warp["popRange"], warp["warpCondition"]),
+                             (route["dest"], route["pop"], route["condition"]))
+
+    def test_three_optional_entry_bindings(self):
+        # The three entries reuse the parent job/reward catalogs in all profiles.
+        quests = self.table(f"{v.JOBS}/job-quests.json")
+        rewards = self.table(f"{v.JOBS}/quest-rewards.json")["questRewards"]
+        for job, previous, quest, weapon, stone in (
+                ("MCH", 67645, 67232, 10462, 8574), ("DRK", 67646, 67589, 10400, 8839),
+                ("AST", 67659, 67548, 10524, 8840)):
+            row, = [r for r in quests["jobQuests"] if r["questId"] == quest]
+            entry, = [r for r in quests["jobQuestIndex"] if r["questId"] == quest]
+            payment, = [r for r in rewards if r["questId"] == quest]
+            self.assertEqual((row["targetJobId"], row["requiredLevel"], row["requiredClassQuestId"]),
+                             (job, 50, previous))
+            self.assertEqual((entry["jobId"], entry["startingLevel"], entry["soulCrystalItemId"]),
+                             (job, 30, stone))
+            for item in (f"item.{weapon}", f"soul.{stone}"):
+                self.assertEqual([r["quantity"] for r in payment["fixed"] if r["itemKey"] == item], [1])
 
     def test_chapter_index_and_coast_boundary(self):
         path = f"{v.INTEGRATION}/chapters/index.json"
@@ -916,24 +1222,32 @@ class BindingChecks(unittest.TestCase):
 
 
 class Index(unittest.TestCase):
-    def test_v5_never_probes_v6_inputs(self):
-        # Seal of the path/group map and negative probes from the released v5.
+    def test_legacy_snapshots_never_visit_newer_files(self):
+        # Seals of path/group maps and negative probes before adding new inputs.
         # This excludes volatile file contents, which the archived index pins.
         self.assertEqual(v.token(dict(profile=v.V5, files=v.V5_FILES, absent=v.V5_ABSENT)),
                          "cde5f4ce2c788be636da356d5fd3103bfbf6aa30846bbaf8aa7f8fa8d2c20108")
+        self.assertEqual(v.token(dict(profile=v.V6, files=v.V6_FILES, absent=v.V6_ABSENT)),
+                         "d442c64609e53ba5c9038cf04d685c26793d5ab8a53a951f2e5715c41ddf2f8e")
+        for profile in (v.V5, v.V6):
+            with self.subTest(profile=profile):
+                self.check_legacy_probes(profile)
+
+    def check_legacy_probes(self, profile):
+        files, probes = v.selection(profile), v.absent(profile)
         inspect = v.inspect
         visited = set()
 
         def guard(name, probe=False):
-            self.assertIn(name, v.V5_ABSENT if probe else v.V5_FILES)
+            self.assertIn(name, probes if probe else files)
             visited.add(name)
             return inspect(name, probe)
 
         with patch.object(v, "inspect", side_effect=guard):
-            snap = v.snapshot(profile=v.V5)
-        self.assertEqual(visited, set(v.V5_FILES).union(v.V5_ABSENT))
-        self.assertEqual(set(snap["files"]), set(v.V5_FILES))
-        self.assertFalse(visited.intersection(set(v.FILES) - set(v.V5_FILES)))
+            snap = v.snapshot(profile=profile)
+        self.assertEqual(visited, set(files).union(probes))
+        self.assertEqual(set(snap["files"]), set(files))
+        self.assertFalse(visited.intersection(set(v.FILES) - set(files)))
 
     def test_legacy_profile_is_explicit_and_separate(self):
         self.assertEqual(len(v.V1_FILES), 584)
@@ -941,20 +1255,22 @@ class Index(unittest.TestCase):
         self.assertEqual(len(v.V3_FILES), 713)
         self.assertEqual(len(v.V4_FILES), 974)
         self.assertEqual(len(v.V5_FILES), 990)
+        self.assertEqual(len(v.V6_FILES), 994)
         self.assertLess(v.V1_FILES.items(), v.V2_FILES.items())
         self.assertLess(v.V2_FILES.items(), v.V3_FILES.items())
         self.assertLess(v.V3_FILES.items(), v.V4_FILES.items())
         self.assertLess(v.V4_FILES.items(), v.V5_FILES.items())
-        self.assertLess(v.V5_FILES.items(), v.FILES.items())
+        self.assertLess(v.V5_FILES.items(), v.V6_FILES.items())
+        self.assertLess(v.V6_FILES.items(), v.FILES.items())
         with self.assertRaises(v.CheckError):
             v.selection("not-an-index")
         for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES),
-                               (v.V4, v.V4_FILES), (v.V5, v.V5_FILES)):
+                               (v.V4, v.V4_FILES), (v.V5, v.V5_FILES), (v.V6, v.V6_FILES)):
             code, data, err = cli(["--profile", profile, "--index"])
             self.assertEqual((code, err), (0, ""))
             doc = json.loads(data)
             self.assertEqual(set(doc["files"]), set(files))
-            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT}
+            pins = {v.V4: v.V4_ABSENT, v.V5: v.V5_ABSENT, v.V6: v.V6_ABSENT}
             self.assertEqual(doc["absent"], list(pins.get(profile, v.LEGACY_ABSENT)))
             self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
             with self.assertRaises(v.CheckError):

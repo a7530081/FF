@@ -16,6 +16,7 @@ FRONT = ROOT / "work/original-client-run"
 sys.path[:0] = [str(ROOT / "tools/suite"), str(FRONT), str(Path(__file__).resolve().parent)]
 sys.path.insert(0, str(Path(__file__).resolve().parent / "arr-continuation"))
 import continuation
+import content_profiles
 import run
 import arr_profile
 import local_services
@@ -74,7 +75,17 @@ INTERACTIONS = {
     "actions-first": (dict(OF_QUEST_VARS_COMPLETE="first", OF_QUEST_EMOTE="1"), (67125, 67122)),
     "actions-neither": (dict(OF_QUEST_VARS_SEED="off"), (67125,)),
 }
-NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS)
+# These scenarios exercise the public resolver rather than constructing flags manually.
+COMPILED = (67984,67985,67988,67990,67992,67998,68007,68053,68057,68063,
+            68067,68075,68077,68081,68877,69298,69937,70287,70416)
+# All 19 compiled trials need a projected sequence or an unconfirmed screen exit.
+PROOF = frozenset((*COMPILED,69546,69550))
+MIGRATED = {city + "-" + phase: (city + "-" + phase, None)
+            for city in continuation.CITIES for phase in ("contest", "banquet")}
+MIGRATED.update({mode: (None, mode) for mode in content_profiles.CHAPTER_PROFILES})
+MIGRATED.update({city + "-all-routes": (city + "-banquet", "chapters-scenes")
+                 for city in continuation.CITIES})
+NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN, *INTERACTIONS, *MIGRATED)
 
 
 def csv(ids):
@@ -84,6 +95,14 @@ def csv(ids):
 def settings(name):
     if name == "disabled":
         return {}
+    if name in MIGRATED:
+        city, chapters = MIGRATED[name]
+        selection = {local_services.SELECTOR: "systems"}
+        if city:
+            selection[content_profiles.SELECTOR] = city
+        if chapters:
+            selection[content_profiles.CONTENT] = chapters
+        return {**selection, **content_profiles.resolve(selection)}
     if name in INTERACTIONS:
         return dict(OF_LOCAL_SERVICES="systems", OF_E27_EXPANSION_NPCS="1",
                     OF_EXPANSION_QUEST_TRIAL="67125,67122,67129,67121,67128,69546,69550", **INTERACTIONS[name][0])
@@ -141,17 +160,20 @@ def validate(name, result):
                 and row["soulCrystalItemId"] > 0, "missing job evidence " + job)
         if job in ("DRK", "MCH", "AST"):
             require(row["requiredLevel"] == 50 and row["startingLevel"] == 30, "job level mixup " + job)
-    system_mode = name == "systems" or name in STACKED or name in DELIVERY or name in JOB_TRIALS or name in TERRAIN or name in INTERACTIONS
+    system_mode = name == "systems" or name in STACKED or name in DELIVERY or name in JOB_TRIALS or name in TERRAIN or name in INTERACTIONS or name in MIGRATED
     expected_switches = list(local_services.SYSTEMS) if system_mode else []
     require(result["serviceProfile"] == expected_switches, "service profile drift")
-    require(result["terrain398"] == (name in ("combined", "field-authorized")), "unrequested or missing field 398")
-    coast = name.split("+")[-1] in continuation.CORE
+    city, chapters = MIGRATED.get(name, (None, None))
+    require(result["terrain398"] == (bool(chapters) or name in ("combined", "field-authorized")), "unrequested or missing field 398")
+    require(result["contest"] is bool(city), "contest gate did not match profile")
+    coast = bool(city) or name.split("+")[-1] in continuation.CORE
+    banquet = bool(city and city.endswith("-banquet"))
     fields = {b["cfc"]: b for b in result["battlefields"]}
     require(len(fields) == len(result["battlefields"]), "duplicate field")
     if name == "disabled":
         require(not fields, "unexpected duty maps")
     else:
-        required_fields = {1, 2, 3, 4, 56} | ({6} if coast else set())
+        required_fields = {1, 2, 3, 4, 56} | ({6} if coast else set()) | ({8} if banquet else set())
         require(set(fields) == required_fields, "real field membership")
         # Check the serialized, materialized templates. Flags alone do not verify a data file,
         # the floor adjustment, original placement HP or an attached cast schedule.
@@ -159,6 +181,11 @@ def validate(name, result):
                      4: (100,3,0,5869), 56: (3,1,0,12800)} if system_mode else
                     {1: (72,0,0,570), 2: (78,0,0,340), 3: (65,0,0,370),
                      4: (100,0,0,5869), 56: (3,0,0,420)})
+        if banquet:
+            bray = fields.get(8, {})
+            expected[8] = (80,66,0,31845)
+            require(bray.get("territory") == 1041 and
+                    [f["site"] for f in bray.get("finals", ())] == [3977791], "unverified Brayflox")
         if coast:
             expected[6] = (89,58,2,13204) if system_mode else (89,0,0,710)
         for cfc, (placements, overrides, kits, hp) in expected.items():
@@ -171,7 +198,7 @@ def validate(name, result):
                 site = 4126276 if cfc == 56 else 3632938
                 require([site] == [f["site"] for f in field.get("finals", ())], "alternate credited as final")
     if name != "disabled":
-        require(state["dutyDefinitions"] == (7 if coast else 6), "unexpected duty registrations")
+        require(state["dutyDefinitions"] == (8 if banquet else 7 if coast else 6), "unexpected duty registrations")
     if name == "combined" or system_mode:
         require(all(checks[key]["accepted"] is True for key in ("flight", "flight-quest-only", "flight-field"))
                 and checks["flight-unknown"]["reason"] == "flight-unknown"
@@ -189,6 +216,8 @@ def validate(name, result):
         require(set(service_queries._ACTIVITIES) == {r.removesuffix("-op") for r in state["activities"]},
                 "activity query topic drift")
         require(all(type(state[k]) is bool for k in service_queries._MODULES), "service field type drift")
+        require(checks["progress"]["entries"] == (["AST", "DRK", "MCH"] if name == "combined" else []),
+                "optional entry status or order")
         require(set(checks["progress"]["keys"]) == set(service_queries._PROGRESS) and
                 checks["progress-player"]["reason"] == "service-invalid-query", "invalid progress projection")
         for topic, route in service_queries._ROUTES.items():
@@ -229,6 +258,18 @@ def validate(name, result):
         if name in STACKED:
             extra = set(map(int, settings(name)["OF_QUEST_TRIAL"].split(",")))
             require(set(result["requested"]) == extra, "stacked city selection")
+        selections = set()
+        if name in MIGRATED:
+            if chapters:
+                selections.update(EXPANSION + COMPILED)
+                if chapters == "chapters":
+                    selections.difference_update(PROOF)
+                extra.update(selections)
+            if city:
+                trial = {int(s) for s in settings(name)["OF_QUEST_TRIAL"].split(",")}
+                require(set(result["requested"]) == trial, "city trial selection")
+                extra.update(trial)
+            require(result["chapterRegistered"] == 143 + len(extra), "combined route count")
         approved = set(DELIVERY[name]) if name in ("delivery-one", "delivery-all") else set()
         trial_ids = set(state["trialIds"])
         require(trial_ids == set(ARTISAN_INTROS) | extra | approved, "trial identity and admission")
@@ -237,7 +278,8 @@ def validate(name, result):
         if system_mode:
             requested = set(TERRAIN[name][3]) if name in TERRAIN else (
                 set(INTERACTIONS[name][1]) if name in INTERACTIONS else set())
-            require(trial_ids.intersection(EXPANSION + UNLOCK) == requested, "trial leaked into service preset")
+            require(trial_ids.intersection(EXPANSION + COMPILED + UNLOCK) == requested | selections,
+                    "trial leaked into service preset")
     elif name == "disabled":
         for key in ("duty", "difficultyChecks", "expansionDutyChecks", "estate", "saucer", "repair", "gathering", "crafting", "soulChange", "store", "market", "mail"):
             require(state[key] is False, "default service unexpectedly live " + key)

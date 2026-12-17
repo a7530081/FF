@@ -78,14 +78,20 @@ def check_front(plan):
                 for job in (3, 26):
                     role = SimpleNamespace(job_id=job, level=30, completed={66346}, active={})
                     require(not event_flow._available(selected, role, 66347), "quest unexpectedly offered")
-        # Negative control: removing only this one requirement on a throwaway object
-        # demonstrates the barrier. No completion, activity, client, or server runs.
+        # A modified capability list cannot stand in for the reviewed scene mapping.
         control = deepcopy(plan)
         control["capabilities"].remove("quest-battle")
         altered = event_flow.QuestPlans({"quests": [control]})
-        require(event_flow._available(altered, role, 66347), "unrelated offer barrier")
-        for role.level, role.completed in ((29, {66346}), (30, set())):
-            require(not event_flow._available(altered, role, 66347), "missing regular prerequisites")
+        require(not event_flow._available(altered, role, 66347), "missing capability bypass")
+        with patch.dict(os.environ, {"OF_QB59_CONTEST": "1"}):
+            require(not event_flow._available(selected, role, 66347), "missing scene docs bypass")
+            selected.scene_docs = event_flow.sf.SceneDocs(CLIENT / "quests/scenes")
+            require(qb_prompt.quest_served(66347), "contest binding unavailable")
+            for job in (3, 26):
+                role = SimpleNamespace(job_id=job, level=30, completed={66346}, active={})
+                require(event_flow._available(selected, role, 66347), "verified offer missing")
+                for role.level, role.completed in ((29, {66346}), (30, set())):
+                    require(not event_flow._available(selected, role, 66347), "missing regular prerequisites")
 
 
 def main():
@@ -151,7 +157,7 @@ def main():
         else:
             raise AssertionError("bad fixture accepted")
     check_front(plan)
-    print(f"QB59 CONTEST-OPEN positions=4/4 mutations={rejected}/8 offers=0/8 battle=0 award=0")
+    print(f"QB59 CONTEST positions=4/4 mutations={rejected}/8 default=0/8 enabled=2/2 battle=0 award=0")
 
 
 if __name__ == "__main__":

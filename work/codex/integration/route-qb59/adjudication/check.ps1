@@ -3,7 +3,7 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../../..'))
-$scratch = Join-Path $PSScriptRoot '.scratch'
+$scratch = Join-Path $root ('work/e27/suite/results/qb59-adjudication-' + [Guid]::NewGuid().ToString('N'))
 $dotnetRoot = Join-Path $root 'work/engine_route/dotnet'
 $tool = Join-Path $dotnetRoot 'dotnet.exe'
 $project = Join-Path $PSScriptRoot 'Adjudication.Checks.csproj'

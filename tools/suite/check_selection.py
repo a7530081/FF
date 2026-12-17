@@ -405,6 +405,14 @@ for file in ('work/original-client-run/content_profiles.py', 'work/original-clie
 for file in ('src/Reimagined.Runs/ExpansionQuestTrials.cs', 'work/codex/integration/scene-review-5x/clips.json'):
     assert {'services', 'Quests', 'py:test_expansion_fields.py', 'py:test_expansion_scene_proof.py'} <= impact_for(file)[0]
 
+for file in ('src/Reimagined.Runs/ExpansionQuestTrials.Compiled.cs',
+             'data/original-client/quests/expansion-routes.json', 'work/original-client-run/compiled_routes.py'):
+    selected, details = impact_for(file)
+    assert not details['fallback'] and {'py:test_compiled_routes.py', 'services', 'Quests'} <= selected, file
+for file in ('src/Reimagined.Runs/QuestContest.cs', 'data/original-client/quest-battles/instance-qb59.json'):
+    selected, details = impact_for(file)
+    assert not details['fallback'] and {'py:test_qb59_contest.py', 'py:test_content_profiles.py', 'ArrCities'} <= selected, file
+
 # Multiple changed scripts share a single import index. Follow transitive and
 # cyclic imports but never execute unreviewed tests (even if the map says so).
 with patch.object(run, 'front_imports', return_value={

@@ -13,8 +13,9 @@ internal sealed partial class SaucerGamesActivity
     private sealed record Station(int Territory, int Placement, int BaseId, Vector3 Point, int? Table, int? Machine)
     {
         // Local tolerance, not a claim about the client interaction radius.
-        internal bool Near(RoomWarpState here) => here.Territory == Territory &&
-            Vector3.DistanceSquared(here.Feet, Point) <= 4f * 4f;
+        internal bool Near(RoomWarpState here) => Near(here.Territory, here.Feet);
+        internal bool Near(int territory, Vector3 feet) => territory == Territory &&
+            Vector3.DistanceSquared(feet, Point) <= 4f * 4f;
         internal object Describe() => new { placement = Placement, baseId = BaseId, table = Table, machine = Machine };
     }
 

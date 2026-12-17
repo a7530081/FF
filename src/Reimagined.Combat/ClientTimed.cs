@@ -121,6 +121,7 @@ public sealed partial class CombatWorld
             ? actor.Position.Distance(e.Position) <= 25 && geometry.HasLineOfSight(actor.Position, e.Position)
             : CanReachSpellTarget(actor, ability, e.Position);
         var pool = enemies.Values.Where(e => e.Definition.Id != excluded && e.Attackable && e.Health > 0 && e.Enmity.Count > 0 &&
+                                             AllowedObjective(actor, e.Definition.Id) &&
                                              !ClientTargetBlocked(actor, e.Definition.Id) && Reach(e)).ToList();
         return pool.FirstOrDefault(e => e.Definition.Id == actor.TargetId)
             ?? pool.OrderByDescending(e => e.Health).ThenBy(e => e.Definition.Id, StringComparer.Ordinal).FirstOrDefault();

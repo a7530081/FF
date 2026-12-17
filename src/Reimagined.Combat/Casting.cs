@@ -8,6 +8,8 @@ public sealed partial class CombatWorld
         CombatPoint? destination, bool manual, Action? prepareHardcast = null)
     {
         if (actor.Health <= 0) return new(false, "actor-downed");
+        if (autoDeciding && targetId != null && !AllowedObjective(actor, targetId) && enemies.ContainsKey(targetId))
+            return new(false, "objective-target-required");
         if (Incapacitated(actor)) return new(false, "incapacitated");                       // E25 monster statuses
         if (Silenced(actor) && !IsOffGlobal(ability) && !Gameplay.Flag(ability, "weaponskill")) return new(false, "silenced");
         if (!actor.JobWeaponReady) return new(false, "weapon-job-mismatch");

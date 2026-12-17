@@ -441,6 +441,41 @@ EXPANSION_PLACEMENTS = frozenset({
 })
 
 
+def _saucer_desks(env):
+    """Match the host's reviewed pair list, including the single missing 388 return keeper."""
+    if (any(env.get(k) != '1' for k in ('OF_SAUCER', 'OF_SAUCER_TRAVEL', 'OF_EXPANSION_TERRAIN', 'OF_CITY_FLIGHT'))
+            or env.get('OF_NO_TRAVEL') == '1' or env.get('OF_TRAVEL') == '0' or env.get('OF_EVENTS') == '0'):
+        return None
+    import hashlib
+    try:
+        path = os.path.join(HERE, '..', 'codex', 'integration', 'gold-activity', 'routes.json')
+        with open(path, encoding='utf-8') as data:
+            raw = data.read(16385)
+        if hashlib.sha256(raw.encode()).hexdigest() == '597cc57b3222f6124f57757885f91a5cfc825c3cbda81cdf4190d07dc9496f09':
+            return json.loads(raw)
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _saucer_site(flow, session):
+    links = _saucer_desks(os.environ)
+    route = next((r for r in links['routes'] if r['row'] == session.handler), None) if links else None
+    if not route or flow.table.territory != route['territory']:
+        return None
+    site = route['instance']
+    npc = session.ctx.get('npc')
+    if (not npc or flow.table.by_instance.get(site) is not npc or npc.get('enpcBaseId') != route['base']
+            or npc.get('position') != route['position'] or npc.get('spawn', {}).get('policy') != 'standing'
+            or not any(h.get('kind') == 'Warp' and h.get('handlerId') == session.handler
+                       and h.get('destTerritory') == route['dest'] and h.get('destPopRange') == route['pop']
+                       for h in npc.get('handlers', ()))
+            or (session.target != (site | (1 << 32)) and flow.table.spawned.get(session.target) != ('npc', npc))
+            or ((route['required'] or route['dest'] == 388) and 65970 not in flow.mirror.completed)):
+        return None
+    return site
+
+
 class NpcTable:
     """Per-territory placement data (data/original-client/npcs/<territory>.json) plus the actors this connection has spawned."""
 
@@ -459,7 +494,12 @@ class NpcTable:
 
     @classmethod
     def load(cls, path):
-        return cls(load_json(path))
+        doc = load_json(path)
+        if doc['territory'] == 388:
+            manifest = _saucer_desks(os.environ)
+            if manifest and not any(n.get('instanceId') == 5584191 for n in doc['npcs']):
+                doc['npcs'].append(manifest['keeper'])
+        return cls(doc)
 
     @staticmethod
     def runtime_path(data, territory, *, env=None):
@@ -468,7 +508,8 @@ class NpcTable:
             return None
         # These placements have no confirmed standalone served map. Keep the pre-import missing-file behaviour.
         if territory in (144, 250, 339, 340, 341, 388) and env.get('OF_BLK_TERRITORIES_ARR') != '1':
-            return None
+            if territory not in (144, 388) or not _saucer_desks(env):
+                return None
         return os.path.join(data, 'npcs', '%d.json' % territory)
 
     @classmethod
@@ -671,6 +712,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid == 66347 and not _contest_ready(plans):
+        return False
     if qid==65899 and _PILLARS_OFFLINE_ONLY:
         return False
     if qid==65624 and _MARSHAL_OFFLINE_ONLY:
@@ -1762,6 +1805,49 @@ def _ambush_route(flow,s,seq):
     return row
 
 
+# A same-stage contest has no dialogue advance. Only the rules host can
+# install the report stage after the player has returned from the instance.
+_CONTEST_SITES = {
+    # territory, NPC, instance, scene, scene role, operation
+    0: (135, 1006264, 4259850, 0, 'offer', 'accept'),
+    1: (135, 1006265, 4259892, 2, 'quest-battle-prompt', 'battle-enter'),
+    255: (137, 1006266, 4258355, 5, 'reward', 'complete'),
+}
+
+
+def _contest_ready(plans):
+    docs = getattr(plans, 'scene_docs', None)
+    if not docs or qbp is None or not qbp.quest_served(66347):
+        return False
+    for seq, (zone, npc, site, scene, role, _) in _CONTEST_SITES.items():
+        st = plans.step(66347, seq)
+        it = docs.interaction(66347, seq, actor_id=npc, min_rank=2)
+        if (not st or [(n.get('territoryId'), n.get('enpcBaseId'), n.get('levelRow'))
+                      for n in st.get('targetEnpc', [])] != [(zone, npc, site)]
+                or not it or it.get('headScene') != scene
+                or it.get('playPlan') != [dict(scene=scene, playAfter=None, when=None)]
+                or [(p.get('scene'), p.get('role'), (p.get('startsQuestBattle') or {}).get('questBattleId'))
+                    for p in it.get('scenes', [])] != [(scene, role, 59 if seq == 1 else None)]):
+            return False
+    return True
+
+
+def _contest_route(flow, s, seq):
+    row = _CONTEST_SITES.get(seq)
+    active = flow.mirror.active.get(66347)
+    if seq == 0:
+        if not _available(flow.plans, flow.mirror, 66347):
+            return None
+    elif not active or active['seq'] != seq or not _contest_ready(flow.plans):
+        return None
+    if (not row or 66347 in flow.mirror.completed or not flow.scene_docs
+            or flow.table.territory != row[0] or s.ctx.get('base') != row[1]
+            or (s.ctx.get('npc') or {}).get('instanceId') != row[2]
+            or s.target not in ((1 << 32) | row[2], flow.table.entity_of.get(('npc', row[2])))):
+        return None
+    return row
+
+
 def _pursuit_route(flow,s,seq):
     row={0:(1000590,1146551,[0,1]),1:(1006199,4250806,[2]),2:(1006201,4250811,[3]),
          3:(1006201,4250811,[6]),4:(1006203,4250774,[8]),255:(1000590,1146551,[11])}.get(seq)
@@ -2088,6 +2174,22 @@ class EventFlow:
             op.update(seq=seq,instance=row[1],scene=row[2][0])
             if seq==_AMBUSH_STAGE[qid]:
                 op.update(result=1)
+        if s.ctx.get('quest') == 66347 and sst.rules:
+            seq = s.ctx['seq']
+            row = _contest_route(self, s, seq)
+            op = sst.rules[0]
+            reply = s.ctx.get('qbPrompt') or {}
+            if (not row or len(sst.rules) != 1 or (op.get('questId'), op.get('op'), op.get('npc')) != (66347, row[5], row[1])
+                    or (seq == 1 and (reply.get('phase') != 'replied' or reply.get('accepted') is not True
+                        or reply.get('ctx') is None or reply.get('kind') != 10 or reply.get('scene') != row[3]
+                        or reply.get('qb') != 59 or op.get('questBattleId') != 59 or s.ctx.get('promptInstance') != row[2]))):
+                self._finish(s, step, result=0)
+                return
+            op.update(seq=seq, instance=row[2], scene=row[3])
+            if seq == 1:
+                op.update(kind=10, eobj=0)
+            elif seq == 255:
+                op.update(choice=-1)
         if s.ctx.get('quest')==69398 and sst.rules:
             seq=s.ctx['seq']
             route=_pursuit_route(self,s,seq)
@@ -2953,7 +3055,7 @@ class EventFlow:
             return step
         if handler in (65605,65610,65613,65618) and handler in self.open and self.open[handler].waiting in ('rules','cast'):
             return step
-        if handler in (66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
+        if handler in (66347,66894,66996) and handler in self.open and self.open[handler].waiting=='rules':
             return step  # Keep the pending context until the host confirms or times out.
         if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
             step.notes.append('talk on open handler %#x: previous session closed' % handler)
@@ -2995,8 +3097,9 @@ class EventFlow:
         s.ctx['npc'] = resolved[1] if resolved and resolved[0] == 'npc' else None
         self._start(s, step)
         route = {'Quest': self._route_Quest, 'GilShop': self._route_GilShop, 'Aetheryte': self._route_Aetheryte}.get(kind)
-        if kind == 'Warp' and 131101 <= handler <= 131106 and os.environ.get('OF_CITY_FLIGHT') == '1':
-            route = self._route_city_desk
+        if kind == 'Warp' and os.environ.get('OF_CITY_FLIGHT') == '1':
+            if 131101 <= handler <= 131106 or (131177 <= handler <= 131184 and _saucer_desks(os.environ)):
+                route = self._route_city_desk
         if kind == 'SwitchTalk' and switchtalk_nest_on() and 'SwitchTalk' in self.default_scene_kinds:
             route = self._route_SwitchTalk
         if route is None and kind in self.default_scene_kinds:
@@ -3038,6 +3141,12 @@ class EventFlow:
                                   % (status, handler, scene, list(params)))
                 self._finish(s, step, result=0)
                 return step
+            if handler == 66347 and s.waiting != 'rules':
+                # Exactly one positive choice, or a no-option reward acknowledgement, then the quest tail.
+                if (len(params) < 3 or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params)
+                        or list(params[:-2]) not in (([1], [1, 0], [1, 0xffffffff]) if scene == 5 else ([1],))):
+                    self._finish(s, step, result=0)
+                    return step
             if handler==65899 and s.waiting!='rules':
                 if (_PILLARS_OFFLINE_ONLY or len(params)!={0:3,1:2,3:2,6:4}.get(scene)
                         or any(type(x) is not int or not 0<=x<=0xffffffff for x in params)
@@ -3364,6 +3473,13 @@ class EventFlow:
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         entry = msg.get('entry')
+        # The prompt is only a request to enter. Never consume a journal change with it.
+        if t == 'quest-result' and msg.get('questId') == 66347 and msg.get('op') == 'battle-enter':
+            if (not s or s.handler != 66347 or s.waiting != 'rules' or s.ctx.get('sceneMode') != 'contest'
+                    or type(msg.get('ctx')) is not int or type(msg.get('accepted')) is not bool or entry is not None
+                    or msg.get('updated') or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward')):
+                step.ignored_reply = True
+                return step
         # Check the delivery before updating the mirror or consuming the pending request.
         ship = s and s.ctx.get('sceneMode') == 'ship-trade'
         if t == 'quest-result' and (ship or (msg.get('op') == 'hand-over' and
@@ -3656,14 +3772,20 @@ class EventFlow:
     # ---- routes (one per handler kind)
     def _route_city_desk(self, s, step):
         # TC NPC table: one Warp handler per destination. Do not guess a destination from the NPC alone.
-        zone, site = ((130,4077455),(132,1141020),(128,4081477))[(s.handler-131101)//2]
-        npc = s.ctx.get('npc') or {}
-        if (self.table.territory != zone or npc.get('instanceId') != site or len(self.open) != 1
-                or not any(h['kind']=='Warp' and h['handlerId']==s.handler for h in npc.get('handlers', ()))
-                or not any(q in self.mirror.completed for q in (66043,66064,66082))
-                or os.environ.get('OF_NO_TRAVEL')=='1' or os.environ.get('OF_TRAVEL')=='0'):
-            self._finish(s,step,result=0)
-            return
+        if 131177 <= s.handler <= 131184:
+            site = _saucer_site(self, s)
+            if site is None or len(self.open) != 1:
+                self._finish(s, step, result=0)
+                return
+        else:
+            zone, site = ((130,4077455),(132,1141020),(128,4081477))[(s.handler-131101)//2]
+            npc = s.ctx.get('npc') or {}
+            if (self.table.territory != zone or npc.get('instanceId') != site or len(self.open) != 1
+                    or not any(h['kind']=='Warp' and h['handlerId']==s.handler for h in npc.get('handlers', ()))
+                    or not any(q in self.mirror.completed for q in (66043,66064,66082))
+                    or os.environ.get('OF_NO_TRAVEL')=='1' or os.environ.get('OF_TRAVEL')=='0'):
+                self._finish(s,step,result=0)
+                return
         # INFERRED Warp question scene. Probe mode cannot commit even with an affirmative return.
         s.ctx['flightDesk'] = (site, os.environ.get('OF_CITY_FLIGHT_CONFIRM')=='1')
         step.notes.append('city desk %d row %d question candidate scene 0' % (site,s.handler))
@@ -4118,6 +4240,17 @@ class EventFlow:
             # Request a talk on the ambush scene. The host keeps the same sequence until every defeat.
             s.ctx.update(quest=qid,seq=seq)
             self._scene_begin(s,step,dict(it,completesStep=True),'ambush')
+            return
+        if qid == 66347:
+            seq = act['seq'] if act else 0
+            row = _contest_route(self, s, seq)
+            if not row:
+                self._finish(s, step, result=0)
+                return
+            it = self.scene_docs.interaction(qid, seq, actor_id=base, min_rank=2)
+            s.ctx.update(quest=qid, seq=seq, promptInstance=row[2])
+            self._scene_begin(s, step, dict(it, completesStep=False) if seq == 1 else it,
+                              'contest' if seq == 1 else it['stepType'])
             return
         if qid==69398 and plan.get('trial'):
             seq=act['seq'] if act else 0
@@ -4992,6 +5125,8 @@ class EventFlow:
             site, enabled = s.ctx['flightDesk']
             ok = (params == [1] and len(self.open)==1 and os.environ.get('OF_CITY_FLIGHT')=='1'
                   and os.environ.get('OF_TRAVEL')!='0' and os.environ.get('OF_NO_TRAVEL')!='1')
+            if 131177 <= s.handler <= 131184:
+                ok = ok and type(params[0]) is int and _saucer_site(self, s) == site
             commit = ok and enabled and os.environ.get('OF_CITY_FLIGHT_CONFIRM')=='1'
             step.notes.append('city desk %d row %d return count=%d first=%s commit=%s' %
                               (site,s.handler,len(params),params[:1],commit))

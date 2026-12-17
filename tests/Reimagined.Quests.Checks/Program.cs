@@ -930,13 +930,24 @@ Check("arr_battle_result_requires_a_positive_bound_id", () =>
 
 Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
 {
-    // Rules only (no client, no prerequisites, no level): each step gets the event its type needs, first data target(s). Proves every listed
-    // step has the data its rule needs and the sequence chain reaches the report step; it does not prove the client scenes.
+    // No client scenes. Ordinary rules receive the first matching data targets.
+    // For an instance-only result the walk supplies a level-appropriate synthetic character.
     var rules = new QuestRules(quests);
-    var stuck = new List<string>(); var walked = 0;
+    var stuck = new List<string>(); var walked = 0; var contests = 0;
     foreach (var q in quests.Quests.Values)
     {
         if (q.Steps.Any(s => s.Type == "guild-join-dialogue")) continue;
+        if (q.Id == QuestContest.Quest)
+        {
+            // This single talk step is a prompt. Only a real race and field return
+            // can reach 255, so walk it through the same service as the long route.
+            Eq(QuestContest.Reporter, q.Step(255)!.TargetNpcs.FirstOrDefault(), "contest report target");
+            True(ContestReplay.RunSeeded(project, FreshSave("qb59"), Catalog(), cat, starters, quests,
+                Reimagined.Server.TerritoryCatalog.Load(project, false), "THM"), "persisted contest report");
+            contests++;
+            walked++;
+            continue;
+        }
         var log = new ClientQuestLog();
         rules.Accept(log, q, 7);
         for (var guard = 0; guard < 40 && log.Active[q.Id].Seq != 255; guard++)
@@ -966,6 +977,7 @@ Check("e25b_rules_walk_every_listed_quest_from_accept_to_report", () =>
     Console.WriteLine($"  walk: {walked} listed quests accept->report; stuck {stuck.Count}: {string.Join("; ", stuck)}");
     // Issuer guild dialogue is handled separately. Every remaining sequence must reach report.
     var guildJoins = quests.Quests.Values.Count(q => q.Steps.Any(s => s.Type == "guild-join-dialogue"));
+    Eq(1, contests, "listed objective races completed");
     Eq(0, stuck.Count, "unexpected walk gaps");
     Eq(quests.Quests.Count - guildJoins - stuck.Count, walked, "every other listed quest reaches report");
 });

@@ -21,7 +21,7 @@ try {
         $old[$key]=[Environment]::GetEnvironmentVariable($key,'Process')
         [Environment]::SetEnvironmentVariable($key,$settings[$key],'Process')
     }
-    & $net build (Join-Path $PSScriptRoot 'CombatBalance.Checks.csproj') -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -p:ServerV2=true -m:1 -v:q
+    & $net build (Join-Path $PSScriptRoot 'CombatBalance.Checks.csproj') -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -m:1 -v:q
     if ($LASTEXITCODE) {throw 'Balance test build failed'}
     $assembly = Join-Path $out 'bin/CombatBalance.Checks/release/CombatBalance.Checks.dll'
     if ($Range) { & $net $assembly --range } else { & $net $assembly }

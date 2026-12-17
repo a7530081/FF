@@ -171,6 +171,10 @@ def instance_quests(path=None):
             if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
                     and (qb not in (11,35,38,45,63,65,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):
                 trials.append((qb, quest, extra))
+        if os.environ.get('OF_QB59_CONTEST') == '1':
+            extra = os.path.join(os.path.dirname(p), 'instance-qb59.json')
+            if os.path.isfile(extra) and not os.path.islink(extra):
+                trials.append((59, 66347, extra))
     try:
         key = (os.path.abspath(p), os.path.getmtime(p), tuple((qb, os.path.getmtime(f)) for qb, _, f in trials))
     except OSError:
@@ -183,6 +187,21 @@ def instance_quests(path=None):
             entries = {int(b['questId']): b for b in doc.get('battles', [])}
             for qb, quest, extra in trials:
                 if quest in entries:
+                    continue
+                if qb == 59:
+                    # A missing or invalid optional contest cannot disable the other battles.
+                    try:
+                        import hashlib
+                        with open(extra, 'rb') as f:
+                            raw = f.read(65536).replace(b'\r\n', b'\n')
+                        if hashlib.sha256(raw).hexdigest() != 'ed18945897a8eacd18780e12430515c7214f9e8632ca28704cb965938724a1e6':
+                            continue
+                        rows = json.loads(raw)['battles']
+                        if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) and (
+                                rows[0].get('questId'), rows[0].get('questBattleId')) == (quest, qb):
+                            entries[quest] = rows[0]
+                    except (OSError, ValueError, KeyError, TypeError):
+                        pass
                     continue
                 with open(extra, encoding='utf-8') as f:
                     rows = json.load(f)['battles']

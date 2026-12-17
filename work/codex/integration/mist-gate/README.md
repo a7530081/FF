@@ -18,11 +18,10 @@
 
 ## 離線重跑
 
-在專案根目錄執行。測試只呼叫隔離主機的 Handle 和 Tick，不啟動遊戲或監聽。兩次建置各 0 警告、0 錯誤，139 項斷言通過，已含 32 項住宅回歸檢查。
+在專案根目錄執行。測試只呼叫隔離主機的 Handle 和 Tick，不啟動遊戲或監聽。舊參數 `-ServerV2` 僅供相容，使用同一套建置。兩次執行各 0 警告、0 錯誤，139 項斷言通過，已含 32 項住宅回歸檢查。
 
 ```powershell
 & ./work/codex/integration/mist-gate/check.ps1
-& ./work/codex/integration/mist-gate/check.ps1 -ServerV2
 ```
 
 - 每次使用全新的 `work/e27/suite/results/mist-gate-<GUID>`。[BridgeReplay.cs](BridgeReplay.cs) 只複製指定靜態資料到隔離目錄，建立兩個臨時角色分別驗開關。暫停無關的任務、戰利品、一般旅行服務。測試專用程式僅對新建角色設定 66750 已完成及 0 Gil。

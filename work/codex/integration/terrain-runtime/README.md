@@ -4,11 +4,10 @@
 
 ## 驗收方式
 
-在專案根目錄以 PowerShell 執行。兩個命令分別驗證原有建置與 ServerV2。
+在專案根目錄以 PowerShell 執行。舊參數 `-ServerV2` 僅供相容，使用同一套建置。
 
 ```powershell
 & ./work/codex/integration/terrain-runtime/check.ps1
-& ./work/codex/integration/terrain-runtime/check.ps1 -ServerV2
 ```
 
 驗收直接參考 `src/Reimagined.Server/Reimagined.Server.csproj`，讀取本機轉換成果和現有地區、NPC、任務、副本及移動資料。每次另建 `work/codex/cache/terrain-checks/ground-*`，保留 `build.log`、`locations.json` 與重算的 `packs.json`。測試中的檔案損壞、失效和副本隔離檢查都只改動當次新建的測試資料。只使用既有工具與本機套件，無須啟動伺服器或遊戲。

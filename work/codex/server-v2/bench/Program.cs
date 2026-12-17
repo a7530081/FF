@@ -24,12 +24,51 @@ internal static class Program
             output.Write(Encoding.UTF8.GetBytes(string.Join("\n", lines) + "\n"));
     }
 
+    private sealed class Probe(object gate, List<string> queue) : MemoryStream
+    {
+        public int Writes { get; private set; }
+        public bool Fail { get; set; }
+
+        public override void Write(byte[] bytes, int start, int length)
+        {
+            if (Monitor.IsEntered(gate)) throw new InvalidDataException("Write under producer lock");
+            Writes++;
+            if (Fail)
+            {
+                lock (gate) queue.Add("next");
+                throw new IOException("synthetic write failure");
+            }
+            base.Write(bytes, start, length);
+        }
+    }
+
+    private static void CheckRetry(Flush candidate)
+    {
+        object gate = new();
+        var queue = new List<string> { "lost", "中", "\uD800" };
+        using var actual = new Probe(gate, queue) { Fail = true };
+        try
+        {
+            candidate(queue, gate, actual);
+            throw new InvalidDataException("Output exception was swallowed");
+        }
+        catch (IOException ex) when (ex.Message == "synthetic write failure") { }
+        if (queue is not ["next"]) throw new InvalidDataException("Next batch lost or previous replayed");
+        actual.Fail = false;
+        candidate(queue, gate, actual);
+        queue.AddRange(new[] { "中文", "🌏", "", "\uDC00" });
+        candidate(queue, gate, actual);
+        if (queue.Count != 0 || actual.Writes != 3 ||
+            !actual.ToArray().AsSpan().SequenceEqual(Encoding.UTF8.GetBytes("next\n中文\n🌏\n\n\uDC00\n")))
+            throw new InvalidDataException("Cross-batch write mismatch");
+    }
+
     private static void Check(Flush candidate, string[] lines, string name)
     {
         var queue = lines.ToList();
         var gate = new object();
         using var expected = new MemoryStream();
-        using var actual = new MemoryStream();
+        using var actual = new Probe(gate, queue);
         Original(queue, gate, expected);
         queue.AddRange(lines);
         candidate(queue, gate, actual);
@@ -37,7 +76,7 @@ internal static class Program
                 .SequenceEqual(expected.GetBuffer().AsSpan(0, (int)expected.Length)))
             throw new InvalidDataException("Batch differs: " + name);
         candidate(queue, gate, actual);
-        if (actual.Length != expected.Length)
+        if (actual.Length != expected.Length || actual.Writes != (lines.Length > 0 ? 1 : 0))
             throw new InvalidDataException("Idle flush emitted bytes: " + name);
     }
 
@@ -76,8 +115,18 @@ internal static class Program
         if (discard.Count != 0) throw new InvalidDataException("Disconnected queue retained");
         Check(writer.Flush, ["", "a\r\nb", "", "尾端\n", ""], "literal newlines");
         Check(writer.Flush, ["\uD800", "\uDC00"], "isolated surrogates");
+        Check(writer.Flush, [new string('界', 128 * 1024 - 1), ""], "scratch boundary");
+        Check(writer.Flush, ["", new string('a', 128 * 1024)], "past scratch boundary");
+        Check(writer.Flush, [""], "empty single");
+        Check(writer.Flush, ["", "", ""], "empty multiple");
+        Check(writer.Flush, [new string('界', 360_000), "中文🌏", "\uD800", "\uDC00"], "oversize");
+        Check(writer.Flush, Enumerable.Repeat("a", 8193).ToArray(), "oversize queue");
         Check(writer.Flush, ["after reuse"], "small after large");
-        Console.WriteLine("PASS byte equality, idle, disconnect, newline, reuse");
+        CheckRetry(writer.Flush);
+        var oneBatch = new List<string> { "discarded", "discarded again" };
+        writer.Flush(oneBatch, new object(), null);
+        Check(writer.Flush, ["fresh stream", "值"], "reconnect");
+        Console.WriteLine("PASS byte equality, idle, disconnect, newline, oversize, one write, exception recovery, reuse");
         Console.WriteLine("Stream.Null | median of 7 | ns/batch old->new | allocated B/batch old->new");
         foreach (var (name, lines, count) in cases)
         {

@@ -65,5 +65,5 @@ Write-Output "Output work/e27/suite/results/qb59-geometry-$Bucket/$run"
 Invoke-QbGeometry @('build', (Join-Path $PSScriptRoot 'Geometry.csproj'),
     '--configfile', (Join-Path $PSScriptRoot 'NuGet.Config'), '--source', (Join-Path $root 'work/engine_route/nuget'),
     '-c','Release','--artifacts-path',$output,'--disable-build-servers','-m:1','-v:q',
-    '-p:NuGetAudit=false','-p:UseSharedCompilation=false','-p:ServerV2=true')
+    '-p:NuGetAudit=false','-p:UseSharedCompilation=false')
 Invoke-QbGeometry @((Join-Path $output 'bin/Geometry/release/Reimagined.Server.Checks.dll'),$root)

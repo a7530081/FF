@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace Reimagined.Runs;
@@ -43,13 +45,52 @@ public static class QuestBattlePrompt
         return File.Exists(p) ? p : null;
     }
 
+    // A same-stage contest must never be made playable by a generic binding,
+    // an early prompt advance, a candidate name or a no-enemy measurement.
+    public static bool ContestEnabled => On && !StrictBind &&
+        Environment.GetEnvironmentVariable("OF_QB59_CONTEST")=="1" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+        Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")!="0" &&
+        !ParseWire(Environment.GetEnvironmentVariable(WireSwitch)).Overlaps(["check=none","yes=ct823"]) &&
+        !ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["seq=early","noenemies","names=candidate"]);
+
+    // Both endpoints read the same reviewed UTF-8 binding. A missing or changed
+    // sidecar closes only this route. The base catalog still loads normally.
+    private static JsonElement? ContestBinding(string path)
+    {
+        const string digest = "ed18945897a8eacd18780e12430515c7214f9e8632ca28704cb965938724a1e6";
+        try
+        {
+            var file=new FileInfo(Path.Combine(Path.GetDirectoryName(path)??"", "instance-qb59.json"));
+            if (!file.Exists || file.Length is <=0 or >8192 || file.Attributes.HasFlag(FileAttributes.ReparsePoint)) return null;
+            var bytes=File.ReadAllBytes(file.FullName);
+            var content=Encoding.UTF8.GetString(bytes).Replace("\r\n","\n",StringComparison.Ordinal);
+            if (!Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content))).Equals(digest,StringComparison.OrdinalIgnoreCase))
+                return null;
+            using var doc=JsonDocument.Parse(content);
+            return doc.RootElement.GetProperty("battles")[0].Clone();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
     // The catalog and the instance host must load the same optional placements at startup.
     public static IEnumerable<JsonElement> Rows(string path)
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
         var rows = doc.RootElement.GetProperty("battles");
-        foreach (var row in rows.EnumerateArray()) yield return row;
+        bool reserved=false;
+        foreach (var row in rows.EnumerateArray())
+        {
+            if (row.TryGetProperty("questId",out var quest) && quest.ValueKind==JsonValueKind.Number && quest.GetInt32()==66347 ||
+                row.TryGetProperty("questBattleId",out var battle) && battle.ValueKind==JsonValueKind.Number && battle.GetInt32()==59)
+            {
+                reserved=true;
+                continue;
+            }
+            yield return row;
+        }
         if (Path.GetFileName(path) != "instance-bindings.json") yield break;
+        if (!reserved && ContestEnabled && ContestBinding(path) is {} contest) yield return contest;
         foreach (var (qb, quest) in new[] { (11,65981), (12,65983), (13,69398), (14,65697), (24,65950), (35,66079), (36,66080), (38,66087), (39,65872), (44,66196), (45,65879), (46,66216), (47,66218), (48,66217), (57,66260), (58,66318), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (65,66057), (86,66503), (5061,70058) })
         {
             if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
@@ -381,7 +422,8 @@ public static class QuestBattlePrompt
         /// enemy a candidate). The measurement token noenemies never makes a quest playable.</summary>
         private bool CookieReady { get; init; }
         public bool Served(int questId) => On && byQuest.TryGetValue(questId, out var g) &&
-            (questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
+            (questId==66347 ? ContestEnabled && g.QuestBattleId==59 && g.Waive && g.AllBound :
+             questId==65856 ? CookieReady && CookieTrial && g.QuestBattleId==18 && g.AllBound :
              CompanyRescue.For(questId) is {} route ? route.Enabled && g.Waive && g.QuestBattleId==route.Battle && g.AllBound :
              questId==69398 ? PursuitTrial && g.Waive && g.QuestBattleId==13 && g.AllBound :
              questId==66318 ? WilredTrial && g.Waive && g.QuestBattleId==58 && g.AllCandidate && !g.AllBound :

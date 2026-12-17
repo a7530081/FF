@@ -51,7 +51,9 @@ internal sealed class ExpansionQuestBridge
         // separately implemented prerequisite is still handled by that quest's original rules.
         if (op=="grant") return !Contains(id);
         if (!trials.Routes.TryGetValue(id,out var route)) return true;
-        if (id is 69546 or 69550 && !ExpansionQuestTrials.SceneProofEnabled) return false;
+        if (route.Compiled && (!ExpansionQuestTrials.CompiledEnabled ||
+            Environment.GetEnvironmentVariable("OF_SCENES_NEW") != "1")) return false;
+        if ((id is 69546 or 69550 || route.RequiresSceneProof) && !ExpansionQuestTrials.SceneProofEnabled) return false;
         bool delivering = id==67122 && op=="hand-over";
         bool siteInteraction = id==67128 && op=="interact";
         if (feet is not {} current || !delivering && !siteInteraction && op is not ("accept" or "talk" or "complete"))
@@ -94,9 +96,11 @@ internal sealed class ExpansionQuestBridge
             (69550,1) => 5,
             _ => 0
         };
-        if (requiredScene!=0)
+        var required = route.Compiled ? site.RequiredClips : requiredScene == 0 ? [] : new[] { requiredScene };
+        if (required.Length > 0)
         {
-            if (m["cutsceneDone"] is not JsonArray {Count:1} done || !Integer(done[0],requiredScene)) return false;
+            if (m["cutsceneDone"] is not JsonArray done || done.Count != required.Length ||
+                done.Where((v,i)=>!Integer(v,required[i])).Any()) return false;
         }
         else if (m["cutsceneDone"]!=null) return false;
 

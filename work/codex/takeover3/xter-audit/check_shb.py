@@ -1,7 +1,7 @@
 """Checker for the xter-shb data (territories-xter-shb, served-index-xter-shb, spawns-shb/<id>.json, coverage) and for the Shadowbringers travel supplements.
 
 Independent re-derivation: TerritoryType / PlaceName / BNpcName / BNpcBase / WeatherRate / Aetheryte are re-read from the local TC sheets, Mappy sightings are
-re-queried from the world evidence sqlite; nothing is taken from the generator. Engineering checks only: nothing here was seen in the client.
+re-read from the original hash-checked world evidence exports; nothing is taken from the generator. Engineering checks only: nothing here was seen in the client.
 Run: python -I -B -X utf8 check_shb.py [--root REPO] [--data DIR (where the generated files are, default root)] [--travel DIR]
 Exit 1 on any FAIL. Lines starting with INFO are findings, not failures.
 """
@@ -11,13 +11,14 @@ import argparse
 import collections
 import json
 import math
-import sqlite3
 import sys
 import tempfile
 from pathlib import Path
-import os
 AUDIT_ROOT = Path(__file__).resolve().parents[4]
-TC_TABLES = Path(os.environ.get('FFXIV_TC_EXD') or AUDIT_ROOT.parent / 'FINAL FANTASY XIV TC/素材提取/named_tables/exd')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from xter_inputs import tc_tables, checked_rows
+
+TC_TABLES = tc_tables(AUDIT_ROOT)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--root", default=None)
@@ -141,9 +142,14 @@ packs = {p.name for p in (ROOT / "state/conversion-cache/territories").glob("*")
 info("baked packs present for our bgs: %s" % sorted(bgs_needed & packs))
 
 # ---------------------------------------------------------------- spawn datasets
-con = sqlite3.connect("file:%s?mode=ro&immutable=1" % (PACK / "world_evidence.sqlite").as_posix(), uri=True)
-hunt = {r[0] for r in con.execute("select bnpc_name_id from records where dataset='hunt_mark_catalog'") if r[0]}
-notorious = {r[0] for r in con.execute("select bnpc_name_id from records where dataset='client_notorious_monster_groups_tw'") if r[0]}
+hunt = {r["bnpc_name_id"] for r in checked_rows(PACK, "hunt_mark_catalog") if r["bnpc_name_id"]}
+# The export's group IDs are not BNpcName IDs. Match the original nullable
+# bnpc_name_id projection, never reinterpret notorious_monster_ids as names.
+notorious = {r["bnpc_name_id"] for r in checked_rows(PACK, "client_notorious_monster_groups_tw") if r.get("bnpc_name_id")}
+sightings = {t: {} for t in FIELDS}
+for o in checked_rows(PACK, "mappy_actor_observations"):
+    if o["territory_id"] in sightings:
+        sightings[o["territory_id"]][o["observation_id"]] = o
 
 
 def need(d, *path):
@@ -161,9 +167,7 @@ for t in FIELDS:
     d = J(p)
     check(d["territory"]["territoryType"] == t, "spawns: %d territory id" % t)
     ids, keys, pts_total = set(), set(), 0
-    obs = {}
-    for (rj,) in con.execute("select record_json from records where dataset='mappy_actor_observations' and territory_id=?", (t,)):
-        o = json.loads(rj); obs[o["observation_id"]] = o
+    obs = sightings[t]
     for g in d["ambient"]:
         # the exact reads of FieldTerritory.ReadDatasetSpawns (FieldWorld.OriginalSpawns.cs:40-92)
         nid, bid = need(g, "bnpcName", "id", "value"), need(g, "bnpcBase", "value")

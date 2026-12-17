@@ -15,11 +15,13 @@ public sealed record DutyBoss(string Role, int BNpcNameId, string Name)
 {
     public (long Instance,int Base)? RequiredSpawn { get; init; }
 }
+public sealed record DutyTargetObservation(long Placement, int BaseId, int NameId, float X, float Y, float Z);
 public sealed record DutyCoffer(int TreasureRow, double[] Position, IReadOnlyList<int> ItemIds);
 public sealed record DutyDef(int Cfc, string Name, int Territory, int TotalPlayers, int LevelRequired, int LevelSync, int TimeLimitMin, int UnlockQuest,
     IReadOnlyList<DutyBoss> Bosses, IReadOnlyList<DutyCoffer> Coffers, double[]? Entrance, double[]? Exit, long ClearGil)
 {
     public int InstanceContentRow { get; init; }
+    public DutyTargetObservation? ThunderObservation { get; internal init; }
     // A map-backed target restricts combat credit without activating any optional
     // story route, station registration, extra reward or quest-specific receipt.
     public bool FieldFinalOnly { get; internal init; }
@@ -172,7 +174,48 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false, bool riftTrial=false)
+    // CFC 77 has one legacy placement corroborated by four territory-specific observations.
+    // This is a location to check, not a native spawn or a boss death -> victory binding.
+    private static DutyTargetObservation ThunderTarget(string dir, JsonElement row, DutyDef duty)
+    {
+        var source = row.GetProperty("duty");
+        var roles = source.GetProperty("rolesPerPartySheet");
+        if (duty is not { Cfc:77, Territory:374, InstanceContentRow:20022, UnlockQuest:69421,
+                LevelRequired:50, LevelSync:50, TimeLimitMin:60, TotalPlayers:8, Bosses:[], Coffers:[],
+                Entrance:[5.0262,74.9947,16.0393], Exit:[0,75,-7.672] } ||
+            source.GetProperty("bg").GetString() != "f1fb" || source.GetProperty("parties").GetInt32() != 1 ||
+            new[]{"tank","healer","melee","ranged"}.Any(key => roles.GetProperty(key).GetInt32() != 2) ||
+            row.GetProperty("entrance").GetProperty("marker").GetProperty("instanceId").GetInt64() != 4712006 ||
+            row.GetProperty("exit").GetProperty("observedExitObjects")[0].GetProperty("eobjBase").GetInt32() != 2000139)
+            throw new InvalidDataException("CFC 77 duty or entrance changed");
+
+        using var binding = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"blk-duty-bosses","boss-77.json")));
+        var record = binding.RootElement;
+        var boss = record.GetProperty("bosses").EnumerateArray().Single();
+        var body = boss.GetProperty("creditBases").EnumerateArray().Single();
+        var point = boss.GetProperty("legacyLayoutRows").EnumerateArray().Single();
+        var observation = row.GetProperty("observedOnlyNames").EnumerateArray().Single(o =>
+            o.GetProperty("bnpcNameId").GetInt32() == 2832 && o.GetProperty("bnpcBase").GetInt32() == 2987);
+        var position = point.GetProperty("position").EnumerateArray().Select(n => n.GetSingle()).ToArray();
+        var center = observation.GetProperty("centroid").EnumerateArray().Select(n => n.GetSingle()).ToArray();
+        if (record.GetProperty("cfc").GetInt32() != 77 || record.GetProperty("territoryType").GetInt32() != 374 ||
+            record.GetProperty("instanceContentRow").GetInt32() != 20022 ||
+            record.GetProperty("clear").GetProperty("trigger").GetString() != "OPEN" ||
+            record.GetProperty("clear").GetProperty("finalDeathBinding").ValueKind != JsonValueKind.Null ||
+            boss.GetProperty("role").GetString() != "final" || boss.GetProperty("bnpcNameId").GetInt32() != 2832 ||
+            body.GetProperty("bnpcBase").GetInt32() != 2987 || body.GetProperty("modelChara").GetInt32() != 345 ||
+            body.GetProperty("rank").GetInt32() != 2 || !body.GetProperty("observedInTerritory").GetBoolean() ||
+            point.GetProperty("layoutInstanceId").GetInt64() != 4712010 ||
+            point.GetProperty("zoneCode").GetString() != "f1fb" || point.GetProperty("group").GetString() != "LVD_bnpc_01" ||
+            point.GetProperty("bnpcBase").GetInt32() != 2987 || point.GetProperty("bnpcNameId").GetInt32() != 2832 ||
+            !point.GetProperty("twTerritoryCandidates").EnumerateArray().Select(n => n.GetInt32()).SequenceEqual([374]) ||
+            observation.GetProperty("rows").GetInt32() != 4 || position is not [0,75.08f,0] ||
+            center.Length != 3 || !center.Zip(position).All(t => Math.Abs(t.First-t.Second) < .02f))
+            throw new InvalidDataException("CFC 77 target evidence changed");
+        return new(4712010,2987,2832,position[0],position[1],position[2]);
+    }
+
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false, bool ultimaTrial=false, bool sastashaTrial=false, bool tamTaraTrial=false, bool copperbellTrial=false, bool ifritTrial=false, bool totoTrial=false, bool snowTrial=false, bool iceTrial=false, bool towerTrial=false, bool riftTrial=false, bool thunderTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
@@ -190,6 +233,7 @@ public sealed class DutyCatalog
         if (vigilTrial && !files.Contains("cfc-11.json")) files.Add("cfc-11.json");
         if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
         // Offline only. These trials require a trusted result, never a guessed final death.
+        if (thunderTrial && !files.Contains("cfc-77.json")) files.Add("cfc-77.json");
         if (riftTrial && !files.Contains("cfc-84.json")) files.Add("cfc-84.json");
         if (towerTrial && !files.Contains("cfc-32.json")) files.Add("cfc-32.json");
         if (snowTrial && !files.Contains("cfc-27.json")) files.Add("cfc-27.json");
@@ -308,6 +352,11 @@ public sealed class DutyCatalog
                     throw new InvalidDataException("CFC 830 trial data changed");
                 def=def with {Bosses=TrialTargets(dir,830,1048,"w1d5"),Entrance=[-753.5865,-400.1316,-600.0217]};
             }
+            if (file=="cfc-77.json")
+            {
+                if (!thunderTrial) throw new InvalidDataException("CFC 77 requires explicit field review");
+                def=def with {ThunderObservation=ThunderTarget(dir,r,def), FieldFinalOnly=true};
+            }
             if (riftTrial && file=="cfc-84.json" &&
                 (def is not {Cfc:84,Territory:426,UnlockQuest:65905,TotalPlayers:8,LevelRequired:50,LevelSync:50,
                     TimeLimitMin:60,Entrance.Length:3,Bosses:[]} || I(duty,"instanceContentRow")!=20029 ||
@@ -376,6 +425,19 @@ public sealed class DutySession
     public DutyDef Duty { get; }
     public int Instance { get; }
     internal string? ThunderRegistration { get; set; }
+    public bool ThunderDefeatObserved { get; private set; }
+
+    public bool ObserveThunderDefeat(int territory, int nameId, long site, int baseId)
+    {
+        if (Phase!=DutyPhase.Entered || Instance<=0 || ThunderDefeatObserved || !HasFullParty() ||
+            string.IsNullOrEmpty(ThunderRegistration) || Launch.Territory!=152 || territory!=374 ||
+            Duty is not { Cfc:77, Territory:374, InstanceContentRow:20022, UnlockQuest:69421, TotalPlayers:8,
+                Bosses:[], ThunderObservation:{} target } ||
+            (site,baseId,nameId)!=(target.Placement,target.BaseId,target.NameId)) return false;
+        ThunderDefeatObserved=true;
+        return true;
+    }
+
     internal string? RiftRegistration { get; set; }
     internal string? TowerRegistration { get; set; }
     internal string? SnowRegistration { get; set; }
@@ -404,6 +466,8 @@ public sealed class DutySession
     // ContentFinderCondition and InstanceContent IDs differ for both 70058 duties.
     public bool DirectorCleared(int instance, int territory, int content)
     {
+        // Review sessions must not turn a test director call into a reward.
+        if (Duty.ThunderObservation != null) return false;
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
             (Duty.InstanceContentRow != 0 && Duty.InstanceContentRow != content) ||
             Duty.TotalPlayers!=(Duty.Cfc is 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
@@ -461,7 +525,9 @@ public sealed class DutySession
     {
         if (Phase != DutyPhase.Entered) return "not-in-duty";
         if (Duty.Cfc==15) return "castrum-result-required";
-        if (Duty.Cfc is 16 or 830) return "director-result-required";
+        // Only the observation-based field review lacks a final. An independent
+        // 69421 result contract can supply its own authoritative encounter.
+        if (Duty.Cfc is 16 or 830 || Duty.ThunderObservation is not null) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         if (Duty.Cfc is 1 or 2 or 3 or 4 or 56 && Duty.Bosses.Any(b=>b.BNpcNameId==bnpcNameId &&
             b.RequiredSpawn is {} source && source!=(placement,baseId)))
@@ -504,7 +570,13 @@ public sealed class DutySession
     }
 
     /// <summary>Wipe (implementation_choice): every member revives at the room entrance, the current boss resets; the timer keeps running.</summary>
-    public string? Wipe() { if (Phase != DutyPhase.Entered) return "not-in-duty"; Wipes++; return null; }
+    public string? Wipe()
+    {
+        if (Phase != DutyPhase.Entered) return "not-in-duty";
+        ThunderDefeatObserved=false;
+        Wipes++;
+        return null;
+    }
 
     public bool TimedOut(long tick, int ticksPerSecond) => Phase == DutyPhase.Entered && tick - StartedTick > (long)Duty.TimeLimitMin * 60 * ticksPerSecond;
 

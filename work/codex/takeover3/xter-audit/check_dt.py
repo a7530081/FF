@@ -21,9 +21,11 @@ from __future__ import annotations
 
 import argparse, collections, copy, gzip, json, math, shutil, sys, tempfile
 from pathlib import Path
-import os
 AUDIT_ROOT = Path(__file__).resolve().parents[4]
-TC_TABLES = Path(os.environ.get('FFXIV_TC_EXD') or AUDIT_ROOT.parent / 'FINAL FANTASY XIV TC/素材提取/named_tables/exd')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from xter_inputs import tc_tables, weather_rows
+
+TC_TABLES = tc_tables(AUDIT_ROOT)
 
 sys.dont_write_bytecode = True
 UNION = [962, 987, 1167, 1170, 1171, 1185, 1186, 1187, 1188, 1189, 1190, 1191, 1192, 1193, 1194, 1195, 1198, 1199, 1200, 1202, 1206,
@@ -74,7 +76,7 @@ def run(tree: Path, repo: Path, markers: Path | None, lane: Path | None, quiet=F
     AE = S.read("Aetheryte").rows
     TELEPO = S.read("TerritoryTypeTelepo").rows
     LEVEL = S.read("Level").rows
-    WR = S.read("WeatherRate").rows
+    WR = weather_rows(S)
     WARP = S.read("Warp").rows
     pn = lambda i: PN.get(i, {}).get("Name", "") if i else ""
     names = read_sheet(EXD, "BNpcName", source_columns={0})

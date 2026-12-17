@@ -21,7 +21,7 @@ try {
         [Environment]::SetEnvironmentVariable($k,$vars[$k],'Process')
     }
     $project = Join-Path $PSScriptRoot 'DutyIdentity.Checks.csproj'
-    & $net build $project -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -p:ServerV2=true -v:q -m:1
+    & $net build $project -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -v:q -m:1
     if ($LASTEXITCODE) {throw 'Duty identity build failed'}
     $dll = Join-Path $out 'bin/DutyIdentity.Checks/release/DutyIdentity.Checks.dll'
     $failed = @()

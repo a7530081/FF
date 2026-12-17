@@ -169,7 +169,7 @@ def main():
     bench = call("benchmark", run.DOTNET, output / "bin/Bench/release/Bench.dll")
     if "PASS byte equality" not in bench:
         raise SystemExit("Missing byte equality check")
-    build("build", ROOT / "src" / HOST / (HOST + ".csproj"), "-p:ServerV2=true")
+    build("build", ROOT / "src" / HOST / (HOST + ".csproj"))
     modules = [run.bin_dll("Reimagined." + m, str(output)) for m in run.SERVER_MODULES if m != "Domain"]
     _, errors = run.server_inventory(modules)
     if errors:

@@ -1,6 +1,6 @@
 # 三城銅鈴銅山之後的主線試驗
 
-**可選到 66346。下一個 66347 暫停。** 這批用本機既有任務比對前端接取提示和主機受理條件。主機能載入場地、任務可供接取、角色實際打完是三項不同的驗收。沒有啟動遊戲、服務、連線或讀玩家存檔。
+**三城可分段選到 66392。66393 之後未納入本組。** 這批用本機既有任務比對前端接取提示和主機受理條件。主機能載入場地、任務可供接取、角色實際打完是三項不同的驗收。沒有啟動遊戲、服務、連線或讀玩家存檔。
 
 ## 可選階段
 
@@ -18,6 +18,8 @@
 |wilred|66280、66282、66292、66311、66314、66318|66283、66284、66293、66297、66298、66299、66301、66310、66312、66313、66319|SYLPH_LETTER、BEACON、AMBUSH、QB58、QB58_NAMES=candidate|
 |manor|69399、66322、66323、66335、66336、66337|69400、66052|FLOATING、DUTY_MANOR_TRIAL，接續 CFC 6|
 |coast|66345、66346|無|沿用上一組|
+|contest|無|66347|QB59_CONTEST，需進場競賽、回到 135 再至 137 回報|
+|banquet|66348、69401、66357、66358、66368、66384、66386、66391、66392|66350、66367、69402、66376、66379、66381、66382|DUTY_BRAY_TRIAL，66368 第 3 段需要 CFC 8|
 
 - [主線前置](../../../../data/story/msq/chain.json) 的順序 82–143 合計 62 筆，共 32 筆試驗和 30 筆原表。單一路線只會走到其中 58 筆。66216 對應 QB46 和 66219，66217 對應 QB48 和 66220，66218 對應 QB47 和 66221。只可選一支，之後 66049 三選一合流。66322 與 66323 則必須兩個都完成，次序不限。
 - 三城共同需要的 62 筆原場景都存在，29 筆有對應試驗任務和試驗場景。66336、66345、66346 要用原場景。65808 正好相反，任務沿用原表，啟用 QUEST_EXCHANGE 時讀取單獨的試驗場景，見 [scene_flow.py](../../../original-client-run/scene_flow.py) 92–94 行。預檢要求兩份 65808 場景均存在，另以正式讀取函式比對實際內容。利姆薩的 65951 採用船具定義，格里達尼亞的 65665、65697 使用指定場景分支。
@@ -25,24 +27,37 @@
 
 ## 仍需解決
 
-1. [現有長程測試](../../takeover3/arr-city-rules/Program.cs.inc) 的 66347 由接取、對話、回報直接通過。實際 [前端](../../../original-client-run/event_flow.py) 的 `unsupported_capabilities`、`_available` 仍要求 [QB59](../../takeover3/arr-battle-coverage/report.md) 生效。原表步驟只有對話，沒有可受理的戰鬥。48 條最長組合都擋在此，仍保留原有能力要求。應先釐清這是失效的舊分支還是少了必要戰鬥。
-2. 其餘 39 筆延伸試驗僅在診斷中確認資料能讀取，不列入選單。任務 66056 的第 255 段需要 `OF_SPARK_REPORT=1` 才有候選場景。離線已對照開關兩種狀態，實際演出、淡入與恢復操作未知。66537 與 69407 都完成才可接 66540，不可只取其中一支。
+1. `*-coast` 仍拒絕 66347，新增的 `*-contest`、`*-banquet` 選用[競賽規則](../route-qb59/host/README.md)。[長程測試](../../takeover3/arr-city-rules/Program.cs.inc) 已改用同一套場地與判勝流程。角色對話無法代替實際戰果。還需實機確認提示、時序、選取與重試。
+2. 本次在海岸之後增加 9 個試驗 ID，66393 和後續段落未排入此設定。任務 66056 的第 255 段需要 `OF_SPARK_REPORT=1` 才有候選場景。離線已對照開關兩種狀態，實際演出、淡入與恢復操作未知。66537 與 69407 都完成才可接 66540，不可只取其中一支。
 3. [主線盤點](../story-coverage/report.md) 仍列 70057 缺入口。不能將 66058 後的戰鬥結果視為已具備，亦不可直接放行 66573、69408、69409、70058。
 4. QB57、QB58 的候選名稱只在選用後生效，4261155、4252790 仍待確認。與現有實機清單合併，在合法走到該段時順手觀察提示、名牌及結算。若走到 66004 或 65808，再核對提交物品和取消後的背包變化。現階段不用玩家重跑整條路線。
 
 ## 重跑
 
-在專案根目錄執行。第一列只列出可選名稱，第二列只顯示本次應共用的環境覆蓋值，沒有更改啟動器或機器設定。若環境已有其他設定，應另開乾淨的測試行程。覆蓋值須在兩端啟動前一起交付，單獨設 `OF_ARR_PROFILE` 不會自動套用。
+[共用設定](../../../original-client-run/content_profiles.py)提供 48 組選項。前 12 組為起始路線，30 組為銅鈴銅山至海岸，另 6 組為競賽和宴會。[啟動器](../../../../Play-Original.ps1)會將所選 `OF_ARR_PROFILE` 展開後同時傳給兩端。獨立呼叫舊 `continuation.py` 時只處理中間 30 組，適合重跑舊測試。
+
+以下在專案根目錄執行。只列選項、重播接取判定和驗證舊路線，不啟動遊戲。
 
 ```powershell
-& work/original-client-study/venv/Scripts/python.exe -B -X utf8 work/codex/integration/arr-continuation/continuation.py --list
+& work/original-client-study/venv/Scripts/python.exe -I -S -B -X utf8 work/original-client-run/content_profiles.py --list
+& work/original-client-study/venv/Scripts/python.exe -I -S -B -X utf8 work/codex/integration/arr-continuation/verify_banquet.py
 & work/original-client-study/venv/Scripts/python.exe -B -X utf8 work/codex/integration/arr-continuation/continuation.py --profile limsa-coast
 & work/original-client-study/venv/Scripts/python.exe -B -X utf8 work/codex/integration/arr-continuation/verify.py --rules
 ```
 
 省略 `--rules` 時只驗前端和依賴。附加 `--core` 可縮為三城最長組合。`--rules` 只建置 [測試專案](ArrContinuation.csproj)，引用既有的 [QuestTrial.cs](../../../../src/Reimagined.OriginalFront/QuestTrial.cs) 和 [規則庫](../../../../src/Reimagined.Runs/ClientQuests.cs)，輸出與合成目錄均在 `work/e27/suite/arr-continuation`。不執行服務進入點。內部驗證不包含地形，場地由 [verify_host.py](../verify_host.py) 另驗。
 
-## 2026-12-17 離線結果
+## 2026-12-17 競賽與宴會
+
+[接取重播](verify_banquet.py)沿用八職、三個軍團分支和兩種任務順序，共 48 條。開或關 `systems` 各自通過 5,010 次受理和 15,030 次拒絕。這裡的前置完成集合是合成條件，沒有用它代替戰鬥或通關。主機的登記量由[服務驗收](../verify_host.py)核對。
+
+|城市|宴會試驗 ID|加 systems 的競賽登記量|加 systems 的宴會登記量|再加 chapters-scenes|
+|---|---:|---:|---:|---:|
+|烏爾達哈|53|255|264|299|
+|格里達尼亞|56|258|267|302|
+|利姆薩|57|259|268|303|
+
+## 2026-12-17 原有海岸組驗收
 
 |最長組合|試驗筆數|單一職業及分支的主線 ID 數|主機登錄任務|另加 systems 的主機登錄任務|
 |---|---:|---:|---:|---:|

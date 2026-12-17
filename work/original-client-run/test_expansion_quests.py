@@ -159,19 +159,46 @@ class ExpansionTests(unittest.TestCase):
         self.assertEqual(trial.apply(plans), [])
         self.assertNotIn(69546, plans.expansion_quests)
 
-    def test_invalid_bundle_fails_atomically(self):
+    def test_untrusted_manifest_or_missing_source_tree_loads_nothing(self):
         for key, value in [('_DIGEST', '0'*64), ('_DATA', HERE / 'no-such-xdef')]:
             with patch.object(ex, key, value):
                 plans = ef.QuestPlans(dict(quests=[]))
                 self.assertEqual(trial.apply(plans), [])
                 self.assertFalse(plans.quests)
                 self.assertFalse(hasattr(plans, 'expansion_quests'))
-        edited = copy.deepcopy(self.routes)
+
+    def test_invalid_route_does_not_disable_other_selections(self):
+        edited = ex._manifest()
         edited[70062]['steps'][0]['scenes'].pop()
         with patch.object(ex, '_manifest', return_value=edited):
             plans = ef.QuestPlans(dict(quests=[]))
-            self.assertEqual(trial.apply(plans), [])
-            self.assertFalse(plans.quests)
+            self.assertEqual(trial.apply(plans), [q for q in ALL if q != 70062])
+            self.assertNotIn(70062, plans.quests)
+            self.assertNotIn(70062, plans.expansion_quests)
+
+    def test_reviewed_sources_are_sealed_per_quest(self):
+        self.assertEqual(set(ex._REVIEWED), set(ALL))
+        read = ex._read
+        with patch.dict(os.environ, OF_EXPANSION_QUEST_TRIAL='67125,67127'):
+            for bad, good in ((67125, 67127), (67127, 67125)):
+                folder = ex._DATA / self.routes[bad]['lane']
+                for source in (folder, folder / 'scenes', ex._ROOT / 'data/story/msq/quests'):
+                    path = source / f'{bad}.json'
+                    # Whitespace leaves valid JSON. Only the combined source digest detects this.
+                    with self.subTest(bad=bad, source=source), \
+                            patch.object(ex, '_read', lambda p: read(p) + (b' ' if p == path else b'')):
+                        plans = ef.QuestPlans(dict(quests=[]))
+                        messages = []
+                        self.assertEqual(trial.apply(plans, messages.append), [good])
+                        self.assertEqual(list(plans.quests), [good])
+                        self.assertEqual(list(plans.expansion_quests.routes), [good])
+                        self.assertEqual(list(plans.expansion_quests.docs), [good])
+                        self.assertTrue(any(str(bad) in m and 'unavailable' in m for m in messages))
+                plans = ef.QuestPlans(dict(quests=[]))
+                plans.quests[bad] = existing = dict(questId=bad)
+                self.assertEqual(trial.apply(plans), [good])
+                self.assertIs(plans.get(bad), existing)
+                self.assertNotIn(bad, plans.expansion_quests)
 
     def test_all_conversations_with_reentry_and_duplicate_replies(self):
         steps = scenes = 0

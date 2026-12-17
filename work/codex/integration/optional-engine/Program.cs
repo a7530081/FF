@@ -182,16 +182,23 @@ internal static class Program
             c.ClientInventory.Set(InvContainers.Equipped, 0, new ItemStack { ItemId = plan.Weapon });
             careers.Add(id, c);
         });
-        try
+        void RejectGeneric()
         {
-            runs.UnlockJob(Op(id), id);
-            throw new InvalidDataException(id + " generic unlock accepted without a flag");
+            try
+            {
+                runs.UnlockJob(Op(id), id);
+                throw new InvalidDataException(id + " generic unlock bypassed job qualification");
+            }
+            catch (RuleException ex) when (ex.Code == "hw-entry-mainhand-only") { assertions++; }
         }
-        catch (RuleException ex) when (ex.Code == "job-requirements-unmet") { assertions++; }
+        RejectGeneric();
         runs.GrantUnlockFlag(Op(id), "jobquest." + plan.Promotion);
-        var career = runs.UnlockJob(Op(id), id).Career;
-        var actualLevel = career.Progress[id].Level;
+        RejectGeneric();
+        var career = runs.GetCharacter(Owner, id).Career;
+        var actualLevel = career.Progress.GetValueOrDefault(id)?.Level;
         var qualified = career.QualifiedJobs.Contains(id);
+        Need(!qualified && actualLevel is null && !career.UnlockedJobs.Contains(id) &&
+            career.SelectedJobId == previous.Job, id + " generic route created progress");
         var move = new InventoryRequest("move", 0, 0, SrcQty: 1, SrcItem: plan.Stone,
             DstContainer: InvContainers.Equipped, DstSlot: 13);
         var preview = runs.PreviewSoulChange(Owner, id, move, blocked: false).Result;
@@ -199,8 +206,7 @@ internal static class Program
         Need(runs.EquippedGear(Owner, id).Gear.All(p => p.Slot != 13), id + " preview changed gear");
         Entry.Add(new { job = id, priorJob = previous.Job, priorLevel = source.RequiredLevel,
             expectedLevel = source.StartingLevel, actualLevel, qualified, crystalPreview = preview.Reason });
-        Console.WriteLine($"OPEN {id} generic unlock at {actualLevel} (expected {source.StartingLevel}), " +
-            $"qualified={qualified}, crystal preview={preview.Reason}");
+        Console.WriteLine($"PASS {id} generic unlock refused with and without flag, crystal preview={preview.Reason}");
     }
 
     private static void Stage(RunService runs, Kit plan, ItemRow[] gear, int start)

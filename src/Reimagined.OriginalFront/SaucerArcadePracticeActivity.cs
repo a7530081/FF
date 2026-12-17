@@ -10,7 +10,7 @@ namespace Reimagined.OriginalFront;
 
 // In-memory timing practice only. No entry fee, currency, quest, achievement or settlement operation.
 // The measured station bindings and the illustrative timing profile are deliberately independent.
-internal sealed partial class SaucerArcadePracticeActivity : ILocalActivity
+internal sealed partial class SaucerArcadePracticeActivity : IPracticeActivity
 {
     internal const string Switch = "OF_SAUCER_PRACTICE";
     public string MessageType => "saucer-practice-op";
@@ -32,8 +32,9 @@ internal sealed partial class SaucerArcadePracticeActivity : ILocalActivity
 
     private sealed record Station(int Zone, int Machine, int ObjectId, int Placement, Vector3 Point)
     {
-        public bool Near(RoomWarpState here) =>
-            here.Territory == Zone && Vector3.DistanceSquared(Point, here.Feet) <= 16f;
+        public bool Near(RoomWarpState here) => Near(here.Territory, here.Feet);
+        public bool Near(int territory, Vector3 feet) =>
+            territory == Zone && Vector3.DistanceSquared(Point, feet) <= 16f;
         public int Duration => Machine switch { Basket => 30_000, Mining or Logging => 60_000, _ => 15_000 };
         public bool Challenge => Machine is Mining or Logging;
     }
@@ -115,8 +116,14 @@ internal sealed partial class SaucerArcadePracticeActivity : ILocalActivity
         return result.Values.ToArray();
     }
 
-    // A bridge may also invalidate a visit immediately on zone change or logout.
-    internal void Reset() { lock (gate) visit = null; }
+    // An offer is not a game. It cannot interrupt another active practice.
+    public bool InProgress { get { lock (gate) return visit?.Game != null; } }
+    public void Moved(int territory, Vector3 feet)
+    {
+        lock (gate)
+            if (visit != null && !visit.Place.Near(territory, feet)) visit = null;
+    }
+    public void ResetSession() { lock (gate) visit = null; }
 
     private static long Number(JsonNode? n)
     {
@@ -142,13 +149,14 @@ internal sealed partial class SaucerArcadePracticeActivity : ILocalActivity
             string op = "";
             try
             {
-                if (!Enabled) { visit=null; return new Reply(ctx,op,false,"saucer-practice-disabled"); }
-                if (message is null || message.Count is <3 or >5) return new Reply(ctx,op,false,"bad-message");
+                if (message is null) return new Reply(ctx,op,false,"bad-message");
                 var supplied = Number(message["ctx"]);
                 ctx = Math.Max(0,supplied);
                 op = Text(message["op"]);
-                if (supplied < 0 || Text(message["type"])!=MessageType ||
-                    op is not ("status" or "start" or "hit" or "leave") ||
+                if (op is not ("status" or "start" or "hit" or "leave")) op = "";
+                if (!Enabled) { visit=null; return new Reply(ctx,op,false,"saucer-practice-disabled"); }
+                if (supplied < 0 || op.Length == 0 || Text(message["type"])!=MessageType ||
+                    message.Count is <3 or >5 ||
                     message.Any(p=>p.Key switch
                     {
                         "type" or "op" or "ctx" => false,

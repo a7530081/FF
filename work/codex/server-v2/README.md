@@ -8,7 +8,9 @@
 work/original-client-study/venv/Scripts/python.exe -B work/codex/server-v2/build.py --publish
 ```
 
-原版預設編譯路徑保持原樣。第二版以 ServerV2=true 編譯，使用獨立輸出目錄。訊息佇列取出後釋放鎖，再重用 UTF-8 緩衝區同步寫出。每批保留原本的順序和行尾。基準在記憶體比對位元組，另用 Stream.Null 量七輪中位數。結果不含網路、客戶端渲染或完整遊戲迴圈。
+一般建置與候選封裝都編譯 [同一份 BatchWriter](../../../src/Reimagined.OriginalFront/BatchWriter.cs)，不再依賴 `ServerV2` 編譯屬性。部分舊測試仍接受相容參數，代表相同程式碼。每批在鎖內取出訊息，釋放鎖後重用字元與 UTF-8 緩衝區，保留原本的順序和行尾。[基準測試](bench/Program.cs)在記憶體核對位元組，再以 Stream.Null 量各批次的中位數。結果不含網路、客戶端渲染或完整遊戲迴圈。
+
+[日常入口](../../../Play-Original.ps1)會重建正式來源，先檢查設定，再將相同選項交給兩端。關閉時先停前端，給規則端最多十秒處理斷線與寫完進度。逾時或異常退出會顯示警告。未驗證實際遊戲關閉過程。下方版本、計時與提案為歷史紀錄，最新數字以[整合驗收](../integration/README.md)為準。
 
 建置會從空目錄編譯，核對五個執行用 DLL、兩個描述檔與本機 .NET 8 和 ASP.NET Core 8 執行環境。Domain 是另外建置的獨立專案。待發布目錄本身需通過至少 384 項主機自測。詳細輸出在 work/e27/suite/v2-*/。舊版發布清單只列主機檔與 SHA-256。新版另記錄外部依賴的相對路徑和 SHA-256。套件不含角色存檔、認證資料或遊戲客戶端。
 

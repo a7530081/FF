@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([switch]$ServerV2)
+if ($ServerV2) { Write-Verbose '-ServerV2 is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $net = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
@@ -29,10 +30,9 @@ try {
         [Environment]::SetEnvironmentVariable($key, $settings[$key])
     }
     Write-Output ("work/e27/suite/results/" + (Split-Path $session -Leaf))
-    $flag = '-p:ServerV2=' + $ServerV2.IsPresent.ToString().ToLowerInvariant()
     $config = Join-Path $session 'NuGet.Config'
     [IO.File]::WriteAllText($config, '<configuration><packageSources><clear /></packageSources></configuration>')
-    & $net build $project --configfile $config --source (Join-Path $root 'work/engine_route/nuget') --disable-build-servers --artifacts-path $session -c Release -p:UseSharedCompilation=false -p:NuGetAudit=false $flag -m:1 --nologo --verbosity quiet *> (Join-Path $session 'build.log')
+    & $net build $project --configfile $config --source (Join-Path $root 'work/engine_route/nuget') --disable-build-servers --artifacts-path $session -c Release -p:UseSharedCompilation=false -p:NuGetAudit=false -m:1 --nologo --verbosity quiet *> (Join-Path $session 'build.log')
     if ($LASTEXITCODE) {
         Get-Content -LiteralPath (Join-Path $session 'build.log') -Tail 20
         throw 'Mist landing build failed'

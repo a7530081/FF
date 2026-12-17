@@ -2,8 +2,8 @@
   "about": "tools/suite/run.py changed tier: path prefix -> suites. Longest prefix wins. An empty list = nothing to run (docs, other agents' notes, outputs). A path no prefix matches selects the whole fast tier. Tokens: a suite name, a name prefix ending in *, a @group below, @fast, or @py-module (the front tests that import that module, directly or through other front modules). Source: work/e27/test-audit.md 5.1 plus the suites added in tools/suite.",
   "impact_about": "Additional longest-prefix rules for the impacted tier only; see tools/suite/impact.py for the offline allowlist and fallback policy.",
   "groups": {
-    "@content-profile": ["services", "py:test_content_profiles.py", "py:test_arr_profile.py", "py:test_local_services.py"],
-    "@expansion-quest": ["services", "Quests", "QuestTrial", "selftest", "py:test_expansion_quests.py", "py:test_expansion_fields.py", "py:test_expansion_scene_proof.py"],
+    "@content-profile": ["services", "py:test_qb59_contest.py", "py:test_compiled_routes.py", "py:test_content_profiles.py", "py:test_arr_profile.py", "py:test_local_services.py"],
+    "@expansion-quest": ["services", "py:test_compiled_routes.py", "Quests", "QuestTrial", "selftest", "py:test_expansion_quests.py", "py:test_expansion_fields.py", "py:test_expansion_scene_proof.py"],
     "@integration": ["services", "JobProgression", "Artisans", "selftest", "py:test_arr_profile.py", "py:test_local_services.py", "py:test_service_queries.py", "py:test_artisan_routes.py", "py:test_artisan_handins.py", "py:test_unlock_routes.py", "py:test_expansion_quests.py"],
     "@duty-balance": ["duty-hp-evidence", "ArrDutyHp", "ArrDutyOpeners", "Combat", "Duty", "py:test_duty_director.py"],
     "@core": ["Combat", "Runs", "JobEngine", "JobQuests"],
@@ -26,6 +26,11 @@
     {"prefix": "Play-Trial.cmd", "suites": ["@content-profile"]},
     {"prefix": "Play-Original.ps1", "suites": ["@content-profile"]},
     {"prefix": "src/Reimagined.Runs/ExpansionQuestTrials.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "src/Reimagined.Runs/ExpansionQuestTrials.Compiled.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "data/original-client/quests/expansion-routes.json", "suites": ["@expansion-quest", "@content-profile"]},
+    {"prefix": "work/original-client-run/compiled_routes.py", "suites": ["@py-module", "@expansion-quest"]},
+    {"prefix": "src/Reimagined.Runs/QuestContest.cs", "suites": ["@content-profile", "ArrCities", "Quests", "selftest"]},
+    {"prefix": "data/original-client/quest-battles/instance-qb59.json", "suites": ["@content-profile", "ArrCities", "Quests", "selftest", "registration-audit"]},
     {"prefix": "src/Reimagined.Runs/ExpansionInteractions.cs", "suites": ["@expansion-quest"]},
     {"prefix": "src/Reimagined.Runs/ExpansionFieldObjectives.cs", "suites": ["@expansion-quest"]},
     {"prefix": "src/Reimagined.OriginalFront/ExpansionQuestBridge.cs", "suites": ["@expansion-quest"]},
@@ -177,7 +182,7 @@
     {"prefix": "tools/suite/", "suites": []},
     {"prefix": "tools/original-client/travel/", "suites": ["check_travel_data"]},
     {"prefix": "tools/check_duty_data.py", "suites": ["check_duty_data"]},
-    {"prefix": "tools/job_audit/", "suites": ["check_enemy_names", "JobEngine"]},
+    {"prefix": "tools/job_audit/", "suites": ["check_enemy_names", "JobEngine", "check_duty_data"]},
     {"prefix": "tools/quest_e27b/", "suites": ["arr-merchant"]},
     {"prefix": "tools/quest-trials/", "suites": ["arr-round2", "QuestTrial", "StationTrial", "py:test_quest_trial.py", "py:test_station_flow.py"]}
   ]

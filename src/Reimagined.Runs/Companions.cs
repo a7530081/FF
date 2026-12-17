@@ -59,17 +59,42 @@ public static class CompanionPlanner
     }
 
     /// <summary>Same rules for an explicit role list (e.g. the server's full-party roster with two tanks and healers).</summary>
-    public static IReadOnlyList<CompanionPlan> PlanRoles(SkillCatalog catalog, string leaderJobId, int leaderLevel, IEnumerable<string> roles)
+    public static IReadOnlyList<CompanionPlan> PlanRoles(SkillCatalog catalog, string leaderJobId, int leaderLevel, IEnumerable<string> roles) =>
+        PlanRoles(catalog, leaderJobId, leaderLevel, roles, splitRoleTracks: false);
+
+    /// <summary>The duty queue and field admission independently derive the same full roster.
+    /// Unknown jobs, missing builds, duplicate jobs and altered slot orders are refused.</summary>
+    public static IReadOnlyList<CompanionPlan>? PlanFullDuty(SkillCatalog catalog, string leaderJobId, int leaderLevel,
+        IReadOnlyList<DutySlot> slots)
     {
-        var taken = new HashSet<string>(StringComparer.Ordinal) { catalog.ProgressionTrack(leaderJobId) };
+        var leader = catalog.Jobs.FirstOrDefault(j => j.Id == leaderJobId);
+        if (leader == null || leader.IsArtisan || !DutyParty.HasFullParty(slots, 8) ||
+            !slots.SequenceEqual(DutyParty.Plan(8, leader.PartyRole)!)) return null;
+        var roles = slots.Where(s => !s.Player).Select(s => s.Role).ToArray();
+        var plans = PlanRoles(catalog, leaderJobId, leaderLevel, roles, splitRoleTracks: true);
+        if (!plans.Select(p => p.Role).SequenceEqual(roles) ||
+            plans.Select(p => p.JobId).Append(leaderJobId).Distinct(StringComparer.Ordinal).Count() != 8 ||
+            plans.Any(p => catalog.Job(p.JobId).PartyRole != p.Role)) return null;
+        return plans;
+    }
+
+    private static IReadOnlyList<CompanionPlan> PlanRoles(SkillCatalog catalog, string leaderJobId, int leaderLevel,
+        IEnumerable<string> roles, bool splitRoleTracks)
+    {
+        // A full duty party can pair a Scholar with an Arcanist/Summoner.
+        // Field parties still reserve the entire progression track.
+        var taken = new HashSet<(string Role, string Track)> {
+            (splitRoleTracks ? catalog.Job(leaderJobId).PartyRole : "", catalog.ProgressionTrack(leaderJobId))
+        };
         var plans = new List<CompanionPlan>();
         foreach (var role in roles)
         {
             var level = Math.Clamp(leaderLevel, 1, 100);
-            var job = Candidates(catalog, role, level).FirstOrDefault(j => !taken.Contains(j.Id))
+            string scope = splitRoleTracks ? role : "";
+            var job = Candidates(catalog, role, level).FirstOrDefault(j => !taken.Contains((scope, j.Id)))
                 ?? Candidates(catalog, role, level).FirstOrDefault();
             if (job is null) continue;
-            taken.Add(job.Id);
+            taken.Add((scope, job.Id));
             // The advanced job must fit the slot: a healer slot filled from Arcanist plays Scholar, a damage slot Summoner.
             var advanced = catalog.Jobs.FirstOrDefault(j => j.BaseJobId == job.Id && j.PromotionLevel <= level && j.PartyRole == role &&
                 catalog.Builds.Any(b => b.JobIds.Contains(j.Id)));

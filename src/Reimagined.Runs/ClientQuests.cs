@@ -81,6 +81,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public IReadOnlyList<string> Capabilities { get; init; } = [];
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
+    internal bool CompiledRoute { get; init; }
     public bool ShipParts { get; init; }
     public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346 or 66463;
     public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
@@ -157,11 +158,15 @@ public sealed class QuestCatalog
     public QuestDef? Find(int id) => quests.GetValueOrDefault(id);
 
     // Isolated replays extend a loaded catalog without losing its companion tables.
-    public QuestCatalog WithIsolatedTrial(QuestDef trial, QuestExpTable? expansionExp = null)
+    public QuestCatalog WithIsolatedTrial(QuestDef trial, QuestExpTable? expansionExp = null) =>
+        WithIsolatedTrials([trial], expansionExp);
+
+    internal QuestCatalog WithIsolatedTrials(IReadOnlyList<QuestDef> trials, QuestExpTable? expansionExp = null)
     {
-        if (!trial.IsTrial || quests.ContainsKey(trial.Id))
-            throw new ArgumentException("Expected a new trial definition", nameof(trial));
-        return new QuestCatalog(quests.Values.Append(trial),
+        var ids = new HashSet<int>();
+        if (trials.Count == 0 || trials.Any(q => !q.IsTrial || quests.ContainsKey(q.Id) || !ids.Add(q.Id)))
+            throw new ArgumentException("Expected distinct new trial definitions", nameof(trials));
+        return new QuestCatalog(quests.Values.Concat(trials),
             aliases.ToDictionary(pair => pair.Key, pair => pair.Value.ToHashSet()))
             { Battles = this.Battles, QuestExp = expansionExp ?? this.QuestExp };
     }
@@ -489,6 +494,8 @@ public sealed record QuestExpTable(int[] ExpToNext, int[] ScaledQuestXp, int[] Q
 /// <summary>An accepted quest: slot in the client's 30-entry work area, sequence and the counters by nibble name.</summary>
 public sealed class QuestProgress
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public QuestContest.Progress? Contest { get; set; }
     public int Slot { get; set; }
     public int Seq { get; set; }
     public int Flags { get; set; }
@@ -1277,6 +1284,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
         if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
+        if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q)))
+            return "qb59-outcome-unavailable";
         if (q.Id is 67121 or 67128 && !ExpansionField.Ready(q)) return "expansion-field-disabled";
         if (q.Id is 67122 or 67129 && !ExpansionInteractions.Ready(q)) return "expansion-interaction-disabled";
         if (RequiresEventItem(q.Id) && !EventItemRouteReady(q)) return "event-item-route-disabled";
@@ -1922,6 +1931,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public (bool Ok, string? Reason, QuestEntry? Entry) BattleResult(ClientQuestLog log, QuestDef q, int questBattleId, bool won)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id == QuestContest.Quest) return (false, "contest-return-required", null);
         if (q.Id is 65981 or 66005 && q.IsTrial) return (false,"instance-result-required",null);
         if (q.Id==65624) return (false,"marshal-replay-required",null);
         if (q.Id==66992) return (false,"duel-required",null);
@@ -2029,6 +2039,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         var next = q.NextSeq(0) ?? 255;
         var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
+        if (q.Id == QuestContest.Quest) p.Contest = new(Guid.NewGuid());
         if(q.ShipParts) p.ShipParts=new(Random.Shared.NextInt64(1,long.MaxValue));
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
@@ -2330,6 +2341,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     /// <summary>Talk objective: the NPC must be a target of the current talk step. Advances to the next sequence.</summary>
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
+        if (q.Id == QuestContest.Quest) return (false, "contest-return-required", null);
         if (q.Id is 67121 or 67128 && !ExpansionField.Ready(q)) return (false,"expansion-field-disabled",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         if (q.Id==66005 && q.IsTrial && p.Seq==4) return (false,"instance-result-required",null);
@@ -3218,6 +3230,8 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q) ||
+            npc != QuestContest.Reporter || !QuestContest.Reportable(log, p))) return "contest-return-required";
         if (q.IsTrial && q.Id is >=67116 and <=67119 && (!HwProgress(q,p) || p.Seq!=255 || npc!=q.ReceiverNpc))
             return "invalid-hw-report";
         if (q.Id==65906 && (FlowersOn || p.FlowersTrial) && (!FlowersReady(q) || !p.FlowersTrial ||

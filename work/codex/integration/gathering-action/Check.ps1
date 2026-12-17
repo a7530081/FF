@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([switch]$V2, [switch]$GeometryOnly)
+if ($V2) { Write-Verbose '-V2 is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $sdk = Join-Path $root 'work/engine_route/dotnet'
@@ -37,8 +38,7 @@ try {
     $config = Join-Path $out 'NuGet.Config'
     [IO.File]::WriteAllText($config, '<configuration><packageSources><clear /></packageSources></configuration>')
     $artifacts = Join-Path $out 'artifacts'
-    $variant = if ($V2) {'true'} else {'false'}
-    & $dotnet build (Join-Path $PSScriptRoot 'GatheringAction.csproj') -c Release --artifacts-path $artifacts --configfile $config --disable-build-servers -p:NuGetAudit=false -p:UseSharedCompilation=false "-p:ServerV2=$variant" -m:1 -v:q 2>&1 | Tee-Object -FilePath (Join-Path $out 'build.log')
+    & $dotnet build (Join-Path $PSScriptRoot 'GatheringAction.csproj') -c Release --artifacts-path $artifacts --configfile $config --disable-build-servers -p:NuGetAudit=false -p:UseSharedCompilation=false -m:1 -v:q 2>&1 | Tee-Object -FilePath (Join-Path $out 'build.log')
     if ($LASTEXITCODE -ne 0) { throw 'Failed to build the offline gathering exercise' }
     $mode = if ($GeometryOnly) {'geometry'} else {'full'}
     & $dotnet (Join-Path $artifacts 'bin/GatheringAction/release/GatheringAction.dll') $root $out $mode 2>&1 | Tee-Object -FilePath (Join-Path $out 'verify.log')

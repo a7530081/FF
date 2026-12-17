@@ -6,14 +6,24 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Host>../../../../src/Reimagined.OriginalFront</Host>
+    <StartupObject>Reimagined.OriginalFront.SaucerArcadePracticeActivity</StartupObject>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CheckMainArcade)'=='true'">
+    <AssemblyName>Reimagined.OriginalFront</AssemblyName>
+    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET;ARCADE_BRIDGE_CHECK</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
     <ProjectReference Include="../../../../src/Reimagined.Server/Reimagined.Server.csproj" />
-    <Compile Include="../../../../src/Reimagined.OriginalFront/ActivityRouter.cs" />
-    <Compile Include="../../../../src/Reimagined.OriginalFront/RoomWarpHost.cs" />
-    <Compile Include="SaucerArcadePracticeActivity.cs" Condition="'$(CheckMainArcade)'!='true'" />
-    <Compile Include="../../../../src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs" Condition="'$(CheckMainArcade)'=='true'" />
     <Compile Include="Check.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CheckMainArcade)'!='true'">
+    <Compile Include="$(Host)/ActivityRouter.cs;$(Host)/RoomWarpHost.cs;$(Host)/SaucerArcadePracticeActivity.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CheckMainArcade)'=='true'">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../../src/Reimagined.Combat/Reimagined.Combat.csproj" />
+    <Compile Include="$(Host)/*.cs;$(Host)/E27/**/*.cs;BridgeChecks.cs" />
   </ItemGroup>
 </Project>

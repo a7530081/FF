@@ -13,6 +13,7 @@ SELECT = profiles.SELECTOR
 LOCK = "OF_QUEST_LOCK_INTERIM"
 IDS = "OF_QUEST_TRIAL"
 CONTEST = "OF_QB59_CONTEST"
+BRAY = "OF_DUTY_BRAY_TRIAL"
 SYSTEMS = {"OF_LOCAL_SERVICES": "systems"}
 # Initial settings supplied by Play-Trial.cmd. Unrelated options stay with the caller.
 DEFAULTS = dict(OF_OPENING="1", OF_SCENES_NEW="1", OF_QUEST_CUTSCENE_FLAGS="0",
@@ -36,8 +37,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 45)
-        self.assertEqual(len(set(profiles.PROFILES)), 45)
+        self.assertEqual(len(profiles.PROFILES), 48)
+        self.assertEqual(len(set(profiles.PROFILES)), 48)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -67,7 +68,7 @@ class ContentProfiles(unittest.TestCase):
                     self.assertNotIn("OF_SERVICE_INDEX", delta)
                     self.assertEqual(delta[LOCK], "0")
         self.assertNotIn(CONTEST, keys)
-        self.assertEqual(keys | {CONTEST}, profiles.KEYS)
+        self.assertEqual(keys | {CONTEST, BRAY}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -121,6 +122,48 @@ class ContentProfiles(unittest.TestCase):
         with patch.object(profiles, "_dependency", side_effect=AssertionError):
             self.assertNotIn(CONTEST, profiles.resolve({SELECT: "gridania-coast"}))
 
+    def test_banquet_adds_only_checked_trials(self):
+        first = profiles.arr_profile.PROFILES + profiles.continuation.PROFILES
+        cities = profiles.continuation.CITIES
+        self.assertEqual(profiles.PROFILES[:45], first + tuple(c + "-contest" for c in cities))
+        suffix = "66348,69401,66357,66358,66368,66384,66386,66391,66392"
+        for city in cities:
+            for flags in ({}, {**DEFAULTS, **SYSTEMS}):
+                base = profiles.resolve({SELECT: city + "-contest", **flags})
+                result = profiles.resolve({SELECT: city + "-banquet", **flags})
+                self.assertEqual(result, {**base, IDS: base[IDS] + "," + suffix, BRAY: "1"})
+                self.assertTrue(set(result[IDS].split(",")).isdisjoint({"66347", "66393", "66056"}))
+                self.assertEqual(result[CONTEST], "1")
+                self.assertEqual(result[LOCK], "0")
+        for manual in ({BRAY: "1"}, {IDS: "66348"}, {"OF_DUTY_TITAN_TRIAL": "1"},
+                       {"OF_SPARK_REPORT": "1"}, {"OF_QB_WIRE": "seq=early"},
+                       {"OF_QUEST_REPORT_TRADE": "0"}, {"OF_QUEST_VARS_SEED": "off"}):
+            with self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-banquet", **manual})
+
+    def test_banquet_refuses_changed_progression(self):
+        read = profiles._dependency
+        for path, mutate in (
+            ("quests/trial/66348.json", lambda d: d["requirements"].update(previous=[])),
+            ("quests/trial/66368.json", lambda d: d["steps"][3].update(dutyClearCfcId=6)),
+            ("quests/trial/scenes/66391.json", lambda d: d.update(questId=66392)),
+            ("quests/scenes/66367.json", lambda d: d.update(interactions=[])),
+            ("duties/cfc-8.json", lambda d: d["duty"].update(territoryType=1040)),
+            ("spawns/encounters/1041.json", lambda d: d.update(ambient=[])),
+        ):
+            def modified(key, limit):
+                raw = read(key, limit)
+                if key != path:
+                    return raw
+                doc = json.loads(raw)
+                mutate(doc)
+                return json.dumps(doc).encode()
+            with self.subTest(path=path), patch.object(profiles, "_dependency", modified):
+                with self.assertRaises(ValueError):
+                    profiles.resolve({SELECT: "limsa-banquet"})
+        with patch.object(profiles, "_banquet_trials", side_effect=AssertionError):
+            self.assertNotIn(BRAY, profiles.resolve({SELECT: "uldah-contest"}))
+
     def test_changed_fields_only_and_no_reapplication(self):
         for name in ("limsa-envoy", "gridania-sastasha", "uldah-coast"):
             env = {SELECT: name, LOCK: "0", "OF_NO_QUESTS": "0", "OF_ARR_LIVE_ULDAH": "0",
@@ -161,7 +204,15 @@ class ContentProfiles(unittest.TestCase):
                            ("uldah-contest", "quest-battles/instance-qb59.json"),
                            ("limsa-contest", "quests/scenes/66347.json"),
                            ("limsa-contest", "quests/trial/scenes/66347.json"),
-                           ("gridania-contest", "quests/trial/66347.json")):
+                           ("gridania-contest", "quests/trial/66347.json"),
+                           ("limsa-banquet", "quests/trial/66348.json"),
+                           ("limsa-banquet", "quests/trial/66350.json"),
+                           ("limsa-banquet", "quests/trial/scenes/66386.json"),
+                           ("uldah-banquet", "quests/trial/scenes/66391.json"),
+                           ("gridania-banquet", "quests/scenes/66391.json"),
+                           ("limsa-banquet", "duties/cfc-8.json"),
+                           ("limsa-banquet", "spawns/encounters/1041.json"),
+                           ("limsa-banquet", "spawns/1041.json")):
             real = profiles._exists
             def changed(key):
                 return not real(key) if key == path else real(key)
@@ -180,6 +231,40 @@ class ContentProfiles(unittest.TestCase):
             with self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "uldah-envoy"})
 
+    def test_chapters_and_shared_city(self):
+        for mode, n in (("chapters", 14), ("chapters-scenes", 16)):
+            for extra in ({}, SYSTEMS, {SELECT: "limsa-banquet", **SYSTEMS, **DEFAULTS}):
+                env = Guarded({profiles.CONTENT: mode, **extra}, OTHER_PRIVATE="unused")
+                delta = profiles.resolve(env)
+                ids = set(map(int, delta["OF_EXPANSION_QUEST_TRIAL"].split(",")))
+                self.assertEqual(len(ids), n)
+                self.assertEqual(ids & {69546, 69550}, {69546, 69550} if n == 16 else set())
+                self.assertEqual(delta["OF_EXPANSION_SCENE_PROOF"], str(int(n == 16)))
+                self.assertEqual(delta["OF_EXPANSION_TERRAIN"], "1")
+                self.assertEqual(delta["OF_EXPANSION_ROUTES"], "1")
+                with patch.dict(profiles.os.environ, {**extra, **delta}, clear=True):
+                    registered = set(profiles.expansion_quests.ids())
+                    reserved = set(profiles.expansion_quests.reserved_ids())
+                    self.assertEqual(len(reserved), 35)
+                    self.assertEqual(registered, reserved if mode == "chapters-scenes" else ids)
+                self.assertEqual(delta[LOCK], "0")
+                self.assertEqual(IDS in delta, SELECT in env)
+                self.assertFalse(delta.keys() & env.keys())
+
+    def test_chapters_refuse_conflicts_and_stale_sources(self):
+        for key, value in (("of_content_profile", "chapters"), ("OF_SCENES_NEW", "0"),
+                           ("OF_EXPANSION_SCENE_PROOF", "1"), ("OF_EXPANSION_QUEST_TRIAL", "69546"),
+                           ("OF_EXPANSION_TERRAIN", "0"), ("OF_QUEST_VARS_SEED", "off"),
+                           ("OF_QUEST_VARS_COMPLETE", "first"), ("OF_NO_TRAVEL", "1"),
+                           ("OF_LOCAL_SERVICES", "wrong"), ("OF_PREGRANT", "1"),
+                           ("OF_QUEST_TRIAL", "67128"), (LOCK, "1"), ("OF_TEST_TERRITORY", "123")):
+            with self.subTest(k=key), self.assertRaises(ValueError):
+                profiles.resolve({profiles.CONTENT: "chapters", key: value})
+        with self.assertRaises(ValueError):
+            profiles.resolve({profiles.CONTENT: "other"})
+        with patch.object(profiles, "_exists", return_value=False), self.assertRaises(ValueError):
+            profiles.resolve({profiles.CONTENT: "chapters"})
+
     def test_isolated_cli(self):
         def execute(env, *args):
             return subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8",
@@ -187,8 +272,11 @@ class ContentProfiles(unittest.TestCase):
                                   capture_output=True, timeout=25, check=False)
         for args, env, expected in (([], {}, {}),
                                     (["--list"], {}, list(profiles.PROFILES)),
-                                    (["--keys"], {}, sorted(profiles.KEYS)),
+                                    (["--keys"], {}, sorted(profiles.KEYS | profiles.CHAPTER_KEYS)),
+                                    (["--chapters"], {}, list(profiles.CHAPTER_PROFILES)),
+                                    ([], {profiles.CONTENT: "chapters"}, profiles.resolve({profiles.CONTENT: "chapters"})),
                                     ([], {SELECT: "uldah-contest"}, profiles.resolve({SELECT: "uldah-contest"})),
+                                    ([], {SELECT: "limsa-banquet"}, profiles.resolve({SELECT: "limsa-banquet"})),
                                     ([], {SELECT: "limsa-coast", **DEFAULTS, **SYSTEMS},
                                      profiles.resolve({SELECT: "limsa-coast", **DEFAULTS, **SYSTEMS}))):
             result = execute({**env, "OTHER_PRIVATE": "do-not-show"}, *args)

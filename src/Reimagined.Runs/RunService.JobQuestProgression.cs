@@ -53,6 +53,7 @@ public sealed partial class RunService
     // Keep held quests such as 66103 closed as well. Otherwise the old rules route could
     // complete their placeholder objectives or auto-equip a virtual stone when no live row exists.
     private bool OriginalOwnsJobQuest(JobQuestDefinition quest) =>
+        GuardedEntryJob(quest.TargetJobId) || GuardedEntryJob(quest.BaseJobId) ||
         OriginalSoulCrystals && quest.Kind is "class" or "job" or "promotion" &&
         IsCombatJobPairMember(quest.BaseJobId);
 

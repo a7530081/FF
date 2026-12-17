@@ -1,4 +1,4 @@
-# This test compiles one private copy of the settlement source. Never edits a shipping source.
+# Build the unmodified Runs sources; fixture code lives only in this test executable.
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 $folder = 'optional-qualification-' + [Guid]::NewGuid().ToString('N')
@@ -26,37 +26,13 @@ $settings = @{
 }
 $prior = @{}
 [void][IO.Directory]::CreateDirectory($settings.TEMP)
-$hook = Join-Path $out 'Boundary.cs'
-$source = [IO.File]::ReadAllText((Join-Path $repo 'src/Reimagined.Runs/RunService.Quests.cs'))
-function Set-QualificationHook([string]$anchor,[string]$replacement) {
-    if ($script:source.IndexOf($anchor,[StringComparison]::Ordinal) -lt 0 -or
-        $script:source.IndexOf($anchor,[StringComparison]::Ordinal) -ne $script:source.LastIndexOf($anchor,[StringComparison]::Ordinal)) {
-        throw "Review settlement anchor: $anchor"
-    }
-    $script:source = $script:source.Replace($anchor,$replacement)
-}
-Set-QualificationHook '        var promotion = OriginalSoulCrystals ? SoulPromotion(questId) : null;' @"
-        var qualification = PrepareOptionalQualification(operation,career,q,npc,choice,ReviewedForTest);
-        var promotion = OriginalSoulCrystals ? SoulPromotion(questId) : null;
-"@
-Set-QualificationHook '        if (OriginalSoulCrystals && IsOriginalJobQuest(q))' '        if (qualification == null && OriginalSoulCrystals && IsOriginalJobQuest(q))'
-Set-QualificationHook '        if (!paid) EarnQuestAchievements(career, questId);' @"
-        if (qualification is not null)
-        {
-            FaultForTest?.Invoke(career,granted,changed);
-            CommitOptionalQualification(qualification,career,exp,granted,changed);
-            if (AbortForTest) throw Error("synthetic-rollback");
-        }
-        if (!paid) EarnQuestAchievements(career, questId);
-"@
-[IO.File]::WriteAllText($hook, $source, [Text.UTF8Encoding]::new($false))
 try {
     foreach ($key in $settings.Keys) {
         $prior[$key] = [Environment]::GetEnvironmentVariable($key)
         [Environment]::SetEnvironmentVariable($key, $settings[$key])
     }
     Write-Output "work/e27/suite/results/$folder"
-    & $dotnet build $project --artifacts-path $out --configuration Release --source $nuget --disable-build-servers "-p:BoundaryHook=$hook" -p:NuGetAudit=false -p:UseSharedCompilation=false -m:1 --verbosity quiet
+    & $dotnet build $project --artifacts-path $out --configuration Release --source $nuget --disable-build-servers -p:NuGetAudit=false -p:UseSharedCompilation=false -m:1 --verbosity quiet
     if ($LASTEXITCODE) { throw "Offline build failed ($LASTEXITCODE)." }
     & $dotnet (Join-Path $out 'bin/OptionalQualificationChecks/release/OptionalQualificationChecks.dll') $repo $folder
     if ($LASTEXITCODE) { throw "Qualification tests failed ($LASTEXITCODE)." }

@@ -115,6 +115,24 @@ _COMPANY_ALLIES={
     48:[(4105799,1030,1003,'tank'),(4105800,1031,1002,'healer'),(4105801,1032,1004,'damage')]}
 
 
+def _contest_binding(b, env):
+    # Fingerprint the canonical instance row, including the four placements, waves,
+    # prompt actor and the verified-return objective. The host separately checks the file.
+    import hashlib
+    import json
+    if (not capability_on(env) or env.get('OF_QB59_CONTEST') != '1' or env.get('OF_SCENES_NEW') != '1'
+            or env.get('OF_DUTY_COMBAT') == '0' or env.get('OF_QB_BIND', '').strip().lower() == 'strict'
+            or {'check=none', 'yes=ct823'}.intersection(v.strip().lower() for v in env.get(WIRE, '').split(','))
+            or {'noenemies', 'seq=early', 'names=candidate'}.intersection(
+                v.strip().lower() for v in env.get('OF_QB_WIRE', '').split(','))):
+        return False
+    try:
+        row = json.dumps(b, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(',', ':')).encode()
+    except (ValueError, TypeError):
+        return False
+    return hashlib.sha256(row).hexdigest() == 'be93caeb45275be7dd92a7242c4beca17b8980566f92695a006164a11f6c0a8d'
+
+
 def _pursuit_binding(b,env):
     if (not capability_on(env) or any(env.get(k)!='1' for k in (
             'OF_QB13','OF_SCENES_NEW','OF_QUEST_VARS','OF_QUEST_EVENT_ENEMIES'))
@@ -338,6 +356,8 @@ def battle_entry_served(b, env=None):
     env = os.environ if env is None else env
     if b is None or (b.get('waive') is False and not cookie_binding(b, env)):
         return False
+    if b.get('questId') == 66347 or b.get('questBattleId') == 59:
+        return _contest_binding(b, env)
     if b.get('questId')==69398:
         return _pursuit_binding(b,env)
     if b.get('questId')==66318:
@@ -522,6 +542,13 @@ def on_client_trigger(b, p):
                  % (slot, kind, qb, p4, s.handler, run.cur if run else None))
             unlock(b, s, 'CT 9003 without a prompt scene')
             return True
+        if s.handler == 66347:
+            if (s.ctx.get('sceneMode') != 'contest' or t['check'] == 'none' or not quest_served(s.handler)
+                    or (kind, qb, run.cur, run.npc, s.ctx.get('promptInstance'), flow.table.territory) !=
+                    (10, 59, 2, 1006265, 4259892, 135)
+                    or (flow.mirror.active.get(s.handler) or {}).get('seq') != 1):
+                unlock(b, s, 'incorrect contest prompt or inactive stage')
+                return True
         if s.ctx.get('sceneMode')=='pursuit':
             if ((kind,qb,run.cur,run.npc,s.ctx.get('promptInstance'),flow.table.territory)!=(10,13,8,1006203,4250774,153)
                     or t['check']=='none' or (flow.mirror.active.get(69398) or {}).get('seq')!=4):
@@ -573,7 +600,7 @@ def on_client_trigger(b, p):
                    eobj=s.ctx.get('eobj') or 0, instance=s.ctx.get('finaleInstance') or s.ctx.get('eobjInstance') or 0, kind=kind)
         if s.ctx.get('sceneMode') in ('limsa-qb24', 'limsa-qb29', 'limsa-qb36', 'uldah-qb18', 'uldah-qb39', 'uldah-qb44'):
             msg['instance'] = s.ctx['promptInstance']
-        if s.ctx.get('sceneMode') in ('company-rescue','claxio','pursuit','wilred'):
+        if s.ctx.get('sceneMode') in ('company-rescue','claxio','pursuit','wilred','contest'):
             msg.update(instance=s.ctx['promptInstance'],scene=run.cur)
         if s.ctx.get('sceneMode')=='ifrit-qb45':
             msg['scene']=8
@@ -614,9 +641,9 @@ def on_rules(b, m):
             _log(b, 'battle-check answer for a superseded prompt ignored')
             return True
         # A malformed answer must not consume the outstanding request. Older isolated
-        # adapters omit questId, but the stele always requires the host to echo it.
+        # adapters omit questId. The stele and the contest require the host to echo it.
         if (type(m.get('accepted')) is not bool or
-                (('questId' in m or s.handler == 66079) and
+                (('questId' in m or s.handler in (66079, 66347)) and
                  (type(m.get('questId')) is not int or m['questId'] != s.handler))):
             _log(b, 'battle-check answer does not match the pending quest')
             return True

@@ -4,7 +4,7 @@
 
 ## 觀察結果
 
-2026-12-17 的預設建置和 ServerV2 建置各通過 644 項斷言，均為 0 警告、0 錯誤。兩份 `result.json` 中的 `checks` 及 `hashes` 完全相同。步數是每步至多 0.45 公尺的測試取樣，座標依 X、Y、Z 排列。
+2026-12-17 的兩次離線重播各通過 644 項斷言，均為 0 警告、0 錯誤。兩份 `result.json` 中的 `checks` 及 `hashes` 完全相同。步數是每步至多 0.45 公尺的測試取樣，座標依 X、Y、Z 排列。
 
 | 路線 | 觸發區 | 目的地落點 | 主機實際落地 | 結果 |
 | --- | --- | --- | --- | --- |
@@ -27,14 +27,15 @@
 
 ## 重跑及核對
 
-從專案根目錄執行下列兩個檢查，可分別驗證預設組態和 ServerV2。
+從專案根目錄執行一次即可。舊參數 `-ServerV2` 僅供相容，使用同一套建置。`result.json` 中的 `sharedBatchWriter` 表示批次寫入器與主機橋接程式是否屬於同一組件。
 
 ```powershell
 & ./work/codex/integration/mist-landing/check.ps1
-& ./work/codex/integration/mist-landing/check.ps1 -ServerV2
 ```
 
-每次使用全新的 `work/e27/suite/results/mist-landing-<GUID>/`，內含 `build.log`、`check.log`、`result.json`。本輪預設建置的識別碼為 `9a955393d8f347d1827edcb39fb822d8`，ServerV2 為 `929b315b84034b3b9f75959512eb3122`。
+每次使用全新的 `work/e27/suite/results/mist-landing-<GUID>/`，內含 `build.log`、`check.log`、`result.json`。上列兩次執行的識別碼分別為 `9a955393d8f347d1827edcb39fb822d8` 和 `929b315b84034b3b9f75959512eb3122`。
+
+欄位更名後以 `-ServerV2 -Verbose` 重跑，`f58dd6b9630c4fe99be886557de905ce` 通過 644 項斷言與兩次完整往返，`sharedBatchWriter` 為 `true`。這次記錄只驗證舊參數相容和欄位輸出。
 
 使用既有本機 SDK 與本機套件來源。測試程式獨立指定入口，只對主機增加唯讀觀察欄位。它複製啟動所需的指定靜態設定和職業資料，在 `state` 下只讀取 `conversion-cache/territories/{s1f2,s1h1}/` 的 `scene/markers.json` 和 `collision/collision.rcol`，以 SHA-256 比對前後內容。合成角色只出現在各自新建的結果目錄。未使用既有存檔，未啟動遊戲或網路服務。為隔離步行行為，未啟用任務、掉落、傳送或怪物生成，日誌中缺少戰鬥資料、音樂及額外屬性表的訊息僅反映此測試環境。
 

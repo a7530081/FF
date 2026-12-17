@@ -23,7 +23,7 @@ try {
     }
     Write-Output (Split-Path -Leaf $out)
     $project = Join-Path $PSScriptRoot 'ItemSync.Checks.csproj'
-    & $net build $project -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -p:ServerV2=true -v:q -m:1
+    & $net build $project -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -v:q -m:1
     if ($LASTEXITCODE) { throw 'Item sync build failed' }
     & $net (Join-Path $out 'bin/ItemSync.Checks/release/ItemSync.Checks.dll')
     if ($LASTEXITCODE) { throw 'Item sync checks failed' }

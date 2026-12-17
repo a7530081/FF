@@ -163,6 +163,22 @@ try
         throw new InvalidDataException("Unsafe role registration");
     }
     Reject(() => new FieldWorlds.StationaryRoles([(def,large,true),(def,large,false)]));
+    Reject(() => new FieldWorlds.StationaryRoles([]));
+    Reject(() => new FieldWorlds.StationaryRoles([(def with { WinParams=[] },large,true)]));
+    Reject(() => new FieldWorlds.StationaryRoles([(def with { Enemies=[..def.Enemies,large] },large,true)]));
+    Reject(() => new FieldWorlds.StationaryRoles([(def with { Waves=[..def.Waves,new(1,"duplicate",[],"")] },large,true)]));
+    Reject(() => new FieldWorlds.StationaryRoles([(def with { Waves=[] },large,true)]));
+    Reject(() => roles.Validate(def with { WinParams=[] }));
+    Reject(() => roles.Validate(def with { Enemies=def.Enemies.Where(a=>a!=large).ToArray() }));
+    Reject(() => roles.Validate(def with { QuestId=1 }));
+    Reject(() => roles.Validate(def with { TerritoryTypeId=1 }));
+    Reject(() => roles.Validate(def with { QuestBattleId=1 }));
+    var mixed=new FieldWorlds.StationaryRoles([(def,large,true),(def with { QuestId=1 },actors[Small],true)]);
+    Reject(() => mixed.Validate(def));
+    var multi=new FieldWorlds.StationaryRoles([(def,large,true),(def,actors[Small],false)]);
+    multi.Validate(def);
+    Need(multi.Apply(true,def,large,control).Targetable && !multi.Apply(true,def,actors[Small],control).Targetable &&
+        ReferenceEquals(control,multi.Apply(true,def,actors[Bomb],control)),"Multiple roles not isolated");
     Reject(() => new FieldWorlds.StationaryRoles([(def with { WinParams=[large.Param] },large,false)]));
     Reject(() => new FieldWorlds.StationaryRoles([(def with { Waves=[..def.Waves, new(2,"later",[],"")] },large,false)]));
     var passive=roles.Apply(true,def,large,control);
@@ -186,12 +202,31 @@ try
         var career=runs.SetAutoBattle(Op(),false).Career;
         var travel=new FieldTravel([],new RideBook([],0),fixture,[],FieldFlight.Load(Local("config/travel/flight.json")));
         var fields=new FieldWorlds(maps,runs,jobs,travel,equipment,[])
-            {Stationary=stationary, ClientLoadingHold=false, EngageSameGround=true, NonceSource=()=>"immobile-"+ ++serial};
+            { ClientLoadingHold=false, EngageSameGround=true, NonceSource=()=>"immobile-"+ ++serial};
         fields.LevelSync[307]=34;
         long tick=1;
         var notices=new List<(string Key,FieldKillView Kill)>();
         fields.KillListener=(owner,character,key,kill)=>{ if (owner==Owner && character==Actor) notices.Add((key,kill)); };
-        fields.StartQuestBattleInstance(career,def,host,home,tick,false);
+        if (stationary is null)
+            fields.StartQuestBattleInstance(career,def,host,home,tick,false);
+        else
+        {
+            var revision=runs.Revision;
+            Reject(() => fields.StartQuestBattleWithStationaryObjectives(career,def with { WinParams=[] },host,home,tick,false,stationary));
+            Reject(() => fields.StartQuestBattleWithStationaryObjectives(career,def with { TerritoryTypeId=135 },host,home,tick,false,stationary));
+            Need(!fields.Present(Actor) && runs.Revision==revision && runs.GetCharacter(Owner,Actor).Career.ActiveRunId==null,
+                "Rejected role created a session");
+            var enemies = def.Enemies.ToList();
+            var wave = def.Waves[0].Members.ToList();
+            var result = def.WinParams.ToList();
+            var local = def with { Enemies=enemies, Waves=[def.Waves[0] with { Members=wave }], WinParams=result };
+            fields.StartQuestBattleWithStationaryObjectives(career,local,host,home,tick,false,stationary);
+            // Release the caller's scratch lists before spawn. This must not remove the target
+            // or turn an empty set of win conditions into an unearned clear.
+            enemies.Clear();
+            wave.Clear();
+            result.Clear();
+        }
         var world=fields.WorldOf(Actor);
         Need(fields.TerritoryOf(Actor)==307 && fields.InQuestBattle(Actor) && Near(fields.Inspect(Actor).Feet,points[Arrival]),
             "Field session did not use the battle territory");
@@ -268,6 +303,19 @@ try
         fields.AbandonQuestBattle(Actor,++tick);
         fields.Leave(Actor,"immobile-finished",tick,home);
         Need(!fields.Present(Actor) && runs.GetCharacter(Owner,Actor).Career.ActiveRunId==null, "Synthetic cleanup");
+        if(stationary!=null)
+        {
+            // A replay on the same map and world must not inherit the previous session's role.
+            fields.StartQuestBattleInstance(runs.GetCharacter(Owner,Actor).Career,def,host,home,++tick,false);
+            fields.Tick(++tick);
+            var next=fields.WorldOf(Actor);
+            Need(!ReferenceEquals(next,world) && next.TryGetEnemy(target,out _,out var hp,out var engaged) &&
+                hp>0 && engaged && next.EnemyTarget(target)==Actor && next.SetTarget(Actor,target).Accepted &&
+                fields.QuestBattleOutcome(Actor)==null,"Stationary role leaked into ordinary replay");
+            fields.AbandonQuestBattle(Actor,++tick);
+            fields.Leave(Actor,"immobile-replay-finished",tick,home);
+            Need(!fields.Present(Actor) && runs.GetCharacter(Owner,Actor).Career.ActiveRunId==null,"Replay cleanup");
+        }
         return (initialHp,drift,outgoing);
     }
     var ordinary=Replay("ordinary",null);

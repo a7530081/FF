@@ -326,6 +326,8 @@ public sealed partial class FieldWorlds
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
         public readonly Dictionary<string, Monster> QuestMonsters = new(StringComparer.Ordinal);
         public List<Companion> Companions = [];
+        public bool AwaitingDutyParty;
+        public DutySession? FullDutyParty;
         public Vector3 Feet;
         public double Facing, Dx, Dz, Dy, Altitude;
         public long InputUntil, LastSeen, LastSaveTick, AggroImmuneUntil, DownSince = -1, PeaceSince;
@@ -585,7 +587,10 @@ public sealed partial class FieldWorlds
         // the roster. Starting the default companions here would silently ignore those jobs.
         var fresh=runs.GetCharacter(career.OwnerId, characterId).Career;
         if (deferDutyParty && lazy.Value.Map.Kind=="instance")
+        {
             Start(fresh,lazy.Value,floor,facing,tick,null,companions:false);
+            sessions[characterId].AwaitingDutyParty = true;
+        }
         else EnterAt(fresh,territoryId,floor,facing,tick);
         return true;
     }
@@ -694,7 +699,12 @@ public sealed partial class FieldWorlds
         {
             if (career.ActiveRunId is not null) throw new RuleException("field-unavailable", "請先結束目前的戰鬥。");
             var build = passive ? ArtisanField.VisitId : buildId ?? BuildFor(career);
-            run = runs.EnterFieldRun(new Operation("field-" + field.Map.TerritoryId + "-" + nonce, owner, id), field.FieldId, build,
+            // Deterministic replays restart their seed sequence after a new process.
+            // The revision separates visits in the same durable history while retaining
+            // the requested random seed and the production Guid operation format.
+            var visit = "field-" + field.Map.TerritoryId + "-" + nonce;
+            if (NonceSource != null) visit += "-r" + runs.Revision.ToString("x", System.Globalization.CultureInfo.InvariantCulture);
+            run = runs.EnterFieldRun(new Operation(visit, owner, id), field.FieldId, build,
                 StableSeed(id + "\0" + nonce), LevelSync.GetValueOrDefault(field.Map.TerritoryId)).Run!;
         }
         var geometry = new PcbCombatGeometry(field.Map.Collision, Vector3.Zero) { Regions = field.Regions };
@@ -724,6 +734,7 @@ public sealed partial class FieldWorlds
     public void Leave(string characterId, string reason, long tick, TownLocation? destination = null)
     {
         if (!sessions.Remove(characterId, out var session)) return;
+        session.Battle?.Contest?.Cancel();
         if (destination is null) Persist(session, tick, force: true);
         foreach (var companion in session.Companions) EndRun(companion.Owner, companion.Id, "companion-" + reason);
         EndRun(session.Owner, session.Id, reason);
@@ -734,6 +745,7 @@ public sealed partial class FieldWorlds
     public void Suspend(string characterId, long tick)
     {
         if (!sessions.Remove(characterId, out var session)) return;
+        session.Battle?.Contest?.Cancel();
         Persist(session, tick, force: true);
         foreach (var companion in session.Companions) EndRun(companion.Owner, companion.Id, "companion-suspend");
     }
@@ -799,7 +811,7 @@ public sealed partial class FieldWorlds
     {
         var level = Math.Clamp(leaderRun.PermanentLevelAtEntry, 1, 100);
         var plans = new List<CompanionPlan>();
-        foreach (var raw in jobs.Take(3))
+        foreach (var raw in jobs)
         {
             var job = catalog.Jobs.FirstOrDefault(j => string.Equals(j.Id, raw, StringComparison.OrdinalIgnoreCase))
                 ?? throw new RuleException("unknown-job", "unknown companion job " + raw);
@@ -812,15 +824,16 @@ public sealed partial class FieldWorlds
         return plans;
     }
 
-    private void AddCompanions(Session session, RunState leaderRun, long tick, IReadOnlyList<string>? chosenJobs = null)
+    private void AddCompanions(Session session, RunState leaderRun, long tick, IReadOnlyList<string>? chosenJobs = null,
+        IReadOnlyList<CompanionPlan>? dutyPlans = null)
     {
         if (leaderRun.BuildId == ArtisanField.VisitId) return;
         var aiOwner = "companions-" + session.Owner;
         var roles = new List<string> { "tank", "healer", "damage", "damage" };
         roles.Remove(catalog.Job(leaderRun.JobId).PartyRole);
         // CompanionPlanner: jobs complement the leader, level sync to the leader, promoted job at its level, gear "mirror-leader".
-        var plans = chosenJobs is { Count: > 0 } ? ChosenPlans(chosenJobs, leaderRun)
-            : CompanionPlanner.PlanRoles(catalog, leaderRun.JobId, leaderRun.PermanentLevelAtEntry, roles);
+        var plans = dutyPlans ?? (chosenJobs is { Count: > 0 } ? ChosenPlans(chosenJobs, leaderRun)
+            : CompanionPlanner.PlanRoles(catalog, leaderRun.JobId, leaderRun.PermanentLevelAtEntry, roles));
         var leaderWeapon = WeaponOf(runs.GetCharacter(session.Owner, session.Id), leaderRun);
         var legacyIds = Enumerable.Range(0, 3).Select(slot => "companion-" + StableId(session.Id + ":" + slot)).ToArray();
         var careers = runs.ListCharacters(aiOwner).ToDictionary(c => c.CharacterId);
@@ -835,7 +848,7 @@ public sealed partial class FieldWorlds
             var role = plan.Role;
             // E11: a chosen job gets its own operation ids (the run+nonce ids already hold the default plan's payload after an earlier
             // "recruit" in the same field run: "operation ID reused with another payload"); the default path keeps its ids
-            var chosenSuffix = chosenJobs is { Count: > 0 } ? "-chosen-" + plan.JobId : "";
+            var chosenSuffix = dutyPlans != null || chosenJobs is { Count: > 0 } ? "-chosen-" + plan.JobId : "";
             var roleSlot = plans.Take(index).Count(other => other.Role == role);
             var roleId = "companion-" + StableId(session.Id + ":" + role + ":" + roleSlot);
             var id = kept[index] ?? legacyIds.Prepend(roleId).FirstOrDefault(candidate => !used.Contains(candidate) &&
@@ -894,6 +907,11 @@ public sealed partial class FieldWorlds
             }
             catch (Exception error) when (error is RuleException or ArgumentException)
             {
+                if (dutyPlans != null)
+                {
+                    EndRun(aiOwner, id, "duty-recruit-failed");
+                    throw;
+                }
                 session.Status = "companion-unavailable: " + error.Message;
                 Console.WriteLine($"COMPANION unavailable {plan.JobId} ({plan.Role}): {error.Message} at {error.StackTrace?.Split((char)10).Skip(1).Take(3).Aggregate("", (x, y) => x + " | " + y.Trim())}");   // E11: was silent
             }
@@ -1008,6 +1026,18 @@ public sealed partial class FieldWorlds
             case "territory-companions":
             {
                 var enabled = args.Boolean("enabled", true);
+                var chosen = args.OptionalString("jobs") is { Length: > 0 } js ? js.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : null;
+                if (chosen is { Length: > 3 })
+                    throw new RuleException("party-size-unsupported", "Field recruitment allows up to three companions.");
+                if (s.FullDutyParty is { Phase: DutyPhase.Entered or DutyPhase.Cleared })
+                {
+                    if (!enabled || chosen is { Length: > 0 })
+                        throw new RuleException("duty-party-locked", "Leave the duty before changing its party.");
+                    result = runs.GetCharacter(s.Owner, s.Id);
+                    return true;
+                }
+                s.AwaitingDutyParty = false;
+                s.FullDutyParty = null;
                 var profile = runs.SetFieldCompanions(operation, enabled);
                 if (!enabled)
                 {
@@ -1022,8 +1052,6 @@ public sealed partial class FieldWorlds
                 }
                 else if (s.Companions.Count == 0)
                 {
-                    // E11 field-companion-choice-v1: optional "jobs": "PLD,SCH,NIN"
-                    var chosen = args.OptionalString("jobs") is { Length: > 0 } js ? js.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) : null;
                     AddCompanions(s, runs.GetCharacter(s.Owner, s.Id).Run!, tick, chosen);
                 }
                 result = profile;
@@ -1424,6 +1452,9 @@ public sealed partial class FieldWorlds
         var offset = s.Mount != 0
             ? slot switch { 0 => back * 4.5f, 1 => back * 3.6f + side * 3.2f, _ => back * 3.6f - side * 3.2f }
             : slot switch { 0 => back * 2.5f, 1 => back * 2.2f + side * 1.8f, _ => back * 2.2f - side * 1.8f };
+        // Keep the original first row. The four rear slots need separate targets.
+        if (s.FullDutyParty != null && slot is >= 3 and <= 6)
+            offset = back * 4.4f + side * ((slot - 4.5f) * 1.8f);
         // Sastasha entry (CFC 4 marker 3283219). Turning a full formation here strands the
         // outside follower. Keep the same ground checks and walking speed through the narrow start.
         if (s.Mount==0 && s.Territory.Map.TerritoryId==1036)
@@ -1686,6 +1717,8 @@ public sealed partial class FieldWorlds
         m.State = MonsterState.Dead; m.Health = 0; m.Moving = false;
         // E24 duty-instance-map-v1: nothing respawns inside a duty instance
         m.RespawnAt = s.Territory.Map.Kind == "instance" ? long.MaxValue : tick + m.Spawn.RespawnSeconds * (long)CombatWorld.TicksPerSecond;
+        // Contest objectives have a dedicated post-tick judge. No field kills, loot or quest credit.
+        if (s.Battle?.Contest != null) return;
         // A retreat ends the placement for the director but is not a kill. Never publish
         // it to the reward, recent kills, event or quest paths.
         if (s.Defeats.Record(m.Spawn, tick, s.Territory.Map.TerritoryId, m.Generation, reason) is not { } kill)
@@ -2010,7 +2043,7 @@ public sealed partial class FieldWorlds
         var self = new FieldSelfView(s.Id, career.DisplayName, s.JobId, R(s.Feet.X), R(s.Feet.Y), R(s.Feet.Z), Math.Round(s.Facing, 4), s.Moved,
             s.Altitude > 0.01 ? "flight" : s.Mount != 0 ? "mount" : "foot", s.Mount, s.MountCall?.CompletesAt, Math.Round(s.Altitude, 3),
             health, maxHealth, health <= 0, speed, s.InputUntil, !ArtisanField.Supports(s.JobId) && career.AutoBattle,
-            !ArtisanField.Supports(s.JobId) && career.FieldCompanions, s.AggroImmuneUntil, null, s.LoadingUntil, tick < s.LoadingUntil,
+            !ArtisanField.Supports(s.JobId) && (career.FieldCompanions || s.FullDutyParty != null), s.AggroImmuneUntil, null, s.LoadingUntil, tick < s.LoadingUntil,
             s.MountCall is { } call ? new FieldMountCallView(s.Id, call.MountId, call.StartedAt, call.CompletesAt, s.Companions.Select(c => c.Id).Prepend(s.Id).ToArray()) : null);
         var companions = s.Companions.Select(c =>
         {

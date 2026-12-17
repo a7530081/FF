@@ -281,11 +281,7 @@ internal static class MistLanding
                 Check(Hash(Path.Combine(root, file)) == digest, $"{file} changed");
             File.WriteAllText(Path.Combine(session,"result.json"),
                 JsonSerializer.Serialize(new { assertions, hashes, checks,
-#if SERVER_V2
-                    serverV2=true
-#else
-                    serverV2=false
-#endif
+                    sharedBatchWriter=typeof(Reimagined.OriginalFront.BatchWriter).Assembly==typeof(Reimagined.OriginalFront.Bridge).Assembly
                 },new JsonSerializerOptions { WriteIndented = true }));
             Console.WriteLine($"PASS assertions={assertions} fullLoops=2 liveClient=false");
             return 0;

@@ -65,6 +65,7 @@ internal static class EntryTest
             var quests=QuestCatalog.Load(Path.Combine(root,"data/original-client/quests/playable.json"));
             var stats=OptionalJobStats.Verify(root,File.ReadAllBytes(Path.Combine(root,"work/codex/integration/optional-stats/estimates.json")));
             Require(stats.CalibrationCount==950,"level calibration");
+            InspectBaseline(Path.Combine(scratch,"current-host.json"),baseline,reviewed,quests);
             foreach (var plan in Plans)
             {
                 var q=Checks.Source(root,baseline,plan);
@@ -72,11 +73,51 @@ internal static class EntryTest
                 foreach (var mode in new[]{SaveMode.WriteThrough,SaveMode.Deferred})
                     Replay(Path.Combine(scratch,$"{plan.Job}-{mode}.json"),mode,plan,q,merged,reviewed,items,starter,quests,stats);
             }
+            AcrossJobs(root,Path.Combine(scratch,"all-jobs.json"),merged,reviewed,items,starter,quests,stats);
             Require(original==Image(baseline) && before==Image(reviewed) && Image(JobData.LoadManifest(jobs))==original,"source leakage");
             Console.WriteLine($"PASS checks={count} controlled-refusals={blocked} refused-actions={deniedActions} sources=19+3 unchanged.");
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    private static void InspectBaseline(string save,SkillCatalog baseline,SkillCatalog reviewed,QuestCatalog quests)
+    {
+        const string actor="current-host";
+        using var runs=new RunService(baseline,save);
+        runs.AttachQuests(quests);
+        runs.CreateCharacter(new("host",Owner,actor),"THM");
+        var before=Image(runs.Inspect(actor));
+        var revision=runs.StoredVersion;
+        OptionalJobEntryStatus[] Read()=>runs.ReadOptionalJobEntries(Owner,actor,reviewed);
+        Require(runs.ReadOptionalJobEntries(Owner,actor,null).Length==0 &&
+            runs.ReadOptionalJobEntries(Owner,actor,baseline).Length==0,"no review requested");
+        Reject(()=>runs.ReadOptionalJobEntries("foreign",actor,reviewed),"character-owner-mismatch");
+        var rows=Read();
+        Require(rows.Length==3 && rows.Select(r=>r.Job).SequenceEqual(["AST","DRK","MCH"]) &&
+            rows.All(r=>r is {RequiredLevel:50,StartingLevel:30,ClassEligible:true,LevelEligible:false,
+                MainScenarioPaid:false,LeadPaid:false,QuestPaid:false,Qualified:false,Equipped:false,
+                HasWeapon:false,HasStone:false,RouteRegistered:false,BlockedBy:"main-scenario"}),"host review");
+        Require(revision==runs.StoredVersion && before==Image(runs.Inspect(actor)),"review seeded the career");
+        foreach (var plan in Plans)
+            Require(rows.Single(r=>r.Job==plan.Job) is { } row && row.LeadQuest==plan.Lead && row.Quest==plan.Quest,
+                plan.Job+" source mapping");
+        runs.Fixture(actor,c=>{
+            c.ClientQuests=new();
+            c.ClientQuests.Completed.Add(65964);
+            c.Progress["THM"].Level=50;
+        });
+        Require(Read().All(r=>!r.MainScenarioPaid && r.LevelEligible),"completed but unpaid");
+        runs.Fixture(actor,c=>{c.RewardedQuestIds.Add(65964);c.PendingRewardChoices.Add(65964);});
+        Require(Read().All(r=>!r.MainScenarioPaid),"outstanding choice");
+        runs.Fixture(actor,c=>c.PendingRewardChoices.Clear());
+        Require(Read().All(r=>r.MainScenarioPaid && r.BlockedBy=="route-unregistered"),"missing lead routes");
+        runs.Fixture(actor,c=>{
+            c.SelectedJobId="BLM";
+            c.UnlockedJobs.Add("BLM");
+            c.QualifiedJobs.Add("BLM");
+        });
+        Require(Read().All(r=>!r.ClassEligible && r.BlockedBy=="combat-class"),"virtual-only crystal");
     }
 
     private static void Replay(string save,SaveMode mode,Checks.Plan plan,QuestDef q,SkillCatalog merged,
@@ -128,6 +169,10 @@ internal static class EntryTest
         var initial=Image(runs.Inspect(actor));
         Reject(()=>runs.QuestComplete(Op(),q.Id,q.ReceiverNpc,-1),"hw-qualification-receipt");
         routeReady=true;
+        Environment.SetEnvironmentVariable(RunService.EntryFlag,"0");
+        Reject(()=>runs.QuestComplete(Op(),q.Id,q.ReceiverNpc,-1),"hw-entry-blocked");
+        Environment.SetEnvironmentVariable(RunService.EntryFlag,"1");
+        Require(initial==Image(runs.Inspect(actor)),actor+" disabled entry paid");
         runs.AbortForTest=true;
         Reject(()=>runs.QuestComplete(Op(),q.Id,q.ReceiverNpc,-1),"synthetic-rollback");
         runs.AbortForTest=false;
@@ -142,6 +187,9 @@ internal static class EntryTest
         Require(receipt.Quest==q.Id && c.SelectedJobId=="THM" && c.Progress[job].Level==30 &&
             c.ClientInventory!.Get(Eq,13)==null && c.Gil==1234,actor+" unexpected selection after report");
         var snapshot=Image(c);
+        Require(runs.ReadOptionalJobEntries(Owner,actor,reviewed).Single(r=>r.Job==job) is
+            {MainScenarioPaid:true,LeadPaid:true,QuestPaid:true,Qualified:true,Equipped:false,
+             HasWeapon:true,HasStone:true,BlockedBy:null},actor+" qualified but not selected");
         var initialItems=Contents(c);
         var enter=Exchange(c,weapon);
         var position=c.ClientInventory!.All().Single(s=>s.Stack.ItemId==stone);
@@ -205,6 +253,8 @@ internal static class EntryTest
             changed.Result.Changed.Count(s=>s.Primary)==2 && changed.Result.Changed.Any(s=>!s.Primary && s.Slot==13 && s.Container==Eq),
             actor+" atomic switch");
         var saved=Image(selected);
+        Require(runs.ReadOptionalJobEntries(Owner,actor,reviewed).Single(r=>r.Job==job) is
+            {Qualified:true,Equipped:true,HasWeapon:true,HasStone:true,BlockedBy:null},actor+" worn qualification");
         runs.Flush();
         runs.Dispose();
         using var next=Start();
@@ -218,6 +268,10 @@ internal static class EntryTest
         var build=merged.Builds.Single(b=>b.JobIds.Contains(job)).Id;
         RunState Field(int cap=0)=>next.EnterFieldRun(Op(),"fixture",build,3UL,cap).Run!;
         Reject(()=>Field(29),"hw-entry-field-locked");
+        next.Fixture(actor,x=>x.ClientInventory!.Get(Eq,0)!.Condition=0);
+        Reject(()=>Field(),"hw-entry-field-locked");
+        Require(next.PreviewEntry(Op(),back,true).Result.Accepted,actor+" leave with broken weapon");
+        next.ResetSynthetic(actor,saved);
         next.Fixture(actor,x=>x.ClientInventory!.Set(Eq,13,null));
         Reject(()=>Field(),"hw-entry-field-locked");
         next.ResetSynthetic(actor,saved);
@@ -237,12 +291,106 @@ internal static class EntryTest
         Require(next.PreviewEntry(Op(),back,true).Result.Accepted && !next.ChangeEntry(Op(),back,true).Result.Accepted,
             actor+" active field switch");
         next.EndFieldRun(Op(),run.Id);
+        var afterField=Image(next.Inspect(actor));
+        next.Fixture(actor,x=>{
+            var inv=x.ClientInventory!;
+            foreach (var bag in InvContainers.Bags.Append(InvContainers.ArmouryForSlot(13)))
+                for (int slot=0;slot<InvContainers.Capacity(bag);++slot)
+                    if (inv.Get(bag,slot)==null) inv.Set(bag,slot,new(){ItemId=bag==InvContainers.ArmouryForSlot(13)?8820:5825});
+        });
+        var full=Image(next.Inspect(actor));
+        Require(next.PreviewEntry(Op(),back,true).Result.Reason=="no-room-for-displaced" &&
+            next.ChangeEntry(Op(),back,true).Result.Reason=="no-room-for-displaced" && full==Image(next.Inspect(actor)),
+            actor+" full inventory must not partially switch");
+        next.ResetSynthetic(actor,afterField);
+        next.Fixture(actor,x=>x.Progress[job].Level=51);
+        Reject(()=>Field(),"hw-entry-field-locked");
+        rowsReady=false;
+        Environment.SetEnvironmentVariable(RunService.EntryFlag,"0");
+        next.Fixture(actor,x=>x.RewardedQuestIds.Remove(q.Id));
+        Require(!next.PreviewEntry(Op(),back,true).Result.Accepted,actor+" recovery without payment");
+        next.Fixture(actor,x=>x.RewardedQuestIds.Add(q.Id));
+        Require(next.PreviewEntry(Op(),back,true).Result.Accepted,actor+" allow recovery after disabled");
         var returned=next.ChangeEntry(Op(),back,true);
         var result=next.Inspect(actor);
+        Require(!next.PreviewEntry(Op(),Exchange(result,weapon),true).Result.Accepted &&
+            result.Progress[job].Level==51,actor+" recovery reopened entry or changed level");
+        Environment.SetEnvironmentVariable(RunService.EntryFlag,"1");
         Require(returned.Result.Accepted && result.SelectedJobId=="THM" && result.ClientInventory!.Get(Eq,0)?.ItemId==home &&
             result.ClientInventory.Get(Eq,13)==null && !result.Equipment.ContainsKey("soul") && Contents(result)==initialItems &&
             result.Gil==1234,actor+" return "+returned.Result.Reason);
         Console.WriteLine($"PASS {actor} report {q.Id} > weapon {weapon} + soul {stone} > 30 > field > THM, locked quests={locks.Count}");
+    }
+
+    // No direct job grant. Use three independent synthetic acceptance journals,
+    // then every directed pair of main-hand changes under one character identity.
+    private static void AcrossJobs(string root,string save,SkillCatalog merged,SkillCatalog reviewed,ItemCatalog items,
+        StarterData starter,QuestCatalog quests,OptionalJobStats stats)
+    {
+        const string actor="all-jobs";
+        int n=0;
+        Operation Op()=>new("cross-"+(++n),Owner,actor);
+        using var runs=new RunService(merged,save,saveMode:SaveMode.Deferred) {
+            OriginalSoulCrystals=true, OriginalKitRuns=true, QuestLockInterim=false,
+            EntryReviewed=reviewed, EntryHasStats=(job,id,level)=>stats.Find(job,id,level)!=null };
+        runs.AttachItems(items,starter);
+        var rows=Plans.Select(plan=>(plan,q:Checks.Source(root,merged,plan))).ToArray();
+        foreach (var (_,q) in rows) quests=quests.WithIsolatedTrial(q);
+        runs.AttachQuests(quests);
+        RunService.StationReceipt? proof=null;
+        runs.AttachStationReceipts((op,id)=>op.CharacterId==actor && op.OwnerId==Owner &&
+            id==proof?.Evidence.Context.Quest ? proof:null,true);
+        runs.CreateCharacter(Op(),"THM");
+        runs.GetInventorySnapshot(Op());
+        runs.Fixture(actor,c=>{
+            c.Progress["THM"].Level=50;
+            c.ClientQuests=new();
+            c.ClientQuests.Completed.Add(65964);
+            c.RewardedQuestIds.Add(65964);
+        });
+        foreach (var (plan,q) in rows)
+        {
+            var route=merged.JobQuests.Single(j=>j.QuestId==q.Id);
+            runs.Fixture(actor,c=>{
+                c.ClientQuests!.Completed.Add(plan.Lead);
+                c.RewardedQuestIds.Add(plan.Lead);
+            });
+            var start=new Stage(4,12,q.Id,0,q.IssuerTerritory);
+            var offer=new Proof(start,1,true,ActionKind.SceneFinished,0,route.Issuer.Id,route.Issuer.LevelRow);
+            var accepted=Op();
+            Require(runs.QuestAccept(accepted,q.Id,q.IssuerNpc).Accepted,plan.Job+" cross accept");
+            runs.Fixture(actor,c=>c.ClientQuests!.Active[q.Id].Station=
+                new StationJournal(accepted.Id,[offer,offer with {Ordinal=2,Slot=1}]));
+            proof=new RunService.StationReceipt(Owner,actor,accepted.Id,
+                new Proof(start with {Zone=q.ReceiverTerritory,Sequence=255},3,true,ActionKind.SceneFinished,
+                    plan.Scene,q.ReceiverNpc,route.Receiver.LevelRow));
+            Require(runs.QuestComplete(Op(),q.Id,q.ReceiverNpc,-1).Accepted,plan.Job+" cross complete");
+        }
+        var first=runs.Inspect(actor);
+        var initialGil=first.Gil;
+        var contents=Contents(first);
+        var paths=new HashSet<(string,string)>();
+        bool reverse=false;
+        foreach (var target in new[]{"MCH","DRK","AST","MCH","AST","DRK","MCH","THM"})
+        {
+            var c=runs.Inspect(actor);
+            var current=c.SelectedJobId;
+            if (current!="THM" && target!="THM") paths.Add((current,target));
+            var receipt=c.OptionalEntryReceipts!.GetValueOrDefault(target);
+            var request=Exchange(c,receipt?.Weapon??items.StartingWeapons["THM"]);
+            reverse=!reverse;
+            if (reverse) request=new("exchange",Eq,0,1,request.DstItem,request.SrcContainer,request.SrcSlot,1,request.SrcItem);
+            var before=Image(c);
+            var peek=runs.PreviewEntry(Op(),request,true);
+            Require(peek.Result.Accepted && peek.Job==target && Image(runs.Inspect(actor))==before,
+                current+" cross preview "+target+" "+peek.Result.Reason);
+            var changed=runs.ChangeEntry(Op(),request,true);
+            var next=runs.Inspect(actor);
+            Require(Image(changed)==Image(peek) && next.SelectedJobId==target && Contents(next)==contents &&
+                next.ClientInventory!.Get(Eq,13)?.ItemId==receipt?.Stone && next.Gil==initialGil &&
+                next.OptionalEntryReceipts?.Count==3,current+" cross change "+target);
+        }
+        Require(paths.Count==6,"incomplete pair coverage");
     }
 
     private static InventoryRequest Exchange(Career c,int id)

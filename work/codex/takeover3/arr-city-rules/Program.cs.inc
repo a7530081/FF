@@ -6097,9 +6097,10 @@ void CheckWindmill(string job,string order,QuestCatalog trial,Func<RunService>? 
         No(s.QuestComplete(Op(),id,1006264,rats?-1:0),"duplicate windmill reward");
     }
     s=ReopenPlain();
-    Yes(s.QuestAccept(Op(),66347,1006264),"windmill keeper");
-    Yes(s.QuestTalk(Op(),66347,1006265),"keeper talk");
-    Yes(s.QuestComplete(Op(),66347,1006266,-1),"Costa del Sol");
+    // A real objective race must replace the historical one-click keeper credit.
+    // The continuous characters retain only their owned equipment.
+    if(resume==null) EquipTrialKit(s,job,Math.Min(30,s.GetQuestSnapshot(Op()).Level));
+    ContestReplay.Run(root,s,skills,manorMaps,Op,job);
     Need(ReopenPlain().GetQuestSnapshot(Op()).Completed.Contains(66347),"coast reload");
 }
 

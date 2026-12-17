@@ -73,8 +73,10 @@ public sealed partial class RunService
             return View(state,career);
         });
 
-    private void SelectJobEquipment(Career career,string current)
+    private void SelectJobEquipment(Career career,string current,bool verifiedEntry=false)
     {
+        if (!verifiedEntry && (GuardedEntryJob(career.SelectedJobId) || GuardedEntryJob(current)))
+            throw Error("hw-entry-mainhand-only");
         if (career.Equipment.TryGetValue("weapon",out var previous) && career.OwnedEquipment.Contains(previous))
             career.PreferredWeapons[catalog.ProgressionTrack(career.SelectedJobId)]=previous;
         career.SelectedJobId=current;

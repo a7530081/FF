@@ -13,10 +13,10 @@ public sealed record TravelMount(int Id, string? Name, int Order, bool Eligible,
 public sealed record TravelTerritory(int Id, string Name, bool MountAllowed, bool Pillion, bool ReturnAllowed, int AetherCurrentSet);
 
 /// <summary>Loaded travel data (no state).</summary>
-public sealed class TravelCatalog
+public sealed partial class TravelCatalog
 {
-    internal sealed record FlightDesk(int Territory,int Instance,double[] Feet,int Destination,double[] Arrival,double Facing,int Fee,int[] Required);
-    internal IReadOnlyDictionary<int,FlightDesk> CityFlights { get; private init; } = new Dictionary<int,FlightDesk>();
+    internal sealed record FlightDesk(int Territory,int Instance,double[] Feet,int Destination,double[] Arrival,double Facing,int Fee,int[] Required,bool Saucer=false);
+    internal IReadOnlyDictionary<int,FlightDesk> CityFlights { get; private set; } = new Dictionary<int,FlightDesk>();
     public const string FeeRule = "teleport-fee-v1: clamp(100 + round(0.25 x TerritoryTypeTelepo distance), 100, 999) gil (implementation_choice; the client formula is untraced)";
     public const int NoFlightQuest = 65536;      // MountFlyingCondition sentinel (client-sheet value; meaning 'none' is INFERRED)
     public IReadOnlyDictionary<int, TravelAether> Aetherytes { get; private init; } = new Dictionary<int, TravelAether>();

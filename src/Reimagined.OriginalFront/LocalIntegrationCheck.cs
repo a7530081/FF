@@ -55,10 +55,20 @@ internal static class LocalIntegrationCheck
             var repeat = Query("progress-again", "service-index", "progress");
             var injected = Query("progress-player", "service-index", "progress", new JsonObject { ["character"] = "untrusted" });
             if (revision != host.IntegrationRevision || (bool?)injected["accepted"] != false ||
-                injected.ContainsKey("progress") || !JsonNode.DeepEquals(progress["progress"], repeat["progress"]))
+                injected.ContainsKey("progress") || injected.ContainsKey("reviewedEntries") ||
+                !JsonNode.DeepEquals(progress["progress"], repeat["progress"]) ||
+                !JsonNode.DeepEquals(progress["reviewedEntries"], repeat["reviewedEntries"]) ||
+                (bool?)progress["accepted"] != true && progress.ContainsKey("reviewedEntries"))
                 throw new InvalidDataException("Progress must return stable counts with no writes.");
             if ((bool?)progress["accepted"] == true)
             {
+                if (progress["reviewedEntries"] is not JsonArray entries ||
+                    entries.Any(j => j?["job"] is not JsonValue || (int?)j["quest"] is not > 0 ||
+                        (int?)j["requiredLevel"] != 50 || (int?)j["startingLevel"] != 30 ||
+                        (bool?)j["qualified"] != false || (bool?)j["equipped"] != false ||
+                        (string?)j["blockedBy"] != "main-scenario"))
+                    throw new InvalidDataException("Unexpected entry on a fresh synthetic character.");
+                evidence["progress"]!["entries"] = new JsonArray(entries.Select(j=>j!["job"]!.DeepClone()).ToArray());
                 var counts = progress["progress"]!.AsObject();
                 if (counts.Count != 10 || (int?)counts["jobs"] is not > 0 ||
                     counts.Any(p => p.Value != null && (p.Value is not JsonValue v || !v.TryGetValue<int>(out var n) || n < 0)))
@@ -146,7 +156,7 @@ internal static class LocalIntegrationCheck
             {
                 attached = snapshot, requested = host.QuestTrialIds, checks = evidence,
                 chapterRegistered = (int?)story["registered"] ?? 0,
-                terrain398 = host.IntegrationTerrain398,
+                terrain398 = host.IntegrationTerrain398, contest = host.IntegrationContest,
                 serviceProfile = LocalServiceProfile.Selected, battlefields = host.IntegrationFields(),
                 difficultyRows = (int?)difficulty["total"] ?? 0, expansionRows = (expansions["availability"] as JsonArray)?.Count ?? 0
             }));
@@ -165,6 +175,7 @@ public sealed partial class Bridge
 {
     internal long IntegrationRevision => runs.Revision;
     internal bool IntegrationTerrain398 => territories.Map(398) != null;
+    internal bool IntegrationContest => runs.QuestContestReady;
 
     internal void IntegrationCounters()
     {

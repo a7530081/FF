@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([switch]$ServerV2, [ValidateRange(1, 10)] [int]$Repeat = 1)
+if ($ServerV2) { Write-Verbose '-ServerV2 is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $net = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
@@ -29,8 +30,7 @@ try {
         [Environment]::SetEnvironmentVariable($key, $settings[$key])
     }
     Write-Output ("work/e27/suite/results/" + (Split-Path $session -Leaf))
-    $flag = '-p:ServerV2=' + $ServerV2.IsPresent.ToString().ToLowerInvariant()
-    & $net build $project --source (Join-Path $root 'work/engine_route/nuget') --disable-build-servers --artifacts-path $session -c Release -p:UseSharedCompilation=false -p:NuGetAudit=false $flag -m:2 --nologo --verbosity quiet
+    & $net build $project --source (Join-Path $root 'work/engine_route/nuget') --disable-build-servers --artifacts-path $session -c Release -p:UseSharedCompilation=false -p:NuGetAudit=false -m:2 --nologo --verbosity quiet
     if ($LASTEXITCODE) { throw 'Saucer counter integration build failed' }
     $assembly = Join-Path $session 'bin/SaucerCounterCheck/release/Reimagined.OriginalFront.dll'
     for ($n = 1; $n -le $Repeat; $n++) {

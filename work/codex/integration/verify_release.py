@@ -118,6 +118,13 @@ def inspect_release(release, stage, results, expected, profile, revision):
         "scenarioCount": len(scenarios),
         "scenarioReportSha256": digest(raw),
         "combinedPreflight": {k: combined[k] for k in ("chapterRegistered", "difficultyRows", "expansionRows")},
+        "routeProfiles": {
+            k: {
+                "chapters": v["chapterRegistered"], "questDefinitions": v["attached"]["questDefinitions"],
+                "dutyDefinitions": v["attached"]["dutyDefinitions"], "contest": v["contest"],
+                "actorTrials": len(v["requested"])
+            } for k, v in scenarios.items() if k in host.MIGRATED
+        },
         "verifiedClientSession": False,
         "activatedByAudit": False,
     }

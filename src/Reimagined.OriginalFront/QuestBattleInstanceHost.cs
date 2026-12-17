@@ -66,7 +66,7 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
                             "TC Level and bound name, client OPEN",p[0].GetDouble(),p[1].GetDouble(),p[2].GetDouble(),
                             a.GetProperty("yaw").GetDouble(),S(a,"role")!,N(b,"questBattleId") is 13 or >=45 and <=48 or 57 or 58 ? S(a,"role")! : "damage","adapted party",N(a,"wave"),N(a,"bnpcNameId"),"data");
                     }).ToArray() : [],
-                ScriptWaves = N(b,"questBattleId") is 12 or 13 or 24 or 36 or 38 or 39 or 46 or 47 or 48 or 57 or 58 && b.TryGetProperty("scriptWaves",out var packs)
+                ScriptWaves = N(b,"questBattleId") is 12 or 13 or 24 or 36 or 38 or 39 or 46 or 47 or 48 or 57 or 58 or 59 && b.TryGetProperty("scriptWaves",out var packs)
                     ? packs.EnumerateArray().Select(w=>(IReadOnlyList<string>)w.EnumerateArray().Select(p=>p.GetString()!).ToArray()).ToArray() : [],
                 PromptScene = b.TryGetProperty("promptScene", out var ps) && ps.ValueKind == JsonValueKind.Number ? ps.GetInt32() : null,
                 RequestKind = b.TryGetProperty("requestKind", out var rk) && rk.ValueKind == JsonValueKind.Number ? rk.GetInt32() : 10,
@@ -113,6 +113,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public sealed class Battle
     {
         public bool PickupSent { get; set; }
+        public QuestContest.Attempt? Attempt { get; init; }
         public required QuestBattleInstanceDef Def { get; init; }
         public required int Npc, Eobj, Instance;
         public required QuestBattleSpot Launch { get; init; }
@@ -134,6 +135,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public Func<bool> InOpening { get; set; } = () => false;
     public QuestBattleSpot? IfritDestination { get; init; }
     public Func<int>? SourceTerritory { get; set; }
+    /// <summary>The active server attempt, bound only after a successful private world entry.</summary>
+    public Func<QuestContest.Attempt?>? ReadContestAttempt { get; set; }
     public Func<double> Now { get; set; } = () => 0;
     /// <summary>Moves the rules world into the battle (launch saved first). Returns (refusal code or null, launch point).</summary>
     public Func<QuestBattleInstanceDef, StoryQuestBattle, bool, (string? Refused, QuestBattleSpot Launch)>? EnterWorld { get; set; }
@@ -173,6 +176,22 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
         if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");
         if (atBattle && entry.Seq != def.BattleSeq) return ("not-a-battle-prompt-step", null, "");
+        if (id==QuestContest.Quest && (!QuestContest.Ready(quests) || !atBattle ||
+            step is not {Seq:1,Type:"talk",TargetNpcs:[QuestContest.Keeper]} ||
+            (npc,eobj,instance,questBattleId)!=(QuestContest.Keeper,0,QuestContest.Marker,QuestContest.Battle) ||
+            SourceTerritory?.Invoke()!=QuestContest.From || ReadContestAttempt==null ||
+            def is not {QuestId:66347,QuestBattleId:59,PromptSeq:1,BattleSeq:1,HostTerritoryId:135,
+                TerritoryTypeId:307,Cfc:354,LevelSync:34,PromptScene:2,RequestKind:10,TimeLimitMin:30,
+                QuestLevel:30,AllBound:true,ScriptAllies.Count:0,
+                StartX:703.811,StartY:65.783,StartZ:-291.175,StartYaw:-1.9807,
+                Enemies:[{LevelRow:4295469,BNpcBaseId:1769,BNpcNameId:2073},
+                         {LevelRow:4295470,BNpcBaseId:1770,BNpcNameId:2074},
+                         {LevelRow:4295472,BNpcBaseId:1771,BNpcNameId:2075},
+                         {LevelRow:4295473,BNpcBaseId:1772,BNpcNameId:1385}]} ||
+            def.ScriptWaves is not [["INIT_POP_1_KAI_01","INIT_POP_1_ROC_01","INIT_POP_1_ROC_02"],["INIT_POP_2_BOM_01"]] ||
+            !def.ScriptWaves.SelectMany(w=>w).SequenceEqual(def.Enemies.Select(e=>e.Param)) ||
+            tokens.Contains(TokenNoEnemies) || tokens.Contains(TokenSeqEarly) || tokens.Contains(TokenCandidates)))
+            return ("wrong-contest-prompt",null,"");
         if (id==65983 && (!q.IsTrial || entry.Seq!=2 || atBattle || questBattleId!=12 || npc!=1000456 ||
             eobj!=0 || SourceTerritory?.Invoke()!=148 || !step.TargetNpcs.Contains(npc) || !def.AllBound ||
             def.ScriptAllies.Count!=6 || !def.ScriptWaves.Select(w=>w.Count).SequenceEqual(new[]{6,6,2,2}) ||
@@ -334,7 +353,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         // A battle sharing its prompt sequence has no separate entry stage to bypass the actor check.
         if (def.PromptSeq == def.BattleSeq)
         {
-            if (!atBattle || step.Type != "quest-battle") return ("not-a-battle-prompt-step", null, "");
+            if (!atBattle || (step.Type != "quest-battle" && id!=QuestContest.Quest)) return ("not-a-battle-prompt-step", null, "");
             if (id == 66057)
             {
                 if (!q.IsTrial || entry.Seq!=5 || questBattleId!=65 || npc!=0 || eobj!=2002376 || instance!=4305420 ||
@@ -413,7 +432,8 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (gateRefused is not null) return No(id, gateRefused);
         var def = gateDef!;
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
-        var story = Story(def, enemies, WavesOf?.Invoke(def.QuestBattleId));
+        // The ordinary last-wave plan would make the competitor a kill target.
+        var story = Story(def, enemies, id==QuestContest.Quest ? null : WavesOf?.Invoke(def.QuestBattleId));
         if (id==69398 && q.IsTrial && (!story.Waves.Select(w=>w.Members.Count).SequenceEqual([4,4]) ||
             story.Enemies.Count!=8 || story.Allies.Count!=5)) return No(id,"incomplete-pursuit-roster");
         if (id==66318 && q.IsTrial && (!story.Waves.Select(w=>w.Members.Count).SequenceEqual([6,5,5]) ||
@@ -424,10 +444,12 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (q.IsTrial && CompanyRescue.For(id)!=null && (!story.Waves.Select(w=>w.Members.Count).SequenceEqual([2,2,4,1]) ||
             story.Enemies.Count!=9 || story.Allies.Count!=3)) return No(id,"incomplete-company-roster");
         // Keep 5061 solo even when earlier adapted battles used the companion option.
-        bool companions=story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061) && (id,questBattleId)!=(66196,44) && !(id==69398 && q.IsTrial);
+        bool companions=id!=QuestContest.Quest && story.Allies.Count==0 && tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061) && (id,questBattleId)!=(66196,44) && !(id==69398 && q.IsTrial);
         var (refused, launch) = EnterWorld!(def, story, companions);
         if (refused is not null) return No(id, refused);
-        var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies, StartedAt = Now(), Nonce = (++nonce).ToString() };
+        var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies,
+            StartedAt = Now(), Nonce = (++nonce).ToString(),
+            Attempt = id==QuestContest.Quest ? ReadContestAttempt!() : null };
         Current = b;
         say($"quests: quest battle {def.QuestBattleId} of quest {id}: prompt Yes by {actor.Item1} {actor.Item2} (L-1 record); entering territory {def.TerritoryTypeId} "
             + $"(cfc {def.Cfc}, level sync {def.LevelSync}, limit {LimitSeconds(def):F0} s) with enemies {enemies}"
@@ -462,12 +484,22 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// <summary>The battle's result is in (world KO / win / stalemate, the time limit, the client's leave, a test aid). A win applies the quest
     /// (seq=late: prompt step then battle result); every other outcome changes nothing. Returns the quest answers to emit (ctx 0) and the
     /// `quest-battle-state` message. A second call is ignored (null).</summary>
-    public (object State, IReadOnlyList<QuestOutcome> Quest)? Result(string outcome)
+    public (object State, IReadOnlyList<QuestOutcome> Quest)? Result(string outcome, QuestContest.Victory? victory=null)
     {
         if (Current is not { Phase: "running" } b) return null;
+        bool contest=b.Def.QuestId==QuestContest.Quest;
+        if (contest)
+        {
+            // "won" alone (e.g. a test aid) is never evidence. Hold the journal at
+            // the prompt. Only the caller's verified return can apply this victory.
+            if (outcome=="won" && (!QuestContest.Ready(quests) || b.Launch.Territory!=QuestContest.From ||
+                b.Attempt is not {Active:true} || victory==null || !ReferenceEquals(victory.Attempt,b.Attempt)))
+                outcome="lost";
+            if (outcome!="won") b.Attempt?.Cancel();
+        }
         b.Phase = outcome;
         var applied = new List<QuestOutcome>();
-        if (outcome == "won")
+        if (!contest && outcome == "won")
         {
             var q = quests.Find(b.Def.QuestId);
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
@@ -553,6 +585,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     {
         if (Current is not { } b) return null;
         Current = null;
+        if (b.Phase!="won") b.Attempt?.Cancel();
         var l = b is {Phase:"won",Def.QuestId:65879,Def.QuestBattleId:45} && quests.Find(65879)?.IsTrial==true
             ? IfritDestination ?? b.Launch : b.Launch;
         return new { type = "duty-result", ctx = 0L, op = b.Phase == "abandoned" ? "abandon" : "leave", accepted = true, reason = (string?)null, action = "return",
@@ -582,7 +615,9 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
         bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
-        var source=def.QuestBattleId==13 && def.ScriptWaves.Count==2 ? "data/original-client/quest-battles/instance-qb13.json"
+        bool contest=(def.QuestId,def.QuestBattleId)==(QuestContest.Quest,QuestContest.Battle);
+        var source=contest ? "data/original-client/quest-battles/instance-qb59.json"
+            : def.QuestBattleId==13 && def.ScriptWaves.Count==2 ? "data/original-client/quest-battles/instance-qb13.json"
             : def.QuestBattleId==58 && def.ScriptAllies.Count==5 ? "data/original-client/quest-battles/instance-qb58.json"
             : def.QuestBattleId==57 && def.ScriptAllies.Count==2 ? "data/original-client/quest-battles/instance-qb57.json"
             : def.QuestBattleId is 46 or 47 or 48 && def.ScriptAllies.Count==3
@@ -594,13 +629,21 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             Bound(e) ? e.BNpcNameId : e.CandidateId, Bound(e) && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
             Bound(e) ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : enemies=="qb58-candidate" ? "OPEN 4252790 (OF_QB58_NAMES=candidate)" : enemies=="qb57-candidate" ? "OPEN 4261155 (OF_QB57_NAMES=candidate)" : "unbound-candidate (TEST TOKEN names=candidate)", source,
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
-        if ((def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080) or (39,65872) || (def.QuestBattleId,def.QuestId) is (13,69398) or (38,66087) or (46,66216) or (47,66218) or (48,66217) or (57,66260) or (58,66318) && def.ScriptWaves.Count>0)
+        if (contest || (def.QuestBattleId,def.QuestId) is (12,65983) or (24,65950) or (36,66080) or (39,65872) || (def.QuestBattleId,def.QuestId) is (13,69398) or (38,66087) or (46,66216) or (47,66218) or (48,66217) or (57,66260) or (58,66318) && def.ScriptWaves.Count>0)
         {
             waves=def.ScriptWaves;
         }
         var groups = enemies == "none" ? [] : (waves ?? DefaultWaves(def)).Select(w => w.Where(p => list.Any(e => e.Param == p)).ToArray()).Where(w => w.Length > 0).ToList();
         var waveOf = groups.SelectMany((w, i) => w.Select(p => (p, i + 1))).ToDictionary(x => x.p, x => x.Item2, StringComparer.Ordinal);
         list = list.Select(e => e with { Wave = waveOf.GetValueOrDefault(e.Param) }).Where(e => e.Wave > 0).ToList();
+        if (contest)
+            return new StoryQuestBattle(def.QuestId,def.QuestName,def.QuestBattleId,def.TerritoryTypeId,def.TerritoryName,
+                def.HostBg,0,1,2,null,def.QuestLevel,"quest level (adapted stats rule)",$"{Rule}: rock contest",
+                def.StartX,def.StartY,def.StartZ,def.StartYaw,"Level 4295468, remaining non-enemy PopRange (INFERRED)",
+                groups.Select((w,i)=>new StoryBattleWave(i+1,i==0?"battle-start":"contest-bomb",w,"adapted contest")).ToArray(),
+                list,["NO_ORDINARY_VICTORY"],"break the large rock before the rival","verified contest return",
+                "player-ko; contest lost; retry at prompt",$"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED)",
+                [],[],[],[],[source]);
         var label = def.QuestBattleId==12 ? $"{Rule}: QB12 adapted waves with story allies, enemies {enemies}" :
             $"{Rule}: solo instanced quest battle QB{def.QuestBattleId} ({def.QuestName}); waves 改編 (project proposal: waves then boss); enemies {enemies}";
         return new StoryQuestBattle(def.QuestId, def.QuestName, def.QuestBattleId, def.TerritoryTypeId, def.TerritoryName, def.HostBg, 0, 0, 0, null,

@@ -1,10 +1,11 @@
+using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Reimagined.Runs;
 
 namespace Reimagined.OriginalFront;
 
-internal sealed partial class SaucerGamesActivity : ILocalActivity
+internal sealed partial class SaucerGamesActivity : IPracticeActivity
 {
     internal const string Switch = "OF_SAUCER_GAMES";
     private const string SaucerSwitch = "OF_SAUCER";
@@ -14,6 +15,13 @@ internal sealed partial class SaucerGamesActivity : ILocalActivity
     private readonly object gate = new();
     private readonly Func<int[]> drawOrder;
     private Visit? visit;
+    public bool InProgress { get { lock (gate) return visit != null; } }
+    public void Moved(int territory, Vector3 feet)
+    {
+        lock (gate)
+            if (visit != null && !visit.Table.Near(territory, feet)) visit = null;
+    }
+    public void ResetSession() { lock (gate) visit = null; }
     private readonly Action<string, int, int>? trace;
 
     private sealed record Reply(long ctx, string op, bool accepted, string? reason, object? data = null)

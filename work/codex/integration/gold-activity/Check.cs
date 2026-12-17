@@ -17,7 +17,7 @@ internal sealed partial class SaucerArcadePracticeActivity
 
     public static int Main(string[] args)
     {
-        if (args.Length!=2) return 2;
+        if (args.Length is <2 or >3 || (args.Length==3 && args[2] is not ("base" or "terrain"))) return 2;
         var flags = new[]{"OF_SAUCER","OF_SAUCER_GAMES",Switch};
         var old=flags.ToDictionary(k=>k,Environment.GetEnvironmentVariable);
         var checks = 0;
@@ -28,7 +28,16 @@ internal sealed partial class SaucerArcadePracticeActivity
         }
         try
         {
-            string project=args[0], output=args[1];
+            var project=Path.GetFullPath(args[0]);
+            var output=Path.GetFullPath(args[1]);
+            var basePath=Path.Combine(project,"work","e27","suite","results");
+            const string prefix="arcade-practice-";
+            var tag=Path.GetFileName(output);
+            if (!string.Equals(Path.GetDirectoryName(output),basePath,StringComparison.OrdinalIgnoreCase) ||
+                !tag.StartsWith(prefix,StringComparison.Ordinal) || !Guid.TryParseExact(tag[prefix.Length..],"N",out _) ||
+                !Directory.Exists(output) || File.GetAttributes(output).HasFlag(FileAttributes.ReparsePoint) ||
+                Path.Exists(Path.Combine(output,"work")) || Path.Exists(Path.Combine(output,"summary.json")))
+                throw new InvalidDataException("Expected a new isolated practice build.");
             var clock=new Clock();
             const string owner="synthetic-owner", role="synthetic-role";
             string hostOwner=owner,hostRole=role;
@@ -344,8 +353,17 @@ internal sealed partial class SaucerArcadePracticeActivity
             Interrupt(()=>clock.Milliseconds--,()=>clock.Milliseconds++,"clock-reversed");
             foreach(var flag in flags)
                 Interrupt(()=>Environment.SetEnvironmentVariable(flag,"0"),()=>Environment.SetEnvironmentVariable(flag,"1"),"saucer-practice-disabled");
+            var movement=Begin(high);
+            router.Moved(high.Zone,high.Point);
+            Expect(Ticket(Status())==movement,"standing still preserves round");
+            router.Moved(high.Zone,high.Point+Vector3.UnitY*4.01f);
+            router.Moved(high.Zone,high.Point);
+            Reject(Call("hit",movement),"stale-ticket");
+            var offerMove=Ticket(Status());
+            router.Moved(388,high.Point);
+            Reject(Call("start",offerMove),"stale-ticket");
             var disconnect=Begin(high);
-            service.Reset();
+            router.ResetSession();
             Reject(Call("hit",disconnect),"stale-ticket");
             // A repeated input must have a single winner even if neither caller waited for the other.
             for (int trial=0;trial<8;trial++)
@@ -372,7 +390,7 @@ internal sealed partial class SaucerArcadePracticeActivity
             var inFlight=Ticket(Data(Query(primary,"start",currentOffer)));
             var relaunched=Attach(context)!;
             Reject(Query(relaunched,"hit",inFlight),"stale-ticket");
-            primary.Reset();
+            primary.ResetSession();
             Reject(Query(primary,"hit",inFlight),"stale-ticket");
             var realTicket=Ticket(Data(Query(relaunched,"status")));
             Expect(realTicket!=currentOffer && realTicket!=inFlight,"new host does not adopt an old ticket");
@@ -406,7 +424,7 @@ internal sealed partial class SaucerArcadePracticeActivity
                 Leave(Ticket(shot));
             }
             var resetPractice=Begin(mining,0);
-            service.Reset();
+            router.ResetSession();
             Reject(Call("hit",resetPractice),"stale-ticket");
             var sameStation=Begin(mining,2);
             Reject(Call("hit",resetPractice),"stale-ticket");
@@ -420,8 +438,21 @@ internal sealed partial class SaucerArcadePracticeActivity
             }
             Expect(original==JsonSerializer.Serialize(actor),"no currency, inventory, quests or character changes");
             Expect(logs.Count==3,"no unexpected errors");
-            var totals = new {checks,stations=service.stations.Length,machines=service.stations.Select(s=>s.Machine).Distinct().Count(),
-                duplicateHits=64,scoredOnce=8, paid=false, storage=false, network=false, live=false };
+            int hostChecks=0, tableChecks=0;
+#if ARCADE_BRIDGE_CHECK
+            var previousChecks=checks;
+            SaucerGamesActivity.SelfTest(project,output,Expect);
+            tableChecks=checks-previousChecks;
+            previousChecks=checks;
+            CheckBridge(project, output, service.stations, Expect, args.Length==3 && args[2]=="terrain");
+            hostChecks=checks-previousChecks;
+#endif
+            var totals = new {checks,hostChecks,tableChecks,stations=service.stations.Length,machines=service.stations.Select(s=>s.Machine).Distinct().Count(),
+                duplicateHits=64,scoredOnce=8, paid=false, syntheticStorage=hostChecks!=0,
+                realMaps = hostChecks>0 && args.Length==3 && args[2]=="terrain" ? new[]{144,388} : Array.Empty<int>(),
+                travel = hostChecks>0 && args.Length==3 && args[2]=="terrain"
+                    ? new {routes=8,free=6,paid=2,syntheticGilSpent=240,counterReads=2} : null,
+                network=false, live=false };
             var json=JsonSerializer.Serialize(totals);
             File.WriteAllText(Path.Combine(output,"summary.json"),json+"\n");
             Console.WriteLine(json);

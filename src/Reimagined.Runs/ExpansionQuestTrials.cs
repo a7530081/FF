@@ -6,15 +6,22 @@ using System.Text.Json;
 namespace Reimagined.Runs;
 
 /// <summary>One server-checked operation per completing dialogue. Ambient conversations never count.</summary>
-public sealed record ExpansionQuestSite(int Seq, string Op, int Npc, int Instance, int Territory, Vector3 Position, int[] Scenes);
+public sealed record ExpansionQuestSite(int Seq, string Op, int Npc, int Instance, int Territory, Vector3 Position, int[] Scenes)
+{
+    public int[] RequiredClips { get; init; } = []; // IDs of scenes whose completion must be observed.
+}
 
-public sealed record ExpansionQuestRoute(QuestDef Definition, IReadOnlyList<ExpansionQuestSite> Sites);
+public sealed record ExpansionQuestRoute(QuestDef Definition, IReadOnlyList<ExpansionQuestSite> Sites)
+{
+    public bool Compiled { get; init; }
+    public bool RequiresSceneProof { get; init; }
+}
 
 /// <summary>
 /// Offline-reviewed expansion trials. Input can select IDs only. No merge folder, patch, save,
 /// externally specified filename, implicit prerequisite, new alias or automatic grant.
 /// </summary>
-public sealed class ExpansionQuestTrials
+public sealed partial class ExpansionQuestTrials
 {
     public QuestCatalog Catalog { get; private set; }
     private readonly Dictionary<int, ExpansionQuestRoute> routes = [];
@@ -64,6 +71,21 @@ public sealed class ExpansionQuestTrials
     public static ExpansionQuestTrials Load(QuestCatalog original, string project, string? selection,
         bool newScenes, Func<int,bool> served, ItemCatalog items, Action<string> say, bool supplyReady=false)
     {
+        using var sources = new LoadSources();
+        var result = LoadReviewed(original, project, selection, newScenes, served, items, say, supplyReady, sources);
+        if (newScenes && CompiledEnabled && (string.IsNullOrWhiteSpace(selection) || ParseSelection(selection) != null))
+            result.AttachCompiled(project, served, items, say, sources);
+        if (result.routes.Count != 0)
+        {
+            result.Catalog = original.WithIsolatedTrials(result.routes.Values.Select(r=>r.Definition).ToArray(), sources.Experience);
+            say($"EXPANSION INDEX {result.routes.Count} routes, {sources.Requests} sites, {sources.TableCount} NPC tables");
+        }
+        return result;
+    }
+
+    private static ExpansionQuestTrials LoadReviewed(QuestCatalog original, string project, string? selection,
+        bool newScenes, Func<int,bool> served, ItemCatalog items, Action<string> say, bool supplyReady, LoadSources sources)
+    {
         var result = new ExpansionQuestTrials(original);
         var requested = ParseSelection(selection);
         if (requested==null)
@@ -103,7 +125,7 @@ public sealed class ExpansionQuestTrials
             using var manifest = JsonDocument.Parse(plans);
             var data = Path.Combine(project,"data");
             var client = Path.Combine(data,"original-client");
-            var exp = ReadExperience(client, original.QuestExp);
+            sources.Experience = ReadExperience(client, original.QuestExp);
             foreach (var plan in manifest.RootElement.GetProperty("quests").EnumerateArray())
             {
                 var id = plan.GetProperty("questId").GetInt32();
@@ -111,8 +133,7 @@ public sealed class ExpansionQuestTrials
                 try
                 {
                     Require(original.Find(id) == null, "catalog collision");
-                    var route = LoadRoute(plan, id, client, data, served, items);
-                    result.Catalog = result.Catalog.WithIsolatedTrial(route.Definition, exp);
+                    var route = LoadRoute(plan, id, client, data, served, items, sources);
                     result.routes.Add(id, route);
                     say($"EXPANSION QUEST {id}: validated trial, requires {route.Definition.Previous.Single()}");
                 }
@@ -131,7 +152,7 @@ public sealed class ExpansionQuestTrials
     }
 
     private static ExpansionQuestRoute LoadRoute(JsonElement plan,int id,string client,string data,
-        Func<int,bool> served, ItemCatalog items)
+        Func<int,bool> served, ItemCatalog items, LoadSources sources, bool compiled = false)
     {
         var lane = plan.GetProperty("lane").GetString()!;
         var folder = Path.Combine(client,"quests",lane);
@@ -139,7 +160,12 @@ public sealed class ExpansionQuestTrials
         var xdef = Read(Path.Combine(folder,file));
         var scenes = Read(Path.Combine(folder,"scenes",file));
         var source = Read(Path.Combine(data,"story","msq","quests",file));
-        Verify(Reviewed[id], xdef, scenes, source);
+        if (compiled)
+        {
+            Verify(plan.GetProperty("sourceSha256").GetString()!, xdef, scenes, source);
+            Verify(plan.GetProperty("storySceneSha256").GetString()!, Read(Path.Combine(data,"story","scenes",file)));
+        }
+        else Verify(Reviewed[id], xdef, scenes, source);
         if (id is 67121 or 67128)
         {
             Require(ExpansionField.Configured(id), "field switches unavailable");
@@ -218,10 +244,17 @@ public sealed class ExpansionQuestTrials
                     $"territory {site.Territory} requires OF_E27_EXPANSION_NPCS=1");
             if (obj)
             {
-                using var table = JsonDocument.Parse(Read(Path.Combine(client,"npcs","401.json")));
-                Require(ExpansionField.IsSite(site,table.RootElement), "unreviewed patrol site");
+                var table = sources.Placement(client,401);
+                Require(ExpansionField.IsSite(site,table.Root), "unreviewed patrol site");
             }
-            else ValidateNpc(client, id, level, site);
+            else ValidateNpc(client, id, level, site, sources);
+            if (compiled)
+            {
+                var proof = Ints(step,"cutscenes");
+                Require(site.Scenes is { Length: > 0 } && site.Scenes.Distinct().Count() == site.Scenes.Length &&
+                    site.Scenes.Where(proof.Contains).SequenceEqual(proof), "invalid scene projection");
+                site = site with { RequiredClips = proof };
+            }
             sites.Add(site);
         }
         if (id is 69546 or 69550)
@@ -281,12 +314,16 @@ public sealed class ExpansionQuestTrials
         var def = new QuestDef(id, x.GetProperty("name").GetString()!, level, req.GetProperty("classJobCategory").GetProperty("name").GetString()!,
             0,previous,"all",sites[0].Npc,sites[^1].Npc,steps,reward)
         {
-            IsTrial = true, Capabilities = capabilities, Vars = ExpansionField.Variables(id) ?? ExpansionInteractions.Variables(id),
+            IsTrial = true, CompiledRoute = compiled, Capabilities = capabilities, Vars = ExpansionField.Variables(id) ?? ExpansionInteractions.Variables(id),
             IssuerTerritory = sites[0].Territory, ReceiverTerritory = sites[^1].Territory
         };
         if (id is 67121 or 67128) Require(ExpansionField.Ready(def), "unverified field rules");
         if (id is 67122 or 67129) Require(ExpansionInteractions.Ready(def), "unverified interaction rules");
-        return new(def,sites);
+        return new(def,sites)
+        {
+            Compiled = compiled,
+            RequiresSceneProof = compiled && NeedsSceneReview(plan)
+        };
     }
 
     public static bool SceneProofEnabled => Environment.GetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF")=="1";
@@ -326,11 +363,50 @@ public sealed class ExpansionQuestTrials
         }
     }
 
-    private static void ValidateNpc(string client, int id, int level, ExpansionQuestSite site)
+    // A short-lived index shared by both route sources during this one load.
+    // Keep duplicates in each group: a placement has to resolve to exactly one row.
+    private sealed class LoadSources : IDisposable
     {
-        using var table = JsonDocument.Parse(Read(Path.Combine(client,"npcs",$"{site.Territory}.json")));
-        var root = table.RootElement;
-        var npc = root.GetProperty("npcs").EnumerateArray().Single(n=>n.GetProperty("instanceId").GetInt32()==site.Instance);
+        private readonly Dictionary<int,(JsonDocument Source, ILookup<int,JsonElement> Npcs)> tables = [];
+        public QuestExpTable? Experience { get; set; }
+        public int TableCount => tables.Count;
+        public int Requests { get; private set; }
+
+        public (JsonElement Root, ILookup<int,JsonElement> Npcs) Placement(string client,int territory)
+        {
+            Requests++;
+            if (!tables.TryGetValue(territory, out var table))
+            {
+                var source = JsonDocument.Parse(Read(Path.Combine(client,"npcs",$"{territory}.json")));
+                try
+                {
+                    var root = source.RootElement;
+                    Require(root.GetProperty("territory").GetInt32()==territory, "NPC territory mismatch");
+                    var byId = root.GetProperty("npcs").EnumerateArray()
+                        .ToLookup(n=>n.GetProperty("instanceId").GetInt32());
+                    table = (source,byId);
+                    tables.Add(territory,table);
+                }
+                catch
+                {
+                    source.Dispose();
+                    throw;
+                }
+            }
+            return (table.Source.RootElement,table.Npcs);
+        }
+
+        public void Dispose()
+        {
+            foreach (var table in tables.Values) table.Source.Dispose();
+            tables.Clear();
+        }
+    }
+
+    private static void ValidateNpc(string client, int id, int level, ExpansionQuestSite site, LoadSources sources)
+    {
+        var (root, byId) = sources.Placement(client,site.Territory);
+        var npc = byId[site.Instance].Single();
         var layer = npc.GetProperty("spawn");
         var row = npc.GetProperty("levelRow");
         var policy = layer.GetProperty("policy").GetString();

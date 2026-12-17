@@ -13,7 +13,7 @@ Crafting ManualCraft Gathering GeometrySynthetic check_duty_data check_travel_da
 battle-registers job-registers expansion-definitions expansion-territories
 ArrSastasha ArrTamTara ArrCopperbell ArrCities ArrLimsa
 """.split()) | frozenset('py:test_' + name + '.py' for name in """
-content_profiles arr_profile artisan_handins artisan_routes duty_contracts duty_director event_flow
+content_profiles compiled_routes qb59_contest arr_profile artisan_handins artisan_routes duty_contracts duty_director event_flow
 expansion_quests ice local_services party_refresh quest_trial sastasha_interactions
 service_queries snow unlock_routes world_e19 expansion_fields expansion_scene_proof
 expansion_catalogs expansion_placements quest_battle_result qb_instance quest_vars

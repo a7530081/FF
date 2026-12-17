@@ -30,9 +30,9 @@ def run():
                OF_SCENES_NEW="1", OF_QUEST_LOCK_INTERIM="0")
     run_build = [DOTNET, "build", HERE / "Qb59Probe.csproj", "--source", FEED, "-c", "Release",
                  "--artifacts-path", output, "--disable-build-servers", "-m:1", "-v:q",
-                 "-p:NuGetAudit=false", "-p:UseSharedCompilation=false", "-p:ServerV2=true"]
+                 "-p:NuGetAudit=false", "-p:UseSharedCompilation=false"]
     subprocess.run(run_build, check=True, env=env, cwd=ROOT, stdin=subprocess.DEVNULL, timeout=240)
-    dll = output / "bin/Qb59Probe/release/Qb59Probe.dll"
+    dll = output / "bin/Qb59Probe/release/Reimagined.Server.Checks.dll"
     subprocess.run([DOTNET, dll, "guarded"],
                    check=True, env=env, cwd=ROOT, stdin=subprocess.DEVNULL, timeout=90)
 

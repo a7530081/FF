@@ -8,7 +8,9 @@ Spec: work/e28/specs/quest-var-sync.md (sections 4, 12). Reads only local files 
                                                  definitions-e25d.json (first hit wins; the source is recorded per quest)
   trade-multi.json, intro-tour.json              rows that own the same nibbles (copied/compared, never overridden)
   work/e27/lanes/arr-quest-status-v2.json        the 521 2.0 quest ids (scope)
-Every input is recorded with its sha256.
+Every input is recorded with its SHA-256 in the source export's line endings, stable
+across Windows and LF checkouts. See quest-vars-source-eol.json. No output file
+is used to determine an input fingerprint.
 
     python tools/story/build_quest_vars.py            # write the table
     python tools/story/build_quest_vars.py --check    # exit 1 when the file on disk differs from a fresh build
@@ -47,9 +49,41 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace(os.sep, '/')
 
 
-def sha(p):
-    with open(p, 'rb') as f:
-        return hashlib.sha256(f.read()).hexdigest()
+def source_bytes(raw, lf):
+    """Restore just the reviewed newline convention. Preserve every other byte."""
+    normalized = raw.replace(b'\r\n', b'\n')
+    if b'\r' in normalized or (raw != normalized and raw.count(b'\r\n') != normalized.count(b'\n')):
+        raise ValueError('quest-vars input has mixed line endings or a bare CR')
+    return normalized if lf else normalized.replace(b'\n', b'\r\n')
+
+
+def source_fingerprints(paths):
+    """The original export mixed LF and CRLF within 17 JSON directories.
+
+    To update the profile, inspect the *source export* for the reviewed revision,
+    without checkout conversion. Sort the relative paths and hash one path per LF.
+    For each directory use LF when LF files outnumber CRLF files, otherwise CRLF.
+    List only opposite file names in exceptions. Single-line files vote neither
+    way. Review the path set and profile digest before changing the pin. Never
+    reconstruct this profile from the generated table.
+    """
+    with open(os.path.join(os.path.dirname(__file__), 'quest-vars-source-eol.json'), 'rb') as f:
+        raw = source_bytes(f.read(), True)
+    if hashlib.sha256(raw).hexdigest() != 'c4505c4a81607377a2a79677207dc356e30426eaf5583ed7b42f09fb891dd57e':
+        raise ValueError('review quest-vars source newline profile')
+    profile = json.loads(raw)
+    ordered = sorted(paths)
+    stamp = hashlib.sha256(''.join(p + '\n' for p in ordered).encode('utf8')).hexdigest()
+    if len(ordered) != profile['sourceCount'] or stamp != profile['sourcePathsSha256']:
+        raise ValueError('quest-vars source set differs from the reviewed export, check for missing inputs')
+    lf_dirs = set(profile['lfDirectories'])
+    reverse = {folder + '/' + name for folder, names in profile['exceptions'].items() for name in names}
+    result = {}
+    for path in ordered:
+        lf = (path.rpartition('/')[0] in lf_dirs) != (path in reverse)
+        with open(os.path.join(ROOT, path), 'rb') as f:
+            result[path] = hashlib.sha256(source_bytes(f.read(), lf)).hexdigest()
+    return result
 
 
 def load(p):
@@ -1075,10 +1109,10 @@ def build():
     srcs = definition_sources()
     trade = {q['questId']: q for q in load(os.path.join(QDIR, 'trade-multi.json'))['quests']}
     intro = {q['questId'] for q in load(os.path.join(QDIR, 'intro-tour.json'))['quests']}
-    inputs = {rel(SCOPE): sha(SCOPE)}
+    paths = {rel(SCOPE)}
     for p in [os.path.join(QDIR, 'playable.json'), os.path.join(QDIR, 'definitions-e25d.json'), os.path.join(QDIR, 'trade-multi.json'),
               os.path.join(QDIR, 'intro-tour.json')] + sorted(p for folder in arr_lanes() for p in glob.glob(os.path.join(folder, '*.json'))) + sorted(glob.glob(os.path.join(QDIR, 'trial', '*.json'))):
-        inputs[rel(p)] = sha(p)
+        paths.add(rel(p))
     quests, missing, refused = [], [], []
     for qid in ids:
         q, miss = build_quest(qid, srcs, trade, intro)
@@ -1087,7 +1121,7 @@ def build():
             continue
         for p in (q['source'], q['sceneMap'], q['record']):
             if p:
-                inputs[p] = sha(os.path.join(ROOT, p))
+                paths.add(p)
         if not any(r['kind'] != 'none' or r.get('items') for r in q['seqs']):
             continue
         quests.append(q)
@@ -1096,7 +1130,7 @@ def build():
                 labels=dict(gates='client-lua-static (IsAnnounce/IsAcceptEvent false under `T <= UI8xx`)', todo='client-lua-static GetTodoArgs',
                             items='client-lua-static eventItemVars; seeds INFERRED (rule 5)', repeatScene='INFERRED (rule 4)',
                             completion='INFERRED rule 8 (every gate satisfied)'),
-                scope='%d 2.0 quests of %s' % (len(ids), rel(SCOPE)), inputs=dict(sorted(inputs.items())),
+                scope='%d 2.0 quests of %s' % (len(ids), rel(SCOPE)), inputs=source_fingerprints(paths),
                 quests=quests, refused=refused, noLua=missing)
 
 

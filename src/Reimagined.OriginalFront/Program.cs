@@ -112,6 +112,8 @@ public sealed partial class Bridge : IDisposable
     private DutyDifficultyHost? difficultyHost;
     private ExpansionDutyHost? expansionDuties;
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
+    private QuestContest.Attempt? contestAttempt;
+    private QuestContest.Victory? contestVictory;
     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
     private E27.GatheringWireHost? gatherHost;   // E27 wire-gathering (work/e27/lanes/wire-gathering): only with OF_GATHER=1
@@ -531,6 +533,7 @@ public sealed partial class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_NO_TRAVEL") != "1" && File.Exists(Path.Combine(travelData, "zone-lines.json")))
         {
             var travelCatalog = TravelCatalog.Load(travelData);
+            SaucerFlightRoutes.Attach(travelCatalog, territories, travelData, Say);
             // E17: flight data (data/original-client/travel/flight-e17.json): canFly and the flying-condition quest of each Mount row from the exe-read
             // lane-flight data, and the flight milestones. E19 world task 5 (implementation_choice, the owner measured flight in 141): DEFAULT ON like the
             // front (flight_front.on); OF_FLIGHT=0 leaves the catalog untouched (unless OF_DIVE=1).
@@ -569,6 +572,7 @@ public sealed partial class Bridge : IDisposable
             if (storeHost is not null && Environment.GetEnvironmentVariable("OF_STORE_CURRENCY") == "1")
                 dutyHost.StoreClear = (d, first, key) => { if (storeHost.OnDutyClear(null, d.TotalPlayers, d.LevelSync > 0 ? d.LevelSync : d.LevelRequired, d.Cfc, key) is { } crystals) Emit(crystals); };
             dutyHost.IsArtisan = () => ArtisanCatalog.IsClass(Career().SelectedJobId);
+            dutyHost.InQuestBattle = () => qbInstance?.Current != null || fields.InQuestBattle(CharacterId);
             difficultyHost = DutyDifficultyHost.Attach(dutyData, dutyHost, runs, Owner, () => CharacterId, Say);
             if (dutyHost.EquipmentSyncLimit is { } limitOf)
                 foreach (var limit in loadedDuties.Duties.Values.Select(limitOf).Where(n => n > 0).Distinct())
@@ -980,11 +984,19 @@ public sealed partial class Bridge : IDisposable
 
     private void EnterTerritory(int id)
     {
+        if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == id) { territory = id; return; }
+        var beforeResume = runs.GetCharacter(Owner, CharacterId);
+        var profile = fields.DropStaleQuestBattle(beforeResume);
+        bool abandoned = beforeResume.Run != null && profile.Run == null;
+        // Never adopt the level sync, party or ticket of a battle with no live world.
+        if (abandoned && profile.Career.TownLocation is { } origin &&
+            (territories.Maps.ContainsKey(origin.TerritoryId) ||
+             territories.FieldMaps.TryGetValue(origin.TerritoryId,out var field) && field.Kind != "instance" && fields.IsField(origin.TerritoryId)))
+            id = origin.TerritoryId;
         if (fields.IsField(id))
         {
-            if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == id) { territory = id; return; }
-            var profile = runs.GetCharacter(Owner, CharacterId);
-            if (profile.Run is { Mode: RunMode.Field }) fields.Resume(profile, tick);
+            if (profile.Run is { Mode: RunMode.Field } || abandoned && profile.Career.TownLocation?.TerritoryId == id)
+                fields.Resume(profile, tick);
             // E5 implementation_choice: V3.1 freezes draft eligibility at run entry (RunService PermanentLevelAtEntry), so a field
             // run resumed from an earlier session would never offer actions unlocked by the levels gained since. A new host
             // session that finds such a run ends it (career EXP was already credited per kill; the position is kept) and starts
@@ -1082,12 +1094,27 @@ public sealed partial class Bridge : IDisposable
     public void Handle(JsonObject m)
     {
         var type = (string?)m["type"] ?? "";
+        // Entries, pending registrations and return tickets belong to the current actor.
+        // A refused selection must leave the active world's visibility and ready state intact.
+        if (type == "select" && (dutyHost?.Active != null || qbInstance?.Current != null ||
+            contestAttempt?.Active == true || contestVictory != null))
+        {
+            var requested = m["careerId"] is JsonValue requestedValue &&
+                requestedValue.TryGetValue<string>(out var key) ? key : null;
+            Emit(new { type = "select-failed", careerId = requested, reason = "instance-active" });
+            return;
+        }
         if (type is "hello" or "select" or "event-abort" or "bye" or "zonejump")
             questHost?.ArtisanHandIns?.Invalidate();
         if (HandleActivity(type, m)) return;
         switch (type)
         {
             case "hello":
+                if (clientReady && (InDuty || qbInstance?.Current != null))
+                {
+                    EmitEntered("entered");
+                    break;
+                }
                 shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
                 eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
                 EmitEntered("entered");
@@ -1124,6 +1151,7 @@ public sealed partial class Bridge : IDisposable
             {
                 var feet = new Vector3((float)(double)m["x"]!, (float)(double)m["y"]!, (float)(double)m["z"]!);
                 var rot = (double?)m["rot"] ?? 0;
+                activities.Moved(territory, feet);
                 // Never carry a pending selection through a walk away and back. Repeated still
                 // reports are common. The hand-in also rechecks its starting position on confirm.
                 if (questHost?.ArtisanHandIns is { } handIns)
@@ -2808,6 +2836,7 @@ public sealed partial class Bridge : IDisposable
             IfritDestination = quests?.Find(65879)?.IsTrial==true && territories.IfritReturn(3,339,275) is {} camp
                 ? new QuestBattleSpot(146,camp.Pop.Position.X,camp.Pop.Position.Y,camp.Pop.Position.Z,camp.Pop.Facing) : null,
             SourceTerritory = () => territory,
+            ReadContestAttempt = () => contestAttempt,
             EnterWorld = QuestBattleWorldEnter,
             WavesOf = id => QuestBattleInstanceHost.FileWaves(dir, id),
             TimeLimitOverrideS = double.TryParse(Environment.GetEnvironmentVariable("OF_QB_TIME_LIMIT_S"), System.Globalization.NumberStyles.Float,
@@ -2825,6 +2854,11 @@ public sealed partial class Bridge : IDisposable
         var none = new QuestBattleSpot(territory, 0, 0, 0, 0);
         if (def.QuestBattleId==5061 && (companions || territory!=1053 || territories.FinaleReturn(7,867,1052)==null))
             return ("quest-battle-finale-unavailable",none);
+        bool contest = def.QuestId == QuestContest.Quest;
+        if (contest && (def is not { QuestBattleId: QuestContest.Battle, HostTerritoryId: QuestContest.From,
+                TerritoryTypeId: QuestContest.Arena } || companions || territory != QuestContest.From ||
+                !fields.Present(CharacterId) || !runs.QuestContestReady || contestAttempt?.Active == true))
+            return ("quest-contest-unavailable", none);
         bool cityBattle=def is {QuestId:66196,QuestBattleId:44,TerritoryTypeId:274,HostTerritoryId:130};
         if (cityBattle && (territory!=130 || companions || fields.Present(CharacterId) || quests?.Find(66196)?.IsTrial!=true))
             return ("quest-battle-city-unavailable",none);
@@ -2843,15 +2877,30 @@ public sealed partial class Bridge : IDisposable
         {
             if (!companions) LeaveParty("quest battle entered (solo, CFC ContentMemberType 1)");
             fields.LevelSync[def.TerritoryTypeId] = def.LevelSync;
-            fields.StartQuestBattleInstance(career, story, host, launch, tick, companions);
+            if (contest)
+            {
+                contestVictory = null;
+                contestAttempt = runs.BeginQuestContest(Op("contest-start"), territory, QuestContest.Keeper, QuestContest.Marker)
+                    ?? throw new RuleException("contest-entry-refused", "Quest contest is not available.");
+                fields.StartQuestContest(career, story, host, launch, tick, contestAttempt);
+            }
+            else fields.StartQuestBattleInstance(career, story, host, launch, tick, companions);
         }
         catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
         {
+            if (contest)
+            {
+                DiscardQuestContest();
+                fields.LevelSync.Remove(def.TerritoryTypeId);
+                if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == def.TerritoryTypeId)
+                    fields.Leave(CharacterId, "contest-refused", tick, launch);
+            }
             Console.WriteLine($"QB WORLD refused {error.Message}; back at the launch point");
             ArriveTravel(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing, "quest battle refused");
             return ("quest-battle-start-failed", none);
         }
         territory = def.TerritoryTypeId;
+        activities.ResetSession();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
         eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
         Command("territory-auto", new { enabled = Auto });
@@ -2888,9 +2937,18 @@ public sealed partial class Bridge : IDisposable
         }
     }
 
+    private void DiscardQuestContest()
+    {
+        contestAttempt?.Cancel();
+        contestAttempt = null;
+        contestVictory = null;
+    }
+
     private void QuestBattleEnded(string outcome)
     {
-        if (qbInstance!.Result(outcome) is not { } r) return;
+        if (qbInstance!.Current is { Phase: "running", Def.QuestId: QuestContest.Quest } && outcome == "won")
+            contestVictory = fields.TakeQuestContestVictory(CharacterId);
+        if (qbInstance.Result(outcome, contestVictory) is not { } r) return;
         Emit(r.State);
         foreach (var o in r.Quest) Emit(QuestHost.ResultMessage(0, o));
         Console.WriteLine($"QB result {JsonSerializer.Serialize(r.State, json)} quest answers {r.Quest.Count} (tick {tick})");
@@ -2906,6 +2964,23 @@ public sealed partial class Bridge : IDisposable
         Console.WriteLine($"QB return {JsonSerializer.Serialize(end, json)}");
         if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle-" + outcome, tick, launch);
         if (battle!=null) fields.LevelSync.Remove(battle.Def.TerritoryTypeId);
+        if (battle is { Def.QuestId: QuestContest.Quest })
+        {
+            try
+            {
+                // Arrival creates a new field run. No advance on KO, timeout, stale ticket, or failed return.
+                if (ArriveTravel(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing, "contest return")
+                    && outcome == "won" && battle.Phase == "won" && territory == QuestContest.From
+                    && fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == QuestContest.From
+                    && contestVictory is { Attempt.Active: true } won && ReferenceEquals(won.Attempt, battle.Attempt))
+                {
+                    var answer = runs.ReturnQuestContest(Op("contest-return"), won, territory);
+                    Emit(QuestHost.ResultMessage(0, answer));
+                }
+            }
+            finally { DiscardQuestContest(); }
+            return;
+        }
         if (outcome=="won" && launch.TerritoryId==1053 && battle is {Phase:"won",Def.QuestBattleId:5061,Def.QuestId:70058} &&
             quests?.Find(70058)?.IsTrial==true && Career().ClientQuests?.Active.TryGetValue(70058,out var final)==true &&
             territories.FinaleReturn(final.Seq,battle.Def.Cfc,battle.Def.TerritoryTypeId) is {} sands)
@@ -3023,6 +3098,12 @@ public sealed partial class Bridge : IDisposable
         var hadAllies = wantAllies;
         var lastSync = fields.LevelSync.GetValueOrDefault(dutyTerritory);
         var heldBefore = fields.HeldPlacements.GetValueOrDefault(dutyTerritory);
+        // This party is the server's DutyHost confirmation. Never accept a job list from a client command.
+        var fullParty = s.Duty.TotalPlayers == 8;
+        var allyJobs = e.TryGetProperty("party", out var party)
+            ? party.EnumerateArray().Where(p => !p.GetProperty("player").GetBoolean())
+                .Select(p => p.GetProperty("jobId").GetString() ?? "").ToArray()
+            : Array.Empty<string>();
         var launch = new TownLocation(s.Launch.Territory, s.Launch.X, s.Launch.Y, s.Launch.Z, s.Launch.Rot);
         var feet = new Vector3((float)e.GetProperty("x").GetDouble(), (float)e.GetProperty("y").GetDouble(), (float)e.GetProperty("z").GetDouble());
         var rot = e.TryGetProperty("rot", out var r) ? r.GetDouble() : 0;
@@ -3042,8 +3123,10 @@ public sealed partial class Bridge : IDisposable
             else if (s.Duty.Cfc==16) fields.HeldPlacements[dutyTerritory]=DutyCatalog.PraetoriumHeld();
             else if (s.Duty.Cfc==830) fields.HeldPlacements[dutyTerritory]=[4305719];
             else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
-            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 ||
+            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:fullParty || s.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830 ||
                 s.Duty is {Cfc:56,Bosses:[{RequiredSpawn:(4126276,207)}]})) throw new RuleException("field-arrival-unavailable", "Instance arrival refused.");
+            if (fullParty && !fields.TryRecruitDutyParty(CharacterId, s, allyJobs, tick))
+                throw new RuleException("duty-party-unavailable", "Instance party refused.");
         }
         catch (Exception error) when (error is RuleException or ArgumentException or InvalidOperationException or KeyNotFoundException)
         {
@@ -3074,15 +3157,14 @@ public sealed partial class Bridge : IDisposable
             return false;
         }
         territory = dutyTerritory;
+        activities.ResetSession();
         questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
         eventCursor = fields.WorldOf(CharacterId).LastEventSequence;
         dutyWipeSeen = fields.DutyWipes.Count;
-        var jobs = e.TryGetProperty("party", out var party)
-            ? string.Join(",", party.EnumerateArray().Where(p => !p.GetProperty("player").GetBoolean()).Select(p => p.GetProperty("jobId").GetString()))
-            : "";
+        var jobs = string.Join(",", allyJobs);
         wantAllies = true;
-        Command("territory-companions", new { enabled = true, jobs });
+        if (!fullParty) Command("territory-companions", new { enabled = true, jobs });
         Command("territory-auto", new { enabled = Auto });
         var v = fields.View(Career(), tick);
         Console.WriteLine($"DUTY WORLD entered {dutyTerritory} cfc {s.Duty.Cfc} at ({v?.Self.X:F2},{v?.Self.Y:F2},{v?.Self.Z:F2}) party jobs [{jobs}] companions {fields.PartyAlive(CharacterId).Members - 1} monsters {fields.Territories[dutyTerritory].Spawns.Count} (tick {tick})");
@@ -3270,6 +3352,7 @@ public sealed partial class Bridge : IDisposable
 
     private void ZoneChanged()
     {
+        activities.ResetSession();
         questHost?.ArtisanHandIns?.Invalidate();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false; RememberStart();
         eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
@@ -4323,6 +4406,23 @@ public sealed partial class Bridge : IDisposable
         }
     }
 
+    // One exit path for EOF, explicit close and failed sends. No instance can
+    // keep earning progress after its controlling connection has gone away.
+    internal bool CloseFrontSession()
+    {
+        lock (gate)
+        {
+            questHost?.ArtisanHandIns?.Invalidate();
+            activities.ResetSession();
+            clientReady = false;
+            outbox.Clear();
+            bool stop = a.Seconds <= 0 || dutyHost?.Active is not null || qbInstance?.Current is not null ||
+                contestAttempt is not null || contestVictory is not null;
+            DiscardQuestContest();
+            return stop;
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ socket loop
     public void Serve()
     {
@@ -4343,9 +4443,16 @@ public sealed partial class Bridge : IDisposable
                 Console.WriteLine($"HANDLE ERROR {error.GetType().Name}");
             }
         }, reason => Console.WriteLine($"FRONT rejected {reason}"));
-#if SERVER_V2
+        bool Disconnect()
+        {
+            Console.WriteLine("FRONT closed");
+            client?.Dispose();
+            client = null;
+            stream = null;
+            input.Reset();
+            return CloseFrontSession();
+        }
         var output = new BatchWriter();
-#endif
         var next = watch.Elapsed;
         try
         {
@@ -4355,29 +4462,28 @@ public sealed partial class Bridge : IDisposable
                 {
                     client = listener.AcceptTcpClient(); client.NoDelay = true; stream = client.GetStream();
                     input.Reset();
-                    lock (gate) questHost?.ArtisanHandIns?.ResetSession();
+                    lock (gate)
+                    {
+                        questHost?.ArtisanHandIns?.ResetSession();
+                        activities.ResetSession();
+                    }
                     Console.WriteLine("FRONT connected");
                 }
                 if (stream is not null)
                 {
                     try
                     {
-                        while (stream.DataAvailable)
+                        // Also observe an orderly EOF when no payload bytes are pending.
+                        while (client!.Client.Poll(0, SelectMode.SelectRead))
                         {
                             var n = stream.Read(buf, 0, buf.Length);
                             if (n <= 0) throw new IOException("closed");
                             input.Push(buf.AsSpan(0, n));
                         }
                     }
-                    catch (IOException)
+                    catch (Exception ex) when (ex is IOException or SocketException)
                     {
-                        Console.WriteLine("FRONT closed"); client!.Dispose(); client = null; stream = null; input.Reset();
-                        lock (gate)
-                        {
-                            questHost?.ArtisanHandIns?.Invalidate();
-                            outbox.Clear();
-                        }
-                        if (a.Seconds <= 0) break;   // one session per process: the launcher restarts us
+                        if (Disconnect()) break;
                         continue;
                     }
                 }
@@ -4385,20 +4491,12 @@ public sealed partial class Bridge : IDisposable
                 var steps = 0;
                 while (now >= next && steps++ < 6) { lock (gate) Tick(); next += period; }
                 if (now - next > TimeSpan.FromSeconds(1)) next = now;  // fell behind: do not spiral
-#if SERVER_V2
-                try { output.Flush(outbox, gate, stream); } catch (IOException) { }
-#else
-                if (stream is not null)
+                try { output.Flush(outbox, gate, stream); }
+                catch (Exception ex) when (ex is IOException or SocketException)
                 {
-                    var outLines = Drain();
-                    if (outLines.Count > 0)
-                    {
-                        var bytes = Encoding.UTF8.GetBytes(string.Join("\n", outLines) + "\n");
-                        try { stream.Write(bytes); } catch (IOException) { }
-                    }
+                    if (Disconnect()) break;
+                    continue;
                 }
-                else Drain();
-#endif
                 Thread.Sleep(2);
             }
         }
@@ -4408,6 +4506,7 @@ public sealed partial class Bridge : IDisposable
     public void Dispose()
     {
         questHost?.ArtisanHandIns?.Invalidate();
+        DiscardQuestContest();
         try { fields?.PersistAll(tick); } catch (Exception) { }
         runs?.Dispose();
     }

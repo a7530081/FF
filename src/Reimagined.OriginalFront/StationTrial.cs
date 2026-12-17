@@ -75,6 +75,15 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
         var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == questId);
         if (entry is null) return (N("not-active"), q, null!, null!, false);
         var step = q.Step(entry.Seq);
+        // The contest offers its prompt on the only talk stage. It holds that
+        // stage until the authoritative private instance has returned.
+        if (questId==QuestContest.Quest)
+        {
+            if (switches.BattleMode!=BattleInstance || !QuestContest.Ready(quests) ||
+                step is not {Seq:1,Type:"talk",TargetNpcs:[QuestContest.Keeper]})
+                return (N("not-a-battle-prompt-step"),q,entry,step!,false);
+            return (questBattleId==QuestContest.Battle ? null : N("wrong-battle"),q,entry,step,true);
+        }
         var atBattle = step is { Type: "quest-battle" };
         var next = !atBattle && q.NextSeq(entry.Seq) is { } n ? q.Step(n) : null;
         if (step is null || (!atBattle && next is not { Type: "quest-battle" })) return (N("not-a-battle-prompt-step"), q, entry, step!, atBattle);
@@ -107,6 +116,7 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
         if (switches.BattleMode is not { } mode) return new("battle-enter", questId, false, "unknown-op", null, false, false, null, []);
         var (refused, q, entry, step, atBattle) = Shared("battle-enter", questId, questBattleId);
         if (refused is not null) return refused;
+        if (questId==QuestContest.Quest && eventItem!=0) return No(questId,"wrong-contest-prompt");
         if (questId == 66540)
         {
             if (mode != BattleInstance || !atBattle || entry.Seq != 2 || questBattleId != 63)

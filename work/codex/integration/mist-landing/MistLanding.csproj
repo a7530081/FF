@@ -15,16 +15,12 @@
     <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET;MIST_CHECKS_ONLY</DefineConstants>
     <Host>../../../../src/Reimagined.OriginalFront</Host>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(ServerV2)' == 'true'">
-    <DefineConstants>$(DefineConstants);SERVER_V2</DefineConstants>
-  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../../src/Reimagined.Server/Reimagined.Server.csproj" />
     <ProjectReference Include="../../../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
     <ProjectReference Include="../../../../src/Reimagined.Combat/Reimagined.Combat.csproj" />
     <Compile Include="$(Host)/*.cs;$(Host)/E27/**/*.cs" />
-    <Compile Include="../../server-v2/BatchWriter.cs" Condition="'$(ServerV2)' == 'true'" />
     <Compile Include="Checks.cs" />
   </ItemGroup>
 </Project>

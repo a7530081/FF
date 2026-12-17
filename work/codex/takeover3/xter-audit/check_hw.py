@@ -9,7 +9,10 @@ from __future__ import annotations
 import collections, gzip, hashlib, json, math, os, sys, tempfile
 from pathlib import Path
 AUDIT_ROOT = Path(__file__).resolve().parents[4]
-TC_TABLES = Path(os.environ.get('FFXIV_TC_EXD') or AUDIT_ROOT.parent / 'FINAL FANTASY XIV TC/素材提取/named_tables/exd')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from xter_inputs import tc_tables
+
+TC_TABLES = tc_tables(AUDIT_ROOT)
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else AUDIT_ROOT
 BASE = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else ROOT / "data/original-client/e27-xter-hw"   # 2nd arg: pre-merge stage folder

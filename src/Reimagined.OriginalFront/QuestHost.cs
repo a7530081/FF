@@ -57,6 +57,28 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private static readonly string FieldSession=Guid.NewGuid().ToString("N");
     internal Func<string,int,string,bool>? WineDeath { get; init; }
 
+    // 66347. All three NPCs use field positions. Never accept a claim that
+    // the prompt itself won, including on the scene-finish and retry paths.
+    private bool ContestSite(string action, JsonObject m)
+    {
+        if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
+            m["seq"] == null || m["scene"] == null || (bool?)m["cancelled"] == true || m["won"] != null ||
+            (int?)m["eobj"] is not (null or 0) || (int?)m["eventItem"] is not (null or 0)) return false;
+        int I(string key) => (int?)m[key] ?? 0;
+        return (action, zone, I("npc"), I("instance"), I("seq"), I("scene")) switch
+        {
+            ("accept", QuestContest.From, QuestContest.Issuer, 4259850, 0, 0) =>
+                StationBattleEnter != null && StationBattleCheck != null && I("questBattleId") == 0 &&
+                System.Numerics.Vector3.DistanceSquared(feet, new(710.914f, 66.027f, -277.649f)) <= 36,
+            ("battle-check" or "battle-enter", QuestContest.From, QuestContest.Keeper, QuestContest.Marker, 1, 2) =>
+                I("questBattleId") == QuestContest.Battle && I("kind") == 10 && QuestContest.AtKeeper(feet),
+            ("complete", QuestContest.Destination, QuestContest.Reporter, 4258355, 255, 5) =>
+                I("questBattleId") == 0 && (int?)m["choice"] == -1 &&
+                System.Numerics.Vector3.DistanceSquared(feet, new(560.357f, 20.753f, 455.894f)) <= 36,
+            _ => false
+        };
+    }
+
     private bool WineSite(int quest,string action,JsonObject m)
     {
         if (CurrentTerritory?.Invoke() is not {} zone || FieldPosition?.Invoke() is not {} feet ||
@@ -2290,14 +2312,16 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var o = name switch
                     {
                         // QB59 uses a contest. A talk or a client result cannot prove its outcome.
-                        _ when q == 66347 && name != "abandon" =>
+                        _ when q == QuestContest.Quest && name != "abandon" && !runs.QuestContestReady =>
                             new QuestOutcome(name,q,false,"qb59-outcome-unavailable",null,false,false,null,[]),
+                        _ when q == QuestContest.Quest && name != "abandon" && !ContestSite(name,m) =>
+                            new QuestOutcome(name,q,false,"qb59-invalid-site",null,false,false,null,[]),
                         _ when JobEvents is { } jobs && jobs.Handles(q) => jobs.Handle(op, q, name, m),
                         _ when ArtisanHandIns is { } deliveries && deliveries.Handles(q, name) =>
                             deliveries.Handle(op, q, name, m),
                         _ when name!="abandon" && ExpansionGate?.Invoke(q,name,m)==false =>
                             new QuestOutcome(name,q,false,"invalid-expansion-site",null,false,false,null,[]),
-                        _ when q is 67121 or 67128 or 69546 or 69550 && name!="abandon" && ExpansionGate==null =>
+                        _ when name!="abandon" && ExpansionGate==null && (q is 67121 or 67128 or 69546 or 69550 || runs.IsCompiledRoute(q)) =>
                             new QuestOutcome(name,q,false,"missing-expansion-gate",null,false,false,null,[]),
                         "interact" when q==67128 && (EventEnemiesOn || ExpansionPatrol) =>
                             runs.ExpansionPatrolSite(op("patrol-site"),I("eobj"),I("instance")),
@@ -2635,7 +2659,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                             new QuestOutcome(name,q,false,"invalid-farm-tools",null,false,false,null,[]),
                         "hand-over" when q==66002 && LimsaRescueTrial && !RescueTrade(m,npc) =>
                             new QuestOutcome(name,q,false,"invalid-rescue-trade",null,false,false,null,[]),
-                        "abandon" when EventEnemiesOn || q is 67121 or 67128 or 69546 or 69550 && ExpansionGate!=null => runs.QuestAbandon(op("quest-abandon"), q),
+                        "abandon" when EventEnemiesOn || (q is 67121 or 67128 or 69546 or 69550 || runs.IsCompiledRoute(q)) && ExpansionGate!=null => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
                         "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance"), I("eventItem")),
                         // E28 qb-entry-ct9003: asked by the front at the client's CT 9003, before it answers the prompt; never changes the quest
@@ -2739,11 +2763,14 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 {
                     var ids = (m["quests"] as JsonArray)?.Select(x => (int)x!).ToList() ?? [];
                     ArtisanHandIns?.Invalidate();
-                    if (JobEvents is { } events && ids.Any(events.BlocksGrant) ||
+                    if (ids.Contains(QuestContest.Quest) ||
+                        ids.Contains(QuestContest.Prerequisite) && runs.QuestContestReady ||
+                        JobEvents is { } events && ids.Any(events.BlocksGrant) ||
                         ArtisanHandIns is { } handIns && ids.Any(handIns.BlocksGrant) ||
+                        ids.Any(runs.ProtectsCompiledGrant) ||
                         ExpansionGate is {} gate && ids.Any(id=>!gate(id,"grant",m)))
                     {
-                        say("quests: rejected TEST AID grant for a protected expansion route");
+                        say("quests: rejected TEST AID grant for a protected route");
                         return State(runs.GetQuestSnapshot(op("quest-sync")));
                     }
                     say($"quests: TEST AID grant {string.Join(",", ids)}");

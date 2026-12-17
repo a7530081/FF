@@ -56,10 +56,14 @@ def finale_files(exists):
 def ids():
     """Quest ids named by the switch, read from the environment on every call (never cached)."""
     out = []
-    for x in (os.environ.get(SWITCH) or '').split(','):
+    requested = os.environ.get(SWITCH)
+    if not requested:
+        return out
+    reserved = expansion_quests.reserved_ids()
+    for x in requested.split(','):
         x = x.strip()
         if (x.isdigit() and int(x) not in out and int(x) not in _OFFLINE_DUTIES
-                and int(x) not in expansion_quests.ALLOWED
+                and int(x) not in reserved
                 and int(x) not in unlock_routes.ALLOWED and int(x) not in artisan_routes.ALLOWED):
             out.append(int(x))
     return out

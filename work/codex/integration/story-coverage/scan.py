@@ -293,12 +293,14 @@ def scene_contract():
     require('SceneProofEnabled => Environment.GetEnvironmentVariable("OF_EXPANSION_SCENE_PROOF")=="1"' in host and
             'if (id is 69546 or 69550) Require(SceneProofEnabled,' in host and
             'if (id is 69546 or 69550) ApplySceneProof(sites,id,lane,data,file)' in host and
-            'if (id is 69546 or 69550 && !ExpansionQuestTrials.SceneProofEnabled) return false' in bridge,
+            'if ((id is 69546 or 69550 || route.RequiresSceneProof) && !ExpansionQuestTrials.SceneProofEnabled) return false' in bridge,
             'Review 5.x host switches')
     require('proof.prepare(routes, docs, _read)' in client and 'proof.valid_scene(qid, row, run, scene)' in client and
             'not proof.confirm_reward(run, result, args)' in client and "completed != row['cutscenes']" in client and
             'played.Where((v,i)=>!Integer(v,site.Scenes[i])).Any()' in bridge and
-            'm["cutsceneDone"] is not JsonArray {Count:1} done || !Integer(done[0],requiredScene)' in bridge and
+            'requiredScene == 0 ? [] : new[] { requiredScene }' in bridge and
+            'm["cutsceneDone"] is not JsonArray done || done.Count != required.Length' in bridge and
+            'done.Where((v,i)=>!Integer(v,required[i])).Any()' in bridge and
             'else if (m["cutsceneDone"]!=null) return false' in bridge and
             'sites[i+1]=site with { Scenes=scenes }' in host, 'Review 5.x completion proof')
     for key, before, after, clip in [('69546,1', 3, '3,4', 2430), ('69546,255', 9, '8,9', 2431),
@@ -709,7 +711,247 @@ def interaction_screen(routes, lanes, simple, complete, scenes, banned, availabl
     return reviewed_ids, field_ids, selection_tests, scene_counts(front, routes, available)
 
 
-def scan():
+def joint_profiles(trial, presets, continuation, default, chain, aliases):
+    """Resolve the current dispatcher with synthetic switches, never a real shell or character."""
+    profiles = read_module(PY / 'content_profiles.py')
+    stages = profiles.continuation
+    require(Path(stages.__file__).resolve() == HERE.parent / 'arr-continuation/continuation.py' and
+            Path(profiles.local_services.__file__).resolve() == PY / 'local_services.py' and
+            Path(profiles.arr_profile.__file__).resolve() == PY / 'arr_profile.py', 'Unexpected profile source')
+    known = profiles.arr_profile.PROFILES + stages.PROFILES
+    names = {c + '-' + phase for c in stages.CITIES for phase in ('contest', 'banquet')}
+    require(set(profiles.PROFILES) == set(known) | names and
+            len(profiles.PROFILES) == len(set(profiles.PROFILES)), 'Review named selections')
+    plans = {}
+    for name in profiles.PROFILES:
+        overlay = profiles.resolve({profiles.SELECTOR: name})
+        selected = tuple(map(int, overlay['OF_QUEST_TRIAL'].split(',')))
+        require(len(set(selected)) == len(selected) and set(selected) <= trial and
+                overlay.get('OF_QUEST_LOCK_INTERIM') == '0' and
+                (overlay.get('OF_QB59_CONTEST') == '1') == (name in names) and
+                (overlay.get('OF_DUTY_BRAY_TRIAL') == '1') == name.endswith('-banquet'),
+                f'Review named profile {name}')
+        plans[name] = set(selected)
+    require(set().union(*(plans[n] for n in known)) == presets | continuation, 'Legacy preset union drift')
+    prev, extra = 66347, set()
+    require(prev in default and chain[prev]['prev'] == [66346], 'Contest base registration changed')
+    for q, origin in profiles.BANQUET:
+        require(chain[q]['prev'] == [prev] and (origin == 'base') == (q in default),
+                f'Banquet prerequisite or source {q}')
+        if origin != 'base':
+            extra.add(q)
+        prev = q
+    require(not extra & (presets | continuation), 'Repeated banquet trial')
+    by_city = {}
+    for city in stages.CITIES:
+        coast = plans[city + '-coast']
+        require(plans[city + '-contest'] == coast and plans[city + '-banquet'] == coast | extra,
+                f'Named selection drift {city}')
+        # Same static graph for each setting. Only the host's proven QB59 gate is modeled.
+        prior = possible((default | coast) - {66347}, chain, aliases)
+        contest = possible(default | coast, chain, aliases)
+        banquet = possible(default | coast | extra, chain, aliases)
+        require(66346 in prior and 66347 not in prior and contest == prior | {66347} and
+                banquet - contest == {q for q, _ in profiles.BANQUET}, f'Profile reachability drift {city}')
+        by_city[city] = dict(coast=len(prior), contest=len(contest), banquet=len(banquet))
+    return dict(count=len(plans), named_trial_ids=sorted(set().union(*plans.values())),
+                city_id_closure=by_city, shared_gain=[66347] + [q for q, _ in profiles.BANQUET],
+                extensions=sorted(extra), banquet_steps=len(profiles.BANQUET), through=prev,
+                trial_counts={k: len(plans[k]) for k in sorted(names)})
+
+
+def compiled_contract():
+    """The manifest, map descriptors and loader gates must describe the same opt-in."""
+    runs = ROOT / 'src/Reimagined.Runs'
+    server = ROOT / 'src/Reimagined.Server'
+    source = read(runs / 'ExpansionQuestTrials.cs')
+    loader = read(runs / 'ExpansionQuestTrials.Compiled.cs')
+    terrain = read(server / 'Territories.Expansion.cs')
+    bridge = read(HOST / 'ExpansionQuestBridge.cs')
+    manifest = Q / 'expansion-routes.json'
+    maps = HERE.parent / 'terrain-runtime/packs.json'
+    digest = signature(manifest)
+    require(digest == constant(PY / 'compiled_routes.py', 'MANIFEST_SHA256') and
+            f'CompiledDigest = "{digest}"' in loader and 'Verify(CompiledDigest, raw)' in loader,
+            'Compiled manifest seal changed')
+    require(f'ExpansionHash = "{signature(maps)}"' in terrain and 'catalog.LoadExpansionMaps()' in
+            read(server / 'Territories.cs') and 'hash.Equals(ExpansionHash,' in terrain and
+            'Environment.GetEnvironmentVariable("OF_EXPANSION_TERRAIN")!="1"' in terrain and
+            'if (map.Kind=="instance") instanceCandidates.Add(id,' in terrain,
+            'Review territory index or activation')
+    require('newScenes && CompiledEnabled' in source and 'result.AttachCompiled(' in source and
+            'Require(served(site.Territory)' in source and 'CompiledRoute = compiled' in source and
+            'NeedsSceneReview(plan) && !SceneProofEnabled' in loader and
+            'RequiresSceneProof = compiled && NeedsSceneReview(plan)' in source and
+            'plan.GetProperty("terminalFadeSites").GetArrayLength() != 0 || '
+            'plan.GetProperty("requiresSceneProof").GetBoolean()' in ' '.join(loader.split()) and
+            'route.Compiled && (!ExpansionQuestTrials.CompiledEnabled' in bridge and
+            'route.RequiresSceneProof) && !ExpansionQuestTrials.SceneProofEnabled' in bridge and
+            all(f'Environment.GetEnvironmentVariable("{gate}") == "1"' in loader for gate in
+                ('OF_EXPANSION_ROUTES', 'OF_EXPANSION_TERRAIN', 'OF_E27_EXPANSION_NPCS')),
+            'Review compiled host guards')
+    return manifest, maps
+
+
+def terminal_sites(route):
+    """Reconstruct the final screen transition of each interaction from its ordered script."""
+    q = route['questId']
+    source = doc(DATA / 'story/scenes' / f'{q}.json')
+    scenes = {s['scene']: s['steps'] for s in source['scenes']}
+    require(source['questId'] == q and len(scenes) == len(source['scenes']), f'Check scene numbers {q}')
+    exits = []
+    for site in route['steps']:
+        # A later scene in the same interaction can restore an earlier fade.
+        last = None
+        for scene in site['scenes']:
+            for call in scenes[scene]:
+                if call['method'] in ('FadeIn', 'FadeOut'):
+                    require(not call.get('condition') and type(call['i']) is int, f'Check conditional fade {q}')
+                    last = (scene, call)
+        if last and last[1]['method'] == 'FadeOut':
+            scene, call = last
+            exits.append(dict(seq=site['seq'], scene=scene, i=call['i']))
+    declared = route.get('terminalFadeSites')
+    require(isinstance(declared, list) and declared == exits and
+            all(type(value) is int for row in declared for value in row.values()),
+            f'Terminal fade mismatch {q}')
+    return exits
+
+
+def compiled_settings(front, plans):
+    """Assert opt-in combinations with the actual projector and fresh synthetic settings."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    compiled = read_module(PY / 'compiled_routes.py')
+    gates = ('OF_EXPANSION_ROUTES', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
+    require(set(compiled.GATES) == set(gates), 'Review compiled front switches')
+    switches = {k: '1' for k in gates}
+    without = tuple(i for i, p in plans.items() if not p['requiresSceneProof'] and not p['terminalFadeSites'])
+    legacy = tuple(i for i in front.ALLOWED if i not in front.proof.QUESTS)
+    cases = [({}, ()), (switches, without), (switches | {front.proof.SWITCH: '1'}, tuple(plans)),
+             (switches | trial_settings(front, proof=False), legacy + without),
+             (switches | trial_settings(front), front.ALLOWED + tuple(plans))]
+    cases += [(switches | {k: '0', front.proof.SWITCH: '1'}, ()) for k in gates]
+    profiles = read_module(PY / 'content_profiles.py')
+    named = {'chapters': legacy + without, 'chapters-scenes': front.ALLOWED + tuple(plans)}
+    require(set(profiles.CHAPTER_PROFILES) == named.keys(), 'Review profile names')
+    for mode, expected in named.items():
+        overlay = profiles.resolve({profiles.CONTENT: mode})
+        require(all(overlay.get(k) == '1' for k in gates) and
+                overlay.get(front.proof.SWITCH) == str(int(mode == 'chapters-scenes')),
+                f'Check profile switches {mode}')
+        cases.append((overlay, expected))
+    with patch.dict(sys.modules, compiled_routes=compiled):
+        for settings, expected in cases:
+            with patch.object(compiled, 'os', SimpleNamespace(environ=settings)):
+                require(selected_ids(front, settings) == expected and
+                        {i for i, r in plans.items() if compiled.enabled(r)} == set(expected) & plans.keys(),
+                        'Compiled selection drift')
+        enabled = switches | {front.proof.SWITCH: '1'}
+        config = SimpleNamespace(environ=enabled)
+        with patch.object(compiled, 'os', config), patch.object(front, 'os', config):
+            require(front._compiled() == plans, 'Compiled projection missing')
+            for i, route in plans.items():
+                quest, dispatch = front._load(route)
+                require(quest['trial']['requires'] == compiled.SWITCH and
+                        [r['seq'] for r in route['steps']] == [s['seq'] for s in quest['steps']],
+                        f'Compiled trial registration {i}')
+                for site, it in zip(route['steps'], dispatch['interactions'], strict=True):
+                    require(it['sequence'] == site['seq'] and it['actor']['id'] == site['npc'] and
+                            it['playPlan'] == site['playPlan'] and
+                            [s['scene'] for s in it['scenes']] == site['scenes'] and
+                            [s['scene'] for s in it['scenes'] if s['isCutscene']] == site['cutscenes'],
+                            f'Compiled projection {i}/{site["seq"]}')
+    return dict(checks=len(cases), without_proof=len(without), legacy_without_proof=len(legacy),
+                combined_without_proof=len(legacy) + len(without), combined=len(front.ALLOWED) + len(plans),
+                profiles={k: list(v) for k, v in named.items()})
+
+
+def current_catalog(base, chain, aliases, lanes, groups, statuses, available, served, named):
+    """Build a separate delta so an old release pin is never repurposed as a current count."""
+    manifest, maps = compiled_contract()
+    plans = rows(doc(manifest)['quests'], 'questId')
+    zones = rows(doc(maps)['packs'], 'territoryId')
+    compiled = set(plans)
+    require(compiled and compiled <= statuses['xdef_only'], 'Duplicate or unknown compiled IDs')
+    planner = read_module(EXP / 'verify_plans.py')
+    indexed = rows(doc(HERE.parent / 'expansion-gaps/quests.json')['rows'])
+    candidates = {q for q, row in indexed.items() if row['status'] == 'unregistered' and
+                  row['route'] == 'shape-checked' and row['flags'] == ['zone']}
+    proof, terminal = set(), {}
+    for i, route in plans.items():
+        folder = lanes[i]
+        require(folder.name == route['lane'] and len(route['previous']) == 1 and
+                route['previous'] == chain[i]['prev'] and type(route['requiresSceneProof']) is bool,
+                f'Compiled prerequisite {i}')
+        require(signature(folder / f'{i}.json', folder / 'scenes' / f'{i}.json', MSQ / 'quests' / f'{i}.json') ==
+                route['sourceSha256'] and signature(DATA / 'story/scenes' / f'{i}.json') == route['storySceneSha256'],
+                f'Compiled source drift {i}')
+        checked = planner.candidate(i, folder.name.removeprefix('e28-xdef-'))
+        for step, origin in zip(route['steps'], checked['steps'], strict=True):
+            target = step['territory']
+            require(target in served or (target in zones and zones[target]['kind'] != 'instance' and
+                    step['instance'] in zones[target]['sites']), f'Compiled position {i}/{step["seq"]}')
+            original = step.get('original', step)
+            require(all(k in original and original[k] == v for k, v in origin.items()),
+                    f'Changed compiled actor or step {i}/{step["seq"]}')
+        require(route['requiresSceneProof'] == any('original' in step for step in route['steps']),
+                f'Check compiled scene supplement {i}')
+        if route['requiresSceneProof']:
+            proof.add(i)
+        if exits := terminal_sites(route):
+            terminal[i] = exits
+    scene_guard = proof | terminal.keys()
+    both = proof & terminal.keys()
+    front = read_module(PY / 'expansion_quests.py')
+    selection = compiled_settings(front, plans)
+    require(selection['without_proof'] == len(compiled - scene_guard), 'Check scene gate union')
+    exit_ops = Counter('accept' if s['seq'] == 0 else 'report' if s['seq'] == 255 else 'talk'
+                       for rows_ in terminal.values() for s in rows_)
+    routes = [s for plan in plans.values() for s in plan['steps']]
+    terrain = {s['territory'] for s in routes}
+    now = available | compiled
+    baseline = possible(available, chain, aliases)
+    linked = possible(now, chain, aliases)
+    require(len(available) == base['source_entries'] and len(baseline) == base['source_id_closure'],
+            'Historical baseline drift')
+    categories = dict(statuses, compiled_standard=compiled-proof, compiled_proof=proof,
+                      xdef_only=statuses['xdef_only']-compiled)
+    require(set.union(*categories.values()) == chain.keys() and
+            sum(map(len, categories.values())) == len(chain), 'Current categories must form a partition')
+
+    def counts(ids):
+        return {'total': len(ids), **{k: len(v & ids) for k, v in categories.items()},
+                'terminal_fade_routes': len(terminal.keys() & ids),
+                'terminal_fade_sites': sum(len(terminal[q]) for q in terminal.keys() & ids),
+                'proof_and_fade': len(both & ids), 'compiled_scene_gate': len(scene_guard & ids),
+                'source_entries': len(now & ids), 'unregistered': len(ids - now),
+                'source_id_closure': len(linked & ids)}
+
+    return {
+        'schema': 1, 'all': counts(set(chain)), 'versions': {k: counts(v) for k, v in groups.items()},
+        'baseline_source_entries': len(available), 'closure_gain': sorted(linked - baseline),
+        'named_arr': named, 'selection': selection,
+        'compiled': {
+            'ids': sorted(compiled), 'proof': sorted(proof), 'standard': sorted(compiled-proof),
+            'terminal_fade_sites': {str(q): terminal[q] for q in sorted(terminal)},
+            'terminal_fade_by_action': dict(sorted(exit_ops.items())),
+            'proof_and_fade': sorted(both), 'requires_scene_gate': sorted(scene_guard),
+            'stages': len(routes), 'scene_returns': sum(len(s['scenes']) for s in routes),
+            'territories': sorted(terrain), 'conditional_territories': sorted(terrain - served),
+            'zone_candidates': len(candidates), 'held': sorted(candidates - compiled),
+            'outside_original_candidates': sorted(compiled - candidates),
+            'direct_links': {str(i): plans[i]['previous'] for i in sorted(compiled)
+                             if set(plans[i]['previous']) <= now},
+            'missing_direct': {str(i): sorted(set(plans[i]['previous']) - now) for i in sorted(compiled)
+                               if not set(plans[i]['previous']) <= now},
+            'proof_stages': {str(i): [dict(seq=s['seq'], scenes=s['scenes'], clip_ids=s.get('clipIds', []))
+                                      for s in plans[i]['steps'] if 'original' in s] for i in sorted(proof)},
+        }
+    }
+
+
+def scan(*, include_current=False):
     chain = rows(doc(MSQ / 'chain.json')['quests'])
     msq = set(chain)
     require(all(r['prevJoin'] in ('any', 'all') and set(r['prev']) <= msq for r in chain.values()),
@@ -749,7 +991,14 @@ def scan():
             not presets & continuation and continuation <= (trial - banned) & arr,
             'Check ARR continuation')
     ops = read(HOST / 'QuestHost.cs')
-    require('_ when q == 66347 && name != "abandon"' in ops and 'qb59-outcome-unavailable' in ops,
+    contest = read(ROOT / 'src/Reimagined.Runs/QuestContest.cs')
+    require('Quest = 66347, Battle = 59' in contest and
+            'Environment.GetEnvironmentVariable("OF_QB59_CONTEST") == "1"' in contest and
+            'catalog.Battles.Served(Quest) && Shape(catalog.Find(Quest))' in contest and
+            '_ when q == QuestContest.Quest && name != "abandon" && !runs.QuestContestReady' in ops and
+            '_ when q == QuestContest.Quest && name != "abandon" && !ContestSite(name,m)' in ops and
+            'qb59-outcome-unavailable' in ops and 'qb59-invalid-site' in ops and
+            'fields.TakeQuestContestVictory(' in host and 'runs.ReturnQuestContest(' in host,
             'Recheck QB59 outcome and operation gate')
     require(presets <= (trial - banned) & arr, 'ARR presets changed')
     routes = reviewed(lanes, host)
@@ -797,7 +1046,7 @@ def scan():
     def tally(members):
         return {'total': len(members), **{k: len(v & members) for k, v in (statuses | overlays).items()}}
     linked = {i for i in expansion if set(chain[i]['prev']) <= expansion | default}
-    return {
+    fixed = {
         'schema': 1, 'catalog_entries': len(registered), 'profiles': profile_count,
         'continuation_profiles': len(stages) * len(cities),
         'conditional_zones': {str(i): sorted(zones) for i, zones in trial_zones.items()},
@@ -819,14 +1068,25 @@ def scan():
                                       for i in sorted(frontier)},
         'prerequisites': {str(i): chain[i]['prev'] for i in sorted(expansion | short)}
     }
+    if not include_current:
+        return fixed
+    named = joint_profiles(statuses['trial_source'], presets, continuation, default, chain, aliases)
+    return fixed, current_catalog(fixed['all'], chain, aliases, lanes, groups, statuses, available, served, named)
 
 
 def ids(values):
     return '、'.join(map(str, values)) or '無'
 
 
-def render(report):
-    total = report['all']
+def render(report, current):
+    total, updated = report['all'], current['all']
+    named, filters, compiled = current['named_arr'], current['selection'], current['compiled']
+    fades = compiled['terminal_fade_by_action']
+    links = '、'.join(f'{req[0]} → {i}' for i, req in compiled['direct_links'].items()) or '無'
+    cities = {'uldah': '烏爾達哈', 'gridania': '格里達尼亞', 'limsa': '利姆薩'}
+    proof_stages = '、'.join(
+        f"{q} 第 {s['seq']} 段 {' → '.join(map(str, s['scenes']))}"
+        for q, entries in compiled['proof_stages'].items() for s in entries)
     cases = report['ids']
     selection = set(cases['expansion_trial'])
     npc = set(cases['npc_switch'])
@@ -838,19 +1098,29 @@ def render(report):
     lines = [
         '# 2.0 至 7.3 主線接入盤點',
         '',
-        f"共 {total['total']:,} 個主線 ID。預設目錄登錄 {total['default']} 筆，另有 "
-        f"{total['trial_source']} 筆 ARR 試驗來源未遭主機直接排除、{total['expansion_trial']} 筆資料片指定試驗。"
-        f"合計 {total['source_entries']} 筆有登錄或可選來源，仍有 {total['unregistered']} 筆未接入。"
-        "前置、角色條件、場景與副本仍會逐項檢查。本表不代表實機通關。",
+        f"在 {updated['total']:,} 個主線 ID 中，有登錄或可選來源的任務由 {total['source_entries']} 增至 "
+        f"**{updated['source_entries']}**，仍有 {updated['unregistered']} 筆缺入口。"
+        f"其中 {updated['default']} 筆在預設目錄、{updated['trial_source']} 筆有 ARR 試驗來源且未遭主機直接排除，"
+        f"{updated['expansion_trial']} 筆屬原資料片指定試驗。"
+        f"新增的 {len(compiled['ids'])} 筆編譯路線都只在 `chapters-scenes` 設定中選用。"
+        f"`chapters` 可選 {filters['combined_without_proof']} 筆資料片試驗，"
+        f"`chapters-scenes` 可選 {filters['combined']} 筆。",
+        '',
+        f"三城從海岸設定換到宴會設定，前置可串的主線各多 **{len(named['shared_gain'])} 筆**。"
+        "角色條件、地形、事件、戰鬥與場景仍須逐項通過。"
+        "可選來源數與前置圖都不能當成實機通關率。"
+        "詳見[本輪摘要](current.json)。[既有數表](counts.json)保留給舊索引核對。",
         '',
         '## 各版本的互斥分類',
         '',
-        '| 版本 | 主線 | 預設登錄 | ARR 試驗來源 | 資料片指定試驗 | 主機排除 | ARR 缺入口 | 待審候選 | 僅資料片定義 |',
-        '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+        '編譯路線依場景資料有無補充區分。兩欄都要再查最後一次淡出，才能決定使用哪個設定。',
+        '',
+        '| 版本 | 主線 | 預設登錄 | ARR 試驗來源 | 資料片指定試驗 | 編譯沿用場景 | 編譯補充場景 | 主機排除 | ARR 缺入口 | 待審候選 | 僅資料片定義 |',
+        '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]
-    columns = ('total', 'default', 'trial_source', 'expansion_trial', 'host_deny', 'arr_no_source',
-               'candidate', 'xdef_only')
-    for version, row in (report['versions'] | {'合計': total}).items():
+    columns = ('total', 'default', 'trial_source', 'expansion_trial', 'compiled_standard', 'compiled_proof',
+               'host_deny', 'arr_no_source', 'candidate', 'xdef_only')
+    for version, row in (current['versions'] | {'合計': updated}).items():
         lines.append('| ' + version + ' | ' + ' | '.join(str(row[k]) for k in columns) + ' |')
     lines += [
         '',
@@ -860,18 +1130,40 @@ def render(report):
         "65620 的前端與規則載入器均核對副本 79。第 4 段才接受 377 區通關，第 5 段要回到 155 區。"
         "結果表仍標為未登錄，主機也排除此任務。三筆均在表內的主機排除欄。",
         f"- Play-Trial.cmd 一般路徑開啟新場景，沒有直接選取 ARR 設定組或資料片試驗。"
-        f"OF_ARR_PROFILE 的 {report['profiles']} 組設定合併去重僅涵蓋 {total['preset_union']} 個試驗 ID。"
-        f"獨立的 arr-continuation 有 {report['continuation_profiles']} 組，另涵蓋 {total['continuation_added']} 個試驗 ID，止於 66346。"
+        f"統一選擇器 `OF_ARR_PROFILE` 實際可解析 {named['count']} 組，合併去重涵蓋 {len(named['named_trial_ids'])} 個試驗 ID。"
+        f"原有 {report['profiles']} 組與接續的 {report['continuation_profiles']} 組涵蓋 "
+        f"{total['preset_union'] + total['continuation_added']} 個試驗 ID。"
+        f"三城各加競賽與宴會選項。競賽沿用已登錄的 66347，後續 {named['banquet_steps']} 筆到 "
+        f"{named['through']}，其中另需 {len(named['extensions'])} 個試驗 ID。"
         "其他來源另需逐筆檢查 OF_QUEST_TRIAL、戰鬥、地形和事件條件。",
         f"- 若完全不帶開關，依 event_flow.py 的舊場景與能力篩選，{total['no_flag_scene_cap_pass']} 個預設主線 ID 通過兩項靜態條件。"
         "此情境與 Play-Trial.cmd 的設定不同。",
         '',
+        '## 三城設定換到宴會後可多串哪些任務',
+        '',
+        '使用同一預設目錄，逐城改變設定。海岸組關閉競賽，排除 66347。'
+        '競賽組允許 66347，宴會組再加入後段所需的試驗 ID。下表只檢查任務前置與競賽開關。',
+        '',
+        '| 起始城設定 | 海岸 coast | 競賽 contest | 宴會 banquet |',
+        '|---|---:|---:|---:|',
+    ]
+    for key, values in named['city_id_closure'].items():
+        lines.append(f"| {cities[key]} | {values['coast']} | {values['contest']} | {values['banquet']} |")
+    lines += [
+        '',
+        f"三組設定增加的是同一批 {len(named['shared_gain'])} 個節點，應只計一次。"
+        f"依序為 {ids(named['shared_gain'])}。",
+        '',
         '## 主線斷點與優先順序',
         '',
         f"- 依 chain.json 的 all / any、playable.json 的別名逐輪合併。只算預設 ID 可串 {total['default_id_closure']} 筆。"
-        f"再計入全部未排除的試驗來源，依賴圖可串 {total['source_id_closure']} 筆。"
+        f"若忽略單一設定的限制，合併全部未排除的試驗及編譯來源，依賴圖可串 {updated['source_id_closure']} 筆。"
+        f"相對既有聯集增加 {len(current['closure_gain'])} 筆。"
         "不同起始城、互斥分支與設定組合併計算，僅檢查前置 ID，未代入角色、職業或通關結果。",
-        f"- 66347 的 QB59 勝負尚未驗證，QuestHost 目前只接受放棄。從前置圖排除它後只剩 "
+        "- 66347 使用 `*-contest` 或 `*-banquet` 啟用 QB59。"
+        "試驗路徑要求勝利後返回 135 區，再到 137 區交件。"
+        "[離線主機驗證](../route-qb59/host/README.md)涵蓋敗北、重試、勝利返回及拒絕重複領獎。"
+        "關閉時只允許放棄。從前置圖排除它後只剩 "
         f"{total['excluding_qb59_closure']} 筆可能串起。此數仍未扣除其他執行條件。"
         "後段用預置進度重播，不能當作自然連續通關。",
         f"- 第一批缺入口的 ID 為 {ids(cases['frontier'])}。2.0 未串起的 ID 為 {ids(cases['remaining_arr_20'])}。",
@@ -883,17 +1175,40 @@ def render(report):
                      "這是記憶體內的圖計算，沒有授予任務或更動進度。")
     lines += [
         '',
-        '## 資料片的可選接入',
+        '## 新增的資料片路線',
         '',
-        f"- 資料片 {total['scene_index']} 筆有場景索引，{total['definition_complete']} 筆定義標為完整。"
+        f"- [編譯清單](../../../../data/original-client/quests/expansion-routes.json)涵蓋 {len(compiled['ids'])} 筆、"
+        f"{compiled['stages']} 個任務階段、{compiled['scene_returns']} 次場景回覆，涉及 {len(compiled['territories'])} 區。"
+        f"其中 {len(compiled['conditional_territories'])} 區依賴[本機地形清單](../terrain-runtime/packs.json)。"
+        "本報表查核清單與點位，實際啟用仍須通過地形載入。",
+        f"- {updated['compiled_standard']} 筆沿用場景，{updated['compiled_proof']} 筆補充場景。"
+        f"補充順序為 {proof_stages}。這些次序仍待實機確認。",
+        f"- 逐站檢查互動最後一次明暗變化，{updated['terminal_fade_routes']} 筆有 "
+        f"{updated['terminal_fade_sites']} 處以淡出收尾，含接取 {fades['accept']} 處、"
+        f"中途對話 {fades['talk']} 處、回報 {fades['report']} 處。離線尚無法確認畫面正常恢復。"
+        "67984 的場景 9 淡出後由同一次互動的場景 10 淡入，故不計入。"
+        "68081 的場景 1 有兩次淡出，只計最後一次。",
+        f"- 同時補場景且以淡出收尾的 {updated['proof_and_fade']} 筆為 {ids(compiled['proof_and_fade'])}。"
+        f"合併去重後，{updated['compiled_scene_gate']} 筆都需要 `OF_EXPANSION_SCENE_PROOF=1`。"
+        "另外仍須開啟 `OF_EXPANSION_ROUTES`、`OF_EXPANSION_TERRAIN`、`OF_E27_EXPANSION_NPCS` 與 `OF_SCENES_NEW`。",
+        f"- `chapters` 選到原資料片 {filters['legacy_without_proof']} 筆、編譯 {filters['without_proof']} 筆。"
+        f"`chapters-scenes` 選到原資料片 {len(selection)} 筆、編譯 {len(compiled['ids'])} 筆。"
+        f"已驗 {filters['checks']} 組前端條件，含這兩組實際設定。"
+        f"新路線的直接前置已有來源者為 {links}。另有 {len(compiled['missing_direct'])} 筆仍缺直接前置。",
+        f"- 先前[只有區域缺口的候選](../expansion-gaps/quests.json)共 {compiled['zone_candidates']} 筆，"
+        f"仍保留 {len(compiled['held'])} 筆待核對，分別為 {ids(compiled['held'])}。"
+        "未把地形登錄視為場景順序的證據。",
+        '',
+        '## 原資料片指定試驗的驗證基準',
+        '',
+        f"- 下列初篩沿用未加掛新地形時的索引。資料片 {total['scene_index']} 筆有場景索引，{total['definition_complete']} 筆定義標為完整。"
         f"其中 {total['simple']} 筆符合單一前置且只需對話或過場的初篩。"
         f"依序排除主機禁用 {score.get('host_deny', 0)} 筆、非單一 NPC {score.get('target', 0)} 筆、"
         f"扣除專用地圖試驗後仍缺區域的 {score.get('zone', 0)} 筆。符合現有檢查 {score.get('match', 0)} 筆，"
         f"{candidates}。",
         f"- {total['conversation_trial']} 筆對話或過場試驗沿用原清單。{total['interaction_trial']} 筆需交件或動作的試驗，"
         f"每筆三個階段。另有 {total['field_trial']} 筆野外試驗，每筆四個階段。這四筆均獨立核對，不計入上列單一 NPC 篩選。",
-        f"- 若只缺一個區域索引，最值得先重查的三區為 {zone_head or '無'}。"
-        "這只統計缺少哪些區域，補地形後仍要檢查 NPC、場景、獎勵與前置。",
+        f"- 當時僅缺一區的前三區為 {zone_head or '無'}。新增地形與編譯路線的驗證結果見上一節。",
         f"- 已以試驗清單、前後端允許 ID、檔案摘要、NPC 點位、演出順序與獎勵表核對 "
         f"{len(selection)} 個任務、{report['reviewed_steps']} 個任務階段、{report['reviewed_sites']} 個操作列，"
         f"涉及 {report['reviewed_zones']} 區。每個任務內依階段編號去重，野外擊殺列未指定單一位置。未載入任何區域快取。"
@@ -949,6 +1264,10 @@ def render(report):
         '有合法前置進度時，確認區域切換後 NPC 出現、對話結束後回到操作狀態、交付與獎勵只結算一次。'
         '缺入口、地圖未登錄、主機排除等先在離線環境處理。',
         '',
+        '- 66347 觀察入口提示、競賽判勝、失敗返回及重新挑戰。確認正常交付後不重複領獎。',
+        f"- {ids(compiled['proof'])} 需觀察前述補充場景的先後關係、略過與取消後的交付行為。",
+        f"- {updated['terminal_fade_sites']} 處末次淡出詳見 [current.json](current.json) 的 "
+        "`compiled.terminal_fade_sites`。逐站記錄淡出後畫面是否恢復、操作與下一次互動是否可用。",
         '- 69546、69550 尚未實機。觀察完整播放、跳過與取消後的回覆順序，69546 回報前取消應保留領獎資格，69550 回報應只出現 11。',
         '- 67778 第 2 段觀察兩段演出能否依序播完、回到交付階段。',
         '- 67149 確認 397 往返 398、三次互動、四段場景及五選一獎勵。',
@@ -957,9 +1276,9 @@ def render(report):
         '',
         '## 重跑',
         '',
-        '在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對 counts.json 與本報告。'
+        '在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對固定的 counts.json、新的 current.json 與本報告。'
         '反例只在記憶體替換設定、來源摘要、場景順序、回覆值與副本條件，確認錯誤資料會被拒絕。'
-        '更新快照時加 `--write`，只會更新本目錄的兩份輸出。'
+        '更新快照時加 `--write`，只會更新 current.json 與 report.md。'
         '使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。',
         '',
         '索引以 data/story/msq/chain.json 為母表。2.x 採 work/codex/arr-post/scope.json，'
@@ -968,7 +1287,9 @@ def render(report):
         'QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、'
         'ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、'
         'ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion_scene_proof.py、'
-        'scene-review-5x/verify.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。',
+        'scene-review-5x/verify.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。'
+        '新增項目核對 content_profiles.py、QuestContest.cs、compiled_routes.py、'
+        'ExpansionQuestTrials.Compiled.cs 與 Territories.Expansion.cs。',
     ]
     return '\n'.join(lines) + '\n'
 
@@ -1043,28 +1364,58 @@ def self_test():
     reject(scene_contract, bridge, '!ExpansionQuestTrials.SceneProofEnabled', 'false', 'Review 5.x host switches')
     reject(scene_contract, PY / 'expansion_quests.py', 'proof.prepare(routes, docs, _read)', 'pass',
            'Review 5.x completion proof')
-    reject(scene_contract, bridge, '!Integer(done[0],requiredScene)', 'false', 'Review 5.x completion proof')
+    reject(scene_contract, bridge, '!Integer(v,required[i])', 'false', 'Review 5.x completion proof')
     reject(scene_contract, host, 'scenes is [8,9]', 'scenes is [9,8]', 'Review 5.x server return 69546,255')
     reject(scene_contract, host, 'scenes is [11]', 'scenes is [11,12]', 'Review 5.x server return 69550,255')
     for key, scene, clip in (('69546,1', 4, 2430), ('69546,255', 9, 2431), ('69550,1', 5, 2436)):
         reject(scene_contract, bridge, f'({key}) => {scene},', f'({key}) => {clip},',
                f'Review 5.x server return {key}')
+    loader = runs / 'ExpansionQuestTrials.Compiled.cs'
+    terrain = ROOT / 'src/Reimagined.Server/Territories.Expansion.cs'
+    index = Q / 'expansion-routes.json'
+    for path in (loader, PY / 'compiled_routes.py'):
+        reject(compiled_contract, path, signature(index), '0'*64, 'Compiled manifest seal changed')
+    reject(compiled_contract, terrain, signature(HERE.parent / 'terrain-runtime/packs.json'),
+           '0'*64, 'Review territory index or activation')
+    reject(compiled_contract, loader, '&& !SceneProofEnabled', '&& false', 'Review compiled host guards')
+    reject(compiled_contract, loader, 'GetArrayLength() != 0 ||', 'GetArrayLength() != 0 &&',
+           'Review compiled host guards')
+    reject(compiled_contract, host, 'compiled && NeedsSceneReview(plan)', 'false', 'Review compiled host guards')
+    reject(compiled_contract, bridge, 'route.RequiresSceneProof) && !ExpansionQuestTrials.SceneProofEnabled',
+           'false) && !ExpansionQuestTrials.SceneProofEnabled', 'Review compiled host guards')
+    current = rows(doc(index)['quests'], 'questId')
+    for q, invalid in [
+        (67984, [{'seq': 255, 'scene': 9, 'i': 0}]),  # the next scene restores the screen
+        (68081, [{'seq': 0, 'scene': 1, 'i': 49}]),   # a subsequent fade supersedes this one
+        (67988, []),                                 # a reward can also end on a fade
+        (70287, current[70287]['terminalFadeSites'] * 2),
+        (67985, current[67985]['terminalFadeSites'][::-1]),
+    ]:
+        try:
+            terminal_sites(current[q] | dict(terminalFadeSites=invalid))
+        except ValueError as error:
+            require(str(error) == f'Terminal fade mismatch {q}', f'Unexpected fade refusal {error}')
+            refused += 1
+        else:
+            raise ValueError(f'Terminal fade mutation escaped {q}')
     print(f'Offline coverage refusals: {refused} passed.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group()
-    options.add_argument('--write', action='store_true', help='Refresh counts.json and report.md here')
+    options.add_argument('--write', action='store_true', help='Refresh current.json and report.md here')
     options.add_argument('--check', action='store_true', help='Read-only snapshot check (default)')
     parser.add_argument('--self-test', action='store_true', help='Verify refusals with in-memory source changes')
     args = parser.parse_args()
     require(__debug__, 'Do not use -O')
-    report = scan()
+    report, current = scan(include_current=True)
     if args.self_test:
         self_test()
-    outputs = {'counts.json': json.dumps(report, indent=2, ensure_ascii=False) + '\n',
-               'report.md': render(report)}
+    fixed = json.dumps(report, indent=2, ensure_ascii=False) + '\n'
+    require(read(HERE / 'counts.json') == fixed, 'Check legacy index inputs. No baseline overwrite allowed.')
+    outputs = {'current.json': json.dumps(current, indent=2, ensure_ascii=False) + '\n',
+               'report.md': render(report, current)}
     for name, content in outputs.items():
         path = HERE / name
         require(path.resolve() == path, f'Refusing linked output {name}')
@@ -1072,10 +1423,13 @@ def main():
             path.write_text(content, encoding='utf-8', newline='\n')
         elif not path.is_file() or read(path) != content:
             raise SystemExit(f'{name} differs. Check integration changes before refreshing snapshots.')
-    info = report['all']
+    info = current['all']
     print(f"MSQ {info['total']}, catalog {info['default']}, ARR trial sources {info['trial_source']}, "
           f"expansion trials {info['expansion_trial']}, host exclusions {info['host_deny']}, "
-          f"candidate IDs {info['candidate']}. Snapshots {'updated' if args.write else 'match'}.")
+          f"compiled {info['compiled_standard']} original + {info['compiled_proof']} supplemented, "
+          f"terminal fade {info['terminal_fade_routes']} routes/{info['terminal_fade_sites']} sites, "
+          f"scene gate {info['compiled_scene_gate']}, "
+          f"source entries {info['source_entries']}, dependency closure {info['source_id_closure']}. Snapshots {'updated' if args.write else 'match'}.")
 
 
 if __name__ == '__main__':

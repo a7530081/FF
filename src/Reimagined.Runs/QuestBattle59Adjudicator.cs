@@ -1,34 +1,39 @@
 using System.Numerics;
 using System.Threading;
 
+// Only the field engine and its offline checks may attach a live attempt.
+// Code that can construct a diagnostic frame cannot issue a victory.
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Reimagined.Server")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Reimagined.Server.Checks")]
+
 namespace Reimagined.Runs;
 
 /// <summary>
-/// Isolated observer for the four reviewed positions of the local QB59 fixture.
+/// Observer for the four placement-bound actors of a private QB59 contest.
 /// Its only input is a server-owned, completed tick, never a peer's requested result.
-/// No encounter, progression, payout or persistence is created here.
+/// Only a ticket carrying a live admission can yield a one-use victory.
 /// </summary>
-internal sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Frame?> read)
+public sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Frame?> read)
 {
-    internal enum Outcome { Rejected, Running, Won, Lost, Contested }
-    internal readonly record struct Result(Outcome Outcome, string Reason);
+    public enum Outcome { Rejected, Running, Won, Lost, Contested }
+    public readonly record struct Result(Outcome Outcome, string Reason, QuestContest.Victory? Victory = null);
 
-    internal readonly record struct Actor(ulong Entity, uint Generation)
+    public readonly record struct Actor(ulong Entity, uint Generation)
     {
-        internal bool Valid => Entity != 0 && Generation != 0;
+        public bool Valid => Entity != 0 && Generation != 0;
     }
 
     // Origin is the immutable placement, not the actor's feet after movement.
-    internal readonly record struct Site(Actor Actor, int Placement, int BaseId, int NameId, Vector3 Origin)
+    public readonly record struct Site(Actor Actor, int Placement, int BaseId, int NameId, Vector3 Origin)
     {
-        internal bool Matches(int placement, int baseId, int nameId, Vector3 origin) =>
+        public bool Matches(int placement, int baseId, int nameId, Vector3 origin) =>
             Actor.Valid && Placement == placement && BaseId == baseId && NameId == nameId &&
             Vector3.DistanceSquared(Origin, origin) <= .001f * .001f;
     }
 
-    internal sealed record Roster(Actor Player, Site Rival, Site Large, Site Small, Site Bomb)
+    public sealed record Roster(Actor Player, Site Rival, Site Large, Site Small, Site Bomb)
     {
-        internal bool Valid()
+        public bool Valid()
         {
             if (!Player.Valid ||
                 !Rival.Matches(4295469, 1769, 2073, new(701.150f, 65.783f, -288.316f)) ||
@@ -43,24 +48,42 @@ internal sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Fra
 
     // The server issues this reference once after verifying the active quest and
     // reserving all four actor generations, including the not-yet-visible bomb.
-    internal sealed class Ticket(string owner, string character, long startTick, Roster roster)
+    public sealed class Ticket(string owner, string character, long startTick, Roster roster)
     {
-        private int state; // 0 unused, 1 active, 2 closed or revoked.
-        internal Guid Id { get; } = Guid.NewGuid();
-        internal string Owner { get; } = owner;
-        internal string Character { get; } = character;
-        internal long StartTick { get; } = startTick;
-        internal Roster Roster { get; } = roster;
-        internal bool Claim() => Interlocked.CompareExchange(ref state, 1, 0) == 0;
-        internal bool Active => Volatile.Read(ref state) == 1;
+        internal Ticket(string owner, string character, long startTick, Roster roster, QuestContest.Attempt attempt)
+            : this(owner, character, startTick, roster) => Attempt = attempt ?? throw new ArgumentNullException(nameof(attempt));
+
+        private int state; // 0 unused, -1 claiming, 1 active, 2 closed or revoked.
+        public Guid Id { get; } = Guid.NewGuid();
+        public string Owner { get; } = owner;
+        public string Character { get; } = character;
+        public long StartTick { get; } = startTick;
+        public Roster Roster { get; } = roster;
+        internal QuestContest.Attempt? Attempt { get; }
+        internal bool Claim()
+        {
+            if (Interlocked.CompareExchange(ref state, -1, 0) != 0) return false;
+            if (Attempt != null && !Attempt.Claim(Owner, Character))
+            {
+                Interlocked.Exchange(ref state, 2);
+                return false;
+            }
+            if (Interlocked.CompareExchange(ref state, 1, -1) == -1) return true;
+            Attempt?.Cancel();
+            return false;
+        }
+        public bool Active => Volatile.Read(ref state) == 1 && Attempt?.Active != false;
         internal bool TryEnd() => Interlocked.CompareExchange(ref state, 2, 1) == 1;
-        internal void Revoke() => Interlocked.Exchange(ref state, 2);
+        public void Revoke()
+        {
+            if (Interlocked.Exchange(ref state, 2) == 1) Attempt?.Cancel();
+        }
     }
 
-    internal enum Phase { None, Active, Left }
-    internal enum BombPhase { Absent, Armed, Defused, Detonated }
-    internal readonly record struct Countdown(BombPhase Phase, long? Due = null);
-    internal sealed record Frame(
+    public enum Phase { None, Active, Left }
+    public enum BombPhase { Absent, Armed, Defused, Detonated }
+    public readonly record struct Countdown(BombPhase Phase, long? Due = null);
+    public sealed record Frame(
         Ticket Session, string Owner, string Character, int Quest, int Sequence, int Battle,
         int From, int EntryNpc, int EntryPlacement, int Arena, Roster Roster, Phase Phase, bool Sealed,
         long Tick, int PlayerHp, int RivalHp, int LargeHp, int SmallHp, Countdown Bomb,
@@ -77,7 +100,7 @@ internal sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Fra
     } && !string.IsNullOrWhiteSpace(f.Owner) && !string.IsNullOrWhiteSpace(f.Character) &&
         f.Owner == f.Session.Owner && f.Character == f.Session.Character && f.Roster == f.Session.Roster;
 
-    internal Result Begin()
+    public Result Begin()
     {
         lock (gate)
         {
@@ -93,7 +116,7 @@ internal sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Fra
         }
     }
 
-    internal Result Close()
+    public Result Close()
     {
         lock (gate) return Finish(Outcome.Rejected, "closed");
     }
@@ -103,6 +126,12 @@ internal sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Fra
         var session = prior?.Session;
         prior = null;
         if (session != null && !session.TryEnd()) return new(Outcome.Rejected, "revoked");
+        if (session?.Attempt is {} attempt)
+        {
+            if (outcome == Outcome.Won)
+                return attempt.Award() is {} victory ? new(outcome, reason, victory) : new(Outcome.Rejected, "revoked");
+            attempt.Cancel();
+        }
         return new(outcome, reason);
     }
 
@@ -127,7 +156,7 @@ internal sealed class QuestBattle59Adjudicator(Func<QuestBattle59Adjudicator.Fra
         };
     }
 
-    internal Result Observe()
+    public Result Observe()
     {
         lock (gate)
         {

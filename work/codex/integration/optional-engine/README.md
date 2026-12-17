@@ -1,10 +1,10 @@
 # 蒼天三職離線引擎驗證
 
-**戰鬥測試通過，正式轉職仍為 OPEN。** 2026-12-17 使用本機 SDK 建置，0 警告、0 錯誤。共 3,387 個檢查、72 個自動戰鬥樣本。26 個直接任務鎖均在兩種完成紀錄下驗過技能習得等級和前一級，共 52 組。全程只用新建合成角色，不啟動遊戲或服務。
+**戰鬥測試通過，正式轉職仍為 OPEN。** 2026-12-17 使用本機 SDK 建置，0 警告、0 錯誤。共 3,393 個檢查、72 個自動戰鬥樣本。26 個直接任務鎖均在兩種完成紀錄下驗過技能習得等級和前一級，共 52 組。全程只用新建合成角色，不啟動遊戲或服務。 這輪隔離輸出為 `optional-engine-a6714e2492df49cca46a92b939577f7f`。
 
 ## 重跑
 
-在專案根目錄以 PowerShell 執行 `& ./work/codex/integration/optional-engine/Run-Checks.ps1`。只用 `work/engine_route` 內建 SDK 和本地套件來源。每次輸出到新的 `work/e27/suite/results/optional-engine-<GUID>/`，其中 `synthetic/summary.json` 收錄入口、資料來源、各場獲授技能、AI 選擇、命中與未支援技能。任何斷言失敗會傳回非零結束碼。已知入口阻塞另印 OPEN，不能把 PASS 當成正式玩家可轉職。
+在專案根目錄以 PowerShell 執行 `& ./work/codex/integration/optional-engine/Run-Checks.ps1`。只用 `work/engine_route` 內建 SDK 和本地套件來源。每次輸出到新的 `work/e27/suite/results/optional-engine-<GUID>/`，其中 `synthetic/summary.json` 收錄入口、資料來源、各場獲授技能、AI 選擇、命中與未支援技能。任何斷言失敗會傳回非零結束碼。技能包測試不代表正式玩家可轉職。
 
 ## 驗證範圍
 
@@ -21,7 +21,7 @@
 
 ## 已重現的缺口與安全接法
 
-1. **轉職和裝備仍有阻塞。** `ProbeEntry` 使用另一份獨立資料，讓前職達 50、前置和轉職均有完成與領獎紀錄。未給職業旗標時 `UnlockJob` 拒絕。給對應旗標後三職皆只取得 1 級，`QualifiedJobs` 仍未登錄。背包水晶預覽移到欄位 13 時皆回 `soul-job-locked`，預覽沒有改變裝備。選配目錄本身也沒有註冊職業任務。`src/Reimagined.Runs/RunService.cs` 的 `UnlockJob` 讀 `PromotionLevel` 並建預設進度，`RunService.Items.cs` 的 `SoulPromotion`、`SoulChange` 依賴基礎職業關係。應由獨立轉職流程驗證指定任務、前職等級及領獎，原子寫入資格、首次起始等級和獎勵，重播不可重發或下調既有等級，並驗證實體水晶及武器。未完成前維持關閉。
+1. **已封閉通用解鎖的 1 級誤授。** `ProbeEntry` 先提供等級、完成與領獎紀錄，再分別測沒有旗標及有職業旗標。`UnlockJob` 均拒絕三職，沒有產生進度、資格或切換職業。手動水晶預覽維持拒絕。實體主手、資格與 30 級起始改由[轉職規則驗證](../job-entry/README.md)涵蓋，尚缺自然前置路線。
 2. **能力值未校準。** `src/Reimagined.Server/PlayerStatPipeline.cs` 對三職的 `Knows(job, 30)` 都為假，`ReferenceK(job, 30)` 皆為零。待取得實際職業係數、等級與裝備基準，再測生命值、傷害和治療。不能沿用其他職業的數值當成已驗證。
 3. **占星有一招未實作。** `ast.earthly_star` 在這批 70 級以上場次會進入技能表，手動請求回 `ability-effect-unimplemented`，AI 沒有選用。保持拒絕，待處理落點、延時和引爆後再驗證。
 4. **尚待驗證。** 真實接任、領取獎勵、換裝、重登、原版客戶端技能列及隊伍治療未涵蓋。僅在前三項補齊後安排實機。

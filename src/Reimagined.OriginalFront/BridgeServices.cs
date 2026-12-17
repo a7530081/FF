@@ -38,6 +38,7 @@ public sealed partial class Bridge
         activities.Register(CardsActivity.Attach(ctx));
         if (saucer != null) saucerCounters = SaucerCounters.Load(project, Say);
         activities.Register(SaucerGamesActivity.Attach(ctx));
+        activities.Register(SaucerArcadePracticeActivity.Attach(ctx));
         activities.Register(FateActivity.Attach(ctx));
         activities.Register(BlueBookActivity.Attach(ctx));
         activities.Register(AppearanceActivity.Attach(ctx));
@@ -61,6 +62,7 @@ public sealed partial class Bridge
     private static object DisabledResult(string type, string reason, JsonObject message)
     {
         var op = OperationName(message);
+        if (type == "saucer-practice-result" && op is not ("status" or "start" or "hit" or "leave")) op = "";
         if (type == "service-result" && op is not ("status" or "progress")) op = "";
         if (type == "flight-result" && op is not ("status" or "inspect")) op = "";
         if (type == "chapters-result" && op is not ("status" or "check")) op = "";
@@ -85,6 +87,11 @@ public sealed partial class Bridge
 
     private bool HandleActivity(string type, JsonObject message)
     {
+        if (type is "hello" or "select" or "event-abort" or "bye" or "zonejump")
+        {
+            activities.ResetSession();
+            return false;
+        }
         if (type == "artisan-op")
         {
             if (catalog.Artisans is null)
@@ -108,7 +115,8 @@ public sealed partial class Bridge
                 try
                 {
                     var summary = runs.ReadServiceProgress(Owner, CharacterId, activities.Routes.ToHashSet(StringComparer.Ordinal));
-                    Emit(new { type = "service-result", ctx = ContextId(message), op = "progress", accepted = true, progress = summary });
+                    var reviewedEntries = runs.ReadOptionalJobEntries(Owner, CharacterId, optionalSkillCatalog);
+                    Emit(new { type = "service-result", ctx = ContextId(message), op = "progress", accepted = true, progress = summary, reviewedEntries });
                 }
                 catch (RuleException)
                 {
@@ -122,7 +130,7 @@ public sealed partial class Bridge
         if (!type.EndsWith("-op", StringComparison.Ordinal)) return false;
         if (activities.TryHandle(type, message, Emit)) return true;
         if (type is "hunts-op" or "company-op" or "leves-op" or "achievement-op" or "collection-op"
-            or "cosmetics-op" or "retainer-op" or "weather-op" or "fishing-op" or "cards-op" or "saucer-games-op"
+            or "cosmetics-op" or "retainer-op" or "weather-op" or "fishing-op" or "cards-op" or "saucer-games-op" or "saucer-practice-op"
             or "fates-op" or "blue-book-op" or "appearance-op" or "chapters-op" or "flight-op")
         {
             var name = type[..^3];

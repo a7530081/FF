@@ -9,7 +9,6 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <StartupObject>Reimagined.OriginalFront.MistGateCheck</StartupObject>
     <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET;MIST_GATE_CHECKS_ONLY</DefineConstants>
-    <DefineConstants Condition="'$(ServerV2)' == 'true'">$(DefineConstants);SERVER_V2</DefineConstants>
     <Host>../../../../src/Reimagined.OriginalFront</Host>
   </PropertyGroup>
   <ItemGroup>
@@ -18,6 +17,5 @@
     <ProjectReference Include="../../../../src/Reimagined.Combat/Reimagined.Combat.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Compile Include="$(Host)/*.cs;$(Host)/E27/**/*.cs;Check.cs;BridgeReplay.cs" />
-    <Compile Include="../../server-v2/BatchWriter.cs" Condition="'$(ServerV2)' == 'true'" />
   </ItemGroup>
 </Project>

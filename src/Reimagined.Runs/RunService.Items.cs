@@ -166,7 +166,7 @@ public sealed partial class RunService
             var c = Own(state, ownerId, characterId);
             var inv = c.ClientInventory?.Clone() ?? throw Error("inventory-not-loaded");
             var rules = ItemRules();
-            if (blocked || !OriginalSoulCrystals || !TouchesSoul(request))
+            if (blocked || !OriginalSoulCrystals || !TouchesSoul(request) || GuardedEntryJob(c.SelectedJobId))
                 return Outcome(c, inv, rules, rules.Refuse(inv, "soul-change-unavailable",
                     (request.SrcContainer, request.SrcSlot), (request.DstContainer, request.DstSlot)), []);
             return SoulChange(c, inv, rules, request, [], preview: true);
@@ -223,6 +223,9 @@ public sealed partial class RunService
             var rules = ItemRules();
             var notes = new List<string>();
             var inv = InventoryOf(career, rules, notes);
+            if (GuardedEntryJob(career.SelectedJobId) && (TouchesMainHand(request) || TouchesSoul(request)))
+                return Outcome(career,inv,rules,rules.Refuse(inv,"hw-entry-mainhand-only",
+                    (request.SrcContainer,request.SrcSlot),(request.DstContainer,request.DstSlot)), notes);
             if (OriginalSoulCrystals && TouchesSoul(request)) return SoulChange(career, inv, rules, request, notes);
             var touchesGear = request.SrcContainer == InvContainers.Equipped || request.DstContainer == InvContainers.Equipped;
             if (touchesGear && career.ActiveRunId is not null && !InFieldRun(state, career))
@@ -259,7 +262,7 @@ public sealed partial class RunService
                 return null;
             if (!row.Slots.Contains(0) || items.UsableBy(row, career.SelectedJobId)) return null;
             if (OriginalSoulCrystals && inv.Get(InvContainers.Equipped, 13) != null) return null;
-            return career.UnlockedJobs.Where(j => catalog.Jobs.Any(job => job.Id == j && job.BaseJobId is null) && items.UsableBy(row, j))
+            return career.UnlockedJobs.Where(j => !GuardedEntryJob(j) && catalog.Jobs.Any(job => job.Id == j && job.BaseJobId is null) && items.UsableBy(row, j))
                 .OrderBy(j => j, StringComparer.Ordinal).FirstOrDefault();
         }
     }

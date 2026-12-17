@@ -175,7 +175,7 @@ public sealed partial class RunService
         return Fill("travel-refund", career, TravelOf(career), cat, fee, 0, null, notes);
     });
 
-    // Paid desks only. The host supplies current feet, never coordinates or prices from the request.
+    // The host supplies current feet, never coordinates or prices from the request.
     public TravelOutcome CityFlight(Operation operation, int row, int instance, TownLocation here, bool commit) =>
         store.Mutate(operation, new { kind="city-flight", operation.CharacterId, row, instance, here, commit }, state =>
     {
@@ -188,17 +188,27 @@ public sealed partial class RunService
         // Four metres is an interaction tolerance, not a measured client limit.
         if (!(dx*dx+dy*dy+dz*dz<=16)) return Reject("out-of-range");
         if (RunBlock(state,c) is { } block) return Reject(block);
-        if (c.ClientQuests is not { } log || !f.Required.Any(log.Completed.Contains)) return Reject("no-airship-pass");
+        if (f.Saucer)
+        {
+            // Entry requires a settled unlock. Never lock a character out of the free exit.
+            if ((f.Required.Length != 0 || f.Destination == 388) && !SaucerUnlocked(c))
+                return Reject("saucer-locked");
+        }
+        else if (c.ClientQuests is not { } log || !f.Required.Any(log.Completed.Contains))
+            return Reject("no-airship-pass");
         var st=TravelOf(c);
         if (st.Mounted!=0 || st.Diving || st.Swimming || st.Flying) return Reject("not-on-foot");
         if (JobRefusesTravel(c, f.Destination)) return Reject("artisan-field-unavailable");
         if (c.Gil<f.Fee) return Reject("not-enough-gil");
         if (!commit) return Fill(name,c,st,cat,f.Fee);
         var notes=new List<string>();
-        var rules=ItemRules(); var inv=InventoryOf(c,rules,notes).Clone();
-        var paid=rules.ChangeGil(inv,-f.Fee);
-        if (!paid.Accepted) return Reject(paid.Reason??"not-enough-gil");
-        c.ClientInventory=inv; c.Gil=inv.Gil;
+        if (f.Fee > 0)
+        {
+            var rules=ItemRules(); var inv=InventoryOf(c,rules,notes).Clone();
+            var paid=rules.ChangeGil(inv,-f.Fee);
+            if (!paid.Accepted) return Reject(paid.Reason??"not-enough-gil");
+            c.ClientInventory=inv; c.Gil=inv.Gil;
+        }
         pendingTeleports.Remove(c.CharacterId);
         Place(c,f.Destination,f.Arrival,f.Facing);
         var released=ArriveRules(cat,st,f.Destination,notes);

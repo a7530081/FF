@@ -543,7 +543,7 @@ def scene_evidence(approved, indexed):
     require(tuple(records)==PROOF_QUESTS==front.proof.QUESTS and front.proof.SWITCH==PROOF_SWITCH and
             coverage.signature(sidecar)==front.proof.DIGEST and front.proof.DIGEST in host and
             'Require(SceneProofEnabled' in host and 'ApplySceneProof(sites,' in host and
-            '69546 or 69550 && !ExpansionQuestTrials.SceneProofEnabled' in bridge and
+            '(id is 69546 or 69550 || route.RequiresSceneProof) && !ExpansionQuestTrials.SceneProofEnabled' in bridge and
             all(gate in bridge for gate in ('(69546,1) => 4','(69546,255) => 9','(69550,1) => 5')),
             '5.x host or client proof gate changed')
     with_gate = coverage.trial_settings(front, proof=True)

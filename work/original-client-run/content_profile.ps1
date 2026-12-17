@@ -1,7 +1,7 @@
 # Called once before startup. No services or player data are opened here.
 function Get-ProjectContentOverlay {
     param([Parameter(Mandatory)][string]$Python)
-    if (-not $env:OF_ARR_PROFILE -and -not $env:OF_QB59_CONTEST) { return @{} }
+    if (-not $env:OF_ARR_PROFILE -and -not $env:OF_CONTENT_PROFILE -and -not $env:OF_QB59_CONTEST) { return @{} }
 
     $resolver = Join-Path $PSScriptRoot 'content_profiles.py'
     $raw = & $Python -I -S -B -X utf8 $resolver
@@ -15,24 +15,65 @@ function Get-ProjectContentOverlay {
         }
         $overlay.Add($entry.Name,$entry.Value)
     }
-    if (-not $overlay.ContainsKey('OF_QUEST_TRIAL')) { throw 'Missing trial selection.' }
+    if ($env:OF_CONTENT_PROFILE -and -not $overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Missing chapter selection.' }
+    if ($env:OF_ARR_PROFILE -and -not $overlay.ContainsKey('OF_QUEST_TRIAL')) { throw 'Missing trial selection.' }
     return $overlay
 }
 
 # Older Windows PowerShell lacks Start-Process -Environment. Keep the overlay
 # local to each launch. Never let it leak into a later session or client copy.
 function Invoke-WithProjectContent {
-    param([hashtable]$Overlay,[scriptblock]$Action)
+    param([hashtable]$Overlay,[scriptblock]$Action,[System.Collections.IList]$Started)
     $prior = @{}
     try {
         foreach ($name in $Overlay.Keys) {
             $prior[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
             [Environment]::SetEnvironmentVariable($name,$Overlay[$name],'Process')
         }
-        & $Action
+        $result = & $Action
+        # Retain each handle before rollback, even if cleanup of a later setting fails.
+        if ($null -ne $Started -and $null -ne $result) { [void]$Started.Add($result) }
+        $result
     } finally {
         foreach ($name in $prior.Keys) {
-            [Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')
+            # PowerShell may coerce a missing string into an existing empty key.
+            if ($null -eq $prior[$name]) {
+                if (Test-Path -LiteralPath ('Env:' + $name)) {
+                    Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction Stop
+                }
+            } else {
+                [Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')
+            }
         }
     }
+}
+
+# Keep the actual handles from this launch. Never look up unrelated processes by name.
+function Stop-ProjectHosts {
+    param([System.Collections.IList]$Started)
+    # Start order is [rules, front]. Closing the front delivers EOF to the
+    # rules loop, which persists final positions and drains deferred writes.
+    # A failed first startup has no front, so it cannot trigger this path.
+    $paired = $Started.Count -eq 2
+    for ($i = $Started.Count - 1; $i -ge 0; $i--) {
+        $child = $Started[$i]
+        try {
+            if ($paired -and $i -eq 0) {
+                if ($child.HasExited -or $child.WaitForExit(10000)) {
+                    if ($child.ExitCode -ne 0) { Write-Warning 'Rules host exited with an error. Check the rules log before resuming.' }
+                    continue
+                }
+                Write-Warning 'Rules host timed out while closing. Pending changes may not have been saved.'
+            }
+            if (-not $child.HasExited) {
+                $child.Kill()
+                if (-not $child.WaitForExit(3000)) { Write-Warning 'Local host did not stop in time.' }
+            }
+        } catch {
+            Write-Warning 'Local host cleanup could not be confirmed.'
+        } finally {
+            if ($child -is [IDisposable]) { $child.Dispose() }
+        }
+    }
+    $Started.Clear()
 }

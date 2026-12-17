@@ -51,6 +51,8 @@ public sealed partial class FieldWorlds
         public required TownLocation Launch;
         public int Wave;
         public InquestPickup? Pickup;
+        public StationaryRoles? Stationary;
+        public ContestRun? Contest;
         public bool Instance;      // E27 quest-battle: set only by StartQuestBattleInstance (FieldWorld.QuestBattleInstance.cs)
         public string? Outcome, OutcomeReason;
         public long EndsAt = -1, StartedAt;
@@ -223,13 +225,17 @@ public sealed partial class FieldWorlds
                 false, FieldMonsterRules.RunExperience, look?.ModelPath ?? "", [FieldMonsterRules.Strike(def.Level)],
                 $"QuestBattle {def.QuestBattleId} {param} (Level {e.LevelId}, BNpcBase {e.BNpcBaseId}); {def.Label}; stats {FieldMonsterRules.Rule} at quest level {def.Level}.",
                 NativeMaterialVariant: look?.Variant ?? 1, PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach);
+            if (b.Stationary is { } roles) template = roles.Apply(b.Instance, def, e, template);
+            if (b.Contest != null && e.LevelId == 4295470)
+                template = template with { TargetPriority = 1 }; // automatic selection after a defused bomb
             var spawn = new FieldSpawn(key, e.LevelId, "quest-battle." + def.QuestBattleId, e.BNpcNameId, e.DisplayName, e.BNpcBaseId, def.Level, home.Value, e.Yaw,
                 "passive", 0, 0, 1e6, int.MaxValue / 120, 0, look?.ModelPath, look?.Variant ?? 1, e.Scale, template,
-                $"{QuestBattleRule} ({FieldMonsterRules.Rule}); name {e.NameStatus}");
+                $"{QuestBattleRule} ({FieldMonsterRules.Rule}); name {e.NameStatus}") { IsStaticCover = !template.Targetable };
             var monster = new Monster { Spawn = spawn, Position = home.Value, Facing = e.Yaw, Health = template.MaxHealth, State = MonsterState.Idle,
                 QuestKey = key, NameStatus = e.NameStatus };
             s.QuestMonsters[key] = monster;
             s.ById[key] = monster;
+            if (spawn.IsStaticCover) { monster.State = monster.RestState; continue; }
             // Force-engaged: the duty's enemies fight at once (no sight/hearing, no level-gap rule).
             Engage(s, monster, contact, tick);
             if (contact!=s.Id && monster.State==MonsterState.Engaged)
@@ -271,6 +277,11 @@ public sealed partial class FieldWorlds
         { Finish(s,b,"lost",tick); return; }
         s.World.TryGetActor(s.Id, out _, out var health, out var max);
         if (health <= 0) { Finish(s, b, "lost", tick); return; }
+        if (b.Contest is { } contest)
+        {
+            UpdateContest(s, b, contest, tick, health);
+            return;
+        }
         foreach (var line in def.Talk)
         {
             if (b.Said.Contains(line.Key)) continue;
@@ -284,7 +295,8 @@ public sealed partial class FieldWorlds
             // Keep KO, abandon and the host time limit active while the player searches.
             if (pickup.Ready || pickup.AfterWave(def,b.Wave,p=>BattleMonster(s,p) is {State:MonsterState.Dead})) return;
         }
-        else if (def.WinParams.All(p => BattleMonster(s, p) is { State: MonsterState.Dead })) { Finish(s, b, "won", tick); return; }
+        else if (def.QuestBattleId != QuestContest.Battle && def.WinParams.All(p => BattleMonster(s, p) is { State: MonsterState.Dead }))
+        { Finish(s, b, "won", tick); return; }
         var current = def.Waves.First(w => w.Wave == b.Wave);
         if (current.Members.All(p => BattleMonster(s, p) is null or { State: MonsterState.Dead }) && def.Waves.FirstOrDefault(w => w.Wave > b.Wave) is { } next)
             SpawnWave(s, b, next, tick);
@@ -303,6 +315,9 @@ public sealed partial class FieldWorlds
 
     private void Finish(Session s, QuestBattleRun b, string outcome, long tick)
     {
+        if (outcome == "won" && b.Def.QuestBattleId == QuestContest.Battle && b.Contest?.Victory == null)
+            outcome = "lost";
+        if (outcome != "won") b.Contest?.Cancel();
         b.Outcome = outcome;
         b.EndsAt = tick + QuestBattleReturnSeconds * CombatWorld.TicksPerSecond;
         // Surviving enemies leave the fight (the duty is over either way).

@@ -8,9 +8,14 @@ namespace Reimagined.Runs;
 // synthetic QuestDef rows are part of Reimagined.Runs.
 public sealed partial class RunService
 {
-    internal SkillCatalog? ReviewedForTest { get; set; }
     internal Action<Career,List<QuestRewardItemDef>,Dictionary<(int,int),SlotChange>>? FaultForTest { get; set; }
     internal bool AbortForTest { get; set; }
+    partial void InspectEntryPayment(Career actor, List<QuestRewardItemDef> granted,
+        Dictionary<(int,int),SlotChange> changed, bool committed)
+    {
+        if (!committed) FaultForTest?.Invoke(actor,granted,changed);
+        else if (AbortForTest) throw Error("synthetic-rollback");
+    }
     internal void Fixture(string actor, Action<Career> change) => store.UpdateUntracked(actor, s =>
     {
         change(s.Careers[actor]);
@@ -27,7 +32,7 @@ internal static class Checks
     private const string Owner = "synthetic-qualification";
     private const string Switch = "OF_HW_QUALIFICATION";
     private const string Category = "戰鬥精英和魔法導師（除設限特職）";
-    private sealed record Plan(string Job,int ClassId,int Lead,int Quest,int Scene);
+    internal sealed record Plan(string Job,int ClassId,int Lead,int Quest,int Scene);
     private static readonly Plan[] Routes = [new("MCH",31,67645,67232,21), new("DRK",32,67646,67589,5), new("AST",33,67659,67548,21)];
     private static void Need(bool ok,string label)
     {
@@ -80,7 +85,7 @@ internal static class Checks
 
     // Read candidate data as evidence only. The isolated projection contains
     // two endpoints. It does not mark any intermediate stage as implemented.
-    private static QuestDef Source(string root, SkillCatalog skills, Plan row)
+    internal static QuestDef Source(string root, SkillCatalog skills, Plan row)
     {
         JsonObject Read(string path) => JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,path)))!.AsObject();
         var job = Read("data/original-client/e27-level-cap/classjob.json")["jobs"]!.AsArray()
@@ -156,7 +161,7 @@ internal static class Checks
         Need(earned==278,actor+" career XP");
         RunService Start()
         {
-            var r = new RunService(baseline,save,saveMode:mode) { OriginalSoulCrystals=true, ReviewedForTest=reviewed };
+            var r = new RunService(baseline,save,saveMode:mode) { OriginalSoulCrystals=true, EntryReviewed=reviewed };
             r.AttachItems(items,starter);
             r.AttachQuests(questBook);
             r.AttachStationReceipts((op,id) => op.CharacterId==actor && op.OwnerId==Owner && id==q.Id ? observed : null,true);
@@ -225,11 +230,11 @@ internal static class Checks
         runs.OriginalSoulCrystals=false;
         Reject(Disabled);
         runs.OriginalSoulCrystals=true;
-        runs.ReviewedForTest=null;
+        runs.EntryReviewed=null;
         Reject(Disabled);
-        runs.ReviewedForTest=baseline;
+        runs.EntryReviewed=baseline;
         Reject("hw-qualification-source");
-        runs.ReviewedForTest=reviewed;
+        runs.EntryReviewed=reviewed;
         Environment.SetEnvironmentVariable("OF_QUEST_EXP_V0","1");
         Reject("hw-qualification-exp");
         Environment.SetEnvironmentVariable("OF_QUEST_EXP_V0",null);

@@ -98,20 +98,24 @@ class SceneChecks(unittest.TestCase):
         with patch.dict(os.environ, OF_SCENES_NEW='0'):
             self.assertFalse(ex.ids())
 
-    def test_reject_changed_sources_without_partial_install(self):
+    def test_reject_changed_sources_only_for_dependent_routes(self):
         original = ex._read
         for path in (proof.CLIPS, ex._ROOT/'data/story/scenes/69550.json', ex._ROOT/'data/story/msq/quests/69546.json',
                      ex._DATA/'e28-xdef-shb-4/69546.json', ex._DATA/'e28-xdef-shb-4/scenes/69550.json'):
             with self.subTest(path=path.name), patch.object(ex, '_read', side_effect=lambda p: original(p) + (b' ' if p == path else b'')):
                 plans = ef.QuestPlans(dict(quests=[]))
-                self.assertFalse(trial.apply(plans))
-                self.assertFalse(hasattr(plans, 'expansion_quests'))
-                self.assertFalse(plans.quests)
+                blocked = set(proof.QUESTS) if path == proof.CLIPS else {int(path.stem)}
+                expected = [q for q in ex.ALLOWED if q not in blocked]
+                self.assertEqual(trial.apply(plans), expected)
+                self.assertEqual(list(plans.quests), expected)
+                self.assertEqual(list(plans.expansion_quests.docs), expected)
+                for q in set(proof.QUESTS) - blocked:
+                    self.assertEqual(plans.expansion_quests.routes[q], self.active.routes[q])
             self.assertEqual(self.base, ex._manifest())
         damaged = copy.deepcopy(self.base)
         damaged[69546]['steps'][1]['instance'] += 1
         with patch.object(ex, '_manifest', return_value=damaged):
-            self.assertFalse(trial.apply(ef.QuestPlans(dict(quests=[]))))
+            self.assertEqual(trial.apply(ef.QuestPlans(dict(quests=[]))), [q for q in ex.ALLOWED if q != 69546])
 
     def test_both_routes_wait_for_the_expected_clip_and_host(self):
         for q, expected in ((69546, [[0,1], [3,4], [8,9]]), (69550, [[0,1], [4,5], [11]])):

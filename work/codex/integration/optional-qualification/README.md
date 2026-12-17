@@ -1,6 +1,6 @@
 # 蒼天三職資格與領獎
 
-**已驗證隔離結算，正式接任與換裝仍為 OPEN。** [資格規則](../../../../src/Reimagined.Runs/OptionalQualification.cs) 只有私有函式。原本的 19 職目錄、公開命令、正式任務表與主機設定均未變動。單開 `OF_HW_QUALIFICATION=1` 不會新增職業或任務。
+**已接入正式結算函式，正式接任與轉職仍待確認中間目標。** [資格規則](../../../../src/Reimagined.Runs/OptionalQualification.cs) 仍為私有函式，呼叫點由[主機規則](../../../../src/Reimagined.Runs/RunService.Quests.cs)持有。預設保留 19 職。單開 `OF_HW_QUALIFICATION=1` 不會新增職業或任務。
 
 ## 對照結果
 
@@ -19,15 +19,15 @@
 ## 接入條件
 
 1. 只在伺服器已核實接取、所有中段目標與回報後才提供領獎證據。前置 65964 和該職前導均需完成且已結算。單一完成旗標、任務名稱相同、只有虛擬水晶或持有同款裝備均不足採信。現行保守規則要求接取和回報使用同一職業，現任特職須已登錄資格並穿戴匹配的水晶。沒有足夠等級的經驗表會拒絕，不沿用最後一列。
-2. [測試掛點](Run-Checks.ps1) 在 `QuestCompleteCore` 核對回報以後、發放經驗和物品以前，呼叫 `PrepareOptionalQualification`。需開啟資格選項、實體水晶，並載入獨立的 `OptionalJobCatalog`。由伺服器在同一接取事件的 `StationJournal` 保留選項與接受的兩筆確認，再由 `stationRead` 以操作及任務查回對應角色、同次接取、同場次、正確區域、NPC、實例及回報場景的第三筆確認。這是本機規則的證明格式，不能當作客戶端傳輸規格，不能讓玩家自行填入。
+2. [正式掛點](../../../../src/Reimagined.Runs/RunService.Quests.cs) 在 `QuestCompleteCore` 核對回報以後、發放經驗和物品以前，呼叫 `PrepareOptionalQualification`。需開啟資格選項、實體水晶，並載入獨立的 `OptionalJobCatalog`。由伺服器在同一接取事件的 `StationJournal` 保留選項與接受的兩筆確認，再由 `stationRead` 以操作及任務查回對應角色、同次接取、同場次、正確區域、NPC、實例及回報場景的第三筆確認。這是本機規則的證明格式，不能當作客戶端傳輸規格，不能讓玩家自行填入。
 3. 三筆跳過通用職業登錄。物品進入暫存背包、任務紀錄已寫入完成及已領獎、活動任務已移除後，於同一 `SaveStore.Mutate` 內呼叫 `CommitOptionalQualification`。要求原先每件物品維持原狀，正好新增四個合法欄位且與本次回覆一致。兩件染色防具只處理新發的實物。核對完才以 `RecordOriginalJobQuest` 記錄任務與兩項資格，寫入新職 30 級。既有目標職業進度會直接拒絕結算，保留舊等級。不自動換職、穿戴或補發。
-4. 核對失敗的例外須離開交易才可轉為一般拒絕回覆，確保背包、經驗、任務及資格一起回滾。不得透過 `FinishJobQuest` 或 `UnlockJob` 代領。一般職業、領獎路徑及主機目錄未修改。
+4. 核對失敗的例外須離開交易才可轉為一般拒絕回覆，確保背包、經驗、任務及資格一起回滾。不得透過 `FinishJobQuest` 或 `UnlockJob` 代領。正式目錄未登錄三職，測試另驗[主手與水晶互換](../job-entry/README.md)。
 
 ## 驗證方式和缺口
 
-在專案根目錄用 PowerShell 執行 `& ./work/codex/integration/optional-qualification/Run-Checks.ps1`。使用已存在的 SDK 與本機套件目錄。每次在 `work/e27/suite/results/optional-qualification-<GUID>/` 以私有副本插入掛點，編譯相同的結算程式與測試專用角色，找不到唯一插入點會停止。測試只使用合成角色，沒有讀取玩家紀錄、啟動遊戲或監聽。
+在專案根目錄用 PowerShell 執行 `& ./work/codex/integration/optional-qualification/Run-Checks.ps1`。使用已存在的 SDK 與本機套件目錄。每次在 `work/e27/suite/results/optional-qualification-<GUID>/` 直接編譯正式規則原始碼和測試專用角色，測試內的 partial 方法用於刻意中斷結算，正式編譯不會包含其實作。測試只使用合成角色，沒有讀取玩家紀錄、啟動遊戲或監聽。
 
-2026-12-17 的隔離重跑通過 2,487 項檢查，建置無警告或錯誤。同步與延遲寫入各測三次成功結算，共六次。兩種模式都讓四個執行緒同時送出同一要求，只提交一次。重讀後再送同一要求或另送新要求，都不會再發獎或下調舊等級。
+2026-12-17 的隔離重跑通過 2,487 項檢查，建置無警告或錯誤。同步與延遲寫入各測三次成功結算，共六次。兩種模式都讓四個執行緒同時送出同一要求，只提交一次。重讀後再送同一要求或另送新要求，都不會再發獎或下調舊等級。 這輪隔離輸出為 `optional-qualification-b1e915de2941446a8e57b8340c506944`。
 
 678 次受控拒絕包含 114 次前職核對（19 職 × 3 目標 × 2 儲存模式，通過後刻意拋出錯誤回滾）。另驗未付款的前置、缺少原職實物水晶、過期或跨角色證明、來源資料異常、兵裝庫和背包不足、第四件失敗和結算後中斷。[測試程式](Checks.cs) 用合成的接取及回報端點預置中段已滿足的條件，核對的是結算本身。
 

@@ -153,7 +153,12 @@ def territories(d):
 
 
 def check_duplicate(first, second):
-    target = read(ROOT / 'data/story/quests/quests/68498.json')['target']
+    # build_msq.py emits the same target in both exports. Use the tracked MSQ record.
+    quest = read(ROOT / 'data/story/msq/quests/68498.json')
+    need(quest['id'] == first['questId'] == second['questId'] == 68498 and
+         quest['nativeId'] == first['nativeId'] == second['nativeId'] and
+         [p['id'] for p in quest['requirements']['previousQuests']] == [68089], '68498 MSQ identity')
+    target = quest['target']
     for obj in (first, second):
         r = obj['receiver']
         need(complete(obj) and obj['name'] == first['name'] and obj['requirements']['previous'] == [68089], '68498')

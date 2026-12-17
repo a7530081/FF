@@ -1,5 +1,7 @@
 [CmdletBinding()]
-param([switch]$ServerV2, [switch]$MainHost)
+param([switch]$ServerV2, [switch]$MainHost, [switch]$Terrain)
+if ($ServerV2) { Write-Verbose '-ServerV2 is accepted for compatibility only. This check uses the shared build.' }
+if ($Terrain) { $MainHost = $true }
 $ErrorActionPreference = 'Stop'
 $project = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 if ($MainHost -and !(Test-Path -LiteralPath (Join-Path $project 'src/Reimagined.OriginalFront/SaucerArcadePracticeActivity.cs') -PathType Leaf)) {
@@ -34,11 +36,12 @@ try {
         $saved[$key] = [Environment]::GetEnvironmentVariable($key)
         [Environment]::SetEnvironmentVariable($key, $vars[$key])
     }
-    $mode = if ($ServerV2) { 'true' } else { 'false' }
     $main = if ($MainHost) { 'true' } else { 'false' }
-    & $dotnet build (Join-Path $PSScriptRoot 'GoldActivityChecks.csproj') --configuration Release --source $packages --disable-build-servers --artifacts-path $out -p:UseSharedCompilation=false -p:NuGetAudit=false "-p:ServerV2=$mode" "-p:CheckMainArcade=$main" "-p:RestoreConfigFile=$PSScriptRoot/NuGet.Config" -m:1 --nologo --verbosity quiet
+    & $dotnet build (Join-Path $PSScriptRoot 'GoldActivityChecks.csproj') --configuration Release --source $packages --disable-build-servers --artifacts-path $out -p:UseSharedCompilation=false -p:NuGetAudit=false "-p:CheckMainArcade=$main" "-p:RestoreConfigFile=$PSScriptRoot/NuGet.Config" -m:1 --nologo --verbosity quiet
     if ($LASTEXITCODE) { throw 'Offline practice build failed.' }
-    & $dotnet (Join-Path $out 'bin/GoldActivityChecks/release/GoldActivityChecks.dll') $project $out
+    $assembly = if ($MainHost) { 'Reimagined.OriginalFront' } else { 'GoldActivityChecks' }
+    $extra = if ($Terrain) { 'terrain' } else { 'base' }
+    & $dotnet (Join-Path $out "bin/GoldActivityChecks/release/$assembly.dll") $project $out $extra
     if ($LASTEXITCODE) { throw 'Arcade practice checks failed.' }
     Write-Output ([IO.Path]::GetRelativePath($project, $out))
 }

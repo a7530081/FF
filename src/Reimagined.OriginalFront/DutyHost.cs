@@ -22,7 +22,9 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     internal Func<DutyDef, string?>? EquipmentRefusal { get; set; }
     internal Func<DutyDef, int>? EquipmentSyncLimit { get; set; }
     public const string FieldRefusal = "duty-field-unavailable";
-    public bool CanEnterField(DutyDef duty) => FieldAvailable?.Invoke(duty) ?? true;
+    public bool CanEnterField(DutyDef duty) => duty.Cfc==77
+        ? duty.ThunderObservation!=null && EquipmentRefusal!=null && FieldAvailable?.Invoke(duty)==true
+        : FieldAvailable?.Invoke(duty) ?? true;
     public Func<int,int,int,(int Territory,double X,double Y,double Z,double Rot)?>? FinaleLanding { get; set; }
 
     public static (int Territory,double X,double Y,double Z,double Rot)? FinaleExit(
@@ -75,6 +77,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     /// Registration is refused there (rule opening-no-exit-v1: no way out but the quest move), for the client op, a Duty Finder path and the
     /// `duty start` test aid alike (skipUnlock does not skip it). The reason text equals TravelHost.OpeningRefusal (checked in the self-test);
     /// it is a local constant because Duty.Checks compiles this file without TravelHost.cs.</summary>
+    public Func<bool>? InQuestBattle { get; set; }
     public Func<bool>? InOpening { get; set; }
     public Func<bool>? IsArtisan { get; set; }
     public const string OpeningRefusal = "opening-territory";
@@ -96,13 +99,21 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     /// <summary>AI members per role (implementation_choice: the jobs the companion planner already serves; distinct inside one party).</summary>
     public static readonly IReadOnlyDictionary<string, string[]> RoleJobs = new Dictionary<string, string[]>
     {
-        ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "ACN"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
+        ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "SCH"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
     };
 
     public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick, long placement=0, int baseId=0)
     {
-        if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory
-            || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
+        if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory) return null;
+        if (session.Duty.Cfc==77)
+        {
+            // This placement identifies only a candidate. Never send an award, advance
+            // a quest, or call the generic final-boss path on a review observation.
+            if (session.ObserveThunderDefeat(session.Duty.Territory,nameId,placement,baseId))
+                say($"duty: 77 instance {session.Instance} target observed; director evidence pending");
+            return null;
+        }
+        if (session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
         // The trial uses the installed legacy placement. No base substitution from other builds.
         if (session.Duty.Cfc==830 && !session.ExpectedUltima(nameId,placement,baseId)) return null;
         if (session.Duty.Cfc is 15 or 16 && !session.Duty.Bosses.Any(b=>b.BNpcNameId==nameId && b.RequiredSpawn==(placement,baseId))) return null;
@@ -123,6 +134,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     public static IEnumerable<int> UnlockQuests(QuestSnapshot snapshot) =>
         snapshot.Completed.Concat(snapshot.Active.Where(a => a.Quest switch
         {
+            69421 => a.Seq == 5,
             65781 => a.Seq is 4 or 255,
             66213 => a.Seq is 2 or 255,
             66196 => a.Seq is 3 or 4 or 5 or 255,
@@ -141,7 +153,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
 
     private bool Eligible(DutyDef duty, int level, IReadOnlyCollection<int> quests) =>
         (duty.UnlockQuest == 0 || quests.Contains(duty.UnlockQuest)) && level >= duty.LevelRequired &&
-        (duty.Cfc != 830 || UltimaUnlocked(runs.GetQuestSnapshot(op("quest-sync"))));
+        (duty.Cfc != 830 || UltimaUnlocked(runs.GetQuestSnapshot(op("quest-sync")))) &&
+        (duty.Cfc != 77 || runs.GetQuestSnapshot(op("quest-sync")).Active.Any(q => q.Quest==69421 && q.Seq==5));
 
     public IEnumerable<int> Unlocked()
     {
@@ -156,14 +169,35 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     };
 
     /// <summary>Party slots with jobs: the player's own slot keeps its job; recruits take distinct jobs per role (never the player's job).</summary>
-    public static List<(DutySlot Slot, string Job)> FillParty(List<DutySlot> plan, string playerJob)
+    public static List<(DutySlot Slot, string Job)> FillParty(List<DutySlot> plan, string playerJob,
+        SkillCatalog? skills = null, int level = 0)
     {
+        // The field world derives the same seven builds from the actual skill
+        // catalogue. Missing roles or a stale leader must fail before entering.
+        if (skills != null)
+        {
+            if (plan.Count == 8)
+            {
+                var recruits = CompanionPlanner.PlanFullDuty(skills, playerJob, level, plan);
+                if (recruits == null) return [];
+                int next = 0;
+                return plan.Select(s => (s, s.Player ? playerJob : recruits[next++].JobId)).ToList();
+            }
+            var player = skills.Jobs.FirstOrDefault(j => j.Id == playerJob);
+            if (player == null || player.IsArtisan || !DutyParty.HasFullParty(plan, 4) ||
+                !plan.SequenceEqual(DutyParty.Plan(4, player.PartyRole)!)) return [];
+        }
+        // Keep existing light-party choices, excluding the leader's base class too.
         var used = new HashSet<string>(StringComparer.Ordinal) { playerJob };
+        if (skills != null) used.Add(skills.ProgressionTrack(playerJob));
         var res = new List<(DutySlot, string)>();
         foreach (var s in plan)
         {
             if (s.Player) { res.Add((s, playerJob)); continue; }
-            var job = RoleJobs[s.Role].FirstOrDefault(j => !used.Contains(j)) ?? RoleJobs[s.Role][0];
+            var job = RoleJobs[s.Role].FirstOrDefault(j => !used.Contains(j) && (skills == null ||
+                skills.Jobs.Any(x => x.Id == j && x.PartyRole == s.Role && (x.BaseJobId == null || x.PromotionLevel <= level)) &&
+                skills.Builds.Any(b => b.JobIds.Contains(j))));
+            if (job == null) return [];
             used.Add(job); res.Add((s, job));
         }
         return res;
@@ -197,6 +231,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 {
                     var cfc = (int?)m["cfc"] ?? 0;
                     if (Active is not null) return Result(ctx, name, false, "duty-in-progress");
+                    if (InQuestBattle?.Invoke() == true) return Result(ctx, name, false, "quest-battle-busy");
                     if (!catalog.Duties.TryGetValue(cfc, out var d)) return Result(ctx, name, false, "unknown-duty");
                     if (!MatchesRequest(d, m)) return Result(ctx, name, false, "duty-registration-mismatch");
                     if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
@@ -211,6 +246,9 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     var registration = new DutySession(d, nextInstance++, plan, w.Here);
                     if (DutyDifficultyRegistration.Capture(registration) is not { } identity)
                         return Result(ctx, name, false, "invalid-duty-registration");
+                    if (d.Cfc==77 && (d.ThunderObservation==null ||
+                        !runs.RegisterThunder(op("thunder-registration"),registration)))
+                        return Result(ctx, name, false, "thunder-registration-required");
                     if (registration.TotoBound) runs.RegisterToto(op("toto-registration"),registration);
                     if (registration.ManorBound && RunService.ManorEnabled) runs.RegisterManor(op("manor-registration"),registration);
                     registrationIdentity = identity;
@@ -225,14 +263,23 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                     // A delayed withdrawal must not discard a party that has already zoned in.
                     if (s.Phase != DutyPhase.Registered) return Result(ctx, name, false, "not-registered");
                     if ((string?)m["answer"] == "withdraw") { Active = null; registrationIdentity = null; return Result(ctx, name, true, null, "none"); }
+                    if (InQuestBattle?.Invoke() == true) return Result(ctx, name, false, "quest-battle-busy");
                     if (IsArtisan?.Invoke() == true) return Result(ctx, name, false, "combat-job-required");
                     // A field can become unavailable after recruitment. Retain the queue for withdrawal.
                     if (!CanEnterField(s.Duty))
                         return Result(ctx, name, false, FieldRefusal);
                     if (EquipmentRefusal?.Invoke(s.Duty) is { } equipment)
                         return Result(ctx, name, false, equipment);
+                    var leader = who();
+                    if (s.Duty.Cfc==77 && (leader.Here.Territory!=s.Launch.Territory ||
+                        !Eligible(s.Duty,leader.Level,leader.QuestsSeen)))
+                        return Result(ctx,name,false,"thunder-registration-required");
+                    int level = s.Duty.LevelSync > 0 ? Math.Min(leader.Level, s.Duty.LevelSync) : leader.Level;
+                    var assigned = FillParty(s.Party, leader.JobId, runs.Catalog, level);
+                    if (assigned.Count != s.Duty.TotalPlayers)
+                        return Result(ctx, name, false, "duty-party-unavailable");
                     if (s.Enter(tick) is { } why) return Result(ctx, name, false, why);
-                    var party = FillParty(s.Party, who().JobId).Select(p => new { slot = p.Slot.Slot, party = p.Slot.Party, role = p.Slot.Role, jobId = p.Job, player = p.Slot.Player }).ToArray();
+                    var party = assigned.Select(p => new { slot = p.Slot.Slot, party = p.Slot.Party, role = p.Slot.Role, jobId = p.Job, player = p.Slot.Player }).ToArray();
                     var pos = s.Duty.Entrance ?? [0, 0, 0];
                     return Result(ctx, name, true, null, "enter", new { x = pos[0], y = pos[1], z = pos[2], rot = 0.0, popRange = 0, timeLimitMin = s.Duty.TimeLimitMin, party,
                         note = "arrival = INFERRED entrance marker (lane-duty M4); instance packets beyond PrepareZoning/InitZone unknown" });

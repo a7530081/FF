@@ -608,9 +608,7 @@ def project_sources(csproj):
     missing, copies = [], []
     for item in ET.parse(csproj).iter():
         inc = item.get('Include')
-        if not inc or (item.get('Link') == 'BatchWriter.cs' and
-                       csproj.endswith('Reimagined.OriginalFront.csproj')):
-            # The standard suite never sets ServerV2. Its opt-in build has a separate artifact root.
+        if not inc:
             continue
         pattern = os.path.normpath(os.path.join(d, inc))
         if item.tag == 'Compile':

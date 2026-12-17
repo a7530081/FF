@@ -23,6 +23,13 @@ public sealed partial class RunService
 
     public void AttachQuests(QuestCatalog quests, ShopCatalog? shops = null) { questRules = new QuestRules(quests); shopCatalog = shops; }
 
+    // A stripped-down host must not accept route operations or synthetic prerequisites
+    // just because the site validator was left out of its wiring.
+    public bool IsCompiledRoute(int id) => questRules?.Catalog.Find(id)?.CompiledRoute == true;
+
+    public bool ProtectsCompiledGrant(int id) => questRules?.Catalog.Quests.Values.Any(
+        q => q.CompiledRoute && (q.Id == id || q.Previous.Contains(id))) == true;
+
     // A confirmed prompt can authorize one observation stream on this service.
     private readonly string marshalSession=Guid.NewGuid().ToString("N");
     public QuestOutcome MarshalCheck(Operation op,int npc,int placement,int scene,int battle,int answer) =>
@@ -1096,6 +1103,7 @@ public sealed partial class RunService
         if (q.Id==66110 && !DisguiseReady(q)) return Refuse("complete",questId,"disguise-not-configured");
         if (q.Id==66002 && q.IsTrial && !SeverinTrialReady(q)) return Refuse("complete",questId,"severin-not-configured");
         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+        var qualification = PrepareOptionalQualification(operation,career,q,npc,choice,EntryReviewed);
         var promotion = OriginalSoulCrystals ? SoulPromotion(questId) : null;
         if (OriginalSoulCrystals && OriginalJobQuestBlock(career, q, promotion) is { } jobBlock)
             return Refuse("complete", questId, jobBlock);
@@ -1161,11 +1169,18 @@ public sealed partial class RunService
         }
         else notes.Add("already paid (Career.RewardedQuestIds): no reward");
         if (!paid) RecordArtisanEnrollment(career, q);
-        if (OriginalSoulCrystals && IsOriginalJobQuest(q))
+        if (qualification == null && OriginalSoulCrystals && IsOriginalJobQuest(q))
             RecordOriginalJobQuest(career, questId, promotion);
         var slot = log.Active[questId].Slot;
         log.Active.Remove(questId);
         log.Completed.Add(questId);
+        if (qualification is not null)
+        {
+            InspectEntryPayment(career,granted,changed,false);
+            CommitOptionalQualification(qualification,career,exp,granted,changed);
+            RecordOptionalEntry(operation,qualification);
+            InspectEntryPayment(career,granted,changed,true);
+        }
         if (!paid) EarnQuestAchievements(career, questId);
         var reward = new QuestRewardOutcome(exp, paid ? 0 : q.Rewards.Gil, granted, changed.Values.ToList(), career.Gil, notes);
         return new QuestOutcome("complete", questId, true, null, null, true, true, reward, [], slot);
