@@ -158,6 +158,9 @@ public sealed class Bridge : IDisposable
         var travel = new FieldTravel(Read<HuntingGround[]>("config/travel/fields.json"), Read<RideBook>("config/travel/mounts.json"),
             Path.Combine(project, "state/conversion-cache/field-hunts"), encounters.FieldRoutes, FieldFlight.Load(Path.Combine(project, "config/travel/flight.json")));
         territories = TerritoryCatalog.Load(project);
+        if (housingHost is not null)
+            Console.WriteLine(territories.RegisterMistFerry() ? "HOUSING 339 ferry and exits to 135 ready" :
+                "HOUSING 339 refused: ferry or grounded return to 135 unavailable");
         if (openingOn)
         {
             var openingIssues = new List<string>();
@@ -1180,7 +1183,7 @@ public sealed class Bridge : IDisposable
             case RoomWarpHost.MessageType when roomWarps is not null:     // E26-ranges part B (OF_ROOM_WARP=1): a door click reported by the front
                 roomWarps.Handle(m, territories, new RoomWarpPorts(RoomWarpNow, ArriveTravel, RoomWarpInside, Say, Console.WriteLine));
                 break;
-            case E27.HousingHost.MessageType when housingHost is not null: housingHost.Handle(m, E27.HousingHost.Served(territories), new RoomWarpPorts(RoomWarpNow, ArriveTravel, RoomWarpInside, Say, Console.WriteLine)); break;   // E27 wire-housing (e27_housing_front.py)
+            case E27.HousingHost.MessageType when housingHost is not null: housingHost.Handle(m, E27.HousingHost.Served(territories), new RoomWarpPorts(RoomWarpNow, ArriveWard, RoomWarpInside, Say, Console.WriteLine)); break;   // E27 wire-housing (e27_housing_front.py)
             case "raise-answer":     // E23: the bridge relays the client's answer to the raise prompt (status 148 dialog)
                 if (fields.Present(CharacterId))
                 {
@@ -2475,7 +2478,15 @@ public sealed class Bridge : IDisposable
     /// Allies leave on a territory change (recruited only while content needs a party, as on a walked exit).
     /// </summary>
     private bool ArriveTravel(int dest, double x, double y, double z, double rot, string why)
+        => ArriveTravelCore(dest,x,y,z,rot,why,false);
+
+    private bool ArriveWard(int dest, double x, double y, double z, double rot, string why)
+        => ArriveTravelCore(dest,x,y,z,rot,why,true);
+
+    private bool ArriveTravelCore(int dest, double x, double y, double z, double rot, string why, bool ward)
     {
+        if (dest==339 && (!ward || housingHost is null ||
+            !territories.Maps.TryGetValue(339,out var mist) || mist.Kind!="mist-ferry")) return false;
         var feet = new Vector3((float)x, (float)y, (float)z);
         try
         {
@@ -5011,6 +5022,14 @@ public static class SelfTest
         Environment.SetEnvironmentVariable(IntroTourTable.Switch, introShell);
         Environment.SetEnvironmentVariable(OpeningExitData.Switch, exitShell);
         RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
+        var wardCatalog=TerritoryCatalog.Load(a.ProjectRoot);
+        Check(!wardCatalog.Maps.ContainsKey(339),"Mist not registered in default catalog");
+        Check(wardCatalog.RegisterMistFerry() && wardCatalog.RegisterMistFerry() &&
+            wardCatalog.Maps.TryGetValue(339,out var mistMap) && mistMap.Pops.ContainsKey(4664433) &&
+            !mistMap.Pops.ContainsKey(4323020) && mistMap.Exits.Count==2 &&
+            mistMap.Exits.All(e=>e.DestinationTerritoryId==135 && e.DestinationPopId==4374794) &&
+            E27.HousingHost.Served(wardCatalog)(339,mistMap.Pops[4664433].Position),
+            "Mist real ferry, two grounded returns to 135, no reverse field transfer");
         E27.HousingChecks.Run(Check);   // E27 wire-housing (E27/HousingHost.cs): sets and restores OF_HOUSING itself
         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
         var teleportFailures = E27.TeleportWire.SelfCheck(TravelCatalog.Load(Path.Combine(a.ProjectRoot, "data/original-client/travel")));

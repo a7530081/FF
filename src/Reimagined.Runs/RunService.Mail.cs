@@ -31,7 +31,7 @@ public sealed partial class RunService
 
     /// <summary>Store mailbox (ClientStoreState.Mailbox, E21) into undelivered reward letters (sender = Addon 1808 header). They wait for the
     /// Addon 1810 request as in the original (Addon 1811). Called by the request when the host enables it; the store list is emptied.
-    /// Known limit: once an item sits in a letter, ClientStore.cs "already-owned" no longer sees it (it checks the bag and the store list only).</summary>
+    /// StoreBuy checks unclaimed store attachments in both pending and delivered letters.</summary>
     private static List<MailLog> AbsorbStoreMail(Career career, ClientMailState st, long now)
     {
         var sm = career.ClientStore?.Mailbox;

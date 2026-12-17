@@ -365,6 +365,47 @@ public sealed class TerritoryCatalog
         return result;
     }
 
+    /// <summary>Opt-in Mist ferry with both exits grounded before the town is published.</summary>
+    // Mist shares s1h1 with test territory 136. Never change the global index or register 136.
+    // Only expose the ferry PopRange. FieldWorld.ExitAction must not turn 135's exit
+    // 4387469 (PopRange 4323020) into an unchecked transfer around the ferry quest.
+    public bool RegisterMistFerry()
+    {
+        const string bg = "s1h1";
+        if (maps.TryGetValue(339, out var existing))
+            return existing.Kind=="mist-ferry" && existing.BgName==bg && existing.Pops.Count==1 && existing.Pops.ContainsKey(4664433);
+        if (fieldMaps.ContainsKey(339) || !fieldMaps.TryGetValue(135, out var coast) ||
+            coast.BgName!="s1f2" || !coast.Pops.TryGetValue(4374794, out var back)) return false;
+        var root=Path.Combine(ProjectRoot,"state/conversion-cache/territories",bg);
+        var markers=Path.Combine(root,"scene/markers.json");
+        var path=Path.Combine(root,"collision/collision.rcol");
+        if (!File.Exists(markers) || !File.Exists(path)) return false;
+        try
+        {
+            var source=new Lazy<TerritoryCollision>(()=>TerritoryCollision.Load(path,bg));
+            var town=ReadMap(339,null,markers,source,"mist-ferry","海霧村",[]);
+            if (town.BgPath!="bg/ffxiv/sea_s1/hou/s1h1" || !town.Pops.TryGetValue(4664433,out var ferry) ||
+                !(Vector3.Distance(ferry.Position,new Vector3(-64.066f,2.066f,93.610f))<0.01f) ||
+                !town.Exits.Select(e=>e.InstanceId).SequenceEqual(new long[]{4323017,6066195}) ||
+                town.Exits.Any(e=>e.DestinationTerritoryId!=135 || e.DestinationPopId!=4374794 ||
+                    FieldTerritory.Stand(town.Collision,e.Centre) is not { } floor ||
+                    !e.Contains(floor+Vector3.UnitY*0.9f)) ||
+                FieldTerritory.Stand(coast.Collision,back.Position) is null ||
+                FieldTerritory.Stand(town.Collision,ferry.Position) is not { } landing ||
+                !(Vector3.Distance(landing,ferry.Position)<1f)) return false;
+            maps.Add(339,new TerritoryMap { TerritoryId=339,BgPath=town.BgPath,BgName=bg,
+                CollisionSource=source,Exits=town.Exits,Pops=new Dictionary<long,TerritoryPop>{{4664433,ferry}},
+                Kind=town.Kind,PlaceName=town.PlaceName });
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or InvalidOperationException
+            or KeyNotFoundException or FormatException or ArgumentException or UnauthorizedAccessException)
+        {
+            Issues.Add($"Mist ferry unavailable: {ex.Message}");
+            return false;
+        }
+    }
+
     /// <summary>Test/legacy shape: a map over an already-loaded collision.</summary>
     internal static TerritoryMap ReadMap(int id, string? city, string markersPath, TerritoryCollision collision) =>
         ReadMap(id, city, markersPath, new Lazy<TerritoryCollision>(collision), "town", null, []);

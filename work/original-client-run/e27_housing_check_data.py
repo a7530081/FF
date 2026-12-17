@@ -105,8 +105,19 @@ def main():
     check('warps.json: 131148/131149 have no holder (door EObj not resolved there: OPEN)', wj[131148]['holders'] == [] and wj[131149]['holders'] == [])
 
     pointed = {k: r for k, r in host.items() if r['point'] is not None}
-    check('host: only Warp 131160 has a destination point (source markers); the other three are OPEN',
-          set(pointed) == {131160} and all(r['source'] == 'open' for k, r in host.items() if k not in pointed))
+    check('host: Mist, Lavender Beds and Goblet points known, Empyreum OPEN',
+          set(pointed) == {131160, 131150, 131162} and host[131160]['source'] == 'markers'
+          and host[131395]['source'] == 'open')
+    with open(os.path.join(ROOT, 'data', 'original-client', 'travel', 'blk-territories-arr', 'warp-arrivals.json'), encoding='utf-8') as f:
+        arrivals = json.load(f)['warps']
+    for row, bg in ((131150, 'f1h1'), (131162, 'w1h1')):
+        r = host[row]
+        matches = [w for w in arrivals if w['warpRow'] == row]
+        a = matches[0]['arrival'] if len(matches) == 1 else {}
+        check('warp-arrivals: Warp %d unique PopRange, territory, point and yaw' % row,
+              len(matches) == 1 and r['source'] == 'arrivals' and r['pop'] == matches[0]['popRange']
+              and r['dest'] == matches[0]['destTerritory'] and a['territoryCandidates'] == [r['dest']]
+              and bg == a['bg'] and r['point'] == a['position'] and r['yaw'] == a['facing'], matches)
     if not os.path.isfile(MARKERS):
         print('SKIP markers: %s absent (point of 131160 not re-measured)' % MARKERS)
     else:

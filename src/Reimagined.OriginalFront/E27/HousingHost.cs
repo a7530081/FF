@@ -16,7 +16,7 @@ namespace Reimagined.OriginalFront.E27;
 ///   the ward ferry/gate warps of <see cref="WardWarps"/> with their ENpc holders (data/original-client/travel/warps.json) and WarpCondition quests.
 /// INFERRED: that a click on these holders arrives as C2S Talk 766 naming the Warp row as handler; that moving the character is the whole effect.
 /// OPEN: the house a door belongs to (plot, ward, size), the interior zone-in and entry point, the exit point, ward instance numbers, the
-///   destination points of 131150 / 131162 / 131395 (their housing-area scenes are not baked here), whether a plain zone-in to a housing area
+///   destination point of 131395, whether a plain zone-in to a housing area
 ///   is accepted by the client, claim / purchase / furnishing packets. Every OPEN case is refused with its own reason and moves nothing.
 /// </summary>
 public sealed record HousingWardWarp(int WarpRow, int HolderBaseId, string HolderName, int HolderTerritory, long HolderInstance, Vector3 HolderPosition,
@@ -47,11 +47,12 @@ public sealed class HousingHost
     };
 
     /// <summary>Ward warps with a measured ENpc holder (data/original-client/travel/warps.json). Dest null = point OPEN.</summary>
+    // 131150 and 131162 use the PopRange arrivals from data/original-client/travel/blk-territories-arr/warp-arrivals.json.
     public static readonly IReadOnlyList<HousingWardWarp> WardWarps =
     [
         new(131160, 1000868, "雷雷納斯", 129, 2470161, new(-191.974f, 1.0f, 211.688f), 339, 4664433, new(-64.066f, 2.066f, 93.61f), -3.1416, "markers", 66750),
-        new(131150, 1005656, "船夫", 148, 4506682, new(200.356f, -32.044f, 323.777f), 340, 4549235, null, 0, "open", 0),
-        new(131162, 1007999, "艾芙莉・斯帕羅", 131, 4665779, new(33.346f, 10.001f, 158.891f), 341, 4656744, null, 0, "open", 66749),
+        new(131150, 1005656, "船夫", 148, 4506682, new(200.356f, -32.044f, 323.777f), 340, 4549235, new(10.395f, 2.611f, 204.643f), -2.6479, "arrivals", 0),
+        new(131162, 1007999, "艾芙莉・斯帕羅", 131, 4665779, new(33.346f, 10.001f, 158.891f), 341, 4656744, new(31.761f, -10.92f, -215.354f), -0.6647, "arrivals", 66749),
         new(131395, 1031682, "托梅林", 418, 8141157, new(152.999f, -20.005f, 63.784f), 979, 8901544, null, 0, "open", 67783),
     ];
 
@@ -186,8 +187,14 @@ public static class HousingChecks
         yield return ("Mist ferry too far from 雷雷納斯", mist, S(129, new Vector3(-150f, 1f, 211f), mistDone), yes, "too-far", null);
         yield return ("Mist ferry, 339 not served", mist, S(129, limsa, mistDone), no, "destination-not-served", null);
         yield return ("Mist ferry, 339 served", mist, S(129, limsa, mistDone), yes, "ok", "339 -64.066 2.066 93.610 -3.1416");
-        yield return ("Lavender Beds ferry (point OPEN)", lavender, S(148, new Vector3(200f, -32f, 323f), none), yes, "destination-point-open", null);
-        yield return ("Goblet gate with 66749 (point OPEN)", goblet, S(131, new Vector3(33f, 10f, 158f), new HashSet<int> { 66749 }), yes, "destination-point-open", null);
+        var boat = S(148, new Vector3(200f, -32f, 323f), none);
+        var gate = S(131, new Vector3(33f, 10f, 158f), new HashSet<int> { 66749 });
+        yield return ("Lavender Beds not served", lavender, boat, no, "destination-not-served", null);
+        yield return ("Lavender Beds ferry", lavender, boat, (t,p) => t == 340 && p == new Vector3(10.395f, 2.611f, 204.643f), "ok", "340 10.395 2.611 204.643 -2.6479");
+        yield return ("Goblet without 66749", goblet, S(131, gate.Feet, none), yes, "quest-required-66749", null);
+        yield return ("Goblet not served", goblet, gate, no, "destination-not-served", null);
+        yield return ("Goblet gate", goblet, gate, (t,p) => t == 341 && p == new Vector3(31.761f, -10.92f, -215.354f), "ok", "341 31.761 -10.920 -215.354 -0.6647");
+        yield return ("Empyreum point OPEN", empyreum, S(418, new Vector3(153f, -20f, 63f), new HashSet<int> { 67783 }), yes, "destination-point-open", null);
         yield return ("Empyreum without 67783", empyreum, S(418, new Vector3(153f, -20f, 63f), none), yes, "quest-required-67783", null);
         yield return ("unknown warp row", "{\"type\":\"housing-warp\",\"warpRow\":131088,\"handler\":131088}", S(140, Vector3.Zero, none), yes, "unknown-housing-warp", null);
     }

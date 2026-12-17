@@ -263,10 +263,10 @@ public sealed class StoreRules(StoreCatalog catalog, InventoryRules inventory)
     public List<StoreItemDef> Resolve(int entryId, int piece = 0) => Catalog.Resolve(entryId, piece);
 
     /// <summary>Why one product cannot be bought now (owned / learned), or null.</summary>
-    public string? OwnedBlock(StoreItemDef p, ClientInventory inv, ClientStoreState st, ClientTravelState travel)
+    public string? OwnedBlock(StoreItemDef p, ClientInventory inv, ClientStoreState st, ClientTravelState travel, IReadOnlySet<int>? inDelivery = null)
     {
         if (p.Unlock is { } u && Has(u, st, travel)) return "already-unlocked";
-        if (inv.Count(p.ItemId) > 0 || st.Mailbox.Contains(p.ItemId)) return "already-owned";
+        if (inv.Count(p.ItemId) > 0 || st.Mailbox.Contains(p.ItemId) || inDelivery?.Contains(p.ItemId) == true) return "already-owned";
         return null;
     }
 
@@ -275,7 +275,7 @@ public sealed class StoreRules(StoreCatalog catalog, InventoryRules inventory)
     /// learned is refused. mail = true keeps the bought items in ClientStoreState.Mailbox (delivery by the Moogle mail, claim later);
     /// false puts them straight into the bag. All or nothing.
     /// </summary>
-    public StorePurchase Buy(ClientInventory inv, ClientStoreState st, ClientTravelState travel, int entryId, int piece, bool mail, int raceId = 0, int gender = 0)
+    public StorePurchase Buy(ClientInventory inv, ClientStoreState st, ClientTravelState travel, int entryId, int piece, bool mail, int raceId = 0, int gender = 0, IReadOnlySet<int>? inDelivery = null)
     {
         var bal = Balance(inv);
         StorePurchase No(string why, int log = 0) => new(false, why, entryId, [], 0, bal, mail, [], log);
@@ -295,7 +295,7 @@ public sealed class StoreRules(StoreCatalog catalog, InventoryRules inventory)
                 if (single) return No("cannot-equip", LogUnavailable);
                 continue;
             }
-            var block = OwnedBlock(p, inv, st, travel);
+            var block = OwnedBlock(p, inv, st, travel, inDelivery);
             if (block is null) { buy.Add(p); continue; }
             if (single) return No(block, block == "already-unlocked" ? LogLearned : LogOwned);
         }

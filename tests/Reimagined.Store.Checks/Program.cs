@@ -256,6 +256,64 @@ Check("mail_claim_moves_items_into_the_bag", () =>
     var c = s.StoreClaimMail(Op());
     True(c.Accepted && c.Bought.Single().ItemId == m.ItemId, "claimed"); Eq(1, BagCount(s, m.ItemId)); Eq(0, s.StoreSync(Op()).Mailbox.Count);
 });
+Check("store_ownership_survives_absorption_reload_delivery_and_claim", () =>
+{
+    var save = FreshSave("mail-reserved");
+    var m = First("minion");
+    using (var s = NewService(save))
+    {
+        s.CreateCharacter(Op(), "THM"); s.GetInventorySnapshot(Op());
+        True(s.GrantItem(Op(), StoreCatalog.Currency, 1000).Result.Accepted, "grant");
+        True(s.StoreBuy(Op(), m.ItemId, 0, true).Accepted, "mail");
+        Eq(1, s.MailSync(Op(), true, 1).Status.Pending, "awaiting request");
+        Eq(0, s.StoreSync(Op()).Mailbox.Count, "store queue drained");
+    }
+    using var reopened = NewService(save);
+    void Refused()
+    {
+        foreach (var mail in new[] { false, true })
+        {
+            var r = reopened.StoreBuy(Op(), m.ItemId, 0, mail);
+            True(!r.Accepted && r.Reason == "already-owned" && r.Total == 0 && r.Changed.Count == 0, "no duplicate");
+        }
+        var snap = reopened.StoreSync(Op());
+        Eq(1000 - m.Price, snap.Balance); Eq((long)m.Price, snap.Spent); Eq(0, snap.Mailbox.Count);
+    }
+    Refused();
+    Eq(1, reopened.MailRequest(Op(), true, false, 2).Status.Reward, "delivered");
+    Eq(0, BagCount(reopened, m.ItemId));
+    Refused();
+    Eq(m.ItemId, reopened.MailRequest(Op(), true, true, 3).Taken.Single().ItemId);
+    Eq(1, BagCount(reopened, m.ItemId));
+    Refused();
+});
+Check("store_set_skips_unclaimed_attachments", () =>
+{
+    using var s = Fresh("reserved-set", 5000);
+    var set = store.Sets.Values.First(x => x.Pieces.Count(store.Items.ContainsKey) >= 3);
+    var sold = set.Pieces.Where(store.Items.ContainsKey).ToList();
+    True(s.StoreBuy(Op(), set.SetId, sold[0], true).Accepted, "mail one piece");
+    Eq(1, s.MailSync(Op(), true, 1).Status.Pending);
+    var rest = s.StoreBuy(Op(), set.SetId, 0, true);
+    True(rest.Accepted, "buy remaining pieces");
+    Eq(sold.Count - 1, rest.Bought.Count);
+    Eq(sold.Skip(1).Sum(i => store.Items[i].Price), rest.Total);
+    s.MailRequest(Op(), true, false, 2);
+    Eq("set-already-owned", s.StoreBuy(Op(), set.SetId, 0, false).Reason ?? "");
+    var claim = s.MailRequest(Op(), true, true, 3);
+    True(claim.Accepted, "claim the complete set");
+    Eq(sold.Count, claim.Taken.Count);
+    // Fresh inventory has space in each armoury container. Gear goes there before the bags.
+    var slots = s.GetInventorySnapshot(Op()).Slots;
+    foreach (var id in sold)
+    {
+        Eq(1, claim.Taken.Single(t => t.ItemId == id).Quantity, $"claimed piece {id}");
+        var slot = slots.Single(x => x.ItemId == id);
+        Eq(1, slot.Quantity, $"owned piece {id}");
+        True(InvContainers.IsArmoury(slot.Container), $"expected piece {id} in armoury, got {slot.Container}");
+    }
+    Eq(0, s.MailRequest(Op(), true, true, 4).Taken.Count, "second claim must be empty");
+});
 Check("store_state_persists_across_reload", () =>
 {
     var save = FreshSave("persist");

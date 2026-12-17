@@ -3547,6 +3547,17 @@ class BridgeConn(e3.E3):
             return 0
         return int(getattr(self.a, 'territory', 0) or 0)
 
+    def _invalid_sas_puzzle(self, entry, handler):
+        sas = self.__dict__.get('duty_sas')
+        if sas is None or self.duty_director.cfc != 4:
+            return False
+        base = entry.get('base')
+        memo = sas.d['memo']
+        if base not in memo.values() and base not in sas.d['coral'].values():
+            return False
+        return (not entry.get('shown') or not handler or handler != entry.get('handler')
+                or (base in memo.values() and base != memo[sas.color]))
+
     def _duty_event(self, op, p):
         """Director EnterTerritory (op 506) and duty EObj Talk / returns. True = consumed."""
         if ddr is None or not self._duty_on():
@@ -3590,6 +3601,14 @@ class BridgeConn(e3.E3):
         eobjs = self.__dict__.get('duty_eobjs') or {}
         if d['kind'] == 'Talk' and (d.get('object_id') in eobjs):
             e = eobjs[d['object_id']]
+            if self._invalid_sas_puzzle(e, d['handler']):
+                self.L('DIRECTOR refused puzzle target %s handler %#x shown=%s' %
+                       (e.get('base'), d['handler'], e.get('shown')))
+                if not self.__dict__.get('duty_gimmick_talk'):
+                    op9, pl9 = ep.event_finish(d['handler'], ep.EVENT_TYPE['Talk'])
+                    self.c.ipc('EventFinish', pl9, opcode=op9)
+                    self._conditions_release('invalid puzzle target')
+                return True
             o1, s1 = ep.event_start(d['target'], d['handler'], ep.EVENT_TYPE['Talk'])
             o2, s2 = ep.event_play(d['target'], d['handler'], 1, [], flags=ep.SCENE_FLAGS['HIDE_HOTBAR'])
             self.c.ipc('EventStart', s1, opcode=o1); self.c.ipc('EventPlay', s2, opcode=o2)
@@ -3611,6 +3630,9 @@ class BridgeConn(e3.E3):
         sas = self.__dict__.get('duty_sas')
         if sas is not None and d['kind'] in ('return', 'return_ext') and talk is not None and d.get('handler') == talk[1]:
             e = eobjs.get(talk[2]) or {}
+            if self._invalid_sas_puzzle(e, talk[1]):
+                self._sas_do([('finish',)], 'stale puzzle return', talk=talk)
+                return True
             if e.get('base') in sas.gimmick_bases():
                 params = d.get('params') or []
                 gt = e.get('gtype')

@@ -50,7 +50,13 @@ public sealed partial class RunService
             var career = Own(state, operation);
             var rules = StoreRulesOf();
             var inv = InventoryOf(career, rules.Inventory, []);
-            return rules.Buy(inv, StoreOf(career), TravelOf(career), entryId, piece, mail, career.Appearance.RaceId, career.Appearance.Gender);
+            // AbsorbStoreMail moves purchased pieces out of the store queue. Keep them
+            // reserved through delivery and partial claims in this same mutation.
+            var mailbox = career.ClientMail;
+            var inDelivery = mailbox?.Pending.Concat(mailbox.Letters)
+                .Where(l => l.Source == "store").SelectMany(l => l.Items)
+                .Where(a => !a.Taken).Select(a => a.ItemId).ToHashSet();
+            return rules.Buy(inv, StoreOf(career), TravelOf(career), entryId, piece, mail, career.Appearance.RaceId, career.Appearance.Gender, inDelivery);
         });
 
     /// <summary>Claim the store mailbox into the bag (the Moogle mail claim; also the chat fallback `store mail`).</summary>
