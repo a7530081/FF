@@ -38,6 +38,10 @@ public sealed record EnemyAttackDefinition(string Id, string Shape = "circle", d
     public bool Once { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? AfterResolved { get; init; }
+    // Zero keeps legacy chase behaviour. Only ordinary data-backed actors
+    // receive a start range. A target circle's effect radius is not its range.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double FieldStartRange { get; init; }
 }
 public sealed record CombatCover(CombatPoint Center, double Radius, double Height = 4);
 /// <summary>E25: a status a monster action inflicts (TC Status id; 18 poison ticks, 2/3/1 stun/sleep/petrify incapacitate, 7 silence).</summary>

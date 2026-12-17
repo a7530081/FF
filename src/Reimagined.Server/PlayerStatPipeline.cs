@@ -31,7 +31,7 @@ public sealed record PlayerStatsResult(string Job, int Level, int Tribe, IReadOn
 /// <item>GCD factor (1000 - floor(130 (speed - SUB) / DIV)) / 1000: reported and sent to the client; the rules' GCD does not read it (gap).</item>
 /// </list>
 /// </summary>
-public sealed class PlayerStatPipeline
+public sealed partial class PlayerStatPipeline
 {
     public const string Rule = "original-front-player-stats-v1";
     private static readonly string[] Attrs = ["STR", "DEX", "VIT", "INT", "MND", "PIE"];
@@ -145,7 +145,11 @@ public sealed class PlayerStatPipeline
         return Attrs.ToDictionary(a => a, a => (int)Math.Floor(l.Main * m[a] / 100.0) + (delta?.GetValueOrDefault(a) ?? 0), StringComparer.Ordinal);
     }
 
-    public PlayerStatsResult Compute(string job, int level, int tribe, IEnumerable<(ItemRow Row, bool Hq)> gear, IReadOnlyList<FoodBonus>? food = null)
+    public PlayerStatsResult Compute(string job, int level, int tribe, IEnumerable<(ItemRow Row, bool Hq)> gear, IReadOnlyList<FoodBonus>? food = null) =>
+        Compute(job, level, tribe, gear, food, null);
+
+    public PlayerStatsResult Compute(string job, int level, int tribe, IEnumerable<(ItemRow Row, bool Hq)> gear,
+        IReadOnlyList<FoodBonus>? food, ItemLevelSync? sync)
     {
         var l = levels[level];
         var v = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -154,9 +158,15 @@ public sealed class PlayerStatPipeline
         v["Determination"] = l.Main; v["Defense"] = 0; v["MagicDefense"] = 0;
         var magical = MainOf.GetValueOrDefault(job) is "INT" or "MND";
         int wd = 0; var keyParts = new List<string> { job, level.ToString(), tribe.ToString() };
+        if (sync != null) keyParts.Add($"item-sync-{sync.Limit}");
         foreach (var (row, hq) in gear)
         {
             keyParts.Add($"{row.Id}{(hq ? "h" : "")}");
+            if (sync != null && row.ItemLevel > sync.Limit)
+            {
+                wd = Math.Max(wd, ApplySyncedItem(sync, row, hq, magical, v));
+                continue;
+            }
             v["Defense"] += row.DefPhys; v["MagicDefense"] += row.DefMag;
             if (row.Slots.Contains(0)) wd = Math.Max(wd, magical ? row.Mag : row.Phys);
             foreach (var (prm, val) in row.Params) if (ParamName.TryGetValue(prm, out var n)) v[n] += val;
@@ -259,5 +269,9 @@ public sealed class RecommendedGear
     /// <summary>A companion's (or a matrix probe's) stats: the job's recommended set at its level, tribe 0 (no racial delta, INFERRED: the
     /// companions' race is presentation only).</summary>
     public PlayerStatsResult? Stats(PlayerStatPipeline pipeline, string job, int level, Func<int, ItemRow?> find, bool shopQuestOnly = false) =>
-        For(job, level, shopQuestOnly) is null ? null : pipeline.Compute(job, level, 0, Rows(job, level, find, shopQuestOnly));
+        Stats(pipeline, job, level, find, null, shopQuestOnly);
+
+    public PlayerStatsResult? Stats(PlayerStatPipeline pipeline, string job, int level, Func<int, ItemRow?> find,
+        ItemLevelSync? sync, bool shopQuestOnly = false) =>
+        For(job, level, shopQuestOnly) is null ? null : pipeline.Compute(job, level, 0, Rows(job, level, find, shopQuestOnly), null, sync);
 }

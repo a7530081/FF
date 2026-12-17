@@ -63,7 +63,9 @@ internal static class SaucerServiceHost
             r["balance"] = (long)view.Balance;
             r["gil"] = view.Gil;
             r["revision"] = view.Revision;
-            r["persisted"] = true;
+            // A balance read sees the live ledger even if a previous flush failed.
+            // Only a modifying call which returned from Flush certifies durability.
+            r["persisted"] = op != "mgp-sync";
             r["usedToday"] = view.UsedToday;
             r["unlocked"] = view.Unlocked;
             r["miniUnlocked"] = view.MiniUnlocked;
@@ -80,6 +82,7 @@ internal static class SaucerServiceHost
             return r;
         }
         catch (RuleException ex) { return Reply(ex.Code); }
-        catch (IOException) { return Reply("saucer-persistence-unconfirmed"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { return Reply("saucer-persistence-unconfirmed"); }
     }
 }

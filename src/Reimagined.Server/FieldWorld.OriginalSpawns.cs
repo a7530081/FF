@@ -62,6 +62,7 @@ public sealed partial class FieldTerritory
             }
         }
         var references=DutyHpReferences.Load(map,path,root,issues,reviewedLayout ? layoutHp : null);
+        bool ranged = Environment.GetEnvironmentVariable("OF_FIELD_ACTION_RANGE") == "1";
         foreach (var group in root.GetProperty("ambient").EnumerateArray())
         {
             var nameId = group.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32();
@@ -75,6 +76,12 @@ public sealed partial class FieldTerritory
                     if (row.GetProperty("distinctMaxHp").GetArrayLength() == 1 && row.GetProperty("maxMaxHp").GetInt32() > 0)
                         observedHp[row.GetProperty("level").GetInt32()] = row.GetProperty("maxMaxHp").GetInt32();
             reviewed.TryGetValue(nameId, out var known);
+            bool ordinary = map.Kind == "field" || (map.Kind == "instance" &&
+                group.TryGetProperty("x_arr", out var extra) && extra.ValueKind == JsonValueKind.Object &&
+                extra.TryGetProperty("bnpcBaseSheet", out var sheet) && sheet.ValueKind == JsonValueKind.Object &&
+                sheet.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.Object &&
+                value.TryGetProperty("rank", out var grade) && grade.ValueKind == JsonValueKind.Number &&
+                grade.TryGetInt32(out var rankId) && rankId == 0);
             foreach (var point in group.GetProperty("points").EnumerateArray())
             {
                 var instance = point.GetProperty("instanceId").GetInt64();
@@ -147,7 +154,7 @@ public sealed partial class FieldTerritory
                         (hpV3 is not null ? FieldMonsterHpV3.DamageRule : $"{FieldMonsterRules.Rule} x {FieldMonsterRules.OriginalFrontDamageScale} ({FieldMonsterRules.OriginalFrontDamageRule})") + ".",
                         PursuitSpeed: FieldMonsterRules.ChaseSpeed, MeleeReach: FieldMonsterRules.MeleeReach, Level: hpV3 is not null ? level : 0);
                 // E25 original-front-monster-skills-v1: the placement's evidenced TC actions (BNpcName, per BNpcBase) replace the strike
-                if (known is null && skills?.Attacks(nameId, baseId) is { } kit)
+                if (known is null && skills?.Attacks(nameId, baseId, ranged && ordinary) is { } kit)
                     template = template with { Attacks = kit, SourceReference = template.SourceReference + $" Actions {MonsterSkillTable.Rule}: " +
                         string.Join(",", kit.Select(k => k.ActionId)) + "." };
                 spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),

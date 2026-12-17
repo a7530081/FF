@@ -34,6 +34,7 @@ public sealed class DutyDifficultyHost
             return string.IsNullOrWhiteSpace(id) ? null : runs.ReadDutyDifficulty(owner, id);
         }
         host.EquipmentRefusal = _ => "duty-eligibility-unavailable";
+        host.EquipmentSyncLimit = null;
         try
         {
             var allowed = DutyDifficultyCatalog.Admission(dutyDir, host.Catalog).Duties;
@@ -44,6 +45,11 @@ public sealed class DutyDifficultyHost
                 if (definition.ItemLevelRequired == 0) return null;
                 return definition.EquipmentRefusal(Read()?.ItemLevel);
             };
+            // The rules host only validates the tier. Creating and applying its stat
+            // ceilings belongs to the combat world and must not affect admission.
+            if (Environment.GetEnvironmentVariable("OF_DUTY_ITEM_SYNC") == "1")
+                host.EquipmentSyncLimit = duty =>
+                    allowed.TryGetValue(duty.Cfc, out var d) && d.Matches(duty) ? d.ItemLevelSync : 0;
             if (allowed.Count != host.Catalog.Duties.Count)
                 say($"Duty admission: {allowed.Count}/{host.Catalog.Duties.Count} definitions validated");
         }

@@ -50,6 +50,21 @@ internal static class LocalIntegrationCheck
             if ((bool?)index["accepted"] == true && !JsonNode.DeepEquals(snapshot, index["attached"]))
                 throw new InvalidDataException("Index did not reflect the mounted services.");
             Query("invalid", "service-index", "status", new JsonObject { ["owner"] = "untrusted" });
+            var revision = host.IntegrationRevision;
+            var progress = Query("progress", "service-index", "progress");
+            var repeat = Query("progress-again", "service-index", "progress");
+            var injected = Query("progress-player", "service-index", "progress", new JsonObject { ["character"] = "untrusted" });
+            if (revision != host.IntegrationRevision || (bool?)injected["accepted"] != false ||
+                injected.ContainsKey("progress") || !JsonNode.DeepEquals(progress["progress"], repeat["progress"]))
+                throw new InvalidDataException("Progress must return stable counts with no writes.");
+            if ((bool?)progress["accepted"] == true)
+            {
+                var counts = progress["progress"]!.AsObject();
+                if (counts.Count != 10 || (int?)counts["jobs"] is not > 0 ||
+                    counts.Any(p => p.Value != null && (p.Value is not JsonValue v || !v.TryGetValue<int>(out var n) || n < 0)))
+                    throw new InvalidDataException("Unexpected progress shape.");
+                evidence["progress"]!["keys"] = new JsonArray(counts.Select(p => (JsonNode)JsonValue.Create(p.Key)!).ToArray());
+            }
             Query("estate", "estate-op", "status");
             Query("estate-refuse", "estate-op", "buy", new JsonObject { ["price"] = 0 });
             var first = Query("saucer", "saucer-op", "mgp-sync");
@@ -63,11 +78,31 @@ internal static class LocalIntegrationCheck
             host.Handle(new JsonObject { ["type"] = "ready" });
             host.Drain().ToArray();
             Query("weather", "weather-op", "status");
+            Query("remote-exchange", "saucer-op", "mgp.exchange", new JsonObject { ["quantity"] = 1, ["revision"] = 0 });
+            Query("remote-ticket", "saucer-op", "mini.open", new JsonObject { ["revision"] = 0 });
+            host.IntegrationCounters();
             Query("retainer", "retainer-op", "status");
             Query("fishing", "fishing-op", "sync");
             Query("fates", "fates-op", "status");
             Query("blue-book", "blue-book-op", "status");
             Query("appearance", "appearance-op", "status");
+            var story = Query("chapters", "chapters-op", "status");
+            var end = Query("chapter-last", "chapters-op", "check", new JsonObject { ["quest"] = 70907 });
+            Query("chapter-inject", "chapters-op", "check", new JsonObject { ["quest"] = 70907, ["completed"] = true });
+            Query("chapter-unknown", "chapters-op", "check", new JsonObject { ["quest"] = int.MaxValue });
+            Query("chapter-wrong-type", "chapters-op", "check", new JsonObject { ["quest"] = "70907" });
+            Query("chapter-player", "chapters-op", "status", new JsonObject { ["owner"] = "untrusted" });
+            if ((bool?)story["accepted"] == true)
+            {
+                var rows = (story["data"]?["chapters"] ?? story["data"]?["Chapters"])!.AsArray();
+                var row = end["data"]!;
+                if (rows.Count != 7 || (int?)story["total"] != 1035 ||
+                    ((int?)row["quest"] ?? (int?)row["Quest"]) != 70907 ||
+                    !JsonNode.DeepEquals(row["dutyReferences"] ?? row["DutyReferences"], new JsonArray(1028, 1061)) ||
+                    (bool?)end["accepted"] != true ||
+                    !JsonNode.DeepEquals(story["data"], Query("chapters-after", "chapters-op", "status")["data"]))
+                    throw new InvalidDataException("Chapter summary changed or lost its duty references.");
+            }
             foreach (var group in new[] { "extreme", "savage", "ultimate" })
                 Query(group, "duty-difficulty", "list", new JsonObject { ["limit"] = 1, ["difficulty"] = group });
             var difficulty = Query("difficulty", "duty-difficulty", "list", new JsonObject { ["limit"] = 1 });
@@ -90,6 +125,8 @@ internal static class LocalIntegrationCheck
             Console.WriteLine("SERVICE_REPORT " + JsonSerializer.Serialize(new
             {
                 attached = snapshot, requested = host.QuestTrialIds, checks = evidence,
+                chapterRegistered = (int?)story["registered"] ?? 0,
+                terrain398 = host.IntegrationTerrain398,
                 serviceProfile = LocalServiceProfile.Selected, battlefields = host.IntegrationFields(),
                 difficultyRows = (int?)difficulty["total"] ?? 0, expansionRows = (expansions["availability"] as JsonArray)?.Count ?? 0
             }));
@@ -106,8 +143,29 @@ internal static class LocalIntegrationCheck
 
 public sealed partial class Bridge
 {
-    // Only used by the synthetic host probe. Test actual field templates rather
-    // than inferring their presence from process flags or catalogue counts.
+    internal long IntegrationRevision => runs.Revision;
+    internal bool IntegrationTerrain398 => territories.Map(398) != null;
+
+    internal void IntegrationCounters()
+    {
+        if (saucer == null)
+        {
+            if (saucerCounters != null) throw new InvalidDataException("Unexpected counters");
+            return;
+        }
+        var desks = saucerCounters ?? throw new InvalidDataException("Missing counter placements");
+        foreach (var op in new[] { "mgp.exchange", "mini.open", "mini.reveal", "mini.settle" })
+        {
+            var (at, other) = op == "mgp.exchange" ? (desks.Exchange, desks.Lottery) : (desks.Lottery, desks.Exchange);
+            var y = System.Numerics.Vector3.UnitY;
+            if (!desks.Near(op, 144, at) || !desks.Near(op, 144, at + 3.99f * y) ||
+                desks.Near(op, 144, other) || desks.Near(op, 144, at + 4.01f * y) ||
+                desks.Near(op, 130, at) || desks.Near(op, 144, float.NaN * y))
+                throw new InvalidDataException("Counter distance or identity mismatch");
+        }
+    }
+
+    // Test materialized field templates independently of process flags.
     internal object[] IntegrationFields()
     {
         if (dutyHost == null) return [];

@@ -54,6 +54,7 @@ public sealed partial class CombatWorld
             foreach (var actor in actors.Values)
             {
                 if (actor.Health <= 0 || !(warning.Shape=="single" ? actor==targetAtImpact : InTelegraph(actor.Position,warning))) continue;
+                if (UsesFieldRange(enemy, attack) && !VisibleForFieldSkill(enemy.Position, actor.Position)) continue;
                 hitIds.Add(actor.Id);
                 var incoming = IncomingAttack(enemy, actor, attack, Tick, power);
                 var blocked = Math.Min(actor.Barrier, incoming);
@@ -152,7 +153,10 @@ public sealed partial class CombatWorld
         if(pursuing)
         {
             var distance=enemy.Position.Distance(target.Position)-enemy.Definition.MeleeReach;
-            if(distance>0.001)
+            // A ready, visible, in-range field skill does not require reaching
+            // melee first. While recovering, movement continues as before.
+            var canCast = enemy.NextAttackAt <= Tick && UsesFieldRange(enemy, attackDefinition);
+            if(distance>0.001 && !canCast)
             {
                 var step=Math.Min(distance,enemy.Definition.PursuitSpeed/TicksPerSecond);
                 if (catalog.RoleActionsLoaded) step = RoleActionPursuitStep(enemy, step);
@@ -193,6 +197,14 @@ public sealed partial class CombatWorld
     private long FirstSkillTick(EnemyAttackDefinition a) =>
         Tick + Seconds(a.FirstUseSeconds > 0 ? a.FirstUseSeconds : Math.Clamp(a.CooldownSeconds / 2, 4, 12));
 
+    private static bool UsesFieldRange(EnemyState enemy, EnemyAttackDefinition attack) =>
+        enemy.AttackOverride == null && !enemy.Definition.IsBoss && enemy.Definition.PursuitSpeed > 0 &&
+        attack.FieldStartRange is > 0 and <= 60 && attack.ActionId > 0 && !attack.IsAuto && !attack.RandomTarget;
+
+    private bool VisibleForFieldSkill(CombatPoint origin, CombatPoint target) =>
+        origin.IsFinite && target.IsFinite && Math.Abs(origin.Y - target.Y) <= 6 &&
+        geometry.HasLineOfSight(origin, target);
+
     private EnemyAttackDefinition? PickSkill(EnemyState enemy, IReadOnlyList<EnemyAttackDefinition> attacks, ActorState target)
     {
         if (enemy.SkillReadyAt.Count == 0)
@@ -203,7 +215,12 @@ public sealed partial class CombatWorld
         {
             if (a.IsAuto || a.HealthBelow > 0 && fraction > a.HealthBelow || enemy.SkillReadyAt.GetValueOrDefault(a.Id) > Tick) continue;
             if (a.AfterResolved is { } prerequisite && enemy.SkillReadyAt.GetValueOrDefault(prerequisite) != long.MaxValue) continue;
-            if (a.Shape == "single" && enemy.Position.Distance(target.Position) > a.Radius + enemy.Definition.MeleeReach + 0.5) continue;
+            if (UsesFieldRange(enemy, a))
+            {
+                if (enemy.NextAttackAt > Tick || enemy.Position.Distance(target.Position) > a.FieldStartRange ||
+                    !VisibleForFieldSkill(enemy.Position, target.Position)) continue;
+            }
+            else if (a.Shape == "single" && enemy.Position.Distance(target.Position) > a.Radius + enemy.Definition.MeleeReach + 0.5) continue;
             return a;
         }
         return attacks.FirstOrDefault(a => a.IsAuto);

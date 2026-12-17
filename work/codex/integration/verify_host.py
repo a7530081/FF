@@ -1,0 +1,281 @@
+"""Exercise only the in-process Bridge. Use a freshly built offline host from this project's suite."""
+from __future__ import annotations
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+SUITE = ROOT / "work/e27/suite"
+FRONT = ROOT / "work/original-client-run"
+sys.path[:0] = [str(ROOT / "tools/suite"), str(FRONT), str(Path(__file__).resolve().parent)]
+sys.path.insert(0, str(Path(__file__).resolve().parent / "arr-continuation"))
+import continuation
+import run
+import arr_profile
+import local_services
+import service_queries
+from dependencies.verify import ARTISAN_INTROS, ARTISAN_HANDINS
+
+DLL = "Reimagined.OriginalFront.dll"
+PRIMARY = SUITE / "integration-main/bin/Reimagined.OriginalFront/release" / DLL
+ALL = """SERVICE_INDEX DUTY DUTY_DIFFICULTY EXPANSION_DUTIES SCENES_NEW QUEST_VARS QUEST_ALLOW_HANDOVER CLASS_CHANGE SOUL_CRYSTALS DOH DOH_INTRO DOH_FIELD CRAFT GATHER REPAIR HOUSING ESTATE SAUCER SAUCER_GAMES SAUCER_CARDS E27_EXPANSION_NPCS E27_HW_398 ADAPT_MAIL ADAPT_MAIL_STORE STORE E27_MARKET TRIBE TREASURE_HUNT E27_CHOCOBO_COMPANION E27_HUNTS E27_LEVES E27_GC COLLECTIONS E27_EMOTES E27_ACHIEVEMENTS E27_RETAINERS E27_GLAMOUR E27_WEATHER_TIME E27_FISHING E27_FATES E27_BLUE_MAGE APPEARANCE CHAPTERS""".split()
+EXPANSION = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
+UNLOCK = (66235, 66957, 68553)
+OPTIONAL_PACKS = ("DRK", "MCH", "AST", "SGE-B", "VPR-B", "SAM", "GNB", "RPR", "DNC", "PCT")
+OPTIONAL = tuple(code.split("-")[0] for code in OPTIONAL_PACKS)
+SERVICES = """quests duty difficultyChecks expansionDutyChecks inventory classChange soulChange travel
+housing estate saucer crafting gathering repair mail store market tribes treasure companion""".split()
+REJECTIONS = {
+    "achievement-op": "unsupported-operation", "blue-book-op": "blue-book-operation-disabled",
+    "cards-op": "cards-unknown-operation", "collection-op": "unknown-operation",
+    "chapters-op": "chapters-operation",
+    "company-op": "company-invalid-operation-or-fields", "cosmetics-op": "cosmetics-message",
+    "fates-op": "fates-invalid", "fishing-op": "fishing-unknown-operation", "hunts-op": "hunts-operation",
+    "leves-op": "bad-op", "retainer-op": "retainer-request", "saucer-games-op": "unknown-operation",
+    "weather-op": "bad-message", "appearance-op": "appearance-unknown-operation",
+}
+CITIES = (*arr_profile.PROFILES, *continuation.CORE)
+STACKED = tuple("systems+" + name for name in CITIES if name.endswith(("-copperbell", "-coast")))
+DELIVERY = {"delivery-one": (65741,), "delivery-all": ARTISAN_HANDINS,
+            "delivery-invalid": (1,), "delivery-multistage": (66149,)}
+JOB_TRIALS = {"job-brd": (66622, 66623), "job-invalid": (66623,), "job-no-monsters": (66622,)}
+# zone, NPCs, requested ids, expected accepted ids. A bad selection disables
+# the complete request. A closed terrain overlay excludes only its own route.
+TERRAIN = {
+    "field-off": (0, 1, (67125, 67149), (67125,)),
+    "field-no-npcs": (1, 0, (67149,), ()),
+    "field-no-quest": (1, 1, (), ()),
+    "field-wrong-quest": (1, 1, (67125,), (67125,)),
+    "field-duplicate": (1, 1, (67149, 67149), ()),
+    "field-invalid": (1, 1, (67149, 99999), ()),
+    "field-authorized": (1, 1, (67149,), (67149,)),
+}
+NAMES = ("disabled", "combined", "systems", *CITIES, *STACKED, *DELIVERY, *JOB_TRIALS, *TERRAIN)
+
+
+def csv(ids):
+    return ",".join(map(str, ids))
+
+
+def settings(name):
+    if name == "disabled":
+        return {}
+    if name in TERRAIN:
+        terrain, npcs, requested, _ = TERRAIN[name]
+        return dict(OF_LOCAL_SERVICES="systems", OF_E27_HW_398=str(terrain), OF_E27_EXPANSION_NPCS=str(npcs),
+                    OF_EXPANSION_QUEST_TRIAL=csv(requested))
+    if name in JOB_TRIALS:
+        return dict(OF_LOCAL_SERVICES="systems", OF_JOB_EVENT_TRIAL=csv(JOB_TRIALS[name]),
+                    OF_QUEST_LOCK_INTERIM="0", OF_QUEST_EVENT_ENEMIES="0" if name == "job-no-monsters" else "1",
+                    OF_QUEST_EOBJ="1", OF_QUEST_EOBJ_SPAWN="1")
+    if name in DELIVERY:
+        return {local_services.SELECTOR: "systems", "OF_DOH_HANDIN": csv(DELIVERY[name])}
+    if name == "systems" or name in STACKED:
+        city = settings(name.split("+")[1]) if name in STACKED else {}
+        # Only pass the selector. Both processes must expand the same exact service list.
+        env = {**city, local_services.SELECTOR: "systems"}
+        if city:
+            profile = name.split("+")[1]
+            module = continuation if profile in continuation.PROFILES else arr_profile
+            module.validate({**env, **local_services.resolve(env)}, expected_profile=profile)
+        return env
+    if name == "combined":
+        return dict({f"OF_{flag}": "1" for flag in ALL}, OF_QUEST_LOCK_INTERIM="0", OF_OPTIONAL_JOBS=csv(OPTIONAL_PACKS),
+                    OF_EXPANSION_QUEST_TRIAL=csv(EXPANSION), OF_UNLOCK_ROUTE_TRIAL=csv(UNLOCK))
+    module = continuation if name in continuation.PROFILES else arr_profile
+    env = module.resolve({module.SELECTOR: name})
+    data = ROOT / "data/original-client"
+    module.validate(env, expected_profile=name, exists=lambda rel: (data / rel).is_file())
+    return env
+
+
+def validate(name, result):
+    state = result["attached"]
+    checks = result["checks"]
+    failures = []
+
+    def require(ok, label):
+        if not ok:
+            failures.append(label)
+
+    for key in ("invalid", "payment", "estate-refuse", "unknown-duty", "entry", "register",
+                "chapter-player", "chapter-inject", "chapter-unknown", "chapter-wrong-type"):
+        require(checks[key]["accepted"] is False, "unsafe acceptance " + key)
+    for key in ("quests", "inventory", "travel"):
+        require(state[key] is True, "missing " + key)
+    registered = set(state["registeredJobs"])
+    reviewed = {r["job"]: r for r in state["reviewedJobs"]}
+    require(not registered.intersection(OPTIONAL), "review jobs leaked into the live catalog")
+    require(len(registered) == 19, "unexpected battle job count")
+    require(set(reviewed) == (set(OPTIONAL) if name == "combined" else set()), "unexpected review jobs")
+    for job, row in reviewed.items():
+        require(row["reviewOnly"] and row["classJobId"] > 0 and row["questId"] > 0
+                and row["soulCrystalItemId"] > 0, "missing job evidence " + job)
+        if job in ("DRK", "MCH", "AST"):
+            require(row["requiredLevel"] == 50 and row["startingLevel"] == 30, "job level mixup " + job)
+    system_mode = name == "systems" or name in STACKED or name in DELIVERY or name in JOB_TRIALS or name in TERRAIN
+    expected_switches = list(local_services.SYSTEMS) if system_mode else []
+    require(result["serviceProfile"] == expected_switches, "service profile drift")
+    require(result["terrain398"] == (name in ("combined", "field-authorized")), "unrequested or missing field 398")
+    coast = name.split("+")[-1] in continuation.CORE
+    fields = {b["cfc"]: b for b in result["battlefields"]}
+    require(len(fields) == len(result["battlefields"]), "duplicate field")
+    if name == "disabled":
+        require(not fields, "unexpected duty maps")
+    else:
+        required_fields = {1, 2, 3, 4, 56} | ({6} if coast else set())
+        require(set(fields) == required_fields, "real field membership")
+        # Check the serialized, materialized templates. Flags alone do not verify a data file,
+        # the floor adjustment, original placement HP or an attached cast schedule.
+        expected = ({1: (72,57,1,10948), 2: (78,78,1,6329), 3: (66,53,2,10582),
+                     4: (100,3,0,5869), 56: (3,1,0,12800)} if system_mode else
+                    {1: (72,0,0,570), 2: (78,0,0,340), 3: (65,0,0,370),
+                     4: (100,0,0,5869), 56: (3,0,0,420)})
+        if coast:
+            expected[6] = (89,58,2,13204) if system_mode else (89,0,0,710)
+        for cfc, (placements, overrides, kits, hp) in expected.items():
+            field = fields.get(cfc, {})
+            require((field.get("placements"),field.get("hpOverrides"),field.get("castKits")) ==
+                    (placements, overrides, kits), "template drift " + str(cfc))
+            require(field.get("adjustedFloor") == (system_mode and cfc == 3), "arena floor " + str(cfc))
+            require([hp] == [f["hp"] for f in field.get("finals", ())], "unique final and health " + str(cfc))
+            if cfc in (6, 56):
+                site = 4126276 if cfc == 56 else 3632938
+                require([site] == [f["site"] for f in field.get("finals", ())], "alternate credited as final")
+    if name != "disabled":
+        require(state["dutyDefinitions"] == (7 if coast else 6), "unexpected duty registrations")
+    if name == "combined" or system_mode:
+        require(checks["chapters"]["total"] == 1035 and checks["chapter-last"]["accepted"] is True,
+                "chapter coverage")
+        require(checks["chapter-unknown"]["reason"] == "chapters-unknown" and
+                all(checks[key]["reason"] == "chapters-invalid"
+                    for key in ("chapter-player", "chapter-inject", "chapter-wrong-type")), "untrusted chapter input")
+        require(143 <= result["chapterRegistered"] <= state["questDefinitions"], "chapter registration counts")
+        require(all(checks[key]["reason"] == "saucer-counter-required" for key in ("remote-exchange", "remote-ticket")),
+                "remote saucer write did not stop at counter check")
+        require(set(service_queries._ACTIVITIES) == {r.removesuffix("-op") for r in state["activities"]},
+                "activity query topic drift")
+        require(all(type(state[k]) is bool for k in service_queries._MODULES), "service field type drift")
+        require(set(checks["progress"]["keys"]) == set(service_queries._PROGRESS) and
+                checks["progress-player"]["reason"] == "service-invalid-query", "invalid progress projection")
+        for topic, route in service_queries._ROUTES.items():
+            key = {"duties": "difficulty", "artisan": "actions", "activities": "index", "jobs": "index"}.get(topic, topic)
+            reply = checks[key]
+            require(reply["type"] == route.result and reply["op"] == route.op and reply["accepted"] is True,
+                    "front query mismatch " + topic)
+        for key in SERVICES:
+            require(state[key] is True, "service not mounted " + key)
+        for key in ("index", "estate", "saucer", "saucer-after", "actions", "difficulty", "expansions",
+                    "missing-field", "known-field"):
+            require(checks[key]["accepted"] is True, "rejected " + key)
+        require(state["artisanClasses"] == 11, "artisan classes")
+        for group, count in (("extreme", 41), ("savage", 60), ("ultimate", 6)):
+            q = checks[group]
+            require(q["accepted"] is True and q["total"] == count and q["op"] == "list",
+                    "duty filter error " + group)
+        require(checks["weather-before-ready"]["reason"] == "weather-zone-pending",
+                "weather visible before zone loading")
+        for key in ("company", "weather", "retainer", "fishing"):
+            require(checks[key]["accepted"] is True, "activity status rejected " + key)
+        require(result["difficultyRows"] == 252 and result["expansionRows"] == 72, "duty reference counts")
+        require(set(REJECTIONS) == set(state["activities"]), "optional routes")
+        for route in state["activities"]:
+            require(checks[route]["accepted"] is False and checks[route]["reason"] == REJECTIONS.get(route) and route in REJECTIONS,
+                    "operation check " + route)
+        extra = set(EXPANSION + UNLOCK) if name == "combined" else set()
+        if name in TERRAIN:
+            extra.update(TERRAIN[name][3])
+            require(result["chapterRegistered"] == 143 + len(extra), "chapter field registration")
+        if name == "combined":
+            require(result["chapterRegistered"] == 155, "combined chapter count")
+        if name == "job-brd":
+            extra.update(JOB_TRIALS[name])
+        if name in STACKED:
+            extra = set(map(int, settings(name)["OF_QUEST_TRIAL"].split(",")))
+            require(set(result["requested"]) == extra, "stacked city selection")
+        approved = set(DELIVERY[name]) if name in ("delivery-one", "delivery-all") else set()
+        trial_ids = set(state["trialIds"])
+        require(trial_ids == set(ARTISAN_INTROS) | extra | approved, "trial identity and admission")
+        require(state["artisanDelivery"] == bool(approved), "hand-in host mismatch")
+        require(state["questDefinitions"] == 189 + len(trial_ids), "unexpected loaded definitions")
+        if system_mode:
+            requested = set(TERRAIN[name][3]) if name in TERRAIN else set()
+            require(trial_ids.intersection(EXPANSION + UNLOCK) == requested, "trial leaked into service preset")
+    elif name == "disabled":
+        for key in ("duty", "difficultyChecks", "expansionDutyChecks", "estate", "saucer", "repair", "gathering", "crafting", "soulChange", "store", "market", "mail"):
+            require(state[key] is False, "default service unexpectedly live " + key)
+        require(not state["trialIds"] and not state["activities"] and not state["artisanClasses"]
+                and not state["artisanDelivery"], "default trials")
+        for key in ("index", "progress", "estate", "saucer", "actions", "difficulty", "expansions",
+                    "company", "weather", "retainer", "fishing", "extreme", "savage", "ultimate", "fates", "blue-book", "appearance", "chapters"):
+            require(checks[key]["accepted"] is False, "enabled off " + key)
+    else:
+        expected = set(map(int, settings(name)["OF_QUEST_TRIAL"].split(",")))
+        require(set(result["requested"]) == expected, "profile parser")
+        require(state["duty"] is True, "no duty route")
+        require(set(state["activities"]) == ({"company-op"} if coast else set()), "unrequested optional systems")
+        require(set(state["trialIds"]) <= expected, "unexpected trial ids")
+        # Unknown data or missing prerequisites cannot silently make a shorter profile pass.
+        require(expected <= set(state["trialIds"]), "missing trials " + csv(sorted(expected - set(state["trialIds"]))))
+    return failures
+
+
+def probe(name, host, work):
+    log = work / (name + ".log")
+    env = run.base_env()
+    env.update(settings(name), OF_PARALLEL_WALK_GRAPH="1", DOTNET_DbgEnableMiniDump="0",
+               DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true", TMP=str(work), TEMP=str(work))
+    # A second safety argument makes an older host run its own self-test, never its server loop.
+    cmd = [run.DOTNET, str(host), "--project-root", str(ROOT), "--integration-check", "--self-test"]
+    with log.open("wb") as fp:
+        proc = subprocess.run(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                              stdout=fp, stderr=subprocess.STDOUT, timeout=270)
+    lines = log.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    rows = [json.loads(line[15:]) for line in lines if line.startswith("SERVICE_REPORT ")]
+    if proc.returncode != 0 or len(rows) != 1:
+        return {"name": name, "errors": ["Missing report or failure " + str(proc.returncode)]}
+    row = rows[0]
+    return {"name": name, "errors": validate(name, row), **row}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--host", type=Path, default=PRIMARY)
+    parser.add_argument("--only", choices=NAMES, action="append")
+    parser.add_argument("--workers", choices=(1, 2, 3), type=int, default=2)
+    args = parser.parse_args()
+    host = args.host.resolve(strict=True)
+    if host.name != DLL or not host.is_relative_to(SUITE.resolve()):
+        parser.error("Use the project suite host")
+    base = SUITE / "results"
+    base.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(dir=base, prefix="services-"))
+    print(work.relative_to(ROOT), flush=True)
+    modules = sorted(host.parent.glob("Reimagined.*.dll"))
+
+    def hashes():
+        return {m.name: hashlib.sha256(m.read_bytes()).hexdigest() for m in modules}
+    start = hashes()
+    names = list(dict.fromkeys(args.only or NAMES))
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        rows = list(pool.map(lambda name: probe(name, host, work), names))
+    if start != hashes():
+        raise SystemExit("Host changed during verification")
+    for r in rows:
+        print(r["name"], r["errors"] or "PASS", r.get("attached", {}).get("questDefinitions"),
+              "quests", r.get("attached", {}).get("dutyDefinitions"), "duties")
+    out = {"modules": start, "scenarios": rows}
+    (work / "checks.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    failures = sum(bool(r["errors"]) for r in rows)
+    print("SERVICE CHECKS %d/%d" % (len(rows)-failures, len(rows)))
+    return int(failures != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

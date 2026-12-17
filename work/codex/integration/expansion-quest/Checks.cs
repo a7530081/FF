@@ -16,15 +16,24 @@ catch (Exception ex)
 
 static int RunChecks()
 {
-    const string all = "67125,67127,67132,67136,67178,67778,67891,69546,69549,69550,70062";
+    const string all = "67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,70062";
     var root = Path.GetFullPath(Environment.CurrentDirectory);
     var data = Path.Combine(root,"data","original-client");
     var original = QuestCatalog.Load(Path.Combine(data,"quests","playable.json"));
     var items = ItemCatalog.Load(Path.Combine(data,"items","items.json"));
+    Environment.SetEnvironmentVariable("OF_E27_HW_398",null);
     Environment.SetEnvironmentVariable("OF_E27_EXPANSION_NPCS",null);
     var legacy=ExpansionQuestTrials.Load(original,root,all,true,_=>true,items,_=>{});
     var gated=ExpansionQuestTrials.Load(original,root,"67125,67127,67132,67778",true,_=>true,items,_=>{});
+    Environment.SetEnvironmentVariable("OF_E27_HW_398","1");
+    var noNpc=ExpansionQuestTrials.Load(original,root,"67149",true,_=>throw new Exception("map was read too early"),items,_=>{});
     Environment.SetEnvironmentVariable("OF_E27_EXPANSION_NPCS","1");
+    Environment.SetEnvironmentVariable("OF_E27_HW_398",null);
+    var noTerrain=ExpansionQuestTrials.Load(original,root,all,true,z=>z!=398 || UnexpectedMap(),items,_=>{});
+    static bool UnexpectedMap()=>throw new Exception("disabled terrain should not be consulted");
+    var noIo=ExpansionQuestTrials.Load(original,"not-a-project","67149",true,_=>UnexpectedMap(),items,_=>{});
+    Environment.SetEnvironmentVariable("OF_E27_HW_398","1");
+    var no398=ExpansionQuestTrials.Load(original,root,all,true,z=>z!=398,items,_=>{});
     var trials = ExpansionQuestTrials.Load(original,root,all,true,_=>true,items,Console.WriteLine);
     int checks = 0;
     void Check(bool ok,string detail)
@@ -35,8 +44,19 @@ static int RunChecks()
     Check(legacy.Routes.Keys.Order().SequenceEqual([67136,67178,67891,69546,69549,69550,70062]),
         "NPCs off must leave only the original seven trials");
     Check(gated.Routes.Count==0 && ReferenceEquals(gated.Catalog,original),"gated NPC selection must fail closed");
-    Check(trials.Routes.Count==11,"expected all eleven reviewed routes");
-    int[] ids = [67125,67127,67132,67136,67178,67778,67891,69546,69549,69550,70062];
+    Check(trials.Routes.Count==12,"expected all twelve reviewed routes");
+    int[] ids = [67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,70062];
+    Check(ReferenceEquals(noNpc.Catalog,original) && ReferenceEquals(noIo.Catalog,original),
+        "398 needs both opt-ins, even when explicitly selected");
+    Check(noTerrain.Routes.Keys.Order().SequenceEqual(ids.Where(i=>i!=67149)) &&
+        no398.Routes.Keys.Order().SequenceEqual(ids.Where(i=>i!=67149)),
+        "missing terrain or disabled trial isolates 67149 only");
+    var others=ExpansionQuestTrials.Load(original,root,"67136",true,z=>z!=398 || UnexpectedMap(),items,_=>{});
+    Check(others.Routes.Keys.SequenceEqual([67136]),"no implicit 67149 or unused map I/O");
+    var prizeMissing=new ItemCatalog(items.Rows.Values.Where(i=>i.Id!=11079),new Dictionary<int,string[]>(),
+        new Dictionary<string,int>());
+    Check(ExpansionQuestTrials.Load(original,root,"67149",true,_=>true,prizeMissing,_=>{}).Routes.Count==0,
+        "one absent HQ choice blocks the route");
     Check(original.Quests.Count+ids.Length==trials.Catalog.Quests.Count && ids.All(id=>original.Find(id)==null),
         "catalog extension must leave original unchanged");
     Check(ReferenceEquals(original.Battles,trials.Catalog.Battles) &&
@@ -48,9 +68,14 @@ static int RunChecks()
         (original.QuestExp.QuestExpModifier,trials.Catalog.QuestExp.QuestExpModifier) })
         Check(a.SequenceEqual(b.Take(60)) && b.Length==100,"preserved EXP rows");
 
+    Check(ExpansionQuestTrials.RequestsTerrain398(all) && ExpansionQuestTrials.RequestsTerrain398(" 67149 ") &&
+        ExpansionQuestTrials.RequestsTerrain398("67178 , 67149,67136") && !ExpansionQuestTrials.RequestsTerrain398("67136,67178"),
+        "398 selection accepts only an explicitly included route");
     foreach (var bad in new string?[] { null,""," ","all","*","67116","67117","67118","67119","67136,",
-                "67136,67136","067136","67136,unknown","67136,70061","上線","-67136","67136/67178" })
+                "67136,67136","067136","67136,unknown","67136,70061","上線","-67136","67136/67178",
+                "67149,",",67149","67149,67149","67149, 67149","67149,77777","67149,67119","67149, 67125,67125","067149","６７１４９" })
     {
+        Check(!ExpansionQuestTrials.RequestsTerrain398(bad),"invalid terrain selection "+bad);
         var disabled = ExpansionQuestTrials.Load(original,root,bad,true,
             _=>throw new Exception("unrequested map access"),items,_=>{});
         Check(ReferenceEquals(original,disabled.Catalog) && disabled.Routes.Count==0,"invalid selection "+bad);
@@ -197,6 +222,15 @@ static int RunChecks()
         Stage($"data/original-client/quests/e28-xdef-{lane}/scenes/{id}.json");
         Stage($"data/story/msq/quests/{id}.json");
     }
+    foreach (var source in new[]{"original-client/quests/e28-xdef-hw-1/67149.json",
+        "original-client/quests/e28-xdef-hw-1/scenes/67149.json","story/msq/quests/67149.json",
+        "original-client/npcs/398.json"}) Stage("data/"+source);
+    bool Staged398()=>ExpansionQuestTrials.Load(original,staging,"67149",true,_=>true,items,_=>{}).Routes.Count==1;
+    Check(!Staged398(),"398 route requires its native scene actors");
+    var script=Stage("data/story/scenes/67149.json");
+    Check(Staged398(),"398 route requires all three actor matches");
+    File.AppendAllText(script," ");
+    Check(!Staged398(),"398 route must reject a modified scene script");
     Stage("data/original-client/npcs/156.json");
     Stage("data/original-client/npcs/418.json");
     int[] Selected()=>ExpansionQuestTrials.Load(original,staging,"67136,67178",true,_=>true,items,_=>{}).Routes.Keys.Order().ToArray();
@@ -323,10 +357,10 @@ static int RunChecks()
             }
         }
     }
-    Check(sites==33 && plans.Values.SelectMany(r=>r.Sites).Sum(s=>s.Scenes.Length)==45,
-        "33 controlled steps and 45 scene callbacks");
-    Check(plans.Values.SelectMany(r=>r.Sites).Select(s=>s.Territory).Distinct().Count()==13,
-        "13 reviewed territory mappings");
+    Check(sites==36 && plans.Values.SelectMany(r=>r.Sites).Sum(s=>s.Scenes.Length)==49,
+        "36 controlled steps and 49 scene callbacks");
+    Check(plans.Values.SelectMany(r=>r.Sites).Select(s=>s.Territory).Distinct().Count()==14,
+        "14 reviewed territory mappings");
     Console.WriteLine($"PASS {ids.Length} trial routes, {sites} host operations, {checks} checks.");
     return 0;
 }

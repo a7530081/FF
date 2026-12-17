@@ -1,9 +1,9 @@
 [CmdletBinding()]
-param([ValidateRange(1, 20)] [int] $Repeat = 1)
+param([ValidateRange(1, 20)] [int] $Repeat = 1, [switch] $WriterFault)
 $ErrorActionPreference = 'Stop'
 $here = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $tool = Join-Path $here 'work/engine_route/dotnet/dotnet.exe'
-$out = Join-Path $PSScriptRoot '.scratch'
+$out = Join-Path $here 'work/e27/suite/saucer-checks'
 $settings = @{
     DOTNET_CLI_HOME = Join-Path $out 'dotnet-home'
     DOTNET_CLI_TELEMETRY_OPTOUT = '1'
@@ -23,8 +23,10 @@ try {
     }
     & $tool build (Join-Path $PSScriptRoot 'SaucerSmoke.csproj') --source (Join-Path $here 'work/engine_route/nuget') --disable-build-servers --artifacts-path $out -p:UseSharedCompilation=false -p:NuGetAudit=false -m:1 --nologo --verbosity quiet
     if ($LASTEXITCODE -ne 0) { throw 'Saucer offline build failed' }
+    $options = @()
+    if ($WriterFault) { $options += '--writer-fault' }
     for ($i = 0; $i -lt $Repeat; ++$i) {
-        & $tool (Join-Path $out 'bin/SaucerSmoke/debug/SaucerSmoke.dll') $here (Join-Path $out 'replays')
+        & $tool (Join-Path $out 'bin/SaucerSmoke/debug/SaucerSmoke.dll') $here (Join-Path $out 'replays') @options
         if ($LASTEXITCODE -ne 0) { throw 'Saucer offline replay failed' }
     }
 }

@@ -64,7 +64,7 @@ public sealed class TerritoryMap
 /// Markers are read at startup; collision packs load on first use (lazy, measured: all 32 packs eagerly = 1.1 s and
 /// 1.65 GB working set). Toto-Rak 1039 (f1r1) collision stays bound for combat.
 /// </summary>
-public sealed class TerritoryCatalog
+public sealed partial class TerritoryCatalog
 {
     public static CombatSceneBinding TotoRak => Reimagined.Combat.CombatScenes.TotoRak;
     public const float CombatGraphRadius = Reimagined.Combat.CombatScenes.GraphRadius;
@@ -152,6 +152,9 @@ public sealed class TerritoryCatalog
                 catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
                 { catalog.Issues.Add($"{id} {bg}: scene markers unreadable ({error.Message}); not served"); }
             }
+            // The old main index predates a single reviewed cache. Validate that
+            // entry and its paired return in isolation. Never import a whole lane.
+            catalog.TryReviewedField398(entries);
             // A baked pack the index does not know (stale index): reported, not served.
             var known = entries.EnumerateObject().Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
             if (Directory.Exists(root))

@@ -1,6 +1,6 @@
 # Isolated offline build. The executable calls Bridge.Load/Handle directly.
-param([switch]$Combat,[switch]$Adjusted,[switch]$Equipment)
-if (($Combat -and $Adjusted) -or ($Equipment -and ($Adjusted -or $Combat))) {throw 'Choose one mode'}
+param([switch]$Combat,[switch]$Adjusted,[switch]$Equipment,[switch]$Synced)
+if ((@($Combat,$Adjusted,$Equipment,$Synced) | Where-Object {$_}).Count -gt 1) {throw 'Choose one mode'}
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
 $net = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
@@ -26,7 +26,7 @@ try {
     & $net build $proj -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -v:q -m:2
     if ($LASTEXITCODE) {throw 'Duty availability build failed'}
     $dll = Join-Path $out 'bin/DutyAvailability.Checks/release/DutyAvailability.Checks.dll'
-    if ($Combat) {& $net $dll --combat} elseif ($Adjusted) {& $net $dll --adjusted} elseif ($Equipment) {& $net $dll --equipment} else {& $net $dll}
+    if ($Combat) {& $net $dll --combat} elseif ($Adjusted) {& $net $dll --adjusted} elseif ($Equipment) {& $net $dll --equipment} elseif ($Synced) {& $net $dll --synced} else {& $net $dll}
     if ($LASTEXITCODE) {throw 'Duty availability validation failed'}
 } finally {
     Pop-Location

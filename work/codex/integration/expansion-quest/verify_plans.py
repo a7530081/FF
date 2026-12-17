@@ -6,7 +6,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 DATA = ROOT / "data"
 QUESTS = DATA / "original-client" / "quests"
-LANES = {67125: "hw-1", 67127: "hw-1", 67132: "hw-1", 67136: "hw-1", 67178: "hw-2",
+LANES = {67125: "hw-1", 67127: "hw-1", 67132: "hw-1", 67136: "hw-1", 67149: "hw-1",
+         67178: "hw-2",
          67778: "hw-4", 67891: "hw-4", 69546: "shb-4", 69549: "shb-4", 69550: "shb-4",
          70062: "ew-3"}
 
@@ -64,6 +65,19 @@ def candidate(q, lane):
         plan = action["playPlan"]
         ordered = [p["scene"] for p in plan]
         assert ordered == [p["scene"] for p in check["scenes"]]
+        if q==67149:
+            assert zone==398 and x["requirements"]["previous"]==[67148]
+            assert x["level"]==52 and link["role"]=={"accept":"issuer","talk":"involved","report":"target"}[s["type"]]
+            assert ordered=={0:[0,1],1:[4],255:[8]}[s["seq"]]
+            native=read(DATA / "story/scenes/67149.json")
+            assert native["questId"]==q and native["nativeId"]==x["nativeId"]
+            assert native["defines"][check["actor"]["define"]]["value"]==npc
+            assert check["actor"]["listenerKind"]==("offer" if index==0 else "npc")
+            assert all(sum(a["scene"]==n for a in native["scenes"])==1 for n in ordered)
+            prizes=source["rewards"]
+            assert prizes["expFactor"]==400 and prizes["gil"]==473 and not prizes["items"]
+            assert [p["itemId"] for p in prizes["optionalItems"]]==[10983,11007,11031,11055,11079]
+            assert all(p["hq"] and p["count"]==1 for p in prizes["optionalItems"])
         if (q,s["seq"])==(67778,2):
             clip, = check["scenes"]
             assert ordered==[4] and clip["role"]=="cutscene" and clip["isCutscene"]

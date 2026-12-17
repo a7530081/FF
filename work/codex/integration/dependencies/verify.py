@@ -1,0 +1,580 @@
+"""Offline identity check for selected external inputs. No imported game modules or writes."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+
+
+ROOT = Path(__file__).absolute().parents[4]
+LEGACY = "integration-external-v1"
+V2 = "integration-external-v2"
+V3 = "integration-external-v3"
+PROFILE = "integration-external-v4"
+PROFILES = (PROFILE, V3, V2, LEGACY)
+FILE_LIMIT = 32 * 1024 * 1024
+TOTAL_LIMIT = 160 * 1024 * 1024
+INDEX_LIMIT = 1024 * 1024
+
+
+# Keep this allowlist independent of the inputs. Never interpret a filename from
+# a plan, a manifest, a candidate ID or stdin as a local path.
+CLIENT = "data/original-client"
+JOBS = "data/jobs"
+FRONT = "work/original-client-run"
+INTEGRATION = "work/codex/integration"
+CONTINUATION = f"{INTEGRATION}/arr-continuation/continuation.py"
+CHAIN = "data/story/msq/chain.json"
+# Fixed union of the 30 profiles, including each possible company route.
+# Existing ARR_TRIALS covers the first 37 trial definitions and scene maps.
+COAST_TRIALS = (
+    66154, 66156, 66157, 66158, 66110, 65879, 66047, 66216, 66217, 66218,
+    66246, 66251, 69394, 66255, 66260, 66274, 69398, 66050, 66280, 66282,
+    66292, 66311, 66314, 66318, 69399, 66322, 66323, 66335, 66336, 66337, 66345, 66346,
+)
+COAST_FALLBACK = (66336, 66345, 66346)
+COAST_BASE = (
+    65564, 65575, 65621, 65644, 65659, 65660, 65712, 65737, 65808, 65839, 65864, 65865,
+    65866, 65868, 65869, 65870, 65912, 65916, 65920, 65933, 65942, 65948, 65982, 65984,
+    65998, 65999, 66001, 66004, 66045, 66046, 66049, 66052, 66079, 66086, 66104, 66105,
+    66106, 66130, 66131, 66155, 66159, 66164, 66177, 66209, 66210, 66212, 66214, 66219,
+    66220, 66221, 66225, 66226, 66245, 66261, 66273, 66279, 66283, 66284, 66293, 66297,
+    66298, 66299, 66301, 66310, 66312, 66313, 66319, 69388, 69390, 69392, 69393, 69395,
+    69396, 69397, 69400,
+)
+COAST_DUTIES = ((4, 1036), (2, 1037), (3, 1038), (56, 1045), (1, 1039), (6, 1040))
+ARR_TRIALS = (
+    66207, 65843, 65856, 66039, 69389, 65872, 66087, 66088, 66064,
+    65981, 65711, 69391, 65665, 65913, 65915, 65917, 65923, 65697, 65983, 65985, 66043,
+    65643, 65645, 66002, 66003, 66005, 65938, 65939, 65951, 65949, 65950, 66080, 66081, 66082,
+    65781, 66213, 66196,
+)
+# QuestTrial.Resolve and quest_trial.load use other files for these IDs.
+ARR_SPECIAL = (65981, 65665, 65917, 65923, 65697, 65983, 65645)
+TRIAL_SCENES = (
+    65843, 65856, 66039, 66087, 66064, 65711, 66043, 65643, 66002, 66005,
+    65939, 65950, 66080, 66081, 66082, 65781, 66213, 66196,
+)
+ARR_LATE = (
+    66514, 66516, 66517, 66518, 66519, 66520, 66522, 66537, 66538, 69407,
+    66540, 66541, 66057, 66058, 70057, 66573, 69408, 69409, 70058,
+)
+LATE_OVERRIDES = (66519, 66540, 66541, 66057, 66058, 69408)
+V1_TRIALS = (
+    ("e28-xdef-hw-1", 67136), ("e28-xdef-hw-2", 67178), ("e28-xdef-hw-4", 67891),
+    ("e28-xdef-shb-4", 69546), ("e28-xdef-shb-4", 69549), ("e28-xdef-shb-4", 69550),
+    ("e28-xdef-ew-3", 70062),
+)
+PLACEMENT_TRIALS = (
+    ("e28-xdef-hw-1", 67125), ("e28-xdef-hw-1", 67127), ("e28-xdef-hw-1", 67132),
+    ("e28-xdef-hw-4", 67778),
+)
+TERRAIN_TRIALS = (("e28-xdef-hw-1", 67149),)
+EXPANSION_TRIALS = (*V1_TRIALS, *PLACEMENT_TRIALS, *TERRAIN_TRIALS)
+UNLOCK_TRIALS = (("e27-side-north", 66957), ("e27-side-thanalan", 68553), ("e27-side-thanalan", 66235))
+ARTISAN_INTROS = (
+    65720, 65674, 65721, 65827, 65722, 65809, 65723, 66144, 65724, 65641, 65725,
+    66070, 65726, 66111, 65727, 65807, 65728, 66133, 65729, 65539, 66670, 66643,
+)
+# Single exchanges only. The separate multi-stage 66149 is not selected.
+ARTISAN_HANDINS = (
+    65741, 65675, 65676, 65828, 65829, 65830, 65810, 65811, 65812, 66146, 66147,
+    65745, 65642, 65671, 66071, 66123, 66125, 66113, 66114, 66116, 65790, 65791,
+    65793, 66135, 66136, 66138, 65744, 65540, 65541, 66644, 66645, 66646,
+)
+DUTIES = (1, 2, 3, 4, 6, 8, 11, 15, 16, 27, 32, 56, 57, 58, 59, 60, 61, 66, 72, 77, 79, 84, 830)
+EXPANSION_DUTIES = {
+    "hw": (31, 34, 37, 38, 39, 90, 171, 182, 219),
+    "sb": (238, 239, 240, 241, 242, 247, 279, 537),
+    "shb": (649, 651, 652, 656, 657, 676, 692, 714, 737, 746, 777),
+    "ew": (786, 787, 789, 790, 792, 796, 802, 822, 823, 844, 869, 870, 886, 896, 949, 964),
+    "dt": (824, 825, 826, 827, 829, 832, 1008, 1027, 1028, 1030, 1061),
+}
+BATTLES = (11, 12, 13, 14, 24, 35, 36, 38, 39, 44, 45, 46, 47, 48, 57, 58, 60, 61, 62, 63, 64, 65, 86, 5061)
+NPC_ZONES = (
+    128, 129, 130, 131, 132, 133, 135, 140, 144, 145, 152, 156, 198, 351, 418,
+    419, 478, 628, 635, 759, 819, 820, 962, 963, 1053,
+)
+ROLES = "acn arc blm brd cnj drg gla lnc mnk mrd nin pgl pld rog sch smn thm war whm".split()
+ACTION_JOBS = ROLES + "ast blu dnc drk gnb mch pct rdm rpr sam sge vpr".split()
+V2_JOBS = {
+    "DRK": ("catalog", "curated", "kit", "strategy", "spec-rotation"),
+    "MCH": ("mch-catalog", "mch.curated", "mch.kit", "mch.strategy", "mch.spec-rotation"),
+    "AST": ("astrologian", "ast", "ast.kit", "strategy", "ast.spec"),
+    "SGE": ("sge-catalog", "curated/sge", "curated/sge.kit", "strategies/sge", "spec-rotations/sge"),
+    "VPR": ("vpr-starter.tierA", "curated.vpr", "curated.vpr.kit", "strategies.vpr", "spec-rotations.vpr"),
+}
+OPTIONAL_JOBS = {
+    **V2_JOBS,
+    "SGE-B": tuple(f"tier-b/{stem}" for stem in V2_JOBS["SGE"]),
+    "VPR-B": ("vpr-starter.tierB", *V2_JOBS["VPR"][1:]),
+    "SAM": ("catalog.sam", "curated/sam", "curated/sam.kit", "strategies/sam", "spec-rotations/sam"),
+    "GNB": ("gnb-catalog", "curated/gnb", "curated/gnb.kit", "strategies/gnb", "spec-rotations/gnb"),
+    "RPR": ("rpr-kit", "curated/rpr", "curated/rpr.kit", "strategies/rpr", "spec-rotations/rpr"),
+    "DNC": ("dnc-catalog", "curated/dnc", "curated/dnc.kit", "strategies/dnc", "spec-rotations/dnc"),
+    "PCT": ("pct-catalog", "pct.curated", "pct.kit", "pct.strategy", "pct.spec-rotation"),
+}
+# Non-client, non-job inputs have exact names. No other files under these
+# directories can become dependencies through a profile, environment or argument.
+HOST_TABLES = (
+    "config/dungeons/totorak-study.json", "config/dungeons/windcut-quarry.json",
+    "config/dungeons/eight-party-drill.json", "config/job-trials.json", "config/story/battle-routes.json",
+    "config/travel/field-hunts.json", "config/travel/fields.json", "config/travel/mounts.json",
+    "config/travel/flight.json", "data/territories/served-index.json", "data/territories/travel-index.json",
+    "data/territories/geometry-gate.json", "data/territories/npcs/station-proposals.json",
+)
+SAUCER_TABLES = (
+    "tools/gold_saucer/catalog.json",
+    "work/codex/systems/gold-saucer/round25-challenge/verified.json",
+)
+
+
+def table(profile=PROFILE):
+    if profile not in PROFILES:
+        raise CheckError("Unknown input profile")
+
+    def paths(base, stems):
+        return [f"{base}/{stem}.json" for stem in stems]
+
+    def client(stems):
+        return paths(CLIENT, stems.split())
+
+    def trials(entries, source):
+        return [name for lane, qid in entries for name in (
+            f"{CLIENT}/quests/{lane}/{qid}.json", f"{CLIENT}/quests/{lane}/scenes/{qid}.json",
+            f"data/story/{source}/{qid}.json",
+        )]
+
+    groups = {
+        "bridge": [f"{FRONT}/{name}.py" for name in (
+            "arr_profile", "intro_tour", "quest_trial", "expansion_quests", "unlock_routes", "event_flow",
+            "scene_flow", "bridge_front", "adapt_mail", "store_flow", "store_web", "inventory_flow",
+            "e27_gold_saucer_front", "e27_housing_front", "e27_glamour_wire", "e27_teleport_wire",
+            "e27_repair_materia_front", "e27_gathering_wire", "e27_crafting_flow", "e27_emotes_gate",
+            "e27_loot_coffers_front", "e27_mounts_minions_front", "e27_treasure_hunt_front",
+            "e27_beast_tribes_front", "e27_weather_time_duty", "travel_flow", "station_flow",
+            "duty_flow", "range_flow", "weather_front", "e27_adapt_market_flow",
+        )],
+        "common": client("""
+            level-health thm-progression
+            items/items items/loot items/shops items/item-actions items/item-food items/stat-caps
+            store/catalogue store/unlock-items e27-adapt-market/market-items
+            quests/playable quests/quest-exp quests/quest-vars quests/range-triggers quests/scene-flags
+            quests/trade-multi quests/station-trial quests/intro-tour quest-battles/instance-bindings
+            travel/zone-lines travel/territories travel/aetherytes travel/warps travel/mounts travel/room-warps
+            travel/flight-e17 travel/unlock-gates mounts/mount-actions
+        """),
+        "activities": [f"{INTEGRATION}/estate/catalog.json"] + client("""
+            e27-sys-achievements/achievements e27-sys-beast-tribes/beast-tribes
+            e27-sys-chocobo-companion/companion-rules e27-sys-collections/sightseeing
+            e27-sys-emotes/emotes e27-sys-grand-company/register e27-sys-grand-company/gc-shop
+            e27-open-grand-company/gc-table e27-sys-hunts/hunts-table e27-open-hunting-log/hunting-log
+            e27-sys-leves/leve-journal e27-open-levequest/levemete-table e27-sys-retainers/ventures
+            e27-sys-treasure-hunt/treasure-g1 e27-open-glamour/glamour-dossier
+            e27-sys-glamour/glamour-items e27-open-dye/dye-table
+            e27-open-materia/item-materia-slots e27-open-materia/materia-table
+            systems/doh-stage1/stage1 systems/crafting/recipes.sample systems/gathering/points
+            e27-sys-fishing/spots e27-sys-fishing/register quests/e27-doh-FSH/fsh-data weather/weather-rates
+        """),
+        "artisan-intros": [f"{INTEGRATION}/artisan-front/plans.json"] +
+                          paths("data/story/scenes", ARTISAN_INTROS),
+        "npcs": paths(f"{CLIENT}/npcs", NPC_ZONES),
+        "arr": paths(f"{CLIENT}/quests/trial", (n for n in ARR_TRIALS if n not in ARR_SPECIAL)) +
+               paths(f"{CLIENT}/quests/scenes", ARR_TRIALS) +
+               paths(f"{CLIENT}/quests/trial/scenes", TRIAL_SCENES) +
+               client("""
+                   quests/e27-gap-data-2/65645 quests/e27-gap-cap-2/65917 quests/e27-gap-cap-2/65983
+                   quests/e27-gap-cap-3/65923 quests/e27-gap-order-4/65665
+                   quests/e27-gap-order-4/scenes/65665 quests/e27-gap-order-4/scenes/65697
+                   quests/trial/ship-parts/65951 quests/spawn-groups-e25d
+               """) +
+               paths(f"{CLIENT}/quest-battles", (f"instance-qb{n}" for n in BATTLES)),
+        "arr-late": paths(f"{CLIENT}/quests/scenes", ARR_LATE) +
+                    paths(f"{CLIENT}/quests/trial", (n for n in ARR_LATE
+                                                    if n not in (66514, 66516, 66520, 70057, 66573))) +
+                    paths(f"{CLIENT}/quests/trial/scenes", LATE_OVERRIDES),
+        "expansion-quests": [f"{INTEGRATION}/expansion-quest/plans.json",
+                             f"{CLIENT}/e27-level-cap/quest-exp-1-100.json"] +
+                            trials(V1_TRIALS, "msq/quests"),
+        "unlocks": [f"{INTEGRATION}/unlock-routes/plans.json"] + trials(UNLOCK_TRIALS, "scenes"),
+        "duties": client("""
+            catalogue/duties e27-level-cap/duty-sync duties/index duties/director-4 duties/clear-exp
+            duties/eobj-gimmicks duties/e27-2x-c/register duties/e27-2x-c/raid-entries
+        """) + paths(f"{CLIENT}/duties", (f"cfc-{n}" for n in DUTIES)) +
+            paths(f"{CLIENT}/duties/e27-2x-a", (f"duty-{n}" for n in range(17, 26))) +
+            paths(f"{CLIENT}/duties/e27-2x-b", (26, 28, 29, 30)) +
+            paths(f"{CLIENT}/duties/e27-2x-c",
+                  (f"cfc-{n}" for n in (63, 64, 65, 67, 68, 73, 74, 75, 76, 78, 80, 81, 82, 85))),
+        "expansion-duties": [
+            f"{CLIENT}/duties/e27-{stage}/{name}.json" for stage, ids in EXPANSION_DUTIES.items()
+            for name in ("register", *(f"cfc-{n}" for n in ids))
+        ],
+        "jobs": paths(JOBS, """
+            catalog-manifest blackmage-v31 conjurer-starter marauder-starter archer-starter
+            gladiator-starter job-promotions job-quests quest-rewards pugilist-starter lancer-starter
+            rogue-starter arcanist-starter arcanist-rotation
+        """.split()) + paths(f"{JOBS}/generated", (f"{job}/actions" for job in ACTION_JOBS)) +
+            paths(JOBS, (template.format(job) for job in ROLES for template in (
+                "curated/{}", "curated/{}.kit", "strategies/{}", "spec-rotations/{}",
+            ))),
+        "skill-options": paths(JOBS, """
+            generated/mnk/traits spec-rotations-class/mrd spec-rotations-class/war
+            spec-overlays/cnj spec-overlays/gla spec-overlays/pld spec-overlays/whm
+            e28-kits/BLM/abilities e28-kits/BLM/spec-rotations
+            e28-kits/WHM/abilities e28-kits/WHM/spec-rotations
+            e28-kits/MNK/abilities e28-kits/MNK/kit e28-kits/MNK/spec-rotation
+            e28-kits/WAR/catalog e28-kits/WAR/overlay e28-kits/WAR/curated/war
+            e28-kits/WAR/curated/war.kit e28-kits/WAR/spec-rotations/war e28-kits/WAR/spec-rotations/mrd
+        """.split()),
+    }
+    if profile in (V2, V3, PROFILE):
+        groups["bridge"].append(f"{FRONT}/artisan_routes.py")
+        groups["npcs"].extend(paths(f"{CLIENT}/npcs", (397, 401, 433)))
+        groups["expansion-quests"].extend(trials(PLACEMENT_TRIALS, "msq/quests"))
+        groups["expansion-quests"].append("data/story/scenes/67778.json")
+        groups["saucer"] = [*SAUCER_TABLES, f"{CLIENT}/items/quest-rewards.json"]
+        packs = V2_JOBS if profile == V2 else OPTIONAL_JOBS
+        # The two VPR variants intentionally share their four non-catalog files.
+        groups["optional-jobs"] = [
+            f"{JOBS}/e28-kits/{code.removesuffix('-B')}/{stem}.json"
+            for code, stems in packs.items() for stem in (stems[:1] if code == "VPR-B" else stems)
+        ] + [f"{JOBS}/role-actions/catalog-extension.json"]
+        groups["host"] = [*HOST_TABLES, *client("opening/territories opening/exits travel/workshop-trial")]
+    if profile in (V3, PROFILE):
+        groups["bridge"].extend(f"{FRONT}/{name}.py" for name in
+                                ("service_queries", "local_services", "artisan_handins"))
+        groups["artisan-handins"] = [f"{INTEGRATION}/artisan-front/handin-plans.json",
+                                     *paths("data/story/scenes", ARTISAN_HANDINS)]
+    if profile == PROFILE:
+        # Reuse common item, quest and store tables, job actions, job-quests and
+        # NPC layouts 128..133 and 145. inventory() rejects duplicate membership.
+        groups["npcs"].extend(paths(f"{CLIENT}/npcs", (137, 153)))
+        # Pin the union of opt-in routes, independently of the calling shell.
+        # Check the reviewed overlay against the existing served index. The
+        # host alone checks real collision, markers and Stand in both directions.
+        groups["field-398"] = client("npcs/398 e27-xter-hw/served-expected")
+        groups["expansion-quests"].extend(trials(TERRAIN_TRIALS, "msq/quests"))
+        groups["expansion-quests"].append("data/story/scenes/67149.json")
+        groups["duty-stats"] = client("trait-damage items/starter-and-progression")
+        groups["fates"] = client("""
+            e27-fate-1/register e27-fate-1/fates e27-fate-2/register e27-fate-2/fates
+            e27-sys-fates/register e27-sys-fates/fates-2x
+        """)
+        groups["blue-book"] = client("e27-sys-blue-mage/spells e27-sys-blue-mage/pairs")
+        groups["bard-events"] = client("quests/definitions-e25d quests/class-ARC-BRD spawns/137 spawns/145")
+        groups["bard-events"].extend(paths("data/story/scenes", (66622, 66623)))
+        groups["salon-prerequisites"] = paths(f"{CLIENT}/quests/e27-side-lanoscea", (66746, 67109))
+        groups["bridge"].extend(f"{FRONT}/{name}.py" for name in (
+            "event_packets", "inventory_packets", "e3_exp", "scene_flag_table", "trade_multi",
+            "hit_timing", "duty_director", "duty_wire", "duty_sastasha", "event_abort",
+        ))
+        groups["npcs"].extend(paths(f"{CLIENT}/npcs", (
+            134, 138, 139, 141, 146, 148, 154, 181, 182, 183, 204, 205, 210, 212,
+        )))
+        groups["coast-fields"] = paths(f"{CLIENT}/spawns", (
+            134, 135, 138, 139, 140, 141, 146, 148, 152, 153, 154,
+        ))
+        groups["chapters"] = [f"{INTEGRATION}/chapters/index.json"]
+        groups["coast-quests"] = [
+            CONTINUATION, CHAIN,
+            *client("quests/guild-join-results quests/trial/scenes/65808"),
+            *paths(f"{CLIENT}/quests/scenes", (*COAST_BASE, *COAST_TRIALS)),
+            *paths(f"{CLIENT}/quests/trial", COAST_TRIALS),
+            *paths(f"{CLIENT}/quests/trial/scenes", (q for q in COAST_TRIALS if q not in COAST_FALLBACK)),
+        ]
+        groups["coast-duties"] = [
+            *paths(f"{CLIENT}/spawns/encounters", (zone for _, zone in COAST_DUTIES)),
+            *client("""
+                monster-hp-v3 monster-skills action-hit-frames
+                spawns/encounters/1036.hp spawns/encounters/duty-hp-reference
+                spawns/encounters/duty-hp-cohorts spawns/encounters/duty-cast-rules
+                encounters/e28-arr-d1/cfc2-tam-tara encounters/e28-arr-d1/cfc3-copperbell
+                encounters/e28-arr-d2/enc-1 encounters/e28-arr-d2/enc-6
+            """),
+        ]
+    return groups
+
+
+# Higher-precedence files would change which data the host/front uses.
+# Only probe for presence. Never read a newly introduced override.
+LEGACY_ABSENT = (
+    f"{JOBS}/generated/overrides/actions.json",
+    *(f"{CLIENT}/spawns/{zone}.json" for zone in range(1036, 1049)),
+    *(f"{CLIENT}/quests/trial/scenes/{n}.json" for n in ARR_TRIALS
+      if n not in TRIAL_SCENES and n not in (65665, 65697)),
+    *(f"{CLIENT}/quests/trial/scenes/{n}.json" for n in ARR_LATE if n not in LATE_OVERRIDES),
+    f"{FRONT}/store-web/data.json",
+)
+ABSENT = (
+    *LEGACY_ABSENT,
+    # The server uses a field-specific spawn table as soon as one exists.
+    *(f"{CLIENT}/spawns/{zone}.json" for zone in (397, 398)),
+    *(f"{CLIENT}/quests/trial/scenes/{n}.json" for n in COAST_FALLBACK),
+    *(f"{CLIENT}/spawns/encounters/{zone}.hp.json" for _, zone in COAST_DUTIES if zone != 1036),
+)
+
+
+class CheckError(ValueError):
+    pass
+
+
+def absent(profile):
+    if profile not in PROFILES:
+        raise CheckError("Unknown input profile")
+    return ABSENT if profile == PROFILE else LEGACY_ABSENT
+
+
+def validate_name(name):
+    """Fail closed for Windows, including alternate streams and device names."""
+    if not isinstance(name, str) or not name.isascii() or len(name) > 190:
+        raise CheckError("Unsafe path")
+    segments = name.split("/")
+    for part in segments:
+        if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", part) or part.endswith("."):
+            raise CheckError("Unsafe path")
+        stem = part.split(".", 1)[0].lower()
+        if (stem in {"state", "credentials", "accounts", "password", "secret", "secrets"} or
+                re.fullmatch("con|prn|aux|nul|(?:com|lpt)[0-9]", stem)):
+            raise CheckError("Unsafe path")
+    if name in HOST_TABLES or name in SAUCER_TABLES or name in (CONTINUATION, CHAIN):
+        return
+    if name.startswith(FRONT + "/"):
+        if name == FRONT + "/store-web/data.json":
+            return  # negative probe only
+        if len(segments) == 3 and name.endswith(".py"):
+            return
+    elif name.startswith((CLIENT + "/", JOBS + "/", "data/story/scenes/",
+                          "data/story/msq/quests/", INTEGRATION + "/")) and name.endswith(".json"):
+        return
+    raise CheckError("Unsupported input")
+
+
+def inventory(profile=PROFILE):
+    entries = {}
+    seen = set()
+    for group, files in table(profile).items():
+        for name in files:
+            validate_name(name)
+            if name.casefold() in seen or name == FRONT + "/store-web/data.json":
+                raise CheckError("Unexpected or duplicate input")
+            seen.add(name.casefold())
+            entries[name] = group
+    for name in absent(profile):
+        validate_name(name)
+        if name.casefold() in seen:
+            raise CheckError("Duplicate override path")
+        seen.add(name.casefold())
+    return dict(sorted(entries.items()))
+
+
+FILES = inventory()
+V3_FILES = inventory(V3)
+V2_FILES = inventory(V2)
+V1_FILES = inventory(LEGACY)
+
+
+def selection(profile):
+    if profile not in PROFILES:
+        raise CheckError("Unknown input profile")
+    return {PROFILE: FILES, V3: V3_FILES, V2: V2_FILES, LEGACY: V1_FILES}[profile]
+
+
+def check_component(info, directory):
+    if (stat.S_ISLNK(info.st_mode) or
+            getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise CheckError("Redirected input")
+    if directory:
+        if not stat.S_ISDIR(info.st_mode):
+            raise CheckError("Expected directory")
+    elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not 0 < info.st_size <= FILE_LIMIT:
+        raise CheckError("Invalid file type, link count or size")
+
+
+def inspect(name, probe=False):
+    # This function only accepts the built-in list, never a path from a supplied index.
+    if name not in (ABSENT if probe else FILES):
+        raise CheckError("Unlisted input")
+    path = ROOT
+    parts = name.split("/")
+    for i, part in enumerate(parts):
+        path = path / part
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            if probe:
+                return None
+            raise CheckError("Missing input " + name) from None
+        except OSError:
+            raise CheckError("Inaccessible input " + name) from None
+        if probe and i == len(parts) - 1:
+            raise CheckError("Unexpected override " + name)
+        try:
+            check_component(info, i < len(parts) - 1)
+        except CheckError as error:
+            raise CheckError(f"{error} {name}") from None
+    return info
+
+
+def unchanged(before, after):
+    return (os.path.samestat(before, after) and before.st_size == after.st_size and
+            before.st_mtime_ns == after.st_mtime_ns and before.st_nlink == after.st_nlink)
+
+
+def file_hash(name, before):
+    if name not in FILES:
+        raise CheckError("Unlisted input")
+    digest = hashlib.sha256()
+    try:
+        with (ROOT / name).open("rb") as source:
+            opened = os.fstat(source.fileno())
+            check_component(opened, False)
+            if not unchanged(before, opened):
+                raise CheckError("Changed before reading " + name)
+            size = 0
+            while block := source.read(1024 * 1024):
+                size += len(block)
+                if size > before.st_size:
+                    raise CheckError("Growing input " + name)
+                digest.update(block)
+            if size != before.st_size or not unchanged(opened, os.fstat(source.fileno())):
+                raise CheckError("Changed while reading " + name)
+    except OSError:
+        raise CheckError("Unreadable input " + name) from None
+    return digest.hexdigest()
+
+
+def encoded(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+
+
+def token(index):
+    return hashlib.sha256(encoded(index).encode("ascii")).hexdigest()
+
+
+def validate_release(release):
+    if release is not None and not re.fullmatch(r"v2-[0-9a-f]{16}", release):
+        raise CheckError("Expected v2 release ID")
+
+
+def check_job_directories():
+    # JobData.QuestLockedActions discovers every immediate directory. Only compare
+    # names and attributes here. Never open an unexpected directory or its files.
+    current = set()
+    directory = ROOT / JOBS / "generated"
+    try:
+        with os.scandir(directory) as entries:
+            for item in entries:
+                info = item.stat(follow_symlinks=False)
+                if stat.S_ISREG(info.st_mode) and not (
+                        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                    continue
+                check_component(info, True)
+                current.add(item.name)
+    except OSError:
+        raise CheckError("Job directory unavailable") from None
+    if current != set(ACTION_JOBS) | {"overrides"}:
+        raise CheckError("Unexpected generated job directories")
+
+
+def snapshot(release=None, profile=PROFILE):
+    validate_release(release)
+    selected = selection(profile)
+    # Check every parent of this project before visiting any listed input.
+    try:
+        for directory in (*reversed(ROOT.parents), ROOT):
+            check_component(directory.lstat(), True)
+    except OSError:
+        raise CheckError("Project root unavailable") from None
+    for name in absent(profile):
+        inspect(name, probe=True)
+    metadata = {name: inspect(name) for name in selected}
+    check_job_directories()
+    if sum(m.st_size for m in metadata.values()) > TOTAL_LIMIT:
+        raise CheckError("Total input limit")
+    records = {
+        name: dict(group=group, bytes=metadata[name].st_size, sha256=file_hash(name, metadata[name]))
+        for name, group in selected.items()
+    }
+    for name in absent(profile):
+        inspect(name, probe=True)
+    for name, before in metadata.items():
+        if not unchanged(before, inspect(name)):
+            raise CheckError("Input changed during scan " + name)
+    check_job_directories()
+    return {"profile": profile, "release": release, "files": records, "absent": list(absent(profile))}
+
+
+def unique(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise CheckError("Duplicate index key")
+    return record
+
+
+def read_reference(source, release, expected, profile=PROFILE):
+    selected = selection(profile)
+    raw = source.read(INDEX_LIMIT + 1)
+    if len(raw) > INDEX_LIMIT:
+        raise CheckError("Index too large")
+    try:
+        index = json.loads(raw, object_pairs_hook=unique)
+    except (ValueError, RecursionError, UnicodeError):
+        raise CheckError("Invalid reference index") from None
+    if (not isinstance(index, dict) or set(index) != {"profile", "release", "files", "absent"}
+            or index["profile"] != profile or index["release"] != release or index["absent"] != list(absent(profile))
+            or not isinstance(index["files"], dict) or set(index["files"]) != set(selected)):
+        raise CheckError("Unexpected profile, release or input set")
+    for name, group in selected.items():
+        entry = index["files"][name]
+        if (not isinstance(entry, dict) or set(entry) != {"group", "bytes", "sha256"}
+                or entry["group"] != group or type(entry["bytes"]) is not int
+                or not 0 < entry["bytes"] <= FILE_LIMIT or not isinstance(entry["sha256"], str)
+                or not re.fullmatch("[a-f0-9]{64}", entry["sha256"])):
+            raise CheckError("Invalid reference metadata for " + name)
+    if token(index) != expected:
+        raise CheckError("Reference digest mismatch")
+    return index
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--profile", choices=PROFILES, default=PROFILE,
+                        help="use a legacy profile only to recheck a previous index")
+    parser.add_argument("--release", help="bind a v2 ID as a label, without accessing that release")
+    parser.add_argument("--index", action="store_true", help="write the exact external index to stdout")
+    parser.add_argument("--expect", help="require a pinned SHA-256 of the canonical index")
+    parser.add_argument("--compare", action="store_true", help="also read the pinned index on stdin and list changes")
+    args = parser.parse_args(argv)
+    try:
+        validate_release(args.release)
+        if args.compare and not args.expect:
+            raise CheckError("--compare requires --expect")
+        if args.expect is not None and not re.fullmatch("[a-f0-9]{64}", args.expect):
+            raise CheckError("Invalid expected digest")
+        old = read_reference(sys.stdin.buffer, args.release, args.expect, args.profile) if args.compare else None
+        current = snapshot(args.release, args.profile)
+        digest = token(current)
+        if args.expect and digest != args.expect:
+            if old:
+                for name in current["files"]:
+                    if old["files"][name] != current["files"][name]:
+                        print("Changed", name, file=sys.stderr)
+            raise CheckError("External input digest mismatch")
+        if args.index:
+            print(encoded(current))
+        else:
+            print("MATCH" if args.expect else "SNAPSHOT", args.profile, args.release or "unbound",
+                  len(current["files"]), "files", sum(item["bytes"] for item in current["files"].values()),
+                  "bytes", len(current["absent"]), "absent", digest)
+        return 0
+    except CheckError as error:
+        print("FAIL", error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -2,9 +2,26 @@ namespace Reimagined.Runs;
 
 public sealed partial class QuestRules
 {
+    // The membership of broad categories comes from items/items.json classJobCategories.
+    // Keep these separate from CategoryJobs: that table also identifies specific job quests.
+    private static readonly HashSet<string> UnrestrictedCombat = new(StringComparer.Ordinal)
+    {
+        "GLA", "PGL", "MRD", "LNC", "ARC", "CNJ", "THM", "PLD", "MNK", "WAR", "DRG", "BRD", "WHM", "BLM", "ACN", "SMN",
+        "SCH", "ROG", "NIN", "MCH", "DRK", "AST", "SAM", "RDM", "GNB", "DNC", "RPR", "SGE", "VPR", "PCT"
+    };
+
+    private static bool GeneralCategoryAllows(string name, string selected) => name switch
+    {
+        "戰鬥精英和魔法導師（除設限特職）" => UnrestrictedCombat.Contains(selected),  // 142
+        "所有（除設限特職）" => UnrestrictedCombat.Contains(selected) ||         // 130
+            QuestCatalog.DohClasses.Any(job => job.Abbr == selected),
+        _ => true
+    };
+
     // The starting class stays fixed when changing equipment or equipping a soul crystal.
     public static bool ClassAllows(QuestDef quest, string selected, int startingClass) =>
         (quest.StartClassJobId == 0 || quest.StartClassJobId == startingClass) &&
+        GeneralCategoryAllows(quest.CategoryName, selected) &&
         (!CategoryJobs.TryGetValue(quest.CategoryName, out var jobs) || jobs.Contains(selected));
 }
 

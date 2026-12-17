@@ -22,7 +22,7 @@ public sealed class ExpansionQuestTrials
     private ExpansionQuestTrials(QuestCatalog catalog) => Catalog = catalog;
 
     // LF-normalized UTF-8. Each row seals XDEF, scene dispatch and the MSQ reward/requirement sheet together.
-    private const string Manifest = "1ee3e7a189810c08afef32bdbae82611d5ebecbd6566aecc9f920741d7d1a758";
+    private const string Manifest = "4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17";
     private const string Experience = "0c2c615a1dca4071953f3da572a5c97d18d49285fe183d4d2fc7f92b05883398";
     private static readonly IReadOnlyDictionary<int,string> Reviewed = new Dictionary<int,string>
     {
@@ -30,6 +30,7 @@ public sealed class ExpansionQuestTrials
         [67127] = "b4cb13cdcb0c8bac7ea03b910363c7e2543ac2f6beee31f0276c7093a7636332",
         [67132] = "17ee1839f0a6a9b593285619af1941728d21fee42cdf64e34d3ab2667c835eee",
         [67136] = "915e00182566f809311a2883957693fc7246f0e1ed9a769dd7f1c285b86ff050",
+        [67149] = "91d27a43241d5f4a9dce9143967154a30a408c97c7bb6e341e1c11d948ae3500",
         [67178] = "8dd1f4f556cd055088fc3b90b97c4fd10b29e320261b8c0dc14ab195131f05a8",
         [67778] = "d238c5c6b18545fe4ad58e6f045b2c18ff113e16805bad16fbbf6983230edcfd",
         [67891] = "cf8f67bb703f6a11297286b3ee40b07d2b35b35c19e7a8c5c80d478a5047202e",
@@ -39,25 +40,46 @@ public sealed class ExpansionQuestTrials
         [70062] = "59e621ebe1a345a0cd18afc6513a9175479f0937660d4bd609436732906e6c0e"
     };
 
+    private static HashSet<int>? ParseSelection(string? selection)
+    {
+        if (string.IsNullOrWhiteSpace(selection)) return null;
+        var requested = new HashSet<int>();
+        foreach (var token in selection.Split(',',StringSplitOptions.TrimEntries))
+            if (token.Length != 5 || !token.All(char.IsAsciiDigit) || !int.TryParse(token, out var id) ||
+                !Reviewed.ContainsKey(id) || !requested.Add(id))
+                return null;
+        return requested;
+    }
+
+    /// <summary>Selection check only. Terrain, NPC placements and scene switches remain independently required.</summary>
+    public static bool RequestsTerrain398(string? selection) => ParseSelection(selection)?.Contains(67149)==true;
+
     public static ExpansionQuestTrials Load(QuestCatalog original, string project, string? selection,
         bool newScenes, Func<int,bool> served, ItemCatalog items, Action<string> say)
     {
         var result = new ExpansionQuestTrials(original);
-        if (string.IsNullOrWhiteSpace(selection)) return result;
-        var requested = new HashSet<int>();
-        foreach (var token in selection.Split(',',StringSplitOptions.TrimEntries))
+        var requested = ParseSelection(selection);
+        if (requested==null)
         {
-            if (token.Length != 5 || !token.All(char.IsAsciiDigit) || !int.TryParse(token, out var id) ||
-                !Reviewed.ContainsKey(id) || !requested.Add(id))
-            {
+            if (!string.IsNullOrWhiteSpace(selection))
                 say("EXPANSION QUEST disabled: invalid or duplicate selection");
-                return result;
-            }
+            return result;
         }
         if (!newScenes)
         {
             say("EXPANSION QUEST disabled: OF_SCENES_NEW=1 required");
             return result;
+        }
+
+        // 398 is an independent terrain trial. Skip all file reads for a closed single-route
+        // request and leave any unrelated, explicitly selected routes available.
+        if (requested.Contains(67149) &&
+            (Environment.GetEnvironmentVariable("OF_E27_HW_398")!="1" ||
+             Environment.GetEnvironmentVariable("OF_E27_EXPANSION_NPCS")!="1" || !served(398)))
+        {
+            requested.Remove(67149);
+            say("EXPANSION QUEST 67149 disabled: OF_E27_HW_398=1, OF_E27_EXPANSION_NPCS=1 and territory 398 required");
+            if (requested.Count==0) return result;
         }
 
         try
@@ -104,6 +126,9 @@ public sealed class ExpansionQuestTrials
         var scenes = Read(Path.Combine(folder,"scenes",file));
         var source = Read(Path.Combine(data,"story","msq","quests",file));
         Verify(Reviewed[id], xdef, scenes, source);
+        if (id==67149)
+            Verify("8d15dc221bcc86e75aa3ae1aaed13e13e6aeeb9a97fb4e1249114ccef06ca1f0",
+                Read(Path.Combine(data,"story","scenes",file)));
         // The one intermediate cutscene is a single client scene with two clips, not two quest operations.
         if (id==67778)
             Verify("6e32d9e16b14e27c9fb35a40772f32aa2b60a82ace157ede0147f7b57f9f286d",
@@ -133,7 +158,7 @@ public sealed class ExpansionQuestTrials
                 step.GetProperty("territory").GetInt32(),Position(step),Ints(step,"scenes"));
             Require(served(site.Territory), $"unserved territory {site.Territory}");
             // Mirror the front's gated NPC tables (event_flow.py, EXPANSION_PLACEMENTS).
-            if (site.Territory is 397 or 401 or 419 or 433)
+            if (site.Territory is 397 or 398 or 401 or 419 or 433)
                 Require(Environment.GetEnvironmentVariable("OF_E27_EXPANSION_NPCS")=="1",
                     $"territory {site.Territory} requires OF_E27_EXPANSION_NPCS=1");
             ValidateNpc(client, id, level, site);

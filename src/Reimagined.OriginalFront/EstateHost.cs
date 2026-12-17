@@ -4,7 +4,7 @@ using Reimagined.Runs;
 namespace Reimagined.OriginalFront;
 
 public sealed record EstateInspection(EstatePlot Plot, EstatePermit[] Permits, bool QuestSatisfied,
-    bool LevelReady, bool RankVerified, bool RankReady);
+    bool LevelReady, bool RankVerified, bool RankReady, EstatePersonalCheck Personal);
 public sealed record EstateReply(long Ctx, string Op, bool Accepted, string? Reason, ClientEstateState? Estate,
     EstateInspection? Plot, List<SlotChange> Changed, long? Gil)
 {
@@ -86,10 +86,12 @@ public sealed class EstateHost
             if (op == "inspect")
             {
                 if (state.Territory != plot.District) return Refuse("estate-wrong-territory");
-                var current = runs.EstateStatus(actor);
-                var info = new EstateInspection(plot, data.Compatible(plot),
-                    plot.RequiredQuest == 0 || state.CompletedQuests.Contains(plot.RequiredQuest),
-                    current.LevelReady, current.RankVerified, current.RankReady);
+                // Read level, verified rank, quest and ownership from one authoritative snapshot.
+                // Accepting an inspection never confers sale authority.
+                var current = runs.InspectPersonalPlot(actor, data, placard);
+                if (current.Personal is not { } personal) return Refuse("estate-unavailable");
+                var info = new EstateInspection(plot, data.Compatible(plot), personal.QuestSatisfied,
+                    current.LevelReady, current.RankVerified, current.RankReady, personal);
                 return new(ctx, op, true, null, current.Estate, info, [], current.Gil)
                     { Storage = data.Describe(current.Estate) };
             }

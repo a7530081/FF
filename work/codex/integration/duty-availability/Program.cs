@@ -9,7 +9,7 @@ using Reimagined.Server;
 try { return Survey.Run(args); }
 catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 
-internal static class Survey
+internal static partial class Survey
 {
     static readonly string Root = Directory.GetCurrentDirectory();
     static readonly string Work = Path.Combine(Root,"work/codex/integration/duty-availability/_out");
@@ -766,11 +766,12 @@ internal static class Survey
     // Optional slow pass. It uses the host's test-only party relocation command between
     // pulls, not a route, map traversal or an award command. All damage, deaths and
     // receipts must come from normal world ticks.
-    static bool Combat(int id,bool adjusted)
+    static bool Combat(int id,bool adjusted,SyncAudit? sync=null)
     {
         var (_,quest,step)=Results.Single(e=>e.Cfc==id);
         var zone=id==830?1053:147;
         Flags(true);
+        if (sync!=null) Environment.SetEnvironmentVariable("OF_DUTY_ITEM_SYNC","1");
         if (adjusted)
         {
             foreach(var flag in new[]{"HP_REFERENCE","HP_ESTIMATES","HP_HISTORICAL","CAST_TRIAL","COMPANION_DODGE"})
@@ -780,12 +781,12 @@ internal static class Survey
         Need(!Directory.Exists(scratch),"scratch exists");
         Directory.CreateDirectory(scratch);
         var saved=Console.Out;
-        using var log=new StreamWriter(Path.Combine(Work,$"combat-{id}-{adjusted}.log")) {AutoFlush=true};
+        using var log=new StreamWriter(Path.Combine(Work,sync!=null?$"combat-synced-{id}.log":$"combat-{id}-{adjusted}.log")) {AutoFlush=true};
         Console.SetOut(log);
         try
         {
             var launch=new Reimagined.OriginalFront.Args(Root,scratch,0,zone,true,0,true,"BattleProbe",false,
-                TestCareerLevel:adjusted?50:52,ClientTimed:false,NativeMove:false);
+                TestCareerLevel:adjusted || sync!=null ? 50 : 52,ClientTimed:false,NativeMove:false);
             using var h=new Bridge(launch) { QuestTrialIds=QuestTrial.FromEnvironment(),StationSwitches=StationTrial.FromEnvironment() };
             h.Load();
             h.Handle(new JsonObject{["type"]="hello"});
@@ -794,7 +795,8 @@ internal static class Survey
             var q=Field<QuestCatalog>(h,"quests").Find(quest)!;
             var fields=Field<FieldWorlds>(h,"fields");
             var actor=h.CharacterId;
-            Equip(h,adjusted?115:42);
+            Equip(h,adjusted || sync!=null ? 115 : 42);
+            var initialGear=sync!=null ? UnmodifiedGear(h) : null;
             Stage(h,quest,step);
             Need(Ok(Send(h,id,"register")) && Ok(Send(h,id,"commence")) && h.InDutyWorld,$"combat start {id}");
             h.Handle(new JsonObject{["type"]="ready"});
@@ -811,16 +813,22 @@ internal static class Survey
             var seen=new HashSet<long>();
             var defeats=new HashSet<long>();
             int awards=0,updates=0,warps=0,ticks=0,pulls=0;
-            bool fought=false;
+            bool fought=false,observedSync=false;
             int tps=Reimagined.Combat.CombatWorld.TicksPerSecond;
             for(; ticks<720*tps && h.InDutyWorld && session.Wipes==0 && session.Phase!=DutyPhase.Cleared;ticks++)
             {
-                if (ticks%(10*tps)==0 && !h.DutyInCombat)
+                if (sync==null && ticks%(10*tps)==0 && !h.DutyInCombat)
                 {
                     h.Handle(new JsonObject{["type"]="command",["name"]="duty next bosses"});
                     pulls++;
                 }
                 h.Tick();
+                if (sync!=null && ticks==tps-1)
+                {
+                    sync.Observe(h,true);
+                    Need(h.DutyInCombat && UnmodifiedGear(h)==initialGear,"no synced actors fighting with original equipment");
+                    observedSync=true;
+                }
                 foreach(var line in h.Drain())
                 {
                     if (!line.Contains("duty-result") && !line.Contains("quest-update") && !line.Contains("ultima phase two")) continue;
@@ -849,8 +857,11 @@ internal static class Survey
             var ok=cleared && fought && awards==1 && updates==1 && advanced==q.NextSeq(step) &&
                 session.Wipes==0 && seen.SetEquals(targets) && defeats.SetEquals(targets) && warps==(id==830?1:0);
             if (!cleared) Need(awards==0 && updates==0 && advanced==step,"unearned progression");
+            if (sync!=null) Need(observedSync && pulls==0 && SyncAudit.Limit(h)==EndgameCap,"synced encounter altered");
             var exit=Send(h,id,cleared?"leave":"abandon");
             Need(Ok(exit) && !h.InDuty && !h.InDutyWorld,"battle exit");
+            if (sync!=null) Need(SyncAudit.Limit(h)==null && UnmodifiedGear(h)==initialGear,
+                "combat return retained sync or altered gear");
             var report=ok && Finish(h,q,Step(h,quest),(int)exit["returnTerritory"]!);
             saved.WriteLine($"CFC {id} cleared={cleared} OK={ok} deaths={defeats.Count}/{targets.Length} ticks={ticks} " +
                 $"wipes={session.Wipes} awards={awards} updates={updates} stage={advanced} report={report}");
@@ -864,6 +875,7 @@ internal static class Survey
     public static int Run(string[] args)
     {
         Need(File.Exists(Path.Combine(Work,"bin/DutyAvailability.Checks/release/DutyAvailability.Checks.dll")),"run check.ps1 from this project");
+        if (args is ["--synced"]) return CheckItemSync();
         if (args is ["--equipment"])
         {
             foreach(var preview in new[]{true,false}) foreach(var id in new[]{15,16,830}) Equipment(id,preview);

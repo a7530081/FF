@@ -2240,6 +2240,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        // QB59 uses a contest. A talk or a client result cannot prove its outcome.
+                        _ when q == 66347 && name != "abandon" =>
+                            new QuestOutcome(name,q,false,"qb59-outcome-unavailable",null,false,false,null,[]),
                         _ when JobEvents is { } jobs && jobs.Handles(q) => jobs.Handle(op, q, name, m),
                         _ when ArtisanHandIns is { } deliveries && deliveries.Handles(q, name) =>
                             deliveries.Handle(op, q, name, m),

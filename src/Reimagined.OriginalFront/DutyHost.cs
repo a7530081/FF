@@ -20,6 +20,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     // Only the integrated host supplies inventory and matching sheet data.
     // Standalone progression simulations deliberately have neither.
     internal Func<DutyDef, string?>? EquipmentRefusal { get; set; }
+    internal Func<DutyDef, int>? EquipmentSyncLimit { get; set; }
     public const string FieldRefusal = "duty-field-unavailable";
     public bool CanEnterField(DutyDef duty) => FieldAvailable?.Invoke(duty) ?? true;
     public Func<int,int,int,(int Territory,double X,double Y,double Z,double Rot)?>? FinaleLanding { get; set; }

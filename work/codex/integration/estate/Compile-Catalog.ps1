@@ -14,10 +14,22 @@ function Read-EstateJson([string]$name) {
 }
 $plots = @(Read-EstateRows 'round25-prices/prerequisites.patch')
 $permits = @(Read-EstateRows 'round25-transition/construction.patch')
+# Published Taiwan price levels. A cross-check on the old data only.
+# https://www.ffxiv.com.tw/web/intro/guide/contentsguide/housing_land/
+# Never turn this into a quote or include it in the transaction catalog.
+$reference = @{
+    0 = @(3000000,3187500,3375000,3562500,3750000)
+    1 = @(16000000,17000000,18000000,19000000,20000000)
+    2 = @(40000000,42500000,45000000,47500000,50000000)
+}
+$priceBands = @{}
 $land = @{}
 foreach ($row in (Read-EstateJson 'estate-services/catalog.json').plots) {
     $land.Add("$($row.group):$($row.slot)",$row)
+    if ($row.initialPrice -notin $reference[[int]$row.size]) { throw "Unknown reference price for $($row.placard)" }
+    $priceBands["$($row.size):$($row.initialPrice)"] = $true
 }
+if ($priceBands.Count -ne 15) { throw 'Incomplete published price comparison' }
 $rooms = (Read-EstateJson 'round25-transition/verified.json').districts
 $sizes = @('small','medium','large')
 $territories = @(339,340,341,641,979)

@@ -116,7 +116,19 @@ public sealed record ClientEstateState(int Ward, int Placard, long Revision, int
 public sealed record EstateRequest(string Op, int Placard, long Revision, int Item = 0, int Container = -1,
     int Slot = -1, EstatePosition? Position = null, long Token = 0);
 public sealed record EstateResult(ClientEstateState? Estate, List<SlotChange> Changed, long Gil);
-public sealed record EstateSnapshot(ClientEstateState? Estate, long Gil, bool LevelReady, bool RankVerified, bool RankReady);
+public sealed record EstateSnapshot(ClientEstateState? Estate, long Gil, bool LevelReady, bool RankVerified, bool RankReady)
+{
+    public EstatePersonalCheck? Personal { get; init; }
+}
+
+/// <summary>New personal purchase only. One local world per store. No permission to buy or relocate.</summary>
+public sealed record EstatePersonalCheck(bool QuestSatisfied, bool LocalOwnerHasPlot,
+    string[] Blockers, string[] Unverified)
+{
+    public string Scope => "local-world-personal-purchase";
+    public string Status => Blockers.Length == 0 ? "unverified" : "blocked";
+}
+
 /// <summary>Optional server-side standing from an independent authority. The local bridge has no external rank source.</summary>
 public sealed record EstateStanding(Operation Actor, int Company, int Rank);
 
@@ -130,7 +142,11 @@ public sealed record EstateApproval(Operation Actor, EstateRequest Request, int 
 
 public sealed partial class RunService
 {
-    private static bool EstateLevelReady(Career career) => career.Progress.Values.Any(job => job.Level is >= 50 and <= 100);
+    // Use actual unlocked jobs and their permanent progression tracks, even after changing class.
+    // Saved artisan levels remain valid while the optional crafting service is off.
+    private bool EstateLevelReady(Career career) => career.UnlockedJobs.Any(id =>
+        items?.CategoryAllows(1, id) == true && (ArtisanCatalog.IsClass(id) || catalog.Jobs.Any(job => job.Id == id)) &&
+        Level(career, id) is >= 50 and <= 100);
     private static bool EstateRankReady((int Company, int Rank)? rank) =>
         rank is { Company: >= 1 and <= 3, Rank: >= 9 and <= 19 };
 
@@ -145,12 +161,38 @@ public sealed partial class RunService
         }
     }
 
-    public EstateSnapshot EstateStatus(Operation operation) => store.Read(state =>
+    public EstateSnapshot EstateStatus(Operation operation) => ReadEstate(operation, null);
+
+    public EstateSnapshot InspectPersonalPlot(Operation operation, EstateCatalog data, int placard) =>
+        ReadEstate(operation, data.Plot(placard) ?? throw Error("estate-unknown-plot"));
+
+    private EstateSnapshot ReadEstate(Operation operation, EstatePlot? plot) => store.Read(state =>
     {
         var career = Own(state, operation);
         CheckEstateOwnership(state, career);
         var rank = CompanyActivityRules.VerifiedRank(career);
-        return new EstateSnapshot(career.ClientEstate, career.Gil, EstateLevelReady(career), rank.HasValue, EstateRankReady(rank));
+        var snapshot = new EstateSnapshot(career.ClientEstate, career.Gil, EstateLevelReady(career),
+            rank.HasValue, EstateRankReady(rank));
+        if (plot == null) return snapshot;
+
+        // A second character can share the personal limit. Return only the fact of
+        // ownership, never the other character, their location, or their finances.
+        int owned = state.Careers.Values.Count(c => c.OwnerId == career.OwnerId && c.ClientEstate != null);
+        if (owned > 1) throw Error("estate-ownership-conflict");
+        bool quest = plot.RequiredQuest == 0 || career.ClientQuests?.Completed.Contains(plot.RequiredQuest) == true;
+        var blockers = new List<string>();
+        var unknown = new List<string> { "ward", "placard-distance", "personal-sale-availability",
+            "sale-method", "current-price", "sufficient-funds", "lottery-or-direct-entitlement" };
+        if (!snapshot.LevelReady) blockers.Add("level");
+        if (!snapshot.RankVerified) unknown.Add("grand-company-rank");
+        else if (!snapshot.RankReady) blockers.Add("grand-company-rank");
+        if (!quest)
+        {
+            if (career.ClientQuests?.Completed == null) unknown.Add("district-quest");
+            else blockers.Add("district-quest");
+        }
+        if (owned != 0) blockers.Add("already-owned");
+        return snapshot with { Personal = new EstatePersonalCheck(quest, owned != 0, blockers.ToArray(), unknown.ToArray()) };
     });
 
     public EstateResult ChangeEstate(Operation operation, EstateCatalog data, EstateRequest request, EstateApproval? approval,

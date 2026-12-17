@@ -1,0 +1,668 @@
+"""Run with python -B test_verify.py. No game imports, temporary files or writes."""
+
+import ast
+from contextlib import redirect_stdout, redirect_stderr
+import hashlib
+import importlib.util
+import io
+import json
+import math
+from pathlib import Path
+from types import SimpleNamespace
+import stat
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("candidate_verify", Path(__file__).with_name("verify.py"))
+v = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(v)
+
+
+RELEASE = "v2-0123456789abcdef"
+SAMPLE = next(iter(v.FILES))
+
+
+def info(size=41, mode=stat.S_IFREG, links=1, attrs=0, mtime=10):
+    return SimpleNamespace(st_size=size, st_mode=mode, st_nlink=links, st_file_attributes=attrs,
+                           st_dev=14, st_ino=55, st_mtime_ns=mtime)
+
+
+def index():
+    return {
+        "profile": v.PROFILE, "release": RELEASE, "absent": list(v.ABSENT),
+        "files": {p: {"bytes": 41, "sha256": "f" * 64, "group": g} for p, g in v.FILES.items()},
+    }
+
+
+def cli(args, stdin=b""):
+    out, err = io.StringIO(), io.StringIO()
+    with patch.object(v.sys, "stdin", SimpleNamespace(buffer=io.BytesIO(stdin))), \
+            redirect_stdout(out), redirect_stderr(err):
+        rc = v.main(args)
+    return rc, out.getvalue(), err.getvalue()
+
+
+class Paths(unittest.TestCase):
+    def test_exact_scope(self):
+        self.assertEqual(len(v.FILES), 964)
+        self.assertEqual(len(v.ABSENT), 55)
+        self.assertEqual(len(v.LEGACY_ABSENT), 45)
+        self.assertEqual(len(v.ARTISAN_INTROS), 22)
+        self.assertEqual(len(v.ARTISAN_HANDINS), 32)
+        self.assertNotIn("data/story/scenes/66149.json", v.FILES)
+        self.assertEqual(len(v.ARR_TRIALS), 37)
+        self.assertEqual(len(v.EXPANSION_TRIALS), 12)
+        self.assertEqual(len(v.UNLOCK_TRIALS), 3)
+        self.assertEqual(len(v.DUTIES), 23)
+        self.assertEqual(sum(map(len, v.EXPANSION_DUTIES.values())), 55)
+        self.assertEqual(len(v.ACTION_JOBS), 31)
+        self.assertEqual(len(v.ROLES), 19)
+        self.assertFalse(set(v.ABSENT) & set(v.FILES))
+        self.assertIn("data/original-client/quests/e27-gap-order-4/scenes/65665.json", v.FILES)
+        self.assertIn("data/original-client/quests/trial/scenes/66207.json", v.ABSENT)
+        self.assertIn("data/original-client/duties/e27-2x-b/28.json", v.FILES)
+        self.assertNotIn("data/original-client/duties/e27-2x-b/865.json", v.FILES)
+        self.assertIn("data/original-client/spawns/1036.json", v.ABSENT)
+        for path in (*v.FILES, *v.ABSENT):
+            v.validate_name(path)
+            self.assertFalse(Path(path).is_absolute())
+            self.assertIn(Path(path).suffix, (".py", ".json"))
+
+    def test_malformed_paths(self):
+        for name in ("", "../x.json", "C:/x.json", "file://x", "//machine/x.json",
+                     "state/x.json", "data/jobs/../x.json", "data/jobs/./x.json", "data/jobs//x.json",
+                     "data/jobs/abc./x.json", "data/jobs/AUX.json", "data/jobs/com1.json",
+                     "data/jobs/nul.txt.json", "data/jobs/lPt4.json", "data/jobs/hidden.json:stream.json",
+                     "data/jobs/x.py", "data/jobs/x.dll", "data/jobs/*.json", "data/jobs/?.json",
+                     "data/jobs/x\n.json", "data/jobs/xxx\\x.json", "data/jobs/credentials.json",
+                     "config/secret.json", "config/travel/other.json", "tools/gold_saucer/other.json",
+                     "work/codex/systems/gold-saucer/round25-challenge/other.json",
+                     "work/codex/integration/arr-continuation/other.py", "data/story/msq/other.json",
+                     "data/jobs/α.json", "work/original-client-run/nested/test.py", None, 123):
+            with self.subTest(name=name), self.assertRaises(v.CheckError):
+                v.validate_name(name)
+
+    def test_unlisted_never_touches_filesystem(self):
+        with patch.object(Path, "lstat", side_effect=AssertionError), \
+                patch.object(Path, "open", side_effect=AssertionError):
+            for name in ("data/jobs/unlisted.json", "work/original-client-run/unlisted.py", v.ABSENT[0]):
+                with self.assertRaises(v.CheckError):
+                    v.inspect(name)
+                with self.assertRaises(v.CheckError):
+                    v.file_hash(name, info())
+
+    def test_case_collisions_and_shadow_inputs(self):
+        with patch.object(v, "table", return_value={"sample": ["data/jobs/test.json", "data/jobs/Test.json"]}):
+            with self.assertRaises(v.CheckError):
+                v.inventory()
+        with patch.object(v, "table", return_value={"sample": [v.ABSENT[0]]}), self.assertRaises(v.CheckError):
+            v.inventory()
+
+    def test_links_devices_and_budget(self):
+        for entry in (info(size=0), info(size=v.FILE_LIMIT + 1), info(links=2),
+                      info(mode=stat.S_IFLNK), info(mode=stat.S_IFDIR), info(mode=stat.S_IFIFO),
+                      info(attrs=stat.FILE_ATTRIBUTE_REPARSE_POINT)):
+            with self.assertRaises(v.CheckError):
+                v.check_component(entry, False)
+        with self.assertRaises(v.CheckError):
+            v.check_component(info(mode=stat.S_IFDIR, attrs=stat.FILE_ATTRIBUTE_REPARSE_POINT), True)
+
+    def test_missing_and_shadowed(self):
+        with patch.object(Path, "lstat", side_effect=FileNotFoundError):
+            self.assertIsNone(v.inspect(v.ABSENT[0], probe=True))
+            with self.assertRaisesRegex(v.CheckError, "Missing input"):
+                v.inspect(SAMPLE)
+        with patch.object(Path, "lstat", return_value=info(mode=stat.S_IFDIR)), \
+                self.assertRaisesRegex(v.CheckError, "Unexpected override"):
+            v.inspect(v.ABSENT[0], probe=True)
+
+    def test_component_redirection_fails_before_open(self):
+        with patch.object(Path, "lstat", return_value=info(mode=stat.S_IFLNK)) as fake, \
+                patch.object(Path, "open", side_effect=AssertionError), self.assertRaises(v.CheckError):
+            v.inspect(SAMPLE)
+        fake.assert_called_once()
+
+    def test_scan_limit(self):
+        with patch.object(v, "inspect", return_value=info(size=1024*1024)), \
+                patch.object(v, "check_job_directories"), \
+                patch.object(v, "file_hash", side_effect=AssertionError), self.assertRaisesRegex(v.CheckError, "Total"):
+            v.snapshot()
+
+    def test_unlisted_job_directory(self):
+        with patch.object(v.os, "scandir") as scan, self.assertRaisesRegex(v.CheckError, "generated job"):
+            sample = SimpleNamespace(name="unknown", stat=lambda **kwargs: info(mode=stat.S_IFDIR))
+            scan.return_value.__enter__.return_value = [sample]
+            v.check_job_directories()
+
+    def test_changed_during_scan(self):
+        reads = []
+
+        def observe(name, probe=False):
+            if name == SAMPLE:
+                reads.append(name)
+            return info(mtime=12 if len(reads) > 1 else 10)
+
+        with patch.object(v, "inspect", side_effect=observe), \
+                patch.object(v, "check_job_directories"), \
+                patch.object(v, "file_hash", return_value="f" * 64), \
+                self.assertRaisesRegex(v.CheckError, "changed during scan"):
+            v.snapshot()
+
+    def test_changed_during_read(self):
+        for data in (b"short", b"x" * 42):
+            raw = io.BytesIO(data)
+            with patch.object(raw, "fileno", return_value=42), patch.object(Path, "open", return_value=raw), \
+                    patch.object(v.os, "fstat", return_value=info()), self.assertRaises(v.CheckError):
+                v.file_hash(SAMPLE, info())
+
+
+class BindingChecks(unittest.TestCase):
+    """Compare supplied static inputs without importing a game module or following data paths."""
+
+    def read(self, name):
+        before = v.inspect(name)
+        with (v.ROOT / name).open("rb") as stream:
+            self.assertTrue(v.unchanged(before, v.os.fstat(stream.fileno())))
+            raw = stream.read(before.st_size + 1)
+        self.assertEqual(len(raw), before.st_size)
+        self.assertTrue(v.unchanged(before, v.inspect(name)))
+        return raw
+
+    def table(self, name):
+        return json.loads(self.read(name), object_pairs_hook=v.unique)
+
+    def host_digest(self, *names):
+        chunks = [self.read(n).removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n") for n in names]
+        return hashlib.sha256(b"\0".join(chunks)).hexdigest()
+
+    @staticmethod
+    def digest(value):
+        payload = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def test_front_modules_are_pinned(self):
+        for parent, required in [("bridge_front", ("local_services", "service_queries")),
+                                 ("artisan_routes", ("artisan_handins",))]:
+            tree = ast.parse(self.read(f"{v.FRONT}/{parent}.py"))
+            imports = {item.name for node in ast.walk(tree) if isinstance(node, ast.Import)
+                       for item in node.names}
+            for module in required:
+                self.assertIn(module, imports)
+                path = f"{v.FRONT}/{module}.py"
+                self.assertEqual(v.FILES[path], "bridge")
+                self.assertNotIn(path, v.V2_FILES)
+                ast.parse(self.read(path))
+
+    def test_expansion_inputs(self):
+        plan = self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")
+        self.assertEqual(plan["schema"], 1)
+        rows = plan["quests"]
+        self.assertCountEqual([(q["lane"], q["questId"]) for q in rows], v.EXPANSION_TRIALS)
+        steps = [s for row in rows for s in row["steps"]]
+        self.assertEqual((len(steps), sum(len(s["scenes"]) for s in steps)), (36, 49))
+        self.assertCountEqual(
+            [(q["lane"], q["questId"]) for q in rows
+             if any(s["territory"] in {397, 398, 401, 419, 433} for s in q["steps"])],
+            (*v.PLACEMENT_TRIALS, *v.TERRAIN_TRIALS),
+        )
+        for step in steps:
+            self.assertIn(f"{v.CLIENT}/npcs/{step['territory']}.json", v.FILES)
+        for lane, qid in v.EXPANSION_TRIALS:
+            main = self.table(f"data/story/msq/quests/{qid}.json")
+            self.assertEqual(main["id"], qid)
+            base = f"{v.CLIENT}/quests/{lane}"
+            inputs = [f"{base}/{qid}.json", f"{base}/scenes/{qid}.json"]
+            if qid in (67149, 67778):
+                inputs.append(f"data/story/scenes/{qid}.json")
+            for name in inputs:
+                row = self.table(name)
+                self.assertEqual((row["questId"], row["nativeId"]), (qid, main["nativeId"]), name)
+
+    def test_terrain_398_static_identity(self):
+        main = self.table("data/territories/served-index.json")["territories"]
+        pack = self.table(f"{v.CLIENT}/e27-xter-hw/served-expected.json")
+        self.assertEqual(pack["schema"], "e27-xter-hw-served-expected/1")
+        self.assertEqual((main["r2f1"]["territoryId"], main["r2f1"]["served"]), (397, "field"))
+        old, new = main["d2f1"], pack["territories"]["d2f1"]
+        for row in (old, new):
+            self.assertEqual((row["territoryId"], row["intendedUse"], row["city"], row["bgPath"]),
+                             (398, 1, None, "ex1/02_dra_d2/fld/d2f1"))
+        self.assertIsNone(old["served"])
+        self.assertEqual(old["placeName"], new["placeName"])
+        self.assertEqual((new["served"], new["collision"], new["markers"]), ("field", True, True))
+        for zone in (397, 398):
+            self.assertIn(f"{v.CLIENT}/spawns/{zone}.json", v.ABSENT)
+        # No check of physical cache files or in-game landing is made here.
+
+    def test_67149_route(self):
+        plans = f"{v.INTEGRATION}/expansion-quest/plans.json"
+        self.assertEqual(self.host_digest(plans), "4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17")
+        base = f"{v.CLIENT}/quests/e28-xdef-hw-1"
+        self.assertEqual(self.host_digest(f"{base}/67149.json", f"{base}/scenes/67149.json",
+                                          "data/story/msq/quests/67149.json"),
+                         "91d27a43241d5f4a9dce9143967154a30a408c97c7bb6e341e1c11d948ae3500")
+        self.assertEqual(self.host_digest("data/story/scenes/67149.json"),
+                         "8d15dc221bcc86e75aa3ae1aaed13e13e6aeeb9a97fb4e1249114ccef06ca1f0")
+        plan, = [q for q in self.table(plans)["quests"] if q["questId"] == 67149]
+        self.assertEqual((plan["level"], plan["previous"]), (52, [67148]))
+        self.assertEqual(plan["optionalItems"], [10983, 11007, 11031, 11055, 11079])
+        self.assertEqual([(s["seq"], s["op"], s["territory"], s["instance"], s["scenes"]) for s in plan["steps"]],
+                         [(0, "accept", 398, 5856606, [0, 1]), (1, "talk", 398, 5864394, [4]),
+                          (255, "complete", 398, 5802613, [8])])
+        npcs = self.table(f"{v.CLIENT}/npcs/398.json")
+        self.assertEqual(npcs["territory"], 398)
+        for step, role in zip(plan["steps"], ("issuer", "involved", "target")):
+            npc, = [n for n in npcs["npcs"] if n["instanceId"] == step["instance"]]
+            self.assertEqual(npc["enpcBaseId"], step["npc"])
+            self.assertEqual((npc["levelRow"]["row"], npc["levelRow"]["territory"]), (step["instance"], 398))
+            self.assertLess(math.dist(npc["position"], step["position"]), 0.02)
+            link, = [h for h in npc["handlers"] if h.get("questId") == 67149]
+            self.assertEqual((link["kind"], link["handlerId"], link["role"], link["level"]), ("Quest", 67149, role, 52))
+            layer = npc["spawn"]
+            self.assertTrue(layer["policy"] == "standing" or
+                            layer["policy"] == "quest-gated" and 67149 in layer["questIds"])
+        selector = ast.parse(self.read(f"{v.FRONT}/expansion_quests.py"))
+        literals = {n.value for n in ast.walk(selector) if isinstance(n, ast.Constant)}
+        self.assertTrue({"OF_EXPANSION_QUEST_TRIAL", "OF_SCENES_NEW", "OF_E27_EXPANSION_NPCS",
+                         "OF_E27_HW_398", 67149} <= literals)
+
+    def test_duty_item_sync_inputs(self):
+        for key in ("items/items", "items/stat-caps", "level-health", "thm-progression",
+                    "trait-damage", "items/starter-and-progression", "e27-level-cap/duty-sync"):
+            self.assertIn(f"{v.CLIENT}/{key}.json", v.FILES)
+        sync = self.table(f"{v.CLIENT}/e27-level-cap/duty-sync.json")["duties"]
+        limits = {row["cfc"]: (row["itemLevelRequired"], row["itemLevelSync"]) for row in sync}
+        for cfc in (15, 16, 830):
+            self.assertEqual(limits[cfc], (42, 60))
+            self.assertIn(f"{v.CLIENT}/duties/cfc-{cfc}.json", v.FILES)
+        self.assertEqual(limits[6], (0, 0))
+        caps = self.table(f"{v.CLIENT}/items/stat-caps.json")
+        self.assertEqual((len(caps["itemLevel"]), len(caps["percent"])), (130, 12))
+        self.assertTrue(all(str(param) in caps["itemLevel"]["60"] for param in (1, 2, 3, 4, 5, 6)))
+
+    def test_double_cutscene_uses_single_scene(self):
+        rows = self.table(f"{v.INTEGRATION}/expansion-quest/plans.json")["quests"]
+        quest, = [q for q in rows if q["questId"] == 67778]
+        step, = [s for s in quest["steps"] if s["seq"] == 2]
+        self.assertEqual((step["scenes"], step["cutscenes"]), ([4], [4]))
+        scenes = self.table("data/story/scenes/67778.json")["scenes"]
+        scene, = [s for s in scenes if s["scene"] == 4]
+        self.assertEqual([s["cutsceneIds"] for s in scene["steps"] if s["kind"] == "cutscene"],
+                         [[1171], [1172]])
+
+    def test_artisan_inputs(self):
+        plan = self.table(f"{v.INTEGRATION}/artisan-front/plans.json")
+        self.assertEqual(plan["schema"], 1)
+        self.assertCountEqual([q["questId"] for q in plan["quests"]], v.ARTISAN_INTROS)
+        rows = {q["questId"]: q for q in plan["quests"]}
+        self.assertEqual(sum(len(row["steps"]) for row in rows.values()), 33)
+        stage = self.table(f"{v.CLIENT}/systems/doh-stage1/stage1.json")
+        intros = {q["quest"]: q for q in stage["quests"] if q["kind"] in ("guild-join", "talk")}
+        self.assertEqual(set(rows), set(intros))
+        for qid in v.ARTISAN_INTROS:
+            row = rows[qid]
+            story = self.table(f"data/story/scenes/{qid}.json")
+            self.assertEqual((story["questId"], story["nativeId"]), (qid, row["nativeId"]))
+            self.assertEqual(self.digest(story), row["sceneHash"], qid)
+            self.assertEqual(self.digest(intros[qid]), row["stageHash"], qid)
+            for step in row["steps"]:
+                self.assertIn(f"{v.CLIENT}/npcs/{step['territory']}.json", v.FILES)
+
+    def test_artisan_handins(self):
+        raw = self.read(f"{v.INTEGRATION}/artisan-front/handin-plans.json")
+        normalized = raw.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n")
+        self.assertEqual(hashlib.sha256(normalized).hexdigest(),
+                         "e113d852c0e9e9867ca942ef19659be11a695d00dba6d2516e2db66df821a326")
+        plan = json.loads(normalized, object_pairs_hook=v.unique)
+        self.assertEqual(plan["schema"], 1)
+        self.assertEqual(tuple(r["questId"] for r in plan["quests"]), v.ARTISAN_HANDINS)
+        stage = self.table(f"{v.CLIENT}/systems/doh-stage1/stage1.json")
+        exchanges = [q for q in stage["quests"] if q["kind"] == "item-hand-over" and q["quest"] != 66149]
+        self.assertEqual(tuple(q["quest"] for q in exchanges), v.ARTISAN_HANDINS)
+        wanted = set()
+        for qid, row, source in zip(v.ARTISAN_HANDINS, plan["quests"], exchanges):
+            story = self.table(f"data/story/scenes/{qid}.json")
+            self.assertEqual((story["questId"], story["nativeId"]), (qid, row["nativeId"]))
+            self.assertEqual(self.digest(story), row["sceneHash"], qid)
+            self.assertEqual(self.digest(source), row["stageHash"], qid)
+            self.assertIn(row["tradeKind"], ("direct", "slots-1", "slots-3"))
+            self.assertEqual([s["op"] for s in row["steps"]], ["artisan-offer", "artisan-select"])
+            for step in row["steps"]:
+                self.assertIn(f"{v.CLIENT}/npcs/{step['territory']}.json", v.FILES)
+            wanted.add(source["requirements"][0]["item"])
+            for key in ("items", "optionalItems"):
+                wanted.update(item["itemId"] for item in source["reward"][key])
+        props = sorted((item["id"], item["stack"], item.get("canHq", False), item.get("slots", []))
+                       for item in self.table(f"{v.CLIENT}/items/items.json")["rows"] if item["id"] in wanted)
+        self.assertEqual(len(props), len(wanted))
+        self.assertEqual(self.digest(props), "3aa686b7d2432b15db8254a49a07bd735b0d53db7d00fe1ac1bf56ad5be46221")
+
+    def test_optional_jobs(self):
+        expected = {
+            "DRK": (32, 41), "MCH": (31, 40), "AST": (33, 47), "SGE": (40, 32), "VPR": (41, 44),
+            "SGE-B": (40, 39), "VPR-B": (41, 44), "SAM": (34, 39), "GNB": (37, 43), "RPR": (39, 45),
+            "DNC": (38, 46), "PCT": (42, 42),
+        }
+        self.assertEqual(set(v.OPTIONAL_JOBS), set(expected))
+        for code, stems in v.OPTIONAL_JOBS.items():
+            job = code.removesuffix("-B")
+            self.assertEqual(len(stems), 5)
+            for stem in stems:
+                self.assertEqual(v.FILES[f"{v.JOBS}/e28-kits/{job}/{stem}.json"], "optional-jobs")
+            catalog = self.table(f"{v.JOBS}/e28-kits/{job}/{stems[0]}.json")
+            entry, = catalog["jobs"]
+            self.assertEqual(entry["id"], job)
+            self.assertEqual((entry["sourceClassJobId"], len(catalog["abilities"])), expected[code])
+            self.assertIn(f"{v.JOBS}/generated/{job.lower()}/actions.json", v.FILES)
+        self.assertEqual(v.OPTIONAL_JOBS["VPR-B"][1:], v.OPTIONAL_JOBS["VPR"][1:])
+        self.assertNotEqual(v.OPTIONAL_JOBS["VPR-B"][0], v.OPTIONAL_JOBS["VPR"][0])
+        self.assertEqual(sum(group == "optional-jobs" for group in v.FILES.values()), 57)
+        self.assertIn(f"{v.JOBS}/job-quests.json", v.FILES)
+        self.assertIn(f"{v.JOBS}/pugilist-starter.json", v.FILES)
+        role = self.table(f"{v.JOBS}/role-actions/catalog-extension.json")
+        self.assertEqual((len(role["abilities"]), len(role["grants"])), (8, 14))
+
+    def test_saucer_inputs(self):
+        cards = self.table("tools/gold_saucer/catalog.json")
+        self.assertEqual([len(cards[k]) for k in ("cards", "rules", "games")], [449, 16, 19])
+        table = self.table(f"{v.CLIENT}/items/quest-rewards.json")
+        starter, = [row for row in table["quests"] if row["quest"] == 65973]
+        self.assertEqual((starter["issuerEnpc"], starter["options"]), (1011060, []))
+        self.assertEqual([r["item"] - 9771 for r in starter["fixed"]], [1, 3, 6, 7, 10])
+        for zone, instance, npc, handler in [(144, 5581206, 1011060, 2293771), (401, 5814139, 1012060, 2293801)]:
+            layout = self.table(f"{v.CLIENT}/npcs/{zone}.json")
+            self.assertEqual(layout["territory"], zone)
+            desk, = [e for e in layout["npcs"] if e["instanceId"] == instance]
+            self.assertEqual(desk["enpcBaseId"], npc)
+            self.assertIn(handler, [h["handlerId"] for h in desk["handlers"] if h["kind"] == "TripleTriad"])
+        challenge = self.table("work/codex/systems/gold-saucer/round25-challenge/verified.json")
+        machines, points = challenge["machines"], challenge["points"]
+        self.assertEqual((len(machines), len(points)), (2, 4))
+        self.assertCountEqual(
+            [(row["object"], placement, 388) for row in machines.values() for placement in row["placements"]],
+            [(p["object"], p["placement"], p["zone"]) for p in points],
+        )
+
+
+    def test_chapter_index_and_coast_boundary(self):
+        path = f"{v.INTEGRATION}/chapters/index.json"
+        self.assertEqual(self.host_digest(path),
+                         "cd45a78741a100a70ab1521637a9dcfcec4beaa50f6c2845802ed81f9b873a9b")
+        chapter = self.table(path)
+        rows = chapter["rows"]
+        self.assertEqual((chapter["schema"], chapter["sources"]), (1, 129))
+        self.assertRegex(chapter["digest"], "^[0-9a-f]{64}$")
+        self.assertEqual(len({r["id"] for r in rows}), 1035)
+        self.assertEqual([sum(r["v"] == i for r in rows) for i in range(7)], [218, 80, 138, 162, 157, 155, 125])
+        chain = self.table(v.CHAIN)["quests"]
+        self.assertEqual([r["id"] for r in rows], [q["id"] for q in chain])
+        self.assertEqual((rows[143]["id"], rows[144]["id"]), (66346, 66347))
+        self.assertCountEqual([r["id"] for r in rows[:144]], (*v.ARR_TRIALS, *v.COAST_TRIALS, *v.COAST_BASE))
+        self.assertEqual(sum(len(r["duties"]) for r in rows), 99)
+        self.assertEqual(sum(len(r["linked"]) for r in rows), 95)
+        self.assertEqual(sum(bool(r["linked"]) for r in rows), 81)
+        self.assertEqual(sum(len(r["linked"]) for r in rows if r["v"] < 2), 23)
+        self.assertTrue(all(set(r["linked"]) <= set(r["duties"]) for r in rows))
+        seen = set()
+        for row in rows:
+            self.assertTrue(set(row["prev"]) <= seen)
+            self.assertIn(row["issuer"], row["zones"])
+            seen.add(row["id"])
+        route, = [r for r in rows if r["id"] == 67149]
+        self.assertEqual((route["level"], route["issuer"], route["zones"], route["prev"]), (52, 398, [398], [67148]))
+        self.assertEqual(sum(bool(r["battles"]) for r in rows), 85)
+
+    def test_continuation_inputs_without_executing_profiles(self):
+        # Only compare literals with the closed inventory. Never use a value
+        # extracted from a module or JSON to select a file to open.
+        tree = ast.parse(self.read(v.CONTINUATION))
+        keys = {"CITIES", "STEPS", "_DUTIES", "_BATTLES", "_CITY_DEFAULTS", "_DEFAULTS", "_CITY_ORDINARY",
+                "_SCENE_FALLBACK", "_CITY_BATTLES", "_SPECIAL"}
+        values = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                  and isinstance(n.targets[0], ast.Name) and n.targets[0].id in keys}
+        self.assertEqual(set(values), keys)
+        steps, cities = values["STEPS"], values["CITIES"]
+        self.assertEqual(len({(city, stage) for city in cities for stage, *_ in steps}), 30)
+        self.assertEqual(steps[-1][:2], ("coast", (66346,)))
+        self.assertEqual(tuple(q for _, _, ids, _ in steps for q in ids), v.COAST_TRIALS)
+        self.assertEqual(values["_SCENE_FALLBACK"], set(v.COAST_FALLBACK))
+        self.assertEqual(set().union(*values["_CITY_DEFAULTS"].values(), *values["_DEFAULTS"].values()),
+                         set(v.COAST_BASE))
+        self.assertIn("OF_JOB_EVENT_TRIAL", {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)})
+        for name in values["_SPECIAL"].values():
+            self.assertIn(f"{v.CLIENT}/{name}", v.FILES)
+        for _, cfc, zone in values["_DUTIES"]:
+            self.assertIn((cfc, zone), v.COAST_DUTIES)
+        for qb in (44, *set().union(*values["_CITY_BATTLES"].values()), *(qb for _, qb in values["_BATTLES"])):
+            self.assertIn(f"{v.CLIENT}/quest-battles/instance-qb{qb}.json", v.FILES)
+        for q in (*v.COAST_BASE, *v.COAST_TRIALS, *v.ARR_TRIALS):
+            self.assertIn(f"{v.CLIENT}/quests/scenes/{q}.json", v.FILES)
+        for q in (*values["_CITY_ORDINARY"], *v.COAST_FALLBACK):
+            self.assertIn(f"{v.CLIENT}/quests/trial/scenes/{q}.json", v.ABSENT)
+        self.assertIn(f"{v.CLIENT}/quests/trial/scenes/65808.json", v.FILES)
+        for q in v.COAST_TRIALS:
+            base = f"{v.CLIENT}/quests"
+            self.assertEqual(self.table(f"{base}/trial/{q}.json")["questId"], q)
+            folder = base if q in v.COAST_FALLBACK else base + "/trial"
+            self.assertEqual(self.table(f"{folder}/scenes/{q}.json")["questId"], q)
+        for cfc, zone in v.COAST_DUTIES:
+            self.assertIn(f"{v.CLIENT}/duties/cfc-{cfc}.json", v.FILES)
+            self.assertIn(f"{v.CLIENT}/spawns/encounters/{zone}.json", v.FILES)
+            self.assertIn(f"{v.CLIENT}/spawns/{zone}.json", v.ABSENT)
+            self.assertIn(f"{v.CLIENT}/spawns/encounters/{zone}.hp.json", v.FILES if zone == 1036 else v.ABSENT)
+
+    def test_manor_encounter_sources(self):
+        base = f"{v.CLIENT}/spawns/encounters"
+        duty = self.table(f"{v.CLIENT}/duties/cfc-6.json")["duty"]
+        self.assertEqual((duty["cfc"], duty["territoryType"], duty["levelRequired"], duty["levelSync"]),
+                         (6, 1040, 28, 31))
+        quest = self.table(f"{v.CLIENT}/quests/trial/66337.json")
+        self.assertEqual([s["dutyClearCfcId"] for s in quest["steps"] if s["type"] == "instance-entry"], [6])
+        area = self.table(f"{base}/1040.json")
+        sites = [p["instanceId"] for group in area["ambient"] for p in group["points"]]
+        self.assertEqual((len(sites), len(set(sites))), (89, 89))
+        ref = self.table(f"{base}/duty-hp-reference.json")
+        hp = {r["instance"]: r["hp"] for key in ("rows", "historicalRows")
+              for r in ref[key] if r["territory"] == 1040}
+        self.assertEqual((len(hp), hp[3632938]), (29, 13204))
+        cohort, = [r for r in self.table(f"{base}/duty-hp-cohorts.json")["zones"] if r["cfc"] == 6]
+        overrides = set(hp) | {i for group in cohort["groups"] for i in group["instances"]}
+        self.assertEqual(len(overrides), 58)
+        self.assertLessEqual(overrides, set(sites))
+        schedule, = [r for r in self.table(f"{base}/duty-cast-rules.json")["duties"] if r["cfc"] == 6]
+        self.assertEqual((schedule["territory"], schedule["adapter"]), (1040, "d2"))
+        self.assertCountEqual([(a["instance"], a["base"], len(a["casts"])) for a in schedule["actors"]],
+                              [(3633770, 272, 2), (3633633, 274, 1)])
+        source = self.table(f"{v.CLIENT}/encounters/e28-arr-d2/enc-6.json")
+        self.assertEqual((source["cfc"], source["territoryType"]), (6, 1040))
+
+    def test_closed_fate_inputs(self):
+        areas = {}
+        for directory, key, flag, count in (
+            ("e27-fate-1", "playable", "OF_E27_FATE1", 207),
+            ("e27-fate-2", "openFates", "OF_E27_FATE2", 182),
+            ("e27-sys-fates", "openFates", "OF_E27_FATES", 151),
+        ):
+            base = f"{v.CLIENT}/{directory}"
+            register = self.table(f"{base}/register.json")
+            self.assertEqual((register["enabled"], register[key], register["switch"]), (False, [], flag))
+            is_observation = directory == "e27-sys-fates"
+            table = "fates-2x" if is_observation else "fates"
+            rows = self.table(f"{base}/{table}.json")["fates"]
+            self.assertEqual((len(rows), len({row["fateId"] for row in rows})), (count, count))
+            for row in rows:
+                fid = row["fateId"]
+                self.assertFalse(row["playable" if directory == "e27-fate-1" else "open"])
+                if is_observation:
+                    name, territory, instance = areas[fid]
+                    self.assertEqual((row["name"], row["columns"]["locationInstance"]), (name, instance))
+                    self.assertIn(territory, row["observedTerritories"])
+                else:
+                    self.assertNotIn(fid, areas)
+                    first = directory == "e27-fate-1"
+                    territory = row["territory"]["id" if first else "territoryType"]
+                    instance = row["location"]["instanceId"] if first else row["position"]["rangeInstanceId"]
+                    areas[fid] = row["name"], territory, instance
+        self.assertEqual(len(areas), 389)
+
+    def test_blue_book_sources(self):
+        book = self.table(f"{v.CLIENT}/e27-sys-blue-mage/spells.json")
+        self.assertEqual((book["classJob"]["row"], book["activeLimit"]), (36, 24))
+        self.assertEqual(self.table(f"{v.CLIENT}/e27-sys-blue-mage/pairs.json")["pairs"], [])
+        spells = book["spells"]
+        self.assertCountEqual([s["number"] for s in spells], range(1, 125))
+        self.assertEqual(len({s["requiredForQuest"] for s in spells if s["requiredForQuest"]}), 16)
+        generated = self.table(f"{v.JOBS}/generated/blu/actions.json")
+        self.assertLessEqual({s["action"] for s in spells}, {a["id"] for a in generated["actions"]})
+        jobs = self.table(f"{v.JOBS}/job-quests.json")["jobQuestIndex"]
+        row, = [job for job in jobs if job["jobId"] == "BLU"]
+        self.assertFalse(row["playable"])
+        self.assertEqual((row["classJobId"], row["questId"], row["soulCrystalItemId"]), (36, 68728, 22747))
+        self.assertEqual(generated["job"]["unlockQuestId"], row["questId"])
+
+    def test_bard_events(self):
+        for key in ("quests/playable", "quests/quest-exp", "quests/trade-multi", "quests/quest-vars", "items/items"):
+            self.assertEqual(v.FILES[f"{v.CLIENT}/{key}.json"], "common")
+        actors = self.table(f"{v.CLIENT}/npcs/153.json")["npcs"]
+        self.assertEqual([a["enpcBaseId"] for a in actors if a["instanceId"] == 4254700], [1006750])
+        quests = self.table(f"{v.CLIENT}/quests/definitions-e25d.json")["quests"]
+        jobs = self.table(f"{v.CLIENT}/quests/class-ARC-BRD.json")["quests"]
+        actions = self.table(f"{v.JOBS}/generated/brd/actions.json")["actions"]
+        for qid, zone, obj, instance, level, action, enemies in (
+            (66622, 137, 2002366, 4305561, 35, 3561, (4305637, 4305638, 4305639)),
+            (66623, 145, 2002365, 4305464, 40, 116, (4305478, 4305479)),
+        ):
+            quest, = [q for q in quests if q["questId"] == qid]
+            self.assertEqual(quest["requirements"]["previous"], [qid - 1])
+            self.assertEqual(quest["capabilities"], ["event-enemies"])
+            self.assertEqual([s["type"] for s in quest["steps"]], ["accept", "kill", "report"])
+            cls, = [q["defines"] for q in jobs if q["questId"] == qid]
+            self.assertEqual((cls["EOBJECT0"], cls["LOC_WS"]), (obj, action))
+            sheet, = [a["sheet"] for a in actions if a["id"] == action]
+            self.assertEqual((sheet["unlockLink"], sheet["unlockLevel"]), (qid, level))
+            story = self.table(f"data/story/scenes/{qid}.json")
+            self.assertEqual((story["questId"], story["nativeId"]), (qid, quest["nativeId"]))
+            learn, = [s for s in story["scenes"] if s["scene"] == 5]
+            self.assertIn("LearningAction", [s.get("method") for s in learn["steps"]])
+            objects = self.table(f"{v.CLIENT}/npcs/{zone}.json")["eobjs"]
+            self.assertEqual([o["instanceId"] for o in objects if o["eobjBaseId"] == obj], [instance])
+            layout = self.table(f"{v.CLIENT}/spawns/{zone}.json")["separate"]
+            for index, row in enumerate(enemies):
+                self.assertEqual(cls[f"ENEMY{index}"], row)
+                twin, = [p["legacyTwin"] for p in layout["levelSheet"] if p["levelRowId"] == row]
+                self.assertEqual((twin["instanceId"], twin["baseEqual"]), (row, True))
+
+    def test_salon_prerequisites(self):
+        for name in ("catalogue", "unlock-items"):
+            self.assertEqual(v.FILES[f"{v.CLIENT}/store/{name}.json"], "common")
+        for zone in range(128, 134):
+            self.assertEqual(v.FILES[f"{v.CLIENT}/npcs/{zone}.json"], "npcs")
+        for qid, level, category, previous, join, first, npc in (
+            (66746, 15, 1, [66209, 66210], "any", 128, 1003601),
+            (67109, 50, 34, [66746], "all", 129, 1009153),
+        ):
+            q = self.table(f"{v.CLIENT}/quests/e27-side-lanoscea/{qid}.json")
+            self.assertEqual((q["questId"], q["level"]), (qid, level))
+            requires = q["requirements"]
+            self.assertEqual((requires["categoryId"], requires["startClassJobId"]), (category, None))
+            self.assertEqual((requires["previous"], requires["previousJoin"]), (previous, join))
+            self.assertEqual(q["issuer"]["enpcBaseId"], npc)
+            self.assertTrue(q["gates"])
+            self.assertIn((7005, 1), [(item["itemId"], item["count"]) for item in q["rewards"]["items"]])
+            for key, zone in (("issuer", first), ("receiver", 128)):
+                actor = q[key]
+                self.assertEqual(actor["territoryId"], zone)
+                npcs = self.table(f"{v.CLIENT}/npcs/{zone}.json")["npcs"]
+                self.assertEqual([n["enpcBaseId"] for n in npcs if n["instanceId"] == actor["levelRow"]],
+                                 [actor["enpcBaseId"]])
+
+
+class Index(unittest.TestCase):
+    def test_legacy_profile_is_explicit_and_separate(self):
+        self.assertEqual(len(v.V1_FILES), 584)
+        self.assertEqual(len(v.V2_FILES), 646)
+        self.assertEqual(len(v.V3_FILES), 713)
+        self.assertLess(v.V1_FILES.items(), v.V2_FILES.items())
+        self.assertLess(v.V2_FILES.items(), v.V3_FILES.items())
+        self.assertLess(v.V3_FILES.items(), v.FILES.items())
+        with self.assertRaises(v.CheckError):
+            v.selection("not-an-index")
+        for profile, files in ((v.LEGACY, v.V1_FILES), (v.V2, v.V2_FILES), (v.V3, v.V3_FILES)):
+            code, data, err = cli(["--profile", profile, "--index"])
+            self.assertEqual((code, err), (0, ""))
+            doc = json.loads(data)
+            self.assertEqual(set(doc["files"]), set(files))
+            self.assertEqual(doc["absent"], list(v.LEGACY_ABSENT))
+            self.assertEqual(v.read_reference(io.BytesIO(data.encode()), None, v.token(doc), profile), doc)
+            with self.assertRaises(v.CheckError):
+                v.read_reference(io.BytesIO(data.encode()), None, v.token(doc))
+
+    def test_canonical_and_bound(self):
+        doc = index()
+        same = dict(reversed(list(doc.items())))
+        self.assertEqual(v.token(doc), v.token(same))
+        self.assertNotEqual(v.token(doc), v.token({**doc, "release": None}))
+        self.assertEqual(v.read_reference(io.BytesIO(json.dumps(doc).encode()), RELEASE, v.token(doc)), doc)
+
+    def test_reject_extra_missing_and_replaced(self):
+        for modify in ("missing", "extra", "name", "bytes", "sha256", "group", "absent", "version"):
+            doc = index()
+            if modify == "missing":
+                doc["files"].pop(SAMPLE)
+            elif modify == "extra":
+                doc["files"]["../../unlisted.json"] = doc["files"][SAMPLE]
+            elif modify == "name":
+                doc["files"][SAMPLE.upper()] = doc["files"].pop(SAMPLE)
+            elif modify == "absent":
+                doc["absent"].pop()
+            elif modify == "version":
+                doc["profile"] = "different"
+            else:
+                doc["files"][SAMPLE][modify] = {"bytes": True, "group": "new", "sha256": "f"}[modify]
+            with self.subTest(mutation=modify), self.assertRaises(v.CheckError):
+                v.read_reference(io.BytesIO(v.encoded(doc).encode()), RELEASE, v.token(doc))
+
+    def test_reject_duplicate_keys_and_too_large(self):
+        for raw in (b'{"a":1,"a":1}', b"[" * 6000, b"\xff\xff", b" " * (v.INDEX_LIMIT + 1)):
+            with self.assertRaises(v.CheckError):
+                v.read_reference(io.BytesIO(raw), RELEASE, "f" * 64)
+
+    def test_no_access_for_bad_request(self):
+        with patch.object(v, "snapshot", side_effect=AssertionError):
+            for args in (["--release", "../candidate"], ["--release", "v2-0000000000000000/../"],
+                         ["--expect", "F" * 64], ["--compare"], ["--expect", "0" * 64, "--compare"]):
+                self.assertEqual(cli(args)[0], 1)
+
+    def test_changed_input_diagnostic(self):
+        old = index()
+        new = index()
+        new["files"][SAMPLE]["sha256"] = "0" * 64
+        args = ["--release", RELEASE, "--compare", "--expect", v.token(old)]
+        with patch.object(v, "snapshot", return_value=new):
+            code, out, err = cli(args, v.encoded(old).encode())
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("Changed " + SAMPLE, err)
+        self.assertNotIn(str(v.ROOT), err)
+
+    def test_pinned_identity_required(self):
+        old = index()
+        args = ["--release", RELEASE, "--compare", "--expect", "0" * 64]
+        with patch.object(v, "snapshot", side_effect=AssertionError):
+            self.assertEqual(cli(args, v.encoded(old).encode())[0], 1)
+
+    def test_live_project_static_bytes(self):
+        code, data, err = cli(["--index", "--release", RELEASE])
+        self.assertEqual((code, err), (0, ""))
+        self.assertFalse(str(v.ROOT) in data)
+        self.assertLess(len(data.encode()), v.INDEX_LIMIT)
+        doc = json.loads(data)
+        for name in (*doc["files"], *doc["absent"]):
+            self.assertNotIn("state", name.split("/"))
+            self.assertFalse(Path(name).is_absolute())
+        code, out, err = cli(["--release", RELEASE, "--expect", v.token(doc), "--compare"], data.encode())
+        self.assertEqual((code, err), (0, ""))
+        self.assertTrue(out.startswith("MATCH "))
+
+
+if __name__ == "__main__":
+    unittest.main()

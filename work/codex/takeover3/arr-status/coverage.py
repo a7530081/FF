@@ -23,7 +23,14 @@ def duty_inventory(index, files, code, front):
         require(type(i) is int and name==f'cfc-{i}.json', ('duty payload',name,i))
     signature,=re.findall(r'public static DutyCatalog Load\((string dir,[^)]+)\)',code)
     params=[p.strip().split()[-1] for p in signature.split(',')]
-    call,=re.findall(r'DutyCatalog\.Load\((.*?)\),\s*runs,\s*Op,',front,re.S)
+    # The combat host can validate a loaded catalogue before it is handed to DutyHost.
+    # Accept only that exact transformation, not an arbitrary reassignment or a detached call.
+    direct=re.findall(r'DutyCatalog\.Load\(([^;]*?)\),\s*runs,\s*Op,',front,re.S)
+    bound=re.findall(r'\bvar\s+loadedDuties\s*=\s*DutyCatalog\.Load\(([^;]*?)\);\s*'
+                     r'(?:if\s*\(DutyCombat\)\s*loadedDuties\s*=\s*loadedDuties\.BindFieldFinals\(dutyData,\s*Console\.WriteLine\);\s*)?'
+                     r'dutyHost\s*=\s*new DutyHost\(loadedDuties,\s*runs,\s*Op,',front,re.S)
+    require(len(direct)+len(bound)==1 and len(re.findall(r'DutyCatalog\.Load\(',front))==1, 'review duty loader binding')
+    call,=direct+bound
     args=[a.strip() for a in call.split(',')]
     require(args[0]=='dutyData' and len(args)<=len(params) and
             all(':' not in a and a not in ('false','null') for a in args), 'review duty call')
@@ -54,6 +61,17 @@ def test_duty_inventory():
     actual=duty_inventory(index,files,code,call)
     assert actual==dict(dutyIndex=[1],dutyExtraFiles=[2,3],dutyFrontConditional=[2],
                         dutyOmittedByFront=[3],dutyOutsideLoader=[4])
+    bound = ("var loadedDuties = DutyCatalog.Load(dutyData,a);\n"
+             "if (DutyCombat) loadedDuties = loadedDuties.BindFieldFinals(dutyData, Console.WriteLine);\n"
+             "dutyHost = new DutyHost(loadedDuties, runs, Op, Say, DutyWho);")
+    assert duty_inventory(index,files,code,bound)==actual
+    for invalid in (bound.replace("DutyHost(loadedDuties", "DutyHost(other)"),
+                    bound.replace("BindFieldFinals", "SomethingElse"), bound+call, bound+bound):
+        try:
+            duty_inventory(index,files,code,invalid)
+        except ValueError:
+            continue
+        raise AssertionError('detached duty catalogue accepted')
     for rows,docs,source in [(index*2,files,code),([dict(cfc=1,file='cfc-2.json')],files,code),
                              (index,{**files,'cfc-2.json':1},code),(index,{},code),
                              (index,files,code.replace('files.Add("cfc-2.json")','files.Add("cfc-4.json")'))]:

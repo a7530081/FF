@@ -6,6 +6,7 @@ namespace Reimagined.OriginalFront;
 public sealed partial class Bridge
 {
     private readonly ActivityRouter activities = new();
+    private SaucerCounters? saucerCounters;
     private SkillCatalog? optionalSkillCatalog;
     private object[] ReviewJobs()
     {
@@ -35,10 +36,14 @@ public sealed partial class Bridge
         activities.Register(WeatherActivity.Attach(ctx));
         activities.Register(FishingActivity.Attach(ctx));
         activities.Register(CardsActivity.Attach(ctx));
+        if (saucer != null) saucerCounters = SaucerCounters.Load(project, Say);
         activities.Register(SaucerGamesActivity.Attach(ctx));
         activities.Register(FateActivity.Attach(ctx));
         activities.Register(BlueBookActivity.Attach(ctx));
         activities.Register(AppearanceActivity.Attach(ctx));
+        activities.Register(ChapterActivity.Attach(ctx, quests, id => territories.Map(id) != null, id =>
+            dutyHost is { FieldAvailable: { } verified } host &&
+            host.Catalog.Duties.TryGetValue(id, out var duty) && verified(duty)));
     }
 
     // Do not echo arbitrary payloads on disabled or malformed requests.
@@ -55,6 +60,8 @@ public sealed partial class Bridge
     private static object DisabledResult(string type, string reason, JsonObject message)
     {
         var op = OperationName(message);
+        if (type == "service-result" && op is not ("status" or "progress")) op = "";
+        if (type == "chapters-result" && op is not ("status" or "check")) op = "";
         if (type == "appearance-result" && op is not ("status" or "npc" or "hairstyle")) op = "";
         return new { type, ctx = ContextId(message), op, accepted = false, reason };
     }
@@ -68,6 +75,8 @@ public sealed partial class Bridge
             var state = RoomWarpNow();
             if (state.InCombat || state.InDuty || state.DeathReturning || state.Mounted || state.ZonePending)
                 return DisabledResult(GoldSaucerHost.ResultType, "saucer-unavailable", m);
+            if (saucerCounters?.Near(OperationName(m), state.Territory, state.Feet) != true)
+                return DisabledResult(GoldSaucerHost.ResultType, "saucer-counter-required", m);
         }
         return SaucerServiceHost.Handle(saucer, runs, Op, territory, m);
     }
@@ -89,8 +98,21 @@ public sealed partial class Bridge
         {
             if (Environment.GetEnvironmentVariable("OF_SERVICE_INDEX") != "1")
                 Emit(DisabledResult("service-result", "service-index-disabled", message));
-            else if (OperationName(message) != "status" || message.Any(p => p.Key is not ("type" or "op" or "ctx")))
+            else if (OperationName(message) is not ("status" or "progress") ||
+                     message.Any(p => p.Key is not ("type" or "op" or "ctx")))
                 Emit(DisabledResult("service-result", "service-invalid-query", message));
+            else if (OperationName(message) == "progress")
+            {
+                try
+                {
+                    var summary = runs.ReadServiceProgress(Owner, CharacterId, activities.Routes.ToHashSet(StringComparer.Ordinal));
+                    Emit(new { type = "service-result", ctx = ContextId(message), op = "progress", accepted = true, progress = summary });
+                }
+                catch (RuleException)
+                {
+                    Emit(DisabledResult("service-result", "service-progress-unavailable", message));
+                }
+            }
             else
                 Emit(new { type = "service-result", ctx = ContextId(message), op = "status", accepted = true, attached = Attached() });
             return true;
@@ -99,7 +121,7 @@ public sealed partial class Bridge
         if (activities.TryHandle(type, message, Emit)) return true;
         if (type is "hunts-op" or "company-op" or "leves-op" or "achievement-op" or "collection-op"
             or "cosmetics-op" or "retainer-op" or "weather-op" or "fishing-op" or "cards-op" or "saucer-games-op"
-            or "fates-op" or "blue-book-op" or "appearance-op")
+            or "fates-op" or "blue-book-op" or "appearance-op" or "chapters-op")
         {
             var name = type[..^3];
             Emit(DisabledResult(name + "-result", name + "-disabled", message));

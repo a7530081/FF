@@ -78,8 +78,13 @@ public sealed partial class RunService
         return s;
     }
 
-    private static bool SaucerUnlocked(Career c) => c.ClientQuests?.Completed.Contains(65970) == true;
-    private static bool MiniUnlocked(Career c) => SaucerUnlocked(c) && c.ClientQuests!.Completed.Contains(66024);
+    // Synthetic completion flags alone do not attest a paid quest. These two
+    // quests use the normal settlement path, which records both facts together.
+    private static bool SettledSaucerQuest(Career c, int quest) =>
+        c.ClientQuests?.Completed.Contains(quest) == true && c.RewardedQuestIds.Contains(quest);
+
+    private static bool SaucerUnlocked(Career c) => SettledSaucerQuest(c, 65970);
+    private static bool MiniUnlocked(Career c) => SaucerUnlocked(c) && SettledSaucerQuest(c, 66024);
 
     private static SaucerView SaucerSnapshot(Career c, ClientSaucerState s, int day,
         string? settled = null, int[]? finished = null, int total = 0, int payout = 0) =>

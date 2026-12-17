@@ -1094,6 +1094,155 @@ Check("e25_monster_kit_cooldown_cast_dodge_percent_damage_and_status", () =>
     world.Advance(60 * 10);
     Require(world.Snapshot().Events.Count(e => e.Kind == "enemy-telegraph" && e.SourceActionId == 556) == count, "Cone repeated inside its 30 s cooldown.");
 });
+// Synthetic field kit. Tag the fallback with a deliberately excessive range to
+// prove that only the skill can bypass melee pursuit.
+{
+    var spell = new EnemyAttackDefinition("field-cast", "circle", .5, 2, Damage:37, RecoverySeconds:1,
+        ActionId:501, FirstUseSeconds:.1, CooldownSeconds:30, Afflictions:[new(7,"silence",2)]) { FieldStartRange=12 };
+    var swipe = new EnemyAttackDefinition("swipe", "single", .1, 3, Damage:5, RecoverySeconds:10,
+        ActionId:870, IsAuto:true, TargetsPlayerPosition:false) { FieldStartRange=60 };
+    var mob = new EnemyDefinition("mob","mob",new(0,0),10000,Attacks:[spell],PursuitSpeed:2,MeleeReach:1);
+    CombatWorld Fight(EnemyDefinition enemy, CombatPoint player, ICombatGeometry? geometry = null)
+    {
+        var world = new CombatWorld(catalog,new("field-range","field-range",[enemy]),geometry);
+        world.AddActor("player",Run(),player);
+        world.SetAutoCast("player",false);
+        return world;
+    }
+
+    Check("field_cast_requires_planar_range_and_absolute_height_at_start", () =>
+    {
+        var longest = Fight(mob with {Attacks=[spell with {FieldStartRange=60}]},new(0,60));
+        longest.Advance(120);
+        Require(longest.Snapshot().Events.Any(e=>e.Kind=="enemy-hit"),"Rejected the 60 m upper bound.");
+        foreach (var sign in new[] { -1, 1 })
+        {
+            var world = Fight(mob,new(-12.01,0));
+            world.Advance(120);
+            Require(!world.Snapshot().Events.Any(e=>e.Kind=="enemy-telegraph"),"Started outside range.");
+            world.PlaceActor("player",new(-12,0,sign*6.01));
+            world.Advance();
+            Require(world.Snapshot().Enemies.Single().Telegraph==null,"Started across floors.");
+            var edge = new CombatPoint(-12,0,sign*6);
+            world.PlaceActor("player",edge);
+            world.Advance();
+            var warning = world.Snapshot().Enemies.Single().Telegraph;
+            Require(warning is {AttackId:"field-cast",Radius:2} && warning.Origin==edge,
+                "Legal boundary denied or start range replaced the effect radius.");
+            world.Advance(30);
+            Require(world.Snapshot().Events.Any(e=>e.Kind=="enemy-hit" && e.TargetId=="player" && e.Amount==37),
+                "Visible player at the height boundary was not hit.");
+        }
+    });
+
+    Check("field_single_target_requires_sight_at_start_and_rechecks_wall_and_height_on_impact", () =>
+    {
+        foreach (var block in new[] {"wall","height","clear"})
+        {
+            var door = new HealerDoorway {Closed=true};
+            var world = Fight(mob with {Attacks=[spell with {Shape="single"}]},new(-10,0),door);
+            world.Advance(120);
+            Require(!world.Snapshot().Events.Any(e=>e.Kind=="enemy-telegraph"),"Started through the closed door.");
+            door.Closed=false;
+            world.Advance();
+            var cast = world.Snapshot().Enemies.Single().Telegraph;
+            Require(cast is {Shape:"single"},"Opening the door failed to release a ready cast.");
+            door.Closed=block=="wall";
+            if (block=="height") world.PlaceActor("player",new(-10,0,-6.01));
+            world.Advance(30);
+            var result = world.Snapshot();
+            var resolved = result.Events.Single(e=>e.Kind=="enemy-attack-resolved");
+            bool hit = block=="clear";
+            Require(resolved.InstanceId==cast!.InstanceId && resolved.Detail==(hit?"hit:player":"hit:") &&
+                result.Events.Count(e=>e.Kind=="enemy-hit")== (hit?1:0) &&
+                result.Events.Any(e=>e.Kind=="status-inflicted")==hit &&
+                result.Actors.Single().Health==(hit?963:1000),"Incorrect single-target impact for "+block);
+        }
+    });
+
+    Check("field_circle_filters_each_recipient_by_sight_height_and_effect_radius", () =>
+    {
+        var door = new HealerDoorway();
+        var world = Fight(mob,new(-3,0),door);
+        world.Advance(100);
+        Require(world.Snapshot().Enemies.Single().Telegraph?.Origin==new CombatPoint(-3,0),"Missing locked circle.");
+        // The door at X=-2 now hides the original target. The visible edge is
+        // exactly 2 m from the centre. Everyone else fails a different check.
+        foreach (var (id,position) in new[] { ("edge",new CombatPoint(-1,0)),
+            ("outside",new CombatPoint(-.99,0)), ("upstairs",new CombatPoint(-1.5,0,6.01)) })
+        {
+            world.AddActor(id,Run(),position);
+            world.SetAutoCast(id,false);
+        }
+        door.Closed=true;
+        world.Advance(30);
+        var result = world.Snapshot();
+        Require(result.Events.Single(e=>e.Kind=="enemy-attack-resolved").Detail=="hit:edge" &&
+            result.Events.Single(e=>e.Kind=="enemy-hit").TargetId=="edge" &&
+            result.Events.Single(e=>e.Kind=="status-inflicted").TargetId=="edge" &&
+            result.Actors.Where(a=>a.Id!="edge").All(a=>a.Health==a.MaxHealth),
+            "An occluded or out-of-area actor was affected, or a visible bystander was skipped.");
+    });
+
+    Check("field_cast_preserves_recovery_pursuit_and_never_extends_the_auto_attack", () =>
+    {
+        var world = Fight(mob with {Attacks=[spell,swipe]},new(-10,0));
+        world.Advance(89);
+        var before = world.Snapshot().Enemies.Single();
+        Require(before.Position.X<0 && before.Telegraph==null,"Bad pursuit before the first attack.");
+        world.Advance(31);
+        var first = world.Snapshot();
+        Require(first.Enemies.Single().Position==before.Position &&
+            first.Events.Single(e=>e.Kind=="enemy-hit").AbilityId=="field-cast","Ranged cast required melee or moved during windup.");
+        world.Advance(60);
+        var chasing = world.Snapshot();
+        Require(chasing.Enemies.Single().Position.X<before.Position.X &&
+            !chasing.Events.Any(e=>e.AbilityId=="swipe"),"Auto attacked at range or stopped pursuit during recovery.");
+        world.Advance(180);
+        var close = world.Snapshot();
+        Require(close.Enemies.Single().Position.Distance(close.Actors.Single().Position)<=mob.MeleeReach+.001 &&
+            close.Events.Count(e=>e.Kind=="enemy-hit" && e.AbilityId=="swipe")==1 &&
+            close.Events.Count(e=>e.Kind=="enemy-telegraph" && e.AbilityId=="field-cast")==1,
+            "Melee fallback lost its reach or ranged cooldown was ignored.");
+    });
+
+    Check("field_range_disabled_invalid_or_ineligible_preserves_legacy_attacks", () =>
+    {
+        foreach (var (label,skill) in new[] { ("off",spell with {FieldStartRange=0}),
+            ("negative",spell with {FieldStartRange=-1}), ("excess",spell with {FieldStartRange=60.01}),
+            ("nonfinite",spell with {FieldStartRange=double.PositiveInfinity}), ("nan",spell with {FieldStartRange=double.NaN}),
+            ("random",spell with {RandomTarget=true}), ("no-action",spell with {ActionId=0}), ("boss",spell) })
+        {
+            var world = Fight(mob with {IsBoss=label=="boss",Attacks=[skill,swipe]},new(-10,0));
+            world.Advance(180);
+            var chase = world.Snapshot();
+            Require(chase.Enemies.Single().Position.X<0 && !chase.Events.Any(e=>e.Kind=="enemy-telegraph"),
+                "Unexpected ranged start for "+label);
+            world.Advance(180);
+            Require(world.Snapshot().Events.Any(e=>e.Kind=="enemy-hit" && e.AbilityId=="field-cast"),
+                "Legacy melee cast failed for "+label);
+        }
+        var stationary = Fight(mob with {PursuitSpeed=0},new(-18,0),new HealerDoorway {Closed=true});
+        stationary.Advance(180);
+        Require(stationary.Snapshot().Events.Any(e=>e.Kind=="enemy-hit" && e.AbilityId=="field-cast"),
+            "Stationary encounter inherited field targeting restrictions.");
+    });
+
+    Check("field_range_does_not_override_a_scripted_phase_replacement", () =>
+    {
+        var phase = new EnemyPhaseDefinition("replacement",.99999,[],[spell,swipe]);
+        var world = Fight(mob with {Attacks=[swipe],Phases=[phase],PursuitSpeed=1},new(-10,0));
+        Require(world.RequestAbility("player","thm.blizzard","mob").Accepted,"Could not trigger the phase.");
+        world.Advance(300);
+        var state = world.Snapshot();
+        Require(state.Events.Any(e=>e.Kind=="enemy-phase" && e.AbilityId=="replacement") &&
+            !state.Events.Any(e=>e.Kind=="enemy-telegraph"),"Phase did not activate or cast outside melee.");
+        world.Advance(480);
+        Require(world.Snapshot().Events.Any(e=>e.Kind=="enemy-hit" && e.AbilityId=="field-cast"),
+            "Replacement skill failed to fire in melee.");
+    });
+}
+
 Check("trial_only_receives_damaging_or_disruptive_dodgeable_ground_hits", () =>
 {
     foreach (var (attack,counts) in new[] {

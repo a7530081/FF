@@ -550,6 +550,9 @@ public sealed partial class Bridge : IDisposable
                 dutyHost.StoreClear = (d, first, key) => { if (storeHost.OnDutyClear(null, d.TotalPlayers, d.LevelSync > 0 ? d.LevelSync : d.LevelRequired, d.Cfc, key) is { } crystals) Emit(crystals); };
             dutyHost.IsArtisan = () => ArtisanCatalog.IsClass(Career().SelectedJobId);
             difficultyHost = DutyDifficultyHost.Attach(dutyData, dutyHost, runs, Owner, () => CharacterId, Say);
+            if (dutyHost.EquipmentSyncLimit is { } limitOf)
+                foreach (var limit in loadedDuties.Duties.Values.Select(limitOf).Where(n => n > 0).Distinct())
+                    if (ItemLevelSync.Create(itemData, limit) is { } ceiling) dutyItemCaps[limit] = ceiling;
             expansionDuties = ExpansionDutyHost.Attach(project, dutyHost.Catalog, Console.WriteLine);
             if (openingOn && OpeningNoExit) dutyHost.InOpening = () => IsOpeningTerritory(territory);   // E26-duty, behind OF_OPENING_NO_EXIT=1 (E26-fix): no duty registration from an opening territory
             Console.WriteLine($"DUTY attached (OF_DUTY=1): {dutyHost.Catalog.Duties.Count} duties; code only, never run live");
@@ -3689,6 +3692,13 @@ public sealed partial class Bridge : IDisposable
     private string foodHpKey = "";
 
     // ------------------------------------------------------------------ E21 original-front-player-stats-v1 (owner 2026-12-08)
+    // Never apply an instance's ceiling while queuing, after returning, or
+    // during a transition to another world with a session still attached.
+    private readonly Dictionary<int, ItemLevelSync> dutyItemCaps = [];
+    private ItemLevelSync? CurrentItemSync() =>
+        InDutyWorld && dutyHost?.Active is { } session && dutyHost.EquipmentSyncLimit is { } limitOf
+            ? dutyItemCaps.GetValueOrDefault(limitOf(session.Duty)) : null;
+
     private PlayerStatPipeline? statPipeline;
     private bool statPipelineTried;
     private string lastStatsKey = "", fieldStatsKey = "";
@@ -3733,7 +3743,7 @@ public sealed partial class Bridge : IDisposable
         // re-apply picks up KO wear and repairs (the stats key changes when a piece drops out)
         var rows = gear.Where(g => g.Condition > 0).Select(g => (Row: runs.FindItem(g.ItemId), g.Hq)).Where(g => g.Row is not null).Select(g => (g.Row!, g.Hq)).ToList();
         if (TestLevelGear(job, lvl) is { } levelGear) rows = levelGear;
-        return statPipeline.Compute(job, lvl, tribe, rows, food);
+        return statPipeline.Compute(job, lvl, tribe, rows, food, CurrentItemSync());
     }
 
     /// <summary>E22 TEST AID (labelled; experiment saves only): OF_TEST_GEAR=level computes the stats with the level-typical recommended set
@@ -3793,6 +3803,7 @@ public sealed partial class Bridge : IDisposable
         if (statPipeline is null || Environment.GetEnvironmentVariable("OF_COMPANION_STATS") == "0") return;
         if (!recommendedGearTried) { recommendedGearTried = true; recommendedGear = RecommendedGear.Load(a.ProjectRoot); }
         if (recommendedGear is null) return;
+        var currentSync = CurrentItemSync();
         var hash = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(w);
         foreach (var c in w.Snapshot().Actors.Where(x => x.Id != CharacterId && x.Health > 0))
         {
@@ -3800,11 +3811,11 @@ public sealed partial class Bridge : IDisposable
             // can reuse the companion id and job in the same world.
             if (fields.CompanionRunLevel(CharacterId, c.Id, c.JobId, w, c.RunId) is not int active) continue;
             int lvl = Math.Clamp(active, 1, 50);
-            var key = $"{c.JobId}/{lvl}/{hash}/{c.RunId}";
+            var key = $"{c.JobId}/{lvl}/{hash}/{c.RunId}/{currentSync?.Limit ?? 0}";
             if (companionStatsKeys.TryGetValue(c.Id, out var k0) && k0 == key) continue;
             companionStatsKeys[c.Id] = key;
             PlayerStatsResult? st = null;
-            try { if (statPipeline.Knows(c.JobId, lvl)) st = recommendedGear.Stats(statPipeline, c.JobId, lvl, runs.FindItem); }
+            try { if (statPipeline.Knows(c.JobId, lvl)) st = recommendedGear.Stats(statPipeline, c.JobId, lvl, runs.FindItem, currentSync); }
             catch (Exception error) { Console.WriteLine($"COMPANION gear {c.JobId} Lv{lvl}: {error.Message}"); }
             if (st is null) { Console.WriteLine($"COMPANION gear {c.JobId} Lv{lvl}: no recommended set (stats unchanged)"); continue; }
             w.SetRealMaxHealth(c.Id, st.MaxHp, st.ReferenceHp);

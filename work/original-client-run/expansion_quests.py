@@ -11,12 +11,12 @@ import os
 from pathlib import Path
 
 SWITCH = 'OF_EXPANSION_QUEST_TRIAL'
-ALLOWED = (67125, 67127, 67132, 67136, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
-_PLACEMENT_ROUTES = frozenset((67125, 67127, 67132, 67778))
+ALLOWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
+_PLACEMENT_ROUTES = frozenset((67125, 67127, 67132, 67149, 67778))
 _ROOT = Path(__file__).resolve().parents[2]
 _MANIFEST = _ROOT / 'work/codex/integration/expansion-quest/plans.json'
 _DATA = _ROOT / 'data/original-client/quests'
-_DIGEST = '1ee3e7a189810c08afef32bdbae82611d5ebecbd6566aecc9f920741d7d1a758'
+_DIGEST = '4fca5c8a4e3d886ef7dbf8b75fdd88edd7db2d7f5380213dbe2fd8a3ce1c3f17'
 
 
 def ids():
@@ -28,7 +28,9 @@ def ids():
     if len(parts) != len(set(parts)) or any(p not in valid for p in parts):
         return ()
     placements = os.environ.get('OF_E27_EXPANSION_NPCS') == '1'
-    return tuple(valid[p] for p in parts if placements or valid[p] not in _PLACEMENT_ROUTES)
+    area_398 = os.environ.get('OF_E27_HW_398') == '1'
+    return tuple(q for q in map(valid.__getitem__, parts)
+                 if (placements or q not in _PLACEMENT_ROUTES) and (q != 67149 or area_398))
 
 
 def _read(path):

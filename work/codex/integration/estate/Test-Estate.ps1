@@ -43,6 +43,7 @@ try {
     <Compile Include="../../../../src/Reimagined.Runs/*.cs"/>
     <Compile Include="../../../../src/Reimagined.OriginalFront/Estate*.cs"/>
     <Compile Include="../../../../work/codex/integration/estate/EstateFaults.cs"/>
+    <Compile Include="../../../../work/codex/integration/estate/EstatePersonalChecks.cs"/>
     <Compile Include="Run.cs"/>
   </ItemGroup>
 </Project>
@@ -68,6 +69,7 @@ try
     }
     EstateChecks.Run(args[0], args[1], Check);
     Reimagined.Runs.RunService.EstateFaults(args[0], args[1], Check);
+    Reimagined.Runs.RunService.EstatePersonalChecks(args[0], args[1], Check);
 }
 catch (Exception e)
 {

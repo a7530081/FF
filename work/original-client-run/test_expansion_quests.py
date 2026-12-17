@@ -15,9 +15,9 @@ import expansion_quests as ex
 import quest_trial as trial
 
 DATA = HERE.parents[1] / 'data/original-client'
-REVIEWED = (67125, 67127, 67132, 67136, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
+REVIEWED = (67125, 67127, 67132, 67136, 67149, 67178, 67778, 67891, 69546, 69549, 69550, 70062)
 ENV = {'OF_SCENES_NEW': '1', 'OF_QUEST_TRIAL': '', 'OF_E27_EXPANSION_NPCS': '1',
-       'OF_UNLOCK_ROUTE_TRIAL': '', 'OF_DOH_INTRO': '', ex.SWITCH: ','.join(map(str, REVIEWED))}
+       'OF_E27_HW_398': '1', 'OF_UNLOCK_ROUTE_TRIAL': '', 'OF_DOH_INTRO': '', ex.SWITCH: ','.join(map(str, REVIEWED))}
 
 
 def entry(q, seq, slot=4):
@@ -179,8 +179,8 @@ class ExpansionTests(unittest.TestCase):
                         self.assertEqual(mirror.active[q]['seq'], self.routes[q]['steps'][ix+1]['seq'])
                     steps += 1
                     scenes += len(row['scenes'])
-        self.assertEqual((steps, scenes), (33, 45))
-        self.assertEqual(len(self.tables), 13)
+        self.assertEqual((steps, scenes), (36, 49))
+        self.assertEqual(len(self.tables), 14)
 
     def test_new_placement_pack_is_optional_and_preserves_prior_routes(self):
         old = (67136, 67178, 67891, 69546, 69549, 69550, 70062)
@@ -189,7 +189,7 @@ class ExpansionTests(unittest.TestCase):
             reduced = ef.QuestPlans(dict(quests=[]))
             self.assertEqual(trial.apply(reduced), list(old))
             self.assertEqual(tuple(reduced.quests), old)
-            for q in (67125, 67127, 67132, 67778):
+            for q in (67125, 67127, 67132, 67149, 67778):
                 with patch.dict(os.environ, OF_EXPANSION_QUEST_TRIAL=str(q)):
                     self.assertFalse(trial.enabled())
                     self.assertEqual(trial.apply(ef.QuestPlans(dict(quests=[]))), [])
@@ -200,8 +200,55 @@ class ExpansionTests(unittest.TestCase):
         with patch.dict(os.environ, OF_EXPANSION_QUEST_TRIAL='67125,67126'):
             self.assertFalse(trial.enabled())
 
+    def test_67149_requires_explicit_territory_and_quest_selection(self):
+        previous = tuple(q for q in REVIEWED if q != 67149)
+        for off in ('', '0', 'true'):
+            with patch.dict(os.environ, OF_E27_HW_398=off):
+                self.assertEqual(ex.ids(), previous)
+                plans = ef.QuestPlans(dict(quests=[]))
+                self.assertEqual(trial.apply(plans), list(previous))
+                self.assertNotIn(67149, plans.quests)
+                with patch.dict(os.environ, OF_EXPANSION_QUEST_TRIAL='67149'):
+                    self.assertFalse(trial.enabled())
+        with patch.dict(os.environ, OF_QUEST_TRIAL='67149', OF_EXPANSION_QUEST_TRIAL=''):
+            self.assertFalse(trial.enabled())
+        with patch.dict(os.environ, OF_EXPANSION_QUEST_TRIAL='67149'):
+            self.assertEqual(ex.ids(), (67149,))
+            f, row = self.flow_at(67149)
+            f.mirror.completed.clear()
+            self.assertNotIn(f.table.by_instance[row['instance']], f.table.visible(f.mirror, f.plans))
+            self.assertEqual(f.on_talk(self.target(row), 67149).finished, [67149])
+            f.mirror.completed.add(67148)
+            self.start(f, 67149, row)
+            self.assertFalse(f.on_scene_return(67149, 0, 0, [1, 0, 0]).rules)
+            with patch.dict(os.environ, OF_E27_HW_398='0'):
+                ended = f.on_scene_return(67149, 1, 0, [0, 0])
+                self.assertEqual(ended.finished, [67149])
+                self.assertFalse(ended.rules)
+            self.assertNotIn(67149, f.mirror.active)
+
+    def test_67149_all_five_choices_use_the_original_sequence_and_one_host_reply(self):
+        q = 67149
+        route = self.routes[q]
+        self.assertEqual(route['previous'], [67148])
+        self.assertEqual(route['optionalItems'], [10983, 11007, 11031, 11055, 11079])
+        self.assertEqual([(r['territory'], r['seq'], r['instance'], r['scenes']) for r in route['steps']],
+                         [(398, 0, 5856606, [0, 1]), (398, 1, 5864394, [4]), (398, 255, 5802613, [8])])
+        for index, item in enumerate(route['optionalItems']):
+            previous = None
+            for ix, row in enumerate(route['steps']):
+                f, _ = self.flow_at(q, ix, previous)
+                previous = f.mirror
+                request = self.deliver(f, q, row, choice=item if row['seq'] == 255 else None)
+                self.assertEqual(request.get('choice'), index if row['seq'] == 255 else None)
+                response = self.reply(request)
+                self.assertEqual(f.on_rules(response).finished, [q])
+                self.assertTrue(f.on_rules(response).ignored_reply)
+            self.assertIn(q, previous.completed)
+            self.assertNotIn(q, previous.active)
+
     def test_placement_requires_native_quest_link_at_the_current_stage(self):
-        for q in (67125, 67127, 67132, 67778):
+        for q in (67125, 67127, 67132, 67149, 67778):
             for ix in range(len(self.routes[q]['steps'])):
                 f, row = self.flow_at(q, ix)
                 f.table = copy.copy(f.table)
@@ -369,7 +416,7 @@ class ExpansionTests(unittest.TestCase):
                 self.assertFalse(f.on_scene_return(q, 2, 0, [0, 0]).rules)
 
     def test_reward_choice_and_slot_change(self):
-        for q in (67125, 67127, 67132, 67778, 69546, 69550):
+        for q in (67125, 67127, 67132, 67149, 67778, 69546, 69550):
             items = self.routes[q]['optionalItems']
             for choice in (len(items)-1, items[-1]):
                 f, row = self.flow_at(q, -1)

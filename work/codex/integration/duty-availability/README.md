@@ -1,6 +1,6 @@
 # 副本入場與任務結果
 
-主機離線驗收核對了現有的 23 個新生及後續 2.x 主線候選。**13 場可建立戰鬥區並驗證通關回呼，當中 3 場另跑過主機戰鬥。10 場仍欠缺可用場地或判勝資料。** 尚未使用遊戲客戶端。數據詳見 [verified.json](verified.json)。
+主機離線驗收核對了現有的 23 個新生及後續 2.x 主線候選。**13 場可建立戰鬥區並驗證通關回呼，當中 3 場另跑過主機戰鬥。10 場仍欠缺可用場地或判勝資料。** 尚未使用遊戲客戶端。數據詳見 [主要驗收紀錄](verified.json) 和 [品級同步實測紀錄](verified-sync.json)。
 
 | 離線測試 | 本次通過的斷言 | 驗證內容 |
 |---|---:|---|
@@ -8,6 +8,7 @@
 | `-Equipment` | 552 | 30 個裝等情境與 8 個資格資料反例 |
 | `-Combat` | 109 | 三場預設血量，平均裝備品級 42 |
 | `-Adjusted` | 112 | 三場調整血量，平均裝備品級 115 |
+| `-Synced` | 912 | 三場品級同步與離場還原、九組隊伍進出、一次無定位輔助的 830 戰鬥 |
 
 各組的斷言會跨場次重複執行，數量不代表獨立場次。
 
@@ -98,13 +99,14 @@
 
 ## 重跑
 
-在專案根目錄依序執行。四種測試共用此目錄自己的建置區。測試不讀既有角色。使用專案附帶的 .NET 和本地套件，在測試目錄的 `_out` 產出暫存的合成角色、日誌和驗證結果。僅以返回碼為零的本次結果為準。
+在專案根目錄依序執行。五種測試共用此目錄自己的建置區。測試不讀既有角色。使用專案附帶的 .NET 和本地套件，在測試目錄的 `_out` 產出暫存的合成角色、日誌和驗證結果。僅以返回碼為零的本次結果為準。
 
 ```powershell
 & ./work/codex/integration/duty-availability/check.ps1
 & ./work/codex/integration/duty-availability/check.ps1 -Equipment
 & ./work/codex/integration/duty-availability/check.ps1 -Combat
 & ./work/codex/integration/duty-availability/check.ps1 -Adjusted
+& ./work/codex/integration/duty-availability/check.ps1 -Synced
 ```
 
 ## 日後的實機確認

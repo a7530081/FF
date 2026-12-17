@@ -16,6 +16,11 @@ class _Query(NamedTuple):
 _DIFFICULTY = _Query("duty-difficulty", "list", "duty-difficulty-result", ("OF_DUTY", "OF_DUTY_DIFFICULTY"))
 _ROUTES = {
     "index": _Query("service-index", "status", "service-result", ()),
+    # These are projections of the host index. Never send a per-activity sync
+    # merely to see if its handler is attached: some syncs issue a ticket.
+    "activities": _Query("service-index", "status", "service-result", ()),
+    "jobs": _Query("service-index", "status", "service-result", ()),
+    "progress": _Query("service-index", "progress", "service-result", ()),
     "estate": _Query("estate-op", "status", "estate-result", ("OF_HOUSING", "OF_ESTATE")),
     "saucer": _Query("saucer-op", "mgp-sync", "saucer-result", ("OF_SAUCER",)),
     "artisan": _Query("artisan-op", "actions", "artisan-result", ("OF_DOH",)),
@@ -24,6 +29,7 @@ _ROUTES = {
     "retainer": _Query("retainer-op", "status", "retainer-result", ("OF_E27_RETAINERS",)),
     "fishing": _Query("fishing-op", "sync", "fishing-result", ("OF_E27_FISHING",)),
     "fates": _Query("fates-op", "status", "fates-result", ("OF_E27_FATES",)),
+    "chapters": _Query("chapters-op", "status", "chapters-result", ("OF_CHAPTERS",)),
     "appearance": _Query("appearance-op", "status", "appearance-result", ("OF_APPEARANCE",)),
     "blue-book": _Query("blue-book-op", "status", "blue-book-result", ("OF_E27_BLUE_MAGE",)),
     "expansions": _Query("duty-op", "expansion-list", "duty-result", ("OF_DUTY", "OF_EXPANSION_DUTIES")),
@@ -32,6 +38,13 @@ _ROUTES = {
     "savage": _DIFFICULTY,
     "ultimate": _DIFFICULTY,
 }
+_MODULES = ("duty", "difficultyChecks", "expansionDutyChecks", "inventory", "classChange", "soulChange",
+            "artisanDelivery", "travel", "housing", "estate", "saucer", "crafting", "gathering", "repair",
+            "mail", "store", "market", "tribes", "treasure", "companion")
+_ACTIVITIES = ("achievement", "appearance", "blue-book", "cards", "chapters", "collection", "company",
+               "cosmetics", "fates", "fishing", "hunts", "leves", "retainer", "saucer-games", "weather")
+_PROGRESS = ("achievements", "titles", "pendingRewards", "emotes", "songs", "leves", "cards",
+             "questsCompleted", "questsActive", "jobs")
 _RESULTS = frozenset(q.result for q in _ROUTES.values())
 _TIMEOUT = 10.0
 _LOCK = threading.Lock()
@@ -138,11 +151,37 @@ def _summary(topic, msg):
         number("duties", obj.get("dutyDefinitions"))
         number("artisan_classes", obj.get("artisanClasses"))
         count("activities", obj.get("activities"))
-        for flag in ("soulChange", "housing", "estate", "saucer", "crafting", "gathering", "mail", "store", "market"):
+        if type(obj.get("quests")) is bool:
+            number("quest_service", int(obj["quests"]))
+        for flag in _MODULES:
             if type(obj.get(flag)) is bool:
                 number(flag, int(obj[flag]))
+    elif topic == "activities" and type(msg.get("attached")) is dict:
+        routes = msg["attached"].get("activities")
+        # Missing or malformed data must not be mistaken for an empty registry.
+        if (type(routes) is list and len(routes) <= 256
+                and all(type(r) is str and 3 < len(r) <= 64 and r.endswith("-op") for r in routes)
+                and len(set(routes)) == len(routes)):
+            loaded = set(routes)
+            for name in _ACTIVITIES:
+                number(name, int(name + "-op" in loaded))
+    elif topic == "jobs" and type(msg.get("attached")) is dict:
+        obj = msg["attached"]
+        count("registered", obj.get("registeredJobs"))
+        count("review_only", obj.get("reviewedJobs"))
+        number("artisan_classes", obj.get("artisanClasses"))
+        for flag in ("classChange", "soulChange"):
+            if type(obj.get(flag)) is bool:
+                number(flag, int(obj[flag]))
+    elif topic == "progress" and type(msg.get("progress")) is dict:
+        for key in _PROGRESS:
+            number(key, msg["progress"].get(key))
     elif _ROUTES[topic] is _DIFFICULTY:
         number("reference_rows", msg.get("total"))
+    elif topic == "chapters":
+        number("indexed", msg.get("total"))
+        number("registered", msg.get("registered"))
+        number("checkable", msg.get("checkable"))
     elif topic == "expansions":
         count("reference_rows", msg.get("availability"))
     elif topic == "artisan":
@@ -159,18 +198,22 @@ def _summary(topic, msg):
 
 def on_result(front, m):
     """Consume reserved replies even when stale. Leave normal activity responses untouched."""
-    if type(m) is not dict or type(m.get("type")) is not str:
+    if type(m) is not dict:
         return False
-    kind = m["type"]
+    kind = m.get("type")
     if kind in ("entered", "zone"):
         cancel(front)
         return False
     ctx = m.get("ctx")
-    if kind not in _RESULTS or type(ctx) is not int or not _BASE <= ctx < 2 * _BASE:
+    reserved = type(ctx) is int and _BASE <= ctx < 2 * _BASE
+    if not reserved or type(kind) is not str or kind not in _RESULTS:
         # A lost reply should not retain an actor or link until the next command.
         if getattr(front, "__dict__", {}).get("_service_queries_pending"):
             with _LOCK:
-                _pending(front)
+                pending = _pending(front)
+                # The active query owns its id, even when the wrong handler
+                # replied. Do not let a misrouted reply reach a raw logger.
+                return reserved and ctx in pending
         return False
     with _LOCK:
         pending = _pending(front)

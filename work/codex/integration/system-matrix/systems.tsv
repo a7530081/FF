@@ -1,0 +1,48 @@
+名稱	類別	開關	主機	規則	前端	來源	可核對行為	缺口	取用對照
+坐騎與寵物	操作	STORE E27_MOUNTS_MINIONS	p@E27MountsMinionsHost.Wrap	o:TravelHost@"mount" => runs.Mount	騎乘回覆@def r_travel_result	d:travel/mounts.json	上下坐騎，寵物用商城入口	乘客、寵物顯示和重登	r:ClientTravel@d:travel/mounts.json
+一般商店與兌換	操作	SHOP_BUYBACK_VALIDATE	p@case "quest-op" or "shop-op"	o:QuestHost@runs.ShopBuyback	商店回覆@def r_shop_result	d:items/shops.json	購買、出售、回購，另選店別檢查	回購列即時移除、特殊兌換	o:Program@d:items/shops.json
+傳送與以太之光	操作	E27_TELEPORT	p@travelHost = new TravelHost	o:TravelHost@runs.Aethernet	交感回覆@def r_travel_attuned	d:travel/aetherytes.json	交感、傳送、回城，另選都市傳送來源檢查	重登清單、首次和再次交感	r:ClientTravel@d:travel/aetherytes.json
+製作	操作	DOH CRAFT CRAFT_MANUAL	p@case "craft-sync"	e:CraftingRunsPort@new ManualCrafting	測試命令@e27c.on_command	i:crafting	普通品質手動試驗，材料與水晶結算	原版操作、品質、經驗與損耗	e:CraftingRunsPort@d:systems/crafting/recipes.sample.json
+採集	預檢	DOH GATHER DOH_FIELD GATHER_HANDLER_TYPE	p@case E27.GatheringWireHost.MessageType	e:GatheringWireHost@TryAttach(	條件轉接@e27gather.bridge_client	i:crafting	點位與工具檢查，合成場次可結算	世界目標、判定距離、次數及產量	e:GatheringWireHost@d:systems/gathering/points.json
+修理與魔晶石	預檢	REPAIR	p@e27Repair = E27.RepairMateriaRunsAdapter.Attach	e:RepairMateriaRunsAdapter@runs.QuoteNpcRepair	對話觀察@e27rm.on_client	i:repair	修理工核對與孔位檢查，隔離報價測試	正式報價、鑲嵌與零耐久顯示	e:RepairMateriaCatalog@d:e27-open-materia/item-materia-slots.json
+成就與稱號	操作	E27_ACHIEVEMENTS	A:Achievement	r:RunService.AchievementActivity@AchievementSwitch	-	i:achievement	已得成就查詢與稱號選用、取消	原版提示、稱號窗與頭頂顯示	r:RunService.AchievementActivity@d:e27-sys-achievements/achievements.json
+房屋與庭具	預檢	HOUSING ESTATE E27_GC	p@estateHost.Handle(m)	o:EstateHost@CatalogPath	Q:estate	i:estate	核對個人資格、同世界持地及門牌，建屋與收納只驗合成交易	即時售價、所有權與場地授權	o:EstateHost@a:estate/catalog.json
+金碟・九宮幻卡	操作	SAUCER SAUCER_CARDS	A:Cards	o:CardsActivity@"practice" =>	對話觀察@gsf.on_client	i:cards	無獎練習與牌組草稿，支援兩處	正式收藏、星等、區域規則和視窗	r:CardsActivityRules@t:gold_saucer/catalog.json
+天氣與時間	預檢	E27_WEATHER_TIME E27_WEATHER_DUTY	A:Weather	o:WeatherActivity@weather-zone-pending	Q:weather	i:weather	按主機時間和所在地查氣象	副本另限單一天氣，畫面切換待驗	o:WeatherActivity@d:weather/weather-rates.json
+陸行鳥夥伴與運輸	預檢	E27_CHOCOBO_COMPANION	p@e27Chocobo?.ItemUse	e:ChocoboCompanion@SpawnWired	物品回覆@def r_item_result	d:e27-sys-chocobo-companion/companion-rules.json	檢查召喚資格，缺生成時不耗野菜	召喚、計時、隊伍及運輸流程	e:ChocoboCompanion@d:e27-sys-chocobo-companion/companion-rules.json
+大國防聯軍與軍票	預檢	E27_GC	A:Company	r:CompanyActivityRules@VerifiedRank	Q:company	i:company	資格與報價，合成帳冊可交換	正式軍階與首次發票依據	r:CompanyActivityCatalog@d:e27-sys-grand-company/register.json
+危命任務	規則	E27_FATES	-	e:FateSession@TryStart(	-	d:e27-sys-fates/fates-2x.json	場次資格與拒絕條件	缺達標值、時長、生成與歸屬	o:FateActivityCatalog@d:e27-sys-fates/fates-2x.json
+釣魚	預檢	E27_FISHING DOH	A:Fishing	o:FishingActivity@fishing-cast-unverified	Q:fishing	i:fishing	本區釣場、餌料與下一步提示	咬鉤、捕獲、圖鑑及交件	r:RunService.FishingActivity@d:e27-sys-fishing/spots.json
+幻化、染色與投影	操作	E27_GLAMOUR	A:Cosmetics	o:CosmeticsActivity@"confirm"	外觀顯示@import e27_glamour_wire	i:cosmetics	預覽、取消、確認扣料、保存外觀	原版選單與雙色顯示，武器第二色拒絕	r:RunService.CosmeticsActivity@d:e27-sys-glamour/glamour-items.json
+理符	操作	E27_LEVES	A:Leve	o:LeveActivity@"abandon"	-	i:leves	戰鬥理符查詢、承接、扣額及放棄	教學、開始、目標、重試及結算	o:LeveActivity@d:e27-sys-leves/leve-journal.json
+掉落與寶箱	操作	DUTY E27_LOOT_COFFERS	p@dutyHost.CofferGrant =	o:DutyHost@CofferGrant is	寶箱處理@e27_loot_coffers_front.hold_chest	d:items/loot.json	副本寶箱發物，另選滿包保留	掉落表完整度、滿包重開與消失畫面	o:Program@d:items/loot.json
+金碟・仙人微彩	操作	SAUCER	p@Emit(SaucerResult(m))	o:SaucerServiceHost@op == "mini.settle"	Q:saucer	i:saucer	櫃台身分、錢包、開票、揭格與結算	自然解鎖、原版選格與餘額	-
+雇員與探險	預檢	E27_RETAINERS	A:Retainer	o:RetainerActivity@op == "status"	Q:retainer	i:retainer	名冊與一般委託條件	聘用、實際工期與產量	r:RetainerActivityCatalog@d:e27-sys-retainers/ventures.json
+表情與姿勢	操作	E27_EMOTES	A:Collection	o:CollectionActivity@op == "perform"	-	i:collections	核對已學表情與當次姿勢，支援取消	未確認解鎖、缺動作與實機演出	o:CollectionActivity@d:e27-sys-emotes/emotes.json
+圖鑑、樂譜與收藏	操作	COLLECTIONS STORE E27_WEATHER_TIME	A:Collection	o:CollectionActivity@op == "sight-check"	道具入口@def r_item_result	i:collections	樂譜學習與防重，探索點只預檢	指定天氣、景點結算、收藏介面	o:CollectionActivity@d:e27-sys-collections/sightseeing.json
+金碟・仙人仙彩	預檢	SAUCER	p@Emit(SaucerResult(m))	e:GoldSaucerHost@case "weekly.matches"	-	i:saucer	只比對尾數	售票、實際開獎與派彩	-
+尋寶與寶圖	預檢	TREASURE_HUNT	p@treasureHunt.Handle(m)	e:TreasureHuntHost@SwitchOn	挖掘觀察@thf.on_client	d:e27-sys-treasure-hunt/treasure-g1.json	G1 地圖與挖掘條件	解讀入口、物品綁定、寶箱及結算	e:TreasureHuntHost@d:e27-sys-treasure-hunt/treasure-g1.json
+友好部族	操作	TRIBE	p@e27Tribes?.AfterQuest	e:BeastTribeHost@BeforeAccept(	結果紀錄@btf.on_host	d:e27-sys-beast-tribes/beast-tribes.json	當次服務的接取額度和聲望記帳	重啟保存、重置時間、商店和貨幣	e:BeastTribeHost@d:e27-sys-beast-tribes/beast-tribes.json
+金碟・機台	規則	-	-	r:RunService.SaucerArcade@SaucerArcadeStart(	-	i:saucer	四種機台、八處擺位的入場及結算規則	正式報價、判分來源及前端入口	-
+青魔法	規則	E27_BLUE_MAGE	-	e:BlueMageBook@Witness(	-	d:e27-sys-blue-mage/pairs.json	學習與裝備規則，來源配對尚空	見證施法、擊殺與技能對應	o:BlueBookActivityCatalog@d:e27-sys-blue-mage/pairs.json
+金碟・定時活動	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@case "gate.inspect"	-	i:saucer-games	只查三組候選池	真實時刻、報名與結算	-
+狩獵與通緝	預檢	E27_HUNTS E27_GC	A:Hunt	o:HuntActivity@"company-log"	-	i:hunts	手帳可查，合成期別驗擊殺	正式派單、軍階、危命歸屬與獎勵	o:HuntActivity@d:e27-open-hunting-log/hunting-log.json
+金碟・陸行鳥競賽	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@case "race.inspect"	-	i:saucer-games	區分教學與一般賽資格	參賽鳥、賽道、費用和終點	-
+金碟・萌寵之王	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@case "minions.inspect"	-	i:saucer-games	檢查是否持有三種萌寵	場地、指令、判勝與獎勵	-
+金碟・時尚品鑑	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@case "fashion.inspect"	-	i:saucer-games	核對解鎖與受檢部位	週主題、評分和給獎	-
+理髮、改名與自訂 NPC 對話	規則	-	-	f:e27_npc_service@def preview(	-	d:e27-sys-npc/evidence.json	理髮及改名的獨立預覽規則	正式費用、允許值、名稱與對話	o:AppearanceActivity@d:store/unlock-items.json
+金碟・空軍裝甲駕駛員	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@空軍裝甲駕駛員	-	i:saucer-games	僅列於第 36、38 池	射擊、目標與分數	-
+金碟・怪物投籃	規則	-	-	r:RunService.SaucerArcade@2359297, 2004804	-	s:gold-saucer/round25-event/STATUS.md	按進球數分級結算	實際投籃與可信進球數	-
+金碟・孤樹無援	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@machine == 2359302	-	i:saucer-games	三種速度的機台條件	打擊判定、費用與結算	o:SaucerGamesActivityRules@s:gold-saucer/round25-challenge/verified.json
+金碟・從天而降的送貨人	歷史	-	-	-	-	s:gold-saucer/activities/gates/README.md	只有歷史送貨提案	不在現行候選池，先不排實機	-
+金碟・舞蹈大師的特訓	歷史	-	-	-	-	s:gold-saucer/activities/gates/README.md	只有歷史舞蹈提案	不在現行候選池，先不排實機	-
+金碟・重擊伽美什	規則	-	-	r:RunService.SaucerArcade@2359300, 2005029	-	s:gold-saucer/round25-event/STATUS.md	按可信等第結算	實際擊打與判定來源	-
+金碟・登高跳跳樂	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@登高跳跳樂大挑戰	-	i:saucer-games	只查三組候選場地	路線、抵達與結算	-
+金碟・多瑪方城戰	操作	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivity@"table.tsumo"	-	i:saucer-games	三桌單人單局練習、摸打與自摸	自然解鎖、鳴牌、榮和與多局	o:SaucerGamesActivityRules@d:npcs/144.json
+郵件	操作	ADAPT_MAIL ADAPT_MAIL_STORE ADAPT_MAIL_352	p@case "mail-op"	o:MailHost@"take"	本機命令@amf.on_chat	i:mail	本機寄送、領取、防重與滿包保留	原版信箱顯示與領取按鈕	-
+市場與交易	操作	E27_MARKET E27_MARKET_VIRTUAL_RETAINER	p@case "market-op"	o:E27AdaptMarketHost@runs.E27MarketBoard	本機命令@mkf.parse_chat	i:market-coverage	本機模擬市場，主機隱藏背包未知項	雇員與原版介面，低層表仍含未知項	o:E27AdaptMarketHost@d:e27-adapt-market/market-items.json
+金碟・礦脈探索	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@machine == 2359301	-	i:saucer-games	三種可嘗試次數的條件	採掘命中、費用與結算	o:SaucerGamesActivityRules@s:gold-saucer/round25-challenge/verified.json
+金碟・莫古抓球機	規則	-	-	r:RunService.SaucerArcade@2359298, 2005036	-	s:gold-saucer/round25-event/STATUS.md	視球種分級結算	實際抓球與可信球種	-
+金碟・必中一閃快刀斬魔	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@必中一閃快刀斬魔	-	i:saucer-games	僅列於第 37、38 池	斬擊、命中與判定	-
+金碟・暴風倖存者	預檢	SAUCER SAUCER_GAMES	A:SaucerGames	o:SaucerGamesActivityRules@暴風倖存者	-	i:saucer-games	僅列於第 37 池	吹飛、存活與判定	-
+金碟・強襲水晶塔	規則	-	-	r:RunService.SaucerArcade@2359299, 2005035	-	s:gold-saucer/round25-event/STATUS.md	按可信等第結算	實際擊打與判定來源	-

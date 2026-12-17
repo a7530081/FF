@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Reimagined.Runs;
@@ -20,14 +22,40 @@ internal static class SaucerServiceChecks
         {
             var scratch = Path.Combine(dir, "saucer-" + Guid.NewGuid().ToString("N"));
             if (Path.Exists(scratch)) throw new IOException("Saucer check needs a new scratch directory");
+            Directory.CreateDirectory(scratch);
             Exercise(projectRoot, Path.Combine(scratch, "synthetic.json"), check);
         }
         catch (Exception ex) { check(false, "Saucer self-test failed: " + ex.GetType().Name + " " + ex.Message); }
         finally { Environment.SetEnvironmentVariable(GoldSaucerHost.Switch, before); }
     }
 
+    // Fixture matrix only. No test-only grant or proof path exists in the service.
+    // The enclosing directory is unique and the synthetic file must not exist.
+    private static void SeedSynthetic(string path)
+    {
+        int[] both = [65970, 66024];
+        var careers = new Dictionary<string, object>();
+        void Add(string id, int[] completed, int[] paid) => careers.Add(id, new
+        {
+            ownerId = "saucer-owner", characterId = id, selectedJobId = "THM",
+            progress = new { THM = new JobProgress() }, unlockedJobs = new[] { "THM" },
+            clientQuests = new { completed }, rewardedQuestIds = paid
+        });
+        Add("saucer-a", both, both);
+        Add("saucer-b", both, both);
+        Add("saucer-reward-only", [], both);
+        Add("saucer-mini-grant", both, [65970]);
+        Add("saucer-mini-reward", [65970], both);
+        Add("saucer-missing-intro", both, [66024]);
+        string payload = JsonSerializer.Serialize(new { schemaVersion = 1, careers });
+        string sha256 = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
+        using var f = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        JsonSerializer.Serialize(f, new { version = 1, payload, sha256 });
+    }
+
     private static void Exercise(string root, string path, Action<bool, string> check)
     {
+        SeedSynthetic(path);
         var jobs = JobData.LoadManifest(Path.Combine(root, "data/jobs"));
         var items = ItemCatalog.Load(Path.Combine(root, "data/original-client/items/items.json"));
         var starters = StarterData.Load(root);
@@ -37,6 +65,8 @@ internal static class SaucerServiceChecks
         Operation A(string what) => new($"sa-{what}-{++n}", "saucer-owner", "saucer-a");
         Operation B(string what) => new($"sb-{what}-{++n}", "saucer-owner", "saucer-b");
         Operation Wrong(string what) => new($"sw-{what}-{++n}", "wrong-owner", "saucer-a");
+        Operation Grant(string what) => new($"sg-{what}-{++n}", "saucer-owner", "saucer-grant");
+        Func<string, Operation> For(string id) => what => new($"sf-{what}-{++n}", "saucer-owner", id);
         RunService Load(SaveMode mode)
         {
             var service = new RunService(jobs, path, clock: clock, saveMode: mode);
@@ -66,28 +96,41 @@ internal static class SaucerServiceChecks
 
         try
         {
-            runs.CreateCharacter(A("create"), "THM", "Saucer A");
-            runs.CreateCharacter(B("create"), "THM", "Saucer B");
+            runs.CreateCharacter(Grant("create"), "THM", "Saucer Grant");
             var sync = new { op = "mgp-sync" };
             var buy = new { op = "mgp.exchange", quantity = 500, revision = 0 };
             Environment.SetEnvironmentVariable(GoldSaucerHost.Switch, null);
             check(Refused(Send(sync), "saucer-disabled"), "Saucer disabled by default");
             Environment.SetEnvironmentVariable(GoldSaucerHost.Switch, "1");
-            var initial = Send(sync, 148);
+            var beforeSync = runs.Revision;
+            var initial = Send(sync, 148, Grant);
             check(Ok(initial) && (int?)initial["item"] == 29 && (long?)initial["balance"] == 0 &&
-                (bool?)initial["unlocked"] == false && runs.ListCharacters("saucer-owner").All(c => c.ClientSaucer == null),
-                "Saucer read-only sync has no side effects");
-            check(Refused(Send(buy), "saucer-locked") && Refused(Send(sync, actor: Wrong), "character-owner-mismatch"),
-                "Saucer owner and quest gates");
-            // Synthetic progress and gil are created only here, never by the wire.
-            runs.QuestGrant(A("travel"), [65970]);
-            runs.QuestGrant(B("travel"), [65970, 66024]);
+                (bool?)initial["unlocked"] == false && (bool?)initial["persisted"] == false &&
+                runs.Revision == beforeSync && runs.ListCharacters("saucer-owner").All(c => c.ClientSaucer == null),
+                "Saucer read-only sync has no side effects or durability guarantee");
+            check(Refused(Send(buy, actor: Grant), "saucer-locked") &&
+                Refused(Send(sync, actor: Wrong), "character-owner-mismatch"), "Saucer owner and quest gates");
+            runs.QuestGrant(Grant("grant"), [65970,66024]);
+            var mini = new { op = "mini.open", revision = 0 };
+            foreach (var id in new[] { "saucer-grant", "saucer-reward-only", "saucer-missing-intro",
+                                     "saucer-mini-grant", "saucer-mini-reward" })
+            {
+                var actor = For(id);
+                var intro = id.StartsWith("saucer-mini-", StringComparison.Ordinal);
+                var before = runs.Revision;
+                var preview = Send(sync, actor: actor);
+                check(Ok(preview) && (bool?)preview["unlocked"] == intro &&
+                    (bool?)preview["miniUnlocked"] == false && (bool?)preview["persisted"] == false &&
+                    (intro || Refused(Send(buy, actor: actor), "saucer-locked")) &&
+                    Refused(Send(mini, actor: actor), intro ? "mini-locked" : "saucer-locked") &&
+                    runs.Revision == before && runs.SaucerSync(actor("after")) is { Revision: 0, TicketId: null },
+                    "Saucer completion and settlement must agree for " + id);
+            }
+            check(View() is { Unlocked: true, MiniUnlocked: true }, "Saucer fully settled unlocks");
             var startGil = runs.GetInventorySnapshot(A("inventory")).Gil;
             if (startGil != 0) runs.ChangeGil(A("zero"), -startGil);
-            check(Refused(Send(buy), "insufficient-gil") && Refused(Open(), "mini-locked") &&
-                Refused(Send(new { op = "mini.open", revision = 0 }, actor: B), "insufficient-mgp"),
-                "Saucer cannot buy on credit or play before unlocking");
-            runs.QuestGrant(A("mini"), [66024]);
+            check(Refused(Send(buy), "insufficient-gil") && Refused(Send(mini, actor: B), "insufficient-mgp"),
+                "Saucer cannot buy on credit");
             runs.ChangeGil(A("fund"), 5200);
             check(Refused(Send(buy, 148), "outside-saucer") &&
                 Refused(Send(new { op = "mgp.exchange", quantity = 1, revision = 0, territory = 144 }, 148), "bad-message") &&
@@ -100,12 +143,17 @@ internal static class SaucerServiceChecks
                 View() is { Gil: 5200, Balance: 0, Revision: 0 },
                 "Saucer malformed exchange, forged actor or zone, bounds and atomic refusals");
             var exchange = A("exchange");
-            check(Ok(Send(buy, actor: _ => exchange)) && Ok(Send(buy, actor: _ => exchange)) &&
+            var debited = Send(buy, actor: _ => exchange);
+            check(Ok(debited) && (bool?)debited["persisted"] == true &&
+                JsonNode.DeepEquals(debited, Send(buy, actor: _ => exchange)) &&
                 Refused(Send(buy), "stale-saucer-revision") &&
                 Refused(Send(new { op = "mgp.exchange", quantity = 1, revision = 1 }, actor: _ => exchange), "operation-conflict") &&
                 Refused(Send(new { op = "mgp.exchange", quantity = 1, revision = 1 }), "exchange-limit") &&
                 runs.GetInventorySnapshot(A("gil")).Gil == 200 && View() is { Balance: 500, Revision: 1 },
                 "Saucer exchange debits exactly once, caps purchases and mirrors gil");
+            var bought = Send(sync, 148);
+            check(Ok(bought) && (long?)bought["balance"] == 500 && (long?)bought["revision"] == 1 &&
+                (bool?)bought["persisted"] == false, "Saucer sync reads the ledger without asserting persistence");
             check(Refused(Send(new { op = "mini.open", revision = 1, numbers = new[] { 1, 2, 3 } }), "bad-message") &&
                 Refused(Send(new { op = "mgp.credit", amount = 5000 }), "unknown-op"),
                 "Saucer accepts no player grid or credit");
@@ -181,7 +229,8 @@ internal static class SaucerServiceChecks
                 var cells = result["cells"]!.AsArray().Select(x => (int)x!).ToArray();
                 var sum = lines[line].Sum(i => cells[i]);
                 var award = prizes[sum - 6];
-                check(Ok(result) && cells.Order().SequenceEqual(Enumerable.Range(1, 9)) &&
+                check(Ok(result) && (bool?)result["persisted"] == true &&
+                    cells.Order().SequenceEqual(Enumerable.Range(1, 9)) &&
                     ready.Cells.Select((v, i) => v == 0 || cells[i] == v).All(x => x) &&
                     (int?)result["payout"] == award && (int?)result["total"] == sum &&
                     View().Balance == ready.Balance + award && View().TicketId == null,

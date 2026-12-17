@@ -24,7 +24,7 @@ public sealed class MonsterSkillTable
 
     private sealed record Row(int ActionId, string Name, bool IsAuto, double Cast, double Recast, string Shape, double Radius, double Angle,
         double Width, string Origin, bool HitboxAdd, double? Hitbox, double Percent, double Knockback, double FirstUse, int[]? Bases,
-        AfflictionDefinition[] Afflictions, string Type);
+        AfflictionDefinition[] Afflictions, string Type, double RawRange, bool HasRadius);
 
     private MonsterSkillTable(Dictionary<int, List<Row>> mobs) { this.mobs = mobs; }
 
@@ -51,7 +51,8 @@ public sealed class MonsterSkillTable
                     D("castSeconds"), D("recastSeconds"), a.GetProperty("shape").GetString() ?? "single", D("radius", 3), D("angle", 90), D("width", 2),
                     a.TryGetProperty("origin", out var o) ? o.GetString() ?? "self" : "self", a.TryGetProperty("hitboxAdd", out var h) && h.GetBoolean(),
                     a.TryGetProperty("hitbox", out var hb) && hb.ValueKind == JsonValueKind.Number ? hb.GetDouble() : null,
-                    D("pctMaxHp"), D("knockback"), D("firstUseSeconds"), bases, afflictions, a.GetProperty("type").GetString() ?? ""));
+                    D("pctMaxHp"), D("knockback"), D("firstUseSeconds"), bases, afflictions, a.GetProperty("type").GetString() ?? "",
+                    D("rangeRaw", -1), D("radius", -1) > 0));
             }
             result[int.Parse(mob.Name)] = rows;
         }
@@ -68,6 +69,9 @@ public sealed class MonsterSkillTable
 
     /// <summary>The attack list of one placement (BNpcName + BNpcBase), auto-attack first; null when the mob has no evidenced action.</summary>
     public IReadOnlyList<EnemyAttackDefinition>? Attacks(int bnpcNameId, int bnpcBaseId)
+        => Attacks(bnpcNameId, bnpcBaseId, false);
+
+    public IReadOnlyList<EnemyAttackDefinition>? Attacks(int bnpcNameId, int bnpcBaseId, bool fieldRange)
     {
         if (!mobs.TryGetValue(bnpcNameId, out var rows)) return null;
         var usable = rows.Where(r => r.Bases is null || r.Bases.Length == 0 || r.Bases.Contains(bnpcBaseId)).ToList();
@@ -76,7 +80,26 @@ public sealed class MonsterSkillTable
         var auto = usable.FirstOrDefault(r => r.IsAuto);
         list.Add(auto is not null ? Build(auto, bnpcNameId) : new EnemyAttackDefinition($"mob{bnpcNameId}-auto-7", "single", 0.01, 3, AngleDegrees: 70,
             RecoverySeconds: AutoSeconds, TargetsPlayerPosition: false, AvoidableGroundWarning: false, ActionId: 7, IsAuto: true, DamagePercent: AutoPercent));
-        list.AddRange(usable.Where(r => !r.IsAuto).Select(r => Build(r, bnpcNameId)));
+        list.AddRange(usable.Where(r => !r.IsAuto).Select(r =>
+        {
+            var attack = Build(r, bnpcNameId);
+            if (!fieldRange || !r.HasRadius || r.ActionId <= 0 || !double.IsFinite(r.RawRange) ||
+                r.RawRange is < 0 or > 50 || !double.IsFinite(attack.Radius) || attack.Radius is <= 0 or > 60 ||
+                (attack.DamagePercent <= 0 && attack.KnockbackMeters <= 0 && r.Afflictions.Length == 0))
+                return attack;
+            // For an aimed attack the positive sheet range limits the start.
+            // For a self-origin effect, face the current target and require it
+            // to fit inside the actual footprint, including its loaded hitbox.
+            double range = (r.Shape, r.Origin) switch
+            {
+                ("single", "target") => Math.Min(r.RawRange, attack.Radius),
+                ("circle", "target") => r.RawRange,
+                ("circle" or "line" or "cone", "self") => r.RawRange > 0
+                    ? Math.Min(attack.Radius, r.RawRange) : attack.Radius,
+                _ => 0
+            };
+            return range > 0 ? attack with { FieldStartRange = range } : attack;
+        }));
         return list;
     }
 

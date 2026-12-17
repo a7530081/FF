@@ -15,6 +15,9 @@ import service_queries as sq
 # Independent expectation for the request and response envelopes.
 CASES = {
     "index": ("service-index", "status", "service-result", (), {}),
+    "activities": ("service-index", "status", "service-result", (), {}),
+    "jobs": ("service-index", "status", "service-result", (), {}),
+    "progress": ("service-index", "progress", "service-result", (), {}),
     "estate": ("estate-op", "status", "estate-result", ("OF_HOUSING", "OF_ESTATE"), {}),
     "saucer": ("saucer-op", "mgp-sync", "saucer-result", ("OF_SAUCER",), {}),
     "artisan": ("artisan-op", "actions", "artisan-result", ("OF_DOH",), {}),
@@ -23,6 +26,7 @@ CASES = {
     "retainer": ("retainer-op", "status", "retainer-result", ("OF_E27_RETAINERS",), {}),
     "fishing": ("fishing-op", "sync", "fishing-result", ("OF_E27_FISHING",), {}),
     "fates": ("fates-op", "status", "fates-result", ("OF_E27_FATES",), {}),
+    "chapters": ("chapters-op", "status", "chapters-result", ("OF_CHAPTERS",), {}),
     "appearance": ("appearance-op", "status", "appearance-result", ("OF_APPEARANCE",), {}),
     "blue-book": ("blue-book-op", "status", "blue-book-result", ("OF_E27_BLUE_MAGE",), {}),
     "expansions": ("duty-op", "expansion-list", "duty-result", ("OF_DUTY", "OF_EXPANSION_DUTIES"), {}),
@@ -91,6 +95,56 @@ class Queries(unittest.TestCase):
         self.assertTrue(sq.on_result(self.f, dict(self.f.query(), attached=row)))
         self.assertEqual(self.f.lines, ["SERVICES index accepted=1 soulChange=1 housing=0 estate=1"])
 
+    def test_all_index_services_are_distinct_from_definition_counts(self):
+        names = ("duty difficultyChecks expansionDutyChecks inventory classChange soulChange artisanDelivery "
+                 "travel housing estate saucer crafting gathering repair mail store market tribes treasure companion")
+        row = dict.fromkeys(names.split(), True)
+        row.update(quests=False, questDefinitions=189, dutyDefinitions=6, other=True)
+        sq.on_result(self.f, dict(self.f.query(), attached=row))
+        output = self.f.lines[-1].split()
+        self.assertEqual(output[:3], ["SERVICES", "index", "accepted=1"])
+        self.assertCountEqual(output[3:], ["quests=189", "duties=6", "quest_service=0",
+                                           *(k + "=1" for k in names.split())])
+
+    def test_activity_status_does_not_touch_any_activity(self):
+        names = ("achievement appearance blue-book cards chapters collection company cosmetics fates "
+                 "fishing hunts leves retainer saucer-games weather").split()
+        self.assertEqual(len(names), 15)
+        for present in ([], names, ["cards", "collection", "saucer-games"]):
+            answer = self.f.query("activities")
+            self.assertEqual(self.f.sent[-1], dict(type="service-index", op="status", ctx=answer["ctx"]))
+            data = dict(activities=[n + "-op" for n in present] + ["private-extension-op"])
+            self.assertTrue(sq.on_result(self.f, dict(answer, attached=data)))
+            self.assertEqual(self.f.lines[-1].split()[3:], [n + "=" + str(int(n in present)) for n in names])
+        for invalid in (None, "secret", {}, [1], ["cards-op", {}], ["cards-op"] * 2, ["cards"]):
+            sq.on_result(self.f, dict(self.f.query("activities"), attached=dict(activities=invalid)))
+            self.assertEqual(self.f.lines[-1], "SERVICES activities accepted=1")
+
+    def test_index_projections_share_an_envelope_but_never_share_a_reply(self):
+        a = self.f.query("jobs")
+        b = self.f.query("activities")
+        c = self.f.query("progress")
+        self.assertEqual(len({a["ctx"], b["ctx"], c["ctx"]}), 3)
+        for bad in (dict(a, op="progress"), dict(c, op="status"), dict(b, type="saucer-result"),
+                    dict(c, ctx=a["ctx"]), dict(b, op=None)):
+            self.assertTrue(sq.on_result(self.f, bad))
+        self.assertFalse(self.f.lines)
+        for msg in (c, b, a):
+            for _ in range(2):
+                self.assertTrue(sq.on_result(self.f, msg))
+        self.assertEqual(self.f.lines, ["SERVICES progress accepted=1", "SERVICES activities accepted=1",
+                                        "SERVICES jobs accepted=1"])
+
+    def test_progress_fields_are_bounded_counts_only(self):
+        names = ("achievements titles pendingRewards emotes songs leves cards questsCompleted questsActive jobs").split()
+        data = {name: i for i, name in enumerate(names)}
+        data.update(ticket="secret", owner="secret", totalGil=1, balance=2, pending=[42])
+        sq.on_result(self.f, dict(self.f.query("progress"), progress=data))
+        self.assertEqual(self.f.lines[-1].split()[3:], [n + "=" + str(i) for i, n in enumerate(names)])
+        for invalid in (None, "secret", {}, [], True, -1, 1.1, 1_000_001):
+            sq.on_result(self.f, dict(self.f.query("progress"), progress=dict.fromkeys(names, invalid)))
+            self.assertEqual(self.f.lines[-1], "SERVICES progress accepted=1")
+
     def test_exact_requests_and_independent_replies(self):
         self.assertEqual(set(CASES), set(sq._ROUTES))
         replies = []
@@ -135,6 +189,8 @@ class Queries(unittest.TestCase):
 
     def test_no_requests_or_echo_for_unsupported_actions_and_arguments(self):
         for value in ("cards", "leves", "collection", "games", "hunts", "cosmetics", "achievement",
+                      "activities cards", "activities sync", "jobs unlock", "progress 1", "progress claim",
+                      "progress owner=private", "progress {}",
                       "saucer mgp.exchange", "mini.open", "estate buy", "artisan equip", "company quote",
                       "weather 12", "retainer send", "fishing hook", "duties clear", "duties 1", "savage 2",
                       "expansions register", "extreme\n", "\tcompany", "never-log-" * 18, "foo\x00bar", "ｃards"):
@@ -149,8 +205,15 @@ class Queries(unittest.TestCase):
             "index": ({"attached": dict(hidden, questDefinitions=225, dutyDefinitions=6, artisanClasses=11,
                                         activities=["secret"])}, " quests=225 duties=6 artisan_classes=11 activities=1"),
             "artisan": ({"actions": [hidden, hidden]}, " actions=2"),
+            "jobs": ({"attached": dict(hidden, registeredJobs=["secret"], reviewedJobs=[hidden, hidden],
+                                       artisanClasses=11, classChange=True, soulChange=False)},
+                     " registered=1 review_only=2 artisan_classes=11 classChange=1 soulChange=0"),
+            "progress": ({"progress": dict(hidden, questsCompleted=42, jobs=0, cards=None)},
+                         " questsCompleted=42 jobs=0"),
             "fishing": ({"data": dict(hidden, localSites=[hidden], questHints=[])}, " sites=1 hints=0"),
             "weather": ({"data": dict(hidden, weatherId=7)}, " weather=7"),
+            "chapters": ({"total":1035, "registered":143, "checkable":4, "data":hidden},
+                         " indexed=1035 registered=143 checkable=4"),
             "retainer": ({"candidateCount": 18}, " candidates=18"),
             "expansions": ({"availability": [hidden]}, " reference_rows=1"),
             "duties": ({"total": 252}, " reference_rows=252"),
@@ -181,6 +244,15 @@ class Queries(unittest.TestCase):
         self.assertTrue(sq.on_result(self.f, msg))
         self.assertTrue(sq.on_result(self.f, msg))
         self.assertEqual(self.f.lines, ["SERVICES estate accepted=1"])
+
+    def test_log_with_active_query_id_is_not_forwarded(self):
+        msg = self.f.query("progress")
+        for kind in ("log", "cards-result", None, []):
+            self.assertTrue(sq.on_result(self.f, dict(msg, type=kind, text="secret")))
+        self.assertFalse(self.f.lines)
+        self.assertFalse(sq.on_result(self.f, {"type": "log", "ctx": 7}))
+        self.assertTrue(sq.on_result(self.f, dict(msg, progress={"jobs": 1})))
+        self.assertEqual(self.f.lines, ["SERVICES progress accepted=1 jobs=1"])
 
     def test_cancel_on_character_change_zone_or_reconnect(self):
         for t in ("entered", "zone"):
