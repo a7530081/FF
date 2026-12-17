@@ -8,7 +8,17 @@ work/original-client-study/venv/Scripts/python.exe -B work/codex/server-v2/build
 
 原版預設編譯路徑保持原樣。第二版以 ServerV2=true 編譯，使用獨立輸出目錄。訊息佇列取出後釋放鎖，再重用 UTF-8 緩衝區同步寫出。每批保留原本的順序和行尾。基準在記憶體比對位元組，另用 Stream.Null 量七輪中位數。結果不含網路、客戶端渲染或完整遊戲迴圈。
 
-建置會從空目錄編譯，核對五個執行用 DLL、兩個描述檔與本機 .NET 8 和 ASP.NET Core 8 執行環境。Domain 是另外建置的獨立專案。待發布目錄本身需通過至少 384 項主機自測。詳細輸出在 work/e27/suite/v2-*/。發布清單只列主機檔與 SHA-256，未包含角色存檔、任何認證資料或遊戲客戶端。
+建置會從空目錄編譯，核對五個執行用 DLL、兩個描述檔與本機 .NET 8 和 ASP.NET Core 8 執行環境。Domain 是另外建置的獨立專案。待發布目錄本身需通過至少 384 項主機自測。詳細輸出在 work/e27/suite/v2-*/。舊版發布清單只列主機檔與 SHA-256。新版另記錄外部依賴的相對路徑和 SHA-256。套件不含角色存檔、認證資料或遊戲客戶端。
+
+## 2026-12-17 副本血量候選
+
+`v2-afbf00230b27c36f` 已放入相鄰的 `server/releases`，未啟動。建置輸出 `work/e27/suite/v2-neq7cu7z`。輸出位元組比對通過，主機自測 425/425，獨立複驗 7 個套件檔、40 個外部檔。
+
+`arr-duty-v1` 固定核對 13 份副本、13 份生成資料、8 份戰鬥資料、怪物等級與技能表、4 份血量或施法表。外部檔案留在專案內，套件本身不能取代資料目錄。新血量開關預設關閉，見[分組與離線重播](../takeover3/duty-hp/README.md)。使用下列檢查不會啟動服務。若資料有變動，需重新建置並驗收新候選。
+
+```powershell
+work/original-client-study/venv/Scripts/python.exe -B work/codex/server-v2/build.py --verify v2-afbf00230b27c36f
+```
 
 ## 2026-12-17 本地驗證
 
