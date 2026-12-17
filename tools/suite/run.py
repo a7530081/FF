@@ -311,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow and letter through 66476 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter and QB61 through 66477 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -717,21 +717,25 @@ def route_issue(s, text):
                            for row in (dict(a=4297103, g=4297104, m=4297106)[ch] for ch in order)),
                          'PASS saved report 66475 choice=-1',
                          f'PASS saved report 66476 choice={dict(agm=1, amg=2, gam=3).get(order, 0)}',
-                         f'PASS continuous coast {label} company={company} through=66476 reverse={order[0] > order[1]}']
+                         f'QB61 {job} confirmed',
+                         'PASS saved report 66477 choice=-1',
+                         f'PASS dragon {label} rejected=lost,abandoned,timeout saved=255',
+                         f'PASS continuous coast {label} company={company} through=66477 reverse={order[0] > order[1]}']
             if events != expected:
                 return 'Route evidence mismatch for ' + label + ': ' + next(
                     (want for want, got in zip(expected, events) if want != got),
                     f'expected {len(expected)} events, got {len(events)}')
             events = []
-        elif line.startswith('QB60 '):
-            match = re.fullmatch(r'QB60 (ACN|MRD) field=won waves=4/4 dead=10/10 tick=[0-9]+ companions=True kit=none target=.+', line)
-            events.append(f'QB60 {match.group(1)} confirmed' if match else line)
+        elif line.startswith(('QB60 ', 'QB61 ')):
+            match = re.fullmatch(r'(QB60|QB61) (ACN|MRD) field=won waves=4/4 dead=10/10 tick=[0-9]+ companions=True kit=none target=.+', line)
+            events.append(f'{match.group(1)} {match.group(2)} confirmed' if match else line)
         elif line.startswith(('PASS cargo ', 'PASS houses ', 'PASS continuous coast ',
                               'PASS saved report 66425 ', 'PASS saved report 66426 ', 'PASS saved report 66433 ',
                               'PASS vigil ', 'PASS clues ', 'PASS saved report 66446 ', 'PASS saved report 66447 ',
                               'PASS ice ', 'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ',
                               'PASS saved report 66463 ', 'PASS saved report 69405 ', 'PASS saved report 66474 ',
-                              'PASS saved report 66475 ', 'PASS saved report 66476 ')) or (
+                              'PASS saved report 66475 ', 'PASS saved report 66476 ',
+                              'PASS saved report 66477 ', 'PASS dragon ')) or (
                 line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475))):
             events.append(line)
     if remaining:

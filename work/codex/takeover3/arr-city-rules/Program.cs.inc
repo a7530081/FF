@@ -1019,7 +1019,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckSteelVigil(job,order,catalog,reopen);
         CheckRosaries(job,order,catalog,reopen);
     },(job,catalog,reopen,order,equip)=>{
-        // Rows filters opt-in battles at read time, after this route has enabled QB60.
+        // Rows filters opt-in battles at read time, after this route has enabled QB60 and QB61.
         var inquestBindings=QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
         Need(inquestBindings.TryGetValue(66448,out var qb60) && qb60.QuestBattleId==60,"continuous QB60 binding");
         var s=reopen();
@@ -1029,6 +1029,8 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckMeals(job,order,catalog,reopen);
         CheckSnow(job,order,catalog,riderRanges,reopen);
         CheckLetter(job,order,catalog,reopen);
+        Need(inquestBindings.TryGetValue(66477,out var qb61) && qb61.QuestBattleId==61,"continuous QB61 binding");
+        CheckDragonTrial(job,order,catalog,inquestBindings,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2987,7 +2989,7 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
                 Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
             var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
             // Focus weakened enemies in the continuous pursuit and rescue using visible HP.
-            if(!issueKit && def.QuestBattleId is 13 or 58 or 60)
+            if(!issueKit && def.QuestBattleId is 13 or 58 or 60 or 61)
                 candidates=candidates.OrderBy(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.Health ?? int.MaxValue);
             if(!issueKit && def.QuestBattleId==58 && attempt==3)
                 candidates=candidates.OrderByDescending(x=>field.Monsters.FirstOrDefault(m=>m.Id==x.MonsterId)?.TargetId==field.Self.Id);
@@ -3027,6 +3029,8 @@ Func<string> StageWithEquipment(RunService s,string job,QuestBattleInstanceDef d
         var outcome=world.QuestBattleOutcome(who);
         var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
         string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={(issueKit?level.ToString():"none")} target={target}";
+        if(!issueKit && def.QuestBattleId==61)
+            Need(world.QuestBattleIssues.Count==0,"QB61 field issues "+string.Join(",",world.QuestBattleIssues));
         if(!issueKit && def.QuestBattleId==60)
         {
             var state60=world.View(career,tick)!;
@@ -3153,15 +3157,16 @@ void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDict
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB62 saved");
 }
 
-void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table,Func<RunService>? resume=null)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66477, knight=1006444, npc=1006469;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
     Func<string>? finish=null;
     bool stage=false;
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(resume!=null || order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -3170,12 +3175,12 @@ void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictio
             Need(def.TerritoryTypeId==302 && def.HostTerritoryId==155 && def.Cfc==344 && def.LevelSync==44 &&
                 def.PromptScene==2 && story.Enemies.Count()==10 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,2,3,1}),"QB61 adapted waves");
-            if(stage) finish=StageWaves(s,job,def,story,comp);
+            if(stage) finish=StageWithEquipment(s,job,def,story,comp,null,issueKit:resume==null);
             return (null,new QuestBattleSpot(155,1,2,3,0.5));
         }
     };
     var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
-    Yes(s.QuestAccept(Op(),id,knight),"dragon offer");
+    RouteOffer(s,job,trial,id,knight,"dragon offer",resume);
     No(s.QuestTalk(Op(),id,npc),"QB61 no talk bypass");
     No(s.QuestComplete(Op(),id,1006467,-1),"QB61 no early reward");
     No(st.BattleEnter(id,61,0,2002572,4330072),"QB61 untargetable scene 9");
@@ -3186,7 +3191,7 @@ void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictio
     Need(Seq()==1 && battle.TakePendingEnter()==null,"QB61 check only");
     foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
     {
-        stage=order=="agm" && outcome=="won";
+        stage=(resume!=null || order=="agm") && outcome=="won";
         Yes(st.BattleEnter(id,61,npc,0,0),"QB61 enter");
         Need(Seq()==1 && battle.TakePendingEnter()!=null,"QB61 pending");
         var observed=stage ? finish!() : outcome;
@@ -3195,12 +3200,13 @@ void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictio
         Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB61 outcome");
         Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:1),"QB61 retry");
     }
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Seq()==255,"QB61 victory persisted");
     No(s.QuestComplete(Op(),id,knight,-1),"QB61 wrong report");
-    Yes(s.QuestComplete(Op(),id,1006467,-1),"QB61 reward");
-    No(s.QuestComplete(Op(),id,1006467,-1),"QB61 no duplicate reward");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB61 saved");
+    s=CheckedReport(s,trial,id,1006467,-1,"QB61 reward",resume);
+    if(resume==null) No(s.QuestComplete(Op(),id,1006467,-1),"QB61 no duplicate reward");
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB61 saved");
+    if(resume!=null) Console.WriteLine($"PASS dragon {job} {order} rejected=lost,abandoned,timeout saved=255");
 }
 
 // Replay the player's ordinary inventory operations, using only rewards already owned.

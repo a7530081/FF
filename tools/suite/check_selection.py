@@ -137,7 +137,7 @@ assert all(s.tier == 'limsa-smoke' and s.argv[-2:] == ['--limsa-sample', str(i)]
            s.needs_dll == (s.argv[1],) for i, s in zip((0,7,11), smoke))
 assert not {s.name for s in smoke}.intersection(s.name for s in every)
 end = 'PASS route-complete ACN amg'
-coast = 'PASS continuous coast ACN amg company=2 through=66476 reverse=False'
+coast = 'PASS continuous coast ACN amg company=2 through=66477 reverse=False'
 done = '''PASS coast death ACN quest=66425 zone=155 row=4290078
 PASS coast death ACN quest=66425 zone=155 row=4290079
 PASS coast death ACN quest=66425 zone=155 row=4290080
@@ -166,11 +166,14 @@ PASS coast death ACN quest=66475 zone=155 row=4297106
 PASS coast death ACN quest=66475 zone=155 row=4297104
 PASS saved report 66475 choice=-1
 PASS saved report 66476 choice=2
+QB61 ACN field=won waves=4/4 dead=10/10 tick=1234 companions=True kit=none target=fixture
+PASS saved report 66477 choice=-1
+PASS dragon ACN amg rejected=lost,abandoned,timeout saved=255
 ''' + coast + '\n' + end
-for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', '4293113', 'rescues=3', 'crates=3', 'pair=2', 'reopen=unchanged', 'waves=4/4', 'dead=10/10', 'kit=none', 'field=True', '69404', '4293214', '66463 choice=0', 'kills=3 saved=3', '69405', '66474', '4297106', '66475 choice=-1', '66476 choice=2', 'company=2', 'reverse=False'):
+for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', '4293113', 'rescues=3', 'crates=3', 'pair=2', 'reopen=unchanged', 'waves=4/4', 'dead=10/10', 'kit=none', 'field=True', '69404', '4293214', '66463 choice=0', 'kills=3 saved=3', '69405', '66474', '4297106', '66475 choice=-1', '66476 choice=2', 'QB61 ACN', '66477 choice=-1', 'saved=255', 'company=2', 'reverse=False'):
     assert run.verdict(smoke[1], 0, done.replace(bad, 'incorrect', 1)) == 'fail'
 assert run.verdict(next(s for s in every if s.name == 'ArrLimsaContinuous'), 0, done) == 'fail'
-for incomplete in (coast, end, done.replace('through=66476', 'through=66460'), done.replace('4297104', '4297106'), done.replace('ACN', 'MRD', 1)):
+for incomplete in (coast, end, done.replace('through=66477', 'through=66476'), done.replace('QB61 ACN field=won waves=4/4', 'QB61 ACN field=won waves=3/4'), done.replace('4297104', '4297106'), done.replace('ACN', 'MRD', 1)):
     assert run.verdict(smoke[1], 0, incomplete) == 'fail'
 assert run.verdict(smoke[1], 0, done) == 'pass'
 assert run.verdict(smoke[1], 1, done) == 'fail'
