@@ -37,7 +37,7 @@ work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py limsa-s
 work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py fast --parallel-offline --only ArrLimsaContinuous,ArrCities,suite-selection,ArrLimsa,arr-worker-errors,arr-limsa-errors
 ```
 
-0 至 5 為 MRD，6 至 11 為 ACN。兩組依序為 agm、amg、gam、gma、mag、mga。可用逗號指定多條，不可重複，最多兩個程序同時跑。每條都從頭跑，重現相同選項與分支，戰鬥隨機結果可能不同。快測和 ArrLimsaContinuous 都逐條核對 66425 三次擊倒、取物順序、66426 的獎勵、66433 的訪談、66446 的擊倒和三次救援、66447 的三次搜尋與成對交付，另驗重開領獎、66448 場地戰與後續兩筆交付，另查泉眼擊倒、送餐、三個不同生成點的冰元精擊倒與逐次重開計數、四人訪談、雪地三隻敵人順序與信件交付後的選獎，並要求QB61 四波十敵、失敗與逾時不推進、重開領獎及石衛塔尾王位置、離場到達、單次結算與相符的 66488 終點與路線完成紀錄各一筆。延長終點時須同步更新 route_issue 和 check_selection.py。
+0 至 5 為 MRD，6 至 11 為 ACN。兩組依序為 agm、amg、gam、gma、mag、mga。可用逗號指定多條，不可重複，最多兩個程序同時跑。每條都從頭跑，重現相同選項與分支，戰鬥隨機結果可能不同。快測和 ArrLimsaContinuous 都逐條核對 66425 三次擊倒、取物順序、66426 的獎勵、66433 的訪談、66446 的擊倒和三次救援、66447 的三次搜尋與成對交付，另驗重開領獎、66448 場地戰與後續兩筆交付，另查泉眼擊倒、送餐、三個不同生成點的冰元精擊倒與逐次重開計數、四人訪談、雪地三隻敵人順序與信件交付後的選獎，並要求QB61 四波十敵、失敗與逾時不推進、重開領獎及石衛塔尾王位置、離場到達、單次結算、兩種工具、兩組訪談與相符的 66499 終點與路線完成紀錄各一筆。延長終點時須同步更新 route_issue 和 check_selection.py。
 
 快測結果在 `work/e27/suite/results/latest-limsa-smoke.json`。last_stage 為最後進入的階段，stage_ms 計算相鄰標記之間的毫秒差。失敗時查看當次 logs 的 ROUTE 和 ASSIST level。補級只在這段合成連跑的接任務判定明確回覆 level 後進行。快測不計入全量，交付前跑第三行的六組回歸。
 
@@ -339,3 +339,7 @@ work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py fast --
 ```
 
 加上 `--list` 可先列清單。2026-12-13 的 192717-fast 首輪涵蓋 43 組，建置 12.7 秒、整輪 36.9 秒。套件會隨案例擴充，時間受機器負載影響。里程碑仍跑 full，另查 background_errors。
+
+## 連續路線結果複核
+
+從 codex 根目錄以本地 Python 執行 `-B tools/suite/check_arr_continuous.py work/e27/suite/results/20261217-093508-fast`，替換為當次結果目錄。需包含 ArrLimsaContinuous、ArrCities、ArrLimsa、suite-selection、arr-worker-errors、arr-limsa-errors。檢查每條的領獎次序、冰元精位置、石衛塔隊伍與路線證據，並以六項竄改反例檢查驗收條件。QB61 實際戰敗必須與未推進的重開證據成對，最多三次戰鬥。重播使用模擬移動與隊友，並列出補級和重試，不能當成原版實機。

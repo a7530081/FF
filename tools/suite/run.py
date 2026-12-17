@@ -311,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter, QB61 and Stone Vigil through 66488 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan, rider, cargo, houses, vigil, clues and inquest, meals, snow, letter, QB61, Stone Vigil and crystals through 66499 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -378,8 +378,8 @@ def suites(args, rundir):
     dotnet('ManualCraft', 'Reimagined.ManualCraft.Checks', 'fast', 'Opt-in manual craft, inventory rollback and replay', [ROOT])
     out.append(Suite('craft-replay', 'fast', [PY, '-B', 'work/original-client-run/e27_crafting_replay.py', '--applied'],
                      protects='Crafting front and static bridge registration'))
-    exd = os.environ.get('E27_TC_EXD') or os.path.abspath(os.path.join(ROOT, '..', 'FINAL FANTASY XIV TC',
-                                                                      '素材提取', 'named_tables', 'exd'))
+    exd = (os.environ.get('E27_TC_EXD') or os.environ.get('TC_EXD')
+           or os.path.join(tc_root(), '素材提取', 'named_tables', 'exd'))
     out.append(Suite('solo-catalogs', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/pack-python/verify.py', '--installed'],
                      env={'E27_TC_EXD': exd}, protects='Housing, Gold Saucer and repair reference checks'))
@@ -450,6 +450,12 @@ PY_TEXT = {
 
 
 # --------------------------------------------------------------------------------------------------------------------------- env
+def tc_root():
+    parent = os.path.dirname(ROOT)
+    return os.environ.get('E27_TC') or (parent if os.path.basename(parent).casefold() == 'final fantasy xiv tc'
+                                        else os.path.join(parent, 'FINAL FANTASY XIV TC'))
+
+
 def base_env():
     env = {k: v for k, v in os.environ.items() if not (k.startswith('OF_') or k.startswith('REPLAY_') or k.startswith('FFXIV_')
                                                        or k.startswith('SUITE_') or k.startswith('REIMAGINED_'))}
@@ -457,6 +463,13 @@ def base_env():
                MSBuildEnableWorkloadResolver='false', DOTNET_NOLOGO='1', DOTNET_CLI_TELEMETRY_OPTOUT='1', PYTHONIOENCODING='utf-8',
                PYTHONDONTWRITEBYTECODE='1')
     env['PYTHONPATH'] = PYGUARD
+    env['E27_TC'] = tc_root()
+    sheets = os.path.join(tc_root(), '素材提取', 'named_tables', 'exd')
+    if not any(env.get(key) for key in ('E27_EXD', 'TC_EXD', 'E27_TC_EXD')):
+        env['TC_EXD'] = sheets
+    tables = os.path.join(os.path.dirname(tc_root()), 'nj4h96', 'tables')
+    if os.path.isdir(tables):
+        env.setdefault('E27_TABLES', tables)
     return env
 
 
@@ -723,7 +736,18 @@ def route_issue(s, text):
                          'IC11 final confirmed',
                          'PASS saved report 66488 choice=-1',
                          f'PASS Stone11 {label} field=True return=132 award=1',
-                         f'PASS continuous coast {label} company={company} through=66488 reverse={order[0] > order[1]}']
+                         *(f'PASS saved report {q} choice={dict(agm=1, amg=2, gam=3).get(order, 0)}'
+                           for q in (66489, 66491, 66492, 66495)),
+                         *(f'PASS saved report {q} choice=-1' for q in (66496, 66497, 66498, 66499)),
+                         f'PASS crystals {label} tools=2 surveys=2 through=66499',
+                         f'PASS continuous coast {label} company={company} through=66499 reverse={order[0] > order[1]}']
+            # A real defeat must be paired with persisted seq 1 before a fresh attempt.
+            index = expected.index(f'QB61 {job} confirmed')
+            for attempt in (1, 2):
+                if events[index:index + 1] != [f'QB61 {job} lost']:
+                    break
+                expected[index:index] = [f'QB61 {job} lost', f'RETRY dragon {label} failed={attempt} saved=1']
+                index += 2
             if events != expected:
                 return 'Route evidence mismatch for ' + label + ': ' + next(
                     (want for want, got in zip(expected, events) if want != got),
@@ -732,6 +756,10 @@ def route_issue(s, text):
         elif line.startswith('IC11 isolated party defeat '):
             events.append('IC11 final confirmed' if re.fullmatch(
                 r'IC11 isolated party defeat 4001014/1455/1680 tick=[0-9]+', line) else line)
+        elif line.startswith('RETRY dragon '):
+            events.append(line)
+        elif re.fullmatch(r'QB61 (ACN|MRD) field=lost waves=[1-4]/4 dead=[0-9]/10 tick=[0-9]+ companions=True kit=none target=.+', line):
+            events.append(' '.join(line.split()[:2]) + ' lost')
         elif line.startswith(('QB60 ', 'QB61 ')):
             match = re.fullmatch(r'(QB60|QB61) (ACN|MRD) field=won waves=4/4 dead=10/10 tick=[0-9]+ companions=True kit=none target=.+', line)
             events.append(f'{match.group(1)} {match.group(2)} confirmed' if match else line)
@@ -741,7 +769,10 @@ def route_issue(s, text):
                               'PASS ice ', 'PASS inquest ', 'PASS saved report 66448 ', 'PASS saved report 69404 ', 'PASS saved report 66460 ',
                               'PASS saved report 66463 ', 'PASS saved report 69405 ', 'PASS saved report 66474 ',
                               'PASS saved report 66475 ', 'PASS saved report 66476 ',
-                              'PASS saved report 66477 ', 'PASS dragon ', 'PASS Stone11 ', 'PASS saved report 66488 ')) or (
+                              'PASS saved report 66477 ', 'PASS dragon ', 'PASS Stone11 ', 'PASS saved report 66488 ',
+                              'PASS crystals ', 'PASS saved report 66489 ', 'PASS saved report 66491 ',
+                              'PASS saved report 66492 ', 'PASS saved report 66495 ', 'PASS saved report 66496 ',
+                              'PASS saved report 66497 ', 'PASS saved report 66498 ', 'PASS saved report 66499 ')) or (
                 line.startswith('PASS coast death ') and any(f' quest={q} ' in line for q in (66425, 66446, 66463, 66475))):
             events.append(line)
     if remaining:

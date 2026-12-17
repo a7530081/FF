@@ -17,6 +17,7 @@ public static int Run(string[] args,int offset,int stride,Action<string,QuestCat
     Action<string,QuestCatalog,Func<RunService>,int> continueRescue,
     Action<string,QuestCatalog,Func<RunService>,int> continueWine,
     Action<string,QuestCatalog,Func<RunService>,int> continueToto,
+    Action<string,RunService> equipOwned,
     Action<string,QuestCatalog,Func<RunService>,int> continueWilred,
     Action<string,QuestCatalog,Func<RunService>,int> continueManor,
     Action<string,QuestCatalog,Func<RunService>,string,int> continueCoast,
@@ -1410,6 +1411,11 @@ foreach (var job in new[]{"MRD","ACN"})
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wilred-"+token),
                     nextTrials,_=>{}),original);
                 Progress("wilred");
+                var beforeWilred=Reload();
+                Need(EquipmentState(beforeWilred)==gearBefore,"gear before Wilred swap");
+                equipOwned(job,beforeWilred);
+                gearBefore=EquipmentState(beforeWilred);
+                Need(EquipmentState(Reload())==gearBefore,"Wilred equipment did not persist");
                 continueWilred(job,routeTable,Reload,sample);
                 var wilredSave=Reload();
                 var returnLog=wilredSave.GetQuestSnapshot(Op());
@@ -1440,7 +1446,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
                 Environment.SetEnvironmentVariable("OF_QB60","1");
                 Environment.SetEnvironmentVariable("OF_QB61","1");
-                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422,66425,66426,66446,66447,66448,66463,66475,66476,66477,66488];
+                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422,66425,66426,66446,66447,66448,66463,66475,66476,66477,66488,66492];
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",coastTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast-"+token),
                     coastTrials,_=>{}),original);
@@ -1459,14 +1465,15 @@ foreach (var job in new[]{"MRD","ACN"})
                 var coastLog=coastSave.GetQuestSnapshot(Op());
                 int[] coastIds=[66345,66346,66347,66348,66350,69401,66357,66358,66367,66368,
                     69402,66376,66379,66381,66382,66384,66386,66391,66392,66393,
-                    66053,69403,66412,66414,66054,66419,66420,66422,66423,66425,66426,66433,66446,66447,66448,69404,66460,66463,69405,66474,66475,66476,66477,66488];
+                    66053,69403,66412,66414,66054,66419,66420,66422,66423,66425,66426,66433,66446,66447,66448,69404,66460,66463,69405,66474,66475,66476,66477,66488,
+                    66489,66491,66492,66495,66496,66497,66498,66499];
                 Need(coastLog.Completed.Order().SequenceEqual(manorLog.Completed.Concat(coastIds).Order()) &&
                     !coastLog.Active.Any(x=>coastIds.Contains(x.Quest)) && QuestRules.InitialCompany(coastLog.Completed)==company,
                     "coast journal "+job+"/"+order);
                 Need(expectedGear!=null && EquipmentState(coastSave)==expectedGear,"inquest equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66488,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                continuation=new {lastCompleted=66499,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=coastLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
-                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66488 reverse={order[0]>order[1]}");
+                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66499 reverse={order[0]>order[1]}");
 #endif
 
             }
