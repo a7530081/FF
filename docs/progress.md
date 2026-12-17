@@ -1,5 +1,9 @@
 # V3.1 progress
 
+## 2026-12-17 · Paused after 77a7e6d6 and the isolated checks in ddee3450
+
+[Release verification](../work/codex/integration/README.md) supersedes the previous candidate. The inactive v2-e1ba7d19d1875018 passed 1,531 host assertions and 49 service scenarios with 994 external inputs. Two optional scene sequences now require completion evidence. The 66347 stationary objective passed in isolation only. The contest is still blocked. There was no new client session.
+
 ## 2026-12-17 · Offline release candidate e7fcca85
 
 [Integrated evidence](../work/codex/integration/README.md) records package v2-ca2d73d18c7a21e4 and 990 external inputs. All 47 service profiles, 46 regression suites and 1,531 host assertions passed. The two conditional field objectives now use server-issued, character-bound, single-use deaths. The walking route into 339 is independent of ferry qualification. No active version switch, game launch or player save was used. The continuous route beyond 66346 still has a synthetic contest result.

@@ -1,6 +1,13 @@
 # V3.1 task graph and acceptance
 
-## 2026-12-17 · Current local integration
+## 2026-12-17 · Paused after offline verification
+
+- [x] Verify [candidate v2-e1ba7d19d1875018](../work/codex/integration/README.md) across 49 service settings, including the two optional 5.x sequences.
+- [x] Reproduce and suppress pursuit and attacks on the stationary objective in an isolated 66347 battle.
+- [ ] Resolve target selection, timing, survival and authoritative contest outcome before allowing progression. Keep the isolated changes off the regular host.
+- [ ] Observe natural transitions, cancellation and rewards for 69546 and 69550 only when prerequisites are available.
+
+## 2026-12-17 · Previous local integration
 
 - [x] Match the 7 release files, five loaded modules, 47 service scenarios, 40 duty inputs and the [extended dependency index](../work/codex/integration/verification.json).
 - [x] Exercise conditional 67121 and 67128 objectives including duplicate, cross-character and failed settlement paths. Verify the 135 to 339 walk and ferry independently.
