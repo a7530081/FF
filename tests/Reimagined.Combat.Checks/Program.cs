@@ -3,6 +3,22 @@ using Reimagined.Combat;
 using Reimagined.Runs;
 
 var project = args.Length > 0 ? Path.GetFullPath(args[0]) : Path.GetFullPath("outputs/FFXIVReimagined");
+// The selective runner supplies its existing per-run directory. Never accept
+// an arbitrary destination or change the input project for isolated checks.
+var suiteOutput = Environment.GetEnvironmentVariable("REIMAGINED_SUITE_OUTPUT");
+if (suiteOutput != null)
+{
+    var results = Path.Combine(project, "work/e27/suite/results");
+    if (!Path.IsPathFullyQualified(suiteOutput) ||
+        !System.Text.RegularExpressions.Regex.IsMatch(Path.GetRelativePath(results, suiteOutput),
+            @"\A[0-9]{8}-[0-9]{6}-impacted-[a-f0-9]{8}\z") ||
+        !Directory.Exists(suiteOutput) || File.GetAttributes(suiteOutput).HasFlag(FileAttributes.ReparsePoint))
+    {
+        Console.Error.WriteLine("Expected an existing isolated suite result directory.");
+        return 2;
+    }
+}
+var reportRoot = suiteOutput ?? project;
 var catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
 var checks = new List<object>();
 var failed = 0;
@@ -313,7 +329,7 @@ Check("archer_mobile_shots_hawks_eye_raging_strikes_and_venom_ticks", () =>
     Require(shotEvents.Select(e=>e.SourceActionId).ToHashSet().SetEquals([97,98,100,101]),"Missing original archer action events.");
     if (args.Contains("--archer-events"))
     {
-        var output=Path.Combine(project,"evidence/combat");
+        var output=Path.Combine(reportRoot,"evidence/combat");
         Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output,"archer-actions.json"),JsonSerializer.Serialize(
             new {characterLevel=6,encounterId="test-encounter",events=shotEvents},
@@ -807,8 +823,8 @@ Check("mobile_auto_reserves_instant_buffs_for_a_castable_hardcast", () =>
     Require(!occluded.Snapshot().Events.Any(e=>e.Kind=="utility-used" || e.Kind=="cast-started"),
         "Target behind obstruction consumed a cooldown");
 
-    Directory.CreateDirectory(Path.Combine(project,"evidence/combat"));
-    File.WriteAllText(Path.Combine(project,"evidence/combat/mobile-instant-planning.json"), JsonSerializer.Serialize(
+    Directory.CreateDirectory(Path.Combine(reportRoot,"evidence/combat"));
+    File.WriteAllText(Path.Combine(reportRoot,"evidence/combat/mobile-instant-planning.json"), JsonSerializer.Serialize(
         new {passed=true, unobstructedTargetRequired=true, respectsGcd=true, fullSpeedGracePreserved=true, samples},
         new JsonSerializerOptions { WriteIndented=true }));
 });
@@ -897,7 +913,7 @@ Check("auto_astral_finishers_use_remaining_mana_and_available_targets", () =>
     Scenario("frugal filler would leave 720 MP",1,"cooldown",flare,[flare,"thm.frugal_formula"],frugal:true);
     Scenario("Manafont after the finisher",1,"cooldown",despair,[despair,font]);
     Scenario("ice build finishes its active fire phase before recovery",1,"situational",flare,[flare,"blm.freeze"],build:"blm.umbral_tempest");
-    var path=Path.Combine(project,"evidence/combat/auto-astral-finishers.json");
+    var path=Path.Combine(reportRoot,"evidence/combat/auto-astral-finishers.json");
     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
     File.WriteAllText(path,JsonSerializer.Serialize(new {passed=true,scenarios=rows},new JsonSerializerOptions{WriteIndented=true}));
 });
@@ -975,7 +991,7 @@ Check("flare_uses_every_heart_once_while_free_fire_and_despair_preserve_them", (
     var final=during.Snapshot().Actors[0];
     Require(final.Mana==3400 && final.UmbralHearts==0 && final.AstralSoul==6,
         "Flare ignored the updated MP and hearts at completion");
-    var path=Path.Combine(project,"evidence/combat/umbral-heart-costs.json");
+    var path=Path.Combine(reportRoot,"evidence/combat/umbral-heart-costs.json");
     File.WriteAllText(path,JsonSerializer.Serialize(new {passed=true,cancelledPreservedResources=true,
         manafontDuringFlare=true,casts=measures},new JsonSerializerOptions {WriteIndented=true}));
 });
@@ -2543,8 +2559,8 @@ var report = new { schemaVersion = 1, runtime = Environment.Version.ToString(),
     runtimeCatalog = new { total = catalog.Abilities.Count, supported = catalog.Abilities.Count(CombatCapabilities.Supports),
         unsupportedIds = catalog.Abilities.Where(ability => !CombatCapabilities.Supports(ability)).Select(ability => ability.Id).ToArray() },
     scope = "Headless authoritative V3.1 acquired-loadout/resource/planner checks. No visual or human-play acceptance." };
-Directory.CreateDirectory(Path.Combine(project, "evidence"));
-File.WriteAllText(Path.Combine(project, "evidence/combat-checks-v31.json"),
+Directory.CreateDirectory(Path.Combine(reportRoot, "evidence"));
+File.WriteAllText(Path.Combine(reportRoot, "evidence/combat-checks-v31.json"),
     JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine(JsonSerializer.Serialize(report));
 return failed == 0 ? 0 : 1;

@@ -6,6 +6,7 @@ Tiers (work/e27/suite/README.md explains each suite in Traditional Chinese):
   fast     current-route protection only (after every implementation stage)
   full     fast + the remaining current-route suites (before a commit)
   legacy   delegates to the old runner's legacy tier: sh work/e14/run-suites.sh <out> legacy (old Godot-route checks)
+  impacted reviewed offline tests for --path (repeatable) or --base (default HEAD); use --list to preview
   changed  the suites that the changed paths need (git diff --name-only <base> + untracked files, map in tools/suite/map.json);
            a path the map does not know selects the whole fast tier
 
@@ -105,7 +106,7 @@ def check_guarded_disconnect(results, background):
                 break
 
 
-def suites(args, rundir):
+def suites(args, rundir, bin_dll=bin_dll):
     tmp = os.path.join(rundir, 'tmp')
     out = []
 
@@ -452,6 +453,10 @@ def suites(args, rundir):
     out.append(Suite('check_enemy_names', 'full', [PY, '-B', 'check_enemy_names.py'], cwd=os.path.join(ROOT, 'tools', 'job_audit'),
                      protects='可玩怪物名稱逐字對 TC BNpcName（AGENTS.md 規定）',
                      skip=None if os.path.isdir(tables) else 'the TC sheet export is absent: ' + tables))
+    if getattr(args, 'tier', None) == 'impacted':
+        for suite in out:
+            if suite.name in ('Server', 'Combat'):
+                suite.env['REIMAGINED_SUITE_OUTPUT'] = os.path.abspath(rundir)
     return out
 
 
@@ -545,20 +550,20 @@ def build(selected, rundir, args):
     needed = sorted({s.project or '' for s in selected if s.project and not s.skip} |
                     {project_of(d) for s in selected if not s.skip for d in s.needs_dll})
     needed = [n for n in needed if n]
+    if not needed:
+        return dict(status='skip', seconds=0.0, projects=[], missing=[])
     projects = all_csproj()
     missing = [n for n in needed if n not in projects]
     if missing:
         return dict(status='build-fail', seconds=0.0, projects=[], missing=missing,
                     errors=['Missing project: ' + n for n in missing])
     chosen = {n: projects[n] for n in needed}
-    if not chosen:
-        return dict(status='skip', seconds=0.0, projects=[], missing=missing)
     artifacts = artifact_root(args, rundir)
     os.makedirs(artifacts, exist_ok=not args.isolated)
     sln = os.path.join(artifacts, 'suite-%s.sln' % hashlib.sha1('|'.join(sorted(chosen)).encode()).hexdigest()[:10])
     write_sln(chosen, sln)
     argv = build_command(sln, artifacts)
-    if args.tier == 'server-build':
+    if args.tier in ('server-build', 'impacted'):
         argv.extend(['--source', os.path.join(ENGINE, 'nuget'), '-p:NuGetAudit=false'])
         if args.isolated:
             # Generated sources and their debug metadata otherwise include the per-run path.
@@ -960,21 +965,28 @@ def run_pool(selected, rundir, workers, estimates, progress):
 # --------------------------------------------------------------------------------------------------------------------------- changed tier
 def changed_paths(base):
     def git(*a):
-        r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if r.returncode != 0:
-            raise SystemExit('git %s failed: %s' % (' '.join(a), r.stderr.strip()))
-        return [l.strip().strip('"') for l in r.stdout.splitlines() if l.strip()]
-    return sorted(set(git('-c', 'core.quotepath=off', 'diff', '--name-only', base)) |
-                  set(git('-c', 'core.quotepath=off', 'ls-files', '--others', '--exclude-standard')))
+        r = subprocess.run(['git', *a], cwd=ROOT, capture_output=True)
+        if r.returncode:
+            raise SystemExit('git %s failed: %s' % (a[0], r.stderr.decode('utf-8', 'replace').strip()))
+        return r.stdout.decode('utf-8')
+
+    # Only a commit identifier goes into diff. Include both ends of a rename and
+    # preserve whitespace and non-ASCII file names exactly.
+    commit = git('rev-parse', '--verify', '--end-of-options', base + '^{commit}').strip()
+    if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', commit):
+        raise SystemExit('invalid base commit')
+    tracked = git('diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--name-only', '-z', commit, '--')
+    other = git('ls-files', '--others', '--exclude-standard', '-z')
+    return sorted(set((tracked + other).split('\0')) - {''})
 
 
-def py_dependents(module):
-    """test_*.py in the front folder that import `module` directly or through other front modules (static import scan)"""
+def front_imports():
     mods = {f[:-3] for f in os.listdir(FRONT) if f.endswith('.py')}
     imports = {}
     for m in mods:
         try:
-            src = open(os.path.join(FRONT, m + '.py'), encoding='utf-8', errors='replace').read()
+            with open(os.path.join(FRONT, m + '.py'), encoding='utf-8', errors='replace') as f:
+                src = f.read()
         except OSError:
             continue
         found = set()
@@ -985,6 +997,13 @@ def py_dependents(module):
                     if tok in mods:
                         found.add(tok)
         imports[m] = found
+    return imports
+
+
+def py_dependents(module, imports=None):
+    """Tests importing module transitively. Reuse one static scan for the whole batch."""
+    if imports is None:
+        imports = front_imports()
     users, frontier = {module}, [module]
     while frontier:
         cur = frontier.pop()
@@ -1026,18 +1045,25 @@ def select_only(patterns, every):
     return [s for s in every if s.name in chosen]
 
 
-def select_changed(paths, all_suites, base_fast):
-    data = json.load(open(os.path.join(HERE, 'map.json'), encoding='utf-8'))
-    rules = sorted(data['rules'], key=lambda r: -len(r['prefix']))
+def mapped_paths(paths, all_suites, base_fast, *, offline=False):
+    with open(os.path.join(HERE, 'map.json'), encoding='utf-8') as f:
+        data = json.load(f)
+    rules = data['impact_rules'] + data['rules'] if offline else data['rules']
+    rules.sort(key=lambda r: -len(r['prefix']))
     groups = data.get('groups', {})
     names = {s.name for s in all_suites}
-    chosen, why, unknown = set(), {}, []
+    imports = None
 
     def expand(token, path):
+        nonlocal imports
         if token == '@fast':
             return set(base_fast)
         if token == '@py-module':
-            return set(py_dependents(os.path.basename(path)[:-3])) if path.endswith('.py') else set()
+            if not path.endswith('.py'):
+                return set()
+            if imports is None:
+                imports = front_imports()
+            return set(py_dependents(os.path.basename(path)[:-3], imports))
         if token in groups:
             return set().union(*(expand(t, path) for t in groups[token]))
         if token.endswith('*'):
@@ -1045,12 +1071,21 @@ def select_changed(paths, all_suites, base_fast):
         return {token}
 
     for path in paths:
-        rule = next((r for r in rules if path.replace('\\', '/').startswith(r['prefix'])), None)
+        key = path.replace('\\', '/')
+        rule = next((r for r in rules if key.startswith(r['prefix']) and
+                     (not offline or not r['prefix'].endswith(('.cs', '.cmd', '.ps1', '.py', '.json'))
+                      or key == r['prefix'])), None)
         if rule is None:
-            unknown.append(path)
-            picked = set(base_fast)
+            yield path, None, set(base_fast)
         else:
-            picked = set().union(*(expand(t, path) for t in rule['suites'])) if rule['suites'] else set()
+            yield path, rule['prefix'], set().union(*(expand(t, path) for t in rule['suites']))
+
+
+def select_changed(paths, all_suites, base_fast):
+    chosen, why, unknown = set(), {}, []
+    for path, prefix, picked in mapped_paths(paths, all_suites, base_fast):
+        if prefix is None:
+            unknown.append(path)
         for n in picked:
             why.setdefault(n, path)
         chosen |= picked
@@ -1247,15 +1282,17 @@ def smoke_suites(rundir, indices):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('tier', choices=('fast', 'full', 'legacy', 'changed', 'limsa-smoke', 'server-build'))
+    ap.add_argument('tier', choices=('fast', 'full', 'legacy', 'changed', 'impacted', 'limsa-smoke', 'server-build'))
     ap.add_argument('--samples', type=limsa_samples, help='limsa-smoke only: route indices 0..11 (default 0,7)')
-    ap.add_argument('--base', default='HEAD', help='changed tier: git diff base (default HEAD)')
+    source = ap.add_mutually_exclusive_group()
+    source.add_argument('--base', default='HEAD', help='changed or impacted: git diff commit (default HEAD)')
+    source.add_argument('--path', action='append', help='impacted only: repository-relative file, repeatable instead of Git')
     ap.add_argument('--desktop', action='store_true', help='also run the tests that open real desktop windows')
     ap.add_argument('--workers', type=int, default=0, help='parallel suites (default: logical CPUs / 2, at most 16)')
     ap.add_argument('--build-m', default='', help='msbuild -m value (default: msbuild decides)')
     ap.add_argument('--only', default='', help='comma list of names, prefix*, @arr-route or @arr-systems instead of the tier set')
     ap.add_argument('--verify-cache', action='store_true', help='compare isolated outputs with existing incremental DLLs')
-    ap.add_argument('--isolated', action='store_true', help='server-build only: use an empty artifact tree in this run')
+    ap.add_argument('--isolated', action='store_true', help='use an empty artifact tree for server-build (automatic for impacted)')
     ap.add_argument('--no-build', action='store_true', help='reuse the artifacts as they are (the stale guard still applies)')
     ap.add_argument('--keep-tmp', action='store_true')
     ap.add_argument('--wait-idle', type=float, default=0, help='minutes to wait until no foreign suite process runs')
@@ -1266,7 +1303,15 @@ def main():
     args = ap.parse_args()
     if args.verify_cache:
         args.isolated = True
-    if args.isolated and args.tier != 'server-build':
+    if args.path and args.tier != 'impacted':
+        ap.error('--path requires impacted')
+    if args.tier == 'impacted':
+        if args.only or args.desktop or args.force or args.no_build or args.verify_cache or args.wait_idle:
+            ap.error('impacted uses only the reviewed offline selection with a fresh build and the regular lock')
+        if args.build_m and not re.fullmatch('[1-9][0-9]*', args.build_m):
+            ap.error('--build-m requires a positive integer')
+        args.isolated = True
+    elif args.isolated and args.tier != 'server-build':
         ap.error('--isolated requires server-build')
     if args.workers < 0:
         ap.error('--workers requires a nonnegative integer')
@@ -1285,6 +1330,8 @@ def main():
 
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     rundir = os.path.join(RESULTS, '%s-%s' % (stamp, args.tier))
+    if args.tier == 'impacted':
+        rundir += '-' + uuid.uuid4().hex[:8]
     if args.tier == 'legacy':
         if args.list:
             print('legacy: sh %s <run dir>/legacy legacy  (needs --desktop; FFXIV_SERVER_TEST_PORT = an ephemeral port)'
@@ -1302,6 +1349,8 @@ def main():
         every = [server_build(artifact_root(args, rundir), args.verify_cache)]
     elif args.tier == 'limsa-smoke':
         every = smoke_suites(rundir, args.samples or [0, 7])
+    elif args.tier == 'impacted':
+        every = suites(args, rundir, lambda name: bin_dll(name, artifact_root(args, rundir)))
     else:
         every = suites(args, rundir)
     fast = [s.name for s in every if s.tier == 'fast']
@@ -1313,6 +1362,27 @@ def main():
             selected = select_only(args.only, every)
         except ValueError as exc:
             ap.error(str(exc))
+    elif args.tier == 'impacted':
+        import impact
+        try:
+            paths = sorted(set(impact.relative_path(p) for p in (args.path or changed_paths(args.base))))
+            selected, why, details = impact.plan(mapped_paths(paths, every, impact.REVIEWED, offline=True), every, PORT_GROUP)
+        except ValueError as exc:
+            ap.error(str(exc))
+        details.update(paths=paths, base=None if args.path else args.base)
+        unknown = [p for p, cause in details['fallback'].items() if cause == 'unmapped']
+        print('impacted: %d paths, %d/%d reviewed offline suites' % (len(paths), len(selected), len(impact.REVIEWED)))
+        for p, cause in details['fallback'].items():
+            print('  all offline (%s): %s' % (cause, p))
+        if details['excluded']:
+            print('  outside offline selection: ' + ', '.join(details['excluded']))
+        if not selected:
+            print('No runnable changes. No tests performed.')
+            return 0
+        for s in selected:
+            print('  %-28s <- %s' % (s.name, why[s.name]))
+        if args.list:
+            return 0
     elif args.tier == 'changed':
         paths = changed_paths(args.base)
         chosen, why, unknown = select_changed(paths, every, fast)
@@ -1331,7 +1401,7 @@ def main():
             deadline = time.time() + args.wait_idle * 60
             while foreign_runs() and time.time() < deadline:
                 time.sleep(20)
-        foreign = foreign_runs()
+        foreign = [] if args.tier == 'impacted' else foreign_runs()
         if foreign:
             print('NOTE: %d suite process(es) not started by this runner are running (timings will be slower; Combat/Runs/'
                   'JobSim write fixed evidence/ files that a concurrent run-suites.sh also writes):' % len(foreign))
@@ -1391,6 +1461,8 @@ def main():
                    test_options={name: os.environ.get(name) == '1' for name in
                                  ('SUITE_PARALLEL_SERVER', 'SUITE_PARALLEL_WALK', 'SUITE_COMPARE_E12', 'SUITE_TRACE_E12')},
                    suites=results)
+        if args.tier == 'impacted':
+            doc['impact'] = details
         with open(os.path.join(rundir, 'result.json'), 'w', encoding='utf-8') as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
         shutil.copyfile(os.path.join(rundir, 'result.json'), os.path.join(RESULTS, 'latest-%s.json' % args.tier))

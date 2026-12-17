@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
 import run
+import impact
 
 command = run.build_command('selected.sln')
 assert command[command.index('-c') + 1] == 'Release'
@@ -366,4 +367,77 @@ for value in ('@arr-missing', '@arr-route,typo', 'RoleActions,typo', 'nonexisten
     except ValueError:
         continue
     raise AssertionError(value)
-print('PASS suite selection, stale inputs, server dependency copies and route completion guards')
+# Only reviewed offline suites may run in the selective tier. Never invoke a
+# changed filename, a listener, a desktop test or a newly discovered test.
+def impact_for(*paths):
+    mapped = run.mapped_paths(paths, every, impact.REVIEWED, offline=True)
+    selected, causes, details = impact.plan(mapped, every, run.PORT_GROUP)
+    assert set(causes) == {s.name for s in selected}
+    assert all(not s.skip and s.group != run.PORT_GROUP and s.tier == 'fast' for s in selected)
+    return set(causes), details
+
+
+assert impact.relative_path(r'.\src\abc def.cs') == 'src/abc def.cs'
+for bad in ('', '  ', r'..\\a.cs', '/foo', 'z:folder', r'\\share\file', 'A/*', 'a/../b', 'a/./b', 'x\ny'):
+    try:
+        impact.relative_path(bad)
+    except ValueError:
+        continue
+    raise AssertionError(bad)
+
+assert not impact_for()[0] and not impact_for('docs/tasks.md', 'work/codex/integration/README.md')[0]
+assert impact_for('tests/Reimagined.Duty.Checks/Program.cs')[0] == {'Duty'}
+assert impact_for('tools/suite/impact.py')[0] == {'suite-selection'}
+assert impact_for('tools/suite/check_battle_registers.py')[0] == {'battle-registers'}
+assert impact_for('tools/suite/check_job_registers.py')[0] == {'job-registers'}
+assert impact_for('work/codex/integration/verify_host.py')[0] == {'services'}
+assert impact_for('tools/suite/impact.py', 'tests/Reimagined.Duty.Checks/Program.cs')[0] == {'suite-selection', 'Duty'}
+for file in ('src/Reimagined.Domain/Rules.cs', 'src/Reimagined.Server/FieldWorld.cs',
+             'src/Reimagined.OriginalFront/Program.cs', 'src/Reimagined.Runs/RunService.Quests.cs',
+             'new/unknown.cs', 'work/codex/unlisted.py', 'tools/suite/unmapped.py', 'tools/suite/run.py.bak.py',
+             'tests/Reimagined.Duty.Checks/Project.csproj', 'work/original-client-run/test_not_reviewed.py'):
+    chosen, detail = impact_for(file)
+    assert chosen == impact.REVIEWED and file in detail['fallback'], file
+for file in ('work/original-client-run/content_profiles.py', 'work/original-client-run/arr_profile.py',
+             'work/original-client-run/local_services.py', 'work/codex/integration/arr-continuation/continuation.py'):
+    chosen, detail = impact_for(file)
+    assert not detail['fallback'] and {'services', 'py:test_content_profiles.py', 'py:test_arr_profile.py'} <= chosen, file
+for file in ('src/Reimagined.Runs/ExpansionQuestTrials.cs', 'work/codex/integration/scene-review-5x/clips.json'):
+    assert {'services', 'Quests', 'py:test_expansion_fields.py', 'py:test_expansion_scene_proof.py'} <= impact_for(file)[0]
+
+# Multiple changed scripts share a single import index. Follow transitive and
+# cyclic imports but never execute unreviewed tests (even if the map says so).
+with patch.object(run, 'front_imports', return_value={
+        'foo': {'bar'}, 'bar': {'foo'}, 'test_expansion_scene_proof': {'bar'},
+        'test_bridge': {'foo'}, 'test_store_overlay': {'foo'}, 'test_new': {'foo'}}) as scan:
+    chosen, detail = impact_for('work/original-client-run/foo.py', 'work/original-client-run/bar.py')
+    assert scan.call_count == 1 and chosen == {'py:test_expansion_scene_proof.py'}
+    assert set(detail['excluded']) == {'py:test_bridge.py', 'py:test_store_overlay.py', 'py:test_new.py'}
+for file in ('work/original-client-run/test_bridge.py', 'work/original-client-run/test_store_overlay.py'):
+    chosen, detail = impact_for(file)
+    assert 'py:' + os.path.basename(file) in detail['excluded']
+    assert not any('py:' + name in chosen for name in run.PORT_TESTS + run.DESKTOP_TESTS)
+with patch.object(next(s for s in every if s.name == 'Duty'), 'group', run.PORT_GROUP):
+    try:
+        impact_for('tests/Reimagined.Duty.Checks/Program.cs')
+    except ValueError as exc:
+        assert 'Duty' in str(exc)
+    else:
+        raise AssertionError('unsafe suite was not refused')
+
+with patch.object(run.subprocess, 'run', side_effect=[
+        SimpleNamespace(returncode=0, stdout=b'a'*40+b'\n'),
+        SimpleNamespace(returncode=0, stdout=b'old name.cs\0new.cs\0'),
+        SimpleNamespace(returncode=0, stdout='new.cs\0文件.py\0'.encode())]) as git:
+    assert run.changed_paths('HEAD~1') == ['new.cs', 'old name.cs', '文件.py']
+    assert '--end-of-options' in git.call_args_list[0].args[0]
+    assert '--no-renames' in git.call_args_list[1].args[0]
+    assert all('-z' in call.args[0] for call in git.call_args_list[1:])
+args = SimpleNamespace(desktop=False, tier='impacted', isolated=True)
+art = run.artifact_root(args, run.RESULTS)
+offline = run.suites(args, run.RESULTS, lambda name: run.bin_dll(name, art))
+assert all(dll.startswith(art + os.sep) for s in offline for dll in s.needs_dll)
+assert {s.name for s in offline if s.env.get('REIMAGINED_SUITE_OUTPUT') == run.RESULTS} == {'Server', 'Combat'}
+assert not any('REIMAGINED_SUITE_OUTPUT' in s.env for s in every)
+assert next(s for s in offline if s.name == 'Server').env['FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY'] == '1'
+print('PASS suite selection, offline impact, stale inputs, server dependency copies and route completion guards')

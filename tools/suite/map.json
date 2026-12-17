@@ -1,6 +1,9 @@
 {
   "about": "tools/suite/run.py changed tier: path prefix -> suites. Longest prefix wins. An empty list = nothing to run (docs, other agents' notes, outputs). A path no prefix matches selects the whole fast tier. Tokens: a suite name, a name prefix ending in *, a @group below, @fast, or @py-module (the front tests that import that module, directly or through other front modules). Source: work/e27/test-audit.md 5.1 plus the suites added in tools/suite.",
+  "impact_about": "Additional longest-prefix rules for the impacted tier only; see tools/suite/impact.py for the offline allowlist and fallback policy.",
   "groups": {
+    "@content-profile": ["services", "py:test_content_profiles.py", "py:test_arr_profile.py", "py:test_local_services.py"],
+    "@expansion-quest": ["services", "Quests", "QuestTrial", "selftest", "py:test_expansion_quests.py", "py:test_expansion_fields.py", "py:test_expansion_scene_proof.py"],
     "@integration": ["services", "JobProgression", "Artisans", "selftest", "py:test_arr_profile.py", "py:test_local_services.py", "py:test_service_queries.py", "py:test_artisan_routes.py", "py:test_artisan_handins.py", "py:test_unlock_routes.py", "py:test_expansion_quests.py"],
     "@duty-balance": ["duty-hp-evidence", "ArrDutyHp", "ArrDutyOpeners", "Combat", "Duty", "py:test_duty_director.py"],
     "@core": ["Combat", "Runs", "JobEngine", "JobQuests"],
@@ -12,7 +15,28 @@
     "@job-checks": ["KitHooks", "job-kit-data", "RoleActions", "validate-jobs", "route-rotation", "RotationMRD*", "RotationGLA*", "ArcRotation*", "ThmRotation*", "CnjRotation*", "overlay-pacing", "LancerRotation", "PglRotation", "ArcanistRotation"],
     "@jobsim": ["rotation", "roles", "starters", "@job-checks"]
   },
+  "impact_rules": [
+    {"prefix": "tools/suite/check_battle_registers.py", "suites": ["battle-registers"]},
+    {"prefix": "tools/suite/check_job_registers.py", "suites": ["job-registers"]},
+    {"prefix": "work/codex/integration/verify_host.py", "suites": ["services"]},
+    {"prefix": "work/original-client-run/content_profiles.py", "suites": ["@content-profile", "@py-module"]},
+    {"prefix": "work/original-client-run/arr_profile.py", "suites": ["@content-profile", "@py-module"]},
+    {"prefix": "work/original-client-run/local_services.py", "suites": ["@content-profile", "@py-module"]},
+    {"prefix": "work/codex/integration/arr-continuation/continuation.py", "suites": ["@content-profile"]},
+    {"prefix": "Play-Trial.cmd", "suites": ["@content-profile"]},
+    {"prefix": "Play-Original.ps1", "suites": ["@content-profile"]},
+    {"prefix": "src/Reimagined.Runs/ExpansionQuestTrials.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "src/Reimagined.Runs/ExpansionInteractions.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "src/Reimagined.Runs/ExpansionFieldObjectives.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "src/Reimagined.OriginalFront/ExpansionQuestBridge.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "src/Reimagined.OriginalFront/ExpansionFieldBridge.cs", "suites": ["@expansion-quest"]},
+    {"prefix": "work/codex/integration/expansion-quest/", "suites": ["@expansion-quest"]},
+    {"prefix": "work/codex/integration/scene-review-5x/", "suites": ["@expansion-quest"]},
+    {"prefix": "work/original-client-run/expansion_quests.py", "suites": ["@py-module", "@expansion-quest"]},
+    {"prefix": "work/original-client-run/expansion_scene_proof.py", "suites": ["@py-module", "@expansion-quest"]}
+  ],
   "rules": [
+    {"prefix": "tools/suite/impact.py", "suites": ["suite-selection"]},
     {"prefix": "work/codex/integration/", "suites": ["@integration"]},
     {"prefix": "work/original-client-run/local_services.py", "suites": ["services", "py:test_local_services.py"]},
     {"prefix": "src/Reimagined.OriginalFront/LocalServiceProfile.cs", "suites": ["services", "py:test_local_services.py"]},

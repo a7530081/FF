@@ -19,7 +19,29 @@ if (args.FirstOrDefault() == "matrix")
 // The project used to live under <workspace>/outputs/FFXIVReimagined; it now also runs as its own workspace root.
 var workspace = File.Exists(Path.Combine(project, "work/engine_route/dotnet/dotnet.exe")) ? project
     : Directory.GetParent(Directory.GetParent(project)!.FullName)!.FullName;
-var data = Path.Combine(project, "state/server-checks", Guid.NewGuid().ToString("N"));
+// The selective runner supplies its existing per-run directory. Never accept
+// an arbitrary destination or change the input project for isolated checks.
+var suiteOutput = Environment.GetEnvironmentVariable("REIMAGINED_SUITE_OUTPUT");
+if (suiteOutput != null)
+{
+    var results = Path.Combine(project, "work/e27/suite/results");
+    if (!Path.IsPathFullyQualified(suiteOutput) ||
+        !System.Text.RegularExpressions.Regex.IsMatch(Path.GetRelativePath(results, suiteOutput),
+            @"\A[0-9]{8}-[0-9]{6}-impacted-[a-f0-9]{8}\z") ||
+        !Directory.Exists(suiteOutput) || File.GetAttributes(suiteOutput).HasFlag(FileAttributes.ReparsePoint))
+    {
+        Console.Error.WriteLine("Expected an existing isolated suite result directory.");
+        return 2;
+    }
+}
+if (suiteOutput != null && Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY") != "1")
+{
+    Console.Error.WriteLine("Isolated checks must run in process.");
+    return 2;
+}
+var data = suiteOutput == null
+    ? Path.Combine(project, "state/server-checks", Guid.NewGuid().ToString("N"))
+    : Path.Combine(suiteOutput, "tmp/server-checks", Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(data);
 var dotnet = Path.Combine(workspace, "work/engine_route/dotnet/dotnet.exe");
 var serverDll = Environment.GetEnvironmentVariable("FFXIV_SERVER_TEST_DLL") ??
