@@ -55,6 +55,11 @@ def classify(territory, handler):
     return handler, 'ward warp ENpc %d %s -> %d %s' % (w[0], w[1], w[3], AREAS[w[3]])
 
 
+def matches_holder(row, target):
+    """The Mist ferry is only offered by this placement, not every instance of its base NPC."""
+    return row != 131160 or target == ((1 << 32) | 2470161)
+
+
 def message(target, handler, warp_row):
     return dict(type=MESSAGE, warpRow=int(warp_row), handler=int(handler), target=int(target), targetType=(int(target) >> 32) & 0xFF)
 
@@ -69,7 +74,7 @@ def on_client(bridge, op, payload):
         target, handler = struct.unpack_from('<QI', payload, 0)
         territory = int(bridge.a.territory)
         row, note = classify(territory, handler)
-        if row is None:
+        if row is None or not matches_holder(row, target):
             return
         m = message(target, handler, row)
         bridge.L('HOUSING talk target %#x type %d handler %#x in territory %d: %s; sent %s (INFERRED click form, code only)'

@@ -65,9 +65,62 @@ public sealed class HousingHost
         return new HousingHost();
     }
 
-    /// <summary>Destination check for the Bridge's TerritoryCatalog: an open field needs standable floor, a town must be served.</summary>
+    private static readonly HousingWardWarp Mist = WardWarps.Single(w => w.WarpRow == 131160);
+    private static readonly long MistTarget = (1L << 32) | Mist.HolderInstance;
+
+    // This is only the free ferry. Walking from 135 and estate eligibility have their own rules.
+    // Read the same in-memory NPC and route indexes as the server, never a caller-supplied placement or fare.
+    internal static bool MistSource(IEnumerable<TerritoryNpcPlacement> npcs, IEnumerable<TravelWarp> warps)
+    {
+        var holders = npcs.Where(n => n.InstanceId == Mist.HolderInstance).Take(2).ToArray();
+        var routes = warps.Where(w => w.WarpRow == Mist.WarpRow).Take(2).ToArray();
+        return holders is [var n] && n.TerritoryId == Mist.HolderTerritory && n.BaseId == Mist.HolderBaseId &&
+            n.LevelRow == Mist.HolderInstance && n.Functions.Contains("warp:warp") &&
+            Vector3.Distance(n.Position, Mist.HolderPosition) < 0.001f &&
+            routes is [var w] && w.TerritoryId == Mist.HolderTerritory && w.SourceKind == "ENpc" &&
+            w.SourceId == Mist.HolderBaseId && w.Subtype == "warp" &&
+            w.Placements is [var p] && p.InstanceId == Mist.HolderInstance && Vector3.Distance(p.Position, Mist.HolderPosition) < 0.001f &&
+            w.DestTerritoryId == Mist.DestTerritory && w.DestPopRangeId == Mist.PopRange &&
+            w.Gil == 0 && w.ClassLevel == 0 && w.CompleteParam == 1 && w.RequiredQuests is [var q] && q == Mist.RequiredQuest;
+    }
+
+    private static bool MistServed(TerritoryCatalog catalog, Vector3 point) =>
+        catalog.Maps.TryGetValue(Mist.HolderTerritory, out var port) && port.BgName == "s1t2" &&
+        catalog.Npcs.Placements.TryGetValue(Mist.HolderTerritory, out var npcs) && MistSource(npcs, catalog.Travel.Warps) &&
+        !catalog.FieldMaps.ContainsKey(Mist.DestTerritory) &&
+        catalog.Maps.TryGetValue(Mist.DestTerritory, out var town) && town.TerritoryId == Mist.DestTerritory &&
+        town.Kind == "mist-ferry" && town.BgName == "s1h1" && town.BgPath == "bg/ffxiv/sea_s1/hou/s1h1" &&
+        town.Pops.TryGetValue(Mist.PopRange, out var ferry) && ferry.InstanceId == Mist.PopRange && Mist.Dest is { } dest &&
+        Vector3.Distance(ferry.Position, dest) < 0.01f && Vector3.Distance(point, dest) < 0.01f &&
+        catalog.FieldMaps.TryGetValue(135, out var coast) && coast.BgName == "s1f2" && coast.Pops.ContainsKey(4374794) &&
+        town.Exits is [{ InstanceId: 4323017 }, { InstanceId: 6066195 }] &&
+        town.Exits.All(e => e.DestinationTerritoryId == 135 && e.DestinationPopId == 4374794);
+
+    /// <summary>The 339 ferry must use the registered landing, never the walk-in pop or a placeholder map.</summary>
     public static Func<int, Vector3, bool> Served(TerritoryCatalog territories) =>
-        (t, p) => territories.FieldMaps.TryGetValue(t, out var f) ? FieldTerritory.Stand(f.Collision, p) is not null : territories.Maps.ContainsKey(t);
+        (t, p) => t == Mist.DestTerritory ? MistServed(territories, p) :
+            territories.FieldMaps.TryGetValue(t, out var f) ? FieldTerritory.Stand(f.Collision, p) is not null : territories.Maps.ContainsKey(t);
+
+    // Parsed numbers and locally constructed JsonObjects both occur. Do not coerce strings, floats or overflowing ids.
+    private static long Integer(JsonNode? node) => node is not JsonValue value ? -1 :
+        value.TryGetValue<long>(out var wide) ? wide : value.TryGetValue<int>(out var narrow) ? narrow : -1;
+    private static int Row(JsonNode? node) => Integer(node) is var n and >= 0 and <= int.MaxValue ? (int)n : 0;
+
+    private static bool ReadRequest(JsonObject message, out int row, out int handler, out int kind)
+    {
+        row = handler = kind = 0;
+        try
+        {
+            row = Row(message["warpRow"]);
+            handler = Row(message["handler"]);
+            kind = Row(message["targetType"]);
+            var target = Integer(message["target"]);
+            if (row != Mist.WarpRow && handler != Mist.WarpRow && target != MistTarget) return true;
+            return message.Count == 5 && message["type"] is JsonValue type && type.TryGetValue<string>(out var name) &&
+                name == MessageType && row == Mist.WarpRow && handler == row && kind == 1 && target == MistTarget;
+        }
+        catch (ArgumentException) { return false; } // duplicate property while materializing a parsed object
+    }
 
     public HousingDecision Resolve(RoomWarpState s, int warpRow, Func<int, Vector3, bool> served)
     {
@@ -94,13 +147,13 @@ public sealed class HousingHost
     /// A refusal only says why. Returns the decision for the self check.</summary>
     public HousingDecision Handle(JsonObject m, Func<int, Vector3, bool> served, RoomWarpPorts ports)
     {
-        var warpRow = (int?)m["warpRow"] ?? 0;
-        var handler = (int?)m["handler"] ?? 0;
-        var d = Resolve(ports.State(), warpRow, served);
+        var d = ReadRequest(m, out var warpRow, out var handler, out var targetType)
+            ? Resolve(ports.State(), warpRow, served)
+            : new HousingDecision(false, "invalid-housing-target", warpRow, 0);
         if (!d.Ok)
         {
             ports.Say($"housing warp {warpRow} refused: {d.Reason}");
-            ports.Log($"HOUSING refused: warp {warpRow} handler {handler:x} target type {(int?)m["targetType"] ?? -1} reason {d.Reason}");
+            ports.Log($"HOUSING refused: warp {warpRow} handler {handler:x} target type {targetType} reason {d.Reason}");
             return d;
         }
         var r = WardWarps.First(w => w.WarpRow == warpRow);
@@ -137,7 +190,11 @@ public static class HousingChecks
             int attempts = 0;
             var refusing = new RoomWarpPorts(() => stateAtGate, (_, _, _, _, _, _) => { attempts++; return false; },
                 _ => throw new InvalidOperationException("unexpected interior"), _ => {}, _ => {});
-            var refusal = host.Handle(new JsonObject { ["warpRow"] = 131160 }, (_, _) => true, refusing);
+            var bare = host.Handle(new JsonObject { ["warpRow"] = 131160 }, (_, _) => true, refusing);
+            check(!bare.Ok && bare.Reason == "invalid-housing-target" && attempts == 0, "housing: a bare row cannot board the Mist ferry");
+            var request = new JsonObject { ["type"] = HousingHost.MessageType, ["warpRow"] = 131160, ["handler"] = 131160,
+                ["target"] = (1L << 32) | ferry.HolderInstance, ["targetType"] = 1 };
+            var refusal = host.Handle(request, (_, _) => true, refusing);
             check(!refusal.Ok && refusal.Reason == "arrival-refused" && attempts == 1, "housing: failed arrival must not retry or report success");
             foreach (var (name, line, state, served, reason, arrive) in Cases())
             {
