@@ -137,9 +137,20 @@ assert all(s.tier == 'limsa-smoke' and s.argv[-2:] == ['--limsa-sample', str(i)]
            s.needs_dll == (s.argv[1],) for i, s in zip((0,7,11), smoke))
 assert not {s.name for s in smoke}.intersection(s.name for s in every)
 end = 'PASS route-complete ACN amg'
-coast = 'PASS continuous coast ACN amg company=2 through=66423 reverse=False'
-done = coast + '\n' + end
-for incomplete in (coast, end, done.replace('66423', '66393'), done.replace('ACN', 'MRD', 1)):
+coast = 'PASS continuous coast ACN amg company=2 through=66433 reverse=False'
+done = '''PASS coast death ACN quest=66425 zone=155 row=4290078
+PASS coast death ACN quest=66425 zone=155 row=4290079
+PASS coast death ACN quest=66425 zone=155 row=4290080
+PASS saved report 66425 choice=-1
+PASS cargo ACN amg guarded=0
+PASS saved report 66426 choice=3
+PASS saved report 66433 choice=-1
+PASS houses ACN amg choice=3 visits=3
+''' + coast + '\n' + end
+for bad in ('4290078', 'guarded=0', 'choice=3', 'visits=3', 'company=2', 'reverse=False'):
+    assert run.verdict(smoke[1], 0, done.replace(bad, 'incorrect', 1)) == 'fail'
+assert run.verdict(next(s for s in every if s.name == 'ArrLimsaContinuous'), 0, done) == 'fail'
+for incomplete in (coast, end, done.replace('66433', '66423'), done.replace('ACN', 'MRD', 1)):
     assert run.verdict(smoke[1], 0, incomplete) == 'fail'
 assert run.verdict(smoke[1], 0, done) == 'pass'
 assert run.verdict(smoke[1], 1, done) == 'fail'

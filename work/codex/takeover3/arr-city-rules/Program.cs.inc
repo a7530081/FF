@@ -1014,6 +1014,8 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckFuneral(job,order,catalog,reopen);
         CheckInvestigation(job,order,catalog,reopen,sample);
         CheckRider(job,order,catalog,riderRanges,reopen,sample);
+        CheckCargo(job,order,catalog,riderRanges,reopen);
+        CheckHouses(job,order,catalog,reopen,sample);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -3301,22 +3303,24 @@ void CheckSteelVigil(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"vigil persisted");
 }
 
-void CheckHouses(string job,string order,QuestCatalog trial)
+void CheckHouses(string job,string order,QuestCatalog trial,Func<RunService>? resume=null,int sample=0)
 {
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66426, houses=66433, knight=1006384;
-    var s=Fresh(job,trial,oldTable,true);
+    var s=Reopen();
     QuestEntry Active(int q)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
     No(s.QuestAccept(Op(),houses,knight),"houses locked");
-    Yes(s.QuestAccept(Op(),id,1006382),"Carilleaut offer");
+    RouteOffer(s,job,trial,id,1006382,"Carilleaut offer",resume);
     No(s.QuestTalk(Op(),id,knight),"password wrong actor");
     Need(Active(id).Counters.GetValueOrDefault("UI8BH")==0,"no letter yet");
     Yes(s.QuestTalk(Op(),id,1006383),"Francel conversation");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
     Need(Active(id).Seq==255 && Active(id).Counters["UI8BH"]==1,"letter persisted");
     No(s.QuestComplete(Op(),id,knight,4),"invalid letter reward");
-    Yes(s.QuestComplete(Op(),id,knight,("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4),"deliver without trade");
-    s=Fresh(job,plain,oldTable,true);
-    Yes(s.QuestAccept(Op(),houses,knight),"four houses");
+    int choice=resume==null?("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4:sample%4;
+    s=CheckedReport(s,trial,id,knight,choice,"deliver without trade",resume);
+    s=Reopen(true);
+    RouteOffer(s,job,trial,houses,knight,"four houses",resume);
     var visits=new[]{(1006395,"UI8AL"),(1006396,"UI8BH"),(1006377,"UI8BL")};
     var seen=new HashSet<int>();
     foreach(var ch in order)
@@ -3325,26 +3329,28 @@ void CheckHouses(string job,string order,QuestCatalog trial)
         No(s.QuestComplete(Op(),houses,knight,-1),"inquiries pending");
         Yes(s.QuestTalk(Op(),houses,npc),"house interview");
         seen.Add(npc);
-        s=Fresh(job,plain,oldTable,true);
+        s=Reopen(true);
         No(s.QuestTalk(Op(),houses,npc),"house repeat");
         var a=Active(houses);
         if(seen.Count<3)
             Need(a.Seq==1 && visits.All(v=>a.Counters.GetValueOrDefault(v.Item2)==(seen.Contains(v.Item1)?1:0)),"distinct interviews");
         else Need(a.Seq==255,"three interviews");
     }
-    Yes(s.QuestComplete(Op(),houses,knight,-1),"houses report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(houses),"houses persisted");
+    s=CheckedReport(s,trial,houses,knight,-1,"houses report",resume);
+    if(resume!=null) Console.WriteLine($"PASS houses {job} {order} choice={choice} visits={seen.Count}");
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(houses),"houses persisted");
 }
 
-void CheckCargo(string job,string order,QuestCatalog trial)
+void CheckCargo(string job,string order,QuestCatalog trial,QuestRangeTable ranges,Func<RunService>? resume=null)
 {
+    RunService Reopen()=>resume==null?Fresh(job,trial,oldTable,true):resume();
     const int id=66425,npc=1006380;
-    var s=Fresh(job,trial,oldTable,true);
-    s.AttachQuestRange(companyRanges);
+    var s=Reopen();
+    s.AttachQuestRange(ranges);
     var pos=new System.Numerics.Vector3(4.62f,206.33f,465.75f);
     QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>155,FieldPosition=()=>pos};
     var host=Host();
-    Yes(s.QuestAccept(Op(),id,npc),"cargo offer");
+    RouteOffer(s,job,trial,id,npc,"cargo offer",resume);
     No(s.QuestRange(Op(),id,4290068,155,pos+new System.Numerics.Vector3(0,5,0)),"cargo height");
     No(s.QuestRange(Op(),id,4290068,155,pos+new System.Numerics.Vector3(7,0,0)),"cargo radius");
     No(s.QuestEventEnemyKill(Op(),id,4290078,1989),"cargo dormant");
@@ -3367,14 +3373,23 @@ void CheckCargo(string job,string order,QuestCatalog trial)
             {
                 No(s.QuestInteract(Op(),id,obj,site),"cargo guarded");
                 var key="q"+mobs[i].Key+".1";
-                Need(host.OnEnemyDefeated(1989,"cargo"+i,key).Count==1 && host.OnEnemyDefeated(1989,"dup"+i,key).Count==0,"cargo distinct");
+                if(resume!=null)
+                {
+                    CoastFieldDeath(s,job,host,mobs[i]);
+                    s=Reopen();
+                    s.AttachQuestRange(ranges);
+                    host=Host();
+                    var remaining=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).Select(x=>x.LayoutInstanceId).Order();
+                    Need(remaining.SequenceEqual(mobs.Skip(i+1).Select(x=>x.LayoutInstanceId)),"cargo survivors after reload");
+                }
+                else Need(host.OnEnemyDefeated(1989,"cargo"+i,key).Count==1 && host.OnEnemyDefeated(1989,"dup"+i,key).Count==0,"cargo distinct");
                 var a=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
                 Need(a.Seq==1 && a.Counters["UI8BL"]==i+1 && a.Counters.GetValueOrDefault("UI8AH")==count,"cargo separate counts");
             }
         }
         Yes(s.QuestInteract(Op(),id,obj,site),"cargo object");
-        s=Fresh(job,trial,oldTable,true);
-        s.AttachQuestRange(companyRanges);
+        s=Reopen();
+        s.AttachQuestRange(ranges);
         host=Host();
         No(s.QuestInteract(Op(),id,obj,site),"cargo repeat");
         var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
@@ -3383,7 +3398,8 @@ void CheckCargo(string job,string order,QuestCatalog trial)
     }
     No(s.QuestComplete(Op(),id,npc,-1),"cargo premature report");
     Yes(s.QuestHandOver(Op(),id,npc),"cargo delivery");
-    Yes(s.QuestComplete(Op(),id,npc,-1),"cargo complete");
+    s=CheckedReport(s,trial,id,npc,-1,"cargo complete",resume);
+    if(resume!=null) Console.WriteLine($"PASS cargo {job} {order} guarded={order.IndexOf('a')}");
 }
 
 // Synthetic routes can stand in for grinding only after an actual level refusal.
@@ -6373,8 +6389,14 @@ string ConfirmFieldDeath(RunService s, Reimagined.Server.FieldWorlds field, Ques
     Need(field.QuestSpawnIssues.Count==0,string.Join(",",field.QuestSpawnIssues));
     var mob=field.QuestMonsters(actor).Single(m=>QuestHost.TryEventIdentity(m.Id,out var id,out var step,out var level)
         && (id,step,level,m.BNpcNameId)==(q,seq,row,name));
-    // These four legacy probes trust the field event. Do not send a synthetic death before combat.
-    if(q is not (66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
+    // Legacy encounters trust a matching field event. Never credit a synthetic death before combat.
+    if(q==66425)
+    {
+        var rejected=s.QuestEventEnemyKill(Op(),q,row,0);
+        Need(!rejected.Accepted && rejected.Reason=="wrong-bnpcname","cargo missing identity "+row);
+        Need(!host.OnEnemyDefeated(1988,"wrong-name",mob.Id).Any(),"cargo wrong identity "+row);
+    }
+    else if(q is not (66054 or 66422 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401))
     {
         No(s.QuestEventEnemyKill(Op(),q,row,name),"direct kill");
         Need(!host.OnEnemyDefeated(name,"live",mob.Id).Any(),"live "+row);
@@ -16836,7 +16858,7 @@ try
             CheckFuneral(job,order,funeralTrial);
             CheckInvestigation(job,order,investigationTrial);
             CheckRider(job,order,riderTrial,companyRanges);
-            CheckCargo(job,order,cargoTrial);
+            CheckCargo(job,order,cargoTrial,companyRanges);
             CheckHouses(job,order,letterTrial);
             CheckSteelVigil(job,order,vigilTrial);
             CheckRosaries(job,order,clueTrial);

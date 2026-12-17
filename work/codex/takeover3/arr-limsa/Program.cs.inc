@@ -1436,7 +1436,7 @@ foreach (var job in new[]{"MRD","ACN"})
                 Console.WriteLine($"PASS continuous manor {job} {order} company={company} through=66052 branch={sample%4} disconnect={sample==7}");
                 Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","1");
                 Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
-                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422];
+                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422,66425,66426];
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",coastTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast-"+token),
                     coastTrials,_=>{}),original);
@@ -1446,14 +1446,14 @@ foreach (var job in new[]{"MRD","ACN"})
                 var coastLog=coastSave.GetQuestSnapshot(Op());
                 int[] coastIds=[66345,66346,66347,66348,66350,69401,66357,66358,66367,66368,
                     69402,66376,66379,66381,66382,66384,66386,66391,66392,66393,
-                    66053,69403,66412,66414,66054,66419,66420,66422,66423];
+                    66053,69403,66412,66414,66054,66419,66420,66422,66423,66425,66426,66433];
                 Need(coastLog.Completed.Order().SequenceEqual(manorLog.Completed.Concat(coastIds).Order()) &&
                     !coastLog.Active.Any(x=>coastIds.Contains(x.Quest)) && QuestRules.InitialCompany(coastLog.Completed)==company,
                     "coast journal "+job+"/"+order);
                 Need(EquipmentState(coastSave)==gearBefore,"coast equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66423,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                continuation=new {lastCompleted=66433,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=coastLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
-                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66423 reverse={order[0]>order[1]}");
+                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66433 reverse={order[0]>order[1]}");
 #endif
 
             }

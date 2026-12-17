@@ -311,7 +311,7 @@ def suites(args, rundir):
            [ROOT, os.path.abspath(tmp), '--companies'])
     dotnet('ArrSpeeches', 'Reimagined.ArrCities.Checks', 'fast', '66047 three city speeches, all orders, reload and report',
            [ROOT, os.path.abspath(tmp), '--speeches'])
-    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan and rider through 66423 (candidate QB57 and QB58 names)',
+    dotnet('ArrLimsaContinuous', 'Reimagined.ArrCities.Checks', 'fast', 'Resume saved characters through 65879, speeches, all three company branches, Manor, Bray, candidate Titan rider, cargo and houses through 66433 (candidate QB57 and QB58 names)',
            [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'], group=terrain_group)
     dotnet('ArrIfrit', 'Reimagined.ArrCities.Checks', 'fast', '65879 ambush, captive briefing, Ifrit and report',
            [ROOT, os.path.abspath(tmp), '--ifrit'])
@@ -672,13 +672,50 @@ def route_label(i):
     return ('MRD' if i < 6 else 'ACN') + ' ' + order
 
 
+def route_issue(s, text):
+    """Check each route's milestones together, even when workers finish out of order."""
+    if s.tier == 'limsa-smoke':
+        indices = [int(s.argv[-1])]
+    elif s.name == 'ArrLimsaContinuous':
+        indices = range(12)
+    else:
+        return None
+    remaining = {route_label(i): i for i in indices}
+    events = []
+    for line in text.splitlines():
+        if line.startswith('PASS route-complete '):
+            label = line[len('PASS route-complete '):]
+            if label not in remaining:
+                return 'Unexpected or duplicate route: ' + label
+            i = remaining.pop(label)
+            job, order = label.split()
+            company = dict(a=2, g=1, m=3)[order[0]]
+            expected = [f'PASS coast death {job} quest=66425 zone=155 row={row}' for row in range(4290078, 4290081)]
+            expected += ['PASS saved report 66425 choice=-1',
+                         f"PASS cargo {label} guarded={order.index('a')}",
+                         f'PASS saved report 66426 choice={i % 4}',
+                         'PASS saved report 66433 choice=-1',
+                         f'PASS houses {label} choice={i % 4} visits=3',
+                         f'PASS continuous coast {label} company={company} through=66433 reverse={order[0] > order[1]}']
+            if events != expected:
+                return 'Route evidence mismatch for ' + label + ': ' + next(
+                    (want for want, got in zip(expected, events) if want != got),
+                    f'expected {len(expected)} events, got {len(events)}')
+            events = []
+        elif line.startswith(('PASS cargo ', 'PASS houses ', 'PASS continuous coast ',
+                              'PASS saved report 66425 ', 'PASS saved report 66426 ', 'PASS saved report 66433 ')) or (
+                line.startswith('PASS coast death ') and ' quest=66425 ' in line):
+            events.append(line)
+    if remaining:
+        return 'Missing routes: ' + ', '.join(remaining)
+    return 'Trailing route evidence' if events else None
+
+
 def verdict(s, rc, text):
     if rc == 'timeout':
         return 'timeout'
-    if s.tier == 'limsa-smoke':
-        done = re.findall(r'^PASS route-complete ([A-Z]+ [a-z]+)$', text, re.M)
-        coast = re.findall(r'^PASS continuous coast ([A-Z]+ [a-z]+) company=\d+ through=66423 reverse=(?:True|False)$', text, re.M)
-        return 'pass' if rc == 0 and done == coast == [route_label(int(s.argv[-1]))] else 'fail'
+    if rc == 0 and route_issue(s, text):
+        return 'fail'
     if s.name in BRIDGE_LOGS and re.search(r'^Exception in thread ', text, re.M):
         return 'fail'
     if s.after == 'replay-host':
@@ -734,7 +771,8 @@ def execute(s, rundir):
         if marks:
             rec['last_stage'] = marks[-1][0]
     if status != 'pass':
-        rec['first'] = failing_lines(text)
+        issue = route_issue(s, text) if rc == 0 else None
+        rec['first'] = [issue] if issue else failing_lines(text)
         if status == 'fail' and retry_allowed(s, text):
             log2 = log[:-4] + '.retry.log'
             rc2, secs2, text2, retry_process = run_once(s, log2, rundir)
