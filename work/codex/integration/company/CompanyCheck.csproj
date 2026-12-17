@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET</DefineConstants>
+    <NuGetAudit>false</NuGetAudit>
+    <RestoreSources>$(MSBuildProjectDirectory)/bin/offline</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../../src/Reimagined.Runs/*.cs"/>
+    <Compile Include="../../../../src/Reimagined.OriginalFront/ActivityRouter.cs"/>
+    <Compile Include="../../../../src/Reimagined.OriginalFront/CompanyActivity*.cs"/>
+    <Compile Include="Runner.cs"/>
+  </ItemGroup>
+</Project>

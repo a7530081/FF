@@ -1,0 +1,20 @@
+diff --git a/work/original-client-run/inventory_flow.py b/work/original-client-run/inventory_flow.py
+--- a/work/original-client-run/inventory_flow.py
++++ b/work/original-client-run/inventory_flow.py
+@@ -90,7 +90,14 @@ def _wire(slot):
+     kw = {}
+     if hq:
+         kw['flags'] = FLAG_HQ
+-    if slot.get('cond') not in (None, 0):
+-        kw['condition'] = int(slot['cond'])
++    # Explicit zero belongs to damaged gear. Leave empty slots, old rows without a
++    # condition, soul crystals and untyped bag materials on their previous default.
++    cond, c, s = slot.get('cond'), slot.get('c'), slot.get('s')
++    broken = (type(cond) is int and cond == 0 and slot.get('qty') == 1
++              and type(slot.get('item')) is int and slot['item'] > 0
++              and ((c == ip.EQUIPPED and type(s) is int and 0 <= s < 13)
++                   or (c in ip.ARMOURY and c != 3400)))
++    if cond not in (None, 0) or broken:
++        kw['condition'] = int(cond)
+     kw = e27g.slot_kwargs(slot, kw)   # E27 c5-sys-glamour (returns kw unchanged when off)
+     return int(slot['item']) + (HQ_OFFSET if hq else 0), kw

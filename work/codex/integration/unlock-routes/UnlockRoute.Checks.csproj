@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(LocalMaps)' == 'true'">
+    <DefineConstants>$(DefineConstants);LOCAL_MAPS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(LocalMaps)' == 'true'">
+    <ProjectReference Include="../../../../src/Reimagined.Server/Reimagined.Server.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
+    <Compile Include="Checks.cs" />
+    <Compile Include="../../../../src/Reimagined.OriginalFront/ExpansionQuestBridge.cs" Link="ExpansionQuestBridge.cs" />
+    <Compile Include="../../../../src/Reimagined.OriginalFront/UnlockRouteBridge.cs" Link="UnlockRouteBridge.cs" />
+    <Compile Include="../../../../src/Reimagined.OriginalFront/QuestHost.cs" Link="QuestHost.cs" />
+  </ItemGroup>
+</Project>

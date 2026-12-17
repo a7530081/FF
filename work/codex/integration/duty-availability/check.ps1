@@ -1,0 +1,34 @@
+# Isolated offline build. The executable calls Bridge.Load/Handle directly.
+param([switch]$Combat,[switch]$Adjusted,[switch]$Equipment)
+if (($Combat -and $Adjusted) -or ($Equipment -and ($Adjusted -or $Combat))) {throw 'Choose one mode'}
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
+$net = Join-Path $root 'work/engine_route/dotnet/dotnet.exe'
+$feed = Join-Path $root 'work/engine_route/nuget'
+$out = Join-Path $PSScriptRoot '_out'
+[void][IO.Directory]::CreateDirectory($out)
+if ((Get-Item -LiteralPath $out).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Unexpected output link'}
+$set = @{
+    DOTNET_CLI_HOME=$out; DOTNET_CLI_TELEMETRY_OPTOUT='1'; DOTNET_NOLOGO='1'
+    DOTNET_GENERATE_ASPNET_CERTIFICATE='0'; DOTNET_ADD_GLOBAL_TOOLS_TO_PATH='0'
+    DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE='true'; DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1'
+    DOTNET_PROCESSOR_COUNT='2'; DOTNET_DbgEnableMiniDump='0'; TEMP=$out; TMP=$out
+    NUGET_PACKAGES=(Join-Path $out nuget)
+}
+$old = @{}
+Push-Location -LiteralPath $root
+try {
+    foreach ($k in $set.Keys) {
+        $old[$k] = [Environment]::GetEnvironmentVariable($k,'Process')
+        [Environment]::SetEnvironmentVariable($k,$set[$k],'Process')
+    }
+    $proj = Join-Path $PSScriptRoot 'DutyAvailability.Checks.csproj'
+    & $net build $proj -c Release --source $feed --artifacts-path $out --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false -v:q -m:2
+    if ($LASTEXITCODE) {throw 'Duty availability build failed'}
+    $dll = Join-Path $out 'bin/DutyAvailability.Checks/release/DutyAvailability.Checks.dll'
+    if ($Combat) {& $net $dll --combat} elseif ($Adjusted) {& $net $dll --adjusted} elseif ($Equipment) {& $net $dll --equipment} else {& $net $dll}
+    if ($LASTEXITCODE) {throw 'Duty availability validation failed'}
+} finally {
+    Pop-Location
+    foreach ($k in $old.Keys) {[Environment]::SetEnvironmentVariable($k,$old[$k],'Process')}
+}
