@@ -1,6 +1,7 @@
 {
   "about": "tools/suite/run.py changed tier: path prefix -> suites. Longest prefix wins. An empty list = nothing to run (docs, other agents' notes, outputs). A path no prefix matches selects the whole fast tier. Tokens: a suite name, a name prefix ending in *, a @group below, @fast, or @py-module (the front tests that import that module, directly or through other front modules). Source: work/e27/test-audit.md 5.1 plus the suites added in tools/suite.",
   "groups": {
+    "@duty-balance": ["duty-hp-evidence", "ArrDutyHp", "ArrDutyOpeners", "Combat", "Duty", "py:test_duty_director.py"],
     "@core": ["Combat", "Runs", "JobEngine", "JobQuests"],
     "@lanes": ["Items", "Quests", "Travel", "Duty", "Store", "IntroTour", "QuestTrial", "QuestRange", "RoomWarp", "StationTrial", "TradeMulti", "QuestVars"],
     "@host": ["selftest", "route-rotation", "replay-host", "py:test_bridge.py", "py:test_charamake.py"],
@@ -11,6 +12,12 @@
     "@jobsim": ["rotation", "roles", "starters", "@job-checks"]
   },
   "rules": [
+    {"prefix": "work/codex/takeover3/duty-hp/", "suites": ["@duty-balance"]},
+    {"prefix": "tools/suite/check_duty_strength.py", "suites": ["duty-hp-evidence"]},
+    {"prefix": "tools/suite/duty_hp_model.py", "suites": ["@duty-balance"]},
+    {"prefix": "tools/suite/duty_hp_cohorts.py", "suites": ["@duty-balance"]},
+    {"prefix": "tools/suite/check_duty_route.py", "suites": ["@duty-balance", "suite-selection"]},
+    {"prefix": "data/original-client/spawns/encounters/duty-", "suites": ["@duty-balance"]},
     {"prefix": "docs/", "suites": []},
     {"prefix": "evidence/", "suites": []},
     {"prefix": "state/", "suites": []},
@@ -18,7 +25,7 @@
     {"prefix": "work/codex/takeover3/xdef-audit/", "suites": ["expansion-definitions"]},
     {"prefix": "work/codex/takeover3/xter-audit/", "suites": ["expansion-territories"]},
     {"prefix": "data/original-client/quests/e28-xdef-", "suites": ["expansion-definitions", "Quests"]},
-    {"prefix": "work/codex/takeover3/arr-", "suites": ["registration-audit", "arr-status", "arr-gridania", "arr-battle-coverage", "arr-entry", "ArrCities", "ArrLimsa"]},
+    {"prefix": "work/codex/takeover3/arr-", "suites": ["registration-audit", "arr-status", "arr-gridania", "arr-battle-coverage", "arr-entry", "ArrCities", "ArrLimsa", "@duty-balance"]},
     {"prefix": "work/codex/takeover3/pack-", "suites": ["Quests", "Travel", "Crafting", "ManualCraft", "craft-replay", "solo-catalogs", "Gathering", "selftest"]},
     {"prefix": "work/codex/systems/", "suites": ["solo-catalogs", "Crafting", "ManualCraft", "Gathering"]},
     {"prefix": "src/Reimagined.Runs/CraftingRules.cs", "suites": ["Crafting", "ManualCraft"]},
@@ -44,7 +51,7 @@
     {"prefix": ".gitignore", "suites": []},
     {"prefix": "Play-", "suites": []},
 
-    {"prefix": "src/Reimagined.Combat/", "suites": ["@core", "selftest", "route-rotation", "Server", "@jobsim"]},
+    {"prefix": "src/Reimagined.Combat/", "suites": ["@duty-balance", "@core", "selftest", "route-rotation", "Server", "@jobsim"]},
     {"prefix": "src/Reimagined.Geometry/", "suites": ["Combat", "Server", "selftest", "RoomWarp"]},
     {"prefix": "src/Reimagined.Domain/", "suites": []},
     {"prefix": "src/Reimagined.Runs/ClientQuests.cs", "suites": ["arr-round2", "Runs", "Quests", "QuestTrial", "QuestRange", "StationTrial", "TradeMulti", "QuestVars", "IntroTour", "selftest", "@quest-py"]},
@@ -69,7 +76,7 @@
     {"prefix": "src/Reimagined.Server/StoryQuestHost", "suites": []},
     {"prefix": "src/Reimagined.Server/TownPresence.cs", "suites": []},
     {"prefix": "src/Reimagined.Server/SessionStore.cs", "suites": []},
-    {"prefix": "src/Reimagined.Server/", "suites": ["Server", "selftest", "replay-host", "py:test_bridge.py", "py:test_charamake.py"]},
+    {"prefix": "src/Reimagined.Server/", "suites": ["@duty-balance", "Server", "selftest", "replay-host", "py:test_bridge.py", "py:test_charamake.py"]},
     {"prefix": "src/Reimagined.OriginalFront/QuestHost.cs", "suites": ["@host", "Quests", "IntroTour", "QuestTrial", "QuestRange", "StationTrial", "TradeMulti", "QuestVars", "@quest-py"]},
     {"prefix": "src/Reimagined.OriginalFront/QuestTrial.cs", "suites": ["registration-audit", "@host", "QuestTrial", "TradeMulti", "QuestVars", "py:test_quest_trial.py"]},
     {"prefix": "src/Reimagined.OriginalFront/StationTrial.cs", "suites": ["@host", "StationTrial", "py:test_station_flow.py"]},

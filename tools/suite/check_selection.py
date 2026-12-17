@@ -265,6 +265,26 @@ for path in ('tests/ArrRound2/check.py','src/Reimagined.Runs/DutyFinalBindings.c
              'src/Reimagined.Runs/ClientDuties.cs','data/original-client/duties/result-contracts/66.json',
              'tools/quest-trials/emote.py','data/original-client/quests/definitions-e25d.json'):
     assert 'arr-round2' in run.select_changed([path], every, set())[0],path
+balance = run.select_only('@duty-balance', every)
+for source in ('tools/suite/duty_hp_model.py','data/original-client/spawns/encounters/duty-hp-reference.json',
+               'tools/suite/duty_hp_cohorts.py','tools/suite/check_duty_route.py',
+               'data/original-client/spawns/encounters/duty-hp-cohorts.json',
+               'src/Reimagined.Server/DutyHpCohorts.cs',
+               'data/original-client/spawns/encounters/duty-cast-rules.json',
+               'work/codex/takeover3/duty-hp/DutyReferenceChecks.cs.inc', 'src/Reimagined.Server/DutyCastTrial.cs',
+               'src/Reimagined.Combat/CombatWorld.Formation.cs','work/codex/takeover3/arr-city-rules/Program.cs.inc'):
+    assert {s.name for s in balance} <= run.select_changed([source], every, set())[0],source
+assert {s.name for s in balance} == {'duty-hp-evidence', 'ArrDutyHp', 'ArrDutyOpeners', 'Combat', 'Duty', 'py:test_duty_director.py'}
+assert all(s.env.get('OF_DUTY_CAST_TRIAL')=='1' for s in balance if s.name.startswith('ArrDuty'))
+assert all('OF_DUTY_CAST_TRIAL' not in s.env for s in every if not s.name.startswith('ArrDuty'))
+optional, = run.select_only('ArrDutyContinuous', every)
+assert optional.tier == 'extra' and optional.name not in fast | route | systems
+assert optional.argv[-1] == '--limsa-continuous' and optional.env == next(s.env for s in balance if s.name == 'ArrDutyHp')
+assert set(optional.env) == {'OF_DUTY_HP_REFERENCE', 'OF_DUTY_HP_ESTIMATES', 'OF_DUTY_HP_HISTORICAL',
+                             'OF_DUTY_CAST_TRIAL', 'OF_DUTY_COMPANION_DODGE', 'OF_COPPERBELL_ARENA'}
+assert set(optional.env.values()) == {'1'} and run.verdict(optional, 0, done) == 'fail'
+manual, = run.select_only('ArrDutyContinuous', parallel)
+assert manual.group == 'arr-terrain' and manual.argv[-1] == '--parallel-limsa' and manual.env == optional.env
 combined = run.select_only('@arr-systems,@arr-route,Quests', every)
 assert len(combined) == len(systems | route)
 assert all(not s.skip and s.tier == 'fast' and not s.group for s in combined)

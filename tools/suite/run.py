@@ -239,6 +239,19 @@ def suites(args, rundir):
     out.append(Suite('arr-worker-errors', 'fast', [PY, '-B', os.path.join(HERE, 'check_city_errors.py'),
                      DOTNET, bin_dll(city_project), os.path.abspath(tmp)], project=city_project, needs_dll=[bin_dll(city_project)],
                      protects='Worker failure propagation before route coverage checks'))
+    duty_probe = dict(OF_DUTY_HP_REFERENCE='1', OF_DUTY_HP_ESTIMATES='1', OF_DUTY_HP_HISTORICAL='1',
+                      OF_DUTY_CAST_TRIAL='1', OF_DUTY_COMPANION_DODGE='1', OF_COPPERBELL_ARENA='1')
+    for name, mode, why in [('ArrDutyHp', '--duty-hp', 'Validate reference/estimate switches, cover, synchronized parties and trial credit'),
+                            ('ArrDutyOpeners', '--duty-openers', 'Two synthetic parties through the first three duties and the town follow-up')]:
+        dotnet(name, city_project, 'fast', why, [ROOT, os.path.abspath(tmp), mode],
+               group=terrain_group, env=duty_probe.copy())
+    # Explicit opt-in only. The ordinary continuous run retains the default balance.
+    dotnet('ArrDutyContinuous', city_project, 'extra', 'Twelve synthetic routes with seven HP, cast and defeat checks each',
+           [ROOT, os.path.abspath(tmp), '--parallel-limsa' if getattr(args, 'parallel_offline', False) else '--limsa-continuous'],
+           group=terrain_group, env=duty_probe.copy(), timeout=3600)
+    out.append(Suite('duty-hp-evidence', 'fast',
+                     [PY, '-B', '-m', 'unittest', 'discover', '-s', os.path.join(ROOT, 'work', 'codex', 'takeover3', 'duty-hp')],
+                     protects='Reference identity, holds, actor bounds and independent estimates'))
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
            [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []), group=terrain_group)
     for half, name in enumerate(('ArrFrost', 'ArrFrostAlt')):
@@ -689,6 +702,13 @@ def route_label(i):
 
 def route_issue(s, text):
     """Check each route's milestones together, even when workers finish out of order."""
+    if s.name == 'ArrDutyContinuous':
+        import check_duty_route
+        try:
+            check_duty_route.verify(text)
+        except ValueError as error:
+            return str(error)
+        return None
     if s.tier == 'limsa-smoke':
         indices = [int(s.argv[-1])]
     elif s.name == 'ArrLimsaContinuous':
@@ -959,6 +979,7 @@ def py_dependents(module):
 
 # Explicit, headless ARR subsets for a short feedback cycle. Fast/full stay unchanged.
 ARR_GROUPS = {
+    '@duty-balance': ('duty-hp-evidence', 'ArrDutyHp', 'ArrDutyOpeners', 'Combat', 'Duty', 'py:test_duty_director.py'),
     '@arr-route': ('ArrCities', 'arr-worker-errors', 'arr-limsa-errors', 'ArrLimsa', 'ArrLimsaQB29', 'ArrLimsaLight', 'ArrLimsaShip', 'ArrLimsaQB24', 'ArrLimsaQB36', 'ArrLimsaEnvoy', 'ArrUldahOre', 'ArrUldahCookie', 'ArrUldahStone', 'ArrUldahCaptain', 'ArrUldahShadow', 'ArrSastasha', 'ArrTamTara', 'ArrCopperbell', 'ArrRecovery', 'ArrBurial', 'ArrCampRescue', 'ArrDisguise', 'ArrExchange', 'ArrLimsaContinuous', 'ArrIfrit', 'ArrSpeeches', 'ArrCompanies', 'ArrMilkroot', 'ArrContact', 'ArrForestSites', 'ArrMushrooms', 'ArrSupply', 'ArrClaxio', 'ArrTavern', 'ArrKeepsake', 'ArrWine', 'ArrSurvey', 'ArrPursuit', 'ArrToto', 'ArrLetter', 'arr-merchant', 'ArrBeacon', 'ArrAmbush', 'ArrWilred', 'ArrFloating', 'ArrJoin', 'ArrChase', 'ArrWhiteTrail', 'ArrMission', 'ArrCrystalTheft', 'ArrInquiry', 'ArrCaravan', 'ArrScouts', 'ArrGates', 'ArrUnderground', 'ArrUnrest', 'ArrUprising', 'ArrFrost', 'ArrFrostAlt', 'arr-fork-sources', 'arr-fork', 'arr-banquet', 'arr-hope', 'hw-gateway', 'hw-patrol-data', 'arr-fade-exits', 'arr-escort', 'arr-offers', 'arr-entry', 'QuestTrial', 'QuestVars', 'IntroTour', 'StationTrial', 'TradeMulti',
                    'QuestRange', 'Quests', 'Travel', 'registration-audit', 'arr-status', 'arr-fixtures', 'arr-gridania',
                    'arr-battle-coverage', 'walk-arr-fake', 'blk-qb-enemies', 'e28-arr-qb',

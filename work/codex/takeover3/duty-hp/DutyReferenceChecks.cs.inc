@@ -202,9 +202,21 @@ internal static class DutyReferenceChecks
             throw new InvalidOperationException("duplicate reference accepted");
         }
         catch(InvalidDataException) { }
-        int changed=0, skipped=0, unchanged=0, estimated=0;
+        var cohortBytes=File.ReadAllBytes(Path.Combine(dir,DutyHpCohorts.FileName));
+        var altered=cohortBytes.ToArray();
+        altered[0]=(byte)' ';
+        try
+        {
+            DutyHpCohorts.Read(altered,1047);
+            throw new InvalidOperationException("unreviewed group file accepted");
+        }
+        catch(InvalidDataException) { }
+        var windows=System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(cohortBytes).Replace("\r\n","\n").Replace("\n","\r\n"));
+        Require(DutyHpCohorts.Read(windows,1048)!=null && DutyHpCohorts.Read(windows,1047)==null,"group input portability");
+        int changed=0, skipped=0, unchanged=0, estimated=0, groupCount=0;
         // Two former rooms in the level-24 layout have no confirmed replacement.
         // Treat exact misses as visible debt, never as working encounters.
+        var missingGroups=new List<(int,long)>();
         var unavailable = new HashSet<(int,long)>{ (1038,2790179), (1039,3910755), (1039,3910790) };
         var kits=new Dictionary<long,int[]>
         {
@@ -221,7 +233,7 @@ internal static class DutyReferenceChecks
             Environment.SetEnvironmentVariable(DutyCastTrial.Switch, null);
             Environment.SetEnvironmentVariable("OF_COPPERBELL_ARENA", null);
             var profiles = profile.GetProperty("rows").EnumerateArray().Concat(profile.GetProperty("modelRows").EnumerateArray());
-            foreach(int zone in profiles.Select(x=>x.GetProperty("territory").GetInt32()).Append(1036).Append(1040).Append(1043).Append(1044).Distinct())
+            foreach(int zone in profiles.Select(x=>x.GetProperty("territory").GetInt32()).Append(1036).Append(1040).Append(1043).Append(1044).Append(1048).Distinct())
             {
                 var path=Path.Combine(dir,zone+".json");
                 using var d=JsonDocument.Parse(File.ReadAllBytes(path));
@@ -291,13 +303,58 @@ internal static class DutyReferenceChecks
                     Console.WriteLine("PASS three-pack layout estimate, changed packs, identity and conflicting donors");
                 }
                 Environment.SetEnvironmentVariable(DutyHpReferences.EstimatesSwitch, "1");
+                var grouped=new Dictionary<long,DutyHpReferences.Entry>();
+                if (DutyHpCohorts.Read(cohortBytes,zone) is { } area)
+                {
+                    int cfc=area.GetProperty("cfc").GetInt32();
+                    using var book=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"data","original-client","duties",$"cfc-{cfc}.json")));
+                    grouped=DutyHpCohorts.Parse(area,book.RootElement,d.RootElement);
+                    // Independent rejection checks use copies, never the published input.
+                    if (zone is 1037 or 1044 or 1048)
+                    {
+                        void RejectChange(Action<JsonNode> change)
+                        {
+                            var copy=JsonNode.Parse(area.GetRawText())!;
+                            change(copy);
+                            try
+                            {
+                                DutyHpCohorts.Parse(JsonSerializer.SerializeToElement(copy),book.RootElement,d.RootElement);
+                                throw new InvalidOperationException("accepted stale group "+zone);
+                            }
+                            catch(InvalidDataException) { }
+                        }
+                        RejectChange(x=>x["bg"]="other");
+                        RejectChange(x=>x["sync"]=99);
+                        RejectChange(x=>x["groups"]![0]!["hp"]=0);
+                        RejectChange(x=>x["groups"]![0]!["body"]=9020);
+                        RejectChange(x=>x["groups"]![0]!["layers"]![0]="other");
+                        RejectChange(x=>x["groups"]!.AsArray().Add(x["groups"]![0]!.DeepClone()));
+                    }
+                    if (zone==1037)
+                        Require(grouped.Count==9 && grouped.Values.Count(v=>v.Hp==172)==3 &&
+                            grouped.Values.Count(v=>v.Hp==980)==6,"same-name adds merged with lane monsters");
+                    if (zone==1044)
+                        Require(grouped[4304853].Hp==62291 && !grouped.Keys.Any(DutyCatalog.PraetoriumHeld().Contains) &&
+                            grouped[4326208].Hp==1812,"legacy room, add or phase leaked");
+                    if (zone==1048)
+                        Require(grouped.Count==2 && grouped[4305689].Hp==262421 && grouped[4305719].Hp==244634,
+                            "phase bodies merged or swapped");
+                }
                 var combined=FieldTerritory.Load(map,root,[],datasetPath:path);
-                Require(!combined.Issues.Any(x=>x.Contains(DutyHpReferences.Rule)), "estimate issue in "+zone);
+                var groupIssues=combined.Issues.Where(x=>x.Contains(DutyHpReferences.Rule)).ToList();
+                Require(groupIssues.Count==0, "estimate issue in "+zone+" "+string.Join(" / ",groupIssues));
                 Require(combined.Spawns.Count==off.Count,"model altered placement count");
                 var active=enabled.Spawns.ToDictionary(x=>x.InstanceId);
                 foreach(var stage in combined.Spawns)
                 {
-                    if(models.Remove(stage.InstanceId,out var value))
+                    if(grouped.Remove(stage.InstanceId,out var entry))
+                    {
+                        Require(entry.Estimated && stage.Template.MaxHealth==entry.Hp &&
+                            stage.StatSource.Contains("estimate "+entry.Source) &&
+                            !active[stage.InstanceId].StatSource.Contains(DutyHpCohorts.Rule),"group not applied "+stage.Id);
+                        groupCount++;
+                    }
+                    else if(models.Remove(stage.InstanceId,out var value))
                     {
                         string kind=zone==1036 ? DutyHpReferences.VariantModel : DutyHpReferences.Model;
                         Require(stage.Template.MaxHealth==value && stage.StatSource.Contains("estimate "+kind) &&
@@ -308,6 +365,13 @@ internal static class DutyReferenceChecks
                         stage.Template.MaxHealth==active[stage.InstanceId].Template.MaxHealth,"model leaked into "+stage.Id);
                 }
                 Require(models.Count==0,"unavailable estimate in "+zone);
+                Console.WriteLine($"HP-GROUPS zone={zone} missing={string.Join(",",grouped.Keys)} cumulative={groupCount}");
+                foreach (long id in grouped.Keys)
+                {
+                    Require(combined.Issues.Any(i=>i.Contains($"m{zone}.{id} ") && i.Contains("no standable floor")),
+                        $"unexplained missing group {zone}/{id}");
+                    missingGroups.Add((zone,id));
+                }
                 if (zone==1038)
                     Require(!combined.Spawns.Any(s=>s.BNpcNameId==554 && s.StatSource.Contains(DutyHpReferences.Rule)),
                         "unidentified split body changed");
@@ -320,9 +384,10 @@ internal static class DutyReferenceChecks
                         .ToDictionary(x=>x.GetProperty("instance").GetInt64(),x=>x.GetProperty("hp").GetInt32());
                     Require(!prior.Issues.Any(x=>x.Contains(DutyHpReferences.Rule)) && prior.Spawns.Count==combined.Spawns.Count &&
                         historical.Count==(zone==1039 ? 1 : 4),"historical comparison incomplete");
+                    var withoutHistory=combined.Spawns.ToDictionary(x=>x.InstanceId);
                     foreach (var stage in prior.Spawns)
                     {
-                        var regular=active[stage.InstanceId];
+                        var regular=withoutHistory[stage.InstanceId];
                         if(historical.Remove(stage.InstanceId,out var hp))
                             Require(stage.StatSource.Contains("pre-6.1") && stage.Template.MaxHealth==hp &&
                                 !regular.StatSource.Contains("pre-6.1") && regular.Template.MaxHealth!=hp &&
@@ -436,8 +501,12 @@ internal static class DutyReferenceChecks
         }
         Require(kits.Count==0,"missing actors "+string.Join(",",kits.Keys));
         Console.WriteLine("PASS trial kits 11 reviewed placements, 21 distinct active casts, same-name alternates unchanged");
+        var unavailableGroups=new HashSet<(int,long)> { (1039,1513280), (1039,1513293), (1039,1513631),
+            (1039,3642508), (1039,1513620) };
+        Require(missingGroups.Count==unavailableGroups.Count && unavailableGroups.SetEquals(missingGroups),
+            "review unavailable groups "+string.Join(",",missingGroups));
         Require(changed+skipped==profile.GetProperty("rows").GetArrayLength() && unavailable.Count==0 &&
-            estimated==1 && profile.GetProperty("modelRows").GetArrayLength()==1,"reference or model coverage");
-        Console.WriteLine($"PASS duty HP comparisons changed={changed} unchanged={unchanged} unavailable={skipped} opt-in-estimates={estimated} version-held=1");
+            groupCount+missingGroups.Count==160 && estimated==1 && profile.GetProperty("modelRows").GetArrayLength()==1,"reference or model coverage");
+        Console.WriteLine($"PASS duty HP comparisons changed={changed} unchanged={unchanged} unavailable={skipped} opt-in-estimates={estimated} grouped={groupCount} grouped-unavailable={missingGroups.Count} version-held=1");
     }
 }

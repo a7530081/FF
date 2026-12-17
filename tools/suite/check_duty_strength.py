@@ -6,6 +6,7 @@ import json
 from collections import Counter
 from check_mob_coverage import DATA, read, audit
 from duty_hp_model import eligible, unheld_rows, variant_inputs
+import duty_hp_cohorts
 
 
 def strength(level, row, observed, placed):
@@ -19,7 +20,7 @@ def strength(level, row, observed, placed):
 
 ARR = (1, 2, 3, 4, 6, 8, 11, 15, 16, 27, 32, 56, 57, 58, 59, 60, 61, 66, 72, 77, 79, 84, 830)
 ENCOUNTERS = DATA / "spawns/encounters"
-KINDS = ("layout", "observed-rank", "reference", "historical", "estimate", "field")
+KINDS = ("layout", "observed-rank", "reference", "historical", "estimate", "cohort", "field")
 
 
 PROFILE_ERRORS = (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError)
@@ -57,11 +58,13 @@ def candidates(profile, territory, estimates, *, historical=False, warnings=None
         raise ValueError("missing schema or sources")
     indexed = _add_candidates(profile, territory, "rows", {})
     for enabled, key in ((estimates, "modelRows"), (estimates, "variantRows"),
-                         (historical, "historicalRows")):
+                         (historical, "historicalRows"), (estimates, "cohorts")):
         if not enabled:
             continue
         try:
-            if key == "historicalRows":
+            if key == "cohorts":
+                indexed = duty_hp_cohorts.apply(profile, ENCOUNTERS, territory, indexed)
+            elif key == "historicalRows":
                 indexed = historic_candidates(profile, territory, indexed)
             else:
                 indexed = _add_candidates(profile, territory, key, indexed)
@@ -172,7 +175,7 @@ def compare(reference=False, estimates=False, duties=False, historical=False):
                 if detailed:
                     site = point["instanceId"]
                     value = resolve(*args, indexed.get(site), group["bnpcBase"]["value"], group["bnpcName"]["id"]["value"])
-                    if value["source"] in ("reference", "historical", "estimate"):
+                    if value["source"] in ("reference", "historical", "estimate", "cohort"):
                         matched.add(site)
                 else:
                     value = strength(*args)

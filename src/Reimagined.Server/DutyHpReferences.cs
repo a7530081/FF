@@ -89,6 +89,32 @@ internal sealed class DutyHpReferences
                     issues.Add($"{Rule} historical comparison disabled for {map.TerritoryId}: {ex.Message}");
                 }
             }
+            if (Environment.GetEnvironmentVariable(EstimatesSwitch)=="1")
+            {
+                try
+                {
+                    var dir=Path.GetDirectoryName(dataset) ?? "";
+                    var file=Path.Combine(dir,DutyHpCohorts.FileName);
+                    if (File.Exists(file) && DutyHpCohorts.Read(File.ReadAllBytes(file),map.TerritoryId) is { } area)
+                    {
+                        int cfc=area.GetProperty("cfc").GetInt32();
+                        var catalogPath=Path.GetFullPath(Path.Combine(dir,"..","..","duties",$"cfc-{cfc}.json"));
+                        using var catalog=JsonDocument.Parse(File.ReadAllBytes(catalogPath));
+                        var pending=DutyHpCohorts.Parse(area,catalog.RootElement,datasetRoot);
+                        // No partial application. A new source or a hold requires a
+                        // fresh review, even when it happens to predict the same HP.
+                        foreach (long site in pending.Keys)
+                            if (sources.held.Contains(site) || sources.rows.ContainsKey(site) ||
+                                verifiedLayout?.ContainsKey(site)==true)
+                                throw new InvalidDataException($"competing or held HP placement {site}");
+                        foreach (var (site,entry) in pending) sources.rows.Add(site,entry);
+                    }
+                }
+                catch (Exception ex) when (BadProfile(ex))
+                {
+                    issues.Add($"{Rule} cohort estimates disabled for {map.TerritoryId}: {ex.Message}");
+                }
+            }
             return sources;
         }
         catch (Exception ex) when (BadProfile(ex))
