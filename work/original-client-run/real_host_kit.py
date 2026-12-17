@@ -497,11 +497,13 @@ class RealWorld:
                 ans = next((x for x in msgs if x.get('type') in RESULT_TYPES and x.get('ctx') == ctx), None)
                 if ans is None:
                     raise HarnessError('no %s answer with ctx %s for %s' % ('/'.join(RESULT_TYPES), ctx, r))
-                local = []
-                self._route(msgs, out, fl, local)
-                out['answers'].append(ans)
-                pend += local
-                pend.append(fl.on_rules(ans))
+                # Apply the answer in wire order. A later zone in this batch triggers sync()
+                # and would otherwise make the opening accept look like a duplicate.
+                for message in msgs:
+                    self._route((message,), out, fl, pend)
+                    if message is ans:
+                        out['answers'].append(ans)
+                        pend.append(fl.on_rules(ans))
                 if ans.get('type') == 'quest-result' and ans.get('completeFlag'):
                     self.sync(out)          # bridge_front.py _events_rules: completion -> quest-sync
             for tr in getattr(st, 'travel', ()):

@@ -19,4 +19,10 @@
     <ProjectReference Include="../Reimagined.Runs/Reimagined.Runs.csproj" />
     <ProjectReference Include="../Reimagined.Combat/Reimagined.Combat.csproj" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(ServerV2)' == 'true'">
+    <DefineConstants>$(DefineConstants);SERVER_V2</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ServerV2)' == 'true'">
+    <Compile Include="../../work/codex/server-v2/BatchWriter.cs" Link="BatchWriter.cs" />
+  </ItemGroup>
 </Project>

@@ -4064,6 +4064,9 @@ public sealed class Bridge : IDisposable
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var period = TimeSpan.FromSeconds(1.0 / CombatWorld.TicksPerSecond);
         TcpClient? client = null; NetworkStream? stream = null; var inbuf = new StringBuilder(); var buf = new byte[65536];
+#if SERVER_V2
+        var output = new BatchWriter();
+#endif
         var next = watch.Elapsed;
         try
         {
@@ -4108,6 +4111,9 @@ public sealed class Bridge : IDisposable
                 var steps = 0;
                 while (now >= next && steps++ < 6) { lock (gate) Tick(); next += period; }
                 if (now - next > TimeSpan.FromSeconds(1)) next = now;  // fell behind: do not spiral
+#if SERVER_V2
+                try { output.Flush(outbox, gate, stream); } catch (IOException) { }
+#else
                 if (stream is not null)
                 {
                     var outLines = Drain();
@@ -4118,6 +4124,7 @@ public sealed class Bridge : IDisposable
                     }
                 }
                 else Drain();
+#endif
                 Thread.Sleep(2);
             }
         }
