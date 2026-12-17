@@ -401,7 +401,7 @@ foreach (var job in new[]{"MRD","ACN"})
             var prior=flags.Concat(new[]{"OF_QUEST_EXCHANGE","OF_QB45","OF_QB46","OF_QB47","OF_QB48","OF_E27_GC","OF_MILKROOT","OF_CONTACT",
                 "OF_MUSHROOMS","OF_SUPPLY","OF_QB57","OF_QB57_NAMES","OF_QUEST_TRIAL","OF_TAVERN","OF_KEEPSAKE","OF_WINE",
                 "OF_SURVEY","OF_QB13","OF_DUTY_TOTO_TRIAL","OF_SYLPH_LETTER","OF_BEACON","OF_AMBUSH",
-                "OF_FLOATING","OF_DUTY_MANOR_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_TITAN_TRIAL","OF_QB60","OF_QB61","OF_QB58","OF_QB58_NAMES","OF_QB_BIND","OF_QUEST_VARS_COMPLETE"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
+                "OF_FLOATING","OF_DUTY_MANOR_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_TITAN_TRIAL","OF_QB60","OF_QB61","OF_QB58","OF_QB58_NAMES","OF_QB_BIND","OF_QUEST_VARS_COMPLETE"}).ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
             try
             {
                 foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
@@ -1436,10 +1436,11 @@ foreach (var job in new[]{"MRD","ACN"})
                 Need(EquipmentState(manorSave)==gearBefore,"manor equipment changed "+job+"/"+order);
                 Console.WriteLine($"PASS continuous manor {job} {order} company={company} through=66052 branch={sample%4} disconnect={sample==7}");
                 Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","1");
+                Environment.SetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL","1");
                 Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
                 Environment.SetEnvironmentVariable("OF_QB60","1");
                 Environment.SetEnvironmentVariable("OF_QB61","1");
-                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422,66425,66426,66446,66447,66448,66463,66475,66476,66477];
+                int[] coastTrials=[..manorTrials,66345,66346,66348,69401,66357,66358,66368,66384,66386,66391,66392,66393,66053,66412,66054,66422,66425,66426,66446,66447,66448,66463,66475,66476,66477,66488];
                 Environment.SetEnvironmentVariable("OF_QUEST_TRIAL",string.Join(",",coastTrials));
                 routeTable=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast-"+token),
                     coastTrials,_=>{}),original);
@@ -1458,14 +1459,14 @@ foreach (var job in new[]{"MRD","ACN"})
                 var coastLog=coastSave.GetQuestSnapshot(Op());
                 int[] coastIds=[66345,66346,66347,66348,66350,69401,66357,66358,66367,66368,
                     69402,66376,66379,66381,66382,66384,66386,66391,66392,66393,
-                    66053,69403,66412,66414,66054,66419,66420,66422,66423,66425,66426,66433,66446,66447,66448,69404,66460,66463,69405,66474,66475,66476,66477];
+                    66053,69403,66412,66414,66054,66419,66420,66422,66423,66425,66426,66433,66446,66447,66448,69404,66460,66463,69405,66474,66475,66476,66477,66488];
                 Need(coastLog.Completed.Order().SequenceEqual(manorLog.Completed.Concat(coastIds).Order()) &&
                     !coastLog.Active.Any(x=>coastIds.Contains(x.Quest)) && QuestRules.InitialCompany(coastLog.Completed)==company,
                     "coast journal "+job+"/"+order);
                 Need(expectedGear!=null && EquipmentState(coastSave)==expectedGear,"inquest equipment changed "+job+"/"+order);
-                continuation=new {lastCompleted=66477,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
+                continuation=new {lastCompleted=66488,titanCandidate=true,entryLevel,required=nextTrial.Level,admitted,savedSeq,
                     afterLevel=coastLog.Level,equipmentPreserved,company,rescueId,oathId,speechOrder=order,qb57Names="candidate",qb58Names="candidate"};
-                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66477 reverse={order[0]>order[1]}");
+                Console.WriteLine($"PASS continuous coast {job} {order} company={company} through=66488 reverse={order[0]>order[1]}");
 #endif
 
             }

@@ -970,6 +970,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"continuous Bray data or terrain");
     var continuousBray=LoadBrayProbe();
     var continuousTitan=LoadTitanProbe();
+    var continuousStone=LoadStone11Probe();
     var riderRanges=QuestRangeTable.Load(root);
     int completed=0;
     int rc=LimsaReplay.Run(args,limsaOffset,limsaStride,(job,catalog,reopen)=>{
@@ -1031,6 +1032,7 @@ if(limsaBattleOnly && args[2]=="--limsa-continuous")
         CheckLetter(job,order,catalog,reopen);
         Need(inquestBindings.TryGetValue(66477,out var qb61) && qb61.QuestBattleId==61,"continuous QB61 binding");
         CheckDragonTrial(job,order,catalog,inquestBindings,reopen);
+        CheckStone11(job,order,catalog,continuousStone,reopen);
         completed++;
     });
     Need(rc==0 && completed==12/limsaStride,"continuous replay incomplete "+completed);
@@ -2205,14 +2207,19 @@ RejectWind(windGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
 RejectWind(windGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
 RejectWind(windGroups[0]!["points"]![0]!,"instanceId",4246178);
 Console.WriteLine($"Garuda arena spawns={windArena.Spawns.Count} candidate={windBoss.RequiredSpawn} floor={windFloor}");
-Need(manorMaps.RegisterInstance(1042,"r1d1","Stone Vigil"),"Stone Vigil collision");
-var stone11Catalog=DutyCatalog.Load(dutyRoot,false,vigilTrial:true);
-var stone11Field=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1042],root,[],
-    datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1042.json"));
-var ice=stone11Field.Spawns.Single(x=>x.InstanceId==4001014);
-var entry11=stone11Catalog.Duties[11].Entrance!;
-Need(!dutyData.Duties.ContainsKey(11) && !stone11Catalog.Duties.ContainsKey(8) && ice.BNpcNameId==1680 && ice.BNpcBaseId==1455 &&
-    Reimagined.Server.FieldTerritory.Stand(stone11Field.Map.Collision,new((float)entry11[0],(float)entry11[1],(float)entry11[2]))!=null,"Vigil ground and spawn");
+var stone11Probe=LoadStone11Probe();
+(DutyCatalog Catalog,Reimagined.Server.FieldSpawn Ice) LoadStone11Probe()
+{
+    Need(manorMaps.RegisterInstance(1042,"r1d1","Stone Vigil"),"Stone Vigil collision");
+    var stone11Catalog=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"),false,vigilTrial:true);
+    var stone11Field=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1042],root,[],
+        datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1042.json"));
+    var ice=stone11Field.Spawns.Single(x=>x.InstanceId==4001014);
+    var entry11=stone11Catalog.Duties[11].Entrance!;
+    Need(!DutyCatalog.Load(Path.Combine(root,"data/original-client/duties")).Duties.ContainsKey(11) && !stone11Catalog.Duties.ContainsKey(8) && ice.BNpcNameId==1680 && ice.BNpcBaseId==1455 &&
+        Reimagined.Server.FieldTerritory.Stand(stone11Field.Map.Collision,new((float)entry11[0],(float)entry11[1],(float)entry11[2]))!=null,"Vigil ground and spawn");
+    return (stone11Catalog,ice);
+}
 var brayProbe=LoadBrayProbe();
 (DutyCatalog Catalog,Reimagined.Server.FieldSpawn[] Bosses) LoadBrayProbe()
 {
@@ -3891,10 +3898,10 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
 {
     var territoryId=run.Duty.Territory;
     var entrance=run.Duty.Entrance!;
-    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041 or 1046);
+    var earlyDungeon=territoryId is 1036 or 1037 or 1038 or 1039 or 1045 || (continuousDungeon && territoryId is 1040 or 1041 or 1042 or 1046);
     var hp=earlyDungeon?JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/level-health.json")))!["maxHp"]!:null;
     int Health(string jobKey,int level)=>hp![jobKey]!.AsArray() is {} levels?(int)levels[Math.Clamp(level,1,levels.Count)-1]!:1000;
-    var nonce=content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
+    var nonce=content==11 && continuousDungeon?"vigil-test-"+Op().Id:content==20002 && continuousDungeon?"titan-test-"+Op().Id:content==8 && continuousDungeon?"bray-test-"+Op().Id:content==6?"manor-test-"+Op().Id:content==15?"castrum-test":"praet-test";
     long clock=3;
     // Stage at each arena with the same encounter roster as the opt-in host.
     // No encounter order, navigation or native director completion is inferred.
@@ -4926,15 +4933,18 @@ void CheckWind58(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Garuda persisted");
 }
 
-void CheckStone11(string job,string order,QuestCatalog trial)
+void CheckStone11(string job,string order,QuestCatalog trial,
+    (DutyCatalog Catalog,Reimagined.Server.FieldSpawn Ice) probe,Func<RunService>? resume=null)
 {
+    var (stone11Catalog,ice)=probe;
+    RunService Reopen(bool usePlain=false)=>resume==null?Fresh(job,usePlain?plain:trial,oldTable,true):resume();
     const int id=66488,npc=1006490;
-    var s=Fresh(job,trial,oldTable,true);
-    RouteLevel(s,job,41);
+    var s=Reopen();
+    if(resume==null) RouteLevel(s,job,41);
     var host=new DutyHost(stone11Catalog,s,_=>Op(),_=>{},()=>
     {
         var snap=s.GetQuestSnapshot(Op());
-        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+        return (job,job is "GLA" or "MRD"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
             (155,-673.193,205.96,-515.764,0.0));
     });
     long tick=0;
@@ -4943,7 +4953,7 @@ void CheckStone11(string job,string order,QuestCatalog trial)
     var quests=new QuestHost(s,_=>Op(),_=>{});
     bool Credit()=> (bool)JsonSerializer.SerializeToNode(quests.OnDutyAward(11,host.Active))!["accepted"]!;
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
-    Yes(s.QuestAccept(Op(),id,1006467),"Vigil offer");
+    RouteOffer(s,job,trial,id,1006467,"Vigil offer",resume);
     Yes(s.QuestTalk(Op(),id,1006444),"Vigil briefing");
     Need((string?)Duty("register")["reason"]=="duty-locked","Vigil locked");
     Yes(s.QuestTalk(Op(),id,npc),"Vigil open");
@@ -4973,18 +4983,20 @@ void CheckStone11(string job,string order,QuestCatalog trial)
             host.OnInstanceDefeat(1042,nameId,false,++tick,site,basis)==null,"Vigil one award");
     }
     Need(host.Active!.BossDown(ice.BNpcNameId)!=null && !Credit(),"Vigil no name-only result");
-    if(order=="agm") FightTrial(s,job,host.Active!,11,DutyCatalog.VigilHeld(),Defeat);
+    if(resume!=null || order=="agm") FightTrial(s,job,host.Active!,11,DutyCatalog.VigilHeld(),Defeat,continuousDungeon:resume!=null);
     else Defeat(ice.InstanceId,ice.BNpcNameId,ice.BNpcBaseId);
     var exit=Duty("leave");
     Need((int)exit["returnTerritory"]! ==132 && (double)exit["x"]! ==10.1149 && !Credit(),"Vigil airship");
-    s=Fresh(job,trial,oldTable,true);
+    s=Reopen();
+    Need(Seq()==4,"Vigil award persisted");
     No(s.QuestComplete(Op(),id,1006491,-1),"Vigil no early report");
     No(s.QuestRoomArrival(Op(),id,155),"Vigil wrong arrival");
     Yes(s.QuestRoomArrival(Op(),id,132),"Vigil arrival");
     No(s.QuestRoomArrival(Op(),id,132),"Vigil arrival once");
     Need(Seq()==255,"Vigil report ready");
-    Yes(s.QuestComplete(Op(),id,1006491,-1),"Vigil report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Vigil persisted");
+    s=CheckedReport(s,trial,id,1006491,-1,"Vigil report",resume);
+    Need(Reopen(true).GetQuestSnapshot(Op()).Completed.Contains(id),"Vigil persisted");
+    if(resume!=null) Console.WriteLine($"PASS Stone11 {job} {order} field=True return=132 award=1");
 }
 
 void CheckBray(string job,string order,QuestCatalog trial,
@@ -16977,7 +16989,7 @@ try
             CheckSnow(job,order,snowTrial,companyRanges);
             CheckLetter(job,order,snowLetterTrial);
             CheckDragonTrial(job,order,dragonTrial,bindings);
-            CheckStone11(job,order,stone11Trial);
+            CheckStone11(job,order,stone11Trial,stone11Probe);
             CheckCrystals(job,order,crystalTrial);
             CheckCampfire(job,order,song86Trial,bindings);
             CheckGuardian(job,order,guardianTrial);
