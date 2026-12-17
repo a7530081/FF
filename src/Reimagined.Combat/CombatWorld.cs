@@ -177,6 +177,7 @@ public sealed partial class CombatWorld
         ResetPartyMechanics(encounter);
         foreach (var actor in actors.Values) CancelCast(actor, "encounter-changed");
         enemies.Clear();
+        enemyLinks = null;
         foreach (var actor in actors.Values)
         {
             actor.PreferredTargetId = null;
@@ -250,6 +251,7 @@ public sealed partial class CombatWorld
             ResolvePartyMechanics();
             UpdateLimitGauge();
             UpdateAreas();
+            UpdateEnemyLinks();
             foreach (var enemy in enemies.Values.ToArray())
             {
                 if (enemy.Health <= 0) continue;
@@ -430,7 +432,13 @@ public sealed partial class CombatWorld
         if (input.X == 0 && input.Z == 0) return;
         var speed = OnFootSpeed * MovementMultiplier(actor);
         if (speed == 0) return;
-        if (!TryStep(actor.Position, input.X * speed / TicksPerSecond, input.Z * speed / TicksPerSecond, out var next, out var dropped)) return;
+        if (!TryStep(actor.Position, input.X * speed / TicksPerSecond, input.Z * speed / TicksPerSecond, out var next, out var dropped))
+        {
+            // A rejected formation step is not movement. Leaving this request latched
+            // prevents an otherwise stationary companion starting any hard cast.
+            if (actor.NoDrop) actor.MoveInput = default;
+            return;
+        }
         if (actor.NoDrop && dropped && actor.Position.Y - next.Y > NoDropFall)
         {
             actor.MoveInput = default; RefusedDrops++;

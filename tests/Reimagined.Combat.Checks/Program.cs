@@ -1098,6 +1098,21 @@ Check("trial_only_receives_damaging_or_disruptive_dodgeable_ground_hits", () =>
 {
     foreach (var (attack,counts) in new[] {
         (new EnemyAttackDefinition("circle",Damage:75),true),
+        (new EnemyAttackDefinition("percent",Damage:0,DamagePercent:20),true),
+        (new EnemyAttackDefinition("stun",Damage:0,Afflictions:[new(2,"stun",2)]),true),
+        (new EnemyAttackDefinition("silence",Damage:0,Afflictions:[new(7,"silence",4)]),true),
+        (new EnemyAttackDefinition("poison",Damage:0,Poison:new("dot",5)),true),
+        (new EnemyAttackDefinition("burn-area",Damage:0,PersistentArea:new("burn",DamagePerTick:5)),true),
+        (new EnemyAttackDefinition("slow-area",Damage:0,PersistentArea:new("slow",SlowMultiplier:0.5)),true),
+        (new EnemyAttackDefinition("poison-area",Damage:0,PersistentArea:new("pool",Poison:new("toxin",5))),true),
+        (new EnemyAttackDefinition("bind",Damage:0,BindSeconds:2,SourceBindStatusId:13),true),
+        (new EnemyAttackDefinition("interrupt",Damage:0,InterruptsCast:true),true),
+        (new EnemyAttackDefinition("empty-effects",Damage:0,Afflictions:[],Poison:new("zero",0),
+            PersistentArea:new("marker",Poison:new("empty",0))),false),
+        (new EnemyAttackDefinition("single-percent","single",Damage:0,DamagePercent:20),false),
+        (new EnemyAttackDefinition("single-stun","single",Damage:0,Afflictions:[new(2,"stun",2)]),false),
+        (new EnemyAttackDefinition("auto",Damage:75,IsAuto:true),false),
+        (new EnemyAttackDefinition("global",Damage:0,DamagePercent:20,AvoidableGroundWarning:false),false),
         (new EnemyAttackDefinition("disrupt",Damage:0,KnockbackMeters:1),true),
         (new EnemyAttackDefinition("spawn-marker",Damage:0),false),
         (new EnemyAttackDefinition("raidwide",Damage:75,AvoidableGroundWarning:false),false)})
@@ -1497,6 +1512,168 @@ Check("moving_cast_policy_composes_with_heavy_and_is_tunable_per_spell", () =>
     legacy.RequestAbility("player", "thm.blizzard"); legacy.SetMoveInput("player", 1, 0); legacy.Advance(130);
     Require(legacy.Snapshot().Events.Any(item => item.Kind == "cast-cancelled") && legacy.Snapshot().Actors[0].Mana == 10000,
         "Explicit stationary-only policy spent mana on an interrupted cast.");
+});
+
+LinkChecks.Run(catalog, Check);
+
+Check("one_shots_require_completed_prerequisite_and_reset_each_pull", () =>
+{
+    var first = new EnemyAttackDefinition("first", "circle", .5, 10, Damage:1,
+        RecoverySeconds:.3, FirstUseSeconds:2, TargetsPlayerPosition:false, ActionId:201) { Once=true };
+    var second = first with { Id="second", ActionId=202, AfterResolved="first", FirstUseSeconds=.1 };
+    var repeat = first with { Id="loop", ActionId=203, AfterResolved="second", FirstUseSeconds=.1, Once=false, CooldownSeconds=1 };
+    for (int i=0; i<2; i++)
+    {
+        var w=new CombatWorld(catalog,Dummy(attacks:[first,second,repeat]));
+        w.AddActor("ally",Run(),new(0,0));
+        w.SetAutoCast("ally",false);
+        w.Advance(180);
+        Require(!w.Snapshot().Events.Any(e=>e.Kind=="enemy-telegraph"),"dependency advanced too early");
+        w.Advance(480);
+        var done=w.Snapshot().Events.Where(e=>e.Kind=="enemy-attack-resolved").Select(e=>e.AbilityId).ToArray();
+        Require(done.Length>=4 && done[0]=="first" && done[1]=="second" && done.Skip(2).All(id=>id=="loop"),
+            "wrong order or duplicate one-shot "+string.Join(",",done));
+    }
+    foreach(var attacks in new EnemyAttackDefinition[][] {
+        [second,first], [first,first], [first with {Once=false},second],
+        [first with {Cover=[new CombatCover(new(0,1),double.NaN)]}],
+        [first with {Cover=[new CombatCover(new(0,1),1,0)]}]
+    })
+    {
+        try { _=new CombatWorld(catalog,Dummy(attacks:attacks)); }
+        catch(ArgumentException) { continue; }
+        throw new InvalidOperationException("bad phase or cover was accepted");
+    }
+});
+
+Check("formation_shelters_from_a_blast_only_when_cover_blocks_the_ray", () =>
+{
+    var pillar=new CombatCover(new CombatPoint(0,4),1);
+    foreach (var (label,cover,startX,evade,seconds,radius,hit,move) in new[]
+    {
+        ("none",(CombatCover?)null,4d,true,2d,30d,true,false),
+        ("beside",pillar,4d,false,2d,30d,true,false),
+        ("behind",pillar,0d,true,2d,30d,false,false),
+        ("below",new CombatCover(new CombatPoint(0,4,-10),1,1),4d,true,2d,30d,true,false),
+        ("wall",new CombatCover(new CombatPoint(-3,4),1),4d,true,2d,30d,true,false),
+        ("too late",pillar,4d,true,.2d,30d,true,false),
+        ("shelter",pillar,4d,true,2d,30d,false,true),
+        ("prefer shelter to near edge",pillar,4d,true,2d,9.5d,false,true)
+    })
+    {
+        var blast=new EnemyAttackDefinition("blast", TelegraphSeconds:seconds, Radius:radius,
+            DamagePercent:20, RecoverySeconds:30, FirstUseSeconds:.1, ActionId:101,
+            TargetsPlayerPosition:false, AvoidableGroundWarning:true)
+            { Cover=cover is null ? null : [cover] };
+        var w=new CombatWorld(catalog,Dummy(attacks:[blast]),new FormationWall());
+        var start=new CombatPoint(startX,0);
+        w.AddActor("ally",Run(),start);
+        w.SetAutoCast("ally",false);
+        var initial=w.Snapshot().Actors.Single().Health;
+        for (int i=0;i<255;i++)
+        {
+            if (!evade || !w.TryAvoidGround("ally",start)) w.SetMoveInput("ally",0,0);
+            w.Advance();
+        }
+        var snapshot=w.Snapshot();
+        var ally=snapshot.Actors.Single();
+        Require(snapshot.Events.Any(e=>e.Kind=="enemy-attack-resolved"),"blast did not resolve: "+label);
+        Require((ally.Health<initial)==hit && ally.Position.X>=0 &&
+            (move ? ally.Position.X<2.5 : ally.Position.Distance(start)<.001),
+            $"cover={label} at={ally.Position} hp={ally.Health}/{initial}");
+    }
+});
+
+Check("formation_detours_around_a_persistent_pool_between_clear_endpoints", () =>
+{
+    foreach (bool evade in new[] { false, true })
+    {
+        var pool = new EnemyAttackDefinition("pool", TelegraphSeconds:.25, Radius:2, Damage:0,
+            FirstUseSeconds:.1, RecoverySeconds:30, TargetsPlayerPosition:false, ActionId:100,
+            PersistentArea:new("burn", DurationSeconds:15, Radius:2, DamagePerTick:2, TickSeconds:.1));
+        var w = new CombatWorld(catalog,Dummy(attacks:[pool]),new FormationWall());
+        var home = new CombatPoint(0,4);
+        var goal = new CombatPoint(0,12);
+        w.AddActor("ally",Run(),home);
+        w.SetAutoCast("ally",false);
+        // Spawn readiness (90 ticks) is independent of the skill's first-use timer.
+        w.Advance(150);
+        var start = w.Snapshot();
+        Require(start.Areas?.Count == 1, "pool failed to resolve before walking");
+        var center = start.Areas!.Single().Origin;
+        Require(center.Distance(new(0,8)) < .001,"expected the pool on the direct path");
+        double nearest=home.Distance(center);
+        for (int i=0;i<240;i++)
+        {
+            var at=w.Snapshot().Actors.Single().Position;
+            double gap=at.Distance(goal);
+            if (gap<=.6) break;
+            if (!evade || !w.TryAvoidGround("ally",goal))
+                w.SetMoveInput("ally",(goal.X-at.X)/gap,(goal.Z-at.Z)/gap,noDrop:true);
+            w.Advance();
+            var next=w.Snapshot().Actors.Single().Position;
+            Require(next.X>=0,"detour crossed the wall");
+            nearest=Math.Min(nearest,next.Distance(center));
+        }
+        var end=w.Snapshot().Actors.Single();
+        Require(end.Position.Distance(goal)<=.6 && (nearest>2)==evade &&
+            (end.Health<start.Actors.Single().Health)==!evade,
+            $"evade={evade} nearest={nearest} end={end.Position} health={end.Health}");
+    }
+});
+
+Check("formation_companion_steps_out_of_real_ground_attacks_and_respects_walls", () =>
+{
+    foreach (var (shape, evade, hit) in new[]
+    {
+        ("circle",true,false), ("circle",false,true), ("line",true,false),
+        ("cone",true,false), ("donut",true,false), ("single",true,true),
+        ("unmarked",true,true), ("global",true,true), ("auto",true,true)
+    })
+    {
+        bool circle = shape is "circle" or "unmarked" or "global" or "auto";
+        var attack = new EnemyAttackDefinition("warning", circle?"circle":shape, 2, circle?2:10,
+            InnerRadius:shape=="donut"?6:1, AngleDegrees:60, Damage:0,
+            RecoverySeconds:20, TargetsPlayerPosition:circle, AvoidableGroundWarning:shape!="global",
+            ActionId:shape=="unmarked"?0:100, IsAuto:shape=="auto", DamagePercent:20, FirstUseSeconds:.1);
+        var w = new CombatWorld(catalog,Dummy(attacks:[attack]),new FormationWall());
+        var home = new CombatPoint(0,0);
+        w.AddActor("ally",Run(),home);
+        w.SetAutoCast("ally",false);
+        bool moved = false;
+        for(int i=0;i<240;i++)
+        {
+            if (!evade || !w.TryAvoidGround("ally",home)) w.SetMoveInput("ally",0,0);
+            w.Advance();
+            moved |= w.Snapshot().Actors.Single().Position.Distance(home) > .001;
+        }
+        var snap = w.Snapshot();
+        Require(snap.Events.Any(e=>e.Kind=="enemy-attack-resolved"),"warning never resolved "+shape);
+        Require(snap.Events.Any(e=>e.Kind=="enemy-hit" && e.Amount>0)==hit &&
+            moved==!hit && snap.Actors.Single().Position.X>=0, $"unexpected hazard response {shape}/{evade} moved={moved}");
+    }
+});
+
+Check("blocked_formation_step_allows_cast_without_clearing_player_input", () =>
+{
+    foreach(var (formation, direction, expected) in new[] { (true,-1,true), (false,-1,false), (true,1,false) })
+    {
+        var w = new CombatWorld(catalog, Dummy(), new FormationWall(), rules: new(MovementInterruptsHardcasts: true));
+        w.AddActor("player", Run(), new(0,0));
+        w.SetAutoCast("player", false);
+        w.SetMoveInput("player",direction,0,noDrop:formation);
+        w.Advance(1);
+        var cast = w.RequestAbility("player", "thm.blizzard");
+        Require(cast.Accepted==expected, $"formation={formation} direction={direction} expected={expected} actual={cast}");
+        if (!expected) continue;
+        for (int tick=0; tick<180; tick++)
+        {
+            w.SetMoveInput("player",direction,0,noDrop:true);
+            w.Advance(1);
+        }
+        Require(w.Snapshot().Events.Any(e=>e.Kind=="damage" && e.ActorId=="player" && e.AbilityId=="thm.blizzard"),
+            "repeatedly refused formation steps prevented completion");
+    }
 });
 
 Check("hud_snapshot_exposes_authoritative_resource_progress_charges_and_ready_at_ticks", () =>
@@ -2112,6 +2289,7 @@ LimitBreakChecks.Register(catalog,Check);
 AutoRotationChecks.Register(catalog,Check);
 EngineEffectChecks.Register(catalog,Check);
 ClientTimedChecks.Register(catalog,Check);
+FormationRangeChecks.Register(catalog, () => Run(), Check);
 
 var report = new { schemaVersion = 1, runtime = Environment.Version.ToString(),
     executedAtUtc = DateTimeOffset.UtcNow, passed = checks.Count - failed, failed, checks,
@@ -2129,6 +2307,12 @@ sealed class OccludedSpellTarget : ICombatGeometry
 {
     public bool CanStand(CombatPoint position) => true;
     public bool HasLineOfSight(CombatPoint from, CombatPoint to) => Math.Abs(to.Z - from.Z) < 1;
+}
+
+sealed class FormationWall : ICombatGeometry
+{
+    public bool CanStand(CombatPoint p) => p.X >= 0;
+    public bool HasLineOfSight(CombatPoint from,CombatPoint to) => true;
 }
 
 sealed class HealerDoorway : ICombatGeometry

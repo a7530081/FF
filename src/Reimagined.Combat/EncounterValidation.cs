@@ -21,9 +21,24 @@ public sealed partial class CombatWorld
                 !double.IsFinite(phase.HealthFraction) || phase.HealthFraction <= 0 || phase.HealthFraction >= 1)
                 throw new ArgumentException("Invalid encounter phase.");
             foreach (var child in phase.Spawns) ValidateEnemyDefinition(child, depth + 1, ids, reserveId);
+            ValidateSequence(phase.ReplaceAttacks);
             foreach (var attack in phase.ReplaceAttacks ?? []) ValidateAttack(attack, depth, ids);
         }
+        ValidateSequence(enemy.Attacks);
         foreach (var attack in enemy.Attacks ?? []) ValidateAttack(attack, depth, ids);
+    }
+
+    private static void ValidateSequence(IReadOnlyList<EnemyAttackDefinition>? kit)
+    {
+        if (kit is null) return;
+        for (int i=0; i<kit.Count; i++)
+        {
+            var a = kit[i];
+            if (!a.Once && a.AfterResolved is null) continue;
+            if (a.IsAuto || a.ActionId <= 0 || kit.Count(k => k.Id == a.Id) != 1 ||
+                (a.AfterResolved is { } prev && !kit.Take(i).Any(k => k.Once && k.Id == prev)))
+                throw new ArgumentException("Invalid one-shot skill sequence.");
+        }
     }
 
     private void ValidateAttack(EnemyAttackDefinition attack, int depth, HashSet<string> ids)
@@ -36,6 +51,9 @@ public sealed partial class CombatWorld
             (attack.BindSeconds > 0) != (attack.SourceBindStatusId > 0) ||
             !new[] { "circle", "cone", "donut", "line", "single" }.Contains(attack.Shape) ||
             !new[] { "physical", "magical" }.Contains(attack.DamageKind)) throw new ArgumentException("Invalid encounter attack.");
+        if (attack.Cover is { } blocks && (attack.Shape == "single" || blocks.Count is 0 or > 64 ||
+            blocks.Any(b => b is null || !b.Center.IsFinite || !FiniteRange(b.Radius, .01, 100) || !FiniteRange(b.Height,.01,100))))
+            throw new ArgumentException("Invalid ground attack cover.");
         if (attack.Poison is { } poison) ValidatePoison(poison);
         if (attack.PersistentArea is { } area) ValidateArea(area);
         if (attack.SpawnOnResolve is { } enemy) ValidateEnemyDefinition(enemy, depth + 1, ids, false);

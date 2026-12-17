@@ -32,6 +32,14 @@ public sealed partial class CombatWorld
             .ThenBy(a=>enemy.Position.Distance(a.Position)).ThenBy(a=>a.Id,StringComparer.Ordinal).FirstOrDefault();
     }
 
+    // Evaluate the announced effect, independent of any one recipient's mitigation or immunity.
+    internal static bool IsGroundHazard(EnemyAttackDefinition attack) =>
+        attack.AvoidableGroundWarning && !attack.IsAuto && attack.Shape != "single" &&
+        (attack.Damage > 0 || attack.DamagePercent > 0 || attack.Poison is { DamagePerTick: > 0 } ||
+         attack.KnockbackMeters > 0 || attack.InterruptsCast || attack.BindSeconds > 0 ||
+         attack.Afflictions?.Any(a => a.StatusId > 0 && a.Seconds > 0) == true ||
+         attack.PersistentArea is { DamagePerTick: > 0 } or { SlowMultiplier: < 1 } or { Poison.DamagePerTick: > 0 });
+
     private void UpdateEnemy(EnemyState enemy)
     {
         if (enemy.FrozenUntil > Tick || enemy.SleepUntil > Tick) return;
@@ -42,11 +50,12 @@ public sealed partial class CombatWorld
             var attack = enemy.PendingAttack!;
             var targetAtImpact = enemy.AttackTargetId is {} id ? actors.GetValueOrDefault(id) : null;
             var hitIds = new List<string>();
+            var power = LinkedPower(enemy);
             foreach (var actor in actors.Values)
             {
                 if (actor.Health <= 0 || !(warning.Shape=="single" ? actor==targetAtImpact : InTelegraph(actor.Position,warning))) continue;
                 hitIds.Add(actor.Id);
-                var incoming = IncomingAttack(enemy, actor, attack, Tick);
+                var incoming = IncomingAttack(enemy, actor, attack, Tick, power);
                 var blocked = Math.Min(actor.Barrier, incoming);
                 actor.Barrier -= blocked;
                 var damage = ClampToHealthFloor(actor, incoming - blocked);
@@ -90,8 +99,7 @@ public sealed partial class CombatWorld
                         }
                     }
                 }
-                var avoidable = attack.AvoidableGroundWarning && (attack.Damage > 0 || attack.Poison != null ||
-                    attack.KnockbackMeters > 0 || attack.InterruptsCast || attack.BindSeconds > 0);
+                var avoidable = IsGroundHazard(attack);
                 Emit("enemy-hit", enemy.Definition.Id, actor.Id, attack.Id, damage, attack.ActionId, warning.InstanceId,
                     avoidable ? "avoidable-ground" : "", attackFootprint: warning);
                 if (actor.Health == 0)
@@ -101,6 +109,11 @@ public sealed partial class CombatWorld
                     Emit("actor-downed", actor.Id, null, null, 0, 0, warning.InstanceId);
                 }
             }
+            // Only a completed effect advances a chain. Interruptions leave the
+            // prerequisite unresolved. One-shot skills reuse their own cooldown key.
+            if (attack.Once && (enemy.AttackOverride is null ||
+                enemy.AttackOverride.Any(a => a.Once && a.Id == attack.Id && a.ActionId == attack.ActionId)))
+                enemy.SkillReadyAt[attack.Id] = long.MaxValue;
             enemy.Telegraph = null;
             enemy.PendingAttack = null;
             enemy.AttackTargetId = null;
@@ -166,7 +179,8 @@ public sealed partial class CombatWorld
         enemy.Telegraph = new TelegraphSnapshot(instance, enemy.Definition.Id, attackDefinition.Id,
             attackDefinition.Shape, origin, Direction(enemy.Position, target.Position), attackDefinition.Radius,
             attackDefinition.InnerRadius, attackDefinition.AngleDegrees, Tick,
-            Tick + (long)(attackDefinition.TelegraphSeconds * TicksPerSecond));
+            Tick + (long)(attackDefinition.TelegraphSeconds * TicksPerSecond))
+            { Cover = attackDefinition.Cover };
         Emit("enemy-telegraph", enemy.Definition.Id, target.Id, attackDefinition.Id, 0, attackDefinition.ActionId, instance, attackDefinition.Shape,
             attackFootprint: enemy.Telegraph, presentationId: attackDefinition.PresentationId);
     }
@@ -175,15 +189,19 @@ public sealed partial class CombatWorld
 
     /// <summary>E25: first ready skill in list order (HP condition, single-target range), else the auto-attack. Skill clocks start when the
     /// enemy first acts: FirstUseSeconds, else half the cooldown clamped to 4..12 s (implementation_choice).</summary>
+    private long FirstSkillTick(EnemyAttackDefinition a) =>
+        Tick + Seconds(a.FirstUseSeconds > 0 ? a.FirstUseSeconds : Math.Clamp(a.CooldownSeconds / 2, 4, 12));
+
     private EnemyAttackDefinition? PickSkill(EnemyState enemy, IReadOnlyList<EnemyAttackDefinition> attacks, ActorState target)
     {
         if (enemy.SkillReadyAt.Count == 0)
             foreach (var a in attacks.Where(a => !a.IsAuto))
-                enemy.SkillReadyAt[a.Id] = Tick + Seconds(a.FirstUseSeconds > 0 ? a.FirstUseSeconds : Math.Clamp(a.CooldownSeconds / 2, 4, 12));
+                enemy.SkillReadyAt[a.Id] = FirstSkillTick(a);
         var fraction = enemy.Health / (double)Math.Max(1, enemy.Definition.MaxHealth);
         foreach (var a in attacks)
         {
             if (a.IsAuto || a.HealthBelow > 0 && fraction > a.HealthBelow || enemy.SkillReadyAt.GetValueOrDefault(a.Id) > Tick) continue;
+            if (a.AfterResolved is { } prerequisite && enemy.SkillReadyAt.GetValueOrDefault(prerequisite) != long.MaxValue) continue;
             if (a.Shape == "single" && enemy.Position.Distance(target.Position) > a.Radius + enemy.Definition.MeleeReach + 0.5) continue;
             return a;
         }
@@ -197,10 +215,11 @@ public sealed partial class CombatWorld
         double.TryParse(Environment.GetEnvironmentVariable("OF_MOB_DAMAGE_SCALE"), System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out var f) && f >= 0 ? f : 1;
     // Forecast and impact must agree. Only fixed amounts need conversion from tuned HP.
-    private int IncomingAttack(EnemyState enemy, ActorState actor, EnemyAttackDefinition attack, long at)
+    private int IncomingAttack(EnemyState enemy, ActorState actor, EnemyAttackDefinition attack, long at, double? power = null)
     {
         bool percent = attack.DamagePercent > 0;
         int amount = percent ? MonsterSkillDamage(enemy, actor, attack) : attack.Damage;
+        amount = LinkedDamage(power ?? LinkedPower(enemy), amount);
         if (enemy.AddleUntil > at)
             amount = (int)Math.Ceiling(amount * (attack.DamageKind == "magical" ? 0.9 : 0.95));
         if (enemy.ReprisalUntil > at) amount = (int)Math.Ceiling(amount * ReprisalFactor);
@@ -246,10 +265,36 @@ public sealed partial class CombatWorld
     internal bool Incapacitated(ActorState actor) => actor.Afflictions.Any(p => p.Key is 1 or 2 or 3 && p.Value.ExpiresAt > Tick);
     internal bool Silenced(ActorState actor) => actor.Afflictions.TryGetValue(7, out var s) && s.ExpiresAt > Tick;
 
+    // Intersect a finite segment at chest height with a vertical cylindrical
+    // blocker. Cover beyond the victim, behind the source, or on another floor
+    // cannot shield a hit. A target standing inside the blocker is not behind it.
+    internal static bool Sheltered(CombatPoint from, CombatPoint to, IReadOnlyList<CombatCover> cover)
+    {
+        double dx = to.X - from.X, dz = to.Z - from.Z, len2 = dx * dx + dz * dz;
+        if (len2 < 1e-9) return false;
+        foreach (var block in cover)
+        {
+            double x = block.Center.X - from.X, z = block.Center.Z - from.Z;
+            double t = (dx * x + dz * z) / len2;
+            if (!(t > 0 && t < 1)) continue;
+            double rr = block.Radius * block.Radius;
+            if (x*x + z*z <= rr || (x-dx)*(x-dx) + (z-dz)*(z-dz) <= rr) continue;
+            x -= t * dx;
+            z -= t * dz;
+            double offset = rr - x*x - z*z;
+            if (offset < 0) continue;
+            double half = Math.Sqrt(offset / len2) * Math.Abs(to.Y - from.Y);
+            double height = from.Y + 1.25 + t * (to.Y - from.Y) - block.Center.Y;
+            if (height + half >= 0 && height - half <= block.Height) return true;
+        }
+        return false;
+    }
+
     internal static bool InTelegraph(CombatPoint point, TelegraphSnapshot warning)
     {
         if(warning.Shape=="single") return false;
         var distance = point.Distance(warning.Origin);
+        if (warning.Cover is { Count: > 0 } cover && Sheltered(warning.Origin, point, cover)) return false;
         if (warning.Shape == "line")
         {
             var x = point.X - warning.Origin.X;

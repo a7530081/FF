@@ -28,6 +28,19 @@ public sealed partial class CombatWorld
             foreach (var definition in phase.Spawns) SpawnEnemy(definition);
             if (phase.ReplaceAttacks is not null)
             {
+                // Preserve an uninterrupted skill's clock and once-only status.
+                // A newly introduced action (including a reused key with a different
+                // action row) gets its own first-use delay, never a stale completion.
+                var previous = enemy.AttackOverride ?? enemy.Definition.Attacks;
+                if (enemy.SkillReadyAt.Count != 0 && SkillMode(phase.ReplaceAttacks))
+                    foreach (var next in phase.ReplaceAttacks)
+                    {
+                        if (next.IsAuto) continue;
+                        if (previous?.Any(old => !old.IsAuto && old.Id == next.Id &&
+                            old.ActionId == next.ActionId && old.Once == next.Once) == true &&
+                            enemy.SkillReadyAt.ContainsKey(next.Id)) continue;
+                        enemy.SkillReadyAt[next.Id] = FirstSkillTick(next);
+                    }
                 enemy.AttackOverride = phase.ReplaceAttacks;
                 enemy.AttackCounter = 0;
             }
@@ -130,7 +143,8 @@ public sealed partial class CombatWorld
     {
         var armor=damageKind switch {"physical"=>actor.ArmorMultiplier*actor.PhysicalTaken,"magical"=>actor.MagicArmorMultiplier*actor.MagicalTaken,
             _=>(actor.ArmorMultiplier*actor.PhysicalTaken+actor.MagicArmorMultiplier*actor.MagicalTaken)*.5};
-        return (int)Math.Ceiling(amount*(basedOnMaxHp ? 1 : actor.HealthScale)*armor*(actor.MitigationUntil>(at ?? Tick) ? 1-actor.DamageReduction : 1)*IncomingStatusFactor(actor,at ?? Tick));
+        var scaled = amount*(basedOnMaxHp ? 1 : actor.HealthScale)*armor*(actor.MitigationUntil>(at ?? Tick) ? 1-actor.DamageReduction : 1)*IncomingStatusFactor(actor,at ?? Tick);
+        return scaled >= int.MaxValue ? int.MaxValue : (int)Math.Ceiling(scaled);
     }
 
     private void UpdatePoisons(ActorState actor)

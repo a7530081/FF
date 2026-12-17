@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Reimagined.Runs;
 
 namespace Reimagined.Combat;
@@ -27,7 +28,18 @@ public sealed record EnemyAttackDefinition(string Id, string Shape = "circle", d
     // ActionId = TC Action row shown by the client (ActorCast / Effect); CooldownSeconds/FirstUseSeconds/HealthBelow switch the enemy to
     // cooldown selection (auto-attack fallback = IsAuto); DamagePercent = percent of the target's max HP (replaces Damage when > 0).
     int ActionId = 0, double CooldownSeconds = 0, double FirstUseSeconds = 0, bool IsAuto = false, double HealthBelow = 0,
-    double DamagePercent = 0, IReadOnlyList<AfflictionDefinition>? Afflictions = null);
+    double DamagePercent = 0, IReadOnlyList<AfflictionDefinition>? Afflictions = null)
+{
+    // Per-cast cover must be explicit. Navigation walls and other actors do not
+    // block a raid-wide effect just because they obstruct ordinary movement.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CombatCover>? Cover { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Once { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AfterResolved { get; init; }
+}
+public sealed record CombatCover(CombatPoint Center, double Radius, double Height = 4);
 /// <summary>E25: a status a monster action inflicts (TC Status id; 18 poison ticks, 2/3/1 stun/sleep/petrify incapacitate, 7 silence).</summary>
 public sealed record AfflictionDefinition(int StatusId, string Name, double Seconds);
 public sealed record PoisonEffectDefinition(string Id, int DamagePerTick = 30, double DurationSeconds = 15, double TickSeconds = 3,
@@ -83,7 +95,11 @@ public sealed record AreaSnapshot(string InstanceId, string SourceEnemyId, strin
     double Radius, long StartedAt, long ExpiresAt, int DamagePerTick, double SlowMultiplier);
 public sealed record TelegraphSnapshot(string InstanceId, string EnemyId, string AttackId, string Shape,
     CombatPoint Origin, CombatPoint Direction, double Radius, double InnerRadius, double AngleDegrees,
-    long StartedAt, long ResolvesAt);
+    long StartedAt, long ResolvesAt)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<CombatCover>? Cover { get; init; }
+}
 public sealed record EnemySnapshot(string Id, string Name, CombatPoint Position, int Health, int MaxHealth,
     bool IsBoss, int ExperienceReward, string NativeModelPath, TelegraphSnapshot? Telegraph,
     string? ParentEnemyId = null, int TargetPriority = 0, long StunnedUntil = 0,
