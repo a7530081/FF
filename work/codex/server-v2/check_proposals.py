@@ -1,11 +1,15 @@
 """Check the existing expansion proposals in order in a disposable Git index."""
 import json
+import argparse
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--catalogs', action='store_true', help='load unmodified proposals with the current Runs project')
+args = parser.parse_args()
 root = Path(__file__).resolve().parents[3]
 output = root / 'work/e27/suite/results'
 output.mkdir(parents=True, exist_ok=True)
@@ -49,6 +53,7 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
         print(tag, len(patches), 'unresolved', sum(r['status'] == 'unresolved'
               for r in result['checks'] if r['tag'] == tag), flush=True)
     result['routes'] = {}
+    merged = []
     prior = {65964}
     for tag in ('hw','sb','shb','ew','dt'):
         files = [tag + '-definitions'] if tag != 'hw' else ['hw-300-definitions','hw-post-definitions']
@@ -85,6 +90,41 @@ with tempfile.TemporaryDirectory(dir=output) as temp:
         print(tag, 'quests/steps/unresolved/affected', len(route), steps, sum(unknown.values()), len(unknown),
               'external', sorted(external), 'unmatched', len(problems), flush=True)
         prior.update(definitions)
+        if args.catalogs:
+            merged.extend(definitions.values())
+            dest = repo / tag
+            dest.mkdir()
+            prefix = f'data/original-client/proposals/{tag}-duties/duties/'
+            entries = []
+            for name in git('ls-files', '--', prefix).stdout.splitlines():
+                if not re.fullmatch(r'cfc-[0-9]+\.json', Path(name).name):
+                    continue
+                body = subprocess.check_output(['git', 'show', ':' + name], cwd=root, env=env)
+                row = json.loads(body)
+                duty = row['duty']
+                marker = (row.get('entrance') or {}).get('marker', 'absent')
+                entries.append(dict(file=Path(name).name, id=duty['cfc'], zone=duty['territoryType'],
+                                    nullMarker=marker is None))
+                (dest / Path(name).name).write_bytes(body)
+            (dest / 'index.json').write_text(json.dumps(dict(duties=entries)), encoding='utf-8')
+    if args.catalogs:
+        (repo / 'proposals.json').write_text(json.dumps(dict(quests=merged, aliases={})), encoding='utf-8')
+        dotnet = root / 'work/engine_route/dotnet/dotnet.exe'
+        project = Path(__file__).parent / 'catalogs/Catalogs.csproj'
+        bins = repo / 'artifacts'
+        subprocess.run([dotnet,'build',project,'-c','Release','--artifacts-path',bins,
+                        '--source',root/'work/engine_route/nuget','--disable-build-servers',
+                        '-p:NuGetAudit=false','-p:UseSharedCompilation=false','-v:q'],cwd=root,check=True)
+        clean = {k:v for k,v in os.environ.items() if not k.upper().startswith('OF_')}
+        raw = subprocess.check_output([dotnet,bins/'bin/Catalogs/release/Catalogs.dll',root,repo],cwd=root,env=clean)
+        rows = json.loads(raw)
+        if [r['duties'] for r in rows] != [14,13,15,18,14]:
+            raise ValueError(f'Unexpected catalog sizes {rows}')
+        result['loader'] = rows
+        for row in rows:
+            print(row['tag'], 'loaded', row['quests'], 'prerequisite checks', row['prerequisiteChecks'],
+                  'duties', row['duties'], 'null markers', row['nullMarkers'], 'capability gaps', row['unsupported'],
+                  'blocked by default', row['blockedByCapability'])
     from collections import Counter
     codex = root / 'work/codex'
     delta = json.loads((codex / 'expansion-handoff/two-entry-gates/quest-status.json').read_bytes())
