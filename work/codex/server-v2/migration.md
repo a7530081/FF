@@ -1,0 +1,42 @@
+# 新工作區與發布核對
+
+2026-12-17。開發與測試根目錄為遊戲目錄下的 `codex`，版本化主機在同層 `server/releases`。兩者都在本機。新版已建置並複製，尚未切換既有啟動流程或實機驗證。
+
+## 原目錄目前要保留
+
+- 已從原有 main 建立無硬連結的 Git 副本。當時未提交的六個測試與工具檔及兩個基準檔在複製後逐檔核對，後續修改只在新副本。
+- 舊目錄仍有一筆 stash、未追蹤的 claude-uncommitted.patch、未移轉的 state/original-client、state/server-v31 和 work/original-client-run/game。僅查存檔目錄是否存在。原始碼根目錄之外的未追蹤與忽略檔未全面驗收。
+- 兩份舊啟動腳本 run_e1.ps1、run_e3.ps1 仍含舊路徑，請勿把它們當作新版的啟動入口。沒有變更遊戲安裝、角色存檔、防火牆或系統設定。
+- 刪除前仍需保全舊版獨有資料，並確認完全不依賴舊路徑的實機測試通過。
+
+## 複製內容核對
+
+下列 10,071 份來源檔相對路徑與 SHA-256 逐檔檢查，差異 0。略過 Python 生成的 pyc。數字不含其他未移轉資料。
+
+|項目|檔數|位元組|
+|---|---:|---:|
+|.NET SDK 與執行環境|5140|748813829|
+|本機 NuGet|3654|633607364|
+|Python 虛擬環境|528|15440009|
+|territories|731|2316779803|
+|field-hunts|16|446641|
+|towns|2|194645|
+
+## 既有資料片提案
+
+```powershell
+work/original-client-study/venv/Scripts/python.exe -B work/codex/takeover3/arr-status/coverage.py --check
+work/original-client-study/venv/Scripts/python.exe -B work/codex/server-v2/check_proposals.py
+```
+
+後者將五份 apply-order.md 列的基本提案試套在暫存索引和獨立 Git 物件目錄。基準 764654c8，135 份中 134 份可套用，蒼天首份已存在。此範圍不含五版合併重播的額外轉接或正式註冊。新報告寫至 work/e27/suite/results/expansion-patch-check.json。
+
+|主線|站數|基本階段|未解階段|曾有條件式交付或整段證據|仍待補|
+|---|---:|---:|---:|---:|---:|
+|3.x|138|622|139|133|5|
+|4.x|162|798|174|157|5|
+|5.x|157|862|198|147|10|
+|6.x|155|986|296|144|11|
+|7.0 至 7.3|125|784|195|117|8|
+
+737 個編號、原生代碼、等級、前置編號均與各版路線表相符。未解階段是基本定義的 unresolved 計數。另兩欄以 snow-e27 加 two-entry-gates 差異表重算，paid 652、full 46、pending 23、end 5、open 11。只核對歷史分類和參照路徑，沒有重跑全部舊重播。正式主線表 3.x 至 7.3 仍為 0，未證實同角色連續實機。版本標籤 730 下十站，八站 paid、一站 full，70908 的圖層與提示物件不同，仍缺啟用證據。
