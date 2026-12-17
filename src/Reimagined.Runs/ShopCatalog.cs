@@ -15,6 +15,28 @@ public sealed class ShopCatalog
     public int? SellPrice(int item) => sell.TryGetValue(item, out var p) ? p : null;
     public int Count => shops.Count;
 
+    // Shop purchases are TC inventory rows. Project ordinary ARR weapons into the
+    // combat catalogue before building field equipment, without granting ownership.
+    public int RegisterWeapons(ItemCatalog items, SkillCatalog skills)
+    {
+        var known=skills.NativeItems.Select(i=>i.SourceItemId).ToHashSet();
+        int count=0;
+        foreach(var id in shops.Values.SelectMany(s=>s.Items).Where(i=>i.Price>0).Select(i=>i.Item).Distinct().Order())
+        {
+            if(known.Contains(id) || items.Find(id) is not {} row || row.LevelEquip is <1 or >50 ||
+                !row.Slots.SequenceEqual(new[]{0}) || row.Blocked.Any(slot=>slot!=1) ||
+                row.MainModel==0 || Math.Max(row.Phys,row.Mag)<=0) continue;
+            var jobs=skills.Jobs.Select(j=>j.Id).Where(j=>items.UsableBy(row,j)).Distinct().Order(StringComparer.Ordinal).ToArray();
+            if(jobs.Length==0) continue;
+            int vitality=row.Params.Where(p=>p.Param==3).Sum(p=>p.Value);
+            skills.NativeItems.Add(new NativeItem("item."+id,id,row.Name,"weapon",row.LevelEquip,row.ItemLevel,row.IconId,
+                jobs,Math.Min(600,vitality*3),Math.Max(row.Phys,row.Mag),false,row.MainModel.ToString(),row.SubModel.ToString(),
+                0,false,row.TwoHanded?["offhand"]:[],(row.DefPhys+row.DefMag)/2,row.DefPhys,row.DefMag));
+            count++;
+        }
+        return count;
+    }
+
     public static ShopCatalog Load(string shopsJson, string itemsJson)
     {
         var defs = new List<ShopDef>();

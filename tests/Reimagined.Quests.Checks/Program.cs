@@ -27,6 +27,34 @@ void Check(string name, Action body)
 void True(bool c, string what = "condition") { if (!c) throw new Exception("expected true: " + what); }
 void Eq<T>(T expected, T actual, string what = "") { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{what} expected {expected} got {actual}"); }
 
+Check("gil_shop_weapons_match_inventory_and_keep_existing_rules", () =>
+{
+    var skills=JobData.LoadManifest(Path.Combine(project,"data/jobs"));
+    var before=skills.NativeItems.ToArray();
+    var count=shops.RegisterWeapons(cat,skills);
+    True(count>0);
+    Eq(0,shops.RegisterWeapons(cat,skills));
+    Eq(before.Length+count,skills.NativeItems.Count);
+    True(skills.NativeItems.Take(before.Length).SequenceEqual(before));
+    foreach(var added in skills.NativeItems.Skip(before.Length))
+    {
+        var item=cat.Find(added.SourceItemId)!;
+        True(item.Slots.SequenceEqual(new[]{0}) && item.LevelEquip<=50 && !added.Hq);
+        True(added.AllowedJobs.Count>0 && added.AllowedJobs.All(j=>cat.UsableBy(item,j)));
+        Eq(Math.Max(item.Phys,item.Mag),added.AsEquipment().WeaponPower);
+        Eq(added.Id,LegacyItemIds.ToRulesId(item.Id,skills.NativeItems,[]));
+    }
+    foreach(var (line,id,job,other) in new[]{(1,1781,"MRD","ACN"),(13,2169,"ACN","MRD")})
+    {
+        Eq(id,shops.Find(262286)!.Items[line].Item);
+        var w=skills.NativeItems.Single(n=>n.Id=="item."+id).AsEquipment();
+        True(w.SupportsJob(job) && !w.SupportsJob(other));
+        Eq(38,w.WeaponPower);
+        Eq(38,w.RequiredLevel);
+    }
+    Console.WriteLine($"Verified {count} additional shop weapons");
+});
+
 Check("doh_class_ids_and_category_filters_are_opt_in_and_match_the_local_sheet", () =>
 {
     var saved = Environment.GetEnvironmentVariable("OF_DOH");

@@ -16,6 +16,7 @@ public sealed record ItemRow(int Id, string Name, int Ui, int SlotCat, IReadOnly
     public bool TwoHanded => Slots.Contains(0) && Blocked.Contains(1);
     /// <summary>E21 stat pipeline (TC Item sheet via items.json, T1): weapon damage, defence, auto-attack delay, BaseParam bonuses
     /// [baseParam, value] and the HQ extra values (BaseParamSpecial, added on top of the NQ values for an HQ stack).</summary>
+    public int IconId { get; init; }
     public int Phys { get; init; }
     public int Mag { get; init; }
     public int DefPhys { get; init; }
@@ -89,7 +90,7 @@ public sealed class ItemCatalog
                 I("cjc"), I("lvEquip"), I("ilvl"), Math.Max(1, I("stack")), U("mainModel"), U("subModel"), I("rarity"), I("restrict"),
                 B("unique"), B("untradable"), B("indisposable"))
             {
-                Phys = I("phys"), Mag = I("mag"), DefPhys = I("defPhys"), DefMag = I("defMag"), DelayMs = I("delayMs"), Params = P("params"), HqParams = P("hq"),
+                IconId = I("icon"), Phys = I("phys"), Mag = I("mag"), DefPhys = I("defPhys"), DefMag = I("defMag"), DelayMs = I("delayMs"), Params = P("params"), HqParams = P("hq"),
                 CanHq = B("canHq"), GrandCompany = I("gc"),
                 SpecialKind = r.TryGetProperty("special", out var sp) && sp.TryGetProperty("kind", out var sk) ? sk.GetInt32() : 0,
                 SpecialParams = r.TryGetProperty("special", out var sp2) && sp2.TryGetProperty("values", out var sv)

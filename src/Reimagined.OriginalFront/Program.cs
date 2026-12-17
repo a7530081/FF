@@ -150,6 +150,11 @@ public sealed class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
         if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
         if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
+        var itemData = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
+        var shopPath=Path.Combine(project,"data/original-client/items/shops.json");
+        var gilShops=Environment.GetEnvironmentVariable("OF_NO_QUESTS")!="1" && File.Exists(shopPath)
+            ? ShopCatalog.Load(shopPath, Path.Combine(project,"data/original-client/items/items.json")) : null;
+        gilShops?.RegisterWeapons(itemData,catalog);
         T Read<T>(string relative) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(project, relative)), json)!;
         var routes = new[] { "config/dungeons/totorak-study.json", "config/dungeons/windcut-quarry.json", "config/dungeons/eight-party-drill.json" }
             .Select(Read<EncounterSet>).ToArray();
@@ -300,7 +305,7 @@ public sealed class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
-            runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
+            runs.AttachQuests(quests, gilShops ?? throw new FileNotFoundException("Missing shop data",shopPath));
             bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
             if (disguiseTrial) runs.EnableDisguiseTrial();
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
@@ -428,7 +433,6 @@ public sealed class Bridge : IDisposable
                 : "QUEST LOCK interim off (OF_QUEST_LOCK_INTERIM=0): every gate quest must be completed");
         }
         // items lane: TC items/starter gear/loot relations. OF_INV_TEST_KIT=1 = test aid (level-1 pieces in the armoury of NEW inventories); OF_NO_LOOT=1 = no kill loot.
-        var itemData = ItemCatalog.Load(Path.Combine(project, "data/original-client/items/items.json"));
         runs.AttachItems(itemData, StarterData.Load(project),
             Environment.GetEnvironmentVariable("OF_NO_LOOT") == "1" ? null : LootTable.Load(Path.Combine(project, "data/original-client/items/loot.json"), itemData),
             testKit: Environment.GetEnvironmentVariable("OF_INV_TEST_KIT") == "1");
