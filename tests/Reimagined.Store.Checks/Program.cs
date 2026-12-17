@@ -37,9 +37,9 @@ SkillCatalog Catalog() => JobData.LoadManifest(Path.Combine(project, "data/jobs"
 string FreshSave(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return Path.Combine(d, "careers.json"); }
 var seq = 0;
 Operation Op() => new("op-" + ++seq, "owner", "character");
-RunService NewService(string save)
+RunService NewService(string save, SaveMode saveMode = SaveMode.WriteThrough)
 {
-    var s = new RunService(Catalog(), save);
+    var s = new RunService(Catalog(), save, saveMode: saveMode);
     s.AttachItems(cat, starters, null);
     if (travel is not null) s.AttachTravel(travel);
     s.AttachStore(store);
@@ -186,6 +186,9 @@ Check("equip_restriction_refuses_or_skips_pieces_the_character_cannot_wear", () 
     var male = store.Items.Values.First(p => p.Category == "outfit-piece" && p.Restrict == 2);
     True(!store.CanEquip(female, 1, 0) && store.CanEquip(female, 1, 1) && store.CanEquip(male, 4, 0) && !store.CanEquip(male, 4, 1), "EquipRaceCategory 2/3");
     using var s = Fresh("restrict", 5000);   // default appearance: race 1, gender 0 (male)
+    True(s.StoreView(Op()).CannotEquip!.Contains(female.ItemId));
+    True(!s.StoreView(Op()).CannotEquip!.Contains(male.ItemId));
+    Eq("cannot-equip", s.StoreQuote(Op(), female.ItemId, 0).Reason);
     var r = s.StoreBuy(Op(), female.ItemId, 0, false);
     True(!r.Accepted && r.Reason == "cannot-equip" && r.LogMessage == 4523, "female-only piece refused for a male character: " + r.Reason);
     var set = store.Sets.Values.FirstOrDefault(x => x.Pieces.Any(i => store.Items.TryGetValue(i, out var p) && p.Restrict == 3) &&
@@ -397,6 +400,187 @@ Check("pace_table_hours_per_item_printed", () =>
 });
 
 // ------------------------------------------------------------------------------------------------------ host messages
+Check("host_quote_matches_checkout_before_and_after_mail_delivery", () =>
+{
+    var save = FreshSave("quoted-set");
+    var set = store.Sets.Values.First(x => x.Pieces.Count(store.Items.ContainsKey) >= 3);
+    var sold = set.Pieces.Where(store.Items.ContainsKey).ToArray();
+    var expected = sold.Skip(1).Sum(i => store.Items[i].Price);
+    JsonElement Shop(RunService service, string action, int piece = 0)
+    {
+        var host = new StoreHost(service, _ => Op(), _ => { });
+        return JsonSerializer.SerializeToElement(host.Handle(new JsonObject
+        {
+            ["type"] = "store-op", ["ctx"] = 7, ["op"] = action, ["entry"] = set.SetId,
+            ["piece"] = piece, ["mail"] = true, ["via"] = "fitting"
+        }));
+    }
+    JsonElement Mail(RunService service, bool take)
+    {
+        var host = new MailHost(service, _ => Op(), _ => { }, absorbStore: true, clock: () => 9);
+        return JsonSerializer.SerializeToElement(host.Handle(new JsonObject { ["type"] = "mail-op", ["op"] = "request", ["take"] = take }));
+    }
+    void Quote(RunService s)
+    {
+        var revision = s.Revision;
+        var quote = Shop(s, "quote");
+        True(quote.GetProperty("accepted").GetBoolean());
+        Eq(expected, quote.GetProperty("total").GetInt32(), "only missing pieces");
+        True(quote.GetProperty("bought").EnumerateArray().Select(b => b.GetProperty("item").GetInt32()).SequenceEqual(sold.Skip(1)));
+        Eq("already-owned", Shop(s, "quote", sold[0]).GetProperty("reason").GetString());
+        Eq(revision, s.Revision, "quote is read-only");
+    }
+    using (var s = NewService(save))
+    {
+        s.CreateCharacter(Op(), "THM"); s.GetInventorySnapshot(Op());
+        True(s.GrantItem(Op(), StoreCatalog.Currency, 5000).Result.Accepted);
+        var buy = Shop(s, "buy", sold[0]);
+        True(buy.GetProperty("mailed").GetBoolean());
+        Eq(sold[0], buy.GetProperty("state").GetProperty("mailbox")[0].GetInt32());
+        Quote(s);
+        Eq(1, s.MailSync(Op(), true, 1).Status.Pending);
+    }
+    using (var s = NewService(save))
+    {
+        Eq(sold[0], s.StoreView(Op()).InDelivery!.Single());
+        Quote(s);
+        var req = Mail(s, false);
+        Eq(0, req.GetProperty("storeDelivery").GetProperty("mailbox").GetArrayLength());
+        Eq(sold[0], req.GetProperty("storeDelivery").GetProperty("inDelivery")[0].GetInt32());
+        Quote(s);
+        var rest = Shop(s, "buy");
+        Eq(expected, rest.GetProperty("total").GetInt32());
+        Eq(sold.Length - 1, rest.GetProperty("state").GetProperty("mailbox").GetArrayLength());
+        Eq("set-already-owned", Shop(s, "quote").GetProperty("reason").GetString());
+    }
+    using (var s = NewService(save))
+    {
+        var taken = Mail(s, true);
+        Eq(sold.Length, taken.GetProperty("taken").GetArrayLength());
+        Eq(0, taken.GetProperty("storeDelivery").GetProperty("inDelivery").GetArrayLength());
+        Eq(0, taken.GetProperty("storeDelivery").GetProperty("mailbox").GetArrayLength());
+    }
+    using (var s = NewService(save))
+    {
+        Eq(0, Mail(s, true).GetProperty("taken").GetArrayLength(), "no second claim");
+        Eq("set-already-owned", Shop(s, "quote").GetProperty("reason").GetString());
+        Eq("set-already-owned", Shop(s, "buy").GetProperty("reason").GetString());
+        Eq((long)sold.Sum(i => store.Items[i].Price), s.StoreView(Op()).Spent, "paid for each piece once");
+        var slots = s.GetInventorySnapshot(Op()).Slots;
+        foreach (var item in sold) Eq(1, slots.Where(x => x.ItemId == item).Sum(x => x.Quantity), "owned once");
+    }
+});
+
+Check("host_rejects_malformed_order_before_spend", () =>
+{
+    using var s = Fresh("bad-order", 5000);
+    var host = new StoreHost(s, _ => Op(), _ => { });
+    var product = First("minion");
+    var revision = s.Revision;
+    foreach (var (key, bad) in new (string Key, JsonNode? Value)[]
+    {
+        ("ctx", false), ("entry", null), ("entry", "1"), ("piece", -1), ("piece", null), ("piece", JsonNode.Parse("2147483648")),
+        ("mail", "false"), ("via", 12), ("type", "mail-op"), ("expectedTotal", null), ("expectedTotal", "100"),
+        ("expectedTotal", 0), ("expectedTotal", false), ("expectedTotal", JsonNode.Parse("2147483648")), ("expectedItems", new JsonArray(1))
+    })
+    {
+        var order = new JsonObject { ["type"] = "store-op", ["op"] = "buy", ["entry"] = product.ItemId };
+        order[key] = bad;
+        var r = JsonSerializer.SerializeToElement(host.Handle(order));
+        True(!r.GetProperty("accepted").GetBoolean(), key);
+        Eq(0, r.GetProperty("changed").GetArrayLength());
+    }
+    Eq(revision, s.Revision, "invalid envelope creates no receipt");
+    Eq(0, store.Resolve(product.ItemId, First("mount").ItemId).Count, "unrelated piece is not a product");
+    Eq(0, store.Resolve(0, product.ItemId).Count, "no missing entry fallback");
+    var view = s.StoreView(Op());
+    Eq(5000, view.Balance); Eq(0L, view.Spent); Eq(0, view.Mailbox.Count);
+});
+
+Check("checkout_revalidates_price_and_selection_inside_the_mutation", () =>
+{
+    using var s = NewService(FreshSave("deferred-quote"), SaveMode.Deferred);
+    s.CreateCharacter(Op(), "THM");
+    var set = store.Sets.Values.First(x => x.Pieces.Count(store.Items.ContainsKey) >= 3);
+    var original = s.StoreQuote(Op(), set.SetId, 0); // even before inventory initialisation
+    True(original.Accepted);
+    True(s.GrantItem(Op(), StoreCatalog.Currency, 5000).Result.Accepted);
+    var host = new StoreHost(s, _ => Op(), _ => { });
+    JsonElement Confirm(int price, int[] ids)
+    {
+        var msg = new { type = "store-op", op = "buy", entry = set.SetId, via = "web", mail = true, expectedTotal = price, expectedItems = ids };
+        return JsonSerializer.SerializeToElement(host.Handle(JsonSerializer.SerializeToNode(msg)!.AsObject()));
+    }
+    var ids = original.Products.Select(p => p.ItemId).ToArray();
+    var first = s.StoreBuy(Op(), set.SetId, ids[0], true); // legacy order without a quote
+    True(first.Accepted);
+    var remaining = original.Total - first.Total;
+    Eq("quote-changed", Confirm(original.Total, ids).GetProperty("reason").GetString(), "stale quote");
+    Eq("quote-changed", Confirm(remaining - 1, ids[1..]).GetProperty("reason").GetString(), "underquote");
+    Eq("quote-changed", Confirm(remaining, ids[..^1]).GetProperty("reason").GetString(), "same total, different items");
+    Eq("bad-quote", Confirm(remaining, []).GetProperty("reason").GetString());
+    Eq(first.Balance, s.StoreView(Op()).Balance);
+    Eq(1, s.StoreView(Op()).Mailbox.Count);
+    var accepted = Confirm(remaining, ids[1..]);
+    True(accepted.GetProperty("accepted").GetBoolean());
+    Eq(original.Total, (int)s.StoreView(Op()).Spent);
+    Eq(ids.Length, s.StoreView(Op()).Mailbox.Count);
+});
+
+Check("unpriced_product_or_overflow_is_unavailable_even_without_confirmation", () =>
+{
+    var m = First("minion");
+    using var s = Fresh("unpriced", 5000);
+    foreach (var price in new[] { 0, -1 })
+    {
+        s.AttachStore(new StoreCatalog([m with { Price = price }], [], new Dictionary<int, StoreUnlockDef>()));
+        Eq("price-unavailable", s.StoreQuote(Op(), m.ItemId, 0).Reason);
+        Eq("price-unavailable", s.StoreBuy(Op(), m.ItemId, 0, false).Reason);
+    }
+    var second = First("mount");
+    var set = new StoreSetDef(StoreCatalog.SetIdBase, "test", [m.ItemId, second.ItemId]);
+    s.AttachStore(new StoreCatalog([m with { Price = int.MaxValue }, second], [set], new Dictionary<int, StoreUnlockDef>()));
+    Eq("price-unavailable", s.StoreQuote(Op(), set.SetId, 0).Reason);
+    Eq("price-unavailable", s.StoreBuy(Op(), set.SetId, 0, true).Reason);
+    Eq(5000, s.StoreView(Op()).Balance);
+    Eq(0L, s.StoreView(Op()).Spent);
+});
+
+Check("full_bag_keeps_delivery_reservation_until_successful_claim_after_restart", () =>
+{
+    var save = FreshSave("full-inbox");
+    var item = First("minion");
+    using (var s = NewService(save, SaveMode.Deferred))
+    {
+        s.CreateCharacter(Op(), "THM"); s.GetInventorySnapshot(Op());
+        True(s.GrantItem(Op(), StoreCatalog.Currency, 5000).Result.Accepted);
+        var free = 4 * 35 - s.GetInventorySnapshot(Op()).Slots.Count(x => x.Container is >= 0 and <= 3);
+        True(s.GrantItem(Op(), 5594, free * 999).Result.Accepted);
+        True(s.StoreBuy(Op(), item.ItemId, 0, true, item.Price, [item.ItemId]).Accepted);
+        var host = new MailHost(s, _ => Op(), _ => { }, absorbStore: true);
+        var blocked = JsonSerializer.SerializeToElement(host.Handle(new JsonObject { ["op"] = "request", ["take"] = true }));
+        Eq("bag-full", blocked.GetProperty("reason").GetString());
+        Eq(item.ItemId, blocked.GetProperty("storeDelivery").GetProperty("inDelivery")[0].GetInt32());
+        Eq("already-owned", s.StoreQuote(Op(), item.ItemId, 0).Reason);
+    }
+    using (var s = NewService(save))
+    {
+        Eq("already-owned", s.StoreBuy(Op(), item.ItemId, 0, true).Reason);
+        var filler = s.GetInventorySnapshot(Op()).Slots.First(x => x.ItemId == 5594);
+        True(s.InventoryOperate(Op(), new InventoryRequest("discard", filler.Container, filler.Slot)).Result.Accepted);
+        Eq(item.ItemId, s.MailRequest(Op(), true, true, 11).Taken.Single().ItemId);
+        Eq(0, s.StoreView(Op()).InDelivery!.Length);
+        Eq(1, BagCount(s, item.ItemId));
+        Eq("already-owned", s.StoreQuote(Op(), item.ItemId, 0).Reason);
+        True(s.StoreUseItem(Op(), -1, -1, item.ItemId).Accepted);
+        Eq("already-unlocked", s.StoreQuote(Op(), item.ItemId, 0).Reason);
+    }
+    using var final = NewService(save);
+    Eq("already-unlocked", final.StoreBuy(Op(), item.ItemId, 0, true).Reason);
+    Eq(0, final.MailTake(Op(), 0).Taken.Count);
+    Eq((long)item.Price, final.StoreView(Op()).Spent);
+});
+
 Check("host_messages_have_the_documented_shapes", () =>
 {
     using var s = Fresh("host", 1000);

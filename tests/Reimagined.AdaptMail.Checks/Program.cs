@@ -178,6 +178,57 @@ Check("operation_receipts_replay_without_double_take", () =>
     Eq(4, BagCount(s, 5056), "taken once");
 });
 
+Check("host_missing_or_malformed_letter_id_never_means_all", () =>
+{
+    using var s = Fresh("no-implicit-all");
+    var host = new MailHost(s, Op, _ => { }, clock: () => 7);
+    True(s.MailDeliver(Op(), D("safe/1", MailCategory.Reward, [(5056, 1, false)], gil: 5), 1).Accepted);
+    True(s.MailDeliver(Op(), D("safe/2", MailCategory.Reward, [(5106, 1, false)]), 2).Accepted);
+    JsonElement Send(string op, string fields) =>
+        J(host.Handle(JsonNode.Parse("{\"type\":\"mail-op\",\"op\":\"" + op + "\"" + fields + "}")!.AsObject()));
+    void RefuseInvalid(string op)
+    {
+        var revision = s.Revision;
+        foreach (var id in new[] { "", "null", "-1", "0.0", "\"0\"", "false", "[]", "{}", "9223372036854775808" })
+        {
+            var result = Send(op, id == "" ? "" : ",\"id\":" + id);
+            True(!result.GetProperty("accepted").GetBoolean(), op + "/" + id);
+            Eq("bad-letter-id", result.GetProperty("reason").GetString());
+            Eq(0, result.GetProperty("changed").GetArrayLength());
+        }
+        Eq(revision, s.Revision, "invalid request must not issue a mutation");
+    }
+    RefuseInvalid("take");
+    RefuseInvalid("view");
+    Eq("bad-letter-id", Send("view", ",\"id\":0").GetProperty("reason").GetString());
+    Eq("bad-take", Send("request", ",\"take\":\"true\"").GetProperty("reason").GetString());
+    Eq("bad-context", Send("take", ",\"id\":0,\"ctx\":false").GetProperty("reason").GetString());
+    True(s.MailLetters(Op()).All(l => !l.Read && l.HasItemsLeft));
+    True(J(host.Handle(new JsonObject { ["op"] = "take", ["id"] = 1 })).GetProperty("accepted").GetBoolean());
+    RefuseInvalid("delete");
+    Eq(2, s.MailLetters(Op()).Count);
+    True(Send("delete", ",\"id\":0").GetProperty("accepted").GetBoolean());
+    Eq(2L, s.MailLetters(Op()).Single().Id);
+    Eq(1, Send("take", ",\"id\":0").GetProperty("taken").GetArrayLength());
+    Eq(1, BagCount(s, 5056));
+    Eq(1, BagCount(s, 5106));
+});
+
+Check("mailbox_reads_are_scoped_to_the_receiving_character", () =>
+{
+    using var s = Fresh("owner-check");
+    True(s.MailDeliver(Op(), D("scope/1", MailCategory.Reward, [(5056, 1, false)]), 1).Accepted);
+    True(s.MailDeliver(Op(), D("scope/2", MailCategory.Reward, [(5106, 1, false)], wait: true), 1).Accepted);
+    var wrong = new Operation("test-scope", "other", "character");
+    foreach (Action read in new Action[] { () => s.MailList(wrong), () => s.MailLetters(wrong), () => s.MailPending(wrong) })
+    {
+        try { read(); throw new Exception("mailbox exposed to another owner"); }
+        catch (RuleException e) { Eq("character-owner-mismatch", e.Code); }
+    }
+    Eq(1, s.MailList(Op()).Letters.Count);
+    Eq(1, s.MailPending(Op()).Count);
+});
+
 Check("store_mailbox_becomes_pending_letters_with_1808_header", () =>
 {
     if (!File.Exists(storePath)) { Console.WriteLine("  (store catalogue absent: skipped)"); return; }

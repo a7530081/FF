@@ -6,8 +6,14 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const icon = (n) => n ? base + 'icons/' + String(n).padStart(6, '0') + '.png' : '';
+  function showIcon(image, id) {
+    image.hidden = !id;
+    if (id) image.src = icon(id);
+    else image.removeAttribute('src');
+  }
   let D = null, S = { online: false, owned: [], balance: null }, tab = null, sel = null, owned = new Set();
 
+  let cannotEquip = new Set(), confirmation = null;
   const clean = (s) => String(s || '').replace(/[\u0000-\u001f]/g, '');
   function toast(msg, ok) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast ' + (ok ? 'ok' : 'bad'); t.hidden = false;
@@ -18,6 +24,7 @@
   async function refresh() {
     try { S = await getJSON('api/state'); } catch (e) { S = { online: false, owned: [] }; }
     owned = new Set(S.owned || []);
+    cannotEquip = new Set(S.cannotEquip || []);
     $('balanceNum').textContent = S.balance == null ? '—' : Number(S.balance).toLocaleString();
     const n = $('notice');
     n.hidden = !!S.online; n.textContent = S.online ? '' : '角色不在線上：可以瀏覽，但無法購買。';
@@ -37,13 +44,26 @@
     $('setsWrap').hidden = tab !== 'outfit';
   }
 
+  // Mirrors the host's item eligibility. A set is priced only for pieces still purchasable.
+  function purchaseOffer(item, products, held, restricted) {
+    const ids = item.isSet ? item.pieces : [item.item];
+    const remaining = ids.filter((id) => products[id]?.onSale && !held.has(id) && !restricted.has(id));
+    const price = item.isSet ? remaining.reduce((n, id) => n + products[id].price, 0) : item.price;
+    const stamp = JSON.stringify([item.isSet ? item.set : item.item, price, remaining]);
+    return { price, stamp, items: remaining, available: remaining.length > 0 };
+  }
+
+  const offer = (item) => purchaseOffer(item, byId, owned, cannotEquip);
+
   function rows() {
     const q = clean($('search').value).trim().toLowerCase();
     const hide = $('hideOwned').checked;
     let list;
     if (tab === 'outfit' && $('setsView').checked) {
-      list = D.sets.filter((s) => s.pieces.length).map((s) => ({ set: s.set, name: s.name, price: s.pieces.reduce((a, p) => a + ((byId[p] || {}).price || 0), 0),
-        icon: (byId[s.pieces[0]] || {}).icon, onSale: true, isSet: true, pieces: s.pieces }));
+      list = D.sets.filter((s) => s.pieces.length).map((s) => {
+        const item = { set: s.set, name: s.name, icon: (byId[s.pieces[0]] || {}).icon, onSale: true, isSet: true, pieces: s.pieces };
+        return { ...item, price: offer(item).price };
+      });
     } else {
       list = D.items.filter((i) => i.tab === tab);
     }
@@ -65,12 +85,13 @@
     for (const i of list) {
       const c = el('div', 'card' + (sel && key(sel) === key(i) ? ' sel' : ''));
       c.setAttribute('role', 'listitem'); c.tabIndex = 0;
-      const im = el('img', 'icon'); im.alt = ''; im.src = icon(i.icon); c.appendChild(im);
+      const im = el('img', 'icon'); im.alt = ''; showIcon(im, i.icon); c.appendChild(im);
       c.appendChild(el('div', 'name', clean(i.name)));
-      const p = el('div', 'price'); const ci = el('img'); ci.alt = ''; ci.src = icon(D.currencyIcon); p.appendChild(ci);
+      const p = el('div', 'price'); const ci = el('img'); ci.alt = ''; showIcon(ci, D.currencyIcon); p.appendChild(ci);
       p.appendChild(el('span', null, Number(i.price).toLocaleString())); c.appendChild(p);
       if (!i.onSale) c.appendChild(el('span', 'badge held', '暫停販售'));
       else if (isOwned(i)) c.appendChild(el('span', 'badge', '已持有'));
+      else if (!offer(i).available) c.appendChild(el('span', 'badge held', '無法裝備'));
       c.onclick = () => { sel = i; render(); detail(); };
       c.onkeydown = (e) => { if (e.key === 'Enter') c.onclick(); };
       g.appendChild(c);
@@ -80,25 +101,40 @@
   function detail() {
     $('detailEmpty').hidden = !!sel; $('detailBody').hidden = !sel;
     if (!sel) return;
-    $('dIcon').src = icon(sel.icon); $('dName').textContent = clean(sel.name);
+    showIcon($('dIcon'), sel.icon); $('dName').textContent = clean(sel.name);
     $('dCat').textContent = sel.isSet ? '套裝（' + sel.pieces.length + ' 件）' : (D.tabs.find((t) => t.key === sel.tab) || {}).name || '';
-    $('dCur').src = icon(D.currencyIcon); $('dPrice').textContent = Number(sel.price).toLocaleString() + ' ' + D.currencyName;
-    const st = !sel.onSale ? '暫停販售' : isOwned(sel) ? '已持有' : '';
+    const current = offer(sel);
+    showIcon($('dCur'), D.currencyIcon); $('dPrice').textContent = Number(current.price).toLocaleString() + ' ' + D.currencyName;
+    const st = !sel.onSale ? '暫停販售' : isOwned(sel) ? '已持有' : !current.available ? '無法裝備' : '';
     $('dState').textContent = st;
     const ul = $('dPieces'); ul.textContent = '';
-    if (sel.isSet) for (const p of sel.pieces) ul.appendChild(el('li', null, clean((byId[p] || {}).name) + (owned.has(p) ? '（已持有）' : '')));
-    $('buyBtn').disabled = !S.online || !sel.onSale;
+    if (sel.isSet) for (const p of sel.pieces) {
+      const label = owned.has(p) ? '（已持有）' : !byId[p]?.onSale ? '（暫停販售）' : cannotEquip.has(p) ? '（無法裝備）' : '';
+      ul.appendChild(el('li', null, clean((byId[p] || {}).name) + label));
+    }
+    $('buyBtn').disabled = !S.online || !current.available;
   }
 
   function confirmBuy() {
-    if (!sel) return;
-    $('confirmText').textContent = '要用 ' + Number(sel.price).toLocaleString() + ' 個' + D.currencyName + '交換「' + clean(sel.name) + '」嗎？'
+    if (!sel || !S.online) return;
+    const current = offer(sel);
+    if (!current.available) return;
+    confirmation = current.stamp;
+    $('confirmText').textContent = '要用 ' + Number(current.price).toLocaleString() + ' 個' + D.currencyName + '交換「' + clean(sel.name) + '」嗎？'
       + (sel.isSet ? '\n（已持有的部件不會重複購買）' : '');
     $('confirm').hidden = false;
   }
   async function buy() {
     $('confirm').hidden = true;
-    const body = JSON.stringify({ entry: sel.isSet ? sel.set : sel.item, piece: 0, confirm: true });
+    const expected = confirmation;
+    confirmation = null;
+    if (!sel || !S.online || !expected || offer(sel).stamp !== expected) {
+      toast('商品或持有狀態已變更，請重新確認。', false);
+      return;
+    }
+    const current = offer(sel);
+    const body = JSON.stringify({ entry: sel.isSet ? sel.set : sel.item, piece: 0, confirm: true,
+      expectedTotal: current.price, expectedItems: current.items });
     let r;
     try {
       const res = await fetch(base + 'api/buy', { method: 'POST', credentials: 'omit', cache: 'no-store',
@@ -143,7 +179,7 @@
   async function init() {
     D = await getJSON('data.json');
     for (const i of D.items) byId[i.item] = i;
-    $('curIcon').src = icon(D.currencyIcon);
+    showIcon($('curIcon'), D.currencyIcon);
     tab = D.tabs[0].key;
     for (const id of ['search', 'sort', 'setsView', 'hideOwned']) $(id).addEventListener('input', () => { sel = null; render(); detail(); });
     $('buyBtn').onclick = confirmBuy; $('yesBtn').onclick = buy; $('noBtn').onclick = () => { $('confirm').hidden = true; };

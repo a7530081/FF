@@ -1,5 +1,8 @@
 namespace Reimagined.Runs;
 
+/// <summary>A read-only mailbox view with the store reservations at the same revision.</summary>
+public sealed record MailListing(List<MailLetter> Letters, int[] Mailbox, int[] InDelivery);
+
 /// <summary>
 /// 莫古利信箱 operations (lane adapt-mail, 改編; new file). Persistence: Career.ClientMail (HOOK: one property in State.cs). Every operation is a
 /// receipted store.Mutate like the inventory and store operations; refusals are results, never exceptions. The bag is Career.ClientInventory.
@@ -104,11 +107,18 @@ public sealed partial class RunService
         return MailResult(st, reason is null, reason, logs);
     });
 
+    /// <summary>The host uses one read for both displayed letters and ownership changes after absorption or a partial claim.</summary>
+    public MailListing MailList(Operation operation) => store.Read(state =>
+    {
+        var c = Own(state, operation);
+        return new MailListing(c.ClientMail?.Letters.ToList() ?? [], c.ClientStore?.Mailbox.ToArray() ?? [], StoreInDelivery(c).Order().ToArray());
+    });
+
     /// <summary>Read-only view of the mailbox (host log / chat list; the client list packets are OPEN).</summary>
     public List<MailLetter> MailLetters(Operation operation) => store.Read(state =>
-        state.Careers.TryGetValue(operation.CharacterId, out var c) && c.ClientMail is { } m ? m.Letters.ToList() : new List<MailLetter>());
+        Own(state, operation).ClientMail?.Letters.ToList() ?? []);
 
     /// <summary>Undelivered letters (Pending), read-only.</summary>
     public List<MailLetter> MailPending(Operation operation) => store.Read(state =>
-        state.Careers.TryGetValue(operation.CharacterId, out var c) && c.ClientMail is { } m ? m.Pending.ToList() : new List<MailLetter>());
+        Own(state, operation).ClientMail?.Pending.ToList() ?? []);
 }

@@ -64,7 +64,7 @@ public sealed class StoreCatalog
     {
         if (piece != 0)
         {   // one piece of a set (try-on window sub-entry): it must be a piece of that set
-            if (entryId >= SetIdBase && !(Sets.TryGetValue(entryId, out var owner) && owner.Pieces.Contains(piece))) return [];
+            if (entryId < SetIdBase || !Sets.TryGetValue(entryId, out var owner) || !owner.Pieces.Contains(piece)) return [];
             return Find(piece) is { } p ? [p] : [];
         }
         if (entryId >= SetIdBase)
@@ -187,12 +187,13 @@ public static class StoreCurrency
 
 /// <summary>Results (JSON round-trippable: the save store replays receipts).</summary>
 public sealed record StoreLine(int ItemId, int Quantity, int Price);
+public sealed record StoreQuote(bool Accepted, string? Reason, List<StoreItemDef> Products, int Total, int LogMessage = 0);
 public sealed record StorePurchase(bool Accepted, string? Reason, int EntryId, List<StoreLine> Bought, int Total, int Balance, bool Mailed,
     List<SlotChange> Changed, int LogMessage = 0);
 public sealed record StoreUse(bool Accepted, string? Reason, int ItemId, StoreUnlockDef? Unlock, bool Newly, List<SlotChange> Changed, int LogMessage = 0);
 public sealed record StoreAward(int Quantity, string Rule, int Balance, List<SlotChange> Changed, string? Reason = null);
 public sealed record StoreSnapshot(List<int> Minions, List<int> Orchestrion, List<int> GlassesStyles, List<int> UnlockLinks, List<int> Mounts, List<int> MountOrders,
-    int Balance, List<int> Mailbox, long Earned, long Spent, int[]? CustomizeOverride);
+    int Balance, List<int> Mailbox, long Earned, long Spent, int[]? CustomizeOverride, int[]? InDelivery = null, int[]? CannotEquip = null);
 
 /// <summary>Pure store rules over a ClientInventory copy (atomic: commit only when accepted; changes reported as a before/after diff).</summary>
 public sealed class StoreRules(StoreCatalog catalog, InventoryRules inventory)
@@ -270,15 +271,11 @@ public sealed class StoreRules(StoreCatalog catalog, InventoryRules inventory)
         return null;
     }
 
-    /// <summary>
-    /// Buy an entry with 戰利水晶. A set buys every sold piece the character does not own yet (IC); a single item that is owned or already
-    /// learned is refused. mail = true keeps the bought items in ClientStoreState.Mailbox (delivery by the Moogle mail, claim later);
-    /// false puts them straight into the bag. All or nothing.
-    /// </summary>
-    public StorePurchase Buy(ClientInventory inv, ClientStoreState st, ClientTravelState travel, int entryId, int piece, bool mail, int raceId = 0, int gender = 0, IReadOnlySet<int>? inDelivery = null)
+    /// <summary>The price of the eligible pieces, independent of funds or bag space. Checkout rechecks the same rules inside its mutation.</summary>
+    public StoreQuote Quote(ClientInventory inv, ClientStoreState st, ClientTravelState travel, int entryId, int piece, int raceId = 0, int gender = 0,
+        IReadOnlySet<int>? inDelivery = null)
     {
-        var bal = Balance(inv);
-        StorePurchase No(string why, int log = 0) => new(false, why, entryId, [], 0, bal, mail, [], log);
+        static StoreQuote No(string why, int log) => new(false, why, [], 0, log);
         var products = Resolve(entryId, piece);
         if (products.Count == 0) return No("not-for-sale", LogUnavailable);
         var single = products.Count == 1;
@@ -300,7 +297,29 @@ public sealed class StoreRules(StoreCatalog catalog, InventoryRules inventory)
             if (single) return No(block, block == "already-unlocked" ? LogLearned : LogOwned);
         }
         if (buy.Count == 0) return No("set-already-owned", LogOwned);
-        var total = buy.Sum(p => p.Price);
+        var total = buy.Sum(p => (long)p.Price);
+        if (total > int.MaxValue || buy.Any(p => p.Price <= 0)) return No("price-unavailable", LogUnavailable);
+        return new StoreQuote(true, null, buy, (int)total);
+    }
+
+    /// <summary>
+    /// Buy an entry with 戰利水晶. A set buys every sold piece the character does not own yet (IC); a single item that is owned or already
+    /// learned is refused. mail = true keeps the bought items in ClientStoreState.Mailbox (delivery by the Moogle mail, claim later);
+    /// false puts them straight into the bag. All or nothing.
+    /// </summary>
+    public StorePurchase Buy(ClientInventory inv, ClientStoreState st, ClientTravelState travel, int entryId, int piece, bool mail, int raceId = 0, int gender = 0,
+        IReadOnlySet<int>? inDelivery = null, int? expectedTotal = null, int[]? expectedItems = null)
+    {
+        var bal = Balance(inv);
+        StorePurchase No(string why, int log = 0) => new(false, why, entryId, [], 0, bal, mail, [], log);
+        var quote = Quote(inv, st, travel, entryId, piece, raceId, gender, inDelivery);
+        if (!quote.Accepted) return No(quote.Reason!, quote.LogMessage);
+        var buy = quote.Products;
+        var total = quote.Total;
+        // An optional confirmation binds both the cost and the remaining pieces. Never trust it as a price source.
+        if ((expectedTotal.HasValue && expectedTotal.Value != total) ||
+            (expectedItems is not null && (!expectedTotal.HasValue || !buy.Select(p => p.ItemId).Order().SequenceEqual(expectedItems.Order()))))
+            return No("quote-changed", LogUnavailable);
         if (bal < total) return No("not-enough-currency", LogNotEnough);
         var work = inv.Clone();
         if (!Remove(work, StoreCatalog.Currency, total)) return No("not-enough-currency", LogNotEnough);

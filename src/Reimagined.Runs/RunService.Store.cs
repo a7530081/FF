@@ -30,9 +30,45 @@ public sealed partial class RunService
 
     private StoreSnapshot Snap(Career career, ClientInventory inv)
     {
-        var st = StoreOf(career); var travel = TravelOf(career);
+        var st = career.ClientStore ?? new ClientStoreState(); var travel = career.ClientTravel ?? new ClientTravelState();
         return new StoreSnapshot(st.Minions.ToList(), st.Orchestrion.ToList(), st.GlassesStyles.ToList(), st.UnlockLinks.ToList(), travel.Mounts.ToList(),
-            MountOrders(travel), StoreRules.Balance(inv), st.Mailbox.ToList(), st.CrystalsEarned, st.CrystalsSpent, st.CustomizeOverride?.ToArray());
+            MountOrders(travel), StoreRules.Balance(inv), st.Mailbox.ToList(), st.CrystalsEarned, st.CrystalsSpent, st.CustomizeOverride?.ToArray(),
+            StoreInDelivery(career).Order().ToArray(),
+            storeCatalog?.Items.Values.Where(p => !storeCatalog.CanEquip(p, career.Appearance.RaceId, career.Appearance.Gender))
+                .Select(p => p.ItemId).Order().ToArray());
+    }
+
+    // A mailed purchase is reserved until claimed, including when the reward inbox or the bag is full.
+    private static HashSet<int> StoreInDelivery(Career career)
+    {
+        var mailbox = career.ClientMail;
+        return mailbox?.Pending.Concat(mailbox.Letters)
+            .Where(l => l.Source == "store").SelectMany(l => l.Items)
+            .Where(a => !a.Taken).Select(a => a.ItemId).ToHashSet() ?? [];
+    }
+
+    /// <summary>Refresh the front's mailbox after a purchase or claim without another receipt or save revision.</summary>
+    public StoreSnapshot StoreView(Operation operation) => store.Read(state =>
+    {
+        var career = Own(state, operation);
+        return Snap(career, career.ClientInventory ?? new ClientInventory());
+    });
+
+    /// <summary>Read-only quotation. If inventory migration is needed before the first login, do it only on the detached read copy.</summary>
+    public StoreQuote StoreQuote(Operation operation, int entryId, int piece)
+    {
+        var rules = StoreRulesOf();
+        StoreQuote Price(Career c, ClientInventory inv) => rules.Quote(inv, c.ClientStore ?? new ClientStoreState(),
+            c.ClientTravel ?? new ClientTravelState(), entryId, piece, c.Appearance.RaceId, c.Appearance.Gender, StoreInDelivery(c));
+        // Normal deferred reads clone only the small quotation, never the full progression history.
+        var quote = store.Read(state =>
+        {
+            var c = Own(state, operation);
+            return c.ClientInventory is { } inv ? Price(c, inv) : null;
+        });
+        if (quote is not null) return quote;
+        var migration = store.Read(state => Own(state, operation));
+        return Price(migration, InventoryOf(migration, rules.Inventory, []));
     }
 
     /// <summary>Login data: the unlock lists for PlayerSetup (minions 0x60b, orchestrion 0x9dd, glasses 0x2fd, unlock links 0x363, mounts 0x2cc) and the balance.</summary>
@@ -44,20 +80,21 @@ public sealed partial class RunService
     });
 
     /// <summary>Buy one catalogue entry (item id, FittingShopItemSet id, or one piece of a set) with 戰利水晶. mail: deliver into the store mailbox.</summary>
-    public StorePurchase StoreBuy(Operation operation, int entryId, int piece, bool mail) => store.Mutate(operation,
-        new { kind = "store-buy", operation.CharacterId, entryId, piece, mail }, state =>
+    public StorePurchase StoreBuy(Operation operation, int entryId, int piece, bool mail, int? expectedTotal = null, int[]? expectedItems = null)
+    {
+        // Preserve the original payload hash for chat, fitting and older receipts with no confirmation.
+        object payload = expectedTotal is null && expectedItems is null
+            ? new { kind = "store-buy", operation.CharacterId, entryId, piece, mail }
+            : new { kind = "store-buy", operation.CharacterId, entryId, piece, mail, expectedTotal, expectedItems };
+        return store.Mutate(operation, payload, state =>
         {
             var career = Own(state, operation);
             var rules = StoreRulesOf();
             var inv = InventoryOf(career, rules.Inventory, []);
-            // AbsorbStoreMail moves purchased pieces out of the store queue. Keep them
-            // reserved through delivery and partial claims in this same mutation.
-            var mailbox = career.ClientMail;
-            var inDelivery = mailbox?.Pending.Concat(mailbox.Letters)
-                .Where(l => l.Source == "store").SelectMany(l => l.Items)
-                .Where(a => !a.Taken).Select(a => a.ItemId).ToHashSet();
-            return rules.Buy(inv, StoreOf(career), TravelOf(career), entryId, piece, mail, career.Appearance.RaceId, career.Appearance.Gender, inDelivery);
+            return rules.Buy(inv, StoreOf(career), TravelOf(career), entryId, piece, mail, career.Appearance.RaceId, career.Appearance.Gender,
+                StoreInDelivery(career), expectedTotal, expectedItems);
         });
+    }
 
     /// <summary>Claim the store mailbox into the bag (the Moogle mail claim; also the chat fallback `store mail`).</summary>
     public StorePurchase StoreClaimMail(Operation operation) => store.Mutate(operation, new { kind = "store-claim", operation.CharacterId }, state =>

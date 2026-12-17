@@ -5,7 +5,8 @@
   so the player gets the normal in-game packets (835 inventory, 1946 receipt). No new rules code.
 - Binds 127.0.0.1 only. Every URL carries a random per-session token (/s/<token>/...). The Host header must be 127.0.0.1:<port>.
   Purchases are POST-only and need: Origin http://127.0.0.1:<port>, JSON body, an X-Store-Token header and "confirm": true.
-- Files are served only from store-web-src/ (index.html, app.js, style.css) and store-web/ (data.json, icons/NNNNNN.png). No other path.
+- Static files are limited to store-web-src/ and store-web/. A missing default data.json uses the local rules catalogue
+  projected in memory, without icons or source metadata. Malformed files still fail.
 - No external requests: the page loads nothing but these files (Content-Security-Policy default-src 'self').
 - Entry from the game: the TC WebURL sheet rows are replaced in memory with our loopback URL (weburl_page + the page cave), so the client's own
   web-link entries ShellExecute our page (HOOKS.md 9). Chat fallback: `store web` makes the front open the same loopback URL with the OS
@@ -28,6 +29,7 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 SRC_DIR = HERE / 'store-web-src'
 DATA_DIR = HERE / 'store-web'
+RULES_CATALOGUE = HERE.parents[1] / 'data' / 'original-client' / 'store' / 'catalogue.json'
 INFO = HERE / 'logs' / 'store-web.json'
 SWITCHES = ('OF_STORE_WEB',)
 DEFAULT_PORT = 17480                 # never 17431 / 54994-54996 (other servers); env OF_STORE_WEB_PORT overrides
@@ -167,9 +169,52 @@ def weburl_page(info, exd_dir=None, target=None):
 
 
 # ---------------------------------------------------------------- data, messages, owned marks
+def _local_catalogue(source):
+    """Project the local rules catalogue into the web fields only. No art or source metadata is published."""
+    if source['currency']['item'] != CURRENCY:
+        raise ValueError('unexpected store currency')
+    tabs = {'outfit-piece': ('outfit', '服裝'), 'mount': ('mount', '坐騎'), 'minion': ('minion', '寵物'),
+            'emote': ('emote', '動作'), 'facewear': ('facewear', '面飾'), 'hairstyle': ('hairstyle', '髮型'),
+            'orchestrion': ('orchestrion', '樂譜')}
+    products, sets = {}, {}
+    for row in source['items']:
+        item, price, category = row['item'], row['price'], row['category']
+        if (type(item) is not int or not 0 < item < SET_ID_BASE or item in products or not row['name']
+                or type(price) is not int or price <= 0 or type(row['onSale']) is not bool):
+            raise ValueError('invalid store item')
+        unlock = row.get('unlock') or {}
+        products[item] = dict(item=item, name=row['name'], tab=tabs[category][0], price=price, icon=0, onSale=row['onSale'],
+                              unlock={k: unlock[k] for k in ('kind', 'order', 'row', 'args') if k in unlock} or None)
+    if not products:
+        raise ValueError('empty store catalogue')
+    for row in source['sets']:
+        key = row['set']
+        if type(key) is not int or key < SET_ID_BASE or key in sets or not isinstance(row['name'], str):
+            raise ValueError('invalid store set')
+        # Same join as StoreCatalog.Resolve: only pieces that resolve to a catalogue product.
+        pieces = [p['item'] for p in row['pieces'] if p['item'] in products]
+        sets[key] = dict(set=key, name=row['name'].strip() or f'#{key}', pieces=pieces)
+    present = {p['tab'] for p in products.values()}
+    currency = source['currency']['name']
+    # Local receipt labels only. The optional generated pack has its own log text and icons.
+    logs = {'1946': [dict(kind='item', p=2), ' × ', dict(kind='number', p=3), '（', dict(kind='number', p=1), ' ', currency, '）'],
+            '4523': ['目前無法購買此商品。'], '5282': [currency, '不足。'], '1780': ['背包空間不足。'],
+            '1268': ['已持有此商品。'], '1269': ['已解鎖此商品。']}
+    return dict(items=list(products.values()), sets=list(sets.values()), logText=logs, currencyName=currency, currencyIcon=0,
+                tabs=[dict(key=k, name=n) for k, n in tabs.values() if k in present])
+
+
 class Catalogue:
     def __init__(self, data_dir=DATA_DIR):
-        self.raw = (Path(data_dir) / 'data.json').read_bytes()
+        path = Path(data_dir) / 'data.json'
+        try:
+            self.raw = path.read_bytes()
+        except FileNotFoundError:
+            # A broken pack or a missing explicitly supplied pack must stay visible to the operator.
+            if Path(data_dir) != DATA_DIR:
+                raise
+            local = _local_catalogue(json.loads(RULES_CATALOGUE.read_bytes()))
+            self.raw = json.dumps(local, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
         d = json.loads(self.raw)
         self.d = d
         self.items = {i['item']: i for i in d['items']}
@@ -197,16 +242,18 @@ LIST_KEY = {'minion': 'minions', 'orchestrion': 'orchestrion', 'facewear': 'glas
 def owned_items(cat, store_state, inventory_items):
     """Display only (the rules decide): unlock items by the same keys the bridge keeps (_store_unlocked); outfits by any copy held."""
     st = store_state or {}
-    have = set(inventory_items or ())
+    have = set(inventory_items or ()) | set(st.get('mailbox') or ()) | set(st.get('inDelivery') or ())
     out = []
     for it, i in cat.items.items():
+        # Unused unlock items count, as do purchases awaiting delivery or collection.
+        if it in have:
+            out.append(it)
+            continue
         u = i.get('unlock')
         if u and u.get('kind') in LIST_KEY:
             val = (u.get('args') or [0])[0] if u['kind'] == 'facewear' else u.get('order') if u['kind'] == 'mount' else u.get('row')
             if val is not None and val in (st.get(LIST_KEY[u['kind']]) or []):
                 out.append(it)
-        elif it in have:
-            out.append(it)
     return sorted(out)
 
 
@@ -242,15 +289,20 @@ class BridgeBackend:
         inv = [int(s.get('item', 0)) for s in (b.inv_mirror.slots.values() if getattr(b, 'inv_mirror', None) else [])]
         bal = sum(int(s.get('qty', 0)) for s in (b.inv_mirror.slots.values() if getattr(b, 'inv_mirror', None) else [])
                   if int(s.get('item', 0)) == CURRENCY) if getattr(b, 'inv_mirror', None) else st.get('balance')
-        return dict(store=st, inventory=inv, balance=bal, mailbox=len(st.get('mailbox') or []))
+        return dict(store=st, inventory=inv, balance=bal, mailbox=len(st.get('mailbox') or []) + len(st.get('inDelivery') or []))
 
-    def buy(self, entry, piece, mail, timeout=TIMEOUT):
+    def buy(self, entry, piece, mail, timeout=TIMEOUT, *, expected_total=None, expected_items=None):
         ctx = self.b.inv_alloc.next()
         w = dict(ev=threading.Event(), msg=None)
         with _RES_LOCK:
             _RESULTS[ctx] = w
         try:
-            self.b.link.send(type='store-op', ctx=ctx, op='buy', entry=int(entry), piece=int(piece), via='web', mail=bool(mail))
+            msg = dict(type='store-op', ctx=ctx, op='buy', entry=int(entry), piece=int(piece), via='web', mail=bool(mail))
+            if expected_total is not None:
+                msg['expectedTotal'] = expected_total
+            if expected_items is not None:
+                msg['expectedItems'] = expected_items
+            self.b.link.send(**msg)
             if not w['ev'].wait(timeout):
                 return None
             return w['msg']
@@ -307,12 +359,29 @@ class StoreWeb:
             return dict(online=False, balance=None, owned=[], mailbox=0, mail=self.mail_fallback())
         s = be.state()
         return dict(online=True, balance=s['balance'], owned=owned_items(self.cat, s['store'], s['inventory']), mailbox=s['mailbox'],
-                    mail=self.mail_fallback())
+                    mail=self.mail_fallback(), cannotEquip=(s['store'] or {}).get('cannotEquip') or [])
 
     def api_buy(self, body):
-        entry, piece = int(body.get('entry') or 0), int(body.get('piece') or 0)
         if body.get('confirm') is not True:
             return 400, dict(ok=False, message='confirm required')
+        # Older local callers can send decimal IDs as strings. Do not coerce booleans or fractional values into IDs.
+        def number(value):
+            return int(value) if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 10 else value
+        entry, piece = number(body.get('entry')), number(body.get('piece', 0))
+        if type(entry) is not int or type(piece) is not int or not 0 <= piece < SET_ID_BASE:
+            return 400, dict(ok=False, reason='bad-entry', message='商品編號無效。')
+        quote = {}
+        if 'expectedTotal' in body:
+            total = body['expectedTotal']
+            if type(total) is not int or not 0 < total <= 2147483647:
+                return 400, dict(ok=False, reason='bad-quote', message='確認金額無效。')
+            quote['expected_total'] = total
+        if 'expectedItems' in body:
+            parts = body['expectedItems']
+            if (not quote or not isinstance(parts, list) or not parts
+                    or any(type(p) is not int or not 0 < p < SET_ID_BASE for p in parts)):
+                return 400, dict(ok=False, reason='bad-quote', message='確認品項無效。')
+            quote['expected_items'] = parts
         if entry not in self.cat.items and entry not in self.cat.sets:
             return 200, dict(ok=False, reason='not-for-sale', message=self.cat.render(4523, []))
         be = self.backend_provider()
@@ -321,9 +390,9 @@ class StoreWeb:
         if not self.buy_lock.acquire(blocking=False):
             return 429, dict(ok=False, reason='busy', message=NOTE_BUSY)
         try:
-            m = be.buy(entry, piece, False)
+            m = be.buy(entry, piece, False, **quote)
             if m is not None and not m.get('accepted') and m.get('reason') == 'bag-full' and self.mail_fallback():
-                m = be.buy(entry, piece, True)
+                m = be.buy(entry, piece, True, **quote)
         finally:
             self.buy_lock.release()
         if m is None:
@@ -333,13 +402,17 @@ class StoreWeb:
     def result_message(self, m, entry):
         if m.get('accepted'):
             lines = [self.cat.render(1946, [CURRENCY, int(b.get('price', 0)), int(b['item']), int(b.get('qty') or 1)]) for b in m.get('bought') or []]
-            if m.get('mail'):
+            # The host sends "mailed". Older replay fixtures used "mail".
+            mailed = bool(m.get('mailed', m.get('mail')))
+            if mailed:
                 lines.append(NOTE_MAILED)
             return dict(ok=True, message='\n'.join(lines), bought=[int(b['item']) for b in m.get('bought') or []], balance=m.get('balance'),
-                        mailed=bool(m.get('mail')))
+                        mailed=mailed)
         row = int(m.get('log') or 0)
         item = entry if entry in self.cat.items else 0
         msg = self.cat.render(row, [item]) if row else None
+        if m.get('reason') == 'quote-changed':
+            msg = '商品或價格已變更，請重新確認。'
         return dict(ok=False, reason=m.get('reason'), log=row, message=msg or self.cat.render(4523, []), balance=m.get('balance'))
 
 
@@ -509,13 +582,15 @@ def attach(bridge, log=print):
     global CURRENT
     CURRENT = bridge
     if not bridge.__dict__.get('_store_web_wrapped'):
-        # Every store-result first wakes a waiting web purchase (non-consuming; the normal packets follow). The bridge dispatches rules
+        # Refresh the inventory/ownership mirror before waking a waiting buyer. The bridge dispatches rules
         # messages through getattr(self, 'r_' + type), so an instance attribute wraps it without another edit inside r_store_result.
         orig = bridge.r_store_result
 
         def r_store_result(m, _orig=orig):
-            notify_result(m)
-            return _orig(m)
+            try:
+                return _orig(m)
+            finally:
+                notify_result(m)
         bridge.r_store_result = r_store_result
         bridge._store_web_wrapped = True
     return ensure_started(lambda: BridgeBackend(CURRENT) if CURRENT is not None else None, log)

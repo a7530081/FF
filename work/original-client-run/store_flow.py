@@ -216,14 +216,13 @@ def store_result_steps(m, log=None):
     accepted buy -> one 1946 receipt per item (mailed: the receipt only); quote -> 1440 {currency} and the price as a chat line is the
     front's own log; refusal -> the rules' LogMessage row."""
     out = []
-    if m.get('op') == 'quote':
-        if m.get('accepted'):
-            out.append(log_step(LOG_QUOTE, [CURRENCY]))
-        return out
+    if m.get('op') == 'quote' and m.get('accepted'):
+        return [log_step(LOG_QUOTE, [CURRENCY])]
     if not m.get('accepted'):
         if int(m.get('log') or 0):
             # E21: 1268/1269 take the item ({item} macro); without it the chat showed 「已習得 ，無法再次獲得。」 (MEASURED e21-store-web frame 55)
-            item = int(m.get('entry') or 0) if int(m['log']) in (1268, 1269) and int(m.get('entry') or 0) < 1000000 else 0
+            entry = int(m.get('piece') or m.get('entry') or 0)
+            item = entry if int(m['log']) in (1268, 1269) and 0 < entry < SET_ID_BASE else 0
             out.append(log_step(int(m['log']), [item] if item else ()))
         return out
     for name, op, payload in invf.reply_to_server_change(dict(accepted=True, changed=m.get('changed') or []), log=log):

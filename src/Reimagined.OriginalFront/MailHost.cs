@@ -32,17 +32,22 @@ public sealed class MailHost(RunService runs, Func<string, Operation> op, Action
         items = l.Items.Select(a => new { item = a.ItemId, qty = a.Quantity, hq = a.Hq, taken = a.Taken }).ToArray()
     };
 
-    private object Result(long ctx, string name, MailOutcome r, bool letters = false) => new
+    private object Result(long ctx, string name, MailOutcome r, bool letters = false)
     {
-        type = "mail-result", ctx, op = name, accepted = r.Accepted, reason = r.Reason,
-        logs = r.Logs.Select(x => new { row = x.Row, @params = x.Params }).ToArray(),
-        changed = r.Changed.Select(Slot).ToArray(),
-        taken = r.Taken.Select(t => new { letter = t.LetterId, item = t.ItemId, qty = t.Quantity, hq = t.Hq }).ToArray(),
-        gil = r.GilTaken,
-        status = new { unread = r.Status.Unread, reward = r.Status.Reward, system = r.Status.System, pending = r.Status.Pending,
-            rewardMax = r.Status.RewardMax, systemMax = r.Status.SystemMax },
-        letters = letters ? runs.MailLetters(op("mail-list")).Select(Letter).ToArray() : null
-    };
+        var listing = letters ? runs.MailList(op("mail-list")) : null;
+        return new
+        {
+            type = "mail-result", ctx, op = name, accepted = r.Accepted, reason = r.Reason,
+            logs = r.Logs.Select(x => new { row = x.Row, @params = x.Params }).ToArray(),
+            changed = r.Changed.Select(Slot).ToArray(),
+            taken = r.Taken.Select(t => new { letter = t.LetterId, item = t.ItemId, qty = t.Quantity, hq = t.Hq }).ToArray(),
+            gil = r.GilTaken,
+            status = new { unread = r.Status.Unread, reward = r.Status.Reward, system = r.Status.System, pending = r.Status.Pending,
+                rewardMax = r.Status.RewardMax, systemMax = r.Status.SystemMax },
+            letters = listing?.Letters.Select(Letter).ToArray(),
+            storeDelivery = listing is null ? null : new { mailbox = listing.Mailbox, inDelivery = listing.InDelivery }
+        };
+    }
 
     /// <summary>A refused sync (a passive client 351 request) prints nothing; other refusals print LogMessage 370.</summary>
     private static object Refused(long ctx, string name, string reason) => new
@@ -52,21 +57,40 @@ public sealed class MailHost(RunService runs, Func<string, Operation> op, Action
         changed = Array.Empty<object>(), taken = Array.Empty<object>(), gil = 0L, status = (object?)null, letters = (object?)null
     };
 
+    // Parsed wire numbers are JsonElements. Direct callers can also supply an Int32 JsonValue.
+    private static bool ReadNumber(JsonNode? node, out long number)
+    {
+        number = 0;
+        if (node is not JsonValue value) return false;
+        if (value.TryGetValue(out number)) return true;
+        if (!value.TryGetValue<int>(out var small)) return false;
+        number = small;
+        return true;
+    }
+
     public object Handle(JsonObject m)
     {
-        var ctx = (long?)m["ctx"] ?? 0;
-        var name = (string?)m["op"] ?? "";
-        var id = (long?)m["id"] ?? 0;
+        var ctx = 0L;
+        var name = m["op"] is JsonValue code && code.TryGetValue<string>(out var word) ? word : "";
+        if (m.TryGetPropertyValue("ctx", out var context) && !ReadNumber(context, out ctx))
+            return Refused(0, name, "bad-context");
+        // Only an explicit integer 0 requests a bulk action. Missing or malformed IDs must never mean "all".
+        var id = 0L;
+        if (name is "view" or "take" or "delete" && (!ReadNumber(m["id"], out id) || id < 0 || (name == "view" && id == 0)))
+            return Refused(ctx, name, "bad-letter-id");
         try
         {
             switch (name)
             {
-                // sync never absorbs the store list: an item still in the store list blocks a second purchase (ClientStore.cs "already-owned"),
-                // so it moves only on the 1810 request, which (with take) puts it straight into the bag
+                // Passive sync leaves the queue in place. An explicit request moves the purchases into reward letters,
+                // whose unclaimed attachments still block a duplicate order.
                 case "sync": return Result(ctx, name, runs.MailSync(op("mail-sync"), false, Now()), letters: true);
                 case "request":
                 {
-                    var r = runs.MailRequest(op("mail-request"), absorbStore, (bool?)m["take"] ?? false, Now());
+                    var take = false;
+                    if (m.TryGetPropertyValue("take", out var flag) && (flag is not JsonValue b || !b.TryGetValue(out take)))
+                        return Refused(ctx, name, "bad-take");
+                    var r = runs.MailRequest(op("mail-request"), absorbStore, take, Now());
                     say($"mail: request -> {r.Taken.Count} item(s), {r.GilTaken} gil, pending {r.Status.Pending}");
                     return Result(ctx, name, r, letters: true);
                 }

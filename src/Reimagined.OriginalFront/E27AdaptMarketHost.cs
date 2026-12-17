@@ -78,6 +78,17 @@ public sealed class E27AdaptMarketHost(RunService runs, Func<string, Operation> 
         static ulong Id(JsonNode? n) => ulong.TryParse(n?.ToString(), out var v) ? v : 0;
         try
         {
+            // The listing source includes items with no inventory representation. Do not offer
+            // a quote or transaction history for an item the host cannot deliver.
+            if (name == "board" && (m["item"] is not JsonValue item ||
+                !item.TryGetValue<int>(out var itemId) || runs.FindItem(itemId) is null))
+                return new
+                {
+                    type = "market-result", ctx, op = name, accepted = false, reason = "not-marketable",
+                    log = LogRow(name, "not-marketable", false, 0), logParams = Array.Empty<int>(),
+                    changed = Array.Empty<object>(), board = Array.Empty<object>(), history = Array.Empty<object>(),
+                    lines = Array.Empty<string>()
+                };
             var o = name switch
             {
                 "board" => runs.E27MarketBoard(op("market-board"), (int?)m["item"] ?? 0, t),

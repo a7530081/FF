@@ -148,6 +148,12 @@ def on_result(front, m):
     mirror = getattr(front, 'inv_mirror', None)
     if m.get('accepted') and mirror is not None and m.get('changed'):
         mirror.apply(m.get('changed', []), None)
+    # Even a refused take (e.g. bag full) can move a purchase from the store queue to an unclaimed letter.
+    delivery = m.get('storeDelivery')
+    if isinstance(delivery, dict):
+        state = dict(getattr(front, 'store_state', None) or {})
+        state.update(mailbox=list(delivery.get('mailbox') or ()), inDelivery=list(delivery.get('inDelivery') or ()))
+        front.store_state = state
     steps = result_steps(m, log=front.L)
     for s in steps:
         front.c.ipc(s.name, s.payload, opcode=s.opcode, src=s.src)

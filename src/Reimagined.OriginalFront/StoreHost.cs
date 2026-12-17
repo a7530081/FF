@@ -9,7 +9,8 @@ namespace Reimagined.OriginalFront;
 ///
 ///   front -> rules  {"type":"store-sync"}                                       -> {"type":"store-state", ...}   unlock lists + balance
 ///   front -> rules  {"type":"store-op","ctx":n,"op":"buy","entry":id|"name":TC name,"piece":id,"via":"fitting|chat","mail":bool}
-///   front -> rules  {"type":"store-op","ctx":n,"op":"quote","entry"|"name"}     -> store-result accepted=true, nothing changes (confirm mode)
+///   web orders may supply expectedTotal and expectedItems. A stale confirmation is refused before payment.
+///   front -> rules  {"type":"store-op","ctx":n,"op":"quote","entry"|"name"}     -> eligible pieces and total, or a refusal (read-only)
 ///   front -> rules  {"type":"store-op","ctx":n,"op":"claim"}                    -> store-result (mailbox into the bag)
 ///   front -> rules  {"type":"store-op","ctx":n,"op":"customize","customize":[26 ints]}   (aesthetician, REF-only flow, default off)
 ///                                                                               -> {"type":"store-result","ctx",..}
@@ -40,17 +41,28 @@ public sealed class StoreHost(RunService runs, Func<string, Operation> op, Actio
     private static object State(StoreSnapshot s) => new
     {
         type = "store-state", currency = StoreCatalog.Currency, minions = s.Minions, orchestrion = s.Orchestrion, glassesStyles = s.GlassesStyles,
-        unlockLinks = s.UnlockLinks, mounts = s.Mounts, mountOrders = s.MountOrders, balance = s.Balance, mailbox = s.Mailbox,
-        earned = s.Earned, spent = s.Spent, customize = s.CustomizeOverride
+        unlockLinks = s.UnlockLinks, mounts = s.Mounts, mountOrders = s.MountOrders, balance = s.Balance, mailbox = s.Mailbox, inDelivery = s.InDelivery ?? [],
+        earned = s.Earned, spent = s.Spent, customize = s.CustomizeOverride, cannotEquip = s.CannotEquip ?? []
     };
 
-    /// <summary>store-sync / store-op. Unknown ops are refused results.</summary>
+    /// <summary>store-sync / store-op. Reject malformed fields before invoking a mutation.</summary>
     public object Handle(JsonObject m)
     {
-        var type = (string?)m["type"] ?? "";
+        var name = m["op"] is JsonValue code && code.TryGetValue<string>(out var word) ? word : "";
+        if (m["type"] is not JsonValue tag || !tag.TryGetValue<string>(out var type)) return Refused(0, name, "bad-type", 0);
         if (type == "store-sync") return Sync();
-        var ctx = (long?)m["ctx"] ?? 0;
-        var name = (string?)m["op"] ?? "";
+        if (type != "store-op") return Refused(0, name, "bad-type", 0);
+        var ctx = 0L;
+        if (m.TryGetPropertyValue("ctx", out var context))
+        {
+            if (context is not JsonValue val) return Refused(0, name, "bad-context", 0);
+            if (!val.TryGetValue(out ctx))
+            {
+                if (!val.TryGetValue<int>(out var small)) return Refused(0, name, "bad-context", 0);
+                ctx = small;
+            }
+        }
+        var entry = 0; var piece = 0; var via = "chat";
         try
         {
             switch (name)
@@ -58,68 +70,92 @@ public sealed class StoreHost(RunService runs, Func<string, Operation> op, Actio
                 case "buy":
                 case "quote":
                 {
-                    var entry = Entry(m);
-                    if (entry <= 0) return Refused(ctx, name, "not-for-sale", StoreRules.LogUnavailable, m);
-                    var piece = (int?)m["piece"] ?? 0;
-                    if (name == "quote") return Quote(ctx, entry, piece, m);
-                    var mail = (bool?)m["mail"] ?? false;
-                    var r = runs.StoreBuy(op("store-buy"), entry, piece, mail);
+                    if (m.TryGetPropertyValue("entry", out var product))
+                    {
+                        if (product is not JsonValue id || !id.TryGetValue(out entry) || entry <= 0)
+                            return Refused(ctx, name, "not-for-sale", StoreRules.LogUnavailable);
+                    }
+                    else if (m["name"] is JsonValue label && label.TryGetValue<string>(out var text) &&
+                             runs.StoreCatalogue?.FindByName(text) is { } named) entry = named.ItemId;
+                    else return Refused(ctx, name, "not-for-sale", StoreRules.LogUnavailable);
+                    if (m.TryGetPropertyValue("piece", out var part) && (part is not JsonValue sub || !sub.TryGetValue(out piece) || piece < 0))
+                        return Refused(ctx, name, "bad-piece", StoreRules.LogUnavailable, entry);
+                    if (m.TryGetPropertyValue("via", out var origin))
+                    {
+                        if (origin is not JsonValue channel || !channel.TryGetValue<string>(out var source))
+                            return Refused(ctx, name, "bad-via", StoreRules.LogUnavailable, entry, piece);
+                        via = source;
+                    }
+                    var mail = false;
+                    if (m.TryGetPropertyValue("mail", out var flag) && (flag is not JsonValue b || !b.TryGetValue(out mail)))
+                        return Refused(ctx, name, "bad-mail", StoreRules.LogUnavailable, entry, piece, via);
+                    if (name == "quote") return Quote(ctx, entry, piece, via);
+                    int? expectedTotal = null;
+                    int[]? expectedItems = null;
+                    if (m.TryGetPropertyValue("expectedTotal", out var amount))
+                    {
+                        if (amount is not JsonValue value || !value.TryGetValue<int>(out var price) || price <= 0)
+                            return Refused(ctx, name, "bad-quote", StoreRules.LogUnavailable, entry, piece, via);
+                        expectedTotal = price;
+                    }
+                    if (m.TryGetPropertyValue("expectedItems", out var selection))
+                    {
+                        if (expectedTotal is null || selection is not JsonArray { Count: > 0 } list)
+                            return Refused(ctx, name, "bad-quote", StoreRules.LogUnavailable, entry, piece, via);
+                        expectedItems = list.Select(x => x is JsonValue v && v.TryGetValue<int>(out var item) ? item : 0).ToArray();
+                        if (expectedItems.Any(i => i is <= 0 or >= StoreCatalog.SetIdBase))
+                            return Refused(ctx, name, "bad-quote", StoreRules.LogUnavailable, entry, piece, via);
+                    }
+                    var r = runs.StoreBuy(op("store-buy"), entry, piece, mail, expectedTotal, expectedItems);
                     say(r.Accepted ? $"store: bought {string.Join(",", r.Bought.Select(b => b.ItemId))} for {r.Total} (balance {r.Balance}{(mail ? ", mailed" : "")})"
                                    : $"store: buy {entry}/{piece} refused: {r.Reason}");
-                    return Purchase(ctx, name, (string?)m["via"] ?? "chat", r);
+                    return Purchase(ctx, name, via, r);
                 }
                 case "claim":
                     return Purchase(ctx, name, "mail", runs.StoreClaimMail(op("store-claim")));
                 case "customize":
                 {
-                    var arr = (m["customize"] as JsonArray)?.Select(x => (int?)x ?? -1).ToArray() ?? [];
+                    if (m["customize"] is not JsonArray { Count: 26 } fields) return Refused(ctx, name, "bad-customize", 0);
+                    var arr = fields.Select(x => x is JsonValue value && value.TryGetValue<int>(out var n) ? n : -1).ToArray();
+                    if (arr.Any(x => x is < 0 or > 255)) return Refused(ctx, name, "bad-customize", 0);
                     var s = runs.StoreSetCustomize(op("store-customize"), arr);
                     return new { type = "store-result", ctx, op = name, accepted = true, reason = (string?)null, state = State(s) };
                 }
                 default:
-                    return Refused(ctx, name, "unknown-op", 0, m);
+                    return Refused(ctx, name, "unknown-op", 0);
             }
         }
         catch (RuleException e)
         {
             say($"store: {name} failed: {e.Code}");
-            return Refused(ctx, name, e.Code, 0, m);
+            return Refused(ctx, name, e.Code, 0, entry, piece, via);
         }
     }
 
-    /// <summary>entry id, or the TC name (verbatim, the owner's chat text) of a sold item.</summary>
-    private int Entry(JsonObject m)
+    private object Quote(long ctx, int entry, int piece, string via)
     {
-        if ((int?)m["entry"] is { } id and > 0) return id;
-        if ((string?)m["name"] is { Length: > 0 } n && runs.StoreCatalogue?.FindByName(n) is { } p) return p.ItemId;
-        return 0;
-    }
-
-    private object Quote(long ctx, int entry, int piece, JsonObject m)
-    {
-        var cat = runs.StoreCatalogue;
-        if (cat is null) return Refused(ctx, "quote", "store-unavailable", 0, m);
-        var products = cat.Resolve(entry, piece);
-        if (products.Count == 0) return Refused(ctx, "quote", "not-for-sale", StoreRules.LogUnavailable, m);
+        var quote = runs.StoreQuote(op("store-quote"), entry, piece);
+        if (!quote.Accepted) return Refused(ctx, "quote", quote.Reason!, quote.LogMessage, entry, piece, via);
         return new
         {
-            type = "store-result", ctx, op = "quote", accepted = true, reason = (string?)null, entry, piece, via = (string?)m["via"] ?? "chat",
-            bought = products.Select(p => new { item = p.ItemId, qty = 1, price = p.Price, name = p.Name, category = p.Category, onSale = p.OnSale, held = p.Held }).ToArray(),
-            total = products.Sum(p => p.Price), changed = Array.Empty<object>()
+            type = "store-result", ctx, op = "quote", accepted = true, reason = (string?)null, entry, piece, via,
+            bought = quote.Products.Select(p => new { item = p.ItemId, qty = 1, price = p.Price, name = p.Name, category = p.Category, onSale = p.OnSale, held = p.Held }).ToArray(),
+            total = quote.Total, changed = Array.Empty<object>()
         };
     }
 
-    private static object Refused(long ctx, string name, string why, int log, JsonObject m) => new
+    private static object Refused(long ctx, string name, string why, int log, int entry = 0, int piece = 0, string via = "chat") => new
     {
-        type = "store-result", ctx, op = name, accepted = false, reason = why, log, entry = (int?)m["entry"] ?? 0, piece = (int?)m["piece"] ?? 0,
-        via = (string?)m["via"] ?? "chat", bought = Array.Empty<object>(), total = 0, balance = -1, mailed = false, changed = Array.Empty<object>()
+        type = "store-result", ctx, op = name, accepted = false, reason = why, log, entry, piece, via,
+        bought = Array.Empty<object>(), total = 0, balance = -1, mailed = false, changed = Array.Empty<object>()
     };
 
-    private static object Purchase(long ctx, string name, string via, StorePurchase r) => new
+    private object Purchase(long ctx, string name, string via, StorePurchase r) => new
     {
         type = "store-result", ctx, op = name, accepted = r.Accepted, reason = r.Reason, log = r.LogMessage, entry = r.EntryId, via,
         bought = r.Bought.Select(b => new { item = b.ItemId, qty = b.Quantity, price = b.Price }).ToArray(), total = r.Total, balance = r.Balance,
-        mailed = r.Mailed, currency = StoreCatalog.Currency, changed = r.Changed.Select(Slot).ToArray()
+        mailed = r.Mailed, currency = StoreCatalog.Currency, changed = r.Changed.Select(Slot).ToArray(),
+        state = r.Accepted && r.Mailed ? State(runs.StoreView(op("store-view"))) : null
     };
 
     /// <summary>
