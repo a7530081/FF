@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);E27_ADAPT_MARKET</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Runs>../../../../src/Reimagined.Runs</Runs>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Build the actual Runs sources with a test-only pair of qualification hooks. -->
+    <Compile Include="$(Runs)/*.cs" Exclude="$(Runs)/RunService.Quests.cs" />
+    <Compile Include="$(BoundaryHook)" />
+    <Compile Include="Checks.cs" />
+  </ItemGroup>
+</Project>
