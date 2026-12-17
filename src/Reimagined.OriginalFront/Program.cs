@@ -5030,10 +5030,10 @@ public static class SelfTest
         Check(!wardCatalog.Maps.ContainsKey(339),"Mist not registered in default catalog");
         Check(wardCatalog.RegisterMistFerry() && wardCatalog.RegisterMistFerry() &&
             wardCatalog.Maps.TryGetValue(339,out var mistMap) && mistMap.Pops.ContainsKey(4664433) &&
-            !mistMap.Pops.ContainsKey(4323020) && mistMap.Exits.Count==2 &&
+            mistMap.Pops.ContainsKey(4323020) && mistMap.Pops.Count==2 && mistMap.Exits.Count==2 &&
             mistMap.Exits.All(e=>e.DestinationTerritoryId==135 && e.DestinationPopId==4374794) &&
             E27.HousingHost.Served(wardCatalog)(339,mistMap.Pops[4664433].Position),
-            "Mist real ferry, two grounded returns to 135, no reverse field transfer");
+            "Mist real ferry, independent foot entrance and two grounded returns to 135");
         E27.HousingChecks.Run(Check);   // E27 wire-housing (E27/HousingHost.cs): sets and restores OF_HOUSING itself
         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
         var teleportFailures = E27.TeleportWire.SelfCheck(TravelCatalog.Load(Path.Combine(a.ProjectRoot, "data/original-client/travel")));

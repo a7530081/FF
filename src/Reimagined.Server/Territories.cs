@@ -367,13 +367,13 @@ public sealed class TerritoryCatalog
 
     /// <summary>Opt-in Mist ferry with both exits grounded before the town is published.</summary>
     // Mist shares s1h1 with test territory 136. Never change the global index or register 136.
-    // Only expose the ferry PopRange. FieldWorld.ExitAction must not turn 135's exit
-    // 4387469 (PopRange 4323020) into an unchecked transfer around the ferry quest.
+    // The walking entrance is independent of the ferry quest. Only expose its PopRange
+    // when the exact paired exit exists and arrival cannot cause an immediate return.
     public bool RegisterMistFerry()
     {
         const string bg = "s1h1";
         if (maps.TryGetValue(339, out var existing))
-            return existing.Kind=="mist-ferry" && existing.BgName==bg && existing.Pops.Count==1 && existing.Pops.ContainsKey(4664433);
+            return existing.Kind=="mist-ferry" && existing.BgName==bg && existing.Pops.ContainsKey(4664433) && existing.Pops.Keys.All(id=>id is 4664433 or 4323020);
         if (fieldMaps.ContainsKey(339) || !fieldMaps.TryGetValue(135, out var coast) ||
             coast.BgName!="s1f2" || !coast.Pops.TryGetValue(4374794, out var back)) return false;
         var root=Path.Combine(ProjectRoot,"state/conversion-cache/territories",bg);
@@ -393,8 +393,19 @@ public sealed class TerritoryCatalog
                 FieldTerritory.Stand(coast.Collision,back.Position) is null ||
                 FieldTerritory.Stand(town.Collision,ferry.Position) is not { } landing ||
                 !(Vector3.Distance(landing,ferry.Position)<1f)) return false;
+            var arrivals=new Dictionary<long,TerritoryPop>{{4664433,ferry}};
+            var entrances=coast.Exits.Where(e=>e.DestinationTerritoryId==339 && e.DestinationPopId==4323020).ToArray();
+            if (entrances is [{InstanceId:4387469,ReturnPopId:4374794}] &&
+                town.Pops.TryGetValue(4323020,out var walk) &&
+                Vector3.Distance(walk.Position,new Vector3(-9.994401f,50.25964f,-139.7558f))<0.01f &&
+                FieldTerritory.Stand(town.Collision,walk.Position) is {} arrival &&
+                Vector3.Distance(arrival,walk.Position)<1f &&
+                !town.Exits.Any(e=>e.Contains(arrival+Vector3.UnitY*0.9f)) &&
+                FieldTerritory.Stand(coast.Collision,back.Position) is {} returned &&
+                !entrances[0].Contains(returned+Vector3.UnitY*0.9f))
+                arrivals.Add(4323020,walk);
             maps.Add(339,new TerritoryMap { TerritoryId=339,BgPath=town.BgPath,BgName=bg,
-                CollisionSource=source,Exits=town.Exits,Pops=new Dictionary<long,TerritoryPop>{{4664433,ferry}},
+                CollisionSource=source,Exits=town.Exits,Pops=arrivals,
                 Kind=town.Kind,PlaceName=town.PlaceName });
             return true;
         }
