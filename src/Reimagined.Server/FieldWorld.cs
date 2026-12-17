@@ -1204,6 +1204,14 @@ public sealed partial class FieldWorlds
                         StrandRecoveries++;
                         continue;
                     }
+                    // A small formation correction must not interrupt a companion's own cast.
+                    // Keep recovery above this guard so an unreachable spot cannot hold the group.
+                    if (OriginalCastMovement && !stranded && w.IsCasting(companion.Id))
+                    {
+                        w.SetMoveInput(companion.Id, 0, 0);
+                        FormationCastHolds++;
+                        continue;
+                    }
                     var spot = FormationPoint(s, companion, at, foe.At);
                     var gap = Planar(at, spot);
                     if (gap > 0.6f)
@@ -1250,6 +1258,7 @@ public sealed partial class FieldWorlds
     /// own walk (SetMoveInput, same speed and collision as before); the combat autopilot is not used for these companions.
     /// Off by default; only Reimagined.OriginalFront turns it on.
     /// </summary>
+    public long FormationCastHolds { get; private set; }
     internal bool CompanionFormation { get; set; }
     public const float StrandHeight = 4f, StrandPlanar = 35f; public const double StrandSeconds = 1.5;
     public int StrandRecoveries { get; private set; }
