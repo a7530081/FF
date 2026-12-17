@@ -1,0 +1,189 @@
+using static Reimagined.Runs.CastrumPhaseRules;
+
+namespace Reimagined.Runs;
+
+/// <summary>
+/// Offline, single-writer adapter for the existing 5060 trial only. Inputs must be
+/// obtained from the server simulator, never from a client, scene result or CFC.
+/// No encounter is registered and no actor IDs, timings or live HP are inferred.
+/// </summary>
+public sealed class BattleStageReceipt
+{
+    public readonly record struct Actor(uint Entity, uint Generation);
+    public sealed record Actors(Actor Director, Actor Boss, Actor A, Actor B, Actor C, Actor D)
+    {
+        internal bool Distinct()
+        {
+            Actor[] all = [Director, Boss, A, B, C, D];
+            return all.All(a => a.Entity != 0 && a.Generation != 0) &&
+                all.DistinctBy(a => a.Entity).Count() == all.Length;
+        }
+
+        internal Slot At(Actor actor) => actor == A ? Slot.CenturionA : actor == B ? Slot.CenturionB :
+            actor == C ? Slot.CenturionC : actor == D ? Slot.Tribune : Slot.None;
+    }
+
+    // The simulator owns exactly one ticket per encounter. Starting another
+    // collector on the same ticket, including after a failure, is forbidden.
+    public sealed class Ticket(int from, int marker, int placement, Actors actors)
+    {
+        int claimed;
+        public Guid Id { get; } = Guid.NewGuid();
+        internal Actors Roster { get; } = actors;
+        internal bool Valid => from == 140 && marker == 2002252 && placement == 4301817 && Roster?.Distinct() == true;
+        internal bool Claim() => Interlocked.CompareExchange(ref claimed, 1, 0) == 0;
+    }
+
+    public sealed record Snapshot(Ticket Ticket, string Owner, string Character, int Arena, int Content, bool? Alive);
+    public enum Kind { Unknown, Health, TransitionStarted, TransitionConfirmed, EndConfirmed, Death, Timeout, Abandon }
+    public sealed record Fact(Guid TicketId, long Serial, Actor Sender, Kind Kind, int Before = 0, int After = 0);
+    public enum Status { Rejected, Accepted, Duplicate, Failed, Ready }
+
+    readonly object sync = new();
+    readonly RunService service;
+    readonly Func<Snapshot?> inspect;
+    readonly Snapshot original;
+    readonly long revision;
+    readonly Operation op;
+    readonly CastrumPhaseRules phases;
+    readonly List<Observation> trace = [];
+    Fact? last;
+    bool closed;
+
+    BattleStageReceipt(RunService service, Func<Snapshot?> inspect, Snapshot snapshot, long revision, Operation op)
+    {
+        this.service = service;
+        this.inspect = inspect;
+        this.original = snapshot;
+        this.revision = revision;
+        this.op = op;
+        phases = new(op.Id, 100); // Same normalized units as ReplayCastrum5060.
+    }
+
+    // The marker has an explicit negative branch before its positive branch
+    // in the local IsAcceptEvent hook. A missing counter means zero in QuestProgress.
+    public static bool CanEngage5060(QuestProgress? progress) =>
+        progress is { Seq: 3, Counters: { } counters } && counters.GetValueOrDefault("UI8AL") == 0;
+
+    public static BattleStageReceipt? Begin5060(RunService? service, Func<Snapshot?>? inspect, bool enabled = false)
+    {
+        if (!enabled || service is null || inspect?.Invoke() is not
+            { Ticket: { Valid: true }, Arena: 1049, Content: 5060, Alive: true } s ||
+            string.IsNullOrWhiteSpace(s.Owner) || string.IsNullOrWhiteSpace(s.Character)) return null;
+        var op = new Operation("stage-5060-" + s.Ticket.Id.ToString("N"), s.Owner, s.Character);
+        var revision = service.Revision5060(op);
+        return revision < 0 || !s.Ticket.Claim() ? null : new(service, inspect, s, revision, op);
+    }
+
+    Status Fail()
+    {
+        closed = true;
+        return Status.Failed;
+    }
+
+    public Status Observe(Fact? fact)
+    {
+        lock (sync)
+        {
+            if (closed) return Status.Rejected;
+            if (inspect() != original) return Fail();
+            if (fact is null) return Fail();
+            if (fact.TicketId != original.Ticket.Id) return Status.Rejected;
+            if (fact == last) return Status.Duplicate;
+            // A conflicting duplicate, missing fact or malformed current-ticket
+            // record invalidates the entire attempt, never just that record.
+            if (fact.Serial != trace.Count + 1L || phases.Phase == Stage.Cleared) return Fail();
+            var actors = original.Ticket.Roster;
+            var add = Slot.None;
+            var damage = 0;
+            Signal signal;
+            if (fact.Kind == Kind.Health)
+            {
+                if (fact.Before <= 0 || fact.After < 0 || fact.Before <= fact.After) return Fail();
+                if (fact.Sender == actors.Boss)
+                {
+                    if (fact.Before != phases.Hp || (phases.Phase == Stage.Empowered && fact.After == 0)) return Fail();
+                    damage = fact.Before - fact.After;
+                    switch (phases.Phase)
+                    {
+                        case Stage.Opening: signal = Signal.OpeningHit; break;
+                        case Stage.Empowered: signal = Signal.EmpoweredHit; break;
+                        case Stage.Bound: signal = Signal.BoundHit; break;
+                        default: return Fail();
+                    }
+                }
+                else
+                {
+                    // Only actual positive-to-zero add deaths enter the ledger.
+                    add = actors.At(fact.Sender);
+                    if (add == Slot.None || fact.After != 0) return Fail();
+                    signal = Signal.AddDown;
+                }
+            }
+            else
+            {
+                if (fact.Sender != actors.Director || fact.Before != 0 || fact.After != 0) return Fail();
+                switch (fact.Kind)
+                {
+                    case Kind.TransitionStarted: signal = Signal.TransitionStarted; break;
+                    case Kind.TransitionConfirmed: signal = Signal.TransitionConfirmed; break;
+                    case Kind.EndConfirmed: signal = Signal.EndConfirmed; break;
+                    case Kind.Death: signal = Signal.Death; break;
+                    case Kind.Timeout: signal = Signal.Timeout; break;
+                    case Kind.Abandon: signal = Signal.Abandon; break;
+                    default: return Fail();
+                }
+            }
+
+            var result = phases.Apply(op.Id, original.Content, fact.Serial, signal, damage, add);
+            if (result is Outcome.Rejected or Outcome.Lost) return Fail();
+            trace.Add(new(op.Id, original.Content, fact.Serial, signal, damage, add));
+            last = fact;
+            return result == Outcome.Won ? Status.Ready : Status.Accepted;
+        }
+    }
+
+    // Consume once. No separate reward/quest bypass. The existing replay
+    // rechecks all phases and the active quest inside its own transaction.
+    // The extra revision guard is deliberately strict for isolated single-writer
+    // tests. Live multi-writer use requires an atomic encounter generation.
+    public QuestOutcome? Replay()
+    {
+        lock (sync)
+        {
+            if (closed) return null;
+            if (inspect() != original || service.Revision5060(op) != revision)
+            {
+                closed = true;
+                return null;
+            }
+            if (phases.Phase != Stage.Cleared) return null;
+            closed = true;
+            return service.ReplayCastrum5060(op, trace);
+        }
+    }
+}
+
+public sealed partial class RunService
+{
+    internal long Revision5060(Operation op)
+    {
+        if (questRules?.Catalog.Find(70057) is not
+            { IsTrial: true, Level: 49, Previous: [66058], QuestBattleIds: [5060], InstanceCfcIds: [],
+              IssuerNpc: 1006690, ReceiverNpc: 1006578, IssuerTerritory: 212, ReceiverTerritory: 140 } q ||
+            !q.Steps.Select(s => s.Seq).SequenceEqual([0, 1, 2, 3, 4, 255]) ||
+            q.Step(0) is not { Type: "accept", TargetNpcs: [1006690] } ||
+            q.Step(1) is not { Type: "talk", TargetNpcs: [1006578] } ||
+            q.Step(2) is not { Type: "talk", TargetNpcs: [1006633] } ||
+            q.Step(3) is not { Type: "quest-battle", QuestBattleId: 5060, TargetEobjs: [2002252] } entry ||
+            !entry.TargetEobjPlacements.SetEquals([(2002252, 4301817)]) ||
+            q.Step(4) is not { Type: "enter-area", ArrivalTerritory: 140 } ||
+            q.Step(255) is not { Type: "report", TargetNpcs: [1006578] }) return -1;
+
+        return store.Read(state =>
+            state.Careers.TryGetValue(op.CharacterId, out var c) && c.OwnerId == op.OwnerId &&
+            c.ActiveRunId is null && Level(c, c.SelectedJobId) >= q.Level &&
+            c.ClientQuests is { } log && log.Completed.Contains(66058) && !log.Completed.Contains(q.Id) &&
+            log.Active.TryGetValue(q.Id, out var p) && BattleStageReceipt.CanEngage5060(p) ? state.Revision : -1L);
+    }
+}
