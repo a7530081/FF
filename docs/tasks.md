@@ -1,5 +1,12 @@
 # V3.1 task graph and acceptance
 
+## 2026-12-17 · Current local integration
+
+- [x] Match the 7 release files, five loaded modules, 47 service scenarios, 40 duty inputs and the [extended dependency index](../work/codex/integration/verification.json).
+- [x] Exercise conditional 67121 and 67128 objectives including duplicate, cross-character and failed settlement paths. Verify the 135 to 339 walk and ferry independently.
+- [ ] Close the 66347 contest result and the missing 67120, 67126 and 66750 transitions before claiming continuous progress. Check the two missing 5.x scene transitions.
+- [ ] Keep [client observations](../work/codex/takeover3/live-batch-next.md) separate from offline coverage. See the [remaining systems](../work/codex/integration/system-matrix/README.md).
+
 **原版用戶端 E24（2026-12-08）**：通用任務機制（資料驅動產生器 IC-QGEN-1、playable.json 32 → 123 條、覆蓋表 work/e24/quest-coverage.tsv、技能鎖過渡規則改用可達性）、沙斯塔夏副本戰鬥世界（規則端）、傷害資料修正（IC-GEAR-2、JobMod、DET 140、坦克斜率 56）、裝備稽核（種族／性別／大國防聯軍限制、HQ 與特殊加成分開、每格上限、耐久 0 不計、隊友穿推薦裝外觀、治療職攻擊魔法威力＝MND）、任務 interact 規則操作。待擁有者點擊：work/e24/click-session.md（N 節為新項）。詳見 docs/original-client-play.md「## E24」。
 
 **E24 協調者總佇列 A–I（2026-12-08，擁有者：下次測試前做完更多，含怪物技能）狀態**：

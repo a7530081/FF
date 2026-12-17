@@ -1,5 +1,7 @@
 # 第二版主機
 
+可查閱[整合結果與重驗](../integration/README.md)和[核對摘要](../integration/verification.json)。建置程式只會放入新版候選。外部輸入與原測試報告亦須核對，既有啟動路徑不會自動切換。
+
 在遊戲目錄的 codex 根目錄執行。預設只做本機建置與無監聽測試。加上 --publish 才會將通過檢查的版本放到相鄰的 server/releases。套件目錄名稱取自內容雜湊，不覆寫既有版本。
 
 ```powershell

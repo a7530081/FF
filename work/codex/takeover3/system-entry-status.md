@@ -1,5 +1,7 @@
 # 玩家系統接入與驗收 · 2026-12-17
 
+[最新分項清單](../integration/system-matrix/README.md)逐列區分 16 項部分操作、24 項預檢、5 項規則和 2 項歷史活動。請配合[同一候選核對](../integration/README.md)查閱。住宅的[步行](../integration/mist-landing/README.md)與[渡輪](../integration/mist-gate/README.md)已分別驗證，沒有把完成 66750 當成購地授權。
+
 以下按原版客戶端入口與實際操作分類。每一列都要另查目前啟動方式有沒有開啟，離線通過不代表玩家能完成整個流程。玩家只需看 [集中實測](live-batch-next.md)。
 
 |系統|目前證據|仍要處理|
