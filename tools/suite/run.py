@@ -74,8 +74,8 @@ LANES = [  # name, tmp env var, tmp path marker the check insists on, takes <roo
 ]
 
 
-def bin_dll(project):
-    return os.path.join(ART, 'bin', project, 'release', project + '.dll')
+def bin_dll(project, artifacts=ART):
+    return os.path.join(artifacts, 'bin', project, 'release', project + '.dll')
 
 
 def project_of(dll):
@@ -503,9 +503,9 @@ def write_sln(projects, path):
             f.write(text)
 
 
-def build_command(sln):
+def build_command(sln, artifacts=ART):
     # The generated solution lists only test roots. Keep unlisted ProjectReferences on Release too.
-    return [DOTNET, 'build', sln, '-c', 'Release', '--artifacts-path', ART, '-nologo', '-v:minimal', '-clp:ErrorsOnly;Summary',
+    return [DOTNET, 'build', sln, '-c', 'Release', '--artifacts-path', artifacts, '-nologo', '-v:minimal', '-clp:ErrorsOnly;Summary',
             '-p:ShouldUnsetParentConfigurationAndPlatform=false', '--disable-build-servers', '-p:UseSharedCompilation=false']
 
 
@@ -521,16 +521,20 @@ def build(selected, rundir, args):
     chosen = {n: projects[n] for n in needed}
     if not chosen:
         return dict(status='skip', seconds=0.0, projects=[], missing=missing)
-    os.makedirs(ART, exist_ok=True)
-    sln = os.path.join(ART, 'suite-%s.sln' % hashlib.sha1('|'.join(sorted(chosen)).encode()).hexdigest()[:10])
+    artifacts = artifact_root(args, rundir)
+    os.makedirs(artifacts, exist_ok=not args.isolated)
+    sln = os.path.join(artifacts, 'suite-%s.sln' % hashlib.sha1('|'.join(sorted(chosen)).encode()).hexdigest()[:10])
     write_sln(chosen, sln)
-    argv = build_command(sln)
+    argv = build_command(sln, artifacts)
     if args.tier == 'server-build':
         argv.extend(['--source', os.path.join(ENGINE, 'nuget'), '-p:NuGetAudit=false'])
+        if args.isolated:
+            # Generated sources and their debug metadata otherwise include the per-run path.
+            argv.append('-p:PathMap=' + artifacts + '=' + ART)
     # measured on this machine (work/e27/suite/README.md): -m (all cores) measured ~18 s cold and for an immediate repeat (first build after a test run not measured, assumed similar); -m:1 is 3-5 s only for
     # an immediate repeat and 33-41 s for a cold build or the first build after a test run. -m is not needed off for correctness
     # (MSBuild coordinates the shared ProjectReferences of one solution). --build-m 1 forces the serial node.
-    warm = all(os.path.isfile(bin_dll(n)) for n in chosen)
+    warm = all(os.path.isfile(bin_dll(n, artifacts)) for n in chosen)
     m = args.build_m or ''
     argv.append('-m:%s' % m if m else '-m')
     log = os.path.join(rundir, 'logs', 'build.log')
@@ -543,7 +547,7 @@ def build(selected, rundir, args):
     text = open(log, encoding='utf-8', errors='replace').read()
     errors = [l.strip() for l in text.splitlines() if re.search(r'\berror\b', l, re.I) and 'warn' not in l.lower()]
     return dict(status='pass' if rc == 0 else 'build-fail', seconds=round(secs, 1), exit=rc, projects=sorted(chosen), missing=missing,
-                errors=errors[:12], msbuild_m=m or 'all', warm=warm, log=os.path.relpath(log, ROOT), sln=os.path.relpath(sln, ROOT))
+                errors=errors[:12], msbuild_m=m or 'all', warm=warm, isolated=args.isolated, log=os.path.relpath(log, ROOT), sln=os.path.relpath(sln, ROOT))
 
 
 # --------------------------------------------------------------------------------------------------------------------------- stale guard
@@ -711,7 +715,8 @@ def execute(s, rundir):
     if s.tier == 'server-build':
         start = time.monotonic()
         try:
-            rec['sha256'], errors = server_inventory(s.needs_dll)
+            rec['verify_cache'] = s.verify_cache
+            rec['sha256'], errors = server_inventory(s.needs_dll, s.verify_cache)
         except (OSError, ValueError) as exc:
             errors = [str(exc)]
         rec.update(status='fail' if errors else 'pass', seconds=round(time.monotonic() - start, 2))
@@ -963,30 +968,89 @@ def legacy(args, rundir):
 SERVER_MODULES = ('OriginalFront', 'Server', 'Runs', 'Combat', 'Geometry', 'Domain')
 
 
-def server_build():
-    dlls = [bin_dll('Reimagined.' + name) for name in SERVER_MODULES]
-    return Suite('ServerArtifacts', 'server-build', [], needs_dll=dlls,
+def artifact_root(args, rundir):
+    return os.path.join(rundir, 'tmp', 'artifacts') if args.isolated else ART
+
+
+def server_build(artifacts=ART, verify_cache=False):
+    dlls = [bin_dll('Reimagined.' + name, artifacts) for name in SERVER_MODULES]
+    suite = Suite('ServerArtifacts', 'server-build', [], needs_dll=dlls,
                  protects='Release assembly inventory and host dependency copies (no server launch)')
+    suite.verify_cache = verify_cache
+    return suite
 
 
-def server_inventory(dlls):
+def host_metadata(deps, config):
+    """Compare the published host graph with direct references in the projects."""
+    errors = []
+    projects = all_csproj()
+    host = 'Reimagined.OriginalFront'
+    options = config['runtimeOptions']
+    framework = ET.parse(projects[host]).findtext('.//TargetFramework')
+    target = deps['runtimeTarget']['name']
+    if options['tfm'] != framework or target != '.NETCoreApp,Version=v' + framework.removeprefix('net'):
+        errors.append('Host target framework mismatch')
+    runtimes = {item['name']: item['version'] for item in options['frameworks']}
+    for name in ('Microsoft.NETCore.App', 'Microsoft.AspNetCore.App'):
+        version = runtimes.get(name, '')
+        if not re.fullmatch(r'\d+\.\d+\.\d+', version) or version.rsplit('.', 1)[0] != framework[3:]:
+            errors.append('Wrong framework version: ' + name)
+            continue
+        folder = os.path.join(os.path.dirname(DOTNET), 'shared', name)
+        if not any(v.startswith(framework[3:] + '.') and v.split('.')[-1].isdigit() and
+                   int(v.split('.')[-1]) >= int(version.split('.')[-1]) and
+                   os.path.isfile(os.path.join(folder, v, name + '.deps.json'))
+                   for v in os.listdir(folder)):
+            errors.append('Missing local runtime: ' + name + ' ' + version)
+    entries = deps['targets'][target]
+    todo = [host]
+    seen = set()
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        keys = [k for k in entries if k.partition('/')[0] == name]
+        if len(keys) != 1 or deps['libraries'][keys[0]]['type'] != 'project':
+            errors.append('Invalid host project: ' + name)
+            continue
+        node = entries[keys[0]]
+        if name + '.dll' not in node['runtime']:
+            errors.append('Missing runtime DLL: ' + name)
+        refs = {os.path.splitext(os.path.basename(item.attrib['Include']))[0]
+                for item in ET.parse(projects[name]).iter('ProjectReference')}
+        declared = node.get('dependencies', {})
+        if {n for n in declared if n.startswith('Reimagined.')} != refs:
+            errors.append('Project graph mismatch: ' + name)
+        for ref in refs:
+            if ref + '/' + declared.get(ref, '') not in entries:
+                errors.append('Missing dependency version: ' + name + ' -> ' + ref)
+        todo.extend(refs)
+    return errors
+
+
+def server_inventory(dlls, verify_cache=False):
     front = os.path.dirname(dlls[0])
     hashes, errors = {}, []
     for path in dlls:
         name = os.path.basename(path)
         with open(path, 'rb') as src:
             hashes[name] = hashlib.sha256(src.read()).hexdigest()
+        if verify_cache:
+            with open(bin_dll(os.path.splitext(name)[0]), 'rb') as cached:
+                if hashlib.sha256(cached.read()).hexdigest() != hashes[name]:
+                    errors.append('Cached DLL differs: ' + name)
         if name not in ('Reimagined.Domain.dll', 'Reimagined.OriginalFront.dll'):
             with open(os.path.join(front, name), 'rb') as copied:
                 if hashlib.sha256(copied.read()).hexdigest() != hashes[name]:
                     errors.append('Host copy differs: ' + name)
-    for suffix in ('.deps.json', '.runtimeconfig.json'):
-        path = os.path.splitext(dlls[0])[0] + suffix
-        with open(path, encoding='utf-8-sig') as src:
-            meta = json.load(src)
-            key = 'targets' if suffix == '.deps.json' else 'runtimeOptions'
-            if not isinstance(meta, dict) or not isinstance(meta.get(key), dict) or not meta[key]:
-                errors.append('Invalid metadata: ' + path)
+    stem = os.path.splitext(dlls[0])[0]
+    with open(stem + '.deps.json', encoding='utf-8-sig') as deps, \
+            open(stem + '.runtimeconfig.json', encoding='utf-8-sig') as config:
+        try:
+            errors.extend(host_metadata(json.load(deps), json.load(config)))
+        except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            errors.append('Invalid host metadata: ' + str(exc))
     return hashes, errors
 
 
@@ -1016,6 +1080,8 @@ def main():
     ap.add_argument('--workers', type=int, default=0, help='parallel suites (default: logical CPUs / 2, at most 16)')
     ap.add_argument('--build-m', default='', help='msbuild -m value (default: msbuild decides)')
     ap.add_argument('--only', default='', help='comma list of names, prefix*, @arr-route or @arr-systems instead of the tier set')
+    ap.add_argument('--verify-cache', action='store_true', help='compare isolated outputs with existing incremental DLLs')
+    ap.add_argument('--isolated', action='store_true', help='server-build only: use an empty artifact tree in this run')
     ap.add_argument('--no-build', action='store_true', help='reuse the artifacts as they are (the stale guard still applies)')
     ap.add_argument('--keep-tmp', action='store_true')
     ap.add_argument('--wait-idle', type=float, default=0, help='minutes to wait until no foreign suite process runs')
@@ -1024,6 +1090,10 @@ def main():
     ap.add_argument('--parallel-offline', action='store_true',
                     help='isolate Combat timing first, then parallelize city and Copperbell routes, Server checks and selftest regional walk graphs')
     args = ap.parse_args()
+    if args.verify_cache:
+        args.isolated = True
+    if args.isolated and args.tier != 'server-build':
+        ap.error('--isolated requires server-build')
     if args.workers < 0:
         ap.error('--workers requires a nonnegative integer')
     if args.tier == 'limsa-smoke':
@@ -1055,7 +1125,7 @@ def main():
             if os.path.isdir(rundir) and not os.listdir(rundir):
                 os.rmdir(rundir)     # refused before anything ran: leave no empty result folder
     if args.tier == 'server-build':
-        every = [server_build()]
+        every = [server_build(artifact_root(args, rundir), args.verify_cache)]
     elif args.tier == 'limsa-smoke':
         every = smoke_suites(rundir, args.samples or [0, 7])
     else:
@@ -1098,7 +1168,8 @@ def main():
         if args.no_build:
             b = dict(status='skip', seconds=0.0, reason='--no-build')
         else:
-            print('build: one incremental build into %s ...' % os.path.relpath(ART, ROOT), flush=True)
+            print('build: %s into %s ...' % ('isolated' if args.isolated else 'incremental',
+                  os.path.relpath(artifact_root(args, rundir), ROOT)), flush=True)
             b = build(selected, rundir, args)
             print('build: %s in %.1f s (%d projects)%s' % (b['status'], b['seconds'], len(b.get('projects', [])),
                   ''.join('\n   ' + e for e in b.get('errors', [])[:6])), flush=True)

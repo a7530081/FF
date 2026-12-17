@@ -1,5 +1,6 @@
 """Exercise suite resolution without launching tests or invoking Git."""
 import argparse
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -75,20 +76,55 @@ for invalid_workers in (0, -1):
     except ValueError:
         continue
     raise AssertionError(invalid_workers)
+assert run.artifact_root(SimpleNamespace(isolated=False), 'sample') == run.ART
+isolated = run.artifact_root(SimpleNamespace(isolated=True), 'sample')
+assert isolated == os.path.join('sample', 'tmp', 'artifacts')
+isolated_suite = run.server_build(isolated, True)
+assert isolated_suite.verify_cache and all(p.startswith(isolated + os.sep) for p in isolated_suite.needs_dll)
+command = run.build_command('selected.sln', isolated)
+assert command[command.index('--artifacts-path') + 1] == isolated
 server = run.server_build()
 assert server.tier == 'server-build' and not server.argv and len(set(server.needs_dll)) == 6
 assert all(run.project_of(dll) in projects for dll in server.needs_dll)
-with tempfile.TemporaryDirectory() as temp:
+with tempfile.TemporaryDirectory() as temp, patch.object(run, 'DOTNET', os.path.join(temp, 'dotnet', 'dotnet.exe')):
     paths = [Path(temp, name, 'Reimagined.' + name + '.dll') for name in run.SERVER_MODULES]
     for path in paths:
         path.parent.mkdir()
         path.write_bytes(path.name.encode())
+    runtime = Path(temp, 'dotnet')
+    for framework in ('Microsoft.NETCore.App', 'Microsoft.AspNetCore.App'):
+        folder = runtime / 'shared' / framework / '8.0.34'
+        folder.mkdir(parents=True)
+        (folder / (framework + '.deps.json')).touch()
     host = paths[0]
     for path in paths[1:-1]:
         (host.parent / path.name).write_bytes(path.read_bytes())
-    host.with_suffix('.deps.json').write_text('{"targets":{"test":{}}}')
+    graph = {'OriginalFront': ['Server', 'Runs', 'Combat'], 'Server': ['Combat', 'Runs'],
+             'Combat': ['Runs', 'Geometry'], 'Runs': [], 'Geometry': []}
+    target = '.NETCoreApp,Version=v8.0'
+    nodes = {'Reimagined.' + n + '/1.0.0': {'runtime': {'Reimagined.' + n + '.dll': {}},
+             'dependencies': {'Reimagined.' + ref: '1.0.0' for ref in refs}} for n, refs in graph.items()}
+    deps = {'runtimeTarget': {'name': target}, 'targets': {target: nodes},
+            'libraries': {k: {'type': 'project'} for k in nodes}}
+    config = {'runtimeOptions': {'tfm': 'net8.0', 'frameworks': [
+        {'name': name, 'version': '8.0.0'} for name in ('Microsoft.NETCore.App', 'Microsoft.AspNetCore.App')]}}
+    host.with_suffix('.deps.json').write_text(json.dumps(deps))
     settings = host.with_suffix('.runtimeconfig.json')
-    settings.write_text('{"runtimeOptions":{"tfm":"net8.0"}}')
+    settings.write_text(json.dumps(config))
+    with patch.object(run, 'bin_dll', side_effect=lambda n: Path(temp, n.split('.')[-1], n + '.dll')):
+        assert not run.server_inventory(paths, True)[1]
+    with patch.object(run, 'bin_dll', return_value=host):
+        assert len(run.server_inventory(paths, True)[1]) == 5
+    refs = nodes['Reimagined.Server/1.0.0']['dependencies']
+    refs['Reimagined.Combat'] = '9.9.9'
+    assert any('version' in msg for msg in run.host_metadata(deps, config))
+    del refs['Reimagined.Combat']
+    assert any('graph mismatch' in msg for msg in run.host_metadata(deps, config))
+    refs['Reimagined.Combat'] = '1.0.0'
+    config['runtimeOptions']['frameworks'][1]['version'] = '8.0.35'
+    assert any('Missing local runtime' in msg for msg in run.host_metadata(deps, config))
+    config['runtimeOptions']['frameworks'].pop()
+    assert any('AspNetCore' in msg for msg in run.host_metadata(deps, config))
     hashes, errors = run.server_inventory(paths)
     assert len(hashes) == 6 and not errors
     (host.parent / paths[1].name).write_bytes(b'wrong')

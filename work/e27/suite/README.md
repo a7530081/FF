@@ -16,6 +16,17 @@ work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py server-
 
 所有級別會檢查現有專案明列的 Compile 來源（含 Crafting*.cs），並比對郵件測試的 replay.jsonl 副本。缺檔、沒有相符檔案或副本內容不同都會攔下。時間檢查仍有一秒容差，無法從時間戳查出所有刪檔或還原舊檔情況，交付前請保留建置步驟。
 
+### 從空目錄核對快取
+
+```powershell
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py server-build --isolated
+work/original-client-study/venv/Scripts/python.exe -B tools/suite/run.py server-build --verify-cache
+```
+
+第一行在當次結果的 tmp/artifacts 從零編譯，不需要共用 DLL。第二行已包含第一行，另逐檔核對六個共用 DLL。若要查舊輸出，先跑第二行保留差異，再用一般 server-build 更新快取。共用 DLL 不存在時第二行會失敗。每次結果請看當次 result.json 的 build.isolated、build.warm、suites[0].verify_cache 和 sha256。預設只保留報告與日誌，加 --keep-tmp 可保留隔離輸出。
+
+隔離建置用 PathMap 將編譯器記錄的暫存輸出路徑映射至同一工作樹的共用路徑。這只驗同一工作樹、SDK 與套件下的 DLL，沒有驗跨機器重現。兩種建置都會核對主機 .deps.json 的專案參考、版本連結、DLL 名稱，並從 .runtimeconfig.json 核對本機 .NET 和 ASP.NET Core 的主次版本與最低修補版本。檢查不會啟動主機。
+
 ## 先重播出問題的路線
 
 在儲存庫根目錄執行，預設平行跑 0 和 7。若只想重查一條，將第二行的 7 換成日誌 ROUTE 的 sample 值。

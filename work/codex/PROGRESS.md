@@ -1,3 +1,7 @@
+## 2026-12-17 隔離建置與快取驗證
+
+server-build --verify-cache 從空輸出目錄重建，六個 DLL 與共用版本一致，另驗主機依賴圖與執行環境。075926-fast 七組離線回歸通過。連續路線下一項仍為 CheckCargo、CheckHouses。[交接](../../docs/claude/handover-2026-12-17.md)。
+
 ## 2026-12-17 伺服器建置與同角色重播至 66423
 
 server-build 六專案與四個相依副本驗證通過。limsa-smoke 可指定路線。074641-fast 六組通過，12 條連跑含 7 次模擬補級與 2 次 QB58 重試。下一項 CheckCargo 和 CheckHouses。[交接](../../docs/claude/handover-2026-12-17.md)。
