@@ -1,6 +1,10 @@
 # E28 live checklist (what to look at in game; one line per INFERRED behaviour, with the switch that selects the alternative)
 
-## 下次實機只做這一輪（等擁有者通知）
+## [目前集中實測清單](../codex/takeover3/live-batch-next.md)
+
+2026-12-17 更新。下列 66086 流程已實測，保留舊步驟供日誌對照。
+
+## 歷史行程
 
 工程端先查既有紀錄、確認本機限制與試驗設定，按角色當前進度跳過已驗證部分。下方歷史清單供查證，不逐項重跑。經驗不足、練等、刻意失敗、重登均不列為測項。
 
