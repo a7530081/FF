@@ -951,7 +951,7 @@ def current_catalog(base, chain, aliases, lanes, groups, statuses, available, se
     }
 
 
-def scan(*, include_current=False):
+def scan(*, include_current=False, sensitivity=None):
     chain = rows(doc(MSQ / 'chain.json')['quests'])
     msq = set(chain)
     require(all(r['prevJoin'] in ('any', 'all') and set(r['prev']) <= msq for r in chain.values()),
@@ -1071,7 +1071,15 @@ def scan(*, include_current=False):
     if not include_current:
         return fixed
     named = joint_profiles(statuses['trial_source'], presets, continuation, default, chain, aliases)
-    return fixed, current_catalog(fixed['all'], chain, aliases, lanes, groups, statuses, available, served, named)
+    current = current_catalog(fixed['all'], chain, aliases, lanes, groups, statuses, available, served, named)
+    if sensitivity is not None:
+        analyzer = read_module(HERE / 'sensitivity.py')
+        sources = available | set(current['compiled']['ids'])
+        result = analyzer.summary(chain, aliases, sources, statuses, possible if sensitivity.get('verify') else None)
+        require(result['linked'] == current['all']['source_id_closure'] and
+                result['missing'] == current['all']['unregistered'], 'Dependency audit differs from current inventory')
+        sensitivity.update(result)
+    return fixed, current
 
 
 def ids(values):
@@ -1407,9 +1415,11 @@ def main():
     options.add_argument('--write', action='store_true', help='Refresh current.json and report.md here')
     options.add_argument('--check', action='store_true', help='Read-only snapshot check (default)')
     parser.add_argument('--self-test', action='store_true', help='Verify refusals with in-memory source changes')
+    options.add_argument('--sensitivity', action='store_true', help='Read-only single-source analysis against current snapshots')
     args = parser.parse_args()
     require(__debug__, 'Do not use -O')
-    report, current = scan(include_current=True)
+    comparison = dict(verify=args.self_test) if args.sensitivity else None
+    report, current = scan(include_current=True, sensitivity=comparison)
     if args.self_test:
         self_test()
     fixed = json.dumps(report, indent=2, ensure_ascii=False) + '\n'
@@ -1423,6 +1433,8 @@ def main():
             path.write_text(content, encoding='utf-8', newline='\n')
         elif not path.is_file() or read(path) != content:
             raise SystemExit(f'{name} differs. Check integration changes before refreshing snapshots.')
+    if comparison is not None:
+        print(json.dumps(comparison, sort_keys=True))
     info = current['all']
     print(f"MSQ {info['total']}, catalog {info['default']}, ARR trial sources {info['trial_source']}, "
           f"expansion trials {info['expansion_trial']}, host exclusions {info['host_deny']}, "
