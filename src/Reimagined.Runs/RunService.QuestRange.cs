@@ -171,6 +171,18 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
+        if (questId==66726 && q.IsTrial)
+        {
+            // Local EVENTRANGE0 is an axis-aligned box. Never use its wide journal marker.
+            if (p.Seq!=2 || territory!=152 || levelRow!=4500856 ||
+                atSeq is not [{EventType:10,Territory:152,Counter:"UI8AL",Threshold:1,ServerEffect:"set-counter"}] ||
+                p.Counters.GetValueOrDefault("UI8AL")!=0 || feet is not {} pos ||
+                !(Math.Abs(pos.X+544.0504)<=6.154797 && Math.Abs(pos.Y-12.72082)<=2.106479 &&
+                    Math.Abs(pos.Z-63.53429)<=7.471802))
+                return Refuse(name,questId,"invalid-escort-range");
+            QuestRules.Advance(q,p);
+            return new QuestOutcome(name,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
+        }
         if (questId==69421)
         {
             if (!QuestRules.ThunderReady(q) || !ThunderDuty.Configured(thunderResults) ||

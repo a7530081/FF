@@ -94,11 +94,28 @@ public sealed class CastrumPhaseRules
 public sealed partial class RunService
 {
     // Isolated replay only. There is no front command, spawn model or live battle registration.
-    public QuestOutcome ReplayCastrum5060(Operation op, IReadOnlyList<CastrumPhaseRules.Observation> observations)
+    public QuestOutcome ReplayCastrum5060(Operation op, IReadOnlyList<CastrumPhaseRules.Observation> observations) =>
+        ReplayCastrumCore(op, observations, null);
+
+    // Abort the transaction before Commit can create a receipt or increment
+    // the revision. A normal denied outcome would still commit both.
+    private sealed class StaleCastrumReceipt : Exception { }
+
+    internal QuestOutcome? SettleCastrum5060(Operation op,
+        IReadOnlyList<CastrumPhaseRules.Observation> observations, long revision)
+    {
+        try { return ReplayCastrumCore(op, observations, revision); }
+        catch (StaleCastrumReceipt) { return null; }
+    }
+
+    private QuestOutcome ReplayCastrumCore(Operation op,
+        IReadOnlyList<CastrumPhaseRules.Observation> observations, long? expectedRevision)
     {
         var events = observations.ToArray();
         return store.Mutate(op, new { kind = "replay-5060", op.CharacterId, events }, state =>
         {
+            if (expectedRevision is long requiredRevision && state.Revision != requiredRevision)
+                throw new StaleCastrumReceipt();
             const int id = 70057;
             QuestOutcome Deny(string reason) => Refuse("replay-5060", id, reason);
             var log = LogOf(Own(state, op));

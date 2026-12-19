@@ -64,7 +64,10 @@ static int Run()
     Check(trial is { IsTrial: true, Rewards: { Gil: 3463, Items.Count: 0 } } &&
         trial.Rewards.OptionalItems.Select(i => (i.ItemId, i.Count)).SequenceEqual([(3183,1),(3191,1),(27677,1),(5826,2)]),
         "fixture reward projection");
-    var catalog = plain.WithIsolatedTrial(trial);
+    var catalog = QuestCatalog.LoadOfflineContinuation(Environment.CurrentDirectory);
+    int[] routes = [70057,66726,66897,69421,66992,65611,65620,65624,65899];
+    foreach (int id in routes)
+        Check(plain.Find(id) == null && catalog.Find(id) is { IsTrial:true }, "isolated source " + id);
     var itemPath = root + "/items/items.json";
     var items = ItemCatalog.Load(itemPath);
     var starter = StarterData.Load(Environment.CurrentDirectory);
@@ -142,7 +145,25 @@ static int Run()
         service.CreateCharacter(Op(), "PGL");
         service.GrantCareerExperience(Op(), "PGL", Enumerable.Range(1,48).Sum(RunService.CareerExperienceToNext));
         Check(!service.QuestAccept(Op(), quest, 1006690).Accepted, "previous quest required");
-        service.QuestGrant(Op(), [66058]); // Only the fixture prerequisite, never 70057.
+        foreach (int id in routes.Skip(1))
+        {
+            var def = catalog.Find(id)!;
+            Check(!service.QuestAccept(Op(), id, def.IssuerNpc).Accepted, "no prerequisite " + id);
+            Check(!service.QuestComplete(Op(), id, def.ReceiverNpc, -1).Accepted, "no early report " + id);
+        }
+        service.QuestGrant(Op(), [66058]);
+        Check(service.QuestAccept(Op(),quest,1006690) is {Accepted:false, Reason:"personal-chocobo-required"},
+            "main story alone is insufficient");
+        foreach (int companyQuest in new[]{66236,66237,66238})
+        {
+            var log = new ClientQuestLog {Completed=[companyQuest]};
+            var rules = new QuestRules(catalog);
+            string? Gate()=>rules.AcceptBlock(log,catalog.Find(quest)!,"PGL",49,2);
+            Check(Gate()!=null,"mount alone "+companyQuest);
+            log.Completed.Add(66058);
+            Check(Gate()==null,"combined prerequisite "+companyQuest);
+        }
+        service.QuestGrant(Op(), [66236]); // Synthetic prerequisites only, never the route under test.
         Enter();
         Check(!service.QuestBattleResult(Op(), quest, 865, true).Accepted &&
             !service.QuestBattleResult(Op(), quest, 5060, true).Accepted, "no raw victory");
@@ -222,6 +243,7 @@ static int Run()
         Check(stale.Replay() == null && Current()==3, "reaccepted same step cannot use old ticket");
         Check(Balance()==before, "no award on rejected attempts");
 
+        Check(AtomicChecks.Stale(service, Op()), "atomic stale receipt");
         var receipt=New();
         Check(Begin()==null, "single collector");
         foreach (var fact in Stream())
@@ -255,6 +277,153 @@ static int Run()
         var restored=reloaded.GetInventorySnapshot(Op());
         Check((restored.Gil, restored.Slots.Where(s=>s.ItemId==5826).Sum(s=>s.Quantity))==expected, "no repeat after reload");
     }
-    Console.WriteLine($"PASS 70057 stage receipts, {checks} checks, synthetic only, live registration OFF");
+    // Separate fixture boundaries, never grant any route under test.
+    foreach (string key in new[]{"OF_THUNDER_REPLAY","OF_QUEST_RANGE","OF_SNOW","OF_SCENES_NEW",
+        "OF_QUEST_VARS","OF_QUEST_VARS_SEED","OF_DUTY","OF_DUTY_COMBAT","OF_ICE","OF_MARSHAL","OF_PILLARS"})
+        Environment.SetEnvironmentVariable(key,"1");
+    Environment.SetEnvironmentVariable("OF_QUEST_TRIAL","65611,65620,65624,65899");
+    using (var s = new RunService(jobs, Path.Combine(scratch.FullName,"boundaries.json"), saveMode: SaveMode.Deferred))
+    {
+        s.AttachItems(items, starter);
+        s.AttachQuests(QuestCatalog.LoadOfflineContinuation(Environment.CurrentDirectory));
+        var contracts = new DutyQuestResults(root + "/duties/result-contracts");
+        s.AttachSnowResults(contracts);
+        s.AttachIceResults(contracts);
+        s.AttachThunderResults(contracts);
+        s.AttachQuestRange(QuestRangeTable.Load(Environment.CurrentDirectory));
+        s.CreateCharacter(Op(),"PGL");
+        s.GrantCareerExperience(Op(),"PGL",Enumerable.Range(1,49).Sum(RunService.CareerExperienceToNext));
+        s.QuestGrant(Op(), routes.Skip(1).Select(id=>catalog.Find(id)!.Previous.Single()).ToArray());
+        void Yes(QuestOutcome result) => Check(result.Accepted, $"{result.QuestId} {result.Op} {result.Reason}");
+        foreach (int id in routes.Skip(1))
+        {
+            var row = catalog.Find(id)!;
+            var accepted = s.QuestAccept(Op(),id,row.IssuerNpc);
+            Console.WriteLine($"Boundary {id} {accepted.Accepted} {accepted.Reason}");
+            if (id == 65899)
+            {
+                Check(!accepted.Accepted && accepted.Reason=="pillars-clears-required","history required");
+                // Synthetic history in this fixture only. No claim of playing these duties.
+                s.AttachStore(new StoreCatalog([],[],new Dictionary<int,StoreUnlockDef>()));
+                foreach (int clear in new[]{59,59,60})
+                    s.StoreAwardDuty(Op(),"trial",50,clear,"synthetic-"+clear);
+                Check(!s.QuestAccept(Op(),id,row.IssuerNpc).Accepted,"duplicate cannot replace missing clear");
+                s.StoreAwardDuty(Op(),"trial",50,61,"synthetic-61");
+                Yes(s.QuestAccept(Op(),id,row.IssuerNpc));
+                Yes(s.QuestTalk(Op(),id,1010844));
+                Yes(s.QuestComplete(Op(),id,row.ReceiverNpc,-1));
+                Check(!s.QuestComplete(Op(),id,row.ReceiverNpc,-1).Accepted,"one history report");
+                continue;
+            }
+            Yes(accepted);
+            Check(!s.QuestComplete(Op(),id,row.ReceiverNpc,-1).Accepted,"early completion " + id);
+            foreach(int cfc in row.InstanceCfcIds)
+                Check(!s.QuestDutyCleared(Op(),cfc).Accepted,"raw clear " + id);
+            if (id == 66726)
+            {
+                Yes(s.QuestTalk(Op(),id,1008275));
+                Check(!s.QuestRange(Op(),id,4500856,152,new(0,0,0)).Accepted,"outside pier");
+                Yes(s.QuestRange(Op(),id,4500856,152,new(-544.05f,12.72f,63.53f)));
+                Yes(s.QuestTalk(Op(),id,1008276));
+                var escort=new MoogleEscort();
+                var station=new RunService.FieldStation(owner,character,id,1,4,152);
+                MoogleEscort.Attempt Start(long number)=>s.BindEscort(Op(),escort,station with {Attempt=number},
+                    1008276,4491855,4515258,"guard") ?? throw new InvalidDataException("escort binding");
+                var lost=Start(1);
+                Check(!s.EscortContact(Op(),escort,lost,false,true,2003347,4550125).Accepted,"not reached");
+                Check(!s.EscortContact(Op(),escort,lost,true,false,2003347,4550125).Accepted,"lost");
+                var retry=Start(2);
+                Check(!s.EscortContact(Op(),escort,lost,true,true,2003347,4550125).Accepted,"stale escort");
+                Yes(s.EscortContact(Op(),escort,retry,true,true,2003347,4550125));
+                Yes(s.QuestTalk(Op(),id,1008277));
+                Yes(s.QuestInteract(Op(),id,2003046,4516242));
+            }
+            if (id is 66726 or 66897)
+            {
+                int cfc=id==66726?66:72, area=id==66726?1067:281, contentId=id==66726?20011:20017;
+                var data=JsonNode.Parse(File.ReadAllBytes(root+$"/duties/cfc-{cfc}.json"))!["duty"]!;
+                var trialDef=new DutyDef((int)data["cfc"]!,"offline",(int)data["territoryType"]!,
+                    (int)data["totalPlayers"]!,(int)data["levelRequired"]!,(int)data["levelSync"]!,
+                    (int)data["timeLimitMin"]!,(int)data["unlock"]!["msqQuest"]!["id"]!,[],[],null,null,0)
+                    { InstanceContentRow=(int)data["instanceContentRow"]! };
+                DutySession AttemptTrial()=>new(trialDef,72,DutyParty.Plan(8,"damage")!,(0,0,0,0,0));
+                var bad=AttemptTrial();
+                bad.Party.RemoveAt(1);
+                Check(!s.RegisterOfflineTrial(Op(),bad),"undersized refused");
+                var stale=AttemptTrial();
+                var current=AttemptTrial();
+                Check(s.RegisterOfflineTrial(Op(),stale) && stale.Enter(1)==null &&
+                    stale.DirectorCleared(72,area,contentId),"old session");
+                Check(s.RegisterOfflineTrial(Op(),current) && current.Enter(2)==null,"new session");
+                Check(!s.ClearOfflineTrial(Op(),stale,contracts,area,72).Accepted &&
+                    !current.DirectorCleared(72,area,cfc) && current.DirectorCleared(72,area,contentId),"session binding");
+                Check(!s.ClearOfflineTrial(Op(),current,contracts,area,73).Accepted,"instance binding");
+                Yes(s.ClearOfflineTrial(Op(),current,contracts,area,72));
+                Check(!s.ClearOfflineTrial(Op(),current,contracts,area,72).Accepted && current.Leave()==null,"one result");
+                if (id==66726)
+                {
+                    Check(!s.ReturnOffline66(Op(),contracts,72,1067).Accepted,"wrong return");
+                    Yes(s.ReturnOffline66(Op(),contracts,72,152));
+                }
+                Yes(s.QuestComplete(Op(),id,row.ReceiverNpc,-1));
+            }
+            if (id == 65624)
+            {
+                Yes(s.QuestTalk(Op(),id,1010045));
+                Yes(s.QuestTalk(Op(),id,1010533));
+                var def = Marshal101.Load(Environment.CurrentDirectory);
+                var hits = def.Waves.SelectMany(w=>w).Select((e,i)=>new RunService.DuelObservation(i+1,410,false,e.Param)).ToArray();
+                Check(hits.Length==33 && !s.MarshalCheck(Op(),1010046,5041818,6,101,0).Accepted,"marshal confirmation");
+                Yes(s.MarshalCheck(Op(),1010046,5041818,6,101,1));
+                Yes(s.ReplayMarshal101(Op(),def,147,1010046,5041818,6,true,hits));
+                Check(!s.QuestComplete(Op(),id,row.ReceiverNpc,-1).Accepted,"marshal needs scene");
+                Yes(s.MarshalReport(Op(),1010063,11,12,-1,[1,0]));
+            }
+            if (id == 66992)
+            {
+                Yes(s.QuestTalk(Op(),id,1008980));
+                Check(!s.QuestTalk(Op(),id,1009282).Accepted,"no dialogue victory");
+                var battle=QuestBattleDef.Load(root+"/quest-battles/89.json");
+                Yes(s.ReplayDuel89(Op(),battle,156,1009282,4759661,4,true,
+                    [new(1,379,false,"INIT_POP_1ST_01"),new(2,379,false,"INIT_POP_2ST_01")]));
+                Yes(s.QuestComplete(Op(),id,row.ReceiverNpc,0));
+            }
+            if (id is 69421 or 65611 or 65620)
+            {
+                bool snow=id==65611, ice=id==65620;
+                if (ice) Yes(s.IceTalk(Op(),1009996,2,3));
+                foreach (int who in ice ? new[]{1009996,1010054} : snow ? new[]{1010001,1009996,1010054} : new[]{1009098,1033555,1009119})
+                    Yes(s.QuestTalk(Op(),id,who));
+                if (!snow && !ice) Yes(s.QuestRange(Op(),id,8361398,152,new(197.866f,-27.612f,-221.861f)));
+                int arena=ice?377:snow?1062:374, content=ice?20024:snow?27:20022;
+                var source=JsonNode.Parse(File.ReadAllBytes(root+"/duties/cfc-77.json"))!["duty"]!;
+                var dutyDef=ice ? DutyCatalog.Load(root+"/duties",false,iceTrial:true).Duties[79] :
+                    snow ? DutyCatalog.Load(root+"/duties",false,snowTrial:true).Duties[27] :
+                    new DutyDef(77,"offline",374,8,(int)source["levelRequired"]!,(int)source["levelSync"]!,
+                        (int)source["timeLimitMin"]!,69421,[],[],null,null,0);
+                var run=new DutySession(dutyDef,id,DutyParty.Plan(snow?4:8,"damage")!,
+                    (snow||ice)?(155,-916.655,229.328,-6.394,0):(152,197.866,-27.612,-221.861,0));
+                Check(ice?s.RegisterIce(Op(),run):snow?s.RegisterSnow(Op(),run):s.RegisterThunder(Op(),run),"registration "+id);
+                Check(run.Enter(1)==null && !run.DirectorCleared(id+1,arena,content) &&
+                    run.DirectorCleared(id,arena,content),"director "+id);
+                QuestOutcome Clear()=>ice?s.IceClear(Op(),run,arena,id):snow?s.SnowClear(Op(),run,arena,id):s.ThunderClear(Op(),run,arena,id);
+                Yes(Clear());
+                Check(!Clear().Accepted && run.Leave()==null,"single clear");
+                Yes(ice?s.IceScene(Op(),155):snow?s.SnowScene(Op(),155):s.ThunderReturn(Op(),152));
+                Yes(s.QuestComplete(Op(),id,row.ReceiverNpc,-1));
+            }
+            if (id is 66726 or 66897 or 69421 or 66992 or 65611 or 65620 or 65624)
+                Check(s.GetQuestSnapshot(Op()).Completed.Contains(id) &&
+                    !s.QuestComplete(Op(),id,row.ReceiverNpc,-1).Accepted,"one report "+id);
+        }
+    }
+    using (var reloaded = new RunService(jobs,Path.Combine(scratch.FullName,"boundaries.json"),saveMode: SaveMode.Deferred))
+    {
+        reloaded.AttachItems(items,starter);
+        reloaded.AttachQuests(QuestCatalog.LoadOfflineContinuation(Environment.CurrentDirectory));
+        var completed=reloaded.GetQuestSnapshot(Op()).Completed;
+        foreach (int id in routes.Skip(1)) Check(completed.Contains(id),"persisted "+id);
+    }
+    Console.WriteLine($"PASS 70057 and 8 offline routes, {checks} checks, synthetic only, live registration OFF");
     return 0;
 }

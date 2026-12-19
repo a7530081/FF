@@ -123,7 +123,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     }
 }
 
-public sealed class QuestCatalog
+public sealed partial class QuestCatalog
 {
     private readonly Dictionary<int, QuestDef> quests;
     private readonly Dictionary<int, HashSet<int>> aliases;
@@ -367,9 +367,9 @@ public sealed class QuestCatalog
     public static QuestCatalog LoadTrial(string mergedPath, string originalPath) =>
         LoadCore(mergedPath, null, Path.GetFullPath(originalPath));
 
-    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected, string? originalPath = null)
+    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected, string? originalPath = null, byte[]? projection = null)
     {
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
+        using var doc = JsonDocument.Parse(projection ?? File.ReadAllBytes(playableJsonPath));
         var root = doc.RootElement;
         var defs = new List<QuestDef>();
         bool multiTalk = Environment.GetEnvironmentVariable("OF_TALK_COUNTER_MAX") == "1";
@@ -530,6 +530,12 @@ public sealed class QuestProgress
     public bool ThunderArrived { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ThunderReturned { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal Guid? EscortAttempt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal string? TrialRegistration { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal int TrialInstance { get; set; }
     public string? SnowRegistration { get; set; }
     public int SnowInstance { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -1283,6 +1289,9 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        // Operation Archon has an additional OR group outside PreviousQuest.
+        if (q.Id==70057 && !log.Completed.Overlaps([66236,66237,66238]))
+            return "personal-chocobo-required";
         if (UnlockRouteTrials.Blocked(q, log)) return "unlock-route-exclusive";
         if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q)))
             return "qb59-outcome-unavailable";

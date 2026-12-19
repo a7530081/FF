@@ -440,6 +440,8 @@ public sealed class DutySession
 
     internal string? RiftRegistration { get; set; }
     internal string? TowerRegistration { get; set; }
+    internal string TrialAttempt { get; } = Guid.NewGuid().ToString("N");
+    internal string? TrialRegistration { get; set; }
     internal string? SnowRegistration { get; set; }
     internal string? IceRegistration { get; set; }
     internal string? ManorRegistration { get; set; }
@@ -470,13 +472,13 @@ public sealed class DutySession
         if (Duty.ThunderObservation != null) return false;
         if (Phase!=DutyPhase.Entered || instance!=Instance || instance<=0 ||
             (Duty.InstanceContentRow != 0 && Duty.InstanceContentRow != content) ||
-            Duty.TotalPlayers!=(Duty.Cfc is 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
+            Duty.TotalPlayers!=(Duty.Cfc is 66 or 72 or 77 or 79 or 84 ? 8 : 4) || territory!=Duty.Territory ||
             (Duty.Cfc,Duty.UnlockQuest,territory,content) is not
-            ((77,69421,374,20022) or (84,65905,426,20029) or (32,65902,1063,32) or (79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
-        if (Duty.Cfc is 27 or 32 or 77 or 79 or 84)
+            ((66,66726,1067,20011) or (72,66897,281,20017) or (77,69421,374,20022) or (84,65905,426,20029) or (32,65902,1063,32) or (79,65620,377,20024) or (27,65611,1062,27) or (15,69409,1043,15) or (16,70058,1044,86) or (830,70058,1048,20082))) return false;
+        if (Duty.Cfc is 27 or 32 or 66 or 72 or 77 or 79 or 84)
         {
             // No death binding. A trusted result must refer to the registered full party.
-            var token=Duty.Cfc switch {77=>ThunderRegistration,27=>SnowRegistration,32=>TowerRegistration,79=>IceRegistration,84=>RiftRegistration,_=>null};
+            var token=Duty.Cfc switch {66 or 72=>TrialRegistration,77=>ThunderRegistration,27=>SnowRegistration,32=>TowerRegistration,79=>IceRegistration,84=>RiftRegistration,_=>null};
             if (string.IsNullOrEmpty(token) || Duty.Bosses.Count!=0 || !HasFullParty()) return false;
         }
         if (Duty.Cfc==830 && Duty.Bosses.Count>0 && (!UltimaSecondPhase || !BossesDown.Contains(2137))) return false;

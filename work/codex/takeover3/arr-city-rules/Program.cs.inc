@@ -4998,6 +4998,9 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     s=Fresh(job,trial,oldTable,true);
     RouteLevel(s,job,49);
     No(s.QuestAccept(Op(),west,minfilia),"west wrong Minfilia");
+    // Independent sidequest prerequisite in this synthetic replay.
+    if (!s.GetQuestSnapshot(Op()).Completed.Any(x=>x is 66236 or 66237 or 66238))
+        s.QuestGrant(Op(),[66236]);
     Yes(s.QuestAccept(Op(),west,sandsLeader),"west accept");
     No(s.QuestTalk(Op(),west,adalbert),"west briefing required");
     Yes(s.QuestTalk(Op(),west,liaison),"west briefing");

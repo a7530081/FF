@@ -159,7 +159,7 @@ public sealed class BattleStageReceipt
             }
             if (phases.Phase != Stage.Cleared) return null;
             closed = true;
-            return service.ReplayCastrum5060(op, trace);
+            return service.SettleCastrum5060(op, trace, revision);
         }
     }
 }
