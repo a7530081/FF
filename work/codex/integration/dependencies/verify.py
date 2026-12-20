@@ -935,7 +935,8 @@ DELTA_LIMIT = 1024 * 1024
 def _bound_table(name, record):
     """Bind a bounded second read to the raw bytes authenticated by snapshot()."""
     if (name not in V14_MIGRATION_DATA and name not in V16_MIGRATION_DATA and name not in V17_REVIEWED
-            and name not in HANDOFF_TABLES and name not in TIDAL_TABLES and name not in HW_INPUTS):
+            and name not in HANDOFF_TABLES and name not in TIDAL_TABLES and name not in HW_INPUTS
+            and name != f"{FRONT}/msq_runtime.py"):
         raise CheckError("Unlisted review target")
     before = inspect(name)
     try:
@@ -1227,9 +1228,10 @@ V18_INPUT_CHANGES = (
     *(f"{FRONT}/{name}.py" for name in (
         "bridge_front", "event_flow", "quest_trial", "msq_runtime", "arr_events", "content_profiles")),
     f"{FRONT}/content_profile.ps1",
-    *(f"{MSQ_BATCH}/{name}.json" for name in ("index", "3x", "4x", "5x", "7x")),
+    *(f"{MSQ_BATCH}/{name}.json" for name in ("index", "3x", "4x", "5x", "6x", "7x")),
 )
 MSQ_CLIP_INDEX = "cc0afdbe9966439a2245475495945e154ac7b70bf36fe775d4ab97dac73522ff"
+MSQ_AREA_INDEX = "a481cac0e0bb34953cd45a5428a535b282d4a9f95e867a7252784d8adf475422"
 
 
 def upgrade_from_v18(old_release, expected_old_sha256, new_release, previous):
@@ -1249,13 +1251,47 @@ def upgrade_from_v18(old_release, expected_old_sha256, new_release, previous):
         raise CheckError("Previous dependency digest mismatch")
     if sum(item["bytes"] for item in files.values()) > TOTAL_LIMIT:
         raise CheckError("Previous input limit")
+    return _checked_career_catalog(current)
+
+
+MSQ_AREA_CHANGES = (f"{FRONT}/msq_runtime.py",) + tuple(
+    f"{MSQ_BATCH}/{name}.json" for name in ("index", "3x", "4x", "5x", "6x", "7x"))
+
+
+def refresh_search_areas(old_release, expected_old_sha256, new_release, previous):
+    """The v19 file set is unchanged. Bind all previous bytes and both catalog revisions."""
+    _migration_ids(old_release, expected_old_sha256, new_release)
+    if type(previous) is not dict or set(previous) != set(MSQ_AREA_CHANGES):
+        raise CheckError("Unexpected area refresh set")
+    current = snapshot(new_release, PROFILE)
+    payload = dict(current["files"])
+    for name in MSQ_AREA_CHANGES:
+        raw = previous[name]
+        if type(raw) is not bytes or not 0 < len(raw) <= FILE_LIMIT:
+            raise CheckError("Invalid previous chapter file")
+        payload[name] = dict(group=FILES[name], bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+    prior = dict(profile=PROFILE, release=old_release, files=payload, absent=list(ABSENT))
+    if token(prior) != expected_old_sha256 or sum(v["bytes"] for v in payload.values()) > TOTAL_LIMIT:
+        raise CheckError("Unverified chapter inputs")
+    runtime = f"{FRONT}/msq_runtime.py"
+    old = previous[runtime].replace(b"\r\n", b"\n")
+    index = f"{MSQ_BATCH}/index.json"
+    if (hashlib.sha256(previous[index].replace(b"\r\n", b"\n")).hexdigest() != MSQ_CLIP_INDEX
+            or old.count(MSQ_CLIP_INDEX.encode()) != 1
+            or old.replace(MSQ_CLIP_INDEX.encode(), MSQ_AREA_INDEX.encode()) !=
+               _bound_table(runtime, current["files"][runtime]).replace(b"\r\n", b"\n")):
+        raise CheckError("Unexpected change outside the chapter index")
+    return _checked_career_catalog(current)
+
+
+def _checked_career_catalog(current):
     _check_v18_data(current)
     parts = [_bound_table(k, current["files"][k]).replace(b"\r\n", b"\n") for k in HW_INPUTS]
     if hashlib.sha256(b"\0".join(parts)).hexdigest() != HW_INPUTS_DIGEST:
         raise CheckError("Unexpected HW input")
     name = f"{MSQ_BATCH}/index.json"
     index = _v17_payload(name, current["files"][name])
-    if hashlib.sha256(index).hexdigest() != MSQ_CLIP_INDEX:
+    if hashlib.sha256(index).hexdigest() != MSQ_AREA_INDEX:
         raise CheckError("Unexpected chapter index")
     for expected, row in zip(MSQ_VERSIONS, json.loads(index)["versions"], strict=True):
         name = f"{MSQ_BATCH}/{expected[0]}.json"

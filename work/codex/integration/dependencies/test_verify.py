@@ -2619,13 +2619,32 @@ class TidalUpgrade(unittest.TestCase):
 class QualificationUpgrade(unittest.TestCase):
     OLD = "v2-aaaa1111bbbb2222"
 
+    def test_search_update_controls(self):
+        runtime = v.FRONT + "/msq_runtime.py"
+        files = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES)
+        files.update(v.MSQ_AREA_CHANGES)
+        files.add(f"{v.MSQ_BATCH}/2x.json")
+        updated = {p: BindingChecks().read(p) for p in files}
+        # An ordinary input/signature mismatch is rejected even if the older
+        # snapshot is consistent with its own replacement data.
+        fake = {name: b"unrelated" for name in v.MSQ_AREA_CHANGES}
+        with fixture_tree(v.PROFILE, {**updated, **fake}):
+            sig = v.token(v.snapshot(self.OLD))
+        with fixture_tree(v.PROFILE, updated):
+            with self.assertRaisesRegex(v.CheckError, "outside the chapter index"):
+                v.refresh_search_areas(self.OLD, sig, RELEASE, fake)
+            with self.assertRaisesRegex(v.CheckError, "Unverified chapter inputs"):
+                v.refresh_search_areas(self.OLD, sig, RELEASE, {**fake, runtime: b"changed"})
+            with self.assertRaisesRegex(v.CheckError, "Unexpected area refresh set"):
+                v.refresh_search_areas(self.OLD, sig, RELEASE, {**fake, v.FRONT + "/event_flow.py": b"extra"})
+
     def test_v19_coverage_and_pinned_upgrade(self):
         self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
                          "90c4cefb329f9324cbbf9ddfdec8ffdadec5a015c68d366f7d81bb827a7f4429")
         self.assertEqual(set(v.FILES) - set(v.V18_FILES), set(v.HW_INPUTS) |
                          {f"{v.FRONT}/{name}.py" for name in ("hw_quests", "hw_job_view",
                                                               "chara_lobby", "level_packets")})
-        self.assertEqual(len(set(v.V18_INPUT_CHANGES)), 12)
+        self.assertEqual(len(set(v.V18_INPUT_CHANGES)), 13)
         prior = {p: b"prior!" + p.encode() for p in v.V18_INPUT_CHANGES}
         real = set(v.HW_INPUTS + v.HANDOFF_TABLES + v.TIDAL_TABLES)
         real.update(f"{v.MSQ_BATCH}/{n}.json" for n in ("index", *(k for k, _ in v.MSQ_VERSIONS)))

@@ -6,7 +6,8 @@ runtime must never skip a closed step to reach a later operation or reward.
 import math
 import re
 
-from msq_sites import validate_site
+import json
+from msq_sites import _zone_file, validate_site
 
 
 class _Stop(ValueError):
@@ -396,12 +397,12 @@ def _cosmetic_menu(ctx, calls):
     _need(used == set(range(1, len(keys) - 1)), "scene-choice")
 
 
-def _witness(ctx, step, kind, actor, following, *, local=False):
+def _witness(ctx, step, kind, actor, following, *, local=False, area=False):
     seq, dispatch = step["seq"], ctx["dispatch"]
     _need(dispatch, "scene-index")
     entry = _one((v for v in dispatch["interactions"] if v["sequence"] == seq
-                  and v.get("completesStep") is True), "scene-target-count")
-    source = _one((v for v in step["interactions"] if v.get("completesStep") is True),
+                  and (v["actor"]["id"] == actor if area else v.get("completesStep") is True)), "scene-target-count")
+    source = _one((v for v in step["interactions"] if (v["actorId"] == actor if area else v.get("completesStep") is True)),
                   "definition-target-count")
     a = entry["actor"]
     _need(a["id"] == actor == source["actorId"] and a["listenerKind"] == kind and
@@ -413,8 +414,9 @@ def _witness(ctx, step, kind, actor, following, *, local=False):
     _need(entry["stepType"] == step["type"] and entry["trigger"] == source["trigger"]
           and entry["trigger"] in (("talk",) if kind == "npc" else ("interact-eobj", "eobj-interact")),
           "event-trigger")
-    _need(entry.get("nextSequenceOnComplete", following) == following ==
-          source.get("nextSequenceOnComplete", following), "next-sequence")
+    for link in (entry, source):
+        nxt = link.get("nextSequenceOnComplete", following)
+        _need(nxt == following or area and nxt is None, "next-sequence")
     _need(not source.get("isAcceptConflict"), "listener-conflict")
     for binding in (entry, source):
         _need(not binding.get("handsOverItems") and not binding.get("tradeItems"), "delivery")
@@ -490,6 +492,83 @@ def _resolve_site(ctx, step, following, kind, target, *, retry=None):
     return validate_site(ctx, kind, actor, instance, zone, pos, scenes)
 
 
+def _search_area(ctx, step, following):
+    """A map hint never authorizes range credit. Require the one scripted target and its exact layout."""
+    seq, story, dispatch = step["seq"], ctx["story"], ctx["dispatch"]
+    reason = "special-objective"
+    npc = step["type"] == "talk"
+    kind, key, sheet = ("npc", "enpcBaseId", "ENpcResident") if npc else ("eobj", "eobjId", "EObj")
+    todo = _one((t for t in story["objectives"]["todos"] if t["completesSeq"] == seq), reason)
+    local = _one(step["todos"], reason)
+    count = _one(step["counters"], reason)
+    target = _one(todo["targets"], reason)
+    area = _one(step["areaRows"], reason)
+    hint = _one(todo["levelDetails"], reason)
+    id_, ti, zone = target["id"], todo["index"], hint["territoryId"]
+    _need(_positive(id_) and local["qty"] == todo["qty"] == 1 and todo["countableNum"] == 255
+          and not todo["standingBy"] and ti == local["index"] == count["todoIndex"] == area["todoIndex"]
+          and count["var"] == "UI8AL" and count["max"] == 0 and area["levelType"] == hint["levelType"] == 51
+          and hint["object"] == 0 and todo["levels"] == [hint["levelId"]] == [area["levelRow"]]
+          and zone == area["territoryId"] and hint["radius"] == area["radius"] > 0
+          and hint["position"] == area["position"] and target["kind"] == sheet
+          and target["role"] == "area-target" and not step["targetEobj" if npc else "targetEnpc"], reason)
+    source = _one(step["targetEnpc" if npc else "targetEobj"], reason)
+    _need(source[key] == id_ and source["role"] == "area-target" and source["todoIndex"] == ti, reason)
+
+    # The client sheet names a single progress listener. Confirm its counter guard in the
+    # decoded hook. Ambient, repeated and conditional actors are ineligible.
+    group = _one((v for v in story["objectives"]["sequences"] if v["seq"] == seq), reason)
+    listeners = group["listeners"]
+    lead = _one((v for v in listeners if v["role"] != "present"), reason)
+    _need(lead is listeners[0] and lead["role"] == "area-target" and lead["id"] == id_
+          and lead["todoIndex"] == ti and lead["kind"] == sheet, reason)
+    cross = dispatch["e28"]["crossCheck"]
+    names = [v["actorDefine"] for v in cross["listenerOrder"] if v["sequence"] == seq]
+    _need(names and cross["readable"] and not any(v["sequence"] == seq for v in cross["violations"])
+          and len(names) == len(set(names)) == len(listeners)
+          and all(ctx["raw"]["defines"][name]["value"] == l["id"]
+                  for name, l in zip(names, listeners)), reason)
+    _verify_hook(ctx["raw"], seq, names)
+    items = [v for v in dispatch["interactions"] if v["sequence"] == seq]
+    source_it = _one((v for v in step["interactions"] if v["actorId"] == id_), reason)
+    it = _one((v for v in items if v["actor"]["id"] == id_), reason)
+    _need(not any(v.get("completesStep") for v in [*items, *step["interactions"]])
+          and it["actor"]["define"] == source_it["actorDefine"] == names[0]
+          and (source_it["pinned"] is True and it["confidence"] in ("order-exact", "join", "speaker-pair")
+               or source_it["pinned"] is False and it["confidence"] == "order-dp")
+          and all(v.get("nextSequenceOnComplete") in (None, following) and not v.get("needsFadeOrZoneMove")
+                  for v in (source_it, it)) and
+          not any(v.get(k) for v in it["scenes"] for k in ("offer","accepted","reward","completed")), reason)
+    if not source_it["pinned"]:
+        _listener_pin(ctx, seq, it, source_it)
+    path, _ = _zone_file(ctx, zone)
+    table = json.loads(path.read_bytes())
+    base = "enpcBaseId" if npc else "eobjBaseId"
+    row = _one((r for r in table["npcs" if npc else "eobjs"] if r[base] == id_), reason)
+    pos, instance = row["position"], row["instanceId"]
+    _need(table["territory"] == zone and row["layer"] == "QST_" + story["nativeId"].split("_")[0]
+          and instance != hint["levelId"] and math.dist(pos, hint["position"]) <= hint["radius"], reason)
+    if npc:
+        placement = _one((v for v in story["scriptActors"] if v["id"] == id_), reason)
+        point = _one(placement["placementCandidates"], reason)
+        _need(point["levelType"] == 8 and point["object"] == id_ and point["levelId"] == instance
+              and point["territoryId"] == zone and math.dist(point["position"], pos) < .01
+              and source.get("levelRow") in (None, instance) and source.get("territoryId") in (None, zone)
+              and (source.get("position") is None or math.dist(source["position"], pos) < .01)
+              and row["spawn"]["policy"] == "quest-gated" and row["spawn"]["questIds"] == [ctx["id"]]
+              and any(h["kind"] == "Quest" and h["questId"] == h["handlerId"] == ctx["id"]
+                      for h in row["handlers"]), reason)
+    else:
+        link = _one(source["levelRows"], reason)
+        _need(link["levelRow"] == hint["levelId"] and link["levelType"] == 51
+              and link["eobjObject"] == 0 and link["territoryId"] == zone
+              and row["evidence"]["position"] == "client-layout", reason)
+    scenes = _witness(ctx, step, kind, id_, following, area=True)
+    _script(ctx, scenes)
+    site = validate_site(ctx, kind, id_, instance, zone, pos, scenes)
+    return dict(seq=seq, op="talk" if npc else "interact", sites=[site], block="")
+
+
 def _compile(ctx, step, following):
     seq, typ = step["seq"], step["type"]
     _need(ctx["id"] != 66726, "dedicated-escort")
@@ -510,9 +589,14 @@ def _compile(ctx, step, following):
         } else "objective-unknown")
     _need(not step.get("alsoTypes") and (not step.get("kinds") or step["kinds"] == [typ]),
           "mixed-objective")
-    _need(not any(step.get(k) for k in ("kills", "areaRows", "followAreas", "attunes", "emotes",
+    _need(not any(step.get(k) for k in ("kills", "followAreas", "attunes", "emotes",
               "eventActionId", "actionIds", "emoteIds", "tradeItems", "questBattleId",
               "eventItem", "dutyClearCfcId", "special")), "special-objective")
+    if step.get("areaRows"):
+        try:
+            return _search_area(ctx, step, following)
+        except (ValueError, KeyError, TypeError, IndexError, OSError, AttributeError, OverflowError):
+            raise _Stop("special-objective") from None
     kind, op = ("npc", "talk") if typ == "talk" else ("eobj", "interact")
     target = _target(ctx, step, kind)
     try:

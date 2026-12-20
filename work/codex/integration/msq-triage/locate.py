@@ -15,7 +15,7 @@ TABLE = Path("data/original-client/quests/msq-batch")
 RESULTS = Path("work/e27/suite/results")
 TOOLS = Path("tools/quest_routes")
 HOST = Path("work/codex/integration/msq-host")
-DEFAULT = "msq-host-eb720fead91f4c8184ea3b34d87c4be6"
+DEFAULT = "msq-host-820549172cc54eba87e1767c4d90d35f"
 BASE = {"msq-host-b62083ef2ad84daea026134d2503f348": "msq-host-e17ba20c50544837a4486bfb5d7c8a53"}
 
 
@@ -243,6 +243,42 @@ def groups(name, limit):
             for k, n in blocks.most_common(limit)]
 
 
+def priorities(name, limit, *, expansion=None):
+    """Rank by quests with a single remaining compiler cause, then by first stops.
+    An unseen host failure beyond a block is never counted as a success.
+    """
+    doc = baseline(name)
+    digest, versions = catalog()
+    check(digest == doc["catalogHash"], "stale catalog")
+    check(expansion is None or expansion in versions, "unknown version")
+    all_rows = [(qid, version, q) for version in versions for qid, q in volume(version).items()
+                if qid != 66726]
+    by_id = {i: (v, q) for i, v, q in all_rows}
+    check(len(all_rows) == 723 and set(by_id) == {r["id"] for r in doc["rows"]}, "catalog set mismatch")
+    ranks = {}
+    for row in doc["rows"]:
+        qid = row["id"]
+        version, quest = by_id[qid]
+        if expansion and version != expansion:
+            continue
+        stop = row["blocker"]
+        if row["paid"]:
+            check(not stop, "completed row has a stop")
+            continue
+        check(bool(stop), "open row missing stop")
+        rank = ranks.setdefault(stop, dict(blocker=stop, firstStops=0, singleCause=0, ids=[]))
+        rank["firstStops"] += 1
+        if not stop.startswith("manifest/"):
+            continue
+        closed = [s for s in quest["steps"] if s["op"] == "blocked"]
+        check(closed and closed[0]["seq"] == row["stop"] and "manifest/" + closed[0]["block"] == stop,
+              "first blocker disagrees with receipt")
+        if len({s["block"] for s in closed}) == 1:
+            rank["singleCause"] += 1
+            rank["ids"].append(qid)
+    return sorted(ranks.values(), key=lambda r: (-r["singleCause"], -r["firstStops"], r["blocker"]))[:limit]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("quest", nargs="?", type=int)
@@ -250,10 +286,18 @@ def main():
     src = parser.add_mutually_exclusive_group()
     src.add_argument("--result", default=DEFAULT, help="relative msq-host run id with a baseline")
     src.add_argument("--focus", help="relative single-test msq-host run id")
-    parser.add_argument("--top", type=int)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--top", type=int)
+    mode.add_argument("--priority", type=int, help="rank by single remaining blocker, show candidate ids")
+    parser.add_argument("--version", choices=[f"{v}x" for v in range(2, 8)])
     args = parser.parse_args()
     try:
-        if args.top is not None:
+        check(not args.version or args.priority is not None, "--version needs --priority")
+        if args.priority is not None:
+            check(0 < args.priority < 101 and args.quest is None and args.seq is None and not args.focus,
+                  "use --priority 1..100 without an id, --seq or --focus")
+            result = priorities(args.result, args.priority, expansion=args.version)
+        elif args.top is not None:
             check(0 < args.top < 101 and args.quest is None and args.seq is None and not args.focus,
                   "use --top 1..100 without an id, --seq or --focus")
             result = groups(args.result, args.top)

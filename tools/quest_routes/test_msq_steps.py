@@ -66,6 +66,46 @@ class IntermediateObjectives(unittest.TestCase):
         self.assertEqual(stages[2]["op"], "talk")
         self.assertTrue(all(s["block"] for s in make_steps(_source(66726))))
 
+    def test_search_hints_bind_actual_sites_not_area_centers(self):
+        row = _source(67880)
+        stages = [s for s in make_steps(row) if 2 <= s["seq"] <= 5]
+        self.assertEqual([(s["op"], s["sites"][0]["instance"], s["sites"][0]["scenes"])
+                          for s in stages], [("talk", 6433065 + i, [7 + 4*i]) for i in range(4)])
+        site = _step(_source(68215))["sites"][0]
+        self.assertEqual((site["kind"], site["actor"], site["instance"], site["scenes"]),
+                         ("eobj", 2008475, 6908645, [3]))
+        self.assertNotEqual(site["instance"], 6908651)
+
+    def test_search_hints_reject_ambiguous_or_stale_evidence(self):
+        for bad in ("duplicate", "center", "name", "guard", "not-sole", "late", "kill", "scene"):
+            ctx = _source(67880)
+            step = ctx["definition"]["steps"][2]
+            objective = next(t for t in ctx["story"]["objectives"]["todos"] if t["completesSeq"] == 2)
+            candidate = next(t for t in ctx["story"]["scriptActors"] if t["id"] == 1017732)
+            event = next(t for t in ctx["dispatch"]["interactions"]
+                         if t["sequence"] == 2 and t["actor"]["id"] == 1017732)
+            if bad == "duplicate":
+                candidate["placementCandidates"] *= 2
+            elif bad == "center":
+                candidate["placementCandidates"][0]["levelId"] = step["areaRows"][0]["levelRow"]
+            elif bad == "name":
+                ctx["raw"]["defines"]["ACTOR3"]["value"] += 1
+            elif bad == "guard":
+                ctx["raw"]["hooks"]["IsAcceptEvent"]["steps"] = []
+            elif bad == "not-sole":
+                objective["targets"] *= 2
+            elif bad == "late":
+                event["nextSequenceOnComplete"] = 255
+            elif bad == "kill":
+                step["kills"] = [1]
+            else:
+                event["scenes"][0]["reward"] = True
+            with self.subTest(bad=bad):
+                self.assertClosed(_step(ctx, 2), "special-objective")
+        other = _source(68215)
+        other["definition"]["steps"][1]["targetEobj"][0]["levelRows"][0]["levelRow"] = 6908645
+        self.assertClosed(_step(other), "special-objective")
+
     def test_original_guards_remain(self):
         for quest, seq, reason in [
             (67116, 1, "journey-required"), (67116, 3, "journey-required"),

@@ -19,6 +19,24 @@ class Locator(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.locate(qid)
 
+    def test_priority_rejects_stale_catalog(self):
+        with patch.object(m, "baseline", return_value={"catalogHash": "stale"}):
+            with self.assertRaisesRegex(ValueError, "stale"):
+                m.priorities(m.DEFAULT, 5)
+
+    @unittest.skipUnless((m.ROOT / m.directory(m.DEFAULT) / "baseline.json").is_file(), "archived host evidence absent")
+    def test_priority_uses_remaining_causes(self):
+        ranks = m.priorities(m.DEFAULT, 100)
+        self.assertEqual(sum(t["firstStops"] for t in ranks),
+                         sum(not r["paid"] for r in m.baseline(m.DEFAULT)["rows"]))
+        self.assertTrue(all(t["firstStops"] >= t["singleCause"] == len(t["ids"]) for t in ranks))
+        self.assertEqual(ranks[0]["singleCause"], max(x["singleCause"] for x in ranks))
+        paid = {r["id"] for r in m.baseline(m.DEFAULT)["rows"] if r["paid"]}
+        self.assertFalse(paid & {q for t in ranks for q in t["ids"]})
+        for v in m.catalog()[1]:
+            self.assertTrue(all(q in m.volume(v) for t in m.priorities(m.DEFAULT, 100, expansion=v)
+                                for q in t["ids"]))
+
     def test_no_receipt_no_success(self):
         with patch.object(m, "baseline", side_effect=FileNotFoundError()):
             x = m.locate(67774, requested=4)

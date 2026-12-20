@@ -26,7 +26,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "cc0afdbe9966439a2245475495945e154ac7b70bf36fe775d4ab97dac73522ff";
+    public const string IndexHash = "a481cac0e0bb34953cd45a5428a535b282d4a9f95e867a7252784d8adf475422";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";

@@ -181,7 +181,7 @@ class MsqBatchTests(unittest.TestCase):
                     else:
                         self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
                     stats[op] += 1
-        self.assertEqual(stats, Counter(accept=723, talk=900, interact=32, complete=582))
+        self.assertEqual(stats, Counter(accept=723, talk=925, interact=47, complete=582))
 
     def test_offer_requirements_and_locked_report(self):
         gate = self.batch.eligible
