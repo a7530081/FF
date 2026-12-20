@@ -171,7 +171,7 @@ internal static partial class Probe
                     Require(step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 :
                         step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3}) &&
                         (step.Counter==null ? step.Sites.Length==1 : step.Counter is "UI8AL" or "UI8AH" &&
-                         step.Op is "talk" or "interact" && step.Sites.Length is >=2 and <=5 &&
+                         step.Op is "talk" or "interact" or "deliver" && step.Sites.Length is >=2 and <=5 &&
                          step.Sites.Select(v=>v.Instance).Distinct().Count()==step.Sites.Length),
                         "invalid step "+q.Id+"/"+step.Seq);
                 all.Add(q);

@@ -13,6 +13,7 @@ from msq_scene_contact import resolve
 CASES = {
     67194: (1, 1012419, 5864038, 478, [4], [4], False),
     67197: (2, 1012380, 5853388, 418, [7], [], True),
+    67693: (2, 1011935, 5810995, 398, [5], [], True),
     69597: (3, 1036351, 8659260, 402, [18, 19], [19], False),
 }
 
@@ -23,6 +24,45 @@ def sample(q):
 
 
 class SceneContact(unittest.TestCase):
+    def test_solo_before_report(self):
+        ctx, step, reason = sample(67693)
+        stages = batch.compile_row(ctx, batch.providers())["steps"]
+        self.assertEqual([s["op"] for s in stages], ["accept", "talk", "talk", "complete"])
+        self.assertEqual([s["sites"][0]["scenes"] for s in stages], [[0, 1], [3], [5], [6]])
+        self.assertEqual(stages[2], resolve(ctx, step, 255, reason))
+        self.assertFalse(batch.unbound_content(ctx, stages))
+
+    def test_solo_needs_both_appearances_and_a_unique_slot(self):
+        ctx, step, reason = sample(67693)
+        raw, definition, story = ctx["raw"], ctx["definition"], ctx["story"]
+        groups, hooks, scenes = story["objectives"]["sequences"], raw["hooks"], raw["scenes"]
+        binding, = step["interactions"]
+        line = next(v for v in scenes[8]["steps"] if v["kind"] == "talk")
+        local = next(v for v in scenes[5]["steps"] if v["kind"] == "talk" and v["actor"] != "target")
+        joined = next(v for v in definition["steps"][1]["scenes"] if v["scene"] == 5)
+        npc = next(v for v in story["scriptActors"] if v["id"] == 1011935)
+        for obj, key, bad in (
+            (binding, "candidateScenes", binding["candidateScenes"][:1]),
+            (binding["candidateScenes"][0], "assignedHere", True),
+            (step["targetEnpc"][0], "levelRow", 1), (step["todos"][0], "index", 0),
+            (groups[2]["listeners"][0], "role", "present"),
+            (groups[-1]["listeners"][-1], "id", 1015982),
+            (hooks["IsAcceptEvent"]["steps"][-3], "args", [False]),
+            (hooks["IsAnnounce"]["steps"][-3], "args", [True]),
+            (hooks["IsTodoChecked"]["steps"][2], "args", [False]),
+            (raw["defines"]["ACTOR4"], "value", 1015982),
+            (npc, "placementCandidates", []), (joined, "confidence", "structure"),
+            (raw["speakers"]["VIDOFNIR"], "candidates", ["維德弗尼爾"]),
+            (scenes[7]["steps"][0], "condition", "ret#1"),
+            (scenes[4], "steps", scenes[2]["steps"]), (scenes[8]["steps"][-1], "args", [1]),
+            (line, "speakerKey", "LUCIA"), (local, "actor", "target"),
+            (definition["sceneDispatch"], "warpScenes", [5]),
+            (definition, "cutscenes", [1053]), (story["content"], "popRanges", [{"id": 1}]),
+            (scenes[5]["steps"][0], "method", "LoadMovePosition"),
+        ):
+            with self.subTest(key=key, value=str(bad)[:40]), patch.dict(obj, {key: bad}):
+                self.assertIsNone(resolve(ctx, step, 255, reason))
+
     def test_displaced_first_contact(self):
         ctx = batch.context(batch.ROOT, 69217)
         step = ctx["definition"]["steps"][1]

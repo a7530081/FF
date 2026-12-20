@@ -171,10 +171,118 @@ def _pair(ctx, step, following):
     return dict(seq=seq, op="interact" if obj else "talk", sites=[site], block="")
 
 
+# Reviewed single missing talk. Pin the decoded evidence (including unassigned
+# handlers and the listener table), never a generated route. A different source
+# build must be checked again before reusing any displaced ambient dialogue.
+_CONTACTS = {
+    68050: (1, 4, "8a84cb32f14e3efb662125545fbca840c953b6657e8c345f4816a46b86115751"),
+    68720: (1, 2, "6d58ae4569cdb60bff48817c018c0cd060b076283a00e7b6111d4f5f35e9dd1f"),
+    69180: (1, 2, "75a4da7f2666eb026f7524d14a0e9c60b8aa44421bbb83d911158eb1daed50b6"),
+    69951: (2, 8, "1d825182611b81b86a0fdb8c2b4c71a55abc9e01f0a6bc35bd06e9a5f514a738"),
+}
+
+
+def _contact(ctx, stages, i):
+    from msq_steps import (_compile, _hw_speaks, _objective_listeners, _qualification,
+                           _target, _verify_hook, _witness)
+
+    q, raw, d, story, definition = (ctx[k] for k in ("id", "raw", "dispatch", "story", "definition"))
+    index, head, digest = _CONTACTS[q]
+    steps, scenes = definition["steps"], raw["scenes"]
+    _check(i == index and q == story["id"] == definition["questId"] == d["questId"] == raw["questId"]
+           and story["nativeId"] == definition["nativeId"] == d["nativeId"] == raw["nativeId"]
+           and not d.get("override") and not d.get("previousBuildDisagreements")
+           and all(raw["defines"][p["instruction"]]["value"] == p["value"] for p in story["questParams"])
+           and msq_landing._digest([scenes, raw["hooks"], story["objectives"], steps, d["interactions"],
+                                    d["noScene"], d["e28"], d["unusedScenes"]]) == digest
+           and stages == [make_offer(ctx), *[_compile(ctx, st, steps[j+1]["seq"]) if j != i else
+                     dict(seq=i, op="blocked", sites=[], block="scene-unbound")
+                     for j, st in enumerate(steps[1:-1], 1)], make_report(ctx)]
+           and [v["seq"] for v in stages if v["block"]] == [i])
+    step = steps[i]
+    _qualification(ctx, i)
+    target = _target(ctx, step, "npc")
+    entry = _one(v for v in d["interactions"] if v["sequence"] == i and v["completesStep"])
+    key = entry["actor"]["define"]
+    rows = _objective_listeners(ctx, i, entry)
+    names = [v["actorDefine"] for v in d["e28"]["crossCheck"]["listenerOrder"] if v["sequence"] == i]
+    if names:
+        _check(names[0] == key and [raw["defines"][n]["value"] for n in names] == [v["id"] for v in rows])
+        _verify_hook(raw, i, names)
+        _announce(raw, i, names)
+    else:
+        # A one-listener sequence has no emitted accept/announce dispatch.
+        _check(_one(rows)["id"] == target[0] and _one(step["interactions"])["actorDefine"] == key)
+
+    def pin(context, seq, item, link):
+        _check(context is ctx and seq == i and item is entry and link["pinned"] is False
+               and link["confidence"] == "order-dp")
+
+    _check(_witness(ctx, step, "npc", target[0], steps[i+1]["seq"], pin_check=pin) == [head])
+    out = list(stages)
+
+    def bind(j, order, **fields):
+        address = target if j == i else _target(ctx, steps[j], "npc")
+        site = validate_site(ctx, "npc", *address, order)
+        out[j] = dict(seq=steps[j]["seq"], op="complete" if j == -1 else "talk",
+                      sites=[dict(site, **fields)], block="")
+
+    def speakers(n):
+        return [op["speakerKey"] for op in scenes[n]["steps"] if op["kind"] == "talk" and op.get("actor") == "target"]
+
+    def displaced(seq, n, actor):
+        link = _one(v for v in steps[seq]["interactions"] if v["headScene"] == n)
+        _check(not link["completesStep"] and not link["pinned"] and link["confidence"] == "order-dp"
+               and link["actorDefine"] == actor and link["scenes"] == [n])
+
+    if q == 68050:
+        # The loaded position is for Magnai's weapon. The quest PopRange
+        # belongs to the end of the audience, before talking to Hien.
+        load = scenes[head]["steps"][0]
+        _check(_hw_speaks(raw, scenes[head], rows[0]["name"]) and load["method"] == "LoadMovePosition"
+               and _one(x for x in scenes[head]["steps"] if x["method"] == "CreateObject")["args"][1:] == load["args"])
+        bind(i, [head], move=msq_landing.landing(ctx, target[2]))
+    elif q == 68720:
+        # Maxima continues speaking as the target in the airship scene.
+        # The EObj is an unannounced extra, not another objective. The two
+        # surrounding voices are Hoary Boulder (7) and Maxima at Cid (9).
+        displaced(i, 3, "EOBJECT0")
+        _check(rows[1]["role"] == "present" and speakers(2) == ["MAXIMA"]
+               and speakers(3)[0] == "MAXIMA" and speakers(7) == ["HOARYBOULDER"] and speakers(9) == ["MAXIMA"]
+               and d["e28"]["crossCheck"]["violations"] == [
+                   dict(scene=9, sequence=1, actorDefine="ACTOR0", confidence="order-dp")])
+        bind(i, [2, 3], move=msq_landing.landing(ctx, _one(stages[-1]["sites"])["territory"]))
+    elif q == 69180:
+        # Bragi recurs after each following objective. Katliss's equipment
+        # request precedes the response and reward in the next handler.
+        _check([v["headScene"] for v in d["interactions"] if v["actor"]["id"] == target[0]] == [2, 4, 7, 11]
+               and all(set(speakers(n)) == {"BRAGI"} for n in (2, 4, 7, 11))
+               and d["unusedScenes"] == [dict(scene=8, role="talk")]
+               and all(_hw_speaks(raw, scenes[n], _one(steps[-1]["targetEnpc"])["name"]) for n in (8, 9)))
+        bind(i, [head])
+        bind(-1, [8, 9], rewardScene=9)
+    else:
+        # Underwater examination is a system message. Keep both distinct
+        # search objects and surface dialogue before the second movie.
+        displaced(4, 13, key)
+        first, child, surface, report = [_one(stages[j]["sites"]) for j in (1, 3, 4, -1)]
+        _check([(v["actor"], v["instance"], v["scenes"]) for v in (first, child)] ==
+               [(2012207, 8952277, [5]), (2012208, 8952284, [10])]
+               and target[3][1] < 0 < surface["position"][1] and child["position"][1] < target[3][1]
+               and [op["method"] for op in scenes[head]["steps"]] == ["SystemTalk", "SystemTalk", "return"]
+               and _hw_speaks(raw, scenes[12], _one(steps[4]["targetEnpc"])["name"]))
+        out[1] = dict(stages[1], sites=[dict(first, move=msq_landing.landing(ctx, target[2], target=target[3]))])
+        bind(i, [head])
+        bind(4, [12, 13], move=msq_landing.landing(ctx, report["territory"], target=report["position"]))
+    return out
+
+
 def bind_sequence(ctx, stages, i):
     """Accept only the whole reviewed route, including both corrections in 70786."""
     try:
         q, raw, d = ctx["id"], ctx["raw"], ctx["dispatch"]
+        if q in _CONTACTS:
+            return _contact(ctx, stages, i)
         if q not in _ROUTES:
             return None
         index, order, digest = _ROUTES[q]

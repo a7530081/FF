@@ -73,6 +73,29 @@ internal static partial class Probe
         return 0;
     }
 
+    // Keep the opt-in water probe separate from the ordinary baseline and release profile.
+    static int RubyDive(string stage, Row[] catalog)
+    {
+        const string variable="OF_DIVE";
+        var old=Environment.GetEnvironmentVariable(variable);
+        try
+        {
+            Environment.SetEnvironmentVariable(variable,"1");
+            using var session=new Session();
+            var proof=session.Run(catalog.Single(q=>q.Id==68023));
+            CheckModules(stage);
+            var totals=Totals([proof]);
+            WriteNew("ruby-dive.json",new {schema=1,mode="ruby-dive",baseProfile=Profile,
+                stage,release,profileHash,catalogHash,modules,optIn=variable,assistedPlacement=true,
+                syntheticScenes=true,liveClient=false,totals,proof});
+            Progress.WriteLine(JsonSerializer.Serialize(new{stage,release,mode="ruby-dive",totals,proof.Fault,proof.Blocker}));
+            Require(proof.Fault==null && proof.Paid && proof.ClaimReplayRejected &&
+                proof.Additional.SequenceEqual([68020]),"water probe failed");
+            return 0;
+        }
+        finally { Environment.SetEnvironmentVariable(variable,old); }
+    }
+
     public static int DeltaMain(string[] args)
     {
         try
@@ -90,6 +113,7 @@ internal static partial class Probe
                 return args[0] switch
                 {
                     "shops"=>CheckShops(stage,catalog),
+                    "rubydive"=>RubyDive(stage,catalog),
                     "baseline"=>Baseline(stage,args[2],catalog),
                     "handoff"=>Handoff(stage,args[4],catalog),
                     "delta"=>Changed(stage,args[2],args[3],catalog),

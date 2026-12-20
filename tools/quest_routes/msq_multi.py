@@ -43,7 +43,7 @@ def _branches(raw, seq, names, qty, counter):
     from msq_steps import _NEGATED, _SEQUENCES
 
     guard = f"{qty} <= p1:GetQuest{counter}(p0:GetQuestId())"
-    paired = False
+    repeat_from = qty
     for hook in ("IsAcceptEvent", "IsAnnounce"):
         expected, actual = [], []
         for i, name in enumerate(names):
@@ -65,11 +65,14 @@ def _branches(raw, seq, names, qty, counter):
             _check(terms and _SEQUENCES.fullmatch(terms[0]) and call["method"] == "return"
                    and len(call["args"]) == 1 and type(call["args"][0]) is bool)
             actual.append((call["args"][0], terms[1:]))
-        if hook == "IsAcceptEvent" and actual == [v for v in expected if v[0]]:
-            paired = True  # Actors remain addressable after credit. Require a separate dialogue proof.
+        if hook == "IsAcceptEvent" and actual != expected:
+            # Only an initial run may leave after credit. Everyone else
+            # must have a matching repeat speech in the next sequence.
+            repeat_from = _one(j for j in range(qty)
+                               if actual == expected[:2*j] + [v for v in expected[2*j:] if v[0]])
         else:
             _check(actual == expected)
-    return paired
+    return repeat_from
 
 
 def _group(ctx, step, todo, previous, following, counter):
@@ -120,7 +123,7 @@ def _group(ctx, step, todo, previous, following, counter):
         else:
             _check(listener["role"] == "present" and listener["todoIndex"] == 255
                    and not entry["completesStep"] and not binding["completesStep"])
-    paired = _branches(raw, seq, names, qty, counter)
+    repeat_from = _branches(raw, seq, names, qty, counter)
 
     # Nonempty unassigned handlers may be alternate dialogue or repeat scenes.
     # Accept only proven empty gaps, never consume them as extra interactions.
@@ -133,9 +136,9 @@ def _group(ctx, step, todo, previous, following, counter):
     _check(not cross or not any(v["sequence"] == seq or lo <= v["scene"] <= hi for v in cross["violations"]))
     calls = [v["headScene"] for v in group]
     _check(lo < calls[0] <= calls[-1] < hi and len(set(calls)) == len(calls))
-    if paired:
+    if repeat_from < qty:
         _check(step["type"] == "talk")
-        return _paired(ctx, step, group, qty, following, hi)
+        return _paired(ctx, step, group, qty, following, hi, repeat_from)
     _check(cross)
     for n in range(lo + 1, hi):
         handler = _one(v for v in raw["scenes"] if v["scene"] == n)
@@ -188,6 +191,42 @@ def _dialogue(ctx, n):
     calls = _one(v["steps"] for v in ctx["raw"]["scenes"] if v["scene"] == n)
     _check(all(not v.get("condition") and v["kind"] in
                ("talk", "animation", "wait", "turn", "bind", "return") for v in calls))
+    return _speech(calls)
+
+
+def _lead_dialogue(ctx, n, departing=False):
+    """Only the client may choose an alternate line for a completed quest."""
+    from msq_steps import _script
+    _script(ctx, [n])
+    raw = ctx["raw"]
+    calls = _one(v["steps"] for v in raw["scenes"] if v["scene"] == n)
+    if departing:
+        walk, pause, fade, end = calls[-5:-1]
+        _check([v["method"] for v in (walk, pause, fade, end)] ==
+               ["WalkOut", "Wait", "Transparency", "WaitForTransparency"]
+               and all(v["actor"] == "target" for v in (walk, fade, end))
+               and walk["args"] in ([0, 5, {"define": "MOVE_WALK"}], [0, 6, {"define": "MOVE_RUN"}])
+               and pause["actor"] == "quest" and pause["args"] == [10]
+               and fade["args"] == [{"define": "TRANS_TYPE_FADE_OUT"}, 30] and not end["args"]
+               and not any(v.get("condition") for v in calls))
+        calls = calls[:-5] + calls[-1:]
+    conditions = {v["condition"] for v in calls if v.get("condition")}
+    if conditions:
+        guard = _one(v for v in conditions if not v.startswith("not "))
+        name, = re.fullmatch(r"p1:IsQuestCompleted\((QST_CHK_\w+)\) == true", guard).groups()
+        _check(conditions == {guard, f"not ({guard})"} and raw["defines"][name]["value"] > 0
+               and [v["value"] for v in ctx["story"]["questParams"] if v["instruction"] == name]
+               == [raw["defines"][name]["value"]]
+               and {v.get("condition") for v in calls if v["kind"] == "talk" and v.get("condition")} == conditions
+               and all(v["method"] in ("Talk", "PlayActionTimeline", "CancelActionTimeline", "WaitForActionTimeline")
+                       for v in calls if v.get("condition")))
+    _check(all(v["kind"] in ("talk", "animation", "wait", "turn", "bind", "return") or
+               (v["kind"], v["method"], v.get("actor"), v["args"]) == ("camera", "AutoShake", "target", [False])
+               for v in calls))
+    return _speech(calls)
+
+
+def _speech(calls):
     lines = [v for v in calls if v["kind"] == "talk"]
     speaker = _one({v["speakerKey"] for v in lines})
     _check(speaker and all(v["method"] == "Talk" and v["actor"] == "target" and v["text"]
@@ -196,7 +235,7 @@ def _dialogue(ctx, n):
     return speaker, [v["text"] for v in lines], [int(v["textKey"].split("_")[-1]) for v in lines]
 
 
-def _paired(ctx, step, group, qty, following, hi):
+def _paired(ctx, step, group, qty, following, hi, repeat_from):
     """Prove the second speech from the same ambient actor on the next sequence.
 
     The DP table allocates one slot per actor and can misassign these pairs.
@@ -206,13 +245,20 @@ def _paired(ctx, step, group, qty, following, hi):
     listeners = _one(v["listeners"] for v in ctx["story"]["objectives"]["sequences"] if v["seq"] == following)
     later = [v for v in dispatch["interactions"] if v["sequence"] == following]
     later_step = _one(v for v in ctx["definition"]["steps"] if v["seq"] == following)
+    joined = any(v["confidence"] == "join" for v in group[:qty])
+    if joined or repeat_from:
+        _check(not any(v["instruction"].startswith(("EVENTACTION", "EVENT_ACTION"))
+                       for v in ctx["story"]["questParams"]))
+        for entry in group[:qty]:
+            binding = _one(x for x in step["interactions"] if x["actorId"] == entry["actor"]["id"])
+            _check(not binding.get("isAcceptPin") and binding["pinned"] is (entry["confidence"] == "join"))
     expected = []
-    for entry in group[:qty]:
+    for entry in group[repeat_from:qty]:
         a = entry["actor"]
         witness = _one(v for v in later if v["actor"]["id"] == a["id"])
         listener = _one(v for v in listeners if v["id"] == a["id"])
         binding = _one(v for v in later_step["interactions"] if v["actorId"] == a["id"])
-        _check(entry["confidence"] == "order-dp" and entry["trigger"] == "talk"
+        _check(entry["confidence"] in ("order-dp", "join") and entry["trigger"] == "talk"
                and entry.get("nextSequenceOnComplete") in (None, following)
                and listener["role"] == "present" and listener["todoIndex"] == 255
                and witness["actor"]["define"] == a["define"] == binding["actorDefine"]
@@ -222,27 +268,48 @@ def _paired(ctx, step, group, qty, following, hi):
                and witness["headScene"] == binding["headScene"] == _one(witness["scenes"])["scene"])
         key, lines, _ = _dialogue(ctx, witness["headScene"])
         _check(witness["scenes"][0]["speakers"] == [key])
-        expected.append((key, lines))
-    _check(len({key for key, _ in expected}) == qty)
-    # The target group must cover the existing target heads, skip no intervening
-    # speaker, and never replace a pinned assignment, offer or report.
+        expected.append((key, lines, witness["headScene"]))
+    _check(len({key for key, _, _ in expected}) == qty - repeat_from)
+    # Every target head stays inside the same unique run. A speaker join
+    # may identify the repeat, but cannot be moved to a different actor.
     first, last = group[0]["headScene"], group[qty - 1]["headScene"]
     handlers = {v["scene"]: v for v in ctx["raw"]["scenes"]}
     candidates = []
-    for start in range(max(0, last - 2 * qty + 1), min(first, hi - 2 * qty) + 1):
-        window = range(start, start + 2 * qty)
+    size = 2 * qty - repeat_from
+    for start in range(max(0, last - size + 1), min(first, hi - size) + 1):
+        window = range(start + repeat_from, start + size)
         if all({op.get("speakerKey") for op in handlers[n]["steps"] if op["kind"] == "talk"}
                == {expected[i // 2][0]} for i, n in enumerate(window)):
             candidates.append(start)
     start = _one(candidates)
-    window = range(start, start + 2 * qty)
+    window = range(start, start + size)
+    pairs = window[repeat_from::2]
+    if repeat_from:
+        _departures(ctx, group, listeners, start, repeat_from, window.stop)
     for v in dispatch["interactions"]:
         if any(s["scene"] in window for s in v["scenes"]):
-            _check(v["confidence"] == "order-dp" and v["trigger"] == "talk" and len(v["scenes"]) == 1
-                   and (v["sequence"] == seq or v["sequence"] == 0 and not v["completesStep"]))
-    for i, (speaker, repeat) in enumerate(expected):
-        n = start + i * 2
-        a, first_lines, left = _dialogue(ctx, n)
+            _check(v["trigger"] == "talk" and len(v["scenes"]) == 1
+                   and (v["sequence"] == seq or not v["completesStep"] and
+                        (v["sequence"] == 0 or joined and v["sequence"] == seq-1)))
+            if v["confidence"] == "join":
+                from msq_steps import _hw_speaks
+                j = group.index(v)
+                _check(repeat_from <= j < qty and v["sequence"] == seq)
+                n = pairs[j-repeat_from]
+                _check(v["basis"] == ["join:speaker-name"] and v["headScene"] == n+1 and all(
+                    _hw_speaks(ctx["raw"], handlers[k], v["actor"]["name"]) for k in (n, n+1)))
+            else:
+                _check(v["confidence"] == "order-dp")
+                if v["sequence"] != seq:
+                    owner = _one(s for s in ctx["definition"]["steps"] if s["seq"] == v["sequence"])
+                    prior = _one(x for x in owner["interactions"] if x["actorId"] == v["actor"]["id"])
+                    _check(not prior.get("pinned") and not prior["completesStep"]
+                           and prior["headScene"] == v["headScene"])
+    for i, (speaker, repeat, witness) in enumerate(expected):
+        n = pairs[i]
+        if joined or repeat_from:
+            _check(handlers[n+1]["steps"] == handlers[witness]["steps"])
+        a, first_lines, left = (_lead_dialogue if joined else _dialogue)(ctx, n)
         b, second_lines, right = _dialogue(ctx, n + 1)
         _check(a == b == speaker and second_lines == repeat and max(left) < min(right))
         # If even the text is the same, the two handlers must agree on all
@@ -252,7 +319,26 @@ def _paired(ctx, step, group, qty, following, hi):
                 if x["kind"] == "talk":
                     x = dict(x, textKey=y["textKey"], args=[*x["args"][:2], y["args"][2], *x["args"][3:]])
                 _check(x == y)
-    return list(window[::2])
+    return [*window[:repeat_from], *pairs]
+
+
+def _departures(ctx, group, later, start, count, stop):
+    """A contiguous series of departing targets bounded by the same pinned bystander."""
+    from msq_steps import _hw_speaks
+    raw, dispatch = ctx["raw"], ctx["dispatch"]
+    before, after = [_one(v for v in dispatch["interactions"] if v["headScene"] == n)
+                     for n in (start-1, stop)]
+    _check(before["actor"]["id"] == after["actor"]["id"] and after in group
+           and before["sequence"] + 1 == after["sequence"]
+           and all(not v["completesStep"] and v["confidence"] == "join"
+                   and _hw_speaks(raw, raw["scenes"][v["headScene"]], v["actor"]["name"])
+                   for v in (before, after)))
+    suffix = raw["nativeId"].split("_")[-1]
+    keys = [_lead_dialogue(ctx, start+j, departing=True)[0] for j in range(count)]
+    stem, = re.fullmatch(r"([A-Z]+)A" + re.escape(suffix), keys[0]).groups()
+    _check(count >= 2 and keys == [stem + chr(65+j) + suffix for j in range(count)]
+           and all(v["confidence"] == "order-dp" and v["actor"]["id"] not in {x["id"] for x in later}
+                   for v in group[:count]))
 
 
 def _npc_location(ctx, source, row, zone, layer):

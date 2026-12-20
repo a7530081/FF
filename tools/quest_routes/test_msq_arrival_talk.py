@@ -22,6 +22,33 @@ def source(q, lane):
 
 
 class ArrivalTalk(unittest.TestCase):
+    def test_territory_result_requires_hook_and_native_film(self):
+        for q, zone, n, films in ((67168, 351, 2, [1038]), (67173, 433, 3, [851, 852])):
+            ctx = source(q, "hw-2")
+            step = ctx["definition"]["steps"][1]
+            site, = arrival.resolve(ctx, step, 255, "content-result")["sites"]
+            self.assertEqual((site["territory"], site["scenes"], site["clips"]), (zone, [n], [n]))
+            event, = [v for v in ctx["dispatch"]["interactions"] if v["sequence"] == 1]
+            self.assertEqual(event["scenes"][0]["cutscenes"], films)
+            for path, key, value in (
+                    (("raw", "hooks", "IsAcceptEvent"), "steps", []),
+                    (("raw", "defines", "TERRITORYTYPE0"), "value", zone+1),
+                    (("story", "content"), "instanceContent", [1]),
+                    (("definition", "steps", 1), "eventRanges", [1]),
+                    (("definition", "steps", 1), "contentKind", "duty"),
+                    (("definition", "steps", 1, "areaRows", 0), "levelId", 123),
+                    (("definition", "steps", 1, "todos", 0), "counterMax", 3),
+                    (("dispatch",), "questBattleIds", [1]),
+                    (("dispatch",), "unassignedBranches", [2]),
+                    (("definition", "cutscenes", 0), "cutsceneId", 99999)):
+                bad = deepcopy(ctx)
+                where = bad
+                for field in path:
+                    where = where[field]
+                where[key] = value
+                with self.subTest(q=q, key=key):
+                    self.assertIsNone(arrival.resolve(bad, bad["definition"]["steps"][1], 255, "content-result"))
+
     def test_territory_dialogue_has_no_movie_acknowledgement(self):
         for q, lane, seq, zone, level, n, pos in (
             (67882, "hw-4", 4, 212, 6446152, 15, [1.017, -11.337, 0.783]),

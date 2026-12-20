@@ -26,7 +26,9 @@ _TALK_METHODS = frozenset("""
 
 
 def resolve(ctx, step, following, reason):
-    if reason != "objective-unknown" or step.get("kinds") != ["zone-arrival"]:
+    if not ((reason == "objective-unknown" and step.get("type") == "unknown" and step.get("kinds") == ["zone-arrival"])
+            or (reason == step.get("type") == "content-result" and step.get("kinds") == ["content-result"]
+                and step.get("contentKind") == "zone-arrival-or-event-end")):
         return None
     try:
         return _arrival(ctx, step, following)
@@ -41,7 +43,8 @@ def _arrival(ctx, step, following):
     seq = step["seq"]
     story, raw, dispatch = ctx["story"], ctx["raw"], ctx["dispatch"]
     _qualification(ctx, seq)
-    _need(step["type"] == "unknown" and following > seq and not any(step.get(k) for k in (
+    territory_event = step["type"] == "content-result"
+    _need(following > seq and not any(step.get(k) for k in (
         "alsoTypes", "kills", "attunes", "emotes", "tradeItems", "eventActionId", "actionIds",
         "emoteIds", "eventItem", "followAreas", "questBattleId", "dutyClearCfcId", "special")), why)
 
@@ -51,38 +54,62 @@ def _arrival(ctx, step, following):
     marker = _one(step["areaRows"], why)
     target = _one((t for t in story["objectives"]["todos"] if t["completesSeq"] == seq), why)
     detail = _one(target["levelDetails"], why)
-    zone, level = marker["territoryId"], marker["levelRow"]
+    zone = marker["territoryId"]
+    if territory_event:
+        # The hw-2 export labels all pseudo listeners as content results. A zone
+        # listener must also match the native hook, scene ownership and marker.
+        _need(ctx["definition"]["schema"] == "e28-xdef-hw-2-quest/1" and
+              not any(step.get(k) for k in ("targetEnpc", "targetEobj", "eventRanges", "counters")) and
+              not any(story["content"].get(k) for k in ("instanceContent", "questBattles")) and
+              not dispatch["questBattleIds"] and not dispatch["unassignedBranches"] and
+              todo["levels"] == [marker] and todo["counter"] == "UI8AL" and todo["counterMax"] == 0 and
+              target["countableNum"] == 255 and marker["evidence"] == "client-sheet (Level)" and
+              marker["object"] == 0 and _one(target["targets"], why)["role"] == "content-result", why)
+        level = marker["levelId"]
+    else:
+        _need(todo["index"] == marker["todoIndex"] and marker["evidence"] == "client-sheet"
+              and not _one(step["counters"], why)["max"], why)
+        level = marker["levelRow"]
     _need(all(type(v) is int and v > 0 for v in (zone, level)) and len(marker["position"]) == 3
           and all(math.isfinite(v) for v in marker["position"]), why)
     param = _one(story["content"]["territoryParams"], why)
     _need(param["instruction"] == TERRITORY and param["territoryId"] == zone == raw["defines"][TERRITORY]["value"]
           and [p["value"] for p in story["questParams"] if p["instruction"] == TERRITORY] == [zone]
-          and todo["index"] == marker["todoIndex"] == target["index"] and target["qty"] == todo["qty"] == 1
+          and todo["index"] == target["index"] and target["qty"] == todo["qty"] == 1
           and target["levels"] == [level] and detail["levelId"] == level and not detail["object"]
-          and marker["levelType"] == 51 and marker["evidence"] == "client-sheet"
+          and marker["levelType"] == 51
           and all(marker[k] == detail[k] for k in ("territoryId", "position", "levelType", "radius"))
           and _one(target["targets"], why)["id"] == LISTENER and not target["standingBy"], why)
     actors = _one((v["listeners"] for v in story["objectives"]["sequences"] if v["seq"] == seq), why)
     listener = _one((a for a in actors if a["role"] != "present"), why)
     _need(listener["id"] == LISTENER and listener["kind"] == "special" and listener["uint8A"] == 15
-          and listener["todoIndex"] == todo["index"] and not _one(step["counters"], why)["max"], why)
+          and listener["todoIndex"] == todo["index"], why)
     branch = _one((a for a in raw["hooks"]["IsAcceptEvent"]["steps"] if
                    re.fullmatch(r"(?:not \(p1:GetQuestSequence\(p0:GetQuestId\(\)\) == SEQ_\d+\) and )*"
                                 rf"p1:GetQuestSequence\(p0:GetQuestId\(\)\) == SEQ_{seq} and p3 == BASE_ID_TERRITORY_TYPE",
                                 a.get("condition") or "")), why)
     _need(branch["method"] == "return" and branch["args"] == [True], why)
 
-    src = _one((v for v in step["interactions"] if v["actorId"] == LISTENER), why)
-    hit = _one((v for v in dispatch["interactions"] if v["sequence"] == seq and v["actor"]["id"] == LISTENER), why)
-    cross = dispatch["e28"]["crossCheck"]
-    _need(cross["readable"] is True and cross["orderConsistent"] is True and not cross.get("conflicts")
-          and not cross.get("violations") and not dispatch.get("override") and not dispatch.get("previousBuildDisagreements")
-          and hit["actor"]["condition"] == [0, 0] and hit["actor"]["listenerKind"] == "duty"
-          and src["trigger"] == hit["trigger"] == "duty-entry"
-          and not any(v.get("completesStep") for v in step["interactions"]), why)
+    if territory_event:
+        src = _one(step["interactions"], why)
+        hit = _one((v for v in dispatch["interactions"] if v["sequence"] == seq), why)
+        _need(actors == [listener] and listener["role"] == "content-result"
+              and src["trigger"] == hit["trigger"] == "territory-event" and src["actorId"] is None
+              and hit["actor"]["id"] is None and src["actorKind"] == hit["actor"]["listenerKind"] == "territory"
+              and hit["completesStep"] is None and src["confidence"] == hit["confidence"] == "order-dp"
+              and src["hasCutscene"] and hit["hasCutscene"], why)
+    else:
+        src = _one((v for v in step["interactions"] if v["actorId"] == LISTENER), why)
+        hit = _one((v for v in dispatch["interactions"] if v["sequence"] == seq and v["actor"]["id"] == LISTENER), why)
+        cross = dispatch["e28"]["crossCheck"]
+        _need(cross["readable"] is True and cross["orderConsistent"] is True and not cross.get("conflicts")
+              and not cross.get("violations") and hit["actor"]["listenerKind"] == "duty"
+              and src["trigger"] == hit["trigger"] == "duty-entry", why)
+    _need(not dispatch.get("override") and not dispatch.get("previousBuildDisagreements")
+          and hit["actor"]["condition"] == [0, 0] and not any(v.get("completesStep") for v in step["interactions"]), why)
     scene = _one(hit["scenes"], why)
     n = scene["scene"]
-    _need(src["headScene"] == hit["headScene"] == n and src["scenes"] == [n] and n > 0
+    _need(src["headScene"] == hit["headScene"] == n and (territory_event or src["scenes"] == [n]) and n > 0
           and not scene["fadeOutWithoutFadeIn"] and scene["returns"] == [{"cond": None, "args": "[]"}]
           and all(v["playPlan"] == [{"scene": n, "playAfter": None, "when": None}]
                   and not (v.get("handsOverItems") or v.get("startsQuestBattle") or v.get("needsFadeOrZoneMove")
@@ -91,7 +118,8 @@ def _arrival(ctx, step, following):
         _talk(ctx, step, following, actors, target, src, hit, scene)
         return dict(seq=seq, op="arrival", block="", sites=[dict(kind="arrival", actor=LISTENER,
                     instance=level, territory=zone, position=marker["position"], scenes=[n], clips=[], fade=True)])
-    _need(scene["role"] == "cutscene" and scene["isCutscene"] and not scene["hasFade"], why)
+    _need(scene["role"] == ("scene" if territory_event else "cutscene")
+          and scene["isCutscene"] and not scene["hasFade"], why)
     # A derived slot needs independent, adjacent lower and upper sequence owners.
     owners = [(c["scene"], v["sequence"]) for v in dispatch["interactions"] for c in v["scenes"]]
     _need([j for num, j in owners if num == n] == [seq]
@@ -109,7 +137,15 @@ def _arrival(ctx, step, following):
           and max(i for i, m in enumerate(methods) if m == "PlayCutScene") < methods.index("EndCutScene")
           and not any(c["args"] for c in calls if c["method"] == "Dismount"), why)
     movies = [c["args"][0]["define"] for c in calls if c["method"] == "PlayCutScene"]
-    _need(movies and scene["cutscenes"] == [{"define": v, "id": raw["defines"][v]["value"]} for v in movies], why)
+    clips = [raw["defines"][v]["value"] for v in movies]
+    if territory_event:
+        paired = list(zip(movies, clips))
+        _need(movies and scene["cutscenes"] == clips and
+              [(v["instruction"], v["cutsceneId"]) for v in story["cutscenes"]] == paired and
+              [(v["define"], v["cutsceneId"]) for v in ctx["definition"]["cutscenes"]] == paired and
+              [c["cutsceneIds"] for c in calls if c["method"] == "PlayCutScene"] == [[k] for k in clips], why)
+    else:
+        _need(movies and scene["cutscenes"] == [{"define": v, "id": raw["defines"][v]["value"]} for v in movies], why)
     return dict(seq=seq, op="arrival", block="", sites=[dict(kind="arrival", actor=LISTENER,
                 instance=level, territory=zone, position=marker["position"], scenes=[n], clips=[n], fade=False)])
 

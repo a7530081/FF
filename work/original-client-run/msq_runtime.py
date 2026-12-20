@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '2a11a33025a1514fb5489048571ac94df82f6b36f87299e7189cfe5c4a2e7d5a'
+INDEX_SHA256 = 'ef86c8ae81d0881e8959663f4c9df0ba3200d5abcecd6cd66649e83d23bbece6'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -74,7 +74,7 @@ def _validate_stage(qid, stage):
               else op in ('talk', 'interact', 'wait', 'arrival', 'deliver')),
              'ambiguous MSQ stage')
     if multi:
-        _require(op in ('talk', 'interact') and stage['counter'] in ('UI8AL', 'UI8AH')
+        _require(op in ('talk', 'interact', 'deliver') and stage['counter'] in ('UI8AL', 'UI8AH')
                  and 2 <= len(sites) <= 5, 'invalid MSQ target count or counter')
     else:
         _require(len(sites) == 1, 'ambiguous MSQ stage')
@@ -99,6 +99,10 @@ def _validate_stage(qid, stage):
     if multi:
         _require(len({s['actor'] for s in sites}) == len({s['instance'] for s in sites}) == len(sites)
                  and len({s['territory'] for s in sites}) == 1, 'duplicate or mixed MSQ targets')
+        if op == 'deliver':
+            _require(len({s['eventItem'] for s in sites}) == 1
+                     and all(not s['fade'] and not s['clips'] and len(s['scenes']) == 2 for s in sites)
+                     and len({n for s in sites for n in s['scenes']}) == 2*len(sites), 'ambiguous recipients')
 
 
 def _validate_site(qid, op, site):
@@ -156,8 +160,9 @@ def _validate_site(qid, op, site):
     if op == 'deliver':
         first = scenes[0]
         _require(site['kind'] == 'npc' and _ident(site['eventItem']) and 2_000_000 <= site['eventItem'] < 3_000_000
-                 and not site['fade'] and (scenes == [first, first+1] and not clips
-                 or scenes == [first, first+1, first+2] and clips == [first+2]), 'invalid MSQ delivery')
+                 and (scenes == [first, first+1] and (not clips or not site['fade'] and clips == [first+1])
+                 or not site['fade'] and scenes == [first, first+1, first+2] and clips == [first+2]),
+                 'invalid MSQ delivery')
     if 'prompt' in site:
         movie = scenes == [scenes[0], scenes[0]+1] and clips == scenes[1:]
         _require(op == 'talk' and (movie or site['prompt'] == 'normal' and len(scenes) == 1
@@ -196,7 +201,8 @@ def _validate_row(row):
     seqs = [s['seq'] for s in steps]
     _require(seqs[0] == 0 and seqs[-1] == 255 and seqs == sorted(set(seqs)), 'MSQ stage order')
     items = [site for st in steps for site in st['sites'] if 'eventItem' in site]
-    _require(len(items) <= 1, 'ambiguous MSQ item')
+    _require(sum(any('eventItem' in site for site in st['sites']) for st in steps) <= 1,
+             'ambiguous MSQ item')
     if items and 'heldFrom' in items[0]:
         start = items[0]['heldFrom']
         _require(start in seqs and all(st['op'] != 'blocked' and
@@ -406,19 +412,23 @@ def _progress(stage, entry, *, reply=False):
         if not isinstance(counters, dict):
             return None
         held = counters.get('UI8BH', 0)
-    delivery = stage and (stage.get('batchItem') or any('eventItem' in s for s in stage['sites']))
-    if type(held) is not int or held != (1 if delivery else 0):
+    seen, packed = (), 0
+    if 'batchSeen' in entry:
+        seen = entry['batchSeen']
+        if (not stage or 'counter' not in stage or not _ids(seen) or not 0 < len(seen) < len(stage['sites'])
+                or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in stage['sites']}):
+            return None
+        packed = len(seen) << (4 if stage['counter'] == 'UI8AH' else 0)
+        if reply and counters.get(stage['counter']) != len(seen):
+            return None
+    remaining = 0
+    if stage and stage['op'] == 'deliver':
+        remaining = len(stage['sites']) - len(seen)
+    elif stage and (stage.get('batchItem') or any('eventItem' in site for site in stage['sites'])):
+        remaining = 1
+    if type(held) is not int or held != remaining:
         return None
-    if delivery:
-        return () if 'batchSeen' not in entry and values == [0, 16, 0, 0, 0, 0] else None
-    if 'batchSeen' not in entry:
-        return () if values == [0]*6 else None
-    seen = entry['batchSeen']
-    if (not stage or 'counter' not in stage or not _ids(seen) or not 0 < len(seen) < len(stage['sites'])
-            or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in stage['sites']}):
-        return None
-    packed = len(seen) << (4 if stage['counter'] == 'UI8AH' else 0)
-    return tuple(seen) if values == [packed, 0, 0, 0, 0, 0] else None
+    return tuple(seen) if values == [packed, remaining << 4, 0, 0, 0, 0] else None
 
 
 def _unchanged_arrival(stage, old, entry):

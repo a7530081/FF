@@ -35,6 +35,7 @@ def recover_single(ctx, stages):
     reason = stages[i]["block"]
     providers = {
         "objective-unknown": (msq_arrival,),
+        "content-result": (msq_arrival,),
         "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact, msq_branch_dialogue),
         "scene-action": (msq_scene_actions, msq_branch_dialogue),
         "scene-movement": (msq_scene_actions, msq_landing),

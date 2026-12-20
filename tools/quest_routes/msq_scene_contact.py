@@ -10,6 +10,7 @@ from msq_sites import make_offer, make_report, validate_site
 _CONTACTS = {
     (67194, 1): ("HeaVna609_01658", 1012419, 5864038, 478, (4,), 1021),
     (67197, 2): ("HeaVna612_01661", 1012380, 5853388, 418, (7,), None),
+    (67693, 2): ("HeaVnb102_02157", 1011935, 5810995, 398, (5,), None),
     (69217, 1): ("LucKmg109_03681", 1027549, 7796144, 820, (12, 13), 2193, ("CHADDEN", [70, 71])),
     (69597, 3): ("LucKmk104_04061", 1036351, 8659260, 402, (18, 19), 2481),
 }
@@ -46,6 +47,121 @@ def _listeners(ctx, seq, keys):
     return rows
 
 
+def _solo(ctx, step, n):
+    """A lone listener has no script branch. Account for every other slot,
+    including its second appearance as a bystander after the reward handler.
+    """
+    from msq_delivery import _branch, _reply, _SEQ
+    from msq_steps import _compile, _hw_order, _hw_speaks, _script, _verify_hook
+    raw, d, story, seq = ctx["raw"], ctx["definition"], ctx["story"], step["seq"]
+    index, hooks, stats = d["sceneDispatch"], raw["hooks"], raw["decode"]["stats"]
+    _check(ctx["lane"] == "hw-3" and not ctx["dispatch"] and index["openSteps"] == [seq]
+           and not index["warpScenes"] and not d["questBattleEntryScenes"] and not step["scenes"]
+           and not any(n in (v["laterTextInEarlierSeq"]["scene"], v["earlierTextInLaterSeq"]["scene"])
+                       for v in index["textOrderViolations"])
+           and stats["instructions"] == stats["visited"] and stats["args"] == stats["args_resolved"]
+           and not stats["unknown_ops"] and not stats["conds_complex"] and not hooks.get("IsQualified")
+           and not story["itemsUsed"] and not d["items"]["eventItemsUsed"]
+           and all(not table[k] for table in (d, story["content"])
+                   for k in ("questBattles", "instanceContent", "popRanges"))
+           and not d["cutscenes"] and not story["cutscenes"] and all(
+               h["params"] == ["quest", "player", "target"] and not any(
+                   v["method"] == "PlayCutScene" for v in h["steps"]) for h in raw["scenes"]))
+    groups = story["objectives"]["sequences"]
+    _check([s["seq"] for s in groups] == [s["seq"] for s in d["steps"]] == [*range(seq+1), 255])
+    actor = _one(groups[seq]["listeners"])
+    target = _one(step["interactions"])
+    tid = _one(step["todos"])["index"]
+    placement = _one(v for v in story["scriptActors"] if v["id"] == actor["id"])
+    _check(actor["id"] == target["actorId"] and actor["name"] == target["name"] == placement["name"]
+           and actor["kind"] == placement["kind"] == "ENpcResident"
+           and placement["placementCandidates"] == story["objectives"]["todos"][tid]["levelDetails"]
+           and actor["role"] == target["role"] == "target" and actor["uint8A"] == 1
+           and actor["todoIndex"] == target["todoIndex"] == tid == seq-1)
+    guard = _branch("p2", tid, prefix="")
+    _reply(hooks["IsTodoChecked"]["steps"][tid+1], [True], guard)
+    _reply(hooks["GetTodoArgs"]["steps"][tid+1], [{"expr": "p1:GetQuestUI8AL(p0:GetQuestId())"}, 0], guard)
+
+    offer, report = (_one(fn(ctx)["sites"]) for fn in (make_offer, make_report))
+    cursor = offer["scenes"][-1] + 1
+    order = _hw_order(raw)
+    _check(all(j < seq for j, _ in order) and cursor + len(order) == n
+           and report["scenes"] == [n+1] and d["turnIn"]["rewardScene"] == n+1)
+    ambient = [*range(cursor, n), *range(n+2, len(raw["scenes"]))]
+    _script(ctx, ambient)
+    _check(all(not v.get("condition") for k in ambient for v in raw["scenes"][k]["steps"]))
+    for j in range(seq):
+        keys = [k for stage, k in order if j == stage]
+        rows = _listeners(ctx, j, keys)
+        if not j:
+            _verify_hook(raw, 0, ["ACTOR0", *keys])
+            _announce(raw, 0, ["ACTOR0", *keys])
+        else:
+            site = _one(_compile(ctx, d["steps"][j], j+1)["sites"])
+            _check(site["scenes"] == [cursor] and site["actor"] == rows[0]["id"])
+        for row in rows:
+            _check(_hw_speaks(raw, raw["scenes"][cursor], row["name"]))
+            cursor += 1
+
+    finish = groups[-1]["listeners"]
+    _check(finish[0]["id"] == report["actor"] and finish[0]["role"] == "target"
+           and finish[-1]["id"] == actor["id"] and finish[-1]["name"] == actor["name"]
+           and len({v["id"] for v in finish}) == len(finish)
+           and all(v["role"] == "present" and v["todoIndex"] == 255 for v in finish[1:])
+           and len(raw["scenes"]) == n+1+len(finish))
+    names = []
+    for i, row in enumerate(finish):
+        key = _one(v["instruction"] for v in story["questParams"] if v["value"] == row["id"])
+        value = raw["defines"][key]
+        _check(value["value"] == row["id"] and value["name"] == row["name"]
+               and value["kind"] == row["kind"] == "ENpcResident")
+        condition = " and ".join([_branch(_SEQ, seq, finish=True),
+                                  *(f"not (p3 == {k})" for k in names), "p3 == "+key])
+        names.append(key)
+        for method in ("IsAcceptEvent", "IsAnnounce"):
+            calls = hooks[method]["steps"]
+            _check(len(calls) == len(order)+1+seq+len(finish)+2)
+            _reply(calls[i-len(finish)-2], [i == 0 or method == "IsAcceptEvent"], condition)
+            _reply(calls[-2], [False])
+            _reply(calls[-1], [])
+        if i < len(finish)-1:
+            _check(_hw_speaks(raw, raw["scenes"][n+1+i], row["name"]))
+
+    _unjoined(ctx, n, target, finish[-2]["name"])
+
+
+def _unjoined(ctx, n, target, other):
+    # The prior speaker join identifies a local cast member. Only the target
+    # speaks under the same unresolved key in the final ambient handler.
+    raw, d = ctx["raw"], ctx["definition"]
+    tail = len(raw["scenes"])-1
+    candidates = target["candidateScenes"]
+    _check([v["scene"] for v in candidates] == [n, tail])
+    speaker = _one(candidates[-1]["speakerKeys"])
+    old = _one(v for row in d["steps"] for v in row["scenes"] if v["scene"] == n)
+    _check(old["confidence"] == "speaker-join" and old["actor"]["name"] == other != target["name"]
+           and raw["speakers"][speaker]["name"] is None and
+           set(raw["speakers"][speaker]["candidates"]) == {target["name"], other})
+    for k, evidence in zip((n, tail), target["candidateScenes"], strict=True):
+        info, calls = d["scenes"][str(k)], raw["scenes"][k]["steps"]
+        lines = [v for v in calls if v["kind"] == "talk"]
+        _check(not any(v.get("actor") == "player" and v["method"] not in
+                       ("Position", "Direction", "LookAt") for v in calls)
+               and info["hasCameraEvent"] is (k == n) and not evidence["assignedHere"]
+               and any(v.get("speaker") == other for v in lines) is (k == n)
+               and evidence["match"] == "unjoined-key-candidate"
+               and evidence["textKeyNumbers"] == info["textKeyNumbers"]
+               and evidence["speakerKeys"] == list(dict.fromkeys(v["speakerKey"] for v in lines))
+               and lines[0]["actor"] == "target" and len(lines) == info["textLines"]
+               and [v["textKey"] for v in lines] == info["textKeys"] and all(
+                   v["args"][2] == {"define": v["textKey"]} and
+                   v["textKey"].startswith(f"TEXT_{raw['nativeId'].upper()}_{v['speakerKey']}_000_") and
+                   (v["actor"] == "target") == (v["speakerKey"] == speaker) and
+                   (v.get("speaker") is None if v["actor"] == "target" else
+                    v["speaker"] == raw["speakers"][v["speakerKey"]]["name"] != target["name"])
+                   for v in lines))
+
+
 def _window(ctx, step, n, clip):
     """Each non-report listener consumes exactly one slot, bracketed by journal calls.
 
@@ -56,6 +172,8 @@ def _window(ctx, step, n, clip):
     from msq_steps import _hw_order, _hw_speaks, _compile
     raw, definition, seq = ctx["raw"], ctx["definition"], step["seq"]
     index = definition["sceneDispatch"]
+    if not clip and seq in index["openSteps"] and len(step["interactions"]) == 1:
+        return _solo(ctx, step, n)
     _check(ctx["lane"] == "hw-3" and not ctx["dispatch"] and not index["warpScenes"]
            and not index["textOrderViolations"] and not definition["questBattleEntryScenes"])
     order = _hw_order(raw)

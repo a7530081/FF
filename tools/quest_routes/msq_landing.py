@@ -26,6 +26,9 @@ _MARKERS = {
     68008: ('StmBda203_02472', 639, 'e3e1', 'QST_StmBda203', 'msq-packs',
             'a1da108a7ebedb8543ff638c4a200bfb7e242db3f5fcc922d1017bf60b355043',
             ((6843443, (-0.008, 0.024, 3.98), 3.12762737),)),
+    68050: ('StmBda415_02514', 622, 'e3f3', 'QST_StmBda415_001', 'packs',
+            '9eb33952e8cf9e5786bc140a78a1b36c3a4d280e630b3c25c4c06a5b37f1494d',
+            ((6997740, (27.294, 114.905, 63.597), 1.78756001),)),
     68054: ('StmBda419_02518', 614, 'e3f2', 'QST_StmBda419', 'packs',
             '2324c9bbe08ca99b277ddd8b2105113cf9e300744b5869f921437c19e018e092',
             ((6903562, (175.031, 5.17, -419.36), -0.58031473),)),
@@ -41,6 +44,9 @@ _MARKERS = {
             '2f951a11b4035a36de119f58c9fd5c405c9046d1d5bb1abf525efcc8e7b732eb',
             ((7226900, (-0.156, 0.0, 16.242), 3.14159265),
              (7737246, (0.039, 0.021, -0.413), -3.13345146))),
+    68720: ('StmBdg101_03184', 621, 'g3f3', 'QST_StmBdg101', 'packs',
+            'f1136949757431e5f39e2c610126f32163a80bbe2640d6e81d8f2701642e3942',
+            ((7733734, (-537.283, 8.716, -16.324), 1.51849497),)),
     68826: ('LucKma209_03290', 820, 'n4t2', 'QST_LucKma209', 'msq-packs',
             'b3d3d46b69b09a2079567307608a80df7f62d12bbd35d548f5a8756655168078',
             ((7929719, (2.005, -5.096, -98.64), 2.78132703),)),
@@ -62,6 +68,10 @@ _MARKERS = {
     69944: ('AktKmc110_04408', 962, 'k5t1', 'QST_AktKmc110_004', 'packs',
             '5e77c5dbd06480531375dc3c48e17133e42717d8ffc6fb2216d706b3abeff5ff',
             ((8951429, (0.429, 2.511, -78.139), 0.0),)),
+    69951: ('AktKmd107_04415', 957, 'm5f1', 'QST_AktKmd107', 'msq-packs',
+            'a0d65a7d3f1360d070addfa91869f907fc4d5515b3e3053a7ff9faa1407de75d',
+            ((8952282, (188.159, -24.995, 140.678), -1.28619862),
+             (8952295, (-39.736, 26.294, -319.964), 1.54855382))),
     70070: ('AktKmh109_04534', 1056, 'm5d4', 'QST_AktKmh104', 'msq-packs',
             '6ba8a3635d4970b96308cf16f0694146b20b592ec08f4ad004e31035f0d63642',
             ((9159691, (110.247, -350.0, -72.528), 3.07393959),)),
@@ -416,6 +426,34 @@ def _port(ctx, zone, marker, closing):
     return dict(territory=zone, pop=pop, position=list(coords), yaw=yaw)
 
 
+def _rescue_point(ctx, target, points):
+    # Two movements before the report. The first pop is in the search
+    # circle, not at its object or at the next NPC. Only the second pop
+    # is within talk range of the report. Never infer a post-reward exit.
+    from msq_steps import _target
+
+    _, search, rescue, _, return_step, report = ctx["definition"]["steps"]
+    _require([search["seq"], rescue["seq"], return_step["seq"], report["seq"]] == [1, 2, 4, 255]
+             and search["type"] == "interact-eobj" and rescue["type"] == return_step["type"] == "talk"
+             and report["type"] == "report"
+             and _target(ctx, return_step, "npc")[:3] == (1039052, 8952288, 957))
+    first, last = _target(ctx, rescue, "npc"), _target(ctx, report, "npc")
+    _require(first == (1039051, 8952283, 957, [153.351, -35.599, 141.269])
+             and last == (1039056, 8952292, 957, [-36.475, 25.657, -319.872]))
+    todo, = (r for r in ctx["story"]["objectives"]["todos"] if r["completesSeq"] == 1)
+    detail, = todo["levelDetails"]
+    area, = search["areaRows"]
+    center = [284.973, 6.777, 151.398]
+    _require(detail["levelId"] == area["levelRow"] == 8952280 and detail["object"] == 0
+             and detail["levelType"] == area["levelType"] == 51
+             and detail["territoryId"] == area["territoryId"] == 957
+             and detail["position"] == area["position"] == center and detail["radius"] == area["radius"] == 103
+             and [i for i, (_, p, _) in enumerate(points) if math.dist(center, p) <= 103] == [0]
+             and [i for i, (_, p, _) in enumerate(points) if math.dist(last[3], p) <= 6] == [1]
+             and target in (first[3], last[3]))
+    return 0 if target == first[3] else 1
+
+
 def _landing(ctx, zone, *, target=None, marker=None, closing=False):
     try:
         q, raw, story, definition = ctx["id"], ctx["raw"], ctx["story"], ctx["definition"]
@@ -493,7 +531,9 @@ def _landing(ctx, zone, *, target=None, marker=None, closing=False):
                      and row["position"] == level["position"] == list(position)
                      and all(type(x) in (int, float) for x in row["position"] + level["position"]))
         index = 1 if closing else 0
-        if q == 68826:
+        if q == 69951:
+            index = _rescue_point(ctx, target, points)
+        elif q == 68826:
             # The only Eulmore point is 8.34 m from the next NPC. Require
             # the exact Level position. The player still walks into range.
             from msq_steps import _target

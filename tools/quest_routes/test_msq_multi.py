@@ -2,9 +2,10 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from msq_batch import ROOT, context
+from msq_batch import ROOT, compile_row, context, providers
 from msq_multi import resolve
 
 
@@ -46,8 +47,52 @@ class MultiEvidence(unittest.TestCase):
                                     and v["kind"] == ("npc" if expected == "talk" else "eobj") for v in sites))
                 self.assertFalse(set(instances) & {v.get("levelRow") for v in step.get("areaRows", [])})
 
+    def test_complete_routes_with_departures_or_joined_repeats(self):
+        for qid, seq, zone, actors, instances, heads in (
+            (69300, 2, 819, [1027224,1027248,1027226,1027232,1027322],
+             [7789110,7789186,7788917,7788925,7828240], [13,15,17,19,21]),
+            (70273, 3, 958, [1045489,1045490,1045491,1037774,1037766],
+             [9843395,9843396,9910235,8866793,8866785], [15,16,17,18,20]),
+        ):
+            with self.subTest(quest=qid):
+                ctx, step, following, reason = source(qid, seq)
+                row = compile_row(ctx, providers())
+                self.assertFalse(any(v["block"] for v in row["steps"]))
+                stage = row["steps"][seq]
+                self.assertEqual(stage, resolve(ctx, step, following, reason))
+                self.assertEqual((stage["op"], stage["counter"]), ("talk", "UI8AL"))
+                self.assertEqual([(v["actor"], v["instance"], v["territory"], v["scenes"]) for v in stage["sites"]],
+                                 [(a, i, zone, [n]) for a, i, n in zip(actors, instances, heads)])
+
+    def test_more_than_one_branch_or_a_missing_witness_stays_blocked(self):
+        for qid, seq in ((69300, 2), (70273, 3)):
+            args = source(qid, seq)
+            ctx, step, _, _ = args
+            raw = ctx["raw"]
+            scenes = raw["scenes"]
+            if qid == 69300:
+                guard = next(v for v in scenes[21]["steps"] if v.get("condition"))
+                before = next(v for v in ctx["definition"]["steps"][1]["interactions"] if v["headScene"] == 13)
+                shake = next(v for v in scenes[17]["steps"] if v["method"] == "AutoShake")
+                changes = [(before, "pinned", True), (step["interactions"][1], "pinned", False),
+                           (guard, "condition", "p1:IsQuestCompleted(OTHER) == true"),
+                           (raw["defines"]["QST_CHK_LUCKBZ001"], "value", 1), (shake, "actor", "player"),
+                           (scenes[15], "steps", scenes[16]["steps"]), (scenes[30], "steps", scenes[31]["steps"])]
+            else:
+                walk = next(v for v in scenes[15]["steps"] if v["method"] == "WalkOut")
+                changes = [(walk, "actor", "player"), (walk, "condition", "ret#0 == 1"),
+                           (step["interactions"][0], "pinned", True),
+                           (scenes[15], "steps", scenes[16]["steps"]), (scenes[17]["steps"][-3], "args", []),
+                           (scenes[14], "steps", scenes[13]["steps"]), (scenes[21], "steps", scenes[19]["steps"])]
+            changes.extend([(scenes[17]["steps"][-1], "args", [1]),
+                            (raw["hooks"]["IsAcceptEvent"], "steps", []),
+                            (raw["hooks"]["IsAnnounce"], "steps", [])])
+            for obj, key, value in changes:
+                with self.subTest(quest=qid, field=key), patch.dict(obj, {key: value}):
+                    self.assertIsNone(resolve(*args))
+
     def test_other_single_gaps_remain_closed(self):
-        for qid, seq in ((67770,1), (68843,1), (69300,2), (70067,2), (70273,3),
+        for qid, seq in ((67770,1), (68843,1), (70067,2), (68087,4),
                          (65957,3), (67154,2), (67995,1), (68004,2), (68026,1), (68029,2),
                          (68038,1), (68074,2), (68079,1), (68559,1), (68821,2), (68851,1),
                          (69143,1), (69156,2), (69902,2), (69991,2)):

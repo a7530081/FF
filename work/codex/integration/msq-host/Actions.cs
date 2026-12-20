@@ -295,18 +295,21 @@ internal static partial class Probe
                     "missing or stale per-target credit");
             }
             else Require(!entry.ContainsKey("batchSeen") && sync.BatchSeen==null && progress.Credited==null,"credits survived advance");
+            Require(progress.VarBytes().SequenceEqual(expected), "stored counter drift");
+            if(partial && step.Op=="deliver")
+                expected[1]=row.Steps.Skip(index+1).Count(s=>s.Seq==step.Seq) << 4;
             Require(entry["vars"]!.AsArray().Select(v=>(int)v!).SequenceEqual(expected) &&
-                    progress.VarBytes().SequenceEqual(expected) && sync.Vars.SequenceEqual(expected),"counter drift");
+                    sync.Vars.SequenceEqual(expected),"counter drift");
         }
 
-        void VerifyHandover(int id, JsonObject reply, Career before, Career after, bool pending)
+        void VerifyHandover(int id, JsonObject reply, Career before, Career after, int expected)
         {
             var snap=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==id);
-            var expected=pending ? 1 : 0;
+            int packed=after.ClientQuests!.Active[id].VarBytes()[0];
             var entry=reply["entry"]!.AsObject();
             Require((int?)entry["seq"]==snap.Seq && snap.Counters.GetValueOrDefault("UI8BH")==expected &&
                 ((int?)entry["counters"]?["UI8BH"]??0)==expected &&
-                snap.Vars.SequenceEqual(new[]{0,expected<<4,0,0,0,0}) &&
+                snap.Vars.SequenceEqual(new[]{packed,expected<<4,0,0,0,0}) &&
                 entry["vars"]!.AsArray().Select(n=>(int)n!).SequenceEqual(snap.Vars),
                 "handover token differs in journal and login");
             Require(JsonSerializer.Serialize(before.ClientInventory)==JsonSerializer.Serialize(after.ClientInventory),
@@ -431,9 +434,10 @@ internal static partial class Probe
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
                     if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
                     {
-                        Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" && !site.Fade &&
-                            (s.Op=="complete" ? s.Seq==255 && heldFrom>0 :
-                                site.Scenes.Length is 2 or 3 && site.Clips.SequenceEqual(site.Scenes.Skip(2))),
+                        Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
+                            (s.Op=="complete" ? s.Seq==255 && heldFrom>0 && !site.Fade :
+                                site.Scenes.Length is 2 or 3 && (site.Clips.SequenceEqual(site.Scenes.Skip(2)) ||
+                                    !site.Fade && site.Scenes.Length==2 && site.Clips.SequenceEqual(site.Scenes[1..]))),
                             "bad trade fixture");
                         Deny(q,s,ev,"wrong-recipient",m=>m["npc"]=site.Actor+1);
                         Deny(q,s,ev,"short-handover",m=>m["scenes"]=new JsonArray(site.Scenes[1]));
@@ -448,7 +452,8 @@ internal static partial class Probe
                             Deny(q,s,ev,"invalid-choice",m=>m.Remove("choice"));
                         }
                         Require(runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id)
-                            .Counters.GetValueOrDefault("UI8BH")==1,"trade refusal lost item");
+                            .Counters.GetValueOrDefault("UI8BH")==q.Steps.Skip(i).Count(t=>t.Seq==s.Seq),
+                            "trade refusal changed held items");
                     }
                     var old=Read();
                     Require(old.ClientQuests!.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq)
@@ -485,10 +490,10 @@ internal static partial class Probe
                     ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z],lastWalk));
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
                     if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
-                        VerifyHandover(q.Id,result,old,fresh,s.Op!="deliver");
+                        VerifyHandover(q.Id,result,old,fresh,q.Steps.Skip(i+1).Count(t=>t.Op=="deliver"));
                     if(heldFrom>0)
                     {
-                        if(next is int seq) VerifyHandover(q.Id,result,old,fresh,seq>=heldFrom);
+                        if(next is int seq) VerifyHandover(q.Id,result,old,fresh,seq>=heldFrom?1:0);
                         else Require(!runs.GetQuestSnapshot(Operation()).Active.Any(e=>e.Quest==q.Id) &&
                             fresh.ClientInventory?.All().Any(e=>e.Stack.ItemId==site.EventItem)!=true,
                             "report item survived completion");

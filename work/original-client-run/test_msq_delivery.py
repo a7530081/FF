@@ -265,7 +265,7 @@ class DeliveryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 rt._validate_stage(67531, dict(stage, **bad))
         for bad in (dict(eventItem=True), dict(eventItem=2001593.0), dict(eventItem=1999999),
-                    dict(eventItem=3000000), dict(kind='eobj'), dict(fade=True), dict(clips=[3]),
+                    dict(eventItem=3000000), dict(kind='eobj'), dict(fade=True, clips=[3]), dict(clips=[2]),
                     dict(scenes=[2, 4]), dict(scenes=[2]), dict(scenes=[2, 3, 4]), dict(count=1),
                     dict(scenes=[2, 3, 4], clips=[4], fade=True), dict(scenes=[2, 3, 4], clips=[3]),
                     dict(scenes=[2, 3, 4], clips=[3, 4]), dict(scenes=[2, 3, 5], clips=[5]),

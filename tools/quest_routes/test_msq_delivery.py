@@ -48,10 +48,67 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(saved, {k: ctx[k] for k in saved})
 
     def test_other_delivery_patterns_stay_closed(self):
-        for q in (65901, 68023, 68818, 68827, 69176, 69316, 69952):
+        for q in (65901, 68818, 68827, 69176):
             with self.subTest(q=q):
                 ctx = sample(q)
                 self.assertFalse(any(s["op"] == "deliver" for s in msq_steps.make_steps(ctx)))
+
+    def test_reply_with_staged_cast_or_movie(self):
+        for q, actor, number, n, fade, clips in (
+            (68023, 1019178, 2002096, 3, True, []), (69316, 1027690, 2003004, 15, False, [16])):
+            with self.subTest(q=q):
+                ctx = sample(q)
+                stage = msq_delivery.resolve(ctx, objective(ctx), 255)
+                site, = stage["sites"]
+                self.assertEqual((stage["op"], site["actor"], site["eventItem"], site["scenes"],
+                                  site["fade"], site["clips"]), ("deliver", actor, number, [n, n+1], fade, clips))
+        for q, n, method, key, bad in (
+            (68023, 4, "Position", "args", [True, 1]), (68023, 4, "WalkOut", "actor", "player"),
+            (68023, 4, "Wait", "method", "Menu"), (68023, 4, "Talk", "speakerKey", "other"),
+            (68023, 4, "FadeOut", "condition", "other"), (68023, 3, "return", "args", [1]),
+            (69316, 16, "PlayCutScene", "cutsceneIds", [1]), (69316, 16, "return", "args", [1]),
+            (69316, 17, "Talk", "speakerKey", "other"), (69316, 24, "Talk", "speakerKey", "other"),
+            (69316, 18, "return", "args", [1])):
+            with self.subTest(q=q, scene=n, method=method):
+                ctx = sample(q)
+                next(v for v in ctx["raw"]["scenes"][n]["steps"] if v["method"] == method)[key] = bad
+                self.assertIsNone(msq_delivery.resolve(ctx, objective(ctx), 255))
+        ctx = sample(69316)
+        op = ctx["raw"]["hooks"]["getNpcTradeItemInfo"]["steps"][0]
+        op["condition"] = op["condition"].replace("ACTOR10", "ACTOR9")
+        self.assertIsNone(msq_delivery.resolve(ctx, objective(ctx), 255))
+
+    def test_counted_each_trade_requires_one_distinct_area_recipient(self):
+        ctx = sample(69952)
+        st = objective(ctx)
+        stage = msq_delivery.resolve(ctx, st, 255)
+        self.assertEqual((stage["seq"], stage["op"], stage["counter"]), (3, "deliver", "UI8AL"))
+        self.assertEqual([(s["actor"], s["instance"], s["scenes"]) for s in stage["sites"]],
+                         [(1040449, 9051190, [14, 15]), (1037628, 8865418, [17, 18]), (1037629, 8865419, [20, 21])])
+        self.assertTrue(all(s["territory"] == 957 and s["eventItem"] == 2003237 for s in stage["sites"]))
+        for fault in ("counter", "qty", "same", "announce", "extra", "order", "gate", "cancel", "reuse"):
+            with self.subTest(fault=fault):
+                ctx = sample(69952)
+                st, raw = objective(ctx), ctx["raw"]
+                if fault == "counter":
+                    st["counters"][0]["max"] -= 1
+                elif fault == "qty":
+                    st["todos"][0]["qty"] = 2
+                elif fault == "same":
+                    st["targetEnpc"][2] = st["targetEnpc"][0]
+                elif fault == "announce":
+                    raw["hooks"]["IsAnnounce"]["steps"].clear()
+                elif fault == "extra":
+                    raw["hooks"]["getNpcTradeItemInfo"]["steps"].pop(0)
+                elif fault == "order":
+                    st["interactions"].reverse()
+                elif fault == "gate":
+                    st["interactions"][1]["playPlan"][1]["when"]["value"] = 0
+                elif fault == "cancel":
+                    raw["scenes"][20]["steps"][-1]["args"] = [1]
+                elif fault == "reuse":
+                    ctx["dispatch"]["interactions"][0]["scenes"].append(dict(scene=17))
+                self.assertIsNone(msq_delivery.resolve(ctx, st, 255))
 
     def test_hooks_and_source_agreement(self):
         for fault in ("before", "current", "variable", "actor", "quantity", "second-item",

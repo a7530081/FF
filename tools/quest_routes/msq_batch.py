@@ -200,21 +200,25 @@ def _validate_move(move, seq):
             f"invalid travel destination: {seq}")
 
 
-def validate_stage(source, stage, script):
+def validate_stage(source, stage, script, *, verified_delivery=None):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
     if "counter" in stage:
         sites = stage["sites"]
         require(set(stage) == fields | {"counter"} and type(sites) is list and
-                1 <= seq < 255 and stage["op"] in ("talk", "interact") and
+                1 <= seq < 255 and stage["op"] in ("talk", "interact", "deliver") and
                 stage["counter"] in ("UI8AL", "UI8AH") and 2 <= len(sites) <= 5 and
                 len(source["todos"]) == 1 and source["todos"][0]["qty"] == len(sites) and
                 len({s["actor"] for s in sites}) == len({s["instance"] for s in sites}) == len(sites) and
                 len({s["territory"] for s in sites}) == 1, f"invalid counted objective: {seq}")
+        if stage["op"] == "deliver":
+            require(stage == verified_delivery and len({s.get("eventItem") for s in sites}) == 1
+                    and len(source.get("targetEnpc", ())) == len(sites)
+                    and not any(s.get("clips") or s.get("fade") for s in sites), "invalid multiple delivery")
         shared = {k: stage[k] for k in fields}
         for site in sites:
             require("move" not in site, "movement on counted objective")
-            validate_stage(source, dict(shared, sites=[site]), script)
+            validate_stage(source, dict(shared, sites=[site]), script, verified_delivery=verified_delivery)
         return
     if "departure" in stage:
         fields.add("departure")
@@ -232,6 +236,8 @@ def validate_stage(source, stage, script):
                 "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
     if source["type"] == "unknown" and (source.get("kinds") == ["zone-arrival"] or "departure" in stage):
         expected["unknown"] = "arrival"
+    if source.get("contentKind") == "zone-arrival-or-event-end" and source.get("kinds") == ["content-result"]:
+        expected["content-result"] = "arrival"
     require(op == expected.get(source["type"]) and (op == "accept") == (seq == 0) and
             (op == "complete") == (seq == 255) and not stage["block"] and len(stage["sites"]) == 1,
             f"unverified operation: {seq}")
@@ -285,18 +291,31 @@ def validate_stage(source, stage, script):
         fields.add("eventItem")
         scenes = site.get("scenes")
         targets = source.get("targetEnpc", ())
-        trades = [v for v in source.get("interactions", ()) if v.get("completesStep") is True]
+        interactions = source.get("interactions", ())
+        trades = [v for v in interactions if v.get("completesStep") is True]
+        qty = 1
+        if verified_delivery is not None:
+            # Extended shapes require independent revalidation against the script and listeners.
+            require(op == verified_delivery["op"] and seq == verified_delivery["seq"] and
+                    site in verified_delivery["sites"], "uncertified delivery site")
+            qty = len(verified_delivery["sites"])
+            targets = [a for a in targets if a.get("enpcBaseId") == site["actor"]]
+            trades = [v for v in interactions if v.get("headScene") == scenes[0] and v.get("handsOverItems")]
         require(site.get("kind") == "npc" and integer(site.get("eventItem"), 2000000, 2999999)
-                and site.get("fade") is False and type(scenes) is list and len(scenes) in (2, 3)
+                and (site.get("fade") is False or verified_delivery is not None and len(scenes) == 2)
+                and type(scenes) is list and len(scenes) in (2, 3)
                 and integer(scenes[0], 1, 65536-len(scenes))
                 and scenes == list(range(scenes[0], scenes[0]+len(scenes)))
-                and site.get("clips") == scenes[2:] and len(source.get("todos", ())) == 1
-                and integer(source["todos"][0].get("qty"), 1, 1)
+                and (site.get("clips") == scenes[2:] or verified_delivery is not None
+                     and len(scenes) == 2 and site.get("clips") == scenes[1:] and not site["fade"])
+                and len(source.get("todos", ())) == 1 and integer(source["todos"][0].get("qty"), qty, qty)
                 and len(targets) == 1 and not source.get("targetEobj")
                 and targets[0].get("enpcBaseId") == site.get("actor")
                 and targets[0].get("levelRow") == site.get("instance")
                 and targets[0].get("territoryId") == site.get("territory")
-                and len(trades) == 1 and trades[0].get("actorId") == site.get("actor")
+                and len(trades) == 1 and (trades[0].get("actorId") == site.get("actor")
+                     or verified_delivery is not None and len(scenes) == 2 and site["clips"] == scenes[1:]
+                     and trades[0].get("confidence") == "order-dp")
                 and trades[0].get("trigger") == "talk" and not trades[0].get("startsQuestBattle")
                 and trades[0].get("hasCutscene") is trades[0].get("needsFadeOrZoneMove") is False
                 and trades[0].get("handsOverItems") is True and trades[0].get("headScene") == scenes[0]
@@ -393,7 +412,12 @@ def compile_row(ctx, adapters):
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
     movies = movie_scenes(ctx)
     for original, stage in zip(source, stages, strict=True):
-        validate_stage(original, stage, script)
+        trade = None
+        if stage["op"] == "deliver" and ("counter" in stage or any(
+                a["fade"] or len(a["scenes"]) == 2 and a["clips"] for a in stage["sites"])):
+            trade = middle.msq_delivery.resolve(ctx, original, seqs[seqs.index(stage["seq"]) + 1])
+            require(stage == trade, f"delivery history not verified: {q}/{stage['seq']}")
+        validate_stage(original, stage, script, verified_delivery=trade)
         for site in stage["sites"] + ([stage["departure"]] if "departure" in stage else []):
             require(site["clips"] == [n for n in site["scenes"] if n in movies],
                     f"missing scene acknowledgement: {q}/{stage['seq']}")

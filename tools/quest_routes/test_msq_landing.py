@@ -18,6 +18,8 @@ def source(q):
 
 
 def hints(c):
+    if c["id"] == 69951:
+        return dict(target=c["definition"]["steps"][2]["targetEnpc"][0]["position"])
     if c["id"] in (68501, 68608, 68717, 68826):
         return dict(target=c["definition"]["steps"][2]["targetEnpc"][0]["position"])
     if c["id"] == 70207:
@@ -456,6 +458,44 @@ class ExtendedLandingTests(unittest.TestCase):
             moves.exit_landing(c, 958)
         first["levelRow"] += 1
         self.assertIsNone(moves.resolve(c, c["definition"]["steps"][3], 4, "scene-movement"))
+
+
+class StoryFilmLocationTests(unittest.TestCase):
+    def test_reviewed_points_are_not_scene_grants(self):
+        for q, zone, seq, pop in ((68050, 622, 1, 6997740), (68720, 621, 1, 7733734),
+                                  (69951, 957, 1, 8952282), (69951, 957, 4, 8952295)):
+            with self.subTest(quest=q, seq=seq):
+                ctx = source(q)
+                steps = ctx["definition"]["steps"]
+                target = steps[seq+1]["targetEnpc"][0]["position"]
+                kw = dict(target=target) if q == 69951 else {}
+                result = moves.landing(ctx, zone, **kw)
+                self.assertEqual(result["pop"], pop)
+                self.assertNotEqual(result["position"], target)
+                self.assertIsNone(moves.resolve(ctx, steps[seq], steps[seq+1]["seq"], "scene-movement"))
+                with self.assertRaises(ValueError):
+                    moves.exit_landing(ctx, zone)
+                with self.assertRaises(ValueError):
+                    moves.landing(ctx, zone+1, **kw)
+                ctx["definition"]["zone"]["popRanges"][0]["levelRow"] = 7021939
+                with self.assertRaises(ValueError):
+                    moves.landing(ctx, zone, **kw)
+
+    def test_rescue_needs_both_npcs_and_search_circle(self):
+        c = source(69951)
+        for bad in (None, [0, 0, 0], [155.279, 11.665, 217.865]):
+            with self.assertRaises(ValueError):
+                moves.landing(c, 957, target=bad)
+        for seq in (1, 2, 4, 5):
+            with self.subTest(step=seq):
+                data = deepcopy(c)
+                row = data["definition"]["steps"][seq]
+                if seq == 1:
+                    row["areaRows"][0]["radius"] += 1
+                else:
+                    row["targetEnpc"][0]["levelRow"] += 1
+                with self.assertRaises(ValueError):
+                    moves.landing(data, 957, **hints(c))
 
 
 class PassageLocationTests(unittest.TestCase):

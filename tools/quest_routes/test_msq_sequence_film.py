@@ -1,4 +1,4 @@
-"""Focused offline checks for the three reviewed TC sequence corrections."""
+"""Focused offline checks for reviewed TC sequence corrections."""
 from collections import Counter
 from copy import deepcopy
 from pathlib import Path
@@ -109,8 +109,68 @@ class SequenceFilm(unittest.TestCase):
                     stages[-1]["sites"][0]["scenes"].pop()
                 self.assertIsNone(bind_sequence(ctx, stages, CASES[q][0]))
 
-    def test_no_recovery_for_unverified_accept_move_or_missing_hook(self):
-        for q, index in ((70285, 2), (69180, 1)):
+
+class SequenceContacts(unittest.TestCase):
+    routes = {
+        68050: (1, [[0, 1], [4], [10], [16]], [(1, 6997740)]),
+        68720: (1, [[0, 1], [2, 3], [8]], [(1, 7733734)]),
+        69180: (1, [[0, 1], [2], [3], [5], [8, 9]], []),
+        69951: (2, [[0, 1], [5], [8], [10], [12, 13], [18]], [(1, 8952282), (4, 8952295)]),
+    }
+
+    def test_complete_sequence(self):
+        for q, (index, order, moves) in self.routes.items():
+            with self.subTest(quest=q):
+                ctx, stages = sample(q)
+                before = deepcopy((ctx, stages))
+                out = bind_sequence(ctx, stages, index)
+                self.assertEqual((ctx, stages), before)
+                self.assertIsNotNone(out)
+                self.assertFalse(batch.unbound_content(ctx, out))
+                compiled = batch.compile_row(batch.context(batch.ROOT, q), batch.providers())
+                self.assertEqual(compiled["steps"], out)
+                self.assertFalse(compiled["rewards"]["block"])
+                sites = [stage["sites"][0] for stage in out]
+                self.assertEqual([site["scenes"] for site in sites], order)
+                self.assertEqual([(j, site["move"]["pop"]) for j, site in enumerate(sites) if "move" in site], moves)
+                self.assertEqual(sites[-1].get("rewardScene"), 9 if q == 69180 else None)
+                if q == 69951:
+                    self.assertEqual([sites[j]["instance"] for j in (1, 2, 3)], [8952277, 8952283, 8952284])
+                    self.assertEqual([n for site in sites for n in site["clips"]], [5, 13])
+                self.assertIsNone(bind_sequence(ctx, out, index))
+                self.assertIsNone(bind_sequence(ctx, stages, index + 1))
+
+    def test_disputed_sources_are_rejected(self):
+        for q, (i, order, moves) in self.routes.items():
+            base = sample(q)
+            for case in ("target", "reply", "plan", "hooks", "report", "listener", "pinned", "transition"):
+                with self.subTest(quest=q, issue=case):
+                    ctx, stages = deepcopy(base)
+                    step = ctx["definition"]["steps"][i]
+                    if case == "target":
+                        step["targetEnpc"][0]["levelRow"] += 1
+                    elif case == "reply":
+                        ctx["raw"]["scenes"][order[i][-1]]["steps"][-1]["args"] = [True]
+                    elif case == "plan":
+                        step["interactions"][0]["playPlan"].clear()
+                    elif case == "hooks":
+                        ctx["raw"]["hooks"]["IsAnnounce"]["steps"].clear()
+                    elif case == "report":
+                        stages[-1]["sites"][0]["scenes"].clear()
+                    elif case == "listener":
+                        next(v for v in ctx["story"]["objectives"]["sequences"] if v["seq"] == i)["listeners"].clear()
+                    elif case == "pinned":
+                        n = {68050: 4, 68720: 3, 69180: 2, 69951: 13}[q]
+                        next(v for s in ctx["definition"]["steps"] for v in s["interactions"]
+                             if v["headScene"] == n)["pinned"] = True
+                    elif moves:
+                        ctx["definition"]["zone"]["popRanges"][-1]["levelRow"] += 1
+                    else:
+                        ctx["raw"]["scenes"][8]["steps"].clear()
+                    self.assertIsNone(bind_sequence(ctx, stages, i))
+
+    def test_unresolved_acceptance_transport_and_snipe(self):
+        for q, index in ((70285, 2), (69936, 5), (68828, 2)):
             with self.subTest(quest=q):
                 ctx, stages = sample(q)
                 self.assertIsNone(bind_sequence(ctx, stages, index))

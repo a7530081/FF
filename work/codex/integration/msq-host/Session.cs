@@ -139,6 +139,7 @@ internal static partial class Probe
             if(ids.Length==0) return;
             var allowed=row.Previous.Concat(Extras(row.Id)).ToHashSet();
             if(row.Id==69186) allowed.Add(68784);
+            if(ReferenceEquals(row,rubyRow)) allowed.Add(68020);
             Require(ids.Distinct().Count()==ids.Length && ids.All(id=>id!=row.Id && allowed.Contains(id)),
                 "invalid prerequisite injection");
             runs.QuestGrant(Operation(),ids);
@@ -159,6 +160,16 @@ internal static partial class Probe
         // missing fact. The main role then lacks only its last declared prerequisite.
         string? QualificationControls(Row row, Evidence ev, Stage offer)
         {
+            rubyRow=null;
+            rubyHeight=-1;
+            if(row.Id==68023 && Environment.GetEnvironmentVariable("OF_DIVE")=="1")
+            {
+                Require(row.Level==63 && row.Previous.SequenceEqual([68022]) && row.Clears.Length==0 &&
+                    ReferenceEquals(offer,row.Steps[0]) && offer is { Seq:0, Op:"accept", Block:"",
+                        Sites:[{Kind:"npc",Territory:613,Actor:1019978,Instance:6830086}] },
+                    "unexpected ruby offer");
+                rubyRow=row;
+            }
             ev.Additional=Extras(row.Id);
             Require((row.Id==65899 && row.Clears.SequenceEqual([59,60,61])) ||
                 (row.Id!=65899 && row.Clears.Length==0),"unexpected duty requirements");
@@ -184,8 +195,13 @@ internal static partial class Probe
 
         void Qualify(Row row, Evidence ev, Stage offer)
         {
-            var expected=row.Previous.Concat(ev.Additional).Distinct().ToArray();
             Seed(row,row.Previous[..^1].Concat(ev.Additional).Distinct().ToArray());
+            if(ReferenceEquals(row,rubyRow))
+            {
+                Require(rubyHeight==25 && Read().ClientQuests!.Completed.SetEquals([68020]),"ruby ability fixture");
+                ev.Additional=[68020];
+            }
+            var expected=row.Previous.Concat(ev.Additional).Distinct().ToArray();
             Deny(row,offer,ev,"missing-prerequisite");
             Seed(row,row.Previous[^1]);
             if(row.Clears.Length>0) Require(Read().FirstDutyClears!.SetEquals(row.Clears),"clear fixture");
@@ -265,9 +281,105 @@ internal static partial class Probe
             return null;
         }
 
+        // Only Run's reviewed offer uses this path. Independent focus probes
+        // and sessions without the explicit dive profile retain normal placement.
+        Row? rubyRow;
+        int rubyHeight;
+        Vector3 rubyOrigin;
+
+        string? ApproachRuby(Row row,Site site,bool far)
+        {
+            const int ticks=15;
+            const float increment=.45f;
+            var actor=Id;
+            if(Environment.GetEnvironmentVariable("OF_DIVE")!="1" || !fields.IsField(613))
+                return "ruby-dive-unavailable";
+            // Keep the dry control compilable against older host packages.
+            var probe=typeof(FieldWorlds).GetMethod("IsRubyDiving",BindingFlags.Public|BindingFlags.Instance,
+                null,[typeof(string)],null);
+            if(probe?.ReturnType!=typeof(bool)) return "ruby-pilot-unavailable";
+            var diving=probe.CreateDelegate<Func<string,bool>>(fields);
+            var map=fields.Territories[613].Map;
+            var speed=TravelCatalog.DiveSpeed*ticks/Reimagined.Combat.CombatWorld.TicksPerSecond;
+            bool Present()=>Id==actor && Zone==613 && !host.Auto && !host.InDuty &&
+                fields.Present(actor) && !fields.InQuestBattle(actor);
+            void Tick(int count)
+            {
+                for(int i=0;i<count;i++){host.Tick();host.Drain();}
+            }
+            string? Water(string mode)
+            {
+                long ctx=++serial;
+                var reply=Act(new JsonObject {["type"]="travel-op",["ctx"]=ctx,["op"]="water",["mode"]=mode})
+                    .Single(r=>(string?)r["type"]=="travel-result" && (long?)r["ctx"]==ctx);
+                Require((string?)reply["op"]=="water" && (bool?)reply["accepted"]!=null,"invalid water reply");
+                return (bool?)reply["accepted"]==true ? null : Reason(reply);
+            }
+
+            if(rubyHeight<0)
+            {
+                var initial=Read();
+                Require(!far && actor=="probe-"+row.Id && initial.CharacterId==actor && initial.OwnerId==Bridge.Owner
+                    && (initial.ClientQuests?.Completed.Count??0)==0 && (initial.ClientQuests?.Active.Count??0)==0
+                    && initial.RewardedQuestIds.Count==0 && !host.Auto && !host.InDuty,"invalid ruby fixture");
+                // Reuse the verified sloping column from WaterFocus. Only the
+                // collision-derived seabed is travel-assisted, outside reach.
+                if(FieldTerritory.Stand(map.Collision,site.Point+Vector3.UnitZ*.75f) is not {} floor ||
+                    !map.Collision.Mover.CanStandAt(floor) || !(Vector3.DistanceSquared(site.Point,floor)>36f))
+                    return "ruby-seabed-unavailable";
+                if(arrive.Invoke(host,[613,(double)floor.X,(double)floor.Y,(double)floor.Z,0d,
+                    "msq isolated seabed"]) is not true) return "ruby-travel-refused";
+                host.Drain();
+                Ready();
+                Tick(1);
+                rubyOrigin=Feet;
+                Require(Present() && !diving(actor) && Vector3.Distance(rubyOrigin,floor)<.05f
+                    && map.Collision.Mover.CanStandAt(rubyOrigin) && Vector3.DistanceSquared(rubyOrigin,site.Point)>36f,
+                    "invalid ruby seabed");
+                if(Water("swim") is {} swim) return "ruby-swim/"+swim;
+                Require(Water("dive")=="ruby-dive-locked" && !diving(actor)
+                    && Read().ClientTravel is {Swimming:true,Diving:false},"unqualified ruby dive");
+                // The skill is independent of 68022. Keep that prerequisite
+                // absent until Qualify has observed the real refusal in range.
+                Seed(row,68020);
+                if(Water("dive") is {} refusal) return "ruby-dive/"+refusal;
+                Require(Present() && diving(actor) && Read().ClientQuests!.Completed.SetEquals([68020])
+                    && fields.View(Read(),Field<long>(host,"tick"))?.Self is
+                        {Movement:"dive",Speed:TravelCatalog.DiveSpeed},"ruby dive not confirmed");
+                rubyHeight=0;
+            }
+
+            // Revisit the near and far controls by swimming the same column.
+            // A second travel would discard the server's validated dive session.
+            int goal=far?13:25;
+            Require(Present() && diving(actor) && increment<=speed &&
+                Vector3.Distance(Feet,rubyOrigin+Vector3.UnitY*(rubyHeight*increment))<.05f,"stale ruby position");
+            while(rubyHeight!=goal)
+            {
+                Tick(ticks);
+                var start=Feet;
+                int direction=Math.Sign(goal-rubyHeight);
+                var next=start+Vector3.UnitY*(direction*increment);
+                Act(new JsonObject {["type"]="pos",["x"]=(double)next.X,["y"]=(double)next.Y,
+                    ["z"]=(double)next.Z,["rot"]=0d});
+                Tick(1);
+                var actual=Feet;
+                if(!Present() || !diving(actor) || !(Vector3.Distance(next,actual)<.005f)
+                    || !(Vector3.Distance(start,actual)<=speed)) return "ruby-swim-refused";
+                lastWalk+=Vector3.Distance(start,actual);
+                rubyHeight+=direction;
+            }
+            var distance=Vector3.Distance(Feet,site.Point);
+            lastWalk=Math.Round(lastWalk,3);
+            Console.WriteLine($"MSQ RUBY quest={row.Id} actor={actor} zone={Zone} climb={goal} distance={distance:F3}");
+            return float.IsFinite(distance) && (far?distance>6f:distance<1.5f) ? null : "ruby-position-unverified";
+        }
+
         string? Place(Site site,bool far=false)
         {
             lastWalk=0;
+            if(rubyRow is {} row && ReferenceEquals(site,row.Steps[0].Sites[0]))
+                return ApproachRuby(row,site,far);
             if(world.Map(site.Territory) is not {} map) return "territory-unavailable";
             var walk=far || site.Kind=="arrival" ? null : Approach(site,map);
             // A journal marker can be above a gate or in mid-air. A territory

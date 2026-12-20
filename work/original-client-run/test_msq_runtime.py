@@ -28,7 +28,8 @@ def stage_entry(plans, q, seq):
     entry = dict(quest=q, seq=seq, slot=1, vars=[0]*6)
     stage = plans.msq_runtime.stages[q, seq]
     if stage.get('batchItem') or any('eventItem' in v for v in stage['sites']):
-        entry.update(counters={'UI8BH': 1}, vars=[0, 16, 0, 0, 0, 0])
+        held = len(stage['sites']) if stage['op'] == 'deliver' else 1
+        entry.update(counters={'UI8BH': held}, vars=[0, held << 4, 0, 0, 0, 0])
     return entry
 
 
@@ -80,6 +81,8 @@ def answered(flow, req):
             seen = sorted([*flow.mirror.active[q].get('batchSeen', []), req['instance']])
             if len(seen) < len(stage['sites']):
                 counts = {stage['counter']: len(seen)}
+                if stage['op'] == 'deliver':
+                    counts['UI8BH'] = len(stage['sites']) - len(seen)
                 result['entry'].update(seq=req['seq'], vars=list(ev.quest_vars(counts)), batchSeen=seen,
                                        counters=counts)
         return result
@@ -195,7 +198,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1003, interact=57, complete=600, wait=14, arrival=20, deliver=7))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1018, interact=57, complete=600, wait=14, arrival=22, deliver=12))
 
     def test_gate_scene_paths(self):
         ids = {67155, 67169, 67769, 67882, 67886, 68054, 68062, 68504, 68606, 68685, 68717,
@@ -237,6 +240,50 @@ class MsqBatchTests(unittest.TestCase):
                     self.assertFalse(f.on_scene_return(q, scene, 0, last+[1, 0]).rules)
                     self.assertNotIn(q, f.mirror.completed)
                     self.assertEqual(f.mirror.active[q]['seq'], 255)
+
+    def test_dialogue_and_delivery_paths(self):
+        ids = {67168, 67173, 67693, 68023, 68050, 68720, 69180, 69300, 69316, 69951, 69952, 70273}
+        self.assertEqual(self._replay(only=ids),
+                         Counter(accept=12, talk=26, interact=2, arrival=2, deliver=5, complete=12))
+
+    def test_order_independent_deliveries_and_reconnect(self):
+        q, seq = 69952, 3
+        stage = self.batch.stages[q, seq]
+        sites = stage['sites']
+        self.assertEqual([s['eventItem'] for s in sites], [2003237]*3)
+        for order in ((2, 0, 1), (1, 2, 0)):
+            f = stage_flow(self.plans, placement(957), q, seq)
+            seen = []
+            for index in order:
+                site = sites[index]
+                f.attune_position = tuple(site['position'])
+                held = 3-len(seen)
+                self.assertEqual(f.mirror.active[q]['batchHeld'], held)
+                self.assertFalse(click(f, q, site).rules)
+                self.assertFalse(f.on_scene_return(q, site['scenes'][0], 0, [0, 0, 0]).rules)
+                self.assertFalse(f.open)
+                self.assertEqual(f.mirror.active[q]['batchHeld'], held)
+                req = self.play(f, q, site, 'deliver')
+                reply = answered(f, req)
+                self.assertFalse(f.on_rules(reply).ignored_reply)
+                seen.append(site['instance'])
+                if len(seen) == 3:
+                    self.assertEqual(f.mirror.active[q]['seq'], 255)
+                    self.assertFalse(f.mirror.active[q].get('batchHeld'))
+                    break
+                # Rebuild the login mirror from only the host journal entry.
+                f = stage_flow(self.plans, placement(957), q, seq)
+                row = self.batch.routes[q]
+                f.mirror.apply_sync(dict(jobId=19, level=row['level'], classBlocked=[],
+                                         completed=row['previous'], active=[reply['entry']], dutyClears=[]))
+                f.attune_position = tuple(site['position'])
+                entry = f.mirror.active[q]
+                self.assertEqual(entry['batchSeen'], sorted(seen))
+                self.assertEqual(entry['vars'][:2], [len(seen), (3-len(seen)) << 4])
+                self.assertIsNone(rt._progress(stage, dict(entry, batchHeld=3)))
+                self.assertIsNone(rt._progress(stage, dict(entry, batchSeen=seen+seen)))
+                self.assertFalse(click(f, q, site).rules)
+                self.assertFalse(f.open)
 
     def test_report_and_return_paths(self):
         ids = {67135, 67171, 68174, 68491, 68501, 68608, 68833, 68855,

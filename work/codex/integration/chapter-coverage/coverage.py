@@ -165,7 +165,7 @@ def report(name, folder):
                 continue
             sites = {s["instance"]: s for s in st["sites"]}
             check(len(sites) == len(st["sites"]) and st.get("counter") in ("UI8AL", "UI8AH")
-                  and st["op"] in ("talk", "interact") and not st["block"], f"{qid}: ambiguous counter")
+                  and st["op"] in ("talk", "interact", "deliver") and not st["block"], f"{qid}: ambiguous counter")
             while len(steps) < len(progress) and sites:
                 hit = progress[len(steps)]
                 check(hit["instance"] in sites and hit["seq"] == st["seq"], f"{qid}: repeated contact")

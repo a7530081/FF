@@ -73,8 +73,8 @@ public sealed partial class QuestRules
 
 public sealed partial class RunService
 {
-    // The compiled handover consumes one temporary quest item. The active step is the sole
-    // proof of ownership, even for a role parked there when this step was still blocked.
+    // Each distinct recipient consumes one virtual item. Derive the balance from
+    // the server journal so reconnects cannot replenish an incomplete delivery.
     // Project the client count onto a detached journal entry, never onto the player's bag.
     private QuestEntry JournalView(int id, QuestProgress p, QuestEntry? prepared = null)
     {
@@ -83,8 +83,10 @@ public sealed partial class RunService
             questRules?.Catalog.Find(id) is { BatchRoute:true } def &&
             (def.Step(p.Seq)?.Type == "deliver" || def.BatchItemFrom > 0 && p.Seq >= def.BatchItemFrom))
         {
-            entry.Counters["UI8BH"] = 1;
-            entry.Vars[1] = (entry.Vars[1] & 15) | 16;
+            int held = def.Step(p.Seq) is { Type:"deliver", Qty:>1 } stage
+                ? Math.Clamp(stage.Qty - (p.Credited?.Count ?? 0), 0, stage.Qty) : 1;
+            entry.Counters["UI8BH"] = held;
+            entry.Vars[1] = (entry.Vars[1] & 15) | (held << 4);
         }
         return entry;
     }

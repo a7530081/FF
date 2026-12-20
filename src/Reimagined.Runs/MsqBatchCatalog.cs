@@ -29,7 +29,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "2a11a33025a1514fb5489048571ac94df82f6b36f87299e7189cfe5c4a2e7d5a";
+    public const string IndexHash = "ef86c8ae81d0881e8959663f4c9df0ba3200d5abcecd6cd66649e83d23bbece6";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -191,7 +191,7 @@ public sealed class MsqBatchCatalog
         }
         var counter = counted ? Text(value,"counter") : null;
         Need(block.Length == 0 && (counted ? sites.GetArrayLength() is >= 2 and <= 5 &&
-            counter is "UI8AL" or "UI8AH" && op is "talk" or "interact" : sites.GetArrayLength() == 1) &&
+            counter is "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" : sites.GetArrayLength() == 1) &&
             (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" or "arrival" or "deliver" }),
             "unsupported stage");
         var all = sites.EnumerateArray().Select(site => Site(site,op,seq)).ToArray();
@@ -199,6 +199,11 @@ public sealed class MsqBatchCatalog
             Need(all.Select(s => s.Actor).Distinct().Count() == all.Length &&
                 all.Select(s => s.Instance).Distinct().Count() == all.Length &&
                 all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
+        if (counted && op == "deliver")
+            Need(all.Select(s => s.EventItem).Distinct().Count() == 1 &&
+                all.All(s => !s.Fade && s.Clips.Length == 0 && s.Scenes.Length == 2) &&
+                all.SelectMany(s => s.Scenes).Distinct().Count() == 2 * all.Length,
+                "ambiguous trade recipients");
         var from = passage ? Site(departure, "depart", seq) : null;
         if (from != null)
         {
@@ -291,10 +296,10 @@ public sealed class MsqBatchCatalog
         if (op == "depart")
             Need(kind == "npc" && move != null && scenes is [> 0] && clips.Length == 0, "invalid departure");
         if (op == "deliver")
-            Need(kind == "npc" && eventItem is >= 2_000_000 and < 3_000_000 && !site.Fade &&
+            Need(kind == "npc" && eventItem is >= 2_000_000 and < 3_000_000 &&
                 scenes.Length is 2 or 3 && scenes[0] > 0 && scenes[1] == scenes[0] + 1 &&
-                (scenes.Length == 2 ? clips.Length == 0 :
-                    scenes[2] == scenes[1] + 1 && clips is [var film] && film == scenes[2]), "invalid single handover");
+                (scenes.Length == 2 ? clips.Length == 0 || !site.Fade && lastFilm :
+                    !site.Fade && scenes[2] == scenes[1] + 1 && lastFilm), "invalid handover");
         if (op == "arrival")
             Need(scenes is [> 0] && (site.Fade ? clips.Length == 0 : move == null && clips.SequenceEqual(scenes)) ||
                 pair && site.Fade && move == null && clips.Length == 1 && clips[0] == scenes[0], "invalid arrival");
