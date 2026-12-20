@@ -1,6 +1,10 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([switch]$Classic, [switch]$StationTrial)
+param(
+    [switch]$Classic,
+    [switch]$StationTrial,
+    [ValidatePattern('^[0-9a-f]{32}$')][string]$Relay
+)
 if ($Classic) { Write-Verbose '-Classic is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../..')).Path
@@ -49,7 +53,9 @@ $flags = @(
     '--source',(Join-Path $root 'work/engine_route/nuget'),'-c','Release','--artifacts-path',$out,
     '--disable-build-servers','-m:1','-v:q','-p:UseSharedCompilation=false','-p:NuGetAudit=false')
 Invoke-Duty77Check (@('build',(Join-Path $PSScriptRoot 'Duty77.csproj')) + $flags)
-Invoke-Duty77Check @((Join-Path $out 'bin/Duty77/release/Reimagined.Server.Checks.dll'),$root)
+$entry = Join-Path $out 'bin/Duty77/release/Reimagined.Server.Checks.dll'
+if (!$Relay -or $StationTrial) { Invoke-Duty77Check @($entry,$root) }
+if ($Relay) { Invoke-Duty77Check @($entry,$root,'--relay',$Relay) }
 if ($StationTrial) {
     $test='Reimagined.StationTrial.Checks'
     Invoke-Duty77Check (@('build',(Join-Path $root "tests/$test/$test.csproj")) + $flags)

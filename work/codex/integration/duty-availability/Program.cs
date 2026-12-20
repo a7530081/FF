@@ -951,6 +951,7 @@ internal static partial class Survey
                 new JsonSerializerOptions{WriteIndented=true})+"\n");
             return passed ? 0 : 1;
         }
+        if (args is ["--leviathan"]) return CheckLeviathan();
         if (args is ["--synced"]) return CheckItemSync();
         if (args is ["--equipment"])
         {

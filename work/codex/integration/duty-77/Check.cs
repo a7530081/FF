@@ -9,7 +9,9 @@ using Reimagined.Server;
 try
 {
     const string Owner = "synthetic-thunder", Actor = "leader";
-    var root = Path.GetFullPath(args.Single());
+    if (args.Length != 1 && (args.Length != 3 || args[1] != "--relay"))
+        throw new InvalidDataException("Use check.ps1 [-Relay <synthetic nonce>]");
+    var root = Path.GetFullPath(args[0]);
     string Local(string path) => Path.Combine(root,path);
     var output = new DirectoryInfo(Environment.CurrentDirectory);
     if (output.Parent?.FullName != Local(Path.Combine("work","e27","suite","results")) ||
@@ -95,12 +97,33 @@ try
     var items=ItemCatalog.Load(Local("data/original-client/items/items.json"));
     var starter=StarterData.Load(root);
     Check(DutyDifficultyCatalog.Admission(dir,duties).Duties[77].ItemLevelRequired==65,"item level minimum");
+    var shops=args.Length==3 ? ShopCatalog.Load(Local("data/original-client/items/shops.json"),
+        Local("data/original-client/items/items.json")) : null;
+    shops?.RegisterWeapons(items,skills);
     var settings=new JsonSerializerOptions(JsonSerializerDefaults.Web);
     settings.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
     var standard=JsonSerializer.Deserialize<EncounterSet>(File.ReadAllBytes(Local("config/dungeons/totorak-study.json")),settings)!;
     var equipment=new EncounterSettings([standard],questEquipment:skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment())).Equipment;
     var travel=new FieldTravel([],new RideBook([],0),output.FullName,[],FieldFlight.Load(Local("config/travel/flight.json")));
     var center=new Vector3(197.866f,-27.612f,-221.861f);
+    if (shops!=null)
+    {
+        RunService OpenCopy(string copy)
+        {
+            var service=new RunService(skills,copy,CombatCapabilities.Supports,saveMode:SaveMode.Deferred){OriginalKitRuns=true};
+            service.AttachItems(items,starter);
+            service.AttachQuests(quests,shops);
+            service.AttachThunderResults(contracts);
+            service.AttachQuestRange(ranges);
+            return service;
+        }
+        FieldWorlds Fields(RunService service) => new(maps,service,skills,travel,equipment,[])
+            {ClientLoadingHold=false,NonceSource=()=>"relay-77-"+ ++serial};
+        ThunderRelay.Verify(args[2], root, output.FullName, duties, shops, skills, items, feet, center,
+            OpenCopy, Fields, Check);
+        Console.WriteLine($"PASS {checks} checks including the eight-job handoff. OPEN: live entry and authoritative combat result.");
+        return 0;
+    }
     long tick=1;
     foreach (var leader in new[]{"GLA","CNJ","PGL"})
     {

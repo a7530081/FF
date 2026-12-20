@@ -1,7 +1,8 @@
 // Adapted from takeover3/arr-city-rules CheckUniform. Offline synthetic fixtures only.
-// IC5060 uses the isolated trace. Duty credits use server-side callbacks, not real clears.
+// IC5060 uses isolated synthetic actor observations. Duty credits use server-side callbacks, not real clears.
 // IC5061 uses a field simulation for each job with scripted abandon and an optional retry kit.
 using Reimagined.Runs;
+using static Reimagined.Runs.BattleStageReceipt;
 using Reimagined.OriginalFront;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -121,6 +122,68 @@ void RouteLevel(RunService service,string job,int target)
     service.GrantCareerExperience(Op(),job,Enumerable.Range(level,target-level).Sum(RunService.CareerExperienceToNext));
     Need(service.GetQuestSnapshot(Op()).Level>=target,"synthetic route level");
 }
+// This test is deliberately synthetic. No client, spawn identities or timing are inferred.
+// Keep the old batch input for negative tests and for checking the persisted receipt only.
+Operation CollectWest(RunService service)
+{
+    var roster = new Actors(new(1,1),new(2,1),new(3,1),new(4,1),new(5,1),new(6,1));
+    Snapshot Attempt() => new(new Ticket(140,2002252,4301817,roster),"test-owner","test-character",1049,5060,true);
+    var world=Attempt();
+    BattleStageReceipt Begin() => Begin5060(service,()=>world,enabled:true)
+        ?? throw new InvalidDataException("west no collector for synthetic attempt");
+    Fact[] Facts()
+    {
+        var id=world.Ticket.Id;
+        return [
+            new(id,1,roster.Boss,Kind.Health,100,0),
+            new(id,2,roster.A,Kind.Health,1,0),
+            new(id,3,roster.B,Kind.Health,1,0),
+            new(id,4,roster.C,Kind.Health,1,0),
+            new(id,5,roster.D,Kind.Health,1,0),
+            new(id,6,roster.Boss,Kind.Health,100,25),
+            new(id,7,roster.Director,Kind.TransitionStarted),
+            new(id,8,roster.Director,Kind.TransitionConfirmed),
+            new(id,9,roster.Boss,Kind.Health,25,0),
+            new(id,10,roster.Director,Kind.EndConfirmed)
+        ];
+    }
+
+    // Snapshot reads through the operation store change its revision. Keep them outside a live ticket.
+    var before=service.GetInventorySnapshot(Op());
+    var invalid=Begin();
+    var first=Facts();
+    Need(invalid.Observe(first[0])==Status.Accepted &&
+        invalid.Observe(first[1] with {Sender=new(roster.A.Entity,2)})==Status.Failed &&
+        invalid.Observe(first[1])==Status.Rejected && invalid.Replay()==null,"west changed actor generation");
+
+    world=Attempt();
+    var late=Begin();
+    var lost=Facts();
+    foreach (var fact in lost[..^1]) Need(late.Observe(fact)==Status.Accepted,"west before late death");
+    world=world with {Alive=false};
+    Need(late.Observe(lost[^1])==Status.Failed && late.Replay()==null,"west death before end");
+    Need(service.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==70057).Seq==3,"west retryable after defeat");
+
+    world=Attempt();
+    var receipt=Begin();
+    Need(Begin5060(service,()=>world,enabled:true)==null && receipt.Observe(lost[0])==Status.Rejected,
+        "west single collector and stale attempt");
+    var stream=Facts();
+    foreach (var fact in stream[..^1])
+    {
+        Need(receipt.Observe(fact)==Status.Accepted && receipt.Observe(fact)==Status.Duplicate,
+            "west ordered fact "+fact.Serial);
+    }
+    Need(receipt.Replay()==null,"west lethal hit alone cannot settle");
+    Need(receipt.Observe(stream[^1])==Status.Ready && receipt.Observe(stream[^1])==Status.Duplicate,
+        "west living director confirmation");
+    Need(receipt.Replay() is {Accepted:true,Entry.Seq:4,Reward:null,CompleteFlag:false} &&
+        receipt.Replay()==null,"west single settlement");
+    var after=service.GetInventorySnapshot(Op());
+    Need(before.Gil==after.Gil && before.Slots.SequenceEqual(after.Slots),"west no loot before report");
+    // This key must match Begin5060, so a post-reload batch retry can only read that committed result.
+    return new("stage-5060-"+world.Ticket.Id.ToString("N"),world.Owner,world.Character);
+}
 void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table, Func<RunService> resume, Func<RunService> basic)
 {
     const int minfilia=1006573,sandsLeader=1006690;
@@ -160,12 +223,11 @@ void Replay(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,Q
     RejectWest("battle-lost",t=>{t[^1]=t[^1] with {Alive=false};return t;});
     s=resume();
     Need(Active(west).Seq==3,"west retry persisted");
-    var westOp=Op();
+    var westOp=CollectWest(s);
     var trace=CastrumChecks.Trace(westOp);
-    Yes(s.ReplayCastrum5060(westOp,trace),"west offline phase result");
     var repeated=Op();
     No(s.ReplayCastrum5060(repeated,CastrumChecks.Trace(repeated)),"west already advanced");
-    Console.WriteLine($"PASS IC5060 phase replay {westAttempt} failure and retry");
+    Console.WriteLine($"PASS IC5060 synthetic actor receipt {westAttempt} failure and retry");
     No(s.QuestBattleResult(Op(),west,5060,true),"west duplicate result");
     s=resume();
     Need(Active(west).Seq==4,"west landing persisted");

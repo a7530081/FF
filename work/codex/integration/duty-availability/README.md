@@ -8,6 +8,7 @@
 | `-Equipment` | 552 | 30 個裝等情境與 8 個資格資料反例 |
 | `-Combat` | 109 | 三場預設血量，平均裝備品級 42 |
 | `-Adjusted` | 112 | 三場調整血量，平均裝備品級 115 |
+| `-Leviathan` | 49 | CFC 72 真實地形、入口候選、獨立合成戰果和 66897 的交件防重 |
 | `-Synced` | 912 | 三場品級同步與離場還原、九組隊伍進出、一次無定位輔助的 830 戰鬥 |
 
 各組的斷言會跨場次重複執行，數量不代表獨立場次。
@@ -90,16 +91,25 @@
 |---|---|---|
 | 59、60、61 | 65899 的相關場次 | 通關序列皆空，沒有可靠的原生任務結果列。不能用任一風神、泰坦或伊弗利特的其他難度代替 |
 | 66 | 66726 第 7 段 | 可查基本目錄，戰鬥場地和尾王缺漏 |
-| 72、77 | 66897 第 1 段，69421 第 5 段 | 結果投影條件可查，實際場地、判勝和主機註冊未接上 |
+| 72 | 66897 第 1 段，[已驗私人場地與合成收據](verified-leviathan.json) | 入口仍是候選，實際戰鬥判勝與主機註冊未接上 |
+| 77 | 69421 第 5 段 | 可查結果投影，戰鬥判勝和主機註冊未接上 |
 | 27、32、79、84 | 65611 第 4 段、65902 第 3 段、65620 第 4 段、65905 第 3 段 | 只在離線信任結果試驗中使用。主機會排除這些任務，沒有把離線導演直接當作真實戰鬥 |
 
 十場的 [原生結果契約](../../../../data/original-client/duties/result-contracts) 都是 `registered=false` 且缺少 `finalDeathBinding`。專案中缺少對應領地 `spawns/encounters/<territory>.json`。[ClientDuties](../../../../src/Reimagined.Runs/ClientDuties.cs) 的 `DutyCatalog.Load` 只讓明確選配的已知場次加入主機。高難與一般目錄共用 [難度身分檢查](../../../../src/Reimagined.Runs/DutyDifficulty.cs)，無法只靠更改清單或共享地圖名稱完成登錄。
 
 另驗 65、539、1010、1026、1062。這五場能查條件但不接受報名。八人組維持兩坦兩補四輸出，24 人組不縮為八人。原始編制、裝等、任務與隊伍預檢可沿用，不能省略該場的有效場地、獨立擺位、關卡目標與清算證據。詳見[難度](../difficulty/README.md)和[資料片入口](../expansion-duty/README.md)。
 
+## 66897 與 CFC 72 的獨立離線回歸
+
+[`-Leviathan`](LeviathanChecks.cs) 分別核對已轉換的 [281 地形](../terrain-runtime/packs.json) 和[離線收據](../../../../src/Reimagined.Runs/RunService.OfflineTrials.cs)。[本輪 49 項檢查](verified-leviathan.json)未改變上方 13 場戰鬥區的計數，也沒有讓主機開放報名。
+
+- **地形。** 平常設定載不到這張私人場地。開啟既有地形選項後，核對領地和背景代碼，拒絕與 374 的交叉配對。以 `RegisterInstance(281, "o1fa", …)` 載入 2,612 個碰撞三角面。入口候選 [配置列 4600249](../../../../data/original-client/duties/cfc-72.json) 的事件物件是 2000182，與轉換後的場景標記相差不到 2 公分，站立點在候選位置 2 公尺內。原始場景有一個機關圖層的 PopRange 4621154，核准的入場 PopRange 為零。客戶端的第一個落點尚未核實。
+- **任務。** 設立獨立 50 級合成角色，先確認沒有前置時不能接取，再只給前置 66896。向 1008693 接取 66897，維持兩坦兩補四輸出。主動向測試用 `DutySession` 提供合成導演結果，核對 [CFC 72、領地 281、內容 20017 和第 1 段](../../../../data/original-client/duties/result-contracts/72.json)。錯場、同一房號重新登記前的舊憑證、少隊員、全滅、撤退、未通關、單獨的 CFC 通知、錯誤內容列與重送都不能代替當次有效收據。成功投影只前進到第 255 段。向 1002694 回報後核對增加 2,908 金幣和 7060 ×5，再次回報和重讀合成存檔不會重複發獎。這是獨立測試，不沿用上一段的八職存檔。
+- **OPEN。** [候選資料](../../../../data/original-client/duties/e27-2/cfc-72.json) 中 2505／2550 的名稱關係與 2663／2695 的本體衝突尚未排除。這四種組合和輔助物件 2696、2765 均未取得擊殺判勝資格。缺少已確認的戰鬥擺位、權威通關來源、主機註冊與實機入場及離場驗證。
+
 ## 重跑
 
-在專案根目錄依序執行。五種測試共用此目錄自己的建置區。測試不讀既有角色。使用專案附帶的 .NET 和本地套件，在測試目錄的 `_out` 產出暫存的合成角色、日誌和驗證結果。僅以返回碼為零的本次結果為準。
+在專案根目錄依序執行。下列測試共用本目錄的建置區。測試不讀既有角色。使用專案附帶的 .NET 和本地套件，在測試目錄的 `_out` 產出暫存的合成角色、日誌和驗證結果。僅以返回碼為零的本次結果為準。
 
 ```powershell
 & ./work/codex/integration/duty-availability/check.ps1
@@ -107,6 +117,7 @@
 & ./work/codex/integration/duty-availability/check.ps1 -Combat
 & ./work/codex/integration/duty-availability/check.ps1 -Adjusted
 & ./work/codex/integration/duty-availability/check.ps1 -Synced
+& ./work/codex/integration/duty-availability/check.ps1 -Leviathan
 ```
 
 ## 日後的實機確認
