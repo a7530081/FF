@@ -851,7 +851,9 @@ class BridgeConn(e3.E3):
         if op == self.C_LOGOUT and len(p) >= 8:
             # E19 (work/e19/re-triggers logout, MEASURED-STATIC): the dialog's Yes sends 196 (8 B) and sets a pending flag; server 550
             # (payload ignored; Kawari sends {1, 0..}) makes the client hand over to its Lobby agent. Without it the client gives up after 20 s.
-            # What the client does next (title or character list, lobby reconnect) is UNKNOWN: owner click test.
+            # A return to the lobby reuses this rules link. Queue the position save before reselect.
+            if self.link and self.link.conn is self and self.in_world and not self.zoning:
+                self.link.send(type='city-logout')
             self.L('LOGOUT client 196 -> server 550 LogoutComplete')
             self.c.ipc('LogoutComplete', b'\x01' + bytes(7), opcode=self.S_LOGOUT_COMPLETE)
         elif op == self.C_LOGOUT_CANCEL:

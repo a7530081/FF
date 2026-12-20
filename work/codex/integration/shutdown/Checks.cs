@@ -27,7 +27,7 @@ try
     }
     Check(seed, city);
     Console.WriteLine("PASS reload");
-    foreach (var mode in new[] { "disconnect", "dispose", "before-ready" })
+    foreach (var mode in new[] { "disconnect", "dispose", "before-ready", "logout", "reselect" })
     {
         var dir = Directory.CreateDirectory(Path.Combine(root, mode)).FullName;
         var file = Path.Combine(dir, "careers.json");
@@ -38,6 +38,22 @@ try
             bridge.Handle(new JsonObject { ["type"]="select", ["careerId"]=id });
             if (mode != "before-ready") bridge.Handle(new JsonObject { ["type"]="ready" });
             bridge.Handle(new JsonObject { ["type"]="pos", ["x"]=last.X, ["y"]=last.Y, ["z"]=last.Z, ["rot"]=last.Facing });
+            if (mode is "logout" or "reselect")
+            {
+                bridge.Drain();
+                if (mode == "logout")
+                {
+                    bridge.Handle(new JsonObject { ["type"]="city-logout" });
+                    // A new hello clears ready. Saving only on select would miss this case.
+                    bridge.Handle(new JsonObject { ["type"]="hello" });
+                    bridge.Drain();
+                }
+                bridge.Handle(new JsonObject { ["type"]="select", ["careerId"]=id });
+                var entry = bridge.Drain().Select(line => JsonNode.Parse(line)!)
+                    .Single(m => (string?)m["type"] == "entered");
+                foreach (var (key, value) in new[] { ("x",last.X), ("y",last.Y), ("z",last.Z), ("rot",last.Facing) })
+                    if (Math.Abs((double)entry[key]! - value) > 0.001) throw new InvalidDataException("reselect " + key);
+            }
             if (mode != "dispose")
                 typeof(Bridge).GetMethod("CloseFrontSession", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bridge, null);
         }

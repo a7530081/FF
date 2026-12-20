@@ -1129,7 +1129,13 @@ public sealed partial class Bridge : IDisposable
                 eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
                 EmitEntered("entered");
                 break;
+            case "city-logout":
+                // Logout to title keeps the rules connection open.
+                FlushCityPosition();
+                break;
             case "select":
+                // Older fronts can reselect without sending a logout.
+                FlushCityPosition();
                 // Charamake (docs/original-client-charamake.md): the lobby's GameLogin picked a lobby record.
                 shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false;
                 var before = CharacterId;
