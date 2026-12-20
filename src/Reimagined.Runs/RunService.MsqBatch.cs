@@ -7,10 +7,10 @@ namespace Reimagined.Runs;
 public sealed class MsqStepCheckpoint
 {
     internal sealed record State(string Owner, string Character, MsqBatchCatalog Catalog,
-        int Quest, byte[] Before, byte[] After);
+        int Quest, byte[]? Before, byte[] After);
     private State? captured;
     public bool Captured => captured != null;
-    internal void Capture(Operation operation, MsqBatchCatalog catalog, int id, byte[] before, QuestProgress after)
+    internal void Capture(Operation operation, MsqBatchCatalog catalog, int id, byte[]? before, QuestProgress after)
     {
         if (Interlocked.CompareExchange(ref captured, new State(operation.OwnerId,operation.CharacterId,
                 catalog,id,before,Snapshot(after)), null) != null)
@@ -64,7 +64,10 @@ public sealed partial class QuestRules
         var count=p.Credited?.Count ?? 0;
         if (!q.BatchRoute || p.BatchVersion!=1 || p.Seq!=stage.Seq || stage.Counter==null ||
             q.Step(p.Seq) is not {} st || st.Qty!=stage.Sites.Count || st.Qty<2 ||
-            st.TodoCounter!=stage.Counter || p.Counters.GetValueOrDefault(stage.Counter)!=count ||
+            st.TodoCounter!=(stage.Counter.Length==0 ? null : stage.Counter) ||
+            (stage.Counter.Length>0 && p.Counters.GetValueOrDefault(stage.Counter)!=count) ||
+            (target.Flag!=null && (QuestVars.Rule8(q,p.Seq)==null || stage.Sites.Any(s =>
+                p.Counters.GetValueOrDefault(s.Flag!)!=(p.Credited?.Contains(Key(s))==true ? 1 : 0)))) ||
             count>=st.Qty || (p.Credited!=null && !p.Credited.IsSubsetOf(stage.Sites.Select(Key))) ||
             !stage.Sites.Contains(target)) return (false,"batch-invalid-credits",null);
         return Credit(q,p,st,Key(target),st.Qty,countInstances:true);
@@ -115,14 +118,17 @@ public sealed partial class RunService
         if (saved == null || saved.Owner != operation.OwnerId || saved.Character != operation.CharacterId ||
             !ReferenceEquals(catalog,saved.Catalog) || !ReferenceEquals(catalog.Catalog,QRules().Catalog) ||
             !catalog.Routes.TryGetValue(saved.Quest,out var route)) return false;
-        var before = JsonSerializer.Deserialize<QuestProgress>(saved.Before,Json.Options);
-        if (before == null || before.BatchVersion != 1 ||
-            !route.Steps.Any(s => s.Seq == before.Seq && s.Sites is [{Move:not null}])) return false;
-        return store.Mutate(operation,new {kind="batch-move-undo",operation.CharacterId,saved.Quest,before.Seq}, state =>
+        // An offer has no prior entry. Only that exact route can remove one on failed travel.
+        var before = saved.Before == null ? null : JsonSerializer.Deserialize<QuestProgress>(saved.Before,Json.Options);
+        if (saved.Before == null ? route.Steps[0] is not { Seq:0, Op:"accept", Sites:[{Move:not null}] }
+            : before is not {BatchVersion:1, Seq:>0} ||
+              !route.Steps.Any(s => s.Seq == before.Seq && s.Sites is [{Move:not null}])) return false;
+        return store.Mutate(operation,new {kind="batch-move-undo",operation.CharacterId,saved.Quest,Seq=before?.Seq ?? 0}, state =>
         {
             var log = LogOf(Own(state,operation));
             if (log.Completed.Contains(saved.Quest) || !log.Active.TryGetValue(saved.Quest,out var current) ||
                 !MsqStepCheckpoint.Snapshot(current).AsSpan().SequenceEqual(saved.After)) return false;
+            if (before == null) return log.Active.Remove(saved.Quest);
             log.Active[saved.Quest] = before;
             return true;
         });
@@ -182,6 +188,7 @@ public sealed partial class RunService
                 if (MsqBatchEligibility.Block(route,snapshot,KnownClears(career),ItemRules().Items) is {} why)
                     return Refuse(action,id,why);
                 var (progress, entry) = QRules().Accept(log,def,snapshot.JobId);
+                if (site.Move != null) checkpoint!.Capture(operation,catalog,id,null,progress);
                 return new QuestOutcome(action,id,true,null,JournalView(id,progress,entry),false,false,null,[],progress.Slot);
             }
             if (BatchProgressBlock(career,def,seq) is {} block) return Refuse(action,id,block);

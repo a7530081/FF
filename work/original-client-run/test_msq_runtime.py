@@ -80,7 +80,9 @@ def answered(flow, req):
         if 'counter' in stage:
             seen = sorted([*flow.mirror.active[q].get('batchSeen', []), req['instance']])
             if len(seen) < len(stage['sites']):
-                counts = {stage['counter']: len(seen)}
+                counts = {s['flag']: 1 for s in stage['sites'] if 'flag' in s and s['instance'] in seen}
+                if stage['counter']:
+                    counts[stage['counter']] = len(seen)
                 if stage['op'] == 'deliver':
                     counts['UI8BH'] = len(stage['sites']) - len(seen)
                 result['entry'].update(seq=req['seq'], vars=list(ev.quest_vars(counts)), batchSeen=seen,
@@ -198,7 +200,29 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1018, interact=57, complete=600, wait=14, arrival=22, deliver=12))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1038, interact=57, complete=604, wait=14, arrival=22, deliver=12))
+
+    def test_contact_and_passage_routes(self):
+        ids = {65963, 67172, 67186, 67697, 67770, 67895, 68029, 68079, 68087, 68559, 68817,
+               69213, 69302, 69911, 70064, 70067}
+        self.assertEqual(self._replay(only=ids), Counter(accept=16, talk=40, complete=16, deliver=2))
+
+    def test_target_flag_integrity(self):
+        for key in ((67770, 1), (68029, 2), (68087, 4)):
+            stage = self.batch.stages[key]
+            last = next(t for t in stage['sites'] if t['flag'] == 'UI8BH')
+            counters = {'UI8BH': 1}
+            if stage['counter']:
+                counters[stage['counter']] = 1
+            entry = dict(batchSeen=[last['instance']], vars=list(ev.quest_vars(counters)), batchHeld=1)
+            self.assertEqual(rt._progress(stage, entry), (last['instance'],))
+            self.assertEqual(rt._progress(stage, dict(entry, counters=counters), reply=True), (last['instance'],))
+            self.assertIsNone(rt._progress(stage, dict(entry, batchHeld=0)))
+            self.assertIsNone(rt._progress(stage, dict(entry, batchSeen=[stage['sites'][0]['instance']])))
+            self.assertIsNone(rt._progress(stage, dict(entry, counters=dict(counters, UI8AL=1)), reply=True))
+            bad = dict(stage, sites=[dict(t, flag='UI8AL') for t in stage['sites']])
+            with self.assertRaises(ValueError):
+                rt._validate_stage(key[0], bad)
 
     def test_field_encounters(self):
         import field_model_lookup
@@ -383,8 +407,30 @@ class MsqBatchTests(unittest.TestCase):
             self.assertNotIn(68833, f.open)
 
     def test_guide_cannot_advance_or_pay(self):
+        self._guide_checks(((70070, 2), (70070, 255), (67135, 1), (69893, 2), (69917, 2)))
+
+    def test_confirmation_only_guides(self):
+        self._guide_checks(((67186, 1), (67895, 1), (67895, 2), (68817, 255)))
+
+    def test_cancelled_target_or_confirmation(self):
+        for q, seq, idx in ((68029, 2, 2), (68079, 1, 0), (69911, 2, 0),
+                            (65963, 1, 0), (68817, 1, 0), (68817, 5, 0)):
+            site = self.batch.stages[q, seq]['sites'][idx]
+            for code, args in ((0x32, [1, 42]), (0x33, [1, 42]), (0, [0, 1, 42])):
+                with self.subTest(q=q, seq=seq, code=code):
+                    f = stage_flow(self.plans, placement(site['territory']), q, seq)
+                    f.attune_position = tuple(site['position'])
+                    self.assertFalse(click(f, q, site).rules)
+                    self.assertIn(q, f.open)
+                    result = f.on_scene_return(q, site['scenes'][0], code, args)
+                    self.assertFalse(result.rules)
+                    self.assertEqual(f.mirror.active[q]['seq'], seq)
+                    self.assertNotIn('batchSeen', f.mirror.active[q])
+                    self.assertNotIn(q, f.open)
+
+    def _guide_checks(self, cases):
         from test_msq_passage import echo
-        for q, seq in ((70070, 2), (70070, 255), (67135, 1), (69893, 2), (69917, 2)):
+        for q, seq in cases:
             with self.subTest(q=q, seq=seq):
                 stage = self.batch.stages[q, seq]
                 guide = stage['departure']

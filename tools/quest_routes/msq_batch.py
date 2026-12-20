@@ -193,7 +193,7 @@ def validate_rewards(ctx, rewards):
 
 def _validate_move(move, seq):
     require(isinstance(move, dict) and set(move) == {"territory", "pop", "position", "yaw"}
-            and integer(move["territory"]) and integer(move["pop"]) and 0 < seq <= 255
+            and integer(move["territory"]) and integer(move["pop"]) and 0 <= seq <= 255
             and type(move["position"]) is list and len(move["position"]) == 3
             and all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100000 for v in move["position"])
             and type(move["yaw"]) in (int, float) and abs(move["yaw"]) <= math.tau,
@@ -234,18 +234,26 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
         sites = stage["sites"]
         require(set(stage) == fields | {"counter"} and type(sites) is list and
                 1 <= seq < 255 and stage["op"] in ("talk", "interact", "deliver") and
-                stage["counter"] in ("UI8AL", "UI8AH") and 2 <= len(sites) <= 5 and
-                len(source["todos"]) == 1 and source["todos"][0]["qty"] == len(sites) and
+                stage["counter"] in ("", "UI8AL", "UI8AH") and 2 <= len(sites) <= 5 and
+                ((bool(stage["counter"]) and len(source["todos"]) == 1 and source["todos"][0]["qty"] == len(sites))
+                 or (not stage["counter"] and len(source["todos"]) == len(sites)
+                     and all(todo["qty"] == 1 for todo in source["todos"]))) and
                 len({s["actor"] for s in sites}) == len({s["instance"] for s in sites}) == len(sites) and
                 len({s["territory"] for s in sites}) == 1, f"invalid counted objective: {seq}")
         if stage["op"] == "deliver":
             require(stage == verified_delivery and len({s.get("eventItem") for s in sites}) == 1
                     and len(source.get("targetEnpc", ())) == len(sites)
                     and not any(s.get("clips") or s.get("fade") for s in sites), "invalid multiple delivery")
+        flags = [site["flag"] for site in sites if "flag" in site]
+        if flags or not stage["counter"]:
+            require(stage["op"] == "talk" and len(flags) == len(set(flags)) == len(sites) and
+                    stage["counter"] not in flags and set(flags) <= {"UI8AL","UI8AH","UI8BL","UI8BH","UI8CL","UI8CH"},
+                    "invalid per-target counter")
         shared = {k: stage[k] for k in fields}
         for site in sites:
             require("move" not in site, "movement on counted objective")
-            validate_stage(source, dict(shared, sites=[site]), script, verified_delivery=verified_delivery)
+            validate_stage(source, dict(shared, sites=[{k:v for k,v in site.items() if k != "flag"}]),
+                           script, verified_delivery=verified_delivery)
         return
     if "departure" in stage:
         fields.add("departure")
@@ -271,7 +279,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
     site, = stage["sites"]
     fields = {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
     if "move" in site:
-        require(op in ("talk", "interact", "wait") or (op == "arrival" and "departure" in stage
+        require(op in ("talk", "interact", "wait") or (op in ("accept", "deliver") and site["kind"] == "npc"
+                and site["clips"] == site["scenes"][-1:]) or (op == "arrival" and "departure" in stage
                 and site["move"]["territory"] == stage["departure"]["territory"]) or (op == "complete" and site["kind"] == "npc"
                 and site["move"]["territory"] == site["territory"]), "unexpected movement objective")
         fields.add("move")
@@ -283,8 +292,13 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
                 contact["move"]["territory"] == site["territory"] and
                 contact["clips"] == [] and len(contact["scenes"]) == 1 and
                 (contact["scenes"] == [site["scenes"][-1] + 1] if op == "arrival" else
-                 contact["scenes"][0] > site["scenes"][-1] and contact["fade"] is True and
-                 len(site["scenes"]) == 1 and "move" not in site), "invalid departure contact")
+                 len(site["scenes"]) == 1 and contact["scenes"][0] > site["scenes"][0] and
+                 (((contact["fade"] is True or op == "talk" and contact["fade"] is False
+                     and contact["scenes"][0] >= site["scenes"][0] + 2) and "move" not in site) or
+                  (contact["scenes"][0] == site["scenes"][0] + 1 and site["clips"] == site["scenes"] and
+                   (op == "complete" and "move" not in site or op == "talk" and
+                    site.get("move", {}).get("territory") == contact["territory"])))),
+                "invalid departure contact")
         # Travel through a gate never claims a reward, even at the report step.
         travel_seq = min(seq, 254)
         validate_stage(dict(source, type="talk", seq=travel_seq),
@@ -296,7 +310,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None):
         movie = len(order) == 2 and order[1] == order[0] + 1 and site["clips"] == order[1:]
         require((op == "talk" and site["kind"] == "npc" and
                  (movie and site["prompt"] in ("normal", "flag") or normal and len(order) == 1 and
-                  not site["clips"] and site["fade"] and "move" in site))
+                  not site["clips"] and site["fade"] and "move" in site or normal and len(order) == 2 and
+                   order[1] == order[0] + 1 and not site["clips"] and site["fade"] and "move" not in site))
                 or (op == "wait" and normal and site.get("eventAction") == 12 and site["fade"] and
                     len(order) in (2, 3) and order == sorted(order) and site["clips"] in ([], order[-1:]))
                 or (op == "complete" and normal and movie and "rewardScene" in site),
@@ -423,6 +438,11 @@ def compile_row(ctx, adapters):
         if stages[-1]["block"] == "site-report-handover":
             candidate = middle.msq_report_trade.bind(ctx, stages) or stages
         candidate = middle.recover_single(ctx, candidate) or candidate
+        if q in (65963, 68817, 69911):
+            candidate = middle.msq_choice_stages.finish(ctx, candidate) or stages
+        if q == 67895:
+            candidate = middle.msq_contact_recovery.bind_gates(ctx, candidate) or stages
+        candidate = middle.msq_report_films.bind(ctx, candidate) or candidate
         if q == 70070 and all(not s["block"] for s in candidate):
             candidate = middle.msq_branch_dialogue.bind_return(ctx, candidate) or stages
         # These recoveries also require a distinct report prelude. Never

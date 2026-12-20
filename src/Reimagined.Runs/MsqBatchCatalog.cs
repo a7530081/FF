@@ -12,7 +12,7 @@ public sealed record MsqBatchEnemy(int NameId, string Name, int Model, float Sca
     int Range, Vector3 Center, float Radius, string Counter, int Scene, int Wave);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
     Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
-    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null);
+    MsqBatchLanding? Move = null, int HeldFrom = 0, MsqBatchEnemy? Enemy = null, string? Flag = null);
 public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
     MsqBatchSite? Departure = null);
 public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
@@ -31,7 +31,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "31047ce749e8e1263bb4d08cb48a48b4637b2ab27f70f8be9f101c76ad0eb69a";
+    public const string IndexHash = "ed4efeca94ddb0e3661dd93c28d477e80e8933001a5618e6f7b34ab6dc5e4c16";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -163,14 +163,20 @@ public sealed class MsqBatchCatalog
                 stages.All(s => s.Op != "blocked" && (s.Seq < receiver.HeldFrom ||
                     s.Counter == null && s.Departure == null && s.Op != "kill")), "ambiguous report item start");
         var rewards = Rewards(row.GetProperty("rewards"), items, stages[^1].Op == "blocked");
+        // Reuse the normal journal's target flags, including its collision and completion rules.
+        var targetRows = stages.Where(s => s.Sites.Any(t => t.Flag != null))
+            .Select(s => new QvSeq(s.Seq, "per-target", "ok", s.Sites.Select(t =>
+                new QvTarget(t.Flag!, t.Kind, t.Actor, t.Flag!, 1, null, 0)).ToArray(), [], [])).ToArray();
         var def = new QuestDef(id, name, level, Category142, 0, previous, "all",
             issuer is { Kind: "npc" } ? issuer.Actor : 0, receiver is { Kind: "npc" } ? receiver.Actor : 0,
             stages.Select(Projection).ToArray(), rewards)
         {
             IsTrial = true, BatchRoute = true, BatchItemFrom = receiver?.HeldFrom ?? 0,
             IssuerTerritory = issuer?.Territory ?? 0, ReceiverTerritory = receiver?.Territory ?? 0,
+            Vars = targetRows.Length == 0 ? null : new QvQuest(id, false, false, targetRows),
             InstanceCfcIds = clears
         };
+        Need(targetRows.All(s => QuestVars.Collision(def, s) == null), "target flag collision");
         return new(def, checks, clears, stages);
     }
 
@@ -198,7 +204,7 @@ public sealed class MsqBatchCatalog
         }
         var counter = counted ? Text(value,"counter") : null;
         Need(block.Length == 0 && (counted ? sites.GetArrayLength() is >= 2 and <= 5 &&
-            counter is "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" : sites.GetArrayLength() == 1) &&
+            counter is "" or "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" : sites.GetArrayLength() == 1) &&
             (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" or "arrival" or "deliver" }),
             "unsupported stage");
         var all = sites.EnumerateArray().Select(site => Site(site,op,seq)).ToArray();
@@ -206,6 +212,9 @@ public sealed class MsqBatchCatalog
             Need(all.Select(s => s.Actor).Distinct().Count() == all.Length &&
                 all.Select(s => s.Instance).Distinct().Count() == all.Length &&
                 all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
+        if (counter == "" || all.Any(t => t.Flag != null))
+            Need(counted && op == "talk" && all.All(t => t.Flag != null && t.Flag != counter) &&
+                all.Select(t => t.Flag).Distinct().Count() == all.Length, "invalid target flags");
         if (counted && op == "deliver")
             Need(all.Select(s => s.EventItem).Distinct().Count() == 1 &&
                 all.All(s => !s.Fade && s.Clips.Length == 0 && s.Scenes.Length == 2) &&
@@ -219,7 +228,10 @@ public sealed class MsqBatchCatalog
                 (op == "arrival" ? from.Scenes[0] == to.Scenes[^1] + 1 &&
                     (to.Move == null || to.Move.Territory == from.Territory) &&
                     (!to.Fade || to.Move != null || to.Scenes.Length == 2)
-                : from.Fade && to.Move == null && to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0]),
+                : to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
+                    (to.Move == null && (from.Fade || op == "talk" && from.Scenes[0] >= to.Scenes[0] + 2) ||
+                     from.Scenes[0] == to.Scenes[0] + 1 && to.Clips.SequenceEqual(to.Scenes) &&
+                        (op == "complete" && to.Move == null || op == "talk" && to.Move?.Territory == from.Territory))),
                 "departure and arrival disagree");
         }
         else if (op == "arrival")
@@ -273,7 +285,8 @@ public sealed class MsqBatchCatalog
         MsqBatchLanding? move = null;
         if (valueSite.TryGetProperty("move", out var landing))
         {
-            Need(seq > 0 && op is "talk" or "interact" or "wait" or "depart" or "complete" or "arrival", "invalid movement stage");
+            Need(seq == 0 ? op == "accept" : op is "talk" or "interact" or "wait" or "depart" or "complete" or "arrival" or "deliver",
+                "invalid movement stage");
             keys = [..keys, "move"];
             Shape(landing,"territory","pop","position","yaw");
             var point3 = landing.GetProperty("position");
@@ -283,6 +296,14 @@ public sealed class MsqBatchCatalog
             Need(move.Pop > 0 && move.Territory > 0 && Math.Abs(move.Yaw) <= Math.Tau &&
                 Math.Abs(feet.X) < 100_000 && Math.Abs(feet.Y) < 100_000 && Math.Abs(feet.Z) < 100_000,
                 "invalid landing");
+        }
+        string? flag = null;
+        if (valueSite.TryGetProperty("flag", out var marker))
+        {
+            keys = [..keys, "flag"];
+            flag = marker.GetString();
+            Need(op == "talk" && flag is "UI8AL" or "UI8AH" or "UI8BL" or "UI8BH" or "UI8CL" or "UI8CH",
+                "invalid target flag");
         }
         bool prompted = valueSite.TryGetProperty("prompt", out var prompt);
         if (prompted) keys = [..keys, "prompt"];
@@ -312,15 +333,18 @@ public sealed class MsqBatchCatalog
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
         var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips,
-            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom);
+            valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag);
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
+        if (move != null && op is "accept" or "deliver")
+            Need(kind == "npc" && lastFilm, "invalid movement after movie");
         if (prompted)
         {
             bool normal = prompt.GetString() == "normal";
             Need(op switch {
                 "talk" => kind == "npc" && (pair && lastFilm && (normal || prompt.GetString() == "flag") ||
-                          normal && scenes is [> 0] && clips.Length == 0 && site.Fade && move != null),
+                          normal && clips.Length == 0 && site.Fade &&
+                          (scenes is [> 0] && move != null || pair && move == null)),
                 "wait" => normal && eventAction == 12 && site.Fade && scenes.Length is 2 or 3 &&
                           scenes.SequenceEqual(scenes.Order()) && (clips.Length == 0 || lastFilm),
                 "complete" => normal && prelude && pair && lastFilm,
@@ -362,10 +386,10 @@ public sealed class MsqBatchCatalog
         var type = stage.Op switch { "complete" => "report", "interact" => "interact-eobj", "wait" => "wait-at-location", _ => stage.Op };
         var actors = stage.Sites.Select(s => s.Actor).ToArray();
         var qty = stage.Counter == null ? 0 : actors.Length;
-        return site.Kind == "npc" ? new(stage.Seq, type, actors, []) {Qty=qty,TodoCounter=stage.Counter} :
+        return site.Kind == "npc" ? new(stage.Seq, type, actors, []) {Qty=qty,TodoCounter=string.IsNullOrEmpty(stage.Counter) ? null : stage.Counter} :
             new QuestStepDef(stage.Seq, type, [], [])
             {
-                Qty=qty, TodoCounter=stage.Counter,
+                Qty=qty, TodoCounter=string.IsNullOrEmpty(stage.Counter) ? null : stage.Counter,
                 TargetEobjs = actors,
                 TargetEobjPlacements = stage.Sites.Select(s => (s.Actor,s.Instance)).ToHashSet()
             };

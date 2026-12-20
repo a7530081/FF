@@ -62,7 +62,9 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? Prompt=null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-        EnemySpec? Enemy=null)
+        EnemySpec? Enemy=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? Flag=null)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
     }
@@ -154,6 +156,22 @@ internal static partial class Probe
             string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OF_PREGRANT")), "conflicting trial profile");
     }
 
+    // Keep the independent wire layout in low/high nibble order.
+    static readonly string[] ContactFields = ["UI8AL","UI8AH","UI8BL","UI8BH","UI8CL","UI8CH"];
+
+    static bool ContactStage(Stage step)
+    {
+        var sites=step.Sites;
+        if(step.Counter==null) return sites is [{Flag:null}];
+        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver") ||
+            step.Departure!=null || sites.Length is <2 or >5 || sites.Any(s=>s.Move!=null) ||
+            sites.Select(s=>s.Instance).Distinct().Count()!=sites.Length) return false;
+        if(sites.All(s=>s.Flag==null)) return step.Counter.Length>0;
+        return step.Op=="talk" && sites.All(s=>s.Kind=="npc" && s.Flag is {} flag &&
+            ContactFields.Contains(flag) && flag!=step.Counter) &&
+            sites.Select(s=>s.Flag).Distinct().Count()==sites.Length;
+    }
+
     static Row[] ReadRows()
     {
         var bytes = CanonicalBytes(Path.Combine(Inputs,"index.json"));
@@ -175,12 +193,10 @@ internal static partial class Probe
                 var seq=q.Steps.Select(s=>s.Seq).ToArray();
                 Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
                 foreach(var step in q.Steps)
-                    Require(step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 :
-                        step.Op=="kill" ? CombatStage(q.Id,step) :
+                    Require(step.Departure?.Flag==null && (step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 && step.Counter==null :
+                        step.Op=="kill" ? CombatStage(q.Id,step) && step.Sites.All(v=>v.Flag==null) :
                         step.Block=="" && step.Sites.All(v=>v is {Scenes.Length:>0, Position.Length:3,Enemy:null}) &&
-                        (step.Counter==null ? step.Sites.Length==1 : step.Counter is "UI8AL" or "UI8AH" &&
-                         step.Op is "talk" or "interact" or "deliver" && step.Sites.Length is >=2 and <=5 &&
-                         step.Sites.Select(v=>v.Instance).Distinct().Count()==step.Sites.Length),
+                        ContactStage(step)),
                         "invalid step "+q.Id+"/"+step.Seq);
                 all.Add(q);
             }

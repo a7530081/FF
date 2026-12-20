@@ -1296,11 +1296,11 @@ def refresh_search_areas(old_release, expected_old_sha256, new_release, previous
     return _checked_career_catalog(current)
 
 
-MSQ_PREVIOUS_INDEX = "ef86c8ae81d0881e8959663f4c9df0ba3200d5abcecd6cd66649e83d23bbece6"
-MSQ_CURRENT_INDEX = "31047ce749e8e1263bb4d08cb48a48b4637b2ab27f70f8be9f101c76ad0eb69a"
+MSQ_PREVIOUS_INDEX = "31047ce749e8e1263bb4d08cb48a48b4637b2ab27f70f8be9f101c76ad0eb69a"
+MSQ_CURRENT_INDEX = "ed4efeca94ddb0e3661dd93c28d477e80e8933001a5618e6f7b34ab6dc5e4c16"
 CHAPTER_INPUTS = {
     f"{INTEGRATION}/terrain-runtime/packs.json": "934c88439e996a4eaf73b888d2c4be5115234285ff77d17f54896df7739878ed",
-    f"{FRONT}/msq_runtime.py": "fc792cf773d4aa1f6bfafd2a8ca9fcd9c82d05a6a6d924f73a9c8242730ed16a",
+    f"{FRONT}/msq_runtime.py": "8a653cd932418c0a8196e52c10e0bec89d33bf7a62672576bdde85ee778f7e16",
     f"{FRONT}/event_flow.py": "913bdc97cfdc7dce49249490572a9ad30dfb5ba688e808aca77fe9e57cc9e085",
     f"{FRONT}/bridge_front.py": "932b4eeb702f2bc52652569002c1365691a408031969552ac5f6d9146a957afe",
     f"{FRONT}/station_flow.py": "432555af29bab0f3e934008cb3db989cafa166046ead7be271c540a40f9fe1e0",
@@ -1338,7 +1338,7 @@ def upgrade_from_v19(old_release, expected_old_sha256, new_release, previous):
 # No new dependency profile is needed when the set of files is unchanged.
 # Reconstruct the old digest from actual prior bytes. This also authenticates
 # every shared file we did not edit, including terrain and the other helpers.
-MSQ_REFRESH = (f"{FRONT}/field_model_lookup.py", f"{FRONT}/event_flow.py", *MSQ_AREA_CHANGES)
+MSQ_REFRESH = (f"{FRONT}/field_model_lookup.py", f"{FRONT}/event_flow.py", f"{MSQ_BATCH}/2x.json", *MSQ_AREA_CHANGES)
 MSQ_FRONT_DIGEST = {name: CHAPTER_INPUTS[name] for name in MSQ_REFRESH if name in CHAPTER_INPUTS}
 MSQ_FRONT_DIGEST[f"{FRONT}/field_model_lookup.py"] = "cec46305fc1ef410f5a91358328da4a6765e9327788e4432998626e548e8834e"
 

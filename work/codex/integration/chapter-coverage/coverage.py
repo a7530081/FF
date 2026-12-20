@@ -154,11 +154,16 @@ def report(name, folder):
         for st in q["steps"]:
             if "departure" in st:
                 gate = st["departure"]
+                to = st["sites"][0]
+                gap = gate["scenes"][0] - to["scenes"][0]
                 check(st["op"] in ("arrival", "talk", "complete") and len(st["sites"]) == 1 and
                       gate["kind"] == "npc" and len(gate["scenes"]) == 1 and not gate["clips"] and
                       gate["move"]["territory"] == st["sites"][0]["territory"] != gate["territory"] and
-                      (st["op"] == "arrival" or gate["fade"] and len(st["sites"][0]["scenes"]) == 1 and
-                       gate["scenes"][0] > st["sites"][0]["scenes"][0]), f"{qid}: invalid departure")
+                      (st["op"] == "arrival" or len(to["scenes"]) == 1 and gap > 0 and
+                       ("move" not in to and (gate["fade"] or st["op"] == "talk" and gap >= 2)
+                        or gap == 1 and to["clips"] == to["scenes"] and
+                        (st["op"] == "complete" and "move" not in to or st["op"] == "talk" and
+                         to.get("move", {}).get("territory") == gate["territory"]))), f"{qid}: invalid departure")
                 steps.append(dict(seq=st["seq"],op="depart",sites=[gate],block=""))
             if st["op"] == "kill":
                 available = {s["instance"]: s for s in st["sites"]}
@@ -191,7 +196,8 @@ def report(name, folder):
                 steps.append(st)
                 continue
             sites = {s["instance"]: s for s in st["sites"]}
-            check(len(sites) == len(st["sites"]) and st.get("counter") in ("UI8AL", "UI8AH")
+            check(len(sites) == len(st["sites"]) and (st.get("counter") in ("UI8AL", "UI8AH")
+                  or st.get("counter") == "" and all(s.get("flag") for s in st["sites"]))
                   and st["op"] in ("talk", "interact", "deliver") and not st["block"], f"{qid}: ambiguous counter")
             while len(steps) < len(progress) and sites:
                 hit = progress[len(steps)]

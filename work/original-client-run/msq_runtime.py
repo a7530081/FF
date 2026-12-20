@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '31047ce749e8e1263bb4d08cb48a48b4637b2ab27f70f8be9f101c76ad0eb69a'
+INDEX_SHA256 = 'ed4efeca94ddb0e3661dd93c28d477e80e8933001a5618e6f7b34ab6dc5e4c16'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -104,13 +104,17 @@ def _validate_stage(qid, stage):
               else op in ('talk', 'interact', 'wait', 'arrival', 'deliver')),
              'ambiguous MSQ stage')
     if multi:
-        _require(op in ('talk', 'interact', 'deliver') and stage['counter'] in ('UI8AL', 'UI8AH')
+        _require(op in ('talk', 'interact', 'deliver') and stage['counter'] in ('', 'UI8AL', 'UI8AH')
                  and 2 <= len(sites) <= 5, 'invalid MSQ target count or counter')
     else:
         _require(len(sites) == 1, 'ambiguous MSQ stage')
     for site in sites:
         _validate_site(qid, op, site)
         _require(not multi or 'move' not in site, 'counted MSQ movement')
+    flags = [s['flag'] for s in sites if 'flag' in s]
+    if flags or stage.get('counter') == '':
+        _require(multi and op == 'talk' and len(flags) == len(set(flags)) == len(sites)
+                 and stage['counter'] not in flags, 'invalid MSQ target flags')
     if passage:
         departure, arrival = stage['departure'], sites[0]
         _validate_site(qid, 'depart', departure)
@@ -122,8 +126,13 @@ def _validate_stage(qid, stage):
                      and ('move' not in arrival or arrival['move']['territory'] == departure['territory']),
                      'invalid MSQ departure')
         else:
-            _require(departure['fade'] and 'move' not in arrival and len(arrival['scenes']) == 1
-                     and departure['scenes'][0] > arrival['scenes'][0], 'invalid MSQ return trip')
+            gap = departure['scenes'][0] - arrival['scenes'][0]
+            _require(len(arrival['scenes']) == 1 and gap > 0 and (
+                     'move' not in arrival and (departure['fade'] or op == 'talk' and gap >= 2)
+                     or gap == 1 and arrival['clips'] == arrival['scenes'] and (
+                         op == 'complete' and 'move' not in arrival or op == 'talk' and
+                         arrival.get('move', {}).get('territory') == departure['territory'])),
+                     'invalid MSQ return trip')
     elif op == 'arrival':
         _require('move' not in sites[0] and len(sites[0]['scenes']) == 1, 'missing MSQ departure')
     if multi:
@@ -135,8 +144,14 @@ def _validate_stage(qid, stage):
                      and len({n for s in sites for n in s['scenes']}) == 2*len(sites), 'ambiguous recipients')
 
 
+_TARGET_FIELDS = ('UI8AL', 'UI8AH', 'UI8BL', 'UI8BH', 'UI8CL', 'UI8CH')
+
+
 def _validate_site(qid, op, site):
     keys = 'kind actor instance territory position scenes clips fade'
+    if isinstance(site, dict) and 'flag' in site:
+        _require(op == 'talk' and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
+        keys += ' flag'
     if isinstance(site, dict) and 'prompt' in site:
         _require((op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'))
                  or (op in ('wait', 'complete') and site['prompt'] == 'normal'),
@@ -155,6 +170,7 @@ def _validate_site(qid, op, site):
         move = site['move']
         _require(_keys(move, 'territory pop position yaw')
                  and (op in ('talk', 'interact', 'wait', 'depart', 'arrival')
+                      or op in ('accept', 'deliver') and site.get('kind') == 'npc'
                       or op == 'complete' and site.get('kind') == 'npc' and move['territory'] == site.get('territory'))
                  and _ident(move['territory']) and _ident(move['pop'])
                  and isinstance(move['position'], list) and len(move['position']) == 3
@@ -185,6 +201,8 @@ def _validate_site(qid, op, site):
                  and (site['fade'] or 'move' not in site)
                  or site['fade'] and 'move' not in site and scenes == [scenes[0], scenes[0]+1]
                  and clips == scenes[:1], 'invalid MSQ arrival')
+    if 'move' in site and op in ('accept', 'deliver'):
+        _require(clips == scenes[-1:], 'invalid MSQ movement after movie')
     if op == 'depart':
         _require(site['kind'] == 'npc' and 'move' in site and len(scenes) == 1 and not clips, 'invalid MSQ guide')
     if op == 'deliver':
@@ -195,8 +213,9 @@ def _validate_site(qid, op, site):
                  'invalid MSQ delivery')
     if 'prompt' in site:
         movie = scenes == [scenes[0], scenes[0]+1] and clips == scenes[1:]
-        _require(op == 'talk' and (movie or site['prompt'] == 'normal' and len(scenes) == 1
-                 and not clips and site['fade'] and 'move' in site)
+        _require(op == 'talk' and (movie or site['prompt'] == 'normal' and not clips and site['fade']
+                 and (len(scenes) == 1 and 'move' in site or
+                      scenes == [scenes[0], scenes[0]+1] and 'move' not in site))
                  or op == 'wait' and site['eventAction'] == 12 and site['fade'] and len(scenes) in (2, 3)
                  and scenes == sorted(scenes) and clips in ([], scenes[-1:])
                  or op == 'complete' and 'rewardScene' in site and movie, 'invalid MSQ prompt order')
@@ -499,6 +518,21 @@ def _progress(stage, entry, *, reply=False):
         if (not stage or 'counter' not in stage or not _ids(seen) or not 0 < len(seen) < len(stage['sites'])
                 or seen != sorted(seen) or not set(seen) <= {s['instance'] for s in stage['sites']}):
             return None
+    if stage and 'counter' in stage and 'flag' in stage['sites'][0]:
+        # Some dialogues pack independent flags into the same six bytes used by
+        # delivery quantities. The journal and its credited instances must agree.
+        expected = {s['flag']: int(s['instance'] in seen) for s in stage['sites']}
+        if stage['counter']:
+            expected[stage['counter']] = len(seen)
+        if (type(held) is not int or held != expected.get('UI8BH', 0)
+                or reply and (any(type(v) is not int or expected.get(k) != v for k, v in counters.items())
+                              or any(counters.get(k, 0) != v for k, v in expected.items()))):
+            return None
+        raw = [0] * 6
+        for i, field in enumerate(_TARGET_FIELDS):
+            raw[i // 2] |= expected.get(field, 0) << (4 * (i % 2))
+        return tuple(seen) if values == raw else None
+    if seen:
         packed = len(seen) << (4 if stage['counter'] == 'UI8AH' else 0)
         if reply and counters.get(stage['counter']) != len(seen):
             return None

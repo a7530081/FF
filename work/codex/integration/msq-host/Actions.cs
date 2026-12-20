@@ -46,11 +46,45 @@ internal static partial class Probe
 
         JsonObject[] lastFrames = [];
 
-        JsonObject Send(JsonObject m)
+        // Split the host's synchronous dispatch only for this fault injection.
+        // Replace the one pending trip's destination after journal advancement.
+        // Territory 339 refuses non-ward ArriveTravel before leaving the source.
+        JsonObject[] FailLanding(JsonObject m)
+        {
+            const int ward=339;
+            const BindingFlags local=BindingFlags.Instance|BindingFlags.NonPublic;
+            var quest=Field<QuestHost>(host,"questHost");
+            var batch=typeof(QuestHost).GetProperty("Batch",local)?.GetValue(quest)
+                ?? throw new InvalidDataException("missing batch bridge");
+            var take=batch.GetType().GetMethod("TakeTravel",local)
+                ?? throw new InvalidDataException("missing travel handoff");
+            var emit=typeof(Bridge).GetMethod("EmitMsqTravel",local)
+                ?? throw new InvalidDataException("missing travel emitter");
+            var id=(int)m["questId"]!;
+            Require(Zone!=ward && (string?)m["op"] is "accept" or "deliver","bad rollback fixture");
+            var answer=quest.Handle(m) ?? throw new InvalidDataException("missing staged reply");
+            var staged=JsonSerializer.SerializeToNode(answer,Wire)!.AsObject();
+            Require((bool?)staged["accepted"]==true && staged["reward"]==null &&
+                (bool?)staged["completeFlag"]!=true,"pre-travel refusal "+Reason(staged));
+            var trip=take.Invoke(batch,[m]) ?? throw new InvalidDataException("missing accepted trip");
+            var landing=trip.GetType().GetProperty("Landing")!;
+            var target=(MsqBatchLanding)landing.GetValue(trip)!;
+            var restore=trip.GetType().GetProperty("Restore")!.GetValue(trip) as Func<bool>
+                ?? throw new InvalidDataException("missing move checkpoint");
+            Require(target.Territory!=ward && Read().ClientQuests!.Active.TryGetValue(id,out var advanced) &&
+                advanced.Seq!=(int)m["seq"]! && advanced.Seq==(int?)staged["entry"]?["seq"],
+                "journal did not advance before travel");
+            landing.SetValue(trip,target with { Territory=ward });
+            emit.Invoke(host,[answer,trip]);
+            Require(!restore(),"move checkpoint reused");
+            return host.Drain().Select(line=>JsonNode.Parse(line)!.AsObject()).ToArray();
+        }
+
+        JsonObject Send(JsonObject m,bool failLanding=false)
         {
             long ctx=++serial;
             m["ctx"]=ctx;
-            lastFrames=Act(m);
+            lastFrames=failLanding ? FailLanding(m) : Act(m);
             var results=lastFrames.Where(r=>(string?)r["type"]=="quest-result" && (long?)r["ctx"]==ctx).ToArray();
             Require(results.Length==1,"missing or duplicate reply");
             var reply=results[0];
@@ -113,11 +147,18 @@ internal static partial class Probe
             var before=Ledger(Read());
             var zone=Zone;
             var feet=Feet;
-            var reply=Send(m);
+            var reply=Send(m,test=="failed-landing");
             Require((bool?)reply["accepted"]==false && (bool?)reply["completeFlag"]!=true
                 && reply["reward"]==null && Ledger(Read())==before,"unsafe "+test);
             Require(Zone==zone && Feet==feet &&
-                !lastFrames.Any(r=>(string?)r["type"] is "zone" or "warp"),"travel on refusal "+test);
+                !lastFrames.Any(r=>(string?)r["type"] is "zone" or "warp" or "travel-failed"),"travel on refusal "+test);
+            if(test=="failed-landing")
+            {
+                var restored=runs.GetQuestSnapshot(Operation()).Active.SingleOrDefault(e=>e.Quest==q.Id);
+                Require(reply["entry"]==null && (s.Op=="accept" ? restored==null :
+                    restored!=null && restored.Seq==s.Seq && restored.Counters.GetValueOrDefault("UI8BH")==1 &&
+                    restored.Vars.SequenceEqual(new[]{0,16,0,0,0,0})),"failed move changed active quest or held item");
+            }
             var reason=Reason(reply);
             var expected=test switch
             {
@@ -136,8 +177,9 @@ internal static partial class Probe
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
-                "repeat-contact" => "already-credited",
-                "fabricated-count" or "client-landing" or "forged-holding" or "departure-choice" => "batch-invalid-frame",
+                "repeat-contact" or "repeat-after-login" => "already-credited",
+                "fabricated-count" or "forged-flag" or "client-landing" or "forged-holding" or "departure-choice" => "batch-invalid-frame",
+                "failed-landing" => "batch-move-failed",
                 "replayed-move" => "batch-wrong-site",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
@@ -158,10 +200,16 @@ internal static partial class Probe
                 .Select(v=>v.i).ToArray();
             Require(reply>=0 && positions.Length==1 && positions[0]>reply &&
                 !lastFrames.Any(r=>(string?)r["type"]=="travel-failed"),"travel response or order");
-            var kind=(string)lastFrames[positions[0]]["type"]!;
+            var frame=lastFrames[positions[0]];
+            var kind=(string)frame["type"]!;
+            Require(kind=="zone" ? (int?)frame["territory"]==target.Territory && (string?)frame["characterId"]==Id :
+                target.Territory==site.Territory,"travel destination frame");
             if(kind=="zone") Ready();
             var point=Feet;
             var expected=target.Position;
+            Require(frame["x"]!=null && frame["y"]!=null && frame["z"]!=null &&
+                Math.Abs((double)frame["x"]!-point.X)<.01 && Math.Abs((double)frame["y"]!-point.Y)<.01 &&
+                Math.Abs((double)frame["z"]!-point.Z)<.01,"travel coordinates differ from host");
             Require(Zone==target.Territory && Math.Abs(point.X-expected[0])<.01f &&
                 Math.Abs(point.Z-expected[2])<.01f && Math.Abs(point.Y-expected[1])<1,
                 "arrival differs from host landing");
@@ -230,6 +278,19 @@ internal static partial class Probe
             lastWalk=0;
             if(step.Op=="arrival") return null;
             if(Vector3.DistanceSquared(Feet,site.Point)>36) Deny(q,step,ev,"outside-range");
+            // Travel and the rejected distant click are already proven. Where the
+            // destination exceeds the short walk budget, stage only the approach
+            // in this same zone. This never proves a continuous route to the NPC.
+            var distance=Vector3.Distance(Feet,site.Point);
+            if(distance>6f+12*1.65f)
+            {
+                var actor=Id;
+                if(Place(site) is {} failure) return failure;
+                Require(Zone==site.Territory && Id==actor && Ledger(Read())==old,"staged walk changed journal");
+                if(lastWalk<=0) return "missing-final-walk";
+                Console.WriteLine($"MSQ SHORT APPROACH quest={q.Id} seq={step.Seq} range={distance:F2} walked={lastWalk:F2}");
+                return null;
+            }
             return ApproachLanding(site);
         }
 
@@ -282,24 +343,68 @@ internal static partial class Probe
             var entry=result["entry"]!.AsObject();
             var progress=current.ClientQuests!.Active[row.Id];
             var sync=runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==row.Id);
-            var seen=row.Steps.Take(index+1).Where(s=>s.Seq==step.Seq)
-                .Select(s=>s.Sites.Single().Instance).Order().ToArray();
             var expected=new int[6];
+            var counts=new SortedDictionary<string,int>(StringComparer.Ordinal);
+            void Expect(string field,int count)
+            {
+                int n=Array.IndexOf(ContactFields,field);
+                Require(n>=0 && count is >=0 and <=15 && counts.TryAdd(field,count),"ambiguous progress field");
+                expected[n/2]|=count<<(4*(n%2));
+            }
             if(partial)
             {
-                expected[0]=seen.Length*(step.Counter=="UI8AH"?16:1);
+                var visitedSites=row.Steps.Take(index+1).Where(s=>s.Seq==step.Seq).Select(s=>s.Sites.Single()).ToArray();
+                var seen=visitedSites.Select(s=>s.Instance).Order().ToArray();
+                if(step.Counter is {Length:>0} counter) Expect(counter,seen.Length);
+                foreach(var site in visitedSites)
+                    if(site.Flag is {} flag) Expect(flag,1);
                 Require(entry["batchSeen"] is JsonArray ids && ids.Select(v=>(int)v!).SequenceEqual(seen) &&
                     sync.BatchSeen?.SequenceEqual(seen)==true &&
                     QuestRules.View(row.Id,progress).BatchSeen?.SequenceEqual(seen)==true &&
-                    progress.Credited?.Count==seen.Length && progress.Counters[step.Counter!]==seen.Length,
+                    progress.Credited?.SetEquals(visitedSites.Select(s=>((long)s.Actor<<32)|(uint)s.Instance))==true,
                     "missing or stale per-target credit");
             }
-            else Require(!entry.ContainsKey("batchSeen") && sync.BatchSeen==null && progress.Credited==null,"credits survived advance");
-            Require(progress.VarBytes().SequenceEqual(expected), "stored counter drift");
-            if(partial && step.Op=="deliver")
-                expected[1]=row.Steps.Skip(index+1).Count(s=>s.Seq==step.Seq) << 4;
-            Require(entry["vars"]!.AsArray().Select(v=>(int)v!).SequenceEqual(expected) &&
-                    sync.Vars.SequenceEqual(expected),"counter drift");
+            else
+            {
+                Require(!entry.ContainsKey("batchSeen") && sync.BatchSeen==null && progress.Credited==null,"credits survived advance");
+                if(row.Steps[index+1] is {Op:"talk" or "interact",Counter:{Length:>0} nextCounter}) Expect(nextCounter,0);
+            }
+            Require(progress.VarBytes().SequenceEqual(expected) && progress.Counters.SequenceEqual(counts),"stored counter drift");
+            // Held items appear only in the projected entry, never in the stored counters.
+            if(row.Steps[index+1] is {Op:"deliver"} next)
+                Expect("UI8BH",row.Steps.Skip(index+1).Count(s=>s.Seq==next.Seq));
+            Require(sync.Seq==progress.Seq && sync.Counters.SequenceEqual(counts) &&
+                entry["counters"] is JsonObject counters && counters.Count==counts.Count &&
+                counts.All(kv=>(int?)counters[kv.Key]==kv.Value) &&
+                entry["vars"]!.AsArray().Select(v=>(int)v!).SequenceEqual(expected) &&
+                sync.Vars.SequenceEqual(expected),"counter drift");
+        }
+
+        void RelogContact(Row row,Stage step,JsonObject result,Evidence ev)
+        {
+            // Select another isolated role so the host actually drops the old
+            // field session and clears its pending interactions before login.
+            var actor=Id;
+            var before=Ledger(Read());
+            void SelectExisting(string id)
+            {
+                var frames=Act(new JsonObject {["type"]="select",["careerId"]=id});
+                Require(Id==id && frames.All(f=>(string?)f["type"]!="select-failed") &&
+                    frames.Any(f=>(string?)f["type"]=="entered" && (string?)f["characterId"]==id),"contact relog failed");
+                Ready();
+            }
+            Act(new JsonObject {["type"]="city-logout"});
+            var other=Field<string>(host,"loadedId");
+            Require(other!=actor,"missing alternate fixture");
+            SelectExisting(other);
+            SelectExisting(actor);
+            var state=Act(new JsonObject {["type"]="quest-sync"}).Single(f=>(string?)f["type"]=="quest-state");
+            var entry=state["active"]!.AsArray().Single(e=>(int?)e!["quest"]==row.Id);
+            Require(Ledger(Read())==before && JsonNode.DeepEquals(entry,result["entry"]),"contact credit lost on login");
+            var site=step.Sites.Single();
+            if(Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,site.Point)<=36))
+                Require(Place(site)==null,"cannot revisit contact after login");
+            Deny(row,step,ev,"repeat-after-login");
         }
 
         void VerifyHandover(int id, JsonObject reply, Career before, Career after, int expected)
@@ -369,6 +474,19 @@ internal static partial class Probe
                 Require(def!=null && def.IsTrial && marker?.GetValue(def) is true && def.Level==q.Level &&
                     def.Previous.SequenceEqual(q.Previous) && def.Steps.Select(a=>a.Seq).SequenceEqual(q.Steps.Select(s=>s.Seq)),
                     "unregistered or inconsistent definition");
+                // The last contact advances immediately and clears its flag.
+                // Check every binding before Visits splits and reverses the group.
+                foreach(var group in q.Steps.Where(t=>t.Counter!=null))
+                {
+                    var stage=def?.Step(group.Seq);
+                    var flags=def?.Vars?.At(group.Seq);
+                    Require(stage!=null && stage.Qty==group.Sites.Length &&
+                        stage.TodoCounter==(group.Counter=="" ? null : group.Counter) &&
+                        (group.Sites[0].Flag==null ? flags==null :
+                            flags is {Actionable:true} && flags.Targets.Count==group.Sites.Length &&
+                            group.Sites.All(t=>flags.Target(t.Actor) is {Threshold:1} markerForSite &&
+                                markerForSite.Kind==t.Kind && markerForSite.Var==t.Flag)),"contact projection mismatch");
+                }
                 ev.Registered=true;
                 var heldFrom=CheckRoute(q);
                 q=Visits(q);
@@ -439,6 +557,7 @@ internal static partial class Probe
                         Deny(q,s,ev,"client-landing",m=>m["move"]=site.Move.Pop);
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
+                    if(site.Flag!=null) Deny(q,s,ev,"forged-flag",m=>m["flag"]=site.Flag);
                     if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
                     {
                         Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
@@ -466,6 +585,11 @@ internal static partial class Probe
                     Require(old.ClientQuests!.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq)
                         && !old.ClientQuests.Completed.Contains(q.Id) && !old.RewardedQuestIds.Contains(q.Id),
                         "unexpected stage before action");
+                    if(site.Move!=null && s.Op is "accept" or "deliver")
+                    {
+                        Require(site.Kind=="npc" && site.Clips.SequenceEqual(site.Scenes[^1..]),"invalid move film");
+                        Deny(q,s,ev,"failed-landing");
+                    }
                     var here=Feet;
                     var distance=Math.Round(Vector3.Distance(site.Point,here),3);
                     if (q.Id == 68069 && s.Op == "complete")
@@ -514,6 +638,8 @@ internal static partial class Probe
                         Require(Place(site)==null,"unable to revisit original site");
                     }
                     Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage");
+                    if(next==s.Seq && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
+                        RelogContact(q,s,result,ev);
                     if(next==null) ev.ClaimReplayRejected=true;
                 }
                 ev.StoppedAt=null;

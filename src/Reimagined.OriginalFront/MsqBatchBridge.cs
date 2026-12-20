@@ -132,20 +132,23 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
                 token.TryGetValue<string>(out var value) && value == challenge.Ticket.Nonce) ticket = challenge.Ticket;
         }
         var operation = op("batch-"+action);
-        bool complete = action == "complete";
+        bool complete = action == "complete", offer = action == "accept";
         MsqBatchLanding? landing = null;
         MsqStepCheckpoint? checkpoint = null;
         if (site.Move is {} target)
         {
             if (step.Counter != null || step.Sites.Count != 1 || (complete
                 ? seq != 255 || site.Kind != "npc" || target.Territory != zone
-                : seq <= 0 || (!depart && (seq >= 255 || action is not ("talk" or "interact" or "wait" or "arrival")))))
+                : offer ? seq != 0 || site.Kind != "npc"
+                : seq <= 0 || (!depart && (seq >= 255 || action is not ("talk" or "interact" or "wait" or "arrival" or "deliver")))))
                 return No("batch-stage-blocked");
             // Discard stale clicks before loading the destination's terrain.
             // ApplyMsqBatch rechecks the journal inside its own operation.
             var before = runs.GetCharacter(operation.OwnerId,operation.CharacterId).Career;
-            if (before.ClientQuests?.Active.GetValueOrDefault(id) is not { BatchVersion:1 } current ||
-                current.Seq != seq || complete && before.RewardedQuestIds.Contains(id))
+            var current = before.ClientQuests?.Active.GetValueOrDefault(id);
+            if (offer && current != null) return No("already-active");
+            if (!offer && (current is not { BatchVersion:1 } || current.Seq != seq ||
+                           complete && before.RewardedQuestIds.Contains(id)))
                 return No("batch-stage-invalid");
             landing = prepareTravel(before,target);
             if (landing == null) return No("batch-move-unavailable");

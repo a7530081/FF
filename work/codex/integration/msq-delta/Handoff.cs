@@ -10,11 +10,18 @@ internal static partial class Probe
 
     sealed partial class Session
     {
-        public PairResult Link(Row first,Row next)
+        public PairResult Link(Row first,Row next,IReadOnlyCollection<Row> rows)
         {
-            Require(first.Order+1==next.Order && next.Previous.Contains(first.Id)
+            // A split chapter linearizes one branch before the other. Verify the
+            // explicit prerequisite and the shared issuer, never infer a missing link.
+            bool sibling = next.Order>first.Order+1 && next.Previous is [var parent] && parent==first.Id &&
+                next.Steps[0] is { Op:"accept", Sites:[{ Kind:"npc" } issuer] } &&
+                rows.Any(r=>r.Order==first.Order+1 && r.Previous.SequenceEqual(next.Previous) &&
+                    r.Steps[0] is { Op:"accept", Sites:[{ Kind:"npc" } other] } &&
+                    other.Territory==issuer.Territory && other.Actor==issuer.Actor && other.Instance==issuer.Instance);
+            Require((first.Order+1==next.Order || sibling) && next.Previous.Contains(first.Id)
                 && first.Steps.All(s=>s.Op!="blocked") && first.Steps[^1].Op=="complete" &&
-                next.Steps[0].Op=="accept","not an adjacent playable handoff");
+                next.Steps[0].Op=="accept","not a verified direct handoff");
             var a=new Evidence(first);
             var b=new Evidence(next);
             foreach(var q in new[]{first,next})
@@ -145,7 +152,7 @@ internal static partial class Probe
         {
             foreach(var pair in pairs)
             {
-                var proof=session.Link(byId[pair[0]],byId[pair[1]]);
+                var proof=session.Link(byId[pair[0]],byId[pair[1]],byId.Values);
                 results.Add(proof);
                 WriteNew($"pair-{proof.From}-{proof.To}.json",new {schema=1,stage,release,modules,catalogHash,
                     profileHash,profile=Profile,liveClient=false,assistedPlacement=true,syntheticScenes=true,proof});

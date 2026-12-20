@@ -25,6 +25,10 @@ import msq_landing
 import msq_passage
 import msq_sequence_film
 import msq_prompt
+import msq_choice_stages
+import msq_contact_recovery
+import msq_report_films
+import msq_target_flags
 
 
 def recover_single(ctx, stages):
@@ -37,14 +41,17 @@ def recover_single(ctx, stages):
     providers = {
         "objective-unknown": (msq_arrival,),
         "content-result": (msq_arrival,),
-        "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact, msq_branch_dialogue),
-        "scene-action": (msq_scene_actions, msq_branch_dialogue),
+        "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact, msq_branch_dialogue,
+                              msq_choice_stages, msq_target_flags),
+        "objective-count": (msq_target_flags,),
+        "objective-quantity": (msq_target_flags,),
+        "scene-action": (msq_scene_actions, msq_branch_dialogue, msq_contact_recovery),
         "scene-movement": (msq_scene_actions, msq_landing),
         "scene-unbound": (msq_dialogue_evidence, msq_scene_contact),
-        "scene-index": (msq_dialogue_evidence, msq_scene_contact),
+        "scene-index": (msq_dialogue_evidence, msq_scene_contact, msq_contact_recovery),
         "scene-target-count": (msq_scene_contact,),
         "scene-gap": (msq_dialogue_evidence,),
-        "scene-choice": (msq_branch_dialogue,),
+        "scene-choice": (msq_branch_dialogue, msq_choice_stages),
         "scene-branch": (msq_branch_dialogue,),
     }
     step = ctx["definition"]["steps"][i]
