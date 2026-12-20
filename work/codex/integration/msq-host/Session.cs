@@ -1,0 +1,260 @@
+using System.Diagnostics;
+using System.Numerics;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Reimagined.OriginalFront;
+using Reimagined.Runs;
+using Reimagined.Server;
+
+internal static partial class Probe
+{
+    sealed record Rejection(string Test, int Seq, string Reason, double? Distance);
+    sealed record Milestone(int Seq, string Op, int Zone, int Instance, int? Next, double Distance, int[] Scenes, float[] Feet);
+    sealed class Evidence
+    {
+        public Evidence() { }
+        public Evidence(Row q)
+        {
+            Id=q.Id; Version=versionOf[q.Id]; Level=q.Level;
+            Required=q.Previous; Historical=q.Clears;
+        }
+        public int Id { get; init; }
+        public string Version { get; init; } = "";
+        public int Level { get; init; }
+        public int[] Required { get; init; } = [];
+        public int[] Historical { get; init; } = [];
+        public int[] Additional { get; set; } = [];
+        public int[] Seeded { get; set; } = [];
+        public bool Registered { get; set; }
+        public bool OfferMapServed { get; set; }
+        public bool CharacterReady { get; set; }
+        public bool Accepted { get; set; }
+        public bool Paid { get; set; }
+        public bool ClaimReplayRejected { get; set; }
+        public List<Milestone> Progress { get; init; } = [];
+        public List<Rejection> Refusals { get; init; } = [];
+        public int? StoppedAt { get; set; }
+        public string? Blocker { get; set; }
+        public int? StoppedZone { get; set; }
+        public string? Fault { get; set; }
+        public long Gil { get; set; }
+        public long Experience { get; set; }
+        public int ItemCount { get; set; }
+        public int? Choice { get; set; }
+    }
+
+    static T Field<T>(object obj, string name) =>
+        (T)(obj.GetType().GetField(name, BindingFlags.Instance|BindingFlags.NonPublic)?.GetValue(obj)
+            ?? throw new InvalidDataException("missing field "+name));
+
+    sealed partial class Session : IDisposable
+    {
+        readonly Bridge host;
+        readonly RunService runs;
+        readonly TerritoryCatalog world;
+        readonly FieldWorlds fields;
+        readonly QuestCatalog quests;
+        readonly MethodInfo arrive;
+        readonly string isolated;
+        readonly HashSet<string> visited=[];
+        int serial;
+        string Id => host.CharacterId;
+        int Zone => Field<int>(host,"territory");
+        Vector3 Feet => host.StudyPlayerFeet() ?? Field<Vector3>(host,"townFeet");
+        Operation Operation()=>new($"msq-fixture-{++serial}",Bridge.Owner,Id);
+        Career Read()=>runs.GetCharacter(Bridge.Owner,Id).Career;
+        JsonObject[] Act(JsonObject msg) { host.Handle(msg); return host.Drain().Select(s=>JsonNode.Parse(s)!.AsObject()).ToArray(); }
+        void Ready() => Act(new JsonObject{["type"]="ready"});
+
+        public Session()
+        {
+            var dir=Path.Combine(Output,"of-selftest-"+Guid.NewGuid().ToString("N"));
+            Require(!Directory.Exists(dir) && !File.Exists(dir),"fixture already exists");
+            var created=Directory.CreateDirectory(dir);
+            Require(!created.Attributes.HasFlag(FileAttributes.ReparsePoint) && created.Parent?.FullName==Output &&
+                created.GetFileSystemInfos().Length==0, "unsafe fixture location");
+            isolated=created.FullName;
+            var options=new Reimagined.OriginalFront.Args(Root,isolated,0,130,false,0,true,"MSQ Fixture",false,
+                ClientTimed:false,NativeMove:false){ExplicitTerritory=true};
+            host=new Bridge(options)
+            {
+                QuestTrialIds=QuestTrial.FromEnvironment(),
+                StationSwitches=StationTrial.FromEnvironment()
+            };
+            try
+            {
+                host.Load();
+                runs=Field<RunService>(host,"runs");
+                world=Field<TerritoryCatalog>(host,"territories");
+                fields=Field<FieldWorlds>(host,"fields");
+                quests=Field<QuestCatalog>(host,"quests");
+                arrive=typeof(Bridge).GetMethod("ArriveTravel",BindingFlags.NonPublic|BindingFlags.Instance)
+                    ?? throw new InvalidDataException("missing position helper");
+                var live=Field<Reimagined.OriginalFront.Args>(host,"a");
+                Require(live.SelfTest && live.Port==0 && live.StateDir==isolated && !live.AutoEngage,"host safety");
+                Require(quests.Find(Reserved)==null,"dedicated escort route leaked into generic batch");
+                Console.WriteLine($"MSQ MAP 144 served={world.Map(144)!=null} field={fields.IsField(144)}");
+                Act(new JsonObject{["type"]="hello"});
+                Ready();
+            }
+            catch { host.Dispose(); throw; }
+        }
+
+        public void Dispose()
+        {
+            try { runs.Flush(); }
+            finally { host.Dispose(); }
+        }
+
+        // Every attempted objective starts from a freshly created, separately named THM.
+        // The only field manipulation is an assisted placement by the same travel routine
+        // as the host. No collision/zone callback is replaced by a permissive predicate.
+        void Fresh(Row row,string variant="")
+        {
+            var actor="probe-"+row.Id+variant;
+            Require(visited.Add(actor),"duplicate test character");
+            var answer=Act(new JsonObject {["type"]="select",["careerId"]=actor,["name"]="Batch Tester",
+                ["startTerritory"]=130,["job"]="THM"});
+            Require(Id==actor && Zone==130 && !fields.Present(Id) && !host.InDuty &&
+                answer.All(a=>(string?)a["type"]!="select-failed"),"select fresh THM");
+            Ready();
+            var old=Read();
+            Require((old.ClientQuests?.Completed.Count??0)==0 && (old.ClientQuests?.Active.Count??0)==0 &&
+                old.RewardedQuestIds.Count==0 && old.SelectedJobId=="THM" && old.ActiveRunId==null &&
+                old.Progress["THM"] is {Level:1,Experience:0}, "nonempty synthetic role");
+            Require(old.Equipment.ContainsKey("weapon"),"missing starter equipment");
+            var required=Enumerable.Range(1,row.Level-1).Sum(RunService.CareerExperienceToNext);
+            runs.GrantCareerExperience(Operation(),"THM",required);
+            Require(Read().Progress["THM"].Level==row.Level,"level fixture");
+            Act(new JsonObject{["type"]="command",["name"]="auto off"});
+            Require(!host.Auto,"autobattle");
+        }
+
+        void Seed(Row row, params int[] ids)
+        {
+            if(ids.Length==0) return;
+            var allowed=row.Previous.Concat(Extras(row.Id)).ToHashSet();
+            if(row.Id==69186) allowed.Add(68784);
+            Require(ids.Distinct().Count()==ids.Length && ids.All(id=>id!=row.Id && allowed.Contains(id)),
+                "invalid prerequisite injection");
+            runs.QuestGrant(Operation(),ids);
+            var actual=Read();
+            Require(ids.All(actual.ClientQuests!.Completed.Contains) &&
+                !actual.ClientQuests!.Completed.Contains(row.Id) && !actual.RewardedQuestIds.Contains(row.Id),
+                "fixture granted target");
+        }
+
+        static int[] Extras(int id)=>id switch
+        {
+            67199 => [66236],
+            69307 => [66236,66031],
+            _ => []
+        };
+
+        // A distinct negative role for non-standard dependencies isolates the
+        // missing fact. The main role then lacks only its last declared prerequisite.
+        string? QualificationControls(Row row, Evidence ev, Stage offer)
+        {
+            ev.Additional=Extras(row.Id);
+            Require((row.Id==65899 && row.Clears.SequenceEqual([59,60,61])) ||
+                (row.Id!=65899 && row.Clears.Length==0),"unexpected duty requirements");
+            if(row.Clears.Length==0 && ev.Additional.Length==0) return null;
+            if(row.Clears.Length>0)
+            {
+                Fresh(row,"-clear");
+                Seed(row,row.Previous);
+                foreach(var cfc in row.Clears[..^1]) runs.AwardDutyClear(Operation(),cfc,0,0);
+                Require(Read().FirstDutyClears!.SetEquals(row.Clears[..^1]),"partial clear fixture");
+                if(Place(offer.Sites.Single()) is {} problem) return problem;
+                Deny(row,offer,ev,"missing-clear");
+            }
+            foreach(var id in ev.Additional.Except(row.Previous))
+            {
+                Fresh(row,"-extra-"+id);
+                Seed(row,row.Previous.Concat(ev.Additional).Distinct().Where(x=>x!=id).ToArray());
+                if(Place(offer.Sites.Single()) is {} problem) return problem;
+                Deny(row,offer,ev,"missing-extra-"+id);
+            }
+            return null;
+        }
+
+        void Qualify(Row row, Evidence ev, Stage offer)
+        {
+            var expected=row.Previous.Concat(ev.Additional).Distinct().ToArray();
+            Seed(row,row.Previous[..^1].Concat(ev.Additional).Distinct().ToArray());
+            Deny(row,offer,ev,"missing-prerequisite");
+            Seed(row,row.Previous[^1]);
+            if(row.Clears.Length>0) Require(Read().FirstDutyClears!.SetEquals(row.Clears),"clear fixture");
+            var current=Read();
+            Require(current.ClientQuests!.Completed.SetEquals(expected) &&
+                current.ClientQuests.Active.Count==0 && current.RewardedQuestIds.Count==0 &&
+                current.SelectedJobId=="THM" && current.Progress["THM"].Level==row.Level,"unexpected eligibility fixture");
+            ev.Seeded=expected;
+            ev.CharacterReady=true;
+        }
+
+        // Find actual collision under the target or one of the nearest points in reach.
+        // Missing geometry is an explicit open result and is never approximated.
+        Vector3? Ground(Site site,bool far)
+        {
+            if(world.Map(site.Territory) is not {} map) return null;
+            var radii=far ? new[]{8,10,12,16,24,32,48} : new[]{0,1,2,3,4,5};
+            foreach(int r in radii)
+            for(int j=0;j<(r==0?1:16);j++)
+            {
+                var t=j*MathF.Tau/16;
+                var at=site.Point + r*new Vector3(MathF.Cos(t),0,MathF.Sin(t));
+                if(FieldTerritory.Stand(map.Collision,at,3,4) is not {} floor) continue;
+                var d=Vector3.DistanceSquared(site.Point,floor);
+                if(float.IsFinite(d) && (far?d>=49:d<35.9f)) return floor;
+            }
+            if(far)
+            {
+                foreach(var pop in map.Pops.Values.OrderBy(p=>Vector3.DistanceSquared(p.Position,site.Point)))
+                {
+                    if(FieldTerritory.Stand(map.Collision,pop.Position) is {} valid &&
+                        Vector3.DistanceSquared(valid,site.Point)>=49) return valid;
+                }
+                return null;
+            }
+            // On submerged or stacked paths, a single vertical probe can hit
+            // a ceiling or a different deck. Check every intersecting 1 m slice
+            // of the actual movement mesh with 0.2 m radial steps.
+            var mover=map.Collision.Mover;
+            for(int ring=0;ring<=30;ring++)
+            for(int j=0;j<Math.Max(1,8*ring);j++)
+            {
+                float t=j*MathF.Tau/Math.Max(1,8*ring);
+                float x=site.Point.X+ring*0.2f*MathF.Cos(t), z=site.Point.Z+ring*0.2f*MathF.Sin(t);
+                for(int h=6;h> -6;h--)
+                {
+                    if(!mover.World.TryGetGround(x,z,site.Point.Y+h,site.Point.Y+h-1,mover.Settings.MinStandNormalY,
+                        out float y,out _)) continue;
+                    var at=new Vector3(x,y,z);
+                    if(!(Vector3.DistanceSquared(at,site.Point)<=36) || !mover.CanStandAt(at)) continue;
+                    if(fields.IsField(site.Territory) && (FieldTerritory.Stand(map.Collision,at) is not {} projected ||
+                        !(Vector3.DistanceSquared(projected,site.Point)<=36))) continue;
+                    return at;
+                }
+            }
+            return null;
+        }
+
+        string? Place(Site site,bool far=false)
+        {
+            if(world.Map(site.Territory)==null) return "territory-unavailable";
+            if(Ground(site,far) is not {} floor) return far ? "no-distant-floor" : "no-reachable-floor";
+            Require(!host.Auto && !host.InDuty && !fields.InQuestBattle(Id),"busy fixture");
+            var actor=Id;
+            if((bool)arrive.Invoke(host,[site.Territory,(double)floor.X,(double)floor.Y,(double)floor.Z,0d,
+                "msq isolated position"])! == false) return "travel-refused";
+            host.Drain();
+            Ready();
+            Require(actor==Id && Zone==site.Territory,"unexpected arrival territory");
+            var d=Vector3.DistanceSquared(Feet,site.Point);
+            return float.IsFinite(d) && (far?d>36:d<=36) ? null : "position-unverified";
+        }
+    }
+}

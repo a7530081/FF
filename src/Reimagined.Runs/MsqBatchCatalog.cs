@@ -1,0 +1,288 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Numerics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace Reimagined.Runs;
+
+public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
+    Vector3 Position, int[] Scenes, int[] Clips, bool Fade);
+public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block);
+public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
+
+public sealed partial class ExpansionQuestTrials
+{
+    // Share the pinned level curve and its baseline check with the existing expansion routes.
+    internal static QuestExpTable BatchExperience(string client, QuestExpTable? baseline) =>
+        ReadExperience(client, baseline);
+}
+
+/// <summary>
+/// Projects a fixed set of source rows into the existing quest journal. A projection never
+/// spawns an actor, grants a reward, authorizes a map or fabricates a completed objective.
+/// The host must check the actual site and current character at each operation.
+/// </summary>
+public sealed class MsqBatchCatalog
+{
+    public const string IndexHash = "900f6bde69223baa35e43df29cb7f53da77329efcdb41ecdfcf715690d6ea39c";
+    // Independent of the compiler. Comma-separated IDs in the published MSQ order
+    // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
+    private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
+    internal const int DedicatedEscort = 66726;
+    private static readonly (string Version, int Count)[] Volumes =
+        [("2x",22), ("3x",126), ("4x",148), ("5x",152), ("6x",152), ("7x",124)];
+    private static readonly UTF8Encoding Strict = new(false, true);
+    internal const string Category142 = "戰鬥精英和魔法導師（除設限特職）";
+
+    public static bool Enabled =>
+        Environment.GetEnvironmentVariable("OF_MSQ_BATCH") == "1" &&
+        Environment.GetEnvironmentVariable("OF_EXPANSION_TERRAIN") == "1" &&
+        Environment.GetEnvironmentVariable("OF_SCENES_NEW") == "1" &&
+        Environment.GetEnvironmentVariable("OF_E27_EXPANSION_NPCS") == "1";
+
+    public QuestCatalog Catalog { get; }
+    public IReadOnlyDictionary<int, MsqBatchRoute> Routes { get; }
+
+    private MsqBatchCatalog(QuestCatalog catalog, Dictionary<int, MsqBatchRoute> routes)
+    {
+        Catalog = catalog;
+        Routes = new ReadOnlyDictionary<int, MsqBatchRoute>(routes);
+    }
+
+    public static MsqBatchCatalog Attach(QuestCatalog original, string project, Func<int, bool> served,
+        ItemCatalog items, Action<string> say)
+    {
+        if (!Enabled) return new(original, []);
+        try
+        {
+            var data = Child(Path.GetFullPath(project), "data");
+            var client = Child(data, "original-client");
+            var directory = Child(Child(client, "quests"), "msq-batch");
+            var routes = ReadBatch(directory, original, items);
+            _ = Child(client, "e27-level-cap");
+            var experience = ExpansionQuestTrials.BatchExperience(client, original.QuestExp);
+            var catalog = original.WithIsolatedTrials(routes.Values.Select(r => r.Definition).ToArray(), experience);
+            // Map presence is a diagnostic here. It can change and must be rechecked at dispatch.
+            var offers = routes.Values.Count(r => r.Steps[0].Op == "accept" && served(r.Steps[0].Sites[0].Territory));
+            say($"MSQ BATCH registered={routes.Count} offersOnServedMaps={offers} dedicated={DedicatedEscort}");
+            return new(catalog, routes);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException
+            or JsonException or InvalidOperationException or KeyNotFoundException or FormatException
+            or OverflowException or ArgumentException)
+        {
+            // Nothing is attached until every volume, reward and prerequisite has passed.
+            var reason = e is InvalidDataException ? e.Message : e.GetType().Name;
+            say($"MSQ BATCH disabled ({reason})");
+            return new(original, []);
+        }
+    }
+
+    private static Dictionary<int, MsqBatchRoute> ReadBatch(string directory, QuestCatalog original, ItemCatalog items)
+    {
+        using var index = Verified(directory, "index", IndexHash, 4096);
+        var header = index.RootElement;
+        Shape(header, "schema", "count", "versions");
+        var parts = header.GetProperty("versions");
+        Need(Number(header, "schema") == 1 && Number(header, "count") == 724 &&
+            parts.GetArrayLength() == Volumes.Length, "invalid index");
+        var result = new Dictionary<int, MsqBatchRoute>();
+        var ordered = new List<int>(724);
+        var lastOrder = -1;
+        for (var i = 0; i < Volumes.Length; i++)
+        {
+            var (version, count) = Volumes[i];
+            var entry = parts[i];
+            Shape(entry, "version", "count", "sha256");
+            Need(Text(entry, "version") == version && Number(entry, "count") == count, "invalid volume");
+            using var file = Verified(directory, version, Text(entry, "sha256"), 2_000_000);
+            var volume = file.RootElement;
+            Shape(volume, "schema", "version", "quests");
+            var quests = volume.GetProperty("quests");
+            Need(Number(volume, "schema") == 1 && Text(volume, "version") == version &&
+                quests.GetArrayLength() == count, "invalid quest list");
+            foreach (var row in quests.EnumerateArray())
+            {
+                var id = Number(row, "id");
+                var order = Number(row, "order");
+                Need(id is >= 65536 and <= 99999 && order > lastOrder && order < 1035, "invalid scenario order");
+                ordered.Add(id);
+                lastOrder = order;
+                var route = Parse(row, id, items);
+                if (id == DedicatedEscort)
+                {
+                    Need(route.Steps.All(s => s.Op == "blocked" && s.Block == "reserved-escort"), "escort collision");
+                    continue;
+                }
+                Need(original.Find(id) is null && result.TryAdd(id, route), $"duplicate quest {id}");
+            }
+        }
+        var membership = string.Join(',', ordered.Select(x => x.ToString(CultureInfo.InvariantCulture)));
+        Need(result.Count == 723 && Digest(membership) == MembershipHash, "invalid batch membership");
+        var seen = new HashSet<int>();
+        foreach (var id in ordered)
+        {
+            if (result.TryGetValue(id, out var route))
+                Need(route.Definition.Previous.All(p => !result.ContainsKey(p) || seen.Contains(p)), "cyclic prerequisite");
+            seen.Add(id);
+        }
+        return result;
+    }
+
+    private static MsqBatchRoute Parse(JsonElement row, int id, ItemCatalog items)
+    {
+        Shape(row, "id", "order", "name", "level", "category", "previous", "checks", "clears", "steps", "rewards");
+        string name = Text(row, "name");
+        int level = Number(row, "level");
+        Need(!string.IsNullOrWhiteSpace(name) && name.Length <= 128 && level is >= 50 and <= 100 &&
+            Number(row, "category") == 142, $"quest identity {id}");
+        var previous = Ints(row, "previous");
+        var checks = Ints(row, "checks");
+        var clears = Ints(row, "clears");
+        Need(previous.Length is >= 1 and <= 3 && previous.All(v => v is >= 65536 and <= 99999 && v != id) &&
+            previous.SequenceEqual(previous.Order()), $"prerequisites {id}");
+        Need(id switch { 66992 => checks is [66990,66991], 70127 => checks is [65955], _ => checks.Length == 0 },
+            $"active exclusions {id}");
+        Need(id == 65899 ? clears is [59,60,61] : clears.Length == 0, $"historical clears {id}");
+        var entries = row.GetProperty("steps");
+        int n = entries.GetArrayLength();
+        Need(n is >= 2 and <= 256, $"stage count {id}");
+        var stages = entries.EnumerateArray().Select((value, i) => Stage(value, i == n - 1 ? 255 : i)).ToArray();
+        var issuer = stages[0].Sites.SingleOrDefault();
+        var receiver = stages[^1].Sites.SingleOrDefault();
+        var rewards = Rewards(row.GetProperty("rewards"), items, stages[^1].Op == "blocked");
+        var def = new QuestDef(id, name, level, Category142, 0, previous, "all",
+            issuer is { Kind: "npc" } ? issuer.Actor : 0, receiver is { Kind: "npc" } ? receiver.Actor : 0,
+            stages.Select(Projection).ToArray(), rewards)
+        {
+            IsTrial = true, BatchRoute = true,
+            IssuerTerritory = issuer?.Territory ?? 0, ReceiverTerritory = receiver?.Territory ?? 0,
+            InstanceCfcIds = clears
+        };
+        return new(def, checks, clears, stages);
+    }
+
+    private static MsqBatchStage Stage(JsonElement value, int seq)
+    {
+        Shape(value, "seq", "op", "sites", "block");
+        var op = Text(value, "op");
+        var sites = value.GetProperty("sites");
+        var block = Text(value, "block");
+        Need(Number(value, "seq") == seq, "missing or duplicate stage");
+        if (op == "blocked")
+        {
+            Need(!string.IsNullOrWhiteSpace(block) && sites.GetArrayLength() == 0, "invalid closed stage");
+            return new(seq, op, [], block);
+        }
+        Need(block.Length == 0 && sites.GetArrayLength() == 1 &&
+            (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" }),
+            "unsupported stage");
+        var valueSite = sites[0];
+        Shape(valueSite, "kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade");
+        var kind = Text(valueSite, "kind");
+        var actor = Number(valueSite, "actor");
+        var instance = Number(valueSite, "instance");
+        var territory = Number(valueSite, "territory");
+        Need((kind == "npc" && actor is >= 1_000_000 and < 2_000_000 && op != "interact" ||
+            kind == "eobj" && actor is >= 2_000_000 and < 3_000_000 && op != "talk") &&
+            instance > 0 && territory > 0, "invalid actor");
+        var point = valueSite.GetProperty("position");
+        Need(point.GetArrayLength() == 3, "invalid position");
+        var pos = new Vector3(point[0].GetSingle(), point[1].GetSingle(), point[2].GetSingle());
+        Need(float.IsFinite(pos.X) && float.IsFinite(pos.Y) && float.IsFinite(pos.Z), "invalid coordinate");
+        var scenes = Ints(valueSite, "scenes");
+        var clips = Ints(valueSite, "clips");
+        Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
+            (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
+        var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean());
+        return new(seq, op, [site], block);
+    }
+
+    private static QuestStepDef Projection(MsqBatchStage stage)
+    {
+        if (stage.Op == "blocked") return new(stage.Seq, "blocked", [], []);
+        var site = stage.Sites[0];
+        var type = stage.Op switch { "complete" => "report", "interact" => "interact-eobj", _ => stage.Op };
+        return site.Kind == "npc" ? new(stage.Seq, type, [site.Actor], []) :
+            new QuestStepDef(stage.Seq, type, [], [])
+            {
+                TargetEobjs = [site.Actor],
+                TargetEobjPlacements = new HashSet<(int, int)> { (site.Actor, site.Instance) }
+            };
+    }
+
+    private static QuestRewardDef Rewards(JsonElement value, ItemCatalog items, bool reportBlocked)
+    {
+        Shape(value, "gil", "expFactor", "items", "optional", "block");
+        QuestRewardItemDef[] Map(string key)
+        {
+            var grants = value.GetProperty(key).EnumerateArray().Select(row =>
+            {
+                Shape(row, "id", "count", "hq");
+                var id = Number(row, "id");
+                var count = Number(row, "count");
+                var hq = row.GetProperty("hq").GetBoolean();
+                Need(id > 0 && count > 0 && items.Find(id) is { } item && (!hq || item.CanHq),
+                    $"unknown reward {id}");
+                return new QuestRewardItemDef(id, count) { Hq = hq };
+            }).ToArray();
+            Need(grants.Select(i => i.ItemId).Distinct().Count() == grants.Length, "duplicate reward");
+            return grants;
+        }
+        var reward = new QuestRewardDef(value.GetProperty("gil").GetInt64(), Number(value, "expFactor"),
+            Map("items"), Map("optional"));
+        Need(reward.Gil is >= 0 and <= 10_000 && reward.ExpFactor is >= 0 and <= 400 &&
+            reward.Items.Count <= 4 && reward.OptionalItems.Count <= 5, "invalid reward");
+        if (Text(value, "block").Length != 0)
+            Need(reportBlocked && reward.Gil == 0 && reward.ExpFactor == 0 &&
+                reward.Items.Count == 0 && reward.OptionalItems.Count == 0, "unsafe blocked reward");
+        return reward;
+    }
+
+    private static string Child(string directory, string name)
+    {
+        var folder = new DirectoryInfo(Path.Combine(directory, name));
+        Need(folder.Exists && !folder.Attributes.HasFlag(FileAttributes.ReparsePoint), "missing or linked batch directory");
+        return folder.FullName;
+    }
+
+    private static JsonDocument Verified(string directory, string stem, string hash, int cap)
+    {
+        // Every stem comes from this assembly. The manifest cannot choose a file path.
+        var file = new FileInfo(Path.Combine(directory, stem + ".json"));
+        Need(file.Exists && file.Length > 0 && file.Length <= cap &&
+            !file.Attributes.HasFlag(FileAttributes.ReparsePoint), "missing, linked or oversized index");
+        using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
+        Need(stream.Length == file.Length, "changed index size");
+        var bytes = new byte[checked((int)file.Length)];
+        stream.ReadExactly(bytes);
+        string raw = Strict.GetString(bytes).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Need(raw.EndsWith('\n') && !raw.EndsWith("\n\n", StringComparison.Ordinal) && !raw.Contains('\r') &&
+            Digest(raw) == hash, $"unrecognized index {stem}");
+        return JsonDocument.Parse(raw);
+    }
+
+    private static string Digest(string text) =>
+        Convert.ToHexString(SHA256.HashData(Strict.GetBytes(text))).ToLowerInvariant();
+    private static int Number(JsonElement row, string key) => row.GetProperty(key).GetInt32();
+    private static string Text(JsonElement row, string key) =>
+        row.GetProperty(key).GetString() ?? throw new InvalidDataException("missing text");
+    private static int[] Ints(JsonElement row, string key)
+    {
+        var ids = row.GetProperty(key).EnumerateArray().Select(i => i.GetInt32()).ToArray();
+        Need(ids.Distinct().Count() == ids.Length, "duplicate identifier");
+        return ids;
+    }
+    private static void Shape(JsonElement row, params string[] keys)
+    {
+        // Require every key exactly once. Also reject duplicate JSON names and unrecognized keys.
+        Need(row.EnumerateObject().Count() == keys.Length && keys.All(k => row.TryGetProperty(k, out _)),
+            "unknown fields");
+    }
+    private static void Need(bool valid, string error)
+    {
+        if (!valid) throw new InvalidDataException(error);
+    }
+}

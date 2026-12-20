@@ -28,6 +28,7 @@ import os
 import expansion_quests
 import unlock_routes
 import artisan_routes
+import msq_runtime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRIAL_DIR = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'trial')
@@ -59,7 +60,7 @@ def ids():
     requested = os.environ.get(SWITCH)
     if not requested:
         return out
-    reserved = expansion_quests.reserved_ids()
+    reserved = set(expansion_quests.reserved_ids()) | msq_runtime.reserved_ids()
     for x in requested.split(','):
         x = x.strip()
         if (x.isdigit() and int(x) not in out and int(x) not in _OFFLINE_DUTIES
@@ -70,7 +71,7 @@ def ids():
 
 
 def enabled():
-    return bool(ids() or expansion_quests.ids() or unlock_routes.ids() or artisan_routes.ids())
+    return bool(ids() or expansion_quests.ids() or unlock_routes.ids() or artisan_routes.ids() or msq_runtime.enabled())
 
 
 def load(qid, root=None):
@@ -173,6 +174,52 @@ def archon_route(q, root=None):
                 and steps[4]['arrivalTerritory'] == 140 and arrival['trigger'] == 'duty-entry'
                 and arrival['completesStep'] is False)
     except (OSError, ValueError, TypeError, KeyError, IndexError):
+        return False
+
+
+def moogle_enabled():
+    return (all(os.environ.get(key) == '1' for key in (
+            'OF_MOOGLE_ESCORT', 'OF_DAWN', 'OF_CHASE', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
+            'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_VARS', 'OF_QUEST_RANGE', 'OF_QUEST_EVENT_ENEMIES'))
+            and os.environ.get('OF_QUEST_RANGE_FALLBACK') != '0' and os.environ.get('OF_QUEST_VARS_SEED') != 'off'
+            and os.environ.get('OF_QUEST_VARS_COMPLETE', '').strip().lower() != 'first'
+            and {69410, 66726}.issubset(ids()))
+
+
+def moogle_route(q, root=None):
+    """Only the supplied partial route through the ward. No implied registration or clear."""
+    if not moogle_enabled():
+        return False
+    try:
+        with open(os.path.join(root or TRIAL_DIR, 'scenes', '66726.json'), encoding='utf-8') as f:
+            doc = json.load(f)
+        st = q['steps']
+        if (q['questId'] != 66726 or doc['questId'] != 66726 or q['level'] != 50
+                or q['requirements']['previous'] != [66725] or q['trial']['stopAt'] != 7
+                or [s['seq'] for s in st] != [0, 1, 2, 3, 4, 5, 6, 7, 8, 255]
+                or [s['type'] for s in st[:7]] != ['accept', 'talk', 'enter-area', 'talk', 'escort', 'talk', 'interact-eobj']
+                or any(s['interactions'] for s in st[7:]) or st[2]['rangeLevelRow'] != 4500856
+                or [(s['seq'], e['territoryId'], e['eobjId'], e['levelRow']) for s in st for e in s['targetEobj']]
+                    != [(4, 152, 2003347, 4550125), (6, 152, 2003046, 4516242)]
+                or [(s['seq'], n['territoryId'], n['enpcBaseId'], n['levelRow']) for s in st[:7] for n in s['targetEnpc']]
+                    != [(0, 133, 1000692, 1170796), (1, 133, 1008275, 4491746), (3, 152, 1008276, 4491855),
+                        (4, 152, 1008276, 4491855), (5, 152, 1008277, 4491865)]):
+            return False
+        expected = [(0, 1000692, [0, 1]), (1, 1008275, [2]), (2, 5000000, [3]), (3, 1008276, [8]),
+                    (4, 2003347, [9]), (4, 2003347, [10]), (4, 1008276, [17]),
+                    (5, 1008277, [20]), (6, 2003046, [24, 25])]
+        interactions = doc['interactions']
+        return (all([(it['sequence'], it['actor']['id'], [r['scene'] for r in it[key]]) for it in interactions]
+                    == expected for key in ('scenes', 'playPlan'))
+                and [(s['seq'], i['actorId'], i['headScene']) for s in st for i in s['interactions']]
+                    == [(seq, actor, chain[0]) for seq, actor, chain in expected]
+                and [(it['hostBranch'], it['completesStep']) for it in interactions if it['sequence'] == 4]
+                    == [('arrived', False), ('waiting-or-lost', False), ('retry', False)]
+                and [sc['scene'] for it in interactions for sc in it['scenes'] if sc.get('terminalFadeOut')] == [3, 25]
+                and [(p['playAfter'], p['when']) for p in interactions[-1]['playPlan']] == [(None, None), (24, None)]
+                and interactions[0]['playPlan'][1]['playAfter'] == 0
+                and interactions[0]['playPlan'][1]['when']['value'] == 1)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
         return False
 
 
@@ -283,6 +330,7 @@ def apply(plans, log=None, root=None):
     if root is None:
         added.extend(unlock_routes.apply(plans, log))
         added.extend(artisan_routes.apply(plans, log))
+        added.extend(msq_runtime.apply(plans, log))
     want = ids()
     if not want:
         return added
@@ -1158,6 +1206,13 @@ def apply(plans, log=None, root=None):
                     or [r.get('scene') for r in q['steps'][5]['scenes']]!=[12]):
                 log('TRIAL 65620 requires CFC79 and a distinct host-confirmed return')
                 continue
+        if qid == 66726:
+            if not moogle_route(q, root):
+                log('TRIAL 66726 needs the escort route, exact targets and separated host outcomes')
+                continue
+            plans.moogle_enabled = moogle_enabled
+            # This profile stops at registration. It exposes no duty or reward interaction.
+            q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 69421:
             if not thunder_route(q, root):
                 log('TRIAL 69421 requires enabled travel, EVENTRANGE0, trial actor 2987, CFC 77 and a distinct return to 152')
@@ -1276,6 +1331,8 @@ def apply(plans, log=None, root=None):
                 continue  # The field host confirms the kill. Neither warning nor denial is a receipt.
             if (qid==66335 and st['seq']==1) or (qid==66337 and st['seq'] in (1,2,3)):
                 continue  # Range and recovery, gate, duty and return are not NPC dialogue.
+            if qid == 66726:
+                continue  # Dedicated map, including mutually exclusive waiting and success branches.
             if qid == 69421 and st['seq'] in (4, 5, 6):
                 continue  # Server-position entry, real duty clear and return are not NPC interactions.
             if qid in (65611,65620) and st['seq'] in (4,5):
@@ -1379,6 +1436,9 @@ def scene_docs(base_docs, root=None):
 
     class TrialSceneDocs(cls):
         def get(self, quest_id):
+            if quest_id == 66726 and (not moogle_enabled() or (quest_id not in self._cache
+                    and not moogle_route(load(quest_id, root), root))):
+                return None
             if quest_id == 69421 and (not thunder_enabled() or (quest_id not in self._cache
                     and (quest_id not in ids() or not thunder_route(load(quest_id, root), root)))):
                 return None

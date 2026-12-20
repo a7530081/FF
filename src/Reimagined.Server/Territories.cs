@@ -158,6 +158,7 @@ public sealed partial class TerritoryCatalog
             catalog.LoadExpansionMaps();
             // A baked pack the index does not know (stale index): reported, not served.
             var known = entries.EnumerateObject().Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
+            known.UnionWith(catalog.AllMaps.Select(m=>m.BgName));
             if (Directory.Exists(root))
                 foreach (var dir in Directory.EnumerateDirectories(root).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal))
                     if (!known.Contains(dir) && File.Exists(Path.Combine(root, dir, "collision/collision.rcol")))

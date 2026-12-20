@@ -1,0 +1,558 @@
+"""Opt-in, server-authorized main scenario stages from the local batch manifest.
+
+The server owns the journal, position, completion, and rewards. A route can
+have a verified offer and still stop at a stage that has no verified action.
+"""
+from functools import lru_cache
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+
+INDEX_SHA256 = '900f6bde69223baa35e43df29cb7f53da77329efcdb41ecdfcf715690d6ea39c'
+DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
+GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
+COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
+ESCORT = 66726
+BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
+
+
+def enabled(env=None):
+    env = os.environ if env is None else env
+    return all(env.get(k) == '1' for k in GATES)
+
+
+def _require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def _keys(v, keys):
+    return isinstance(v, dict) and v.keys() == set(keys.split())
+
+
+def _ident(v):
+    return type(v) is int and 0 < v <= 0x7fffffff
+
+
+def _ids(v):
+    return isinstance(v, list) and all(_ident(x) for x in v) and len(v) == len(set(v))
+
+
+def _point(p):
+    return (isinstance(p, (list, tuple)) and len(p) == 3
+            and all(type(x) in (float, int) and math.isfinite(x) for x in p))
+
+
+def _source(path, expected):
+    if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= 2_000_000:
+        raise ValueError('bad MSQ input path or length')
+    raw = path.read_bytes().replace(b'\r\n', b'\n')
+    _require(hashlib.sha256(raw).hexdigest() == expected, 'MSQ manifest mismatch')
+    return json.loads(raw.decode('utf-8'))
+
+
+def _validate_stage(qid, stage):
+    _require(_keys(stage, 'seq op sites block') and type(stage['seq']) is int
+             and 0 <= stage['seq'] <= 255 and isinstance(stage['sites'], list)
+             and isinstance(stage['block'], str), 'invalid MSQ stage')
+    op, seq = stage['op'], stage['seq']
+    if op == 'blocked':
+        _require(stage['block'] and not stage['sites'], 'open action on blocked stage')
+        return
+    _require(not stage['block'] and len(stage['sites']) == 1 and
+             (op == 'accept' if seq == 0 else op == 'complete' if seq == 255 else op in ('talk', 'interact')),
+             'ambiguous MSQ stage')
+    site, = stage['sites']
+    _require(_keys(site, 'kind actor instance territory position scenes clips fade')
+             and site['kind'] in ('npc', 'eobj') and _point(site['position'])
+             and all(_ident(site[k]) for k in ('actor', 'territory', 'instance'))
+             and type(site['fade']) is bool and (site['kind'] == 'eobj') ==
+             (op == 'interact' or op == 'accept' and qid == 69312
+              or op == 'complete' and qid in (68498, 68607, 69991, 70070)), 'invalid MSQ actor')
+    scenes, clips = site['scenes'], site['clips']
+    _require(isinstance(scenes, list) and scenes
+             and all(type(s) is int and 0 <= s < 65536 for s in scenes)
+             and len(scenes) == len(set(scenes)) and isinstance(clips, list)
+             and all(type(s) is int for s in clips)
+             and [s for s in scenes if s in clips] == clips
+             and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
+    if op == 'complete':
+        _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
+                 and scenes[-1] in clips), 'invalid MSQ report order')
+    if op == 'accept':
+        _require(scenes == list(range(len(scenes))) and len(scenes) <= 3
+                 and (len(scenes) == 1) == (qid in (68064, 70905)), 'invalid MSQ offer order')
+
+
+def _validate_row(row):
+    _require(_keys(row, 'id order name level category previous checks clears steps rewards')
+             and _ident(row['id']) and _ident(row['order']) and _ident(row['level'])
+             and row['level'] <= 100 and type(row['category']) is int and row['category'] == 142
+             and isinstance(row['name'], str) and row['name'] and row['previous']
+             and all(_ids(row[k]) for k in ('previous', 'checks', 'clears'))
+             and row['id'] not in row['previous'], 'invalid MSQ identity or prerequisites')
+    qid, steps, pay = row['id'], row['steps'], row['rewards']
+    _require(row['checks'] == {66992: [66990, 66991], 70127: [65955]}.get(qid, [])
+             and row['clears'] == ([59, 60, 61] if qid == 65899 else []), 'incorrect MSQ gates')
+    _require(isinstance(steps, list) and len(steps) >= 2, 'missing MSQ steps')
+    for stage in steps:
+        _validate_stage(qid, stage)
+    if qid == ESCORT:
+        _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
+    seqs = [s['seq'] for s in steps]
+    _require(seqs[0] == 0 and seqs[-1] == 255 and seqs == sorted(set(seqs)), 'MSQ stage order')
+    _require(_keys(pay, 'gil expFactor items optional block')
+             and all(type(pay[k]) is int and pay[k] >= 0 for k in ('gil', 'expFactor'))
+             and all(isinstance(pay[k], list) for k in ('items', 'optional'))
+             and isinstance(pay['block'], str) and (not pay['block'] or steps[-1]['op'] == 'blocked'),
+             'unsafe MSQ reward')
+    for item in pay['items'] + pay['optional']:
+        _require(_keys(item, 'id count hq') and _ident(item['id']) and _ident(item['count'])
+                 and type(item['hq']) is bool, 'invalid MSQ item')
+
+
+def load_manifest(directory):
+    """Validate the entire pinned bundle, with no environment or journal changes."""
+    directory = Path(directory)
+    _require(not directory.is_symlink(), 'linked MSQ directory')
+    index = _source(directory / 'index.json', INDEX_SHA256)
+    _require(_keys(index, 'schema count versions') and type(index['schema']) is int and index['schema'] == 1
+             and type(index['count']) is int and index['count'] == sum(COUNTS.values())
+             and isinstance(index['versions'], list) and len(index['versions']) == len(COUNTS), 'invalid MSQ index')
+    rows = {}
+    orders = set()
+    for name, ref in zip(COUNTS, index['versions']):
+        _require(_keys(ref, 'version count sha256') and ref['version'] == name
+                 and type(ref['count']) is int and ref['count'] == COUNTS[name], 'invalid MSQ version')
+        doc = _source(directory / (name + '.json'), ref['sha256'])
+        _require(_keys(doc, 'schema version quests') and type(doc['schema']) is int and doc['schema'] == 1
+                 and doc['version'] == name and isinstance(doc['quests'], list)
+                 and len(doc['quests']) == ref['count'], 'invalid MSQ segment')
+        for row in doc['quests']:
+            _validate_row(row)
+            _require(row['id'] not in rows and row['order'] not in orders, 'duplicate MSQ entry')
+            rows[row['id']] = row
+            orders.add(row['order'])
+    _require(ESCORT in rows and len(rows) == index['count'], 'incomplete MSQ coverage')
+    return rows
+
+
+@lru_cache(maxsize=1)
+def _reserved(directory, digest):
+    return frozenset(load_manifest(directory)) - {ESCORT}
+
+
+def reserved_ids():
+    return _reserved(DIRECTORY, INDEX_SHA256) if enabled() else frozenset()
+
+
+def _plan(row):
+    """Expose this same plan to journal, NPC visibility and the event-object resolver."""
+    steps = []
+    for st in row['steps']:
+        typ = {'complete': 'report', 'interact': 'interact-eobj'}.get(st['op'], st['op'])
+        s = dict(seq=st['seq'], type=typ, targetEnpc=[], targetEobj=[], scenes=[], block=st['block'])
+        for site in st['sites']:
+            target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
+            if site['kind'] == 'npc':
+                s['targetEnpc'].append(dict(target, enpcBaseId=site['actor']))
+            else:
+                s['targetEobj'].append(dict(target, eobjId=site['actor']))
+            s['scenes'] = list(site['scenes'])
+        steps.append(s)
+    pay = row['rewards']
+
+    def items(key):
+        return [dict(itemId=r['id'], count=r['count'], hq=r['hq']) for r in pay[key]]
+
+    return dict(questId=row['id'], level=row['level'], name=row['name'], steps=steps,
+                trial=dict(source='msq-batch', requires='OF_MSQ_BATCH'),
+                requirements=dict(previous=row['previous'], previousJoin='all', startClassJobId=0),
+                rewards=dict(gil=pay['gil'], expFactor=pay['expFactor'],
+                             items=items('items'), optionalItems=items('optional')))
+
+
+def apply(plans, log=None):
+    if not enabled() or not getattr(plans, 'scenes_new', False) or hasattr(plans, 'msq_runtime'):
+        return []
+    rows = load_manifest(DIRECTORY)
+    del rows[ESCORT]
+    _require(not rows.keys() & plans.quests.keys(), 'MSQ batch overlaps existing plans')
+    compiled = {q: _plan(row) for q, row in rows.items()}
+    plans.msq_runtime = MsqRuntime(rows)
+    plans.quests.update(compiled)
+    if log:
+        log('MSQ batch installed: %d registered, dedicated escort excluded' % len(rows))
+    return list(rows)
+
+
+def _at(point, site, limit):
+    return _point(point) and math.dist(point, site['position']) <= limit
+
+
+def _same_actor(table, n, site):
+    if not n or n.get('instanceId') != site['instance'] or table.territory != site['territory']:
+        return False
+    if site['kind'] == 'npc':
+        lr = n.get('levelRow') or {}
+        if (table.by_instance.get(site['instance']) is not n or lr.get('row') != site['instance']
+                or lr.get('territory') != site['territory'] or n.get('enpcBaseId') != site['actor']):
+            return False
+    elif n.get('eobjBaseId') != site['actor']:
+        return False
+    return _at(n.get('position'), site, .02)
+
+
+def _special_issuer(table, n, site):
+    return ((table.territory, n.get('enpcBaseId'), n.get('instanceId')) == (132, 1012398, 5859940)
+            and _same_actor(table, n, site)
+            and n['spawn'].get('policy') == 'quest-gated'
+            and n['spawn'].get('questIds') == [67188, 67190]
+            and any(h.get('kind') == 'Quest' and h.get('handlerId') == h.get('questId') == 67189
+                    and h.get('role') == 'issuer+target' and h.get('evidence') == 'client-sheet'
+                    for h in n.get('handlers', [])))
+
+
+def _object_row(table, site):
+    rows = [r for r in table.doc.get('eobjs', []) if r.get('instanceId') == site['instance']]
+    return rows[0] if len(rows) == 1 and _same_actor(table, rows[0], site) else None
+
+
+def _target(table, s, site):
+    kind, inst = site['kind'], site['instance']
+    if type(s.target) is not int or s.ctx.get('carrier'):
+        return False
+    if s.target == ((1 << 32) | inst):
+        return True
+    spawned = table.spawned.get(s.target)
+    return (s.target not in (site['actor'], inst) and table.entity_of.get((kind, inst)) == s.target
+            and spawned and spawned[0] == kind and _same_actor(table, spawned[1], site))
+
+
+def _interaction(stage):
+    site, = stage['sites']
+    op, order, clips = stage['op'], site['scenes'], site['clips']
+    plan, scenes = [], []
+    for i, n in enumerate(order):
+        role = ('offer' if not i and op == 'accept' else 'reward' if not i and op == 'complete'
+                else 'cutscene' if n in clips else 'accepted' if op == 'accept' else 'talk')
+        plan.append(dict(scene=n, playAfter=order[i-1] if i else None, when=None))
+        scenes.append(dict(scene=n, role=role, isCutscene=n in clips, cutscenes=[], handsOverItems=False,
+                           fadeOutWithoutFadeIn=site['fade'] and n == order[-1]))
+    return dict(sequence=stage['seq'], stepType=op, actor=dict(id=site['actor'], kind=site['kind']),
+                headScene=order[0], playPlan=plan, scenes=scenes, completesStep=False)
+
+
+def _object_on():
+    return os.environ.get('OF_QUEST_EOBJ') == '1' and os.environ.get('OF_QUEST_EOBJ_SPAWN') == '1'
+
+
+def _valid_slot(slot):
+    return type(slot) is int and 0 <= slot < 30
+
+
+class MsqRuntime:
+    def __init__(self, routes):
+        _require(ESCORT not in routes, 'escort collision')
+        self.routes = routes
+        self.stages = {(q, st['seq']): st for q, r in routes.items() for st in r['steps']}
+
+    def __contains__(self, qid):
+        return type(qid) is int and qid in self.routes
+
+    def _qualified(self, m, q):
+        row = self.routes[q]
+        done = m.completed
+        return (enabled() and q not in done and type(m.job_id) is int and m.job_id in BATTLE_JOBS
+                and type(m.level) is int and row['level'] <= m.level <= 100 and set(row['previous']) <= done)
+
+    def _offer_checks(self, m, q):
+        row, done = self.routes[q], m.completed
+        return (not set(row['checks']).intersection(m.active)
+                and set(row['clears']).issubset(getattr(m, 'duty_clears', ()))
+                and (q not in (67199, 69307) or bool(done.intersection((66236, 66237, 66238))))
+                and (q != 69307 or 66031 in done))
+
+    def eligible(self, m, q):
+        if q not in self or q in m.active or len(m.active) >= 30 or not self._qualified(m, q):
+            return False
+        if not self._offer_checks(m, q):
+            return False
+        if getattr(m, 'offers_job', None) is not None and (m.offers_job != m.job_id or q in m.class_blocked):
+            return False
+        if q in (70401, 70407):
+            other = range(70407, 70414) if q == 70401 else range(70401, 70407)
+            if other[-1] not in m.completed and any(i in m.completed or i in m.active for i in other):
+                return False
+        st = self.stages[q, 0]
+        return st['op'] == 'accept' and (st['sites'][0]['kind'] == 'npc' or _object_on())
+
+    def visible_ids(self, table, n, existing, mirror):
+        if (n.get('instanceId') == 5859940 and 67189 not in existing and self.eligible(mirror, 67189)
+                and _special_issuer(table, n, self.stages[67189, 0]['sites'][0])):
+            return [*existing, 67189]
+        return existing
+
+    def _current(self, flow, q):
+        if not enabled() or not flow.scene_docs or q not in self:
+            return None
+        m = flow.mirror
+        if q not in m.active:
+            return self.stages[q, 0] if self.eligible(m, q) else None
+        a = m.active[q]
+        seq = a.get('seq')
+        if (not _ident(seq) or not _valid_slot(a.get('slot')) or not self._qualified(m, q)
+                or not isinstance(a.get('vars'), list) or len(a['vars']) != 6
+                or any(type(v) is not int or v != 0 for v in a['vars'])):
+            return None
+        if q == 69186 and seq == 255 and not m.completed.intersection((68784, 68808, 68814, 69164)):
+            return None
+        return self.stages.get((q, seq))
+
+    def _site(self, flow, s, stage):
+        q, table = s.handler, flow.table
+        if (not stage or stage['op'] == 'blocked' or len(flow.open) != 1 or flow.open.get(q) is not s
+                or stage['seq'] != s.ctx.get('seq')
+                or s.ctx.get('slot') != flow.mirror.active.get(q, {}).get('slot')):
+            return None
+        site, = stage['sites']
+        if not _at(getattr(flow, 'attune_position', None), site, 6) or not _target(table, s, site):
+            return None
+        if site['kind'] == 'eobj':
+            if (_object_on() and s.ctx.get('base') is None and s.ctx.get('eobj') == site['actor']
+                    and s.ctx.get('eobjInstance') == site['instance'] and _object_row(table, site)):
+                return site
+            return None
+        n = s.ctx.get('npc')
+        if s.ctx.get('base') != site['actor'] or s.ctx.get('eobj') is not None or not _same_actor(table, n, site):
+            return None
+        spawn = n.get('spawn') or {}
+        if (spawn.get('policy') == 'standing'
+                or spawn.get('policy') == 'quest-gated' and q in spawn.get('questIds', ())
+                or q == 67189 and stage['seq'] == 0 and _special_issuer(table, n, site)):
+            return site
+        return None
+
+    def route(self, flow, s, step):
+        q = s.handler
+        a = flow.mirror.active.get(q, {})
+        s.ctx.update(quest=q, seq=a.get('seq', 0), slot=a.get('slot'), returned=[], clips=[])
+        stage = self._current(flow, q)
+        if not self._site(flow, s, stage):
+            why = (stage or {}).get('block') or 'ineligible, stale or misplaced'
+            step.notes.append('MSQ %d stage %s blocked: %s' % (q, s.ctx['seq'], why))
+            flow._finish(s, step, result=0)
+            return
+        s.ctx['msq_stage'] = stage
+        flow._scene_begin(s, step, _interaction(stage), 'msq-batch')
+
+    def scene_return(self, flow, s, step, scene, status, params):
+        """A return acknowledges the current play only. Only the final acknowledgement calls the host."""
+        import scene_flow as sf
+        from expansion_quests import _choice
+
+        if s.waiting == 'rules':
+            return step
+
+        def stop(reason):
+            step.notes.append('MSQ %d return rejected: %s' % (s.handler, reason))
+            flow._finish(s, step, result=0)
+            return step
+
+        q = s.handler
+        stage = self._current(flow, q)
+        site = self._site(flow, s, stage)
+        run = s.ctx.get('run')
+        if (not site or s.ctx.get('msq_stage') is not stage or s.ctx.get('sceneMode') != 'msq-batch'
+                or not run or run.done or s.waiting != 'return' or s.target != run.target or run.handler != q
+                or type(status) is not int or status != 0 or type(scene) is not int or run.cur != scene
+                or not isinstance(params, (list, tuple)) or not 2 <= len(params) <= 4
+                or any(type(i) is not int or not 0 <= i <= 0xffffffff for i in params)):
+            return stop('status, actor or stage')
+        order, clips = site['scenes'], site['clips']
+        seen, returned = s.ctx['returned'], s.ctx['clips']
+        i = len(seen)
+        expected = _interaction(stage)
+        if (seen + [scene] != order[:i+1] or returned != [n for n in seen if n in clips]
+                or run.it != expected or run.by_scene.get(scene) != expected['scenes'][i]):
+            return stop('out of order')
+        # The final two uints are the quest tail, never consent or an item choice.
+        args, op = list(params[:-2]), stage['op']
+        if op == 'accept' and i == 0:
+            if args != [1]:
+                return stop('offer not confirmed')
+            run.outcome['offerAccepted'] = True
+        elif op == 'complete':
+            options = [r['id'] for r in self.routes[q]['rewards']['optional']]
+            choice = _choice(options, args)
+            if choice is None or (len(order) == 2 and (len(args) != 2 or not options and args != [1, 0])):
+                return stop('invalid reward choice')
+            if i == 0:
+                s.ctx.update(msq_choice=choice, msq_args=tuple(args))
+            elif tuple(args) != s.ctx.get('msq_args') or choice != s.ctx.get('msq_choice'):
+                return stop('mismatched reward continuation')
+        elif args:
+            return stop('unexpected branch')
+
+        seen.append(scene)
+        if scene in clips:
+            returned.append(scene)
+        out = sf.SceneStep()
+        if seen != order:
+            nxt = order[len(seen)]
+            run._play(out, nxt)
+            if op == 'complete':
+                # The script forwards both return values unchanged into the completion clip.
+                flags = run.scene_flags.get(nxt, run.cutscene_flags)
+                out.packets[:] = [sf.pk('EventPlay', sf.ep.event_play(s.target, q, nxt, args, flags))]
+            step.notes.extend(out.notes)
+            flow._scene_release(s, step, out.packets, out.finished)
+            return step
+        if (returned != clips or op == 'accept' and run.outcome.get('offerAccepted') is not True
+                or op == 'complete' and self.routes[q]['rewards']['block']):
+            return stop('missing acknowledgement')
+        request = dict(type='quest-op', op=op, questId=q, seq=stage['seq'], npc=0,
+                       instance=site['instance'], scene=scene, scenes=list(seen), result=1)
+        request[site['kind']] = site['actor']
+        if returned:
+            request['cutsceneDone'] = list(returned)
+        if op == 'complete':
+            request['choice'] = s.ctx['msq_choice']
+        if site['fade']:
+            step.notes.append('MSQ %d scene %d: verify fade recovery on client, no inferred warp' % (q, scene))
+        # Hold EventFinish until the authoritative journal update. The generic
+        # SceneRun.on_return would commit the first offer/reward too early.
+        run._finish(out)
+        s.ctx.update(msq_request=request, deferred=(out.packets, out.finished))
+        flow._rules(s, step, request)
+        return step
+
+    def matches_reply(self, flow, msg):
+        ctx, entry = msg.get('ctx'), msg.get('entry')
+        s = next((v for v in flow.open.values() if v.handler in self and v.waiting == 'rules'
+                  and v.pending_ctx == ctx), None)
+        if not s:
+            return not (msg.get('questId') in self or isinstance(entry, dict) and entry.get('quest') in self)
+        q = s.handler
+        req, stage = s.ctx.get('msq_request'), s.ctx.get('msq_stage')
+        if (not enabled() or msg.get('type') != 'quest-result' or type(ctx) is not int or not req or not stage
+                or msg.get('questId') not in self or msg['questId'] != q or msg.get('op') != req['op']
+                or type(msg.get('accepted')) is not bool or msg.get('updated') or q in flow.mirror.completed
+                or flow.table.territory != stage['sites'][0]['territory']):
+            return False
+        if not msg['accepted']:
+            return not (entry is not None or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward'))
+        slot = msg.get('slot')
+        if not _valid_slot(slot):
+            return False
+        old = flow.mirror.active.get(q)
+        if req['op'] == 'accept':
+            if q in flow.mirror.active or any(e['slot'] == slot for e in flow.mirror.active.values()):
+                return False
+        elif (not old or old.get('seq') != req['seq'] or old.get('slot') != slot or s.ctx['slot'] != slot):
+            return False
+        if req['op'] == 'complete':
+            return (msg.get('cleared') is True and msg.get('completeFlag') is True and entry is None
+                    and self._reward(flow, msg, req['choice']))
+        values = entry.get('vars') if isinstance(entry, dict) else None
+        return (not msg.get('cleared') and not msg.get('completeFlag') and not msg.get('reward')
+                and isinstance(values, list) and len(values) == 6 and all(type(x) is int and x == 0 for x in values)
+                and _ident(entry.get('quest')) and entry['quest'] == q and _valid_slot(entry.get('slot'))
+                and entry['slot'] == slot and _ident(entry.get('seq'))
+                and entry['seq'] == flow.plans.next_seq(q, stage['seq']))
+
+    def _reward(self, flow, msg, choice):
+        from inventory_flow import capacity, ip
+        from unlock_routes import _inventory
+        q = msg['questId']
+        pay, reward = self.routes[q]['rewards'], msg.get('reward')
+        loot = reward.get('loot') if isinstance(reward, dict) else None
+        grants = list(pay['items'])
+        if pay['optional']:
+            grants.append(pay['optional'][choice])
+        drops = [dict(item=i['id'], qty=i['count']) for i in grants]
+        if (not isinstance(loot, dict) or loot.get('source') != 'quest' or loot.get('accepted') is not True
+                or type(reward.get('exp')) is not int or reward['exp'] < 0 or type(reward.get('gil')) is not int
+                or reward['gil'] != pay['gil'] or reward.get('items') != drops or loot.get('drops') != drops
+                or not isinstance(loot.get('changed'), list)):
+            return False
+        # Do not infer inventory from a reward screen. Mirror only the host's
+        # actual, non-duplicated slot changes for the verified item qualities.
+        need, touched = {}, set()
+        for g in grants:
+            key = g['id'], g['hq']
+            need[key] = need.get(key, 0) + g['count']
+        for r in loot['changed']:
+            if (not isinstance(r, dict) or any(type(r.get(k)) is not int for k in ('c', 's', 'item', 'qty'))
+                    or not 0 <= r['s'] < capacity(r['c']) or r['qty'] <= 0 or type(r.get('hq')) is not bool
+                    or (r['c'], r['s']) in touched):
+                return False
+            touched.add((r['c'], r['s']))
+            if r['c'] == ip.GIL_CONTAINER:
+                if (not pay['gil'] or r['item'] != ip.GIL_ITEM_ID or r['hq'] or type(loot.get('gil')) is not int
+                        or not pay['gil'] <= r['qty'] == loot['gil'] <= 999999999):
+                    return False
+            elif r['c'] in ip.BAGS and (r['item'], r['hq']) in need:
+                need[r['item'], r['hq']] -= r['qty']
+            else:
+                return False
+        if ((pay['gil'] > 0) != ((ip.GIL_CONTAINER, 0) in touched) or any(n > 0 for n in need.values())):
+            return False
+        flow.msq_receipt = (msg, _inventory(flow), [dict(c) for c in loot['changed']])
+        return True
+
+    @staticmethod
+    def sync_inventory(flow, msg):
+        from unlock_routes import _inventory
+        receipt = getattr(flow, 'msq_receipt', None)
+        if not receipt or receipt[0] is not msg:
+            return False
+        del flow.msq_receipt
+        inv, changes = receipt[1:]
+        if inv is None or inv is not _inventory(flow) or msg['questId'] not in flow.mirror.completed:
+            return False
+        if changes:
+            inv.apply(changes)
+        return True
+
+    def spawn_objects(self, front, flow, retire):
+        """Register the exact current EObj only, including 69312's pre-journal issuer."""
+        import e3_exp as e3
+        import event_packets as ep
+        table = flow.table
+        wanted = {}
+        if enabled() and _object_on() and table.territory == int(front.a.territory):
+            for q in set(flow.mirror.active) | {69312}:
+                stage = self._current(flow, q)
+                if not stage or not stage['sites']:
+                    continue
+                site = stage['sites'][0]
+                if site['kind'] == 'eobj' and site['territory'] == table.territory:
+                    row = _object_row(table, site)
+                    if row:
+                        wanted.setdefault(site['instance'], []).append((q, row))
+        ours = table.__dict__.setdefault('msq_spawned', {})
+        for inst, (q, aid, idx) in list(ours.items()):
+            if (len(wanted.get(inst, [])) != 1 or wanted[inst][0][0] != q
+                    or table.entity_of.get(('eobj', inst)) != aid):
+                retire(inst, aid, idx)
+                del ours[inst]
+        done = 0
+        for inst, matches in wanted.items():
+            if len(matches) != 1 or ('eobj', inst) in table.entity_of or not front.free:
+                continue
+            (q, row), = matches
+            idx, aid = min(front.free), front.next_id
+            opc, pl = ep.object_spawn(idx, ep.OBJECT_KIND['EventObj'], row['eobjBaseId'], aid, tuple(row['position']),
+                                      rotation=e3.quant_rot(float(row.get('yaw') or 0.0)), layout_id=inst,
+                                      event_id=q, targetable=0)
+            front.c.ipc('ObjectSpawn', pl, opcode=opc, src=aid)
+            front.free.remove(idx)
+            front.next_id += 1
+            table.spawned[aid] = ('eobj', row)
+            table.entity_of['eobj', inst] = aid
+            ours[inst] = q, aid, idx
+            done += 1
+        return done

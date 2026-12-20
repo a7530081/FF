@@ -52,7 +52,8 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V12_FILES), 1192)
         self.assertEqual(len(v.V13_FILES), 1215)
         self.assertEqual(len(v.V14_FILES), 1243)
-        self.assertEqual(len(v.FILES), 1250)
+        self.assertEqual(len(v.V15_FILES), 1250)
+        self.assertEqual(len(v.FILES), 1314)
         self.assertEqual(len(v.V7_ABSENT), 81)
         self.assertEqual(len(v.V8_ABSENT), 83)
         self.assertEqual(len(v.V9_ABSENT), 88)
@@ -61,6 +62,7 @@ class Paths(unittest.TestCase):
         self.assertEqual(len(v.V12_ABSENT), 121)
         self.assertEqual(len(v.V13_ABSENT), 129)
         self.assertEqual(len(v.V14_ABSENT), 139)
+        self.assertEqual(len(v.V15_ABSENT), 147)
         self.assertEqual(len(v.ABSENT), 147)
         self.assertEqual(len(v.V6_ABSENT), 56)
         self.assertEqual(len(v.V4_ABSENT), 55)
@@ -462,6 +464,71 @@ class BindingChecks(unittest.TestCase):
                 self.assertTrue(doc["interactions"])
             previous = qid
 
+    def test_escort_uses_selected_scenes_and_stops_before_the_duty(self):
+        folder = v.CLIENT + "/quests"
+        quest = self.table(folder + "/trial/66726.json")
+        trial = quest["trial"]
+        self.assertEqual((quest["questId"], quest["nativeId"], quest["level"]), (66726, "GaiUse116_01190", 50))
+        self.assertEqual((quest["requirements"]["previous"], quest["requirements"]["previousJoin"]), ([66725], "all"))
+        self.assertEqual(trial["stopAt"], 7)
+        self.assertIn("OF_MOOGLE_ESCORT=1", trial["requires"])
+        self.assertIn("OF_QUEST_TRIAL=66726", trial["requires"])
+        self.assertEqual(quest["sceneMapFile"], folder + "/trial/scenes/66726.json")
+        base = self.table(folder + "/playable.json")["quests"]
+        self.assertEqual([r["questId"] for r in base if r["questId"] in (66725, 66726)], [66725])
+        self.assertNotIn(folder + "/e27-gap-data-1/66726.json", v.FILES)
+        original = self.table(folder + "/scenes/66726.json")
+        selected = self.table(folder + "/trial/scenes/66726.json")
+        for scene in (original, selected):
+            self.assertEqual((scene["questId"], scene["nativeId"]), (66726, quest["nativeId"]))
+        self.assertTrue(any(r["sequence"] == 255 for r in original["interactions"]))
+        expected = [(0, 1000692, [0, 1], True), (1, 1008275, [2], True),
+                    (2, 5000000, [3], True), (3, 1008276, [8], True),
+                    (4, 2003347, [9], False), (4, 2003347, [10], False), (4, 1008276, [17], False),
+                    (5, 1008277, [20], True), (6, 2003046, [24, 25], True)]
+        self.assertEqual([(r["sequence"], r["actor"]["id"], [s["scene"] for s in r["scenes"]], r["completesStep"])
+                          for r in selected["interactions"]], expected)
+        self.assertEqual([(s["seq"], i["actorId"], i["headScene"], i["completesStep"])
+                          for s in quest["steps"] for i in s["interactions"]],
+                         [(seq, actor, scenes[0], done) for seq, actor, scenes, done in expected])
+        self.assertEqual([s["seq"] for s in quest["steps"]], [*range(9), 255])
+        self.assertFalse(any(s.get("dutyClearCfcId") is not None for s in quest["steps"]))
+        self.assertFalse(any(s["interactions"] or s["scenes"] for s in quest["steps"] if s["seq"] >= 7))
+        duty = self.table(v.CLIENT + "/duties/cfc-66.json")["duty"]
+        self.assertEqual((duty["cfc"], duty["territoryType"], duty["unlock"]["msqQuest"]["id"]), (66, 1067, 66726))
+        self.assertEqual([(i["cfcId"], i["territoryId"]) for i in quest["instances"]], [(66, 1067)])
+
+    def test_escort_ranges_actor_and_existing_model(self):
+        folder = v.CLIENT + "/quests"
+        quest = self.table(folder + "/trial/66726.json")
+        escort = quest["trial"]["escort"]
+        ranges = [r for r in self.table(folder + "/range-triggers.json")["rows"] if r["questId"] == 66726]
+        self.assertEqual([(r["seq"], r["territory"], r["levelRow"], r["counter"], r["serverEffect"])
+                          for r in ranges if r["serverEffect"] != "none"], [(2, 152, 4500856, "UI8AL", "set-counter")])
+        hints = [r["levelRow"] for r in ranges if r["seq"] == 4 and r["territory"] == 152]
+        self.assertEqual(hints, [4500863, 4500869, 4500872, 4500873, 4500875, 4500877])
+        self.assertEqual(escort["rangeLevelRows"], hints)
+        self.assertIs(escort["rangeProgress"], False)
+        variables, = [r for r in self.table(folder + "/quest-vars.json")["quests"] if r["questId"] == 66726]
+        self.assertEqual([(s["seq"], t["id"], t["var"]) for s in variables["seqs"] for t in s.get("targets", [])],
+                         [(2, 4500856, "UI8AL"), (4, 2003347, "UI8AL"), (5, 1008277, "UI8AL"), (6, 2003046, "UI8AL")])
+        self.assertEqual((escort["territoryId"], escort["guardLevelRow"], escort["arrivalLevelRow"],
+                          escort["wardLevelRow"]), (152, 4515258, 4550125, 4516242))
+        maps = {z: self.table(f"{v.CLIENT}/npcs/{z}.json") for z in (133, 152)}
+        for step in quest["steps"]:
+            if step["seq"] >= 7:
+                continue
+            for kind, field, key in (("targetEnpc", "npcs", "enpcBaseId"), ("targetEobj", "eobjs", "eobjBaseId")):
+                for target in step[kind]:
+                    row, = [r for r in maps[target["territoryId"]][field] if r["instanceId"] == target["levelRow"]]
+                    self.assertEqual(row[key], target["enpcBaseId" if field == "npcs" else "eobjId"])
+        # Legacy layout name 2359 identifies the input row, not the runtime display name.
+        rows = self.table(v.CLIENT + "/spawns/152.json")["separate"]["legacyQuest"]
+        row, = [g for g in rows for p in g["points"] if p["instanceId"] == escort["guardLevelRow"]]
+        self.assertEqual((row["bnpcBase"]["value"], row["bnpcName"]["id"]["value"]), (2482, 2359))
+        model = self.table(v.CLIENT + "/bnpc-models.json")["bases"]["2482"]
+        self.assertEqual((model["modelChara"], model["npcEquip"]), (8, 466))
+
     def test_dawn_inputs_match_selected_route(self):
         folder = v.CLIENT + "/quests"
         tree = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
@@ -469,10 +536,10 @@ class BindingChecks(unittest.TestCase):
                     and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "_DAWN_TARGETS"]
         self.assertEqual(tuple(targets), (69410, 69411, 69412, 69413, 66725))
         self.assertEqual(v.DAWN_BASE, tuple(targets)[1:])
-        self.assertEqual(set(v.FILES) - set(v.V14_FILES),
+        self.assertEqual(set(v.V15_FILES) - set(v.V14_FILES),
                          {f"{folder}/trial/69410.json", f"{folder}/trial/scenes/69410.json",
                           *(f"{folder}/scenes/{qid}.json" for qid in targets)})
-        self.assertEqual(set(v.ABSENT) - set(v.V14_ABSENT),
+        self.assertEqual(set(v.V15_ABSENT) - set(v.V14_ABSENT),
                          {f"{folder}/trial/{prefix}{qid}.json" for qid in v.DAWN_BASE for prefix in ("", "scenes/")})
         self.assertNotIn(f"{folder}/e27-gap-cap-3/69410.json", v.FILES)
         base = self.table(folder + "/playable.json")["quests"]
@@ -785,11 +852,14 @@ class BindingChecks(unittest.TestCase):
     def test_chapter_selections(self):
         # Check both sets without executing a selector or changing the environment.
         profile = ast.parse(self.read(f"{v.FRONT}/content_profiles.py"))
-        names = {n.targets[0].id: ast.literal_eval(n.value) for n in profile.body
-                 if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
-                 and n.targets[0].id in ("CONTENT", "CHAPTER_PROFILES")}
-        self.assertEqual(names["CONTENT"], "OF_CONTENT_PROFILE")
-        self.assertEqual(names["CHAPTER_PROFILES"], ("chapters", "chapters-scenes"))
+        values = {n.targets[0].id: n.value for n in profile.body
+                  if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
+        self.assertEqual(ast.literal_eval(values["CONTENT"]), "OF_CONTENT_PROFILE")
+        self.assertEqual(ast.literal_eval(values["_BATCH_PROFILE"]), "chapters-batch")
+        self.assertEqual(ast.literal_eval(values["_BATCH_SWITCH"]), "OF_MSQ_BATCH")
+        names = tuple(ast.literal_eval(values[e.id] if isinstance(e, ast.Name) else e)
+                      for e in values["CHAPTER_PROFILES"].elts)
+        self.assertEqual(names, ("chapters", "chapters-scenes", "chapters-batch"))
         self.assertIn(b"OF_CONTENT_PROFILE", self.read(f"{v.FRONT}/content_profile.ps1"))
         select, = [n for n in profile.body if isinstance(n, ast.FunctionDef) and n.name == "_chapters"]
         self.assertIn("chapters-scenes", {n.value for n in ast.walk(select) if isinstance(n, ast.Constant)})
@@ -809,8 +879,8 @@ class BindingChecks(unittest.TestCase):
         self.assertEqual(fades & overlays, {67988, 70287})
         gated = fades | overlays
         self.assertEqual(gated, {q for ids in v.ROUTE_LANES.values() for q in ids})
-        for mode, counts in zip(names["CHAPTER_PROFILES"], [(14, 0, 0), (16, 19, 65)], strict=True):
-            proof = mode == "chapters-scenes"
+        for mode, counts in zip(names, [(14, 0, 0), (16, 19, 65), (16, 19, 65)], strict=True):
+            proof = mode in ("chapters-scenes", "chapters-batch")
             older = legacy if proof else legacy.difference(v.SCENE_PROOF_IDS)
             newer = [q for q in routes if proof or q["questId"] not in gated]
             self.assertEqual((len(older), len(newer), sum(len(q["steps"]) for q in newer)), counts)
@@ -915,6 +985,174 @@ class BindingChecks(unittest.TestCase):
                                   if call["method"] == "PlayCutScene" for c in call["cutsceneIds"]], row["clipIds"])
                 self.assertEqual([s["scene"] for s in overlay["scenes"] if s["reward"]],
                                  [row["scenes"][-1]] if row["op"] == "complete" else [])
+
+    def batch_json(self, stem):
+        # The caller passes only fixed labels, never manifest-provided paths.
+        self.assertIn(stem, ("index", "2x", "3x", "4x", "5x", "6x", "7x"))
+        raw = self.read(f"{v.MSQ_BATCH}/{stem}.json")
+        self.assertLessEqual(len(raw), 2_000_000)
+        data = raw.replace(b"\r\n", b"\n")
+        self.assertFalse(data.startswith(b"\xef\xbb\xbf"))
+        self.assertNotIn(b"\r", data)
+        self.assertTrue(data.endswith(b"\n") and not data.endswith(b"\n\n"))
+        return json.loads(data.decode("utf8"), object_pairs_hook=v.unique), hashlib.sha256(data).hexdigest()
+
+    def batch_rows(self):
+        catalog, index_digest = self.batch_json("index")
+        self.assertEqual(set(catalog), {"schema", "count", "versions"})
+        self.assertEqual((catalog["schema"], catalog["count"]), (1, 724))
+        expected = (("2x", 22), ("3x", 126), ("4x", 148), ("5x", 152), ("6x", 152), ("7x", 124))
+        self.assertEqual(v.MSQ_VERSIONS, expected)
+        self.assertEqual([(r["version"], r["count"]) for r in catalog["versions"]], list(expected))
+        rows = []
+        for (stem, count), ref in zip(expected, catalog["versions"], strict=True):
+            segment, digest = self.batch_json(stem)
+            self.assertEqual(set(ref), {"version", "count", "sha256"})
+            self.assertEqual(digest, ref["sha256"], stem)
+            self.assertEqual(set(segment), {"schema", "version", "quests"})
+            self.assertEqual((segment["schema"], segment["version"], len(segment["quests"])), (1, stem, count))
+            rows.extend(segment["quests"])
+        self.assertEqual(len(rows), 724)
+        return rows, index_digest
+
+    def test_batch_runtime_and_digests(self):
+        rows, digest = self.batch_rows()
+        tree = ast.parse(self.read(f"{v.FRONT}/msq_runtime.py"))
+        values = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body
+                  if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                  and n.targets[0].id in ("INDEX_SHA256", "COUNTS", "GATES", "ESCORT")}
+        self.assertEqual(values["INDEX_SHA256"], digest)
+        self.assertEqual(tuple(values["COUNTS"].items()), v.MSQ_VERSIONS)
+        self.assertEqual(values["ESCORT"], 66726)
+        self.assertCountEqual(values["GATES"], ("OF_MSQ_BATCH", "OF_EXPANSION_TERRAIN",
+                                               "OF_SCENES_NEW", "OF_E27_EXPANSION_NPCS"))
+        escort, = [q for q in rows if q["id"] == 66726]
+        self.assertEqual([s["seq"] for s in escort["steps"]], [*range(9), 255])
+        for stage in escort["steps"]:
+            self.assertEqual((stage["op"], stage["sites"], stage["block"]), ("blocked", [], "reserved-escort"))
+
+    def test_batch_disjoint_coverage_prerequisites_and_rewards(self):
+        rows, _ = self.batch_rows()
+        chapters = self.table(f"{v.INTEGRATION}/chapters/index.json")["rows"]
+        older = {qid for _, qid in v.EXPANSION_TRIALS} | {q["questId"] for q in self.table(v.ROUTE_INDEX)["quests"]}
+        # The 22 baseline 2.x omissions, including the independently gated escort.
+        arr = {65611, 65620, 65624, 65899, 65900, 65901, 65902, 65904, 65905, 65954, 65956,
+               65957, 65958, 65959, 65960, 65962, 65963, 65965, 66726, 66897, 66992, 70127}
+        expected = [(i, r) for i, r in enumerate(chapters)
+                    if r["id"] in arr or (r["v"] >= 2 and r["id"] not in older)]
+        self.assertEqual((len(chapters), len(expected), len(chapters) - len(expected)), (1035, 724, 311))
+        self.assertEqual(len({q["id"] for q in rows}), 724)
+        self.assertEqual(sum(len(q["steps"]) for q in rows), 4066)
+        exp = self.table(v.CLIENT + "/e27-level-cap/quest-exp-1-100.json")
+        self.assertEqual(len(exp["scaledQuestXp"]), 100)
+        items = {i["id"] for i in self.table(v.CLIENT + "/items/items.json")["rows"]}
+        for q, (order, chapter) in zip(rows, expected, strict=True):
+            qid = chapter["id"]
+            self.assertEqual((q["id"], q["order"], q["level"]), (qid, order, chapter["level"]))
+            self.assertCountEqual(q["previous"], chapter["prev"], qid)
+            self.assertEqual(q["checks"], {66992: [66990, 66991], 70127: [65955]}.get(qid, []), qid)
+            self.assertEqual(q["clears"], [59, 60, 61] if qid == 65899 else [], qid)
+            seqs = [s["seq"] for s in q["steps"]]
+            self.assertEqual((seqs[0], seqs[-1], seqs), (0, 255, sorted(set(seqs))), qid)
+            pay = q["rewards"]
+            if pay["block"]:
+                self.assertEqual(q["steps"][-1]["op"], "blocked", qid)
+            else:
+                self.assertTrue(all(type(pay[k]) is int and pay[k] >= 0 for k in ("gil", "expFactor")), qid)
+                for item in pay["items"] + pay["optional"]:
+                    self.assertIn(item["id"], items, qid)
+                    self.assertIs(type(item["hq"]), bool)
+                    self.assertGreater(item["count"], 0)
+
+    def test_batch_sites_match_pinned_npc_tables(self):
+        rows, _ = self.batch_rows()
+        by_zone = {}
+        # Four non-interact stages legitimately use an event object. The
+        # 68498 report remains blocked on its unimplemented emote reward.
+        special = {(69312, 0): 2011087, (68607, 255): 2009475, (69991, 255): 2012429, (70070, 255): 2012837}
+        seen = {}
+        for q in rows:
+            for stage in q["steps"]:
+                seq, op = stage["seq"], stage["op"]
+                where = (q["id"], seq)
+                if op == "blocked":
+                    self.assertTrue(stage["block"] and not stage["sites"], where)
+                    continue
+                self.assertEqual((len(stage["sites"]), stage["block"]), (1, ""), where)
+                self.assertIn(op, ("accept",) if seq == 0 else ("complete",) if seq == 255 else ("talk", "interact"), where)
+                site, = stage["sites"]
+                expected = "eobj" if op == "interact" or where in special else "npc"
+                if where in special:
+                    seen[where] = site["actor"]
+                self.assertEqual(site["kind"], expected, where)
+                self.assertTrue(site["scenes"] and set(site["clips"]).issubset(site["scenes"]), where)
+                self.assertIs(type(site["fade"]), bool)
+                self.assertTrue(all(type(n) is int and n >= 0 for n in site["scenes"]), where)
+                self.assertTrue(all(type(site[k]) is int and site[k] > 0 for k in ("territory", "actor", "instance")), where)
+                by_zone.setdefault(site["territory"], []).append((where, site))
+        self.assertEqual(seen, special)
+        self.assertEqual(sorted(by_zone), list(v.MSQ_SITE_ZONES))
+        for zone in v.MSQ_SITE_ZONES:
+            doc = self.table(f"{v.CLIENT}/npcs/{zone}.json")
+            self.assertEqual(doc["territory"], zone)
+            points = {}
+            for kind, rows, id_name in (("npc", doc["npcs"], "enpcBaseId"), ("eobj", doc["eobjs"], "eobjBaseId")):
+                for row in rows:
+                    key = kind, row[id_name], row["instanceId"]
+                    points.setdefault(key, []).append(row["position"])
+            for where, site in by_zone[zone]:
+                key = site["kind"], site["actor"], site["instance"]
+                self.assertEqual(len(points.get(key, [])), 1, (where, zone, key))
+                self.assertEqual(len(site["position"]), 3)
+                self.assertLess(math.dist(site["position"], points[key][0]), 0.01, (where, zone, key))
+
+    def test_batch_terrain_catalog(self):
+        catalog = self.table(v.MSQ_PACKS)
+        self.assertEqual(catalog["schema"], 1)
+        rows = catalog["packs"]
+        self.assertEqual(len(rows), 43)
+        zones = {r["territoryId"] for r in rows}
+        self.assertEqual(len(zones), len(rows))
+        self.assertLessEqual(zones, set(v.MSQ_SITE_ZONES))
+        self.assertFalse(zones.intersection(r["territoryId"] for r in self.table(v.TERRAIN_PACKS)["packs"]))
+        for source, expected in (("existing", v.MSQ_TERRAIN_EXISTING), ("expansion", v.MSQ_TERRAIN_EXPANSION)):
+            self.assertEqual(sorted(r["territoryId"] for r in rows if r["cache"] == source), list(expected))
+        for row in rows:
+            self.assertRegex(row["bgName"], r"^[a-z0-9]+\Z")
+            for key in ("marker", "collision"):
+                self.assertRegex(row[key + "Sha256"], r"^[a-fA-F0-9]{64}\Z")
+                self.assertGreater(row[key + "Bytes"], 0)
+        self.assertEqual(self.host_digest(v.MSQ_PACKS),
+                         "9677c418ec2cfac33d0866a266fb195da5f24b74e8e98663c8ffee2dcb51d3e2")
+        existing = self.table(v.TERRAIN_PACKS)["packs"]
+        peers = catalog["peers"]
+        self.assertCountEqual([r["territoryId"] for r in peers], [614, 622, 628, 815, 817, 819, 963])
+        self.assertLessEqual({p["territoryId"] for p in peers}, {r["territoryId"] for r in existing})
+        pops = {r["territoryId"]: set(r["pops"]) for r in existing + rows}
+        links = {}
+        for row in rows + peers:
+            source = row["territoryId"]
+            for exit_row in row["exits"]:
+                key = source, exit_row["exit"]
+                self.assertNotIn(key, links)
+                self.assertIn(exit_row["pop"], pops[exit_row["destination"]])
+                self.assertIn(exit_row["returnPop"], pops[source])
+                links[key] = exit_row
+        self.assertEqual(len(links), 24)
+        for (source, gate), step in links.items():
+            back = links[step["destination"], step["symmetricExit"]]
+            self.assertEqual((back["destination"], back["symmetricExit"], back["pop"], back["returnPop"]),
+                             (source, gate, step["returnPop"], step["pop"]))
+        # The packs record tested offer locations only. They do not attest
+        # every intermediate interaction, and acceptance is still host-gated.
+        sites = {(r["territoryId"], pos) for r in rows for pos in r["sites"]}
+        quests, _ = self.batch_rows()
+        offers = [(q["id"], s["territory"], s["instance"]) for q in quests for s in q["steps"][0]["sites"]
+                  if s["territory"] in zones]
+        self.assertEqual((len(offers), len(sites)), (322, 309))
+        self.assertEqual([(qid, z, i) for qid, z, i in offers if (z, i) not in sites], [(68023, 613, 6830086)])
+        self.assertLessEqual(sites, {(z, i) for _, z, i in offers})
+        self.assertFalse(any(p.startswith(("work/codex/cache/", "state/")) for p in v.FILES))
 
     def test_terrain_manifest(self):
         # Geometry is kept outside this profile. Check declared identities,
@@ -1692,7 +1930,7 @@ class Upgrade(unittest.TestCase):
 
     def test_old_profiles_reject_live_override_without_reading_files(self):
         with patch.object(v, "file_hash", side_effect=AssertionError):
-            for profile in v.PROFILES[2:]:
+            for profile in v.PROFILES[3:]:
                 with self.subTest(profile=profile):
                     code, data, err = cli(["--profile", profile, "--index"])
                     self.assertEqual((code, data), (1, ""))
@@ -1757,18 +1995,18 @@ class DawnUpgrade(unittest.TestCase):
             return v.snapshot(self.OLD, v.V14)
 
     def test_exact_dawn_scope_and_ancestry(self):
-        self.assertLess(v.V14_FILES.items(), v.FILES.items())
-        self.assertLess(set(v.V14_ABSENT), set(v.ABSENT))
-        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+        self.assertLess(v.V14_FILES.items(), v.V15_FILES.items())
+        self.assertLess(set(v.V14_ABSENT), set(v.V15_ABSENT))
+        self.assertEqual(v.token(dict(profile=v.V15, files=v.V15_FILES, absent=v.V15_ABSENT)),
                          "321949618622b9900d2497bee0ab3276863dfd3e87494dae95fb243db7fef9f1")
         self.assertEqual(v.V14_MIGRATION_FRONT, (*v.MIGRATION_FRONT, v.FRONT + "/duty_finder.py"))
         self.assertEqual(v.V14_MIGRATION_DATA, ("data/jobs/arcanist-starter.json",
                                               "data/original-client/bnpc-models-trials.json"))
         previous = self.expected()
         pin = v.token(previous)
-        with fixture_tree(v.PROFILE, self.new):
+        with fixture_tree(v.V15, self.new):
             candidate = v.upgrade_from_v14(self.OLD, pin, RELEASE, self.front, self.old)
-            self.assertEqual(candidate, v.snapshot(RELEASE))
+            self.assertEqual(candidate, v.snapshot(RELEASE, v.V15))
             self.assertEqual({n for n, r in previous["files"].items() if r != candidate["files"][n]},
                              set(self.old) | set(self.front))
             self.assertNotEqual(v.token(v.snapshot(self.OLD, v.V14)), pin)
@@ -1778,10 +2016,10 @@ class DawnUpgrade(unittest.TestCase):
 
     def test_unchanged_data_outside_the_two_tables_is_required(self):
         pin = v.token(self.expected())
-        with fixture_tree(v.PROFILE, {**self.new, v.CLIENT + "/bnpc-models.json": b"changed unrelated file"}):
+        with fixture_tree(v.V15, {**self.new, v.CLIENT + "/bnpc-models.json": b"changed unrelated file"}):
             with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
                 v.upgrade_from_v14(self.OLD, pin, RELEASE, self.front, self.old)
-        with fixture_tree(v.PROFILE, self.new):
+        with fixture_tree(v.V15, self.new):
             for helpers, tables, digest in (({}, self.old, pin), (self.front, self.old, "a" * 64),
                                            (self.front, {**self.old, v.TRIAL_MODELS: b"forged"}, pin)):
                 with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
@@ -1812,11 +2050,80 @@ class DawnUpgrade(unittest.TestCase):
         )
         for name, raw in changes:
             record = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
-            with self.subTest(path=name), fixture_tree(v.PROFILE, {name: raw}):
+            with self.subTest(path=name), fixture_tree(v.V15, {name: raw}):
                 with self.assertRaisesRegex(v.CheckError, "Unexpected table delta"):
                     v._check_table_delta(name, self.old[name], record)
-        with fixture_tree(v.PROFILE, self.new), self.assertRaisesRegex(v.CheckError, "Changed table during upgrade"):
+        with fixture_tree(v.V15, self.new), self.assertRaisesRegex(v.CheckError, "Changed table during upgrade"):
             v._check_table_delta(v.TRIAL_MODELS, self.old[v.TRIAL_MODELS], dict(bytes=len(models), sha256="a" * 64))
+
+
+class EscortUpgrade(unittest.TestCase):
+    OLD = "v2-ffeeddccbbaa0099"
+
+    def setUp(self):
+        self.front = {p: b"original:" + p.encode("ascii") for p in v.V15_MIGRATION_FRONT}
+
+    def baseline(self):
+        with fixture_tree(v.V15, self.front):
+            old = v.snapshot(self.OLD, v.V15)
+            with self.assertRaisesRegex(v.CheckError, "Missing input"):
+                v.snapshot(RELEASE)
+        return old
+
+    def test_escort_and_batch_inputs_are_fixed(self):
+        self.assertLess(v.V15_FILES.items(), v.FILES.items())
+        self.assertEqual(v.V15_ABSENT, v.ABSENT)
+        extra = {f"{v.CLIENT}/quests/{stem}/66726.json" for stem in ("trial", "trial/scenes", "scenes")}
+        batch = {f"{v.MSQ_BATCH}/{stem}.json" for stem in ("index", "2x", "3x", "4x", "5x", "6x", "7x")}
+        sites = {f"{v.CLIENT}/npcs/{zone}.json" for zone in v.MSQ_SITE_ZONES}
+        self.assertEqual(v.FILES.keys() - v.V15_FILES.keys(),
+                         extra | batch | (sites - v.V15_FILES.keys()) | {v.MSQ_PACKS, v.FRONT + "/msq_runtime.py"})
+        self.assertEqual({n for n, g in v.FILES.items() if g == "msq-batch"}, batch)
+        self.assertEqual({n for n, g in v.FILES.items() if g == "msq-npcs"}, sites - v.V15_FILES.keys())
+        self.assertEqual({name for name, group in v.FILES.items() if group == "escort"}, extra)
+        self.assertEqual(v.token(dict(profile=v.PROFILE, files=v.FILES, absent=v.ABSENT)),
+                         "619d63ee3240199e6930a6435d85bde6a11d11330a69bc2f701328cc99cef91b")
+        helpers = {v.FRONT + "/" + name for name in ("content_profile.ps1", "content_profiles.py",
+                   "bridge_front.py", "event_flow.py", "quest_trial.py", "range_flow.py", "station_flow.py")}
+        self.assertEqual(len(v.V15_MIGRATION_FRONT), 7)
+        self.assertEqual(set(v.V15_MIGRATION_FRONT), helpers)
+        old = self.baseline()
+        with fixture_tree(v.PROFILE):
+            now = v.upgrade_from_v15(self.OLD, v.token(old), RELEASE, self.front)
+            self.assertEqual(now, v.snapshot(RELEASE))
+            self.assertEqual({p for p, r in old["files"].items() if r != now["files"][p]}, helpers)
+            with self.assertRaises(v.CheckError):
+                v.read_reference(io.BytesIO(v.encoded(old).encode()), self.OLD, v.token(old))
+            self.assertEqual(v.read_reference(io.BytesIO(v.encoded(old).encode()), self.OLD, v.token(old), v.V15), old)
+
+    def test_no_tables_or_unlisted_helpers_can_be_substituted(self):
+        excluded = [v.SCH_STARTER, v.TRIAL_MODELS, f"{v.CLIENT}/bnpc-models.json",
+                    f"{v.CLIENT}/quests/scenes/66726.json", "Play-Original.ps1", f"{v.FRONT}/duty_finder.py",
+                    f"{v.FRONT}/qb_prompt.py", f"{v.FRONT}/msq_runtime.py", f"{v.MSQ_BATCH}/index.json",
+                    f"{v.FRONT}/../event_flow.py"]
+        invalid = [{name: b"original"} for name in excluded]
+        invalid.extend([None, [], {v.MIGRATION_STARTUP: "script.ps1"}, {v.MIGRATION_STARTUP: b""}])
+        with patch.object(v, "snapshot", side_effect=AssertionError):
+            for helpers in invalid:
+                with self.subTest(helpers=helpers), self.assertRaises(v.CheckError):
+                    v.upgrade_from_v15(self.OLD, "a" * 64, RELEASE, helpers)
+            with self.assertRaisesRegex(v.CheckError, "distinct release"):
+                v.upgrade_from_v15(RELEASE, "a" * 64, RELEASE, self.front)
+            with patch.dict(v.V15_FILES, {v.MIGRATION_STARTUP: "bridge"}), self.assertRaises(v.CheckError):
+                v.upgrade_from_v15(self.OLD, "a" * 64, RELEASE, self.front)
+            with patch.object(v, "FILE_LIMIT", 5), self.assertRaises(v.CheckError):
+                v.upgrade_from_v15(self.OLD, "a" * 64, RELEASE, self.front)
+
+    def test_v15_shared_tables_and_original_digest_remain_mandatory(self):
+        pin = v.token(self.baseline())
+        for name in (v.TRIAL_MODELS, v.SCH_STARTER, f"{v.CLIENT}/bnpc-models.json"):
+            with self.subTest(name=name), fixture_tree(v.PROFILE, {name: b"unexpected change"}):
+                with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                    v.upgrade_from_v15(self.OLD, pin, RELEASE, self.front)
+        with fixture_tree(v.PROFILE):
+            for expected, supplied in (("d" * 64, self.front), (pin, {}), (pin, {**self.front, v.MIGRATION_STARTUP: b"x"})):
+                with self.assertRaisesRegex(v.CheckError, "Previous dependency digest mismatch"):
+                    v.upgrade_from_v15(self.OLD, expected, RELEASE, supplied)
 
 
 class Index(unittest.TestCase):

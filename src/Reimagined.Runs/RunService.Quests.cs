@@ -528,7 +528,10 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("accept", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("accept", questId, "batch-site-required");
         var log = LogOf(career);
+        if (questId==66726 && !q.OfflineMoogle && !MoogleRouteReady)
+            return Refuse("accept",questId,"moogle-unavailable");
         if (q.IssuerNpc != npc) return Refuse("accept", questId, "wrong-npc");
         if (ArtisanQuestBlock(career, q) is { } artisanReason) return Refuse("accept", questId, artisanReason);
         if (IsGuildJoin(q)) return Refuse("accept", questId, "guild-join-completes-directly");
@@ -628,6 +631,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("talk", questId, "batch-site-required");
         if (expectedSeq.HasValue && LogOf(career).Active.GetValueOrDefault(questId)?.Seq!=expectedSeq)
             return Refuse("talk",questId,"stale-talk");
         if (questId==70057 && LogOf(career).Active.GetValueOrDefault(questId) is {Seq:2} archon &&
@@ -748,6 +752,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("interact", questId, "batch-site-required");
         if(stationField!=null && questId==65939)return Refuse("interact",questId,"station-proof-required");
         if (q.Id==66002 && q.IsTrial && (!SeverinTrialReady(q) ||
             (LogOf(career).Active.GetValueOrDefault(questId)?.Seq,eobj,instance,action,eventItem)!=(4,2001279,3929264,0,0)))
@@ -772,6 +777,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("event-enemy-kill", questId, "batch-site-required");
         var (ok, reason, entry) = rules.EventEnemyKilled(LogOf(career), q, levelRow, bnpcNameId);
         return ok ? new QuestOutcome("event-enemy-kill", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("event-enemy-kill", questId, reason ?? "refused");
     });
@@ -791,6 +797,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("emote", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("emote", questId, "batch-site-required");
         // 66540 seq 1: EQUIP_CHECK_HEAD and EQUIP_CHECK_BODY apply at the moment of the salute.
         if (((questId == 66540 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1) ||
              (questId == 66057 && q.IsTrial && LogOf(career).Active.GetValueOrDefault(questId)?.Seq is 2 or 3)) &&
@@ -965,6 +972,7 @@ public sealed partial class RunService
         var career = Own(state, operation);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("battle-result", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("battle-result", questId, "batch-site-required");
         if (questId is 65950 or 66080 or 66196 or 65879 or 66216 or 66217 or 66218 or 66260 or 66318 or 69398 && q.IsTrial) return Refuse("battle-result",questId,"instance-result-required");
         var (ok, reason, entry) = rules.BattleResult(LogOf(career), q, questBattleId, won);
         return ok ? new QuestOutcome("battle-result", questId, true, null, entry, false, false, null, [], entry!.Slot)
@@ -1062,6 +1070,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("hand-over", questId, "unknown-quest");
+        if (q.BatchRoute) return Refuse("hand-over", questId, "batch-site-required");
         if(stationField!=null && questId==65939)return Refuse("hand-over",questId,"station-proof-required");
         if (q.Id==66002 && q.IsTrial)
         {
@@ -1109,7 +1118,9 @@ public sealed partial class RunService
             : Refuse("complete",65624,"invalid-marshal-report");
 
     private QuestOutcome QuestCompleteCore(Operation operation,int questId,int npc,int choice,bool scholarReport,bool marshalReport=false,
-        IReadOnlyList<ArtisanSelection>? artisanItems = null,QuestRules.EventItemReceipt? parcel=null) => store.Mutate(operation,
+        IReadOnlyList<ArtisanSelection>? artisanItems = null,QuestRules.EventItemReceipt? parcel=null,
+        MsqBatchRoute? batch=null) => store.Mutate(operation,
+        batch != null ? (object)new { kind = "batch-complete", operation.CharacterId, questId, npc, choice } :
         parcel != null ? (object)new { kind = "expansion-parcel", operation.CharacterId, questId, npc, choice, parcel } :
         artisanItems != null ? (object)new { kind = "artisan-hand-in", operation.CharacterId, questId, npc, choice, artisanItems } :
         new { kind = marshalReport ? "marshal-report" : scholarReport ? "scholar-report" : "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
@@ -1119,6 +1130,17 @@ public sealed partial class RunService
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
         var log = LogOf(career);
+        if (q.BatchRoute || batch != null)
+        {
+            if (batch == null || !q.BatchRoute || !ReferenceEquals(q,batch.Definition) ||
+                batch.Steps[^1] is not { Seq:255, Op:"complete", Block:"", Sites.Count:1 })
+                return Refuse("complete",questId,"batch-site-required");
+            if (BatchProgressBlock(career, q, 255) is { } reportBlock)
+                return Refuse("complete",questId,reportBlock);
+            int options = q.Rewards.OptionalItems.Count;
+            if (options == 0 ? choice != -1 : choice < 0 || choice >= options)
+                return Refuse("complete",questId,"bad-reward-choice");
+        }
         if (q.Id==ExpansionField.Supply && parcel is not { Seq:255, Item:2001572, Quantity:3 })
             return Refuse("complete",questId,"expansion-parcel-required");
         if (q.Id==65624 && !marshalReport) return Refuse("complete",65624,"marshal-scene-required");
@@ -1162,7 +1184,11 @@ public sealed partial class RunService
                 if (q.IsTrial && q.Id is 67117 or 67118 &&
                     (itemRules.Items.Find(it.ItemId) is not {} gear || (it.Hq && !gear.CanHq)))
                     return Refuse("complete", questId, "hw-reward-unavailable");
-                if (itemRules.Items.Find(it.ItemId) is null) { notes.Add($"reward item {it.ItemId} is not in items.json: skipped"); continue; }
+                if (itemRules.Items.Find(it.ItemId) is null)
+                {
+                    if (q.BatchRoute) return Refuse("complete",questId,"batch-reward-unavailable");
+                    notes.Add($"reward item {it.ItemId} is not in items.json: skipped"); continue;
+                }
                 var r = itemRules.Add(inv, it.ItemId, it.Count, it.Hq);
                 if (!r.Accepted) return Refuse("complete", questId, "reward-" + r.Reason);
                 if (artisanItems != null && !TryStampArtisanReward(questId, it.ItemId, inv, r))
@@ -1250,6 +1276,8 @@ public sealed partial class RunService
     {
         var career = Own(state, operation);
         var log = LogOf(career);
+        if (questIds.Contains(66726) && (questRules?.Catalog.Find(66726) is {OfflineMoogle:false} ||
+            log.Active.GetValueOrDefault(66726)?.MoogleRoute==true)) return Snap(career);
         foreach (var id in questIds) { log.Completed.Add(id); log.Active.Remove(id); }
         return Snap(career);
     });

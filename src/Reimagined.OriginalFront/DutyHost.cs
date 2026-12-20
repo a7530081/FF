@@ -22,7 +22,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     internal Func<DutyDef, string?>? EquipmentRefusal { get; set; }
     internal Func<DutyDef, int>? EquipmentSyncLimit { get; set; }
     public const string FieldRefusal = "duty-field-unavailable";
-    public bool CanEnterField(DutyDef duty) => duty.Cfc==77
+    public bool CanEnterField(DutyDef duty) => duty.Cfc==66 && QuestRules.MoogleEnabled ? false : duty.Cfc==77
         ? (duty.ThunderObservation!=null ^ duty.ThunderCombat!=null) &&
           EquipmentRefusal!=null && FieldAvailable?.Invoke(duty)==true
         : FieldAvailable?.Invoke(duty) ?? true;

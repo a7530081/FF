@@ -51,7 +51,7 @@ public sealed partial class QuestCatalog
                 if (q.Step(3) is not {TargetNpcs:[1008276]} || q.Step(4) is not {} step ||
                     !step.TargetEobjPlacements.Contains((2003347,4550125)))
                     throw new InvalidDataException("Escort binding changed");
-                q=q with {Steps=q.Steps.Select(s=>s.Seq switch {
+                q=q with {OfflineMoogle=true,Steps=q.Steps.Select(s=>s.Seq switch {
                     3=>s with {Type="talk",Kills=[]}, 4=>s with {Type="escort",Kills=[]}, _=>s
                 }).ToList()};
             }

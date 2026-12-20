@@ -1,3 +1,9 @@
+## 2026-12-20 第三批主機進度
+
+[本批入口](integration/host-msq.md)採單任務驗收及隔離角色定位。通用 723 筆載入、722 筆實際接取、284 筆推進中段、22 筆交件領獎且拒絕重領。66726 專用路線推進至第 7 段，未通過副本 66。優先補 2.x 與 3.x 的任務條件和戰鬥，沿用已驗收的前置。
+
+[版本統計](integration/msq-host/RESULTS.md) · [交接加速驗收](integration/msq-delta/README.md) · [主機更新效能](integration/host-tick/README.md) · [實機觀察](takeover3/live-batch-next.md)
+
 ## 2026-12-20 第二批主機進度
 
 **[目前封裝](integration/host-dawn.md) `v2-03f1496dca856630` 已把三城選用路線接續到 66725。** 使用同一位測試角色跑完 70057 至 66725，含三個副本和兩場任務戰鬥。驗收會代送定位、場景和部分前置，實際用戶端仍待核對。

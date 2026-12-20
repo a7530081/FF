@@ -6,13 +6,17 @@ using Reimagined.Server;
 
 var root = args[0];
 var session = args[1];
+bool batch = args.Length==3 && args[2] is "--msq" or "--review";
+var oldBatch = Environment.GetEnvironmentVariable("OF_MSQ_BATCH");
 const string cache = "work/codex/cache/territories";
 var inputs = Path.Combine(session,"inputs.json");
 var original=Environment.GetEnvironmentVariable("OF_EXPANSION_TERRAIN");
 try
 {
     Environment.SetEnvironmentVariable("OF_EXPANSION_TERRAIN",null);
+    Environment.SetEnvironmentVariable("OF_MSQ_BATCH",null);
     Probe();
+    if (batch) return 0;
     Verify();
     VerifyRuntime();
     return 0;
@@ -22,7 +26,11 @@ catch (Exception error)
     Console.Error.WriteLine($"Terrain check refused: {error.GetType().Name} {error.Message}");
     return 1;
 }
-finally { Environment.SetEnvironmentVariable("OF_EXPANSION_TERRAIN",original); }
+finally
+{
+    Environment.SetEnvironmentVariable("OF_EXPANSION_TERRAIN",original);
+    Environment.SetEnvironmentVariable("OF_MSQ_BATCH",oldBatch);
+}
 
 void Probe()
 {
@@ -39,6 +47,11 @@ void Probe()
     }
     var options = new JsonSerializerOptions { WriteIndented = true };
     File.WriteAllText(Path.Combine(session,"locations.json"), JsonSerializer.Serialize(locations, options));
+    if (batch)
+    {
+        MsqChecks.Complete(root,session,rows,args[2]=="--review");
+        return;
+    }
     var approved = rows.Where(r => (string?)r!["kind"]=="instance"
         ? r["sites"]!.AsArray().Count==1 : r["pops"]!.AsArray().Count>0).ToArray();
     Console.WriteLine($"Eligible {approved.Length}/{rows.Count} packs, {approved.Sum(r=>r!["exits"]!.AsArray().Count)} directed exits");
@@ -49,7 +62,8 @@ void Probe()
         var id=(int)row["territoryId"]!;
         var bg=(string)row["bgName"]!;
         var kind=(string)row["kind"]!;
-        var basePath = Path.Combine(root,cache,bg);
+        var basePath = batch ? Path.Combine(root,(string)row["folder"]!) : Path.Combine(root,cache,bg);
+        if (batch) row.Remove("folder");
         var collision=TerritoryCollision.Load(Path.Combine(basePath,"collision/collision.rcol"), bg);
         var map=TerritoryCatalog.ReadMap(id,null,Path.Combine(basePath,"scene/markers.json"),collision);
         if (map.BgName!=bg || map.BgPath!=(string)row["bgPath"]!) throw new InvalidDataException(bg);
@@ -100,7 +114,7 @@ void Probe()
         {
             var xyz=site["xyz"]!.AsArray().Select(x=>(float)x!).ToArray();
             var p=new Vector3(xyz[0],xyz[1],xyz[2]);
-            var feet=FieldTerritory.Stand(collision,p);
+            var feet=batch ? MsqChecks.Near(collision,p,Safe) : FieldTerritory.Stand(collision,p);
             var good=(bool)site["match"]! && feet is {} at && Safe(at) &&
                 Vector3.Distance(p,at) <= (kind=="instance" ? 2 : 4);
             if (good) chosen.Add((int)site["id"]!);

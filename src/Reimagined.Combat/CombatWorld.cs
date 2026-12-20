@@ -95,6 +95,7 @@ public sealed partial class CombatWorld
         var actor = RequireActor(actorId);
         CancelCast(actor, "actor-removed");
         actors.Remove(actorId);
+        if (ReferenceEquals(actor, fieldEscort)) fieldEscort = null;
         foreach (var enemy in enemies.Values)
         {
             enemy.Dots.Remove(actorId);
@@ -437,7 +438,7 @@ public sealed partial class CombatWorld
     {
         var input = actor.MoveInput;
         if (input.X == 0 && input.Z == 0) return;
-        var speed = OnFootSpeed * MovementMultiplier(actor);
+        var speed = (ReferenceEquals(actor, fieldEscort) ? EscortSpeed : OnFootSpeed) * MovementMultiplier(actor);
         if (speed == 0) return;
         if (!TryStep(actor.Position, input.X * speed / TicksPerSecond, input.Z * speed / TicksPerSecond, out var next, out var dropped))
         {

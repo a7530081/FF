@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>HostTick</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="Driver.cs" />
+    <Compile Include="$(Fixture)/Check.cs" />
+    <Compile Include="$(Fixture)/Combat.cs" />
+    <Compile Include="../archon-live-host/Recovery.cs" />
+    <Compile Include="../archon-live-host/Toggle.cs" />
+    <Reference Include="Reimagined.OriginalFront"><HintPath>$(HostPackage)/Reimagined.OriginalFront.dll</HintPath></Reference>
+    <Reference Include="Reimagined.Server"><HintPath>$(HostPackage)/Reimagined.Server.dll</HintPath></Reference>
+    <Reference Include="Reimagined.Combat"><HintPath>$(HostPackage)/Reimagined.Combat.dll</HintPath></Reference>
+    <Reference Include="Reimagined.Geometry"><HintPath>$(HostPackage)/Reimagined.Geometry.dll</HintPath></Reference>
+    <Reference Include="Reimagined.Runs"><HintPath>$(HostPackage)/Reimagined.Runs.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

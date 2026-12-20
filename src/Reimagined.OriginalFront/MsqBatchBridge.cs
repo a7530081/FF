@@ -1,0 +1,67 @@
+using System.Numerics;
+using System.Text.Json.Nodes;
+using Reimagined.Runs;
+
+namespace Reimagined.OriginalFront;
+
+/// <summary>The interaction identifies a precompiled site. Only the host supplies
+/// the character, location, equipment, quest journal and cleared duties.</summary>
+internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> served, Func<(int Zone, Vector3? Feet)> locate)
+{
+    private readonly HashSet<int> protectedIds = catalog.Routes.Values
+        .SelectMany(r => r.Definition.Previous.Append(r.Definition.Id).Concat(r.Checks))
+        .Concat([66726,66236,66237,66238,66031,68784,68808,68814,69164]).ToHashSet();
+    public bool Contains(int id) => catalog.Routes.ContainsKey(id);
+    public bool Protects(int id) => protectedIds.Contains(id);
+
+    internal object Report()
+    {
+        var offers = catalog.Routes.Values.Where(r => r.Steps[0] is { Op:"accept", Block:"", Sites.Count:1 })
+            .ToDictionary(r => r.Definition.Id, r => r.Steps[0].Sites[0].Territory);
+        var slots = offers.Where(kv => served(kv.Value)).Select(kv => kv.Key).Order().ToArray();
+        return new { loaded = catalog.Routes.Count, served = slots.Length, slots,
+            missingTerrain = offers.Keys.Except(slots).Order().ToArray(), held = new[] { 66726 } };
+    }
+
+    public QuestOutcome Dispatch(RunService runs, Func<string,Operation> op, int id, string action, JsonObject m)
+    {
+        QuestOutcome No(string reason) => new(action,id,false,reason,null,false,false,null,[]);
+        if (action == "abandon") return runs.QuestAbandon(op("quest-abandon"),id);
+        if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route)) return No("batch-disabled");
+        if (m["ctx"] == null || m["type"]?.ToString() != "quest-op" ||
+            m.Any(p => p.Key is not ("type" or "ctx" or "op" or "questId" or "seq" or "npc" or "eobj" or
+                "instance" or "scene" or "scenes" or "result" or "cutsceneDone" or "choice")))
+            return No("batch-invalid-frame");
+        if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
+        var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
+        if (step is not { Block:"", Sites.Count:1 } || step.Op != action) return No("batch-stage-blocked");
+        var site = step.Sites[0];
+        if (Number(m["instance"]) != site.Instance ||
+            (site.Kind == "npc" ? Number(m["npc"]) != site.Actor || m.ContainsKey("eobj")
+                               : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
+            return No("batch-wrong-target");
+        if (Number(m["scene"]) != site.Scenes[^1] || !Sequence(m["scenes"],site.Scenes) ||
+            (site.Clips.Length == 0 ? m.ContainsKey("cutsceneDone") : !Sequence(m["cutsceneDone"],site.Clips)))
+            return No("batch-scene-incomplete");
+        int choice = -1;
+        if (action == "complete")
+        {
+            if (Number(m["choice"]) is not int pick) return No("bad-reward-choice");
+            choice = pick;
+        }
+        else if (m.ContainsKey("choice")) return No("batch-invalid-frame");
+        var (zone,feet) = locate();
+        if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
+            !(Vector3.DistanceSquared(site.Position,here) <= 36f)) return No("batch-wrong-site");
+        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice);
+    }
+
+    private static int? Number(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out int i) ? i : null;
+
+    private static bool Sequence(JsonNode? n, int[] expected)
+    {
+        if (n is not JsonArray a || a.Count != expected.Length) return false;
+        for (int i=0; i<expected.Length; ++i) if (Number(a[i]) != expected[i]) return false;
+        return true;
+    }
+}

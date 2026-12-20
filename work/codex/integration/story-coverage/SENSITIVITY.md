@@ -6,7 +6,24 @@ for the slower independent comparison. Run `python -B test_sensitivity.py`
 for synthetic regression cases. The sensitivity run already checks the
 snapshots. Use it without `--check` or `--write`.
 
-## Current ARR trial sources
+## Current batch and dedicated escort
+
+Run `python -I -S -B -X utf8 scan.py --batch-only --check` to reuse the
+pinned legacy checks and verify the three new escort profiles, batch
+projection and stop conditions. The dedicated 66726 route stops before
+CFC 66. The batch keeps its reserved row closed. Of 723 other rows, 544
+have a report action and 22 have actions for every stage through report.
+This leaves no missing source IDs for the old single-addition analysis.
+Only the ID graph can reach 1,035. Removing the known partial routes
+before propagating dependencies gives an optimistic upper bound of 224.
+
+Use `scan.py --host-summary msq-host-<32 lowercase hex digits>` with a
+complete packaged host run for the same profile and manifest. The tool
+checks individual stages, payout and rejection evidence against the
+isolated host summary and release manifest. It refuses partial runs.
+The command prints a separate result and never edits either snapshot.
+
+## Historical baseline before the batch
 
 The current inventory includes 70057 and 69421 alongside the 19 compiled
 routes. Of the same 1,035 rows, 311 have a source and 224 meet the merged

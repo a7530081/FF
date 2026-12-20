@@ -53,6 +53,37 @@ public sealed partial class TerritoryCatalog
         KeyNotFoundException or InvalidOperationException or FormatException or UnauthorizedAccessException or
         OverflowException or ArgumentException or IndexOutOfRangeException;
 
+    internal const string MsqIndex = "work/codex/integration/terrain-runtime/msq-packs.json";
+    private const string MsqHash = "9677c418ec2cfac33d0866a266fb195da5f24b74e8e98663c8ffee2dcb51d3e2";
+
+    // Keep the additional maps separate from the 27 previously approved packs.
+    // If this optional index is missing or altered those packs still work.
+    private (JsonElement[] Rows,Dictionary<int,JsonElement> Peers) ReadMsqIndex()
+    {
+        if (Environment.GetEnvironmentVariable("OF_MSQ_BATCH")!="1") return ([],[]);
+        try
+        {
+            var index=CheckedLocalPath(ProjectRoot,MsqIndex);
+            if (new FileInfo(index).Length is <=0 or > 256*1024) throw new InvalidDataException();
+            var text=File.ReadAllText(index,Encoding.UTF8).Replace("\r\n","\n",StringComparison.Ordinal);
+            var hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+            if (!hash.Equals(MsqHash,StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
+            using var parsed=JsonDocument.Parse(text);
+            var doc=parsed.RootElement;
+            if (doc.GetProperty("schema").GetInt32()!=1) throw new InvalidDataException();
+            var extra=doc.GetProperty("packs").EnumerateArray().Select(r=>r.Clone()).ToArray();
+            if (extra.Length!=43 || extra.Any(r=>r.TryGetProperty("cfc",out _))) throw new InvalidDataException();
+            var peers=doc.GetProperty("peers").EnumerateArray().ToDictionary(
+                r=>r.GetProperty("territoryId").GetInt32(), r=>r.GetProperty("exits").Clone());
+            return (extra,peers);
+        }
+        catch (Exception error) when (InvalidPack(error))
+        {
+            Issues.Add($"MSQ terrain index refused ({error.GetType().Name})");
+            return ([],[]);
+        }
+    }
+
     private void LoadExpansionMaps()
     {
         if (Environment.GetEnvironmentVariable("OF_EXPANSION_TERRAIN")!="1") return;
@@ -68,7 +99,8 @@ public sealed partial class TerritoryCatalog
             if (parsed.RootElement.GetProperty("schema").GetInt32()!=1) throw new InvalidDataException();
 
             var accepted=new Dictionary<int,TerritoryMap>();
-            foreach (var row in rows.EnumerateArray())
+            var (msq,peers)=ReadMsqIndex();
+            foreach (var row in rows.EnumerateArray().Concat(msq))
             {
                 var id=row.GetProperty("territoryId").GetInt32();
                 var bg=row.GetProperty("bgName").GetString()!;
@@ -80,7 +112,7 @@ public sealed partial class TerritoryCatalog
                 expansionNames.Add(id,bg);
                 try
                 {
-                    var (map,source)=LoadExpansionMap(row,id,bg);
+                    var (map,source)=LoadExpansionMap(row,id,bg,peers.GetValueOrDefault(id));
                     if (map.Kind=="instance") instanceCandidates.Add(id,(map,source));
                     else
                     {
@@ -118,9 +150,17 @@ public sealed partial class TerritoryCatalog
         }
     }
 
-    private (TerritoryMap Map, Lazy<TerritoryCollision> Source) LoadExpansionMap(JsonElement row,int id,string bg)
+    private (TerritoryMap Map, Lazy<TerritoryCollision> Source) LoadExpansionMap(JsonElement row,int id,string bg,JsonElement peer)
     {
-        var dir=$"{ExpansionCache}/{bg}";
+        var root=ExpansionCache;
+        if (row.TryGetProperty("cache",out var cache))
+            root=cache.GetString() switch
+            {
+                "existing" when id is 180 or 398 or 399 or 402 or 463 or 478 => "state/conversion-cache/territories",
+                "expansion" => ExpansionCache,
+                _ => throw new InvalidDataException()
+            };
+        var dir=$"{root}/{bg}";
         var kind=row.GetProperty("kind").GetString()!;
         var name=row.GetProperty("placeName").GetString();
         var isDuty=kind=="instance";
@@ -132,14 +172,16 @@ public sealed partial class TerritoryCatalog
         var path=CheckedLocalPath(ProjectRoot,dir+"/collision/collision.rcol");
         var size=row.GetProperty("collisionBytes").GetInt64();
         var digest=row.GetProperty("collisionSha256").GetString()!;
-        using var initial=VerifiedFile(path,size,digest,256L<<20);
+        // x6f2 is the one verified pack larger than the normal limit.
+        var limit=id==1191 && bg=="x6f2" ? 295781637L : 256L<<20;
+        using var initial=VerifiedFile(path,size,digest,limit);
         // Do not retain JsonElement references after the index is disposed.
         var pack=new Lazy<TerritoryCollision>(() =>
         {
             try
             {
                 CheckedLocalPath(ProjectRoot,dir+"/collision/collision.rcol");
-                using var current=VerifiedFile(path,size,digest,256L<<20);
+                using var current=VerifiedFile(path,size,digest,limit);
                 return TerritoryCollision.Load(path,bg);
             }
             catch (UnauthorizedAccessException error)
@@ -151,7 +193,9 @@ public sealed partial class TerritoryCatalog
         if (map.BgName!=bg || map.BgPath!=row.GetProperty("bgPath").GetString()) throw new InvalidDataException();
         var pops=row.GetProperty("pops").EnumerateArray().Select(n=>n.GetInt64()).ToDictionary(k=>k,k=>map.Pops[k]);
         if (!isDuty && pops.Count==0) throw new InvalidDataException();
-        var exits=row.GetProperty("exits").EnumerateArray().Select(x=>map.Exits.Single(e=>
+        var routes=row.GetProperty("exits").EnumerateArray().AsEnumerable();
+        if (peer.ValueKind==JsonValueKind.Array) routes=routes.Concat(peer.EnumerateArray());
+        var exits=routes.Select(x=>map.Exits.Single(e=>
             !isDuty && e.InstanceId==x.GetProperty("exit").GetInt64() &&
             e.DestinationTerritoryId==x.GetProperty("destination").GetInt32() &&
             e.DestinationPopId==x.GetProperty("pop").GetInt64() &&

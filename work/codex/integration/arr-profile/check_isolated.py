@@ -39,7 +39,7 @@ def verify_helpers(session):
     helpers = [FRONT / name for name in (
         "content_profiles.py", "content_profile.ps1", "arr_profile.py", "local_services.py",
         "event_flow.py", "quest_trial.py", "station_flow.py", "scene_flow.py", "qb_prompt.py",
-        "range_flow.py", "artisan_routes.py",
+        "range_flow.py", "artisan_routes.py", "msq_runtime.py",
         "bridge_front.py", "zone_c.py", "duty_wire.py", "duty_director.py", "duty_sastasha.py",
         "duty_finder.py", "e27_loot_coffers_front.py", "event_packets.py", "flight_front.py", "travel_packets.py")]
     helpers.append(Path("work/lane-flight/flight_packets.py"))
@@ -53,7 +53,7 @@ EARLY_FLAGS = dict(OF_DUTY_HP_REFERENCE="1", OF_DUTY_HP_ESTIMATES="1", OF_MOB_SK
                    OF_FIELD_ACTION_RANGE="1", OF_DUTY_COMPANION_DODGE="1")
 EARLY = {f"{city}-{duty}-check": cfc for city in ("uldah", "limsa", "gridania")
          for duty, cfc in (("sastasha", 4), ("tamtara", 2), ("copperbell", 3))}
-LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale", "dawn")}
+LATE = {f"{city}-{step}" for city in ("uldah", "limsa", "gridania") for step in ("archon", "finale", "dawn", "escort")}
 DAWN_ROUTE = (69410, 69411, 69412, 69413, 66725)
 THUNDER = "thunder-check"
 THUNDER_PHASES = "thunder-phases-check"
@@ -192,6 +192,121 @@ def check_dawn(bf):
                  "Dawn hand-over no longer uses exactly one event item")
 
 
+def check_escort(bf, plans, docs):
+    """Replay only the route before CFC 66. No finder entry or quest credit here."""
+    qid = 66726
+    q = plans.get(qid) or {}
+    scene = docs.get(qid) or {}
+    need(q.get("trial", {}).get("stopAt") == 7 and q["requirements"]["previous"] == [66725]
+         and scene.get("questId") == qid and scene.get("interactions") and
+         all(it["sequence"] < 7 for it in scene["interactions"]) and
+         all(s.get("dutyClearCfcId") is None for s in q["steps"]) and bf.qtr.moogle_route(q),
+         "escort release exceeded step seven")
+    contract = q["trial"]["escort"]
+    need((contract["territoryId"], contract["guardLevelRow"], contract["arrivalLevelRow"],
+          contract["wardLevelRow"], contract["rangeProgress"]) == (152, 4515258, 4550125, 4516242, False),
+         "escort guard, arrival and ward evidence")
+    need([(item["hostBranch"], item["headScene"], item["completesStep"]) for item in scene["interactions"]
+          if item["sequence"] == 4] == [("arrived", 9, False), ("waiting-or-lost", 10, False), ("retry", 17, False)],
+         "escort branches must wait for host confirmation")
+    mirror = bf.evf.QuestMirror()
+    mirror.level = 50
+    need(not bf.evf._available(plans, mirror, qid), "escort offered before 66725")
+    mirror.completed.add(66725)
+    need(bf.evf._available(plans, mirror, qid), "escort blocked after 66725")
+
+    def at(seq, site):
+        flow = build_events(bf, 133 if seq < 2 else 152)
+        flow.mirror.level = 50
+        flow.mirror.completed.add(66725)
+        if seq:
+            flow.mirror.active[qid] = {"seq": seq, "slot": 0, "vars": [0] * 6}
+        if site in flow.table.by_instance:
+            position_at(flow, site)
+        else:
+            front = flow.station_front
+            front.in_world, front.zoning, front.evflow = True, False, flow
+            point, = (r for r in flow.table.doc["eobjs"] if r["instanceId"] == site)
+            front.pos = tuple(point["position"])
+        return flow
+
+    # Replay positions in memory. All messages terminate at these two lists.
+    flow = at(2, 4491855)
+    front = flow.station_front
+    requests, responses = [], []
+    front.lock = RLock()
+    front.link = SimpleNamespace(send=lambda **request: requests.append(request))
+    front._events_apply = responses.append
+    point, = [r for r in bf.rgf.RangeTable.load().by_territory[152]
+              if bf.rgf.key_of(r) == (qid, 2, 4500856)]
+    for tick, pos in enumerate(((0, 0, 0), point["centre"], point["centre"])):
+        front.pos = tuple(pos)
+        bf.rgf.on_pos(front, front.pos, tick)
+        if not tick:
+            need(not responses and not requests and not flow.open, "escort box fired outside the pier")
+    opened = flow.open.get(qid)
+    need(len(responses) == 1 and not requests and not responses[0].rules and opened and
+         opened.ctx.get("run") and opened.ctx["run"].cur == 3, "missing or repeated escort pier scene")
+
+    for seq, site, expected in ((0, 1170796, 0), (1, 4491746, 2), (3, 4491855, 8),
+                                (5, 4491865, 20), (6, 4516242, 24)):
+        flow = at(seq, site)
+        step = flow.on_talk((1 << 32) | site, qid)
+        opened = flow.open.get(qid)
+        need(not step.rules and opened and opened.waiting == "return" and opened.ctx.get("run") and
+             opened.ctx["run"].cur == expected, f"escort missing scene {expected} at stage {seq}")
+        if seq == 6:
+            first = flow.on_scene_return(qid, 24, 0, [0, 0])
+            need(not first.rules and opened.ctx["run"].cur == 25, "ward advanced before scene 25")
+            last = flow.on_scene_return(qid, 25, 0, [0, 0])
+            need([(r["op"], r["scene"], r["instance"]) for r in last.rules] ==
+                 [("interact", 25, site)], "ward did not request a single host handoff")
+
+    # Inject synthetic rule replies only after the real front requests a decision.
+    for site, action, reason, expected in (
+            (4491855, "escort-retry", "", 17), (4550125, "interact", "escort-waiting", 10),
+            (4550125, "interact", "escort-lost", 10), (4550125, "interact", "", 9)):
+        flow = at(4, site)
+        attempt = flow.on_talk((1 << 32) | site, qid)
+        opened = flow.open.get(qid)
+        need(opened and opened.waiting == "rules" and not opened.ctx.get("run") and
+             [(r["op"], r["instance"]) for r in attempt.rules] == [(action, site)],
+             "escort decided the arrival before a host reply")
+        reply = dict(type="quest-result", ctx=attempt.rules[0]["ctx"], op=action, questId=qid,
+                     accepted=not reason, reason=reason)
+        after = 5 if expected == 9 else 4
+        if not reason:
+            reply["entry"] = dict(quest=qid, slot=0, seq=after, vars=[0] * 6)
+        feedback = flow.on_rules(reply)
+        need(not feedback.rules and opened.ctx.get("run") and opened.ctx["run"].cur == expected and
+             flow.mirror.active[qid]["seq"] == after, f"incorrect escort feedback {expected}")
+        close = flow.on_scene_return(qid, expected, 0, [0, 0])
+        need(not close.rules and not flow.open, "escort feedback granted progress twice")
+
+    # One free slot is enough for both overlapping edge objects. Replays must
+    # retire the old actor, never show both, and release the slot at stage 7.
+    flow = at(3, 4491855)
+    front, actions = flow.station_front, []
+    front.next_id, front.free = 1, [1]
+    front.send = lambda action, *args, **kwargs: actions.append(action)
+    front.c = SimpleNamespace(ipc=front.send)
+    for seq, site, added in ((3, None, 0), (4, 4550125, 1), (4, 4550125, 0), (5, None, 0),
+                             (6, 4516242, 1), (6, 4516242, 0), (7, None, 0)):
+        flow.mirror.active[qid]["seq"] = seq
+        expected = {("eobj", site)} if site else set()
+        need(bf.stn.spawn_objects(front) == added and set(flow.table.entity_of) == expected and
+             len(front.free) == int(site is None), f"escort object leak at {seq}")
+    need(actions == ["ObjectSpawn", "DeleteActor", "ObjectSpawn", "DeleteActor"],
+         "escort duplicate or unretired object")
+    # These two edge objects are within two centimetres of one another.
+    # Proximity alone cannot substitute for the correct object and sequence.
+    for seq, site in ((4, 4516242), (6, 4550125), (7, 4516242), (7, 4550125)):
+        flow = at(seq, site)
+        step = flow.on_talk((1 << 32) | site, qid)
+        need(not step.rules and not flow.open and flow.mirror.active[qid]["seq"] == seq,
+             f"escort accepted wrong object {site} at stage {seq}")
+
+
 def check_plans(menu, bf, name, initial, result):
     """Follow the front's in-memory plan path. Never load a character or create a socket."""
     env = {**initial, **result}
@@ -235,7 +350,15 @@ def check_plans(menu, bf, name, initial, result):
             focus = {69421}
             steps = ((69421, 5, "instance-entry", None, None), (69421, 6, "instance-entry", None, None))
         elif name in LATE:
-            dawn = name.endswith("-dawn")
+            escort = name.endswith("-escort")
+            dawn = escort or name.endswith("-dawn")
+            if escort:
+                previous = menu.resolve({**initial, menu.SELECTOR: name.removesuffix("-escort") + "-dawn"})
+                need(result == {**previous, "OF_MOOGLE_ESCORT": "1",
+                                "OF_QUEST_TRIAL": previous["OF_QUEST_TRIAL"] + ",66726"},
+                     name + " escort must only extend the previous route")
+            else:
+                need(66726 not in ids and not env.get("OF_MOOGLE_ESCORT"), name + " premature escort")
             finale = dawn or name.endswith("-finale")
             focus = {70057}
             steps = ((70057, 3, "quest-battle", None, 5060), (70057, 4, "enter-area", None, None))
@@ -296,6 +419,8 @@ def check_plans(menu, bf, name, initial, result):
                     check_arrival(bf, "finale", 70058, seq, territory, scene)
             if dawn:
                 check_dawn(bf)
+            if escort:
+                check_escort(bf, plans, docs)
         elif name in THUNDER_CHECKS:
             check_arrival(bf, "thunder", 69421, 6, 152, 18)
         else:
@@ -303,7 +428,61 @@ def check_plans(menu, bf, name, initial, result):
         return sorted(actual)
 
 
-def catalog(folder):
+def check_batch(menu, bf, initial, result):
+    """Count installed plans. A local offer request is not host acceptance or a reward."""
+    import msq_runtime
+    need(Path(msq_runtime.__file__).resolve().parent == menu._ROOT / FRONT,
+         "MSQ dependency came from a different build")
+    previous = menu.resolve({**initial, menu.CONTENT: "chapters-scenes"})
+    need(result == {**previous, "OF_MSQ_BATCH": "1"}, "batch changed prior chapter controls")
+    request = {**initial, menu.local_services.SELECTOR: "systems"}
+    env = {**request, **menu.resolve(request), **menu.local_services.resolve(request)}
+    with patch.dict(os.environ, env, clear=True):
+        need(msq_runtime.enabled() and not env.get("OF_MOOGLE_ESCORT") and not env.get("OF_QUEST_TRIAL"),
+             "MSQ batch leaked a city or dedicated quest selection")
+        flow = build_events(bf, 398)
+        runtime = getattr(flow.plans, "msq_runtime", None)
+        routes = getattr(runtime, "routes", {})
+        source = msq_runtime.load_manifest(menu._DATA / "quests/msq-batch")
+        need(len(source) == 724 and 66726 in source and flow.plans.get(66726) is None and
+             routes.keys() == source.keys() - {66726} and len(flow.plans.quests) == 969 and
+             all(flow.plans.get(q) and routes[q] == source[q] for q in routes),
+             "wrong MSQ batch membership, placement or dedicated route")
+        # The same profile explicitly loads field 398. Use a known, level-52
+        # accept there so missing terrain elsewhere never substitutes another test.
+        qid = 67146
+        row = routes[qid]
+        first = row["steps"][0]
+        need(row["level"] == 52 and row["previous"] == [67145] and not row["clears"] and
+             first["seq"] == 0 and first["op"] == "accept" and len(first["sites"]) == 1,
+             "missing MSQ offer probe")
+        site = first["sites"][0]
+        need((site["territory"], site["actor"], site["instance"], site["scenes"]) ==
+             (398, 1011916, 5796581, [0, 1]), "MSQ offer site drift")
+        mirror = flow.mirror
+        mirror.job_id, mirror.level = 19, row["level"]
+        position_at(flow, site["instance"])
+        target = (1 << 32) | site["instance"]
+        flow.attune_position = flow.station_front.pos
+        need(not flow.on_talk(target, qid).rules and not flow.open, "MSQ offer without prerequisite")
+        mirror.completed.update(row["previous"])
+        with patch.object(flow, "attune_position", (0, 0, 0)):
+            need(not flow.on_talk(target, qid).rules and not flow.open, "MSQ offer outside interaction range")
+        start = flow.on_talk(target, qid)
+        need(not start.rules and qid in flow.open, "MSQ offer did not open or granted early")
+        for scene in site["scenes"]:
+            step = flow.on_scene_return(qid, scene, 0, [1, 0, 0] if scene == 0 else [0, 0])
+            if scene != site["scenes"][-1]:
+                need(not step.rules, "MSQ offer submitted before final scene")
+        need(len(step.rules) == 1 and all(step.rules[0].get(k) == value for k, value in
+             dict(type="quest-op", op="accept", questId=qid, seq=0, npc=site["actor"],
+                  instance=site["instance"], scene=site["scenes"][-1], scenes=site["scenes"]).items())
+             and qid not in mirror.active and qid not in mirror.completed,
+             "MSQ offer request or client-owned progression")
+        return {"ids": sorted(routes), "request": qid}
+
+
+def catalog(folder, only=None):
     sys.path.insert(0, str(folder / FRONT))
     import content_profiles as menu
     import bridge_front as bf
@@ -327,7 +506,10 @@ def catalog(folder):
     cases = {name: {menu.SELECTOR: name} for name in menu.PROFILES}
     cases.update({name: {menu.CONTENT: name} for name in menu.CHAPTER_PROFILES})
     need(len(cases) == len(menu.PROFILES) + len(menu.CHAPTER_PROFILES), "duplicate profile name")
-    need((EARLY.keys() | LATE | THUNDER_CHECKS) <= cases.keys(), "missing named service checks")
+    need((EARLY.keys() | LATE | THUNDER_CHECKS | {"chapters-batch"}) <= cases.keys(), "missing named service checks")
+    if only:
+        need(set(only) <= cases.keys(), "unknown selected profile")
+        cases = {name: cases[name] for name in only}
     observed = {}
     for name, request in cases.items():
         result = menu.resolve({**defaults, **request})
@@ -352,7 +534,9 @@ def catalog(folder):
         else:
             need(not ({"OF_CITY_FLIGHT", "OF_CITY_FLIGHT_CONFIRM"} & result.keys()), name + " leaked city desk")
         admitted = None
-        if name in EARLY or name in LATE or name in THUNDER_CHECKS:
+        if name == "chapters-batch":
+            admitted = check_batch(menu, bf, {**defaults, **request}, result)
+        elif name in EARLY or name in LATE or name in THUNDER_CHECKS:
             admitted = check_plans(menu, bf, name, {**defaults, **request}, result)
         observed[name] = hashlib.sha256(json.dumps([result, admitted], sort_keys=True).encode()).hexdigest()
     return observed
@@ -362,22 +546,26 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("session")
     parser.add_argument("--worker", choices=("project", "isolated"))
+    parser.add_argument("--only", action="append", help="Compare just a named profile (repeatable)")
     args = parser.parse_args()
     session = location(args.session)
     pin = verify_helpers(session)
     if args.worker:
-        print(json.dumps(catalog(ROOT if args.worker == "project" else session)))
+        print(json.dumps(catalog(ROOT if args.worker == "project" else session, args.only)))
         return
     results = []
     for side in ("project", "isolated"):
         cmd = [sys.executable, "-I", "-S", "-B", "-X", "utf8", str(Path(__file__).resolve()),
                args.session, "--worker", side]
+        for name in args.only or ():
+            cmd.extend(("--only", name))
         clean = {k: v for k, v in os.environ.items() if not k.upper().startswith("OF_")}
         results.append(json.loads(subprocess.check_output(cmd, cwd=ROOT, env=clean, timeout=240)))
     a, b = results
     need(a == b, "profile differences: " + ", ".join(k for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)))
     need(pin == verify_helpers(session), "session changed during verification")
-    print(f"PASS {len(a)} isolated profiles match project, default unchanged, no service started")
+    scope = "selected" if args.only else "isolated"
+    print(f"PASS {len(a)} {scope} profiles match project, default unchanged, no service started")
 
 
 if __name__ == "__main__":

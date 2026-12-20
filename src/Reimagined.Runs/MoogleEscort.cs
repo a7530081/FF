@@ -8,18 +8,24 @@ public sealed class MoogleEscort
     public enum Contact { Ignore, Lost, Waiting, ArrivalCandidate }
     private Attempt? current;
     private bool reached;
+    internal bool FieldArrival { get; private set; }
 
-    private static bool Eligible(RunService.FieldStation station, ClientQuestLog log) =>
+    private static bool Eligible(RunService.FieldStation station, ClientQuestLog log, int sequence=4) =>
         station is { Quest:66726, Territory:152, Stage:4, Attempt:>0 } &&
         !string.IsNullOrWhiteSpace(station.Owner) && !string.IsNullOrWhiteSpace(station.Character) &&
-        log.Active.TryGetValue(66726, out var q) && q.Seq==4 &&
+        log.Active.TryGetValue(66726, out var q) && q.Seq==sequence &&
         !log.Completed.Contains(66726) && q.Counters.GetValueOrDefault("UI8AL")==0;
 
     public Attempt? Begin(RunService.FieldStation station, ClientQuestLog log, int npc, int instance,
-        int guardLayout, string actor, bool confirmed)
+        int guardLayout, string actor, bool confirmed) =>
+        Begin(station,log,npc,instance,guardLayout,actor,confirmed,4);
+
+    internal Attempt? Begin(RunService.FieldStation station,ClientQuestLog log,int npc,int instance,
+        int guardLayout,string actor,bool confirmed,int sequence)
     {
-        if (current != null || !confirmed || !Eligible(station,log) ||
+        if (sequence is not (3 or 4) || current != null || !confirmed || !Eligible(station,log,sequence) ||
             (npc,instance,guardLayout)!=(1008276,4491855,4515258) || string.IsNullOrWhiteSpace(actor)) return null;
+        FieldArrival=false;
         reached=false;
         return current=new Attempt(station,Guid.NewGuid(),actor);
     }
@@ -31,6 +37,7 @@ public sealed class MoogleEscort
     {
         if (current==null || current!=attempt) return false;
         current=null;
+        FieldArrival=false;
         reached=false;
         return true;
     }
@@ -39,6 +46,13 @@ public sealed class MoogleEscort
     {
         if (!Owns(attempt,station,log) || reached) return false;
         reached=true;
+        return true;
+    }
+
+    internal bool ObserveField(Attempt attempt,ClientQuestLog log,System.Numerics.Vector3 position)
+    {
+        if (!RunService.AtMoogleDestination(position) || !ObserveArrival(attempt,attempt.Station,log)) return false;
+        FieldArrival=true;
         return true;
     }
 

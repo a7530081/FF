@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param([string[]]$Stages, [switch]$ServerV2)
+param([string[]]$Stages, [switch]$ServerV2, [switch]$Msq, [switch]$Review)
+if ($Review -and !$Msq) { throw '-Review is for the MSQ batch only' }
 if ($ServerV2) { Write-Verbose '-ServerV2 is accepted for compatibility only. This check uses the shared build.' }
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
@@ -17,6 +18,10 @@ $settings = @{
     DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
     DOTNET_NOLOGO = '1'
     DOTNET_MULTILEVEL_LOOKUP = '0'
+    DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = '0'
+    DOTNET_DbgEnableMiniDump = '0'
+    DOTNET_PROCESSOR_COUNT = '3'
+    MSBuildEnableWorkloadResolver = 'false'
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
     DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE = 'true'
     NUGET_PACKAGES = Join-Path $session 'nuget'
@@ -31,7 +36,16 @@ try {
         $previous[$key] = [Environment]::GetEnvironmentVariable($key)
         [Environment]::SetEnvironmentVariable($key, $settings[$key])
     }
-    & $py -I -S -B -X utf8 "$PSScriptRoot/stage.py" --session $name @Stages
+    $mode = @()
+    if ($Msq) {
+        $options = @()
+        if ($Review) { $options += '--review'; $mode += '--review' }
+        else { $mode += '--msq' }
+        & $py -I -S -B -X utf8 "$PSScriptRoot/msq.py" --session $name @options @Stages
+    }
+    else {
+        & $py -I -S -B -X utf8 "$PSScriptRoot/stage.py" --session $name @Stages
+    }
     if ($LASTEXITCODE) { throw 'Failed local cache checks' }
     $config = Join-Path $session 'NuGet.Config'
     [IO.File]::WriteAllText($config, '<configuration><packageSources><clear /></packageSources></configuration>')
@@ -41,7 +55,7 @@ try {
         throw 'Offline build failed'
     }
     $assembly = Join-Path $session 'bin/Terrain/release/Reimagined.Server.Checks.dll'
-    & $net $assembly $root $session
+    & $net $assembly $root $session @mode
     if ($LASTEXITCODE) { throw 'Terrain checks failed' }
 }
 finally {

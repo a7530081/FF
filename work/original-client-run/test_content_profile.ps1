@@ -1,4 +1,5 @@
 # Offline only. Do not invoke the launcher. Run as a standalone PowerShell script.
+param([switch]$BatchOnly)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/content_profile.ps1"
 $py = "$PSScriptRoot/../original-client-study/venv/Scripts/python.exe"
@@ -21,7 +22,66 @@ if ($checker.Count -ne 1 -or $selectorLine.Count -ne 1 -or $childArgs.Count -ne 
     $childArgs[0].Right.Extent.Text -cne "'/d /c Play-Trial.cmd -CheckOnly'") { throw 'Preflight contract changed.' }
 $checkResult = $checker[0].Body.GetScriptBlock()
 $bind = [scriptblock]::Create(($checkAst.ParamBlock.Extent.Text,$selectorLine[0].Extent.Text,'$selector') -join [Environment]::NewLine)
-$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','thunder-check','thunder-phases-check'
+# Test only the new selection with -BatchOnly. No session paths are opened.
+$batch = 'chapters-batch'
+$batchLine = 'Selected chapter profile chapters-batch'
+$done = 'PASS preflight only. No host or client started.'
+$nl = [Environment]::NewLine
+foreach ($bad in (@{ContentProfile='chapters'}, @{ContentProfile='CHAPTERS-BATCH'},
+                   @{ContentProfile=$batch;City='uldah'}, @{ContentProfile=$batch;Duty='tamtara'},
+                   @{ContentProfile=$batch;Route='thunder-check'})) {
+    try {
+        $null = & $bind -Session live-00000000 @bad
+        throw 'Unsafe chapter option accepted.'
+    } catch [Management.Automation.ParameterBindingException] {
+    } catch {
+        if ($_.Exception.Message -cnotlike 'Only the dedicated escort*') { throw }
+    }
+}
+foreach ($routeName in '','uldah-escort','gridania-escort','limsa-escort') {
+    $arguments = @{Session='live-00000000'; ContentProfile=$batch}
+    if ($routeName) { $arguments.Route = $routeName }
+    if ((& $bind @arguments) -cne $routeName) { throw 'Incorrect chapter route binding.' }
+    $prefix = if ($routeName) { "Selected ARR route $routeName$nl" } else { '' }
+    $expected = "$prefix$batchLine$nl$done"
+    foreach ($bad in ("$prefix$done", "$prefix$batchLine$nl$batchLine$nl$done", "$prefix$done$nl$batchLine",
+                      "$prefix$batchLine-extra$nl$done", "Selected ARR route thunder-check$nl$expected")) {
+        if (& $checkResult $routeName $bad 0 $batch) { throw 'Incomplete or repeated chapter marker accepted.' }
+    }
+    if (& $checkResult $routeName $expected 1 $batch) { throw 'Failed chapter preflight accepted.' }
+    $inputs = @{ OF_ARR_PROFILE=$routeName; OF_CONTENT_PROFILE=$batch; OF_SCENES_NEW='1'; OF_LOCAL_SERVICES='systems' }
+    Invoke-WithProjectContent $inputs {
+        $report = @(Get-ProjectContentOverlay $py 6>&1)
+        $settings = $report[-1]
+        $messages = @($report | Where-Object { $_ -is [Management.Automation.InformationRecord] })
+        $text = ($messages -join $nl) + $nl + $done
+        if ($text -cne $expected -or -not (& $checkResult $routeName $text 0 $batch)) {
+            throw 'Chapter preflight marker mismatch.'
+        }
+        if ($settings.ContainsKey('OF_MOOGLE_ESCORT') -ne [bool]$routeName -or
+            $settings.ContainsKey('OF_QUEST_TRIAL') -ne [bool]$routeName -or
+            $settings.ContainsKey('OF_SCENES_NEW')) { throw 'Incorrect chapter or inherited selection.' }
+        foreach ($key in 'OF_MSQ_BATCH','OF_EXPANSION_TERRAIN','OF_E27_EXPANSION_NPCS','OF_SCENES_NEW','OF_EXPANSION_QUEST_TRIAL') {
+            $invalid = $settings.Clone()
+            $invalid[$key] = '0'
+            $refused = $false
+            try { Assert-ProjectChapterBatch $invalid } catch { $refused = $true }
+            if (-not $refused) { throw "Accepted invalid chapter setting $key" }
+        }
+        foreach ($side in 'rules','front') {
+            Invoke-WithProjectContent $settings {
+                if ($env:OF_MSQ_BATCH -cne '1' -or $env:OF_SCENES_NEW -cne '1' -or $env:OF_EXPANSION_TERRAIN -cne '1' -or
+                    $env:OF_E27_EXPANSION_NPCS -cne '1' -or [bool]$env:OF_MOOGLE_ESCORT -ne [bool]$routeName) {
+                    throw "Incomplete batch on $side"
+                }
+            }
+            if (Test-Path -LiteralPath 'Env:OF_MSQ_BATCH') { throw 'Chapter option leaked after launch scope.' }
+        }
+    }
+}
+'PASS chapter batch selection, all escort combinations, markers, refusal and restoration'
+if ($BatchOnly) { return }
+$routes = 'uldah-archon','gridania-archon','limsa-archon','uldah-finale','gridania-finale','limsa-finale','uldah-dawn','gridania-dawn','limsa-dawn','uldah-escort','gridania-escort','limsa-escort','thunder-check','thunder-phases-check'
 foreach ($session in 'live-65781004','live-ced46277') {
     foreach ($routeName in $routes) {
         if ((& $bind -Session $session -Route $routeName) -cne $routeName) { throw 'Bad explicit route binding.' }
@@ -65,7 +125,7 @@ if ((Get-ProjectContentOverlay $py).Count) { throw 'No profile should be selecte
 $cityStages = @(
     'sastasha','tamtara','copperbell','camp','ifrit','companies','sylph','sylph-rescue','wine','toto',
     'wilred','manor','coast','contest','banquet','titan','aftermath','highlands','vigil','return',
-    'campfire','wind','breakout','council','archon','finale','dawn','sastasha-check','tamtara-check','copperbell-check'
+    'campfire','wind','breakout','council','archon','finale','dawn','escort','sastasha-check','tamtara-check','copperbell-check'
 )
 $profiles = @('uldah-envoy','gridania-forest','limsa-envoy','thunder-check','thunder-phases-check')
 foreach ($city in 'uldah','gridania','limsa') {
@@ -74,7 +134,7 @@ foreach ($city in 'uldah','gridania','limsa') {
 $listed = & $py -I -S -B -X utf8 "$PSScriptRoot/content_profiles.py" --list
 if ($LASTEXITCODE -ne 0 -or -not $listed) { throw 'Preset list unavailable.' }
 $actual = $listed | ConvertFrom-Json
-if ($profiles.Count -ne 95 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
+if ($profiles.Count -ne 98 -or (Compare-Object -ReferenceObject $profiles -DifferenceObject $actual -CaseSensitive)) {
     throw 'Unreviewed preset list.'
 }
 foreach ($name in $profiles) {
@@ -87,8 +147,8 @@ foreach ($name in $profiles) {
             throw "Missing or incorrect selection line for $name"
         }
     } elseif ($messages.Count) { throw 'Unexpected preflight marker.' }
-    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn)$')) { throw 'Unexpected contest selection.' }
-    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn)$')) { throw 'Unexpected Titan selection.' }
+    if ($settings.ContainsKey('OF_QB59_CONTEST') -ne ($name -match '-(contest|banquet|titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort)$')) { throw 'Unexpected contest selection.' }
+    if ($settings.ContainsKey('OF_DUTY_TITAN_TRIAL') -ne ($name -match '-(titan|aftermath|highlands|vigil|return|campfire|wind|breakout|council|archon|finale|dawn|escort)$')) { throw 'Unexpected Titan selection.' }
     if ($settings.ContainsKey('OF_E27_LOOT_COFFERS') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected chest retry option.' }
     if ($settings.ContainsKey('OF_SASTASHA_PRESENCE') -ne $name.EndsWith('-sastasha-check')) { throw 'Unexpected presence option.' }
     if ($name -match '-(tamtara|copperbell)-check$') {
@@ -102,8 +162,13 @@ foreach ($name in $profiles) {
         if ($settings.OF_DUTY_ENTER_ARG -cne '1' -or $settings.OF_DUTY_EOBJ_HANDLER -cne 'coral' -or $settings.OF_DUTY_SASTASHA_GATE -ne '1' -or
             $settings.OF_E27_LOOT_COFFERS -cne '1' -or $settings.OF_SASTASHA_PRESENCE -cne '1' -or $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder') { throw 'Missing first duty options.' }
     }
-    $archon = $name -cmatch '-(archon|finale|dawn)$'
-    $dawn = $name.EndsWith('-dawn')
+    $archon = $name -cmatch '-(archon|finale|dawn|escort)$'
+    $escort = $name.EndsWith('-escort')
+    $dawn = $escort -or $name.EndsWith('-dawn')
+    if (($settings.OF_MOOGLE_ESCORT -ceq '1') -ne $escort -or
+        @($settings.OF_QUEST_TRIAL.Split(',') | Where-Object { $_ -ceq '66726' }).Count -ne [int]$escort) {
+        throw 'Escort setting missing or leaked.'
+    }
     $finale = $dawn -or $name.EndsWith('-finale')
     if (($settings.OF_DAWN -ceq '1') -ne $dawn -or ($settings.OF_CHASE -ceq '1') -ne $dawn) {
         throw 'Dawn setting missing or leaked.'
@@ -126,8 +191,18 @@ foreach ($name in $profiles) {
     if ($archon) {
         $tail = if ($finale) { ',66058,70057,69408,69409,70058' } else { ',66058,70057' }
         if ($dawn) { $tail += ',69410' }
+        if ($escort) {
+            $tail += ',66726'
+            foreach ($badTail in (',66726',',66727',',66728')) {
+                $wrongIds = $settings.Clone()
+                $wrongIds['OF_QUEST_TRIAL'] += $badTail
+                $refused = $false
+                try { Assert-ProjectStoryRoute $name $wrongIds } catch { $refused = $true }
+                if (-not $refused) { throw 'Duplicate or later trial accepted in escort profile.' }
+            }
+        }
         if (-not $settings.OF_QUEST_TRIAL.EndsWith($tail) -or
-            $settings.OF_QUEST_TRIAL -match '(^|,)(66573|66711|69411|69412|69413|66725|66726|69421)(,|$)') {
+            $settings.OF_QUEST_TRIAL -match '(^|,)(66573|66711|69411|69412|69413|66725|66727|66728|69421)(,|$)') {
             throw 'Incorrect end-of-ARR trial order.'
         }
     }
@@ -138,7 +213,7 @@ foreach ($name in $profiles) {
         $settings.OF_DUTY_WIRE -cne 'spawnid,acs-late,finder,finder-929,finder-only-77' -or
         $settings.ContainsKey('OF_THUNDER_REPLAY'))) { throw 'Incomplete Thunder selection.' }
     if ($name -in $routes) {
-        $key = if ($dawn) { 'OF_CHASE' } elseif ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
+        $key = if ($escort) { 'OF_MOOGLE_ESCORT' } elseif ($dawn) { 'OF_CHASE' } elseif ($thunder) { 'OF_QUEST_RANGE' } elseif ($finale) { 'OF_QB5061' } else { 'OF_QUEST_EOBJ_SPAWN' }
         foreach ($wrong in ($key,'OF_QUEST_TRIAL','OF_DUTY_WIRE')) {
             $incomplete = $settings.Clone()
             $incomplete[$wrong] = '0'
@@ -170,7 +245,7 @@ foreach ($name in $profiles) {
 }
 if (Test-Path Env:OF_THUNDER_PHASES) { throw 'Thunder phase setting leaked.' }
 'PASS preflight parameter binding for both sessions and exact no-start markers (no wrapper invoked)'
-"PASS $($profiles.Count) paired profiles including Archon, finale, Dawn and Thunder"
+"PASS $($profiles.Count) paired profiles including Archon, finale, Dawn, escort and Thunder"
 foreach ($city in $null,'limsa-banquet') {
     $env:OF_ARR_PROFILE = $city
     foreach ($profile in 'chapters','chapters-scenes') {

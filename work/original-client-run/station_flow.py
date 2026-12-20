@@ -257,7 +257,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65610, 65613, 65618, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406, 70057):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65605, 65610, 65613, 65618, 65711, 65843, 66039, 66156, 66158, 66246, 66292, 69394, 66274, 66318, 66322, 66323, 66337, 66882, 66888, 66255, 65917, 65923, 65939, 65951, 66002, 66047, 69391, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406, 70057, 66726):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -496,6 +496,14 @@ def spawn_objects(front):
                 if idx not in front.free:
                     front.free.append(idx)
                 front.__dict__.setdefault('freed_at',{})[idx]=time.time()
+        batch = getattr(flow.plans, 'msq_runtime', None)
+        if batch is not None:
+            done += batch.spawn_objects(front, flow, retire)
+        tail = getattr(table, 'moogle_spawn', None)
+        if tail and (terr != 152 or (flow.mirror.active.get(66726) or {}).get('seq') != tail[0]
+                     or not encounter_entry(flow.plans, 66726)):
+            retire(*tail[1:])
+            table.moogle_spawn = None
         tail = getattr(table, 'archon_spawn', None)
         if tail and (terr != 140 or (flow.mirror.active.get(70057) or {}).get('seq') != 3
                      or not encounter_entry(flow.plans, 70057)):
@@ -606,6 +614,8 @@ def spawn_objects(front):
                     front.c.ipc('ObjectSpawn', pl, opcode=opc, src=aid)
                     table.spawned[aid] = ('eobj', row)
                     table.entity_of[('eobj', inst)] = aid
+                    if qid == 66726:
+                        table.moogle_spawn = (act['seq'], inst, aid, idx)
                     if qid == 70057:
                         table.archon_spawn = (inst, aid, idx)
                     if qid==65618:
@@ -702,6 +712,15 @@ def field_cast_ready(flow,s):
 
 
 def encounter_entry(plans, qid):
+    if qid == 66726:
+        # The destinations overlap. The spawn loop filters by current stage and
+        # retires its previous allocation before looking up the new target.
+        if (not eobj_spawn_on() or not (plans.get(qid) or {}).get('trial')
+                or not getattr(plans, 'moogle_enabled', None) or not plans.moogle_enabled()):
+            return None
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=152, instanceId=site)])
+            for seq, base, site in ((4, 2003347, 4550125), (6, 2003046, 4516242))])
     if qid == 70057:
         import qb_prompt
         q = plans.get(qid)
@@ -861,6 +880,8 @@ def quest_for_object(flow, base):
     if base is None or flow.scene_docs is None:
         return None
     for qid, act in sorted(flow.mirror.active.items()):
+        if qid == 66726:
+            continue  # No inferred alternate carrier for the escort objects.
         if (qid in allow_list() or encounter_entry(flow.plans, qid)) and flow.plans.get(qid) is not None and pick_interaction(flow.scene_docs, qid, act['seq'], base) is not None:
             return qid
     return None
@@ -973,10 +994,16 @@ def route_quest_eobj(flow, s, step, entry):
         step.notes.append('%s: %s; started and finished' % (head, why))
         flow._finish(s, step)
 
+    if qid == 66726:
+        return stop('escort object uses only its own verified quest interaction')
     if flow.scene_docs is None:
         return stop('no SceneRun (needs OF_SCENES_NEW=1)')
     if flow.plans.get(qid) is None:
         return stop('quest has no plan (not installed: OF_QUEST_TRIAL)')
+    batch = getattr(flow.plans, 'msq_runtime', None)
+    if batch is not None and qid in batch:
+        s.ctx.update(eobj=base, eobjInstance=inst)
+        return batch.route(flow, s, step)
     if qid == 67128:
         routes = getattr(flow.plans, 'expansion_quests', None)
         if routes is None or qid not in routes or s.ctx.get('carrier'):

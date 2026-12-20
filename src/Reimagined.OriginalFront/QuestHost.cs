@@ -106,9 +106,122 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     internal bool ExpansionPatrol { get; init; }
     internal Func<int,string?,ExpansionQuestSite?>? ExpansionEmote { get; init; }
     public IQuestDelivery? ArtisanHandIns { get; init; }
+    internal MsqBatchBridge? Batch { get; init; }
     public IJobEventRoute? JobEvents { get; init; }
     private System.Numerics.Vector3? QuestFeet(int zone) => FieldPosition?.Invoke() ??
         (zone is 129 or 132 or 133 or 212 ? TownPosition?.Invoke() : null);
+
+    // 66726 field contact. Only the field tick records arrival. Interaction
+    // consumes that observation after rechecking this actor and both positions.
+    private readonly MoogleEscort moogleEscort=new();
+    private MoogleEscort.Attempt? moogleAttempt;
+    private long moogleSerial;
+    private bool moogleAtTarget;
+    private Func<string,string?>? beginMoogle;
+    private Func<string,string,(bool Alive,bool Arrived,System.Numerics.Vector3? Position)>? readMoogle;
+    private Action<string,string?>? endMoogle;
+
+    public void AttachMoogleEscort(Func<string,string?> begin,
+        Func<string,string,(bool Alive,bool Arrived,System.Numerics.Vector3? Position)> status,
+        Action<string,string?> end)
+    {
+        ArgumentNullException.ThrowIfNull(begin);
+        ArgumentNullException.ThrowIfNull(status);
+        ArgumentNullException.ThrowIfNull(end);
+        if (beginMoogle!=null) throw new InvalidOperationException("Moogle already attached");
+        (beginMoogle,readMoogle,endMoogle)=(begin,status,end);
+    }
+
+    public bool MoogleEscortReady => beginMoogle!=null && readMoogle!=null && endMoogle!=null &&
+        FieldPosition!=null && CurrentTerritory!=null && runs.MoogleRouteReady;
+
+    public void ResetMoogleEscort()
+    {
+        moogleAtTarget=false;
+        if (moogleAttempt is not {} attempt) return;
+        moogleAttempt=null;
+        moogleEscort.Revoke(attempt);
+        endMoogle?.Invoke(attempt.Station.Character,attempt.Actor);
+    }
+
+    private (bool Alive,bool Arrived,System.Numerics.Vector3? Position) CurrentMoogle(MoogleEscort.Attempt a)
+    {
+        if (readMoogle!=null && CurrentTerritory?.Invoke()==152)
+        {
+            var status=readMoogle(a.Station.Character,a.Actor);
+            if (status is {Alive:true,Position:{} p} && float.IsFinite(p.X) && float.IsFinite(p.Y) && float.IsFinite(p.Z))
+                return status;
+        }
+        ResetMoogleEscort();
+        return default;
+    }
+
+    public void ObserveMoogleEscort()
+    {
+        if (moogleAttempt is not {} a) return;
+        if (!QuestRules.MoogleEnabled) { ResetMoogleEscort(); return; }
+        if (CurrentMoogle(a) is not {Alive:true,Arrived:true,Position:{} at}) { moogleAtTarget=false; return; }
+        if (!moogleAtTarget)
+            moogleAtTarget=runs.ObserveMoogleArrival(op("moogle-observe"),moogleEscort,a,at);
+    }
+
+    private QuestOutcome MoogleAction(string action,JsonObject m)
+    {
+        QuestOutcome Deny(string reason)=>new(action,66726,false,reason,null,false,false,null,[]);
+        int I(string key)=>m[key] is JsonValue v && v.TryGetValue<int>(out var n) ? n : -1;
+        if (action=="abandon")
+        {
+            var outcome=runs.QuestAbandon(op("quest-abandon"),66726);
+            if (outcome.Accepted) ResetMoogleEscort();
+            return outcome;
+        }
+        if (!MoogleEscortReady) return Deny("moogle-unavailable");
+        if (action is "complete" or "duty-cleared" or "battle-result" or "scene-finished" or "battle-enter")
+            return Deny("moogle-duty-unavailable");
+        if (CurrentTerritory?.Invoke() is not {} zone || QuestFeet(zone) is not {} feet ||
+            m["territory"]!=null && I("territory")!=zone || (bool?)m["cancelled"]==true || I("result")!=1 ||
+            m.ContainsKey("choice") && (int?)m["choice"]!=-1 ||
+            m.Any(pair=>pair.Key is "arrived" or "alive" or "won" or "actor" or "attempt" or "guard" or "approved" or "cfcId"))
+            return Deny("invalid-moogle-site");
+        var site=new RunService.MoogleSite(action,I("seq"),I("scene"),zone,I("npc"),I("eobj"),I("instance"),feet);
+        if (!site.Valid) return Deny("invalid-moogle-site");
+        if (action=="accept")
+        {
+            var accepted=runs.QuestAccept(op("quest-accept"),66726,site.Npc);
+            if (accepted.Accepted) ResetMoogleEscort();
+            return accepted;
+        }
+        if (action=="range")
+        {
+            if (I("listener")!=5000000 || I("levelRow")!=site.Instance) return Deny("invalid-escort-range");
+            return runs.QuestRange(op("quest-range"),66726,site.Instance,zone,feet);
+        }
+        if (site.Seq is 1 or 5 or 6) return runs.MoogleObjective(op("moogle-step"),site);
+        if (site.Seq==3 || action=="escort-retry")
+        {
+            var operation=op("moogle-bind");
+            if (!runs.CanBindMoogle(operation,site)) return Deny("invalid-moogle-step");
+            if (moogleAttempt is {} previous && CurrentMoogle(previous).Alive) return Deny("escort-active");
+            var character=operation.CharacterId;
+            if (beginMoogle!(character) is not {Length:>0} actor) return Deny("escort-unavailable");
+            try
+            {
+                if (readMoogle!(character,actor) is not {Alive:true,Arrived:false,Position:{} at})
+                    return Deny("escort-unavailable");
+                var station=new RunService.FieldStation(operation.OwnerId,character,66726,++moogleSerial,4,152);
+                var outcome=runs.BindEscort(operation,moogleEscort,station,site,actor,at,out var bound);
+                if (outcome.Accepted) { moogleAttempt=bound; moogleAtTarget=false; }
+                return outcome;
+            }
+            finally { if (moogleAttempt==null) endMoogle!(character,actor); }
+        }
+        if (moogleAttempt is not {} current || CurrentMoogle(current) is not {Alive:true,Position:{} position} live)
+            return Deny("escort-lost");
+        if (!live.Arrived || !moogleAtTarget) { moogleAtTarget=false; return Deny("escort-waiting"); }
+        var result=runs.EscortContact(op("moogle-contact"),moogleEscort,current,site,position);
+        if (result.Accepted || result.Reason=="escort-lost") ResetMoogleEscort();
+        return result;
+    }
 
     private string? ArchonError(string action,JsonObject m)
     {
@@ -2396,6 +2509,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     {
         var active = s.Active.Select(Entry).ToArray();
         var classBlocked = runs.QuestClassBlocks(op("quest-offer-classes"), s);
+        if (Batch != null)
+            return new { type = "quest-state", active, completed = s.Completed, attuned = s.Attuned, level = s.Level,
+                job = s.Job, jobId = s.JobId, classBlocked, dutyClears = runs.DutyClearSnapshot(op("batch-clears")).ToArray(),
+                artisanEligible = runs.Catalog.Artisans != null && Environment.GetEnvironmentVariable("OF_DOH_INTRO") == "1"
+                    ? runs.ArtisanEligible(op("artisan-eligibility")) : null };
         if (runs.Catalog.Artisans != null && Environment.GetEnvironmentVariable("OF_DOH_INTRO") == "1")
             return new { type = "quest-state", active, completed = s.Completed, attuned = s.Attuned, level = s.Level,
                 job = s.Job, jobId = s.JobId, classBlocked, artisanEligible = runs.ArtisanEligible(op("artisan-eligibility")) };
@@ -2492,6 +2610,10 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     var q = I("questId"); var npc = I("npc");
                     var o = name switch
                     {
+                        _ when Batch is {} batch && batch.Contains(q) => batch.Dispatch(runs,op,q,name,m),
+                        _ when q==66726 => MoogleAction(name,m),
+                        "duty-cleared" when I("cfcId")==66 =>
+                            new QuestOutcome(name,q,false,"moogle-duty-unavailable",null,false,false,null,[]),
                         _ when QuestRules.IsDawnQuest(q) && QuestRules.DawnRequested && name!="abandon" && !DawnSite(q,name,m) =>
                             new QuestOutcome(name,q,false,"invalid-dawn-site",null,false,false,null,[]),
                         "hand-over" when q==69412 && QuestRules.DawnRequested =>
@@ -2973,12 +3095,13 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                 {
                     var ids = (m["quests"] as JsonArray)?.Select(x => (int)x!).ToList() ?? [];
                     ArtisanHandIns?.Invalidate();
-                    if (ProtectsDawnGrant(ids) ||
+                    if (ids.Contains(66726) || ProtectsDawnGrant(ids) ||
                         ids.Any(id=>id is 70057 or 66573 or 69408 or 69409 or 70058 or 66711) ||
                         runs.ArchonReady && ids.Any(id=>id is 66058 or 66236 or 66237 or 66238) ||
                         QuestRules.ThunderTrial && ids.Any(id=>id is 69421 or 66984) ||
                         ids.Contains(QuestContest.Quest) ||
                         ids.Contains(QuestContest.Prerequisite) && runs.QuestContestReady ||
+                        Batch is { } batch && ids.Any(batch.Protects) ||
                         JobEvents is { } events && ids.Any(events.BlocksGrant) ||
                         ArtisanHandIns is { } handIns && ids.Any(handIns.BlocksGrant) ||
                         ids.Any(runs.ProtectsCompiledGrant) ||

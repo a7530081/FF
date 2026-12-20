@@ -352,13 +352,17 @@ public sealed partial class Bridge : IDisposable
                 () => RoomWarpNow() is { InDuty: false, DeathReturning: false, Mounted: false, ZonePending: false },
                 () => RoomWarpNow().InCombat,
                 id => fields.QuestMonsters(CharacterId).Any(m => m.Id == id && m.State == "Dead"));
-            quests = jobEvents.Catalog;
+            var batch = MsqBatchCatalog.Attach(jobEvents.Catalog, project, zone => territories.Map(zone) != null, itemData, Say);
+            quests = batch.Catalog;
             runs.AttachQuests(quests, gilShops ?? throw new FileNotFoundException("Missing shop data",shopPath));
             bool disguiseTrial = quests.Find(66110)?.IsTrial == true;
             if (disguiseTrial) runs.EnableDisguiseTrial();
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true))
             {
                 JobEvents = jobEvents,
+                Batch = batch.Routes.Count == 0 ? null : new MsqBatchBridge(batch, zone => territories.Map(zone) != null,
+                    () => (territory, !clientReady || InDuty || deathReturning || fields.InCombat(CharacterId)
+                        ? null : StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null))),
                 ExpansionPatrol = quests.Find(67128)?.IsTrial==true,
                 ArtisanHandIns = artisan.CreateHandIns(runs, () => CharacterId, () => territory,
                     () => StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null),
@@ -650,6 +654,10 @@ public sealed partial class Bridge : IDisposable
             // ID after returning to a territory. A normal host still uses GUIDs.
             NonceSource = fixedSeed is null ? null : VisitSequence(fixedSeed)
         };
+        if (questHost != null && quests?.Find(66726)?.IsTrial == true && QuestRules.MoogleEnabled &&
+            territories.Map(133) != null && territories.FieldMaps.TryGetValue(152, out var escortArea) &&
+            escortArea.BgName == "f1f2")
+            questHost.AttachMoogleEscort(fields.BeginMoogleEscort, fields.MoogleEscortStatus, fields.EndMoogleEscort);
         AttachThunderCombat(project);
         if (dutyHost is not null && DutyCombat)
         {
@@ -1023,6 +1031,7 @@ public sealed partial class Bridge : IDisposable
 
     private void EnterTerritory(int id)
     {
+        if (id != territory) questHost?.ResetMoogleEscort();
         townPositionOwner = null;
         if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == id) { territory = id; return; }
         var beforeResume = runs.GetCharacter(Owner, CharacterId);
@@ -2536,6 +2545,7 @@ public sealed partial class Bridge : IDisposable
             return;
         }
         fields.Tick(tick);
+        questHost?.ObserveMoogleEscort();
         if (dutyHost is not null) DutyWorldTick();
         if (qbInstance is not null) QuestBattleInstanceTick();     // E27 quest-battle (OF_QUEST_BATTLE=instance only)
         if (fields.Present(CharacterId))
@@ -2572,8 +2582,8 @@ public sealed partial class Bridge : IDisposable
         if (inCombat && !wasInCombat && travelHost?.OnCombatStarted() is { } travelUpdate) Emit(travelUpdate);
         wasInCombat = inCombat;
         // E19 (owner session: auto-engage pulled a monster under the flying player and the rules force-dismounted it): no auto pull while mounted
-        var mountedNow = Career().ClientTravel is { Mounted: > 0 };
-        if (a.AutoEngage && Auto && clientReady && present && !mountedNow && dutyRestartAt < 0 && tick >= nextEngageTick && (!inCombat || NoLivingTarget()))
+        if (a.AutoEngage && Auto && clientReady && present && dutyRestartAt < 0 && tick >= nextEngageTick &&
+            (!inCombat || NoLivingTarget()) && !runs.IsMounted(Owner,CharacterId))
         {
             nextEngageTick = tick + (inCombat ? CombatWorld.TicksPerSecond / 2 : 2 * CombatWorld.TicksPerSecond);
             try
@@ -2636,10 +2646,10 @@ public sealed partial class Bridge : IDisposable
     private bool NoLivingTarget()
     {
         var w = fields.WorldOf(CharacterId);
-        if (w.Snapshot().Actors.FirstOrDefault(x => x.Id == CharacterId) is { Cast: not null }) return false;
+        if (w.IsCasting(CharacterId)) return false;
         if (w.PendingIntent(CharacterId) is not null) return false;
         var t = w.TargetOf(CharacterId);
-        return t is null || !w.Snapshot().Enemies.Any(e => e.Id == t && e.Health > 0);
+        return t is null || !w.TryGetEnemy(t,out _,out var health,out _) || health <= 0;
     }
 
     private string? EngagePickId() => JsonSerializer.SerializeToElement(EngageChoice()) is { ValueKind: JsonValueKind.Object } e &&
@@ -3582,6 +3592,7 @@ public sealed partial class Bridge : IDisposable
         if (!System.Text.RegularExpressions.Regex.IsMatch(id, @"\A[A-Za-z0-9_.:-]{1,64}\z")) throw new ArgumentException("bad careerId " + id);
         if (id != CharacterId)
         {
+            questHost?.ResetMoogleEscort();
             if (fields.Present(CharacterId)) fields.Leave(CharacterId, "original-front-select", tick);
             if (wantAllies) { wantAllies = false; Say("allies leave: another character was selected"); }
             CharacterId = id;
@@ -3727,8 +3738,8 @@ public sealed partial class Bridge : IDisposable
     private void Diff()
     {
         if (!fields.Present(CharacterId)) return;
-        var career = Career();
-        var v = fields.View(career, tick);
+        var identity = runs.FieldIdentityOf(Owner,CharacterId);
+        var v = fields.ActorFrame(CharacterId, identity.DisplayName, tick);
         if (v is null) return;
         var world = fields.WorldOf(CharacterId);
         var snap = world.Snapshot();
@@ -3760,6 +3771,18 @@ public sealed partial class Bridge : IDisposable
                 mp = actor?.Mana ?? 0, mpMax = actor?.MaxMana ?? 0, x = c.X, y = c.Y, z = c.Z, rot = facing
             }, actor?.MaxMana ?? 0);
         }
+        // The escort has its own attempt identity and is never a party member.
+        if (fields.MoogleEscortView(CharacterId) is { } escort)
+        {
+            seen.Add(escort.Id);
+            Show(escort.Id, "escort", escort.X, escort.Y, escort.Z, escort.Facing, escort.Health, escort.MaxHealth, 0, 0, () => new
+            {
+                type = "spawn", kind = "escort", id = escort.Id, quest = escort.Quest, territory = escort.Territory,
+                placement = escort.Placement, name = escort.Name, level = escort.Level,
+                bnpcBase = escort.BNpcBaseId, bnpcName = escort.BNpcNameId, hp = escort.Health, hpMax = escort.MaxHealth,
+                x = escort.X, y = escort.Y, z = escort.Z, rot = escort.Facing
+            });
+        }
         // monsters
         foreach (var m in v.Monsters)
         {
@@ -3781,7 +3804,7 @@ public sealed partial class Bridge : IDisposable
         if (activities.HasObservers)
             foreach (var (kill, _) in confirmed)
                 activities.Observe(new ActivityDefeat(v.TerritoryId, kill.BNpcNameId,
-                    KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), dutyInstance, career.ActiveRunId));
+                    KillReceiptKey(kill.MonsterId, kill.Generation, dutyInstance), dutyInstance, identity.ActiveRunId));
         if (questHost is not null)
             foreach (var death in confirmed)
             {
@@ -3963,10 +3986,11 @@ public sealed partial class Bridge : IDisposable
         if (Environment.GetEnvironmentVariable("OF_PLAYER_STATS") == "0") return null;
         var stats = OriginalStats();
         if (stats is null) return null;
-        var career = Career();
+        var profile = runs.GetCharacter(Owner, CharacterId);
+        var career = profile.Career;
         var job = career.SelectedJobId;
         var lvl = stats.StatLevel(TrackProgress(career,job)?.Level ?? 1);
-        if (fields.Present(CharacterId) && runs.GetCharacter(Owner, CharacterId).Run is { } fieldRun)
+        if (fields.Present(CharacterId) && profile.Run is { } fieldRun)
         { job = fieldRun.JobId; lvl = stats.StatLevel(fieldRun.PermanentLevelAtEntry); }   // RunService already applied the field sync
         if (!stats.Knows(job, lvl)) return null;
         var (gear, tribe) = runs.EquippedGear(Owner, CharacterId);
@@ -4593,6 +4617,7 @@ public sealed partial class Bridge : IDisposable
     {
         lock (gate)
         {
+            questHost?.ResetMoogleEscort();
             questHost?.ArtisanHandIns?.Invalidate();
             activities.ResetSession();
             FlushCityPosition();
@@ -4646,6 +4671,7 @@ public sealed partial class Bridge : IDisposable
                     input.Reset();
                     lock (gate)
                     {
+                        questHost?.ResetMoogleEscort();
                         questHost?.ArtisanHandIns?.ResetSession();
                         activities.ResetSession();
                     }

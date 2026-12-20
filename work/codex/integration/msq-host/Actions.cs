@@ -1,0 +1,215 @@
+using System.Numerics;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Reimagined.Runs;
+
+internal static partial class Probe
+{
+    sealed partial class Session
+    {
+        static string Reason(JsonObject reply)
+        {
+            var detail=(string?)reply["reason"];
+            return detail!=null && Regex.IsMatch(detail,@"\A[a-zA-Z0-9_.:-]{1,96}\z") ? detail : "unspecified";
+        }
+
+        static string Ledger(Career c)=>Hash(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            c.SelectedJobId,c.Progress,c.Gil,c.ClientInventory,Log=c.ClientQuests??new ClientQuestLog(),c.RewardedQuestIds,c.FirstDutyClears
+        }));
+
+        // Send only the same keys used by event_flow. No player coordinates,
+        // completion state, level, experience or payout can be supplied by the sender.
+        static JsonObject Request(Row q,Stage s)
+        {
+            var site=s.Sites.Single();
+            var m=new JsonObject
+            {
+                ["type"]="quest-op", ["op"]=s.Op, ["questId"]=q.Id, ["seq"]=s.Seq,
+                ["npc"]=site.Kind=="npc"?site.Actor:0, ["instance"]=site.Instance,
+                ["scene"]=site.Scenes[^1], ["scenes"]=JsonSerializer.SerializeToNode(site.Scenes), ["result"]=1
+            };
+            if(site.Kind=="eobj") m["eobj"]=site.Actor;
+            if(site.Clips.Length>0) m["cutsceneDone"]=JsonSerializer.SerializeToNode(site.Clips);
+            if(s.Op=="complete") m["choice"]=q.Rewards.Optional.Length>0 ? 0 : -1;
+            return m;
+        }
+
+        JsonObject Send(JsonObject m)
+        {
+            long ctx=++serial;
+            m["ctx"]=ctx;
+            var results=Act(m).Where(r=>(string?)r["type"]=="quest-result" && (long?)r["ctx"]==ctx).ToArray();
+            Require(results.Length==1,"missing or duplicate reply");
+            var reply=results[0];
+            Require((int?)reply["questId"]==(int?)m["questId"] && (string?)reply["op"]==(string?)m["op"],
+                "mismatched quest reply");
+            return reply;
+        }
+
+        void Deny(Row q,Stage s,Evidence ev,string test,Action<JsonObject>? alter=null)
+        {
+            var m=Request(q,s);
+            alter?.Invoke(m);
+            var before=Ledger(Read());
+            var reply=Send(m);
+            Require((bool?)reply["accepted"]==false && (bool?)reply["completeFlag"]!=true
+                && reply["reward"]==null && Ledger(Read())==before,"unsafe "+test);
+            var reason=Reason(reply);
+            var expected=test switch
+            {
+                "missing-prerequisite" => "prerequisite",
+                "missing-clear" => "pillars-clears-required",
+                "missing-extra-66236" => "personal-chocobo-required",
+                "missing-extra-66031" => "crystal-tower-required",
+                "missing-role" => "role-quest-required",
+                "wrong-instance" => "batch-wrong-target",
+                "outside-range" => "batch-wrong-site",
+                "cancelled" => "batch-cancelled",
+                "missing-clip" => "batch-scene-incomplete",
+                "invalid-choice" => "bad-reward-choice",
+                "repeat-stage" when s.Seq==0 => "already-active",
+                "repeat-stage" or "repeat-claim" => "batch-stage-invalid",
+                _=>throw new InvalidDataException("unknown negative fixture")
+            };
+            ev.Refusals.Add(new(test,s.Seq,reason,
+                test=="outside-range"?Math.Round(Vector3.Distance(Feet,s.Sites.Single().Point),3):null));
+            Require(reason==expected,"wrong "+test+" refusal "+reason);
+        }
+
+        long Lifetime(Career c)
+        {
+            var t=c.Progress["THM"];
+            return t.Experience+Enumerable.Range(1,t.Level-1).Sum(RunService.CareerExperienceToNext);
+        }
+
+        void Payout(Row q, Evidence ev, JsonObject response, Career old, Career current)
+        {
+            var id=q.Id;
+            var drops=q.Rewards.Items.Concat(q.Rewards.Optional.Take(1)).ToArray();
+            var exp=quests.QuestExp!.Career(q.Rewards.ExpFactor,q.Level,q.Level,RunService.CareerExperienceToNext(q.Level));
+            var reward=response["reward"]?.AsObject() ?? throw new InvalidDataException("missing receipt");
+            Require((bool?)response["completeFlag"]==true && current.ClientQuests!.Completed.Contains(id)
+                && current.RewardedQuestIds.SetEquals([id]) && current.ClientQuests.Active.Count==0,
+                "missing completion");
+            Require((long?)reward["exp"]==exp && Lifetime(current)-Lifetime(old)==exp,"incorrect experience");
+            Require((long?)reward["gil"]==q.Rewards.Gil && current.Gil-old.Gil==q.Rewards.Gil,"incorrect currency");
+            Require(reward["items"]!.AsArray().Select(x=>((int)x!["item"]!,(int)x["qty"]!))
+                .SequenceEqual(drops.Select(x=>(x.Id,x.Count))),"incorrect drop receipt");
+            foreach(int item in q.Rewards.Items.Concat(q.Rewards.Optional).Select(x=>x.Id).Distinct())
+            foreach(bool hq in new[]{false,true})
+            {
+                int Count(Career c)=>c.ClientInventory?.All()
+                    .Where(e=>e.Stack.ItemId==item && e.Stack.Hq==hq).Sum(e=>e.Stack.Quantity)??0;
+                Require(Count(current)-Count(old)==drops.Where(p=>p.Id==item && p.Hq==hq).Sum(p=>p.Count),
+                    "incorrect inventory "+item);
+            }
+            ev.Paid=true;
+            ev.Gil=q.Rewards.Gil;
+            ev.Experience=exp;
+            ev.ItemCount=drops.Sum(d=>d.Count);
+            ev.Choice=q.Rewards.Optional.Length>0?0:null;
+        }
+
+        public Evidence Run(Row q)
+        {
+            var ev=new Evidence(q);
+            try
+            {
+                var def=quests.Find(q.Id);
+                var marker=typeof(QuestDef).GetProperty("BatchRoute",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);
+                Require(def!=null && def.IsTrial && marker?.GetValue(def) is true && def.Level==q.Level &&
+                    def.Previous.SequenceEqual(q.Previous) && def.Steps.Select(a=>a.Seq).SequenceEqual(q.Steps.Select(s=>s.Seq)),
+                    "unregistered or inconsistent definition");
+                ev.Registered=true;
+                ev.OfferMapServed=q.Steps[0].Sites.SingleOrDefault() is {} offer && world.Map(offer.Territory)!=null;
+
+                for(int i=0;i<q.Steps.Length;i++)
+                {
+                    var s=q.Steps[i];
+                    ev.StoppedAt=s.Seq;
+                    ev.StoppedZone=s.Sites.SingleOrDefault()?.Territory;
+                    if(s.Op=="blocked")
+                    {
+                        ev.Blocker="manifest/"+s.Block;
+                        return ev;
+                    }
+                    var site=s.Sites.Single();
+                    if(i==0)
+                    {
+                        ev.Blocker=QualificationControls(q,ev,s);
+                        if(ev.Blocker!=null) return ev;
+                        Fresh(q);
+                        foreach(int cfc in q.Clears) runs.AwardDutyClear(Operation(),cfc,0,0);
+                    }
+                    ev.Blocker=Place(site);
+                    if(ev.Blocker!=null) return ev;
+                    if(i==0)
+                    {
+                        Qualify(q,ev,s);
+                        if(Place(site,true) is {} problem)
+                        {
+                            ev.Blocker=problem;
+                            return ev;
+                        }
+                        Deny(q,s,ev,"outside-range");
+                        ev.Blocker=Place(site);
+                        if(ev.Blocker!=null) return ev;
+                    }
+                    if(s.Op=="complete" && q.Id==69186)
+                    {
+                        Deny(q,s,ev,"missing-role");
+                        Seed(q,68784);
+                        ev.Seeded=ev.Seeded.Append(68784).ToArray();
+                    }
+                    // Reject the right scene at the wrong instance and cancellation.
+                    Deny(q,s,ev,"wrong-instance",m=>m["instance"]=int.MaxValue);
+                    Deny(q,s,ev,"cancelled",m=>m["result"]=0);
+                    if(site.Clips.Length>0) Deny(q,s,ev,"missing-clip",m=>m.Remove("cutsceneDone"));
+                    if(s.Op=="complete" && q.Rewards.Optional.Length>0)
+                        Deny(q,s,ev,"invalid-choice",m=>m["choice"]=q.Rewards.Optional.Length);
+                    var old=Read();
+                    Require(old.ClientQuests!.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq)
+                        && !old.ClientQuests.Completed.Contains(q.Id) && !old.RewardedQuestIds.Contains(q.Id),
+                        "unexpected stage before action");
+                    var here=Feet;
+                    var distance=Math.Round(Vector3.Distance(site.Point,here),3);
+                    var result=Send(Request(q,s));
+                    var fresh=Read();
+                    if((bool?)result["accepted"]!=true)
+                    {
+                        Require((bool?)result["accepted"]==false && result["reward"]==null && Ledger(old)==Ledger(fresh),
+                            "refusal changed ledger");
+                        ev.Blocker="host/"+Reason(result);
+                        return ev;
+                    }
+                    if(i==0) ev.Accepted=true;
+                    int? next=i+1<q.Steps.Length?q.Steps[i+1].Seq:null;
+                    if(next!=null)
+                    {
+                        Require((int?)result["entry"]?["seq"]==next && result["reward"]==null &&
+                            (bool?)result["completeFlag"]!=true && fresh.ClientQuests!.Active[q.Id].Seq==next &&
+                            !fresh.ClientQuests.Completed.Contains(q.Id) && !fresh.RewardedQuestIds.Contains(q.Id) &&
+                            fresh.Gil==old.Gil && Lifetime(fresh)==Lifetime(old),"journal or early reward");
+                    }
+                    else Payout(q,ev,result,old,fresh);
+                    ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,distance,site.Scenes,[here.X,here.Y,here.Z]));
+                    Deny(q,s,ev,next==null?"repeat-claim":"repeat-stage");
+                    if(next==null) ev.ClaimReplayRejected=true;
+                }
+                ev.StoppedAt=null;
+                ev.StoppedZone=null;
+            }
+            catch(Exception err)
+            {
+                var cause=err.GetBaseException();
+                ev.Fault=cause is InvalidDataException && cause.Message.Length<=96
+                    ? cause.Message : cause.GetType().Name;
+                Console.WriteLine("FAULT "+q.Id+": "+cause);
+            }
+            return ev;
+        }
+    }
+}

@@ -82,6 +82,10 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
     internal bool CompiledRoute { get; init; }
+    internal bool BatchRoute { get; init; }
+    // The legacy replay may exercise CFC 66. The field route stops before it.
+    internal bool OfflineMoogle { get; init; }
+    internal bool MoogleStopAtDuty { get; init; }
     public bool ShipParts { get; init; }
     public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346 or 66463;
     public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
@@ -188,6 +192,8 @@ public sealed partial class QuestCatalog
     /// <summary>E28: <see cref="Served(string)"/> for one quest: quest-battle is served per quest only, when its battle passes
     /// <see cref="QuestBattlePrompt.BattleTable.Served"/> (front: event_flow.unsupported_capabilities).</summary>
     public bool ServedFor(QuestDef q, string capability) =>
+        q.Id==66726 && !q.OfflineMoogle && capability=="instance-duty" ? false :
+        q.Id==66726 && !q.OfflineMoogle && capability is "eobj-interact" or "escort" ? QuestRules.MoogleShape(q) :
         q.Id is 67121 or 67128 && q.Capabilities.Contains(capability) ? ExpansionField.Ready(q) :
         q.Id==67129 && capability=="emote" || q.Id==67122 && capability=="hand-over" ? ExpansionInteractions.Ready(q) :
         capability is "quest-battle" or "eobj-interact" && q.Id==70057 ? QuestRules.ArchonShape(q) && Battles.Served(q.Id) :
@@ -459,6 +465,7 @@ public sealed partial class QuestCatalog
             {
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
                 IsTrial = q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
+                MoogleStopAtDuty = q.GetProperty("questId").GetInt32()==66726 && QuestRules.MoogleMetadata(q,pilot),
                 ShipParts = ShipPartsRoute.Read(q,steps),
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
@@ -500,6 +507,9 @@ public sealed record QuestExpTable(int[] ExpToNext, int[] ScaledQuestXp, int[] Q
 /// <summary>An accepted quest: slot in the client's 30-entry work area, sequence and the counters by nibble name.</summary>
 public sealed class QuestProgress
 {
+    // A saved stage from an older trial must not authorize a batch report or the reverse.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int BatchVersion { get; set; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public QuestContest.Progress? Contest { get; set; }
     // Populated only by the explicitly enabled, offline 70057 collector.
@@ -542,6 +552,8 @@ public sealed class QuestProgress
     public bool ThunderReturned { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     internal Guid? EscortAttempt { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MoogleRoute { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     internal string? TrialRegistration { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -1346,6 +1358,13 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.BatchRoute) return MsqBatchCatalog.Enabled ? MsqBatchEligibility.Block(q, log, jobAbbr, level) : "batch-disabled";
+        if (q.Id==66726 && !q.OfflineMoogle)
+        {
+            if (!MoogleReady(q)) return "moogle-unavailable";
+            if (!log.Completed.Contains(66725)) return "prerequisite";
+            if (jobAbbr=="BLU") return "class";
+        }
         if (IsDawnQuest(q.Id) && DawnRequested)
         {
             if (!DawnReady(q)) return "dawn-unavailable";
@@ -1506,6 +1525,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         if (q.Id is 67121 or 67128) return (false,"confirmed-field-action-required",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66726 && (!q.OfflineMoogle || p.MoogleRoute)) return (false,"moogle-field-required",null);
         if (q.Id is >=65957 and <=65960 && q.IsTrial) return (false,"fork-scene-required",null);
         if (q.Id==65962 && q.IsTrial) return (false,"banquet-scene-required",null);
         if (q.Id==65956 && q.IsTrial) return (false,"search-scene-required",null);
@@ -2101,6 +2121,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         var res = new List<(int, QuestEntry)>();
         foreach (var (qid, p) in log.Active)
             if (Catalog.Find(qid) is { } q && q.Step(p.Seq) is { Type: "instance-entry" } step
+                && (qid!=66726 || q.OfflineMoogle && !p.MoogleRoute)
                 && DutyQuestResults.AllowsProjection(q,p.Seq,cfcId,clearedTerritory)
                 // 66897 requires the projected result, never just a CFC notification.
                 && (qid != 66897 || (p.Seq == 1 && cfcId == 72 && clearedTerritory == 281
@@ -2117,6 +2138,15 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     {
         var next = q.NextSeq(0) ?? 255;
         var p = new QuestProgress { Slot = log.FreeSlot(), Seq = next, AcceptJob = acceptJob };
+        if (q.BatchRoute)
+        {
+            p.BatchVersion = 1;
+            InitCounters(q, p);
+            QuestVars.Seed(q, p);
+            log.Active.Add(q.Id, p);
+            return (p, View(q.Id, p));
+        }
+        if (q.Id==66726 && !q.OfflineMoogle) p.MoogleRoute=true;
         if (DawnRequested && IsDawnQuest(q.Id)) p.DawnRoute=true;
         if (q.Id == QuestContest.Quest) p.Contest = new(Guid.NewGuid());
         if(q.ShipParts) p.ShipParts=new(Random.Shared.NextInt64(1,long.MaxValue));
@@ -2423,6 +2453,7 @@ public sealed partial class QuestRules(QuestCatalog catalog)
         if (q.Id == QuestContest.Quest) return (false, "contest-return-required", null);
         if (q.Id is 67121 or 67128 && !ExpansionField.Ready(q)) return (false,"expansion-field-disabled",null);
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
+        if (q.Id==66726 && (!q.OfflineMoogle || p.MoogleRoute)) return (false,"moogle-field-required",null);
         if (IsDawnQuest(q.Id) && (DawnRequested || p.DawnRoute) && !DawnReady(q)) return (false,"dawn-unavailable",null);
         if (q.Id==66005 && q.IsTrial && p.Seq==4) return (false,"instance-result-required",null);
         if (q.Id is >=65957 and <=65960 && q.IsTrial)
@@ -3314,6 +3345,14 @@ public sealed partial class QuestRules(QuestCatalog catalog)
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
+        if (q.BatchRoute || p.BatchVersion != 0)
+        {
+            if (!q.BatchRoute || p.BatchVersion != 1 || !MsqBatchCatalog.Enabled ||
+                p.Seq != 255 || npc != q.ReceiverNpc || q.Step(255) is not { Type:"report" } ||
+                log.Completed.Contains(q.Id)) return "batch-report-required";
+            return MsqBatchEligibility.ReportBlock(q.Id, log);
+        }
+        if (q.Id==66726 && (!q.OfflineMoogle || p.MoogleRoute)) return "moogle-duty-unavailable";
         if (IsDawnQuest(q.Id) && (DawnRequested || p.DawnRoute) && !DawnReady(q)) return "dawn-unavailable";
         if (q.Id == QuestContest.Quest && (!QuestContest.Ready(Catalog) || !QuestContest.Shape(q) ||
             npc != QuestContest.Reporter || !QuestContest.Reportable(log, p))) return "contest-return-required";

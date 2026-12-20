@@ -34,6 +34,19 @@ MAPS = {
     144: 'w1eb', 388: 'w1ed', 1062: 'r1d3', 1063: 'l1d1', 1067: 'f1fa',
     281: 'o1fa', 374: 'f1fb', 377: 'r1fc', 426: 'z1e9',
 }
+# Native layouts for outstanding MSQ issuers. Four event territories share a
+# dungeon model, but retain their own use-15 territory and their own layers.
+MSQ = {
+    400: 'd2f3',
+    613: 'e3f1', 639: 'e3e1', 681: 'e3e5', 744: 'e3e7', 759: 'e3ec', 829: 'g3e7',
+    813: 'n4f1', 814: 'n4f2', 816: 'n4f4', 818: 'n4f6', 820: 'n4t2',
+    956: 'k5f1', 957: 'm5f1', 958: 'm5f2', 960: 'u5f2', 961: 'n5f1',
+    987: 'k5e1', 1024: 'm5e3', 1056: 'm5d4', 1077: 'z5e4', 1078: 'm5e4',
+    1089: 'z5d1', 1119: 'm5d5', 1161: 'm5e5', 1162: 'z5e5', 1170: 'y6e1',
+    1171: 'x6e1', 1186: 'x6t1', 1189: 'y6f3', 1191: 'x6f2', 1192: 'x6f3',
+    1207: 'x6e2', 1254: 'x6d6', 1268: 'x6e8', 1274: 'x6e9', 1299: 'x6eb',
+}
+MSQ_SIBLINGS = {1056: 1050, 1089: 1070, 1119: 1097, 1254: 1242}
 INSTANCES = {1062: 27, 1063: 32, 1067: 66, 281: 72, 374: 77, 377: 79, 426: 84}
 ACTIVITIES = {144: 'round25-event', 388: 'round25-challenge'}
 NATIVE = ROOT.parent / 'game/sqpack'
@@ -62,6 +75,41 @@ EMPTY_LIST = bytes.fromhex('00000000ffff7f7fffff7f7fffff7f7fffff7fffffff7fffffff
 # PcbResourceFile reader independently returned [163, 162, 166, 165] faces.
 TABLE_MESH = 'bg/ex5/02_ykt_y6/fld/y6f1/collision/y6f1_a0_tbl03.pcb'
 TABLE_HASH = 'd8edf259dd715e435e67a92fb09e2b74cd436b9f5f53e016270a46ebf765837e'
+
+
+# This single layout model has an aggregate count of 135 and a sum
+# of 134 primitives in its nodes. The old pack omitted all eight instances.
+WALL_MESH = 'bg/ex1/02_dra_d2/common/collision/d200_o1_wal1d.pcb'
+WALL_HASH = '15f496e1e83ee11d6988c0201caf88cee5eed6c55f1452eb336dcccc98ed605d'
+
+
+def observed_wall(data, standard):
+    """Independently account for every node and every byte before decoding."""
+    require(len(data) == 2160 and hashlib.sha256(data).hexdigest() == WALL_HASH, 'unreviewed wall')
+    entry, version, _, header = struct.unpack_from('<4I', data)
+    require(entry == 0 and version in (1,4) and header == 135, 'wall identity')
+    queue, ranges, count = [16], {}, 0
+    while queue:
+        start = queue.pop()
+        require(start not in ranges and start >= 16 and start + 48 <= len(data), 'wall node')
+        left, right = struct.unpack_from('<ii', data, start+8)
+        packed, faces, full = struct.unpack_from('<3H', data, start+40)
+        end = start + 48 + 12*full + 6*packed + 12*faces
+        require(end <= len(data), 'wall primitive bounds')
+        ranges[start] = end
+        count += faces
+        queue.extend(start + d for d in (left, right) if d)
+    stops = sorted(ranges)[1:] + [len(data)]
+    for start, stop in zip(sorted(ranges), stops):
+        end = ranges[start]
+        require(0 <= stop - end < 16 and not any(data[end:stop]), 'wall alignment')
+    require(count == 134, 'wall count')
+    # Only the in-memory aggregate is substituted. The standard reader still
+    # checks indices, lengths, finite bounds, materials and terminal padding.
+    tris, mats, stats = standard(data[:12] + struct.pack('<I', count) + data[16:])
+    require(stats['nodes'] == len(ranges) and stats['polygons'] == count and
+            stats['floatVertsOutsideNodeBounds'] == 0, 'wall source checks')
+    return tris, mats, stats
 
 
 def observed_mesh(data, decode):
@@ -161,8 +209,12 @@ def build(folder):
 
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('zones', nargs='+', type=int, choices=tuple(MAPS))
-    zones = parser.parse_args().zones
+    parser.add_argument('--msq', action='store_true', help='stage only the local MSQ issuer maps')
+    parser.add_argument('zones', nargs='+', type=int, choices=tuple(MAPS | MSQ))
+    options = parser.parse_args()
+    zones = options.zones
+    table = MSQ if options.msq else MAPS
+    require(all(z in table for z in zones), 'do not mix ordinary and MSQ passes')
     require(len(set(zones)) == len(zones), 'duplicate zone')
     require(RESULTS.is_dir() and RESULTS.resolve() == RESULTS, 'missing or redirected output root')
     require(NATIVE.is_dir(), 'native input unavailable')
@@ -184,11 +236,11 @@ def run():
     spec.loader.exec_module(markers)
 
     meta = {}
-    for name in ('territories/served-expected-sb.json', 'territories/served-index-xter-shb.json',
+    for name in ('original-client/e27-xter-hw/served-expected.json', 'territories/served-expected-sb.json', 'territories/served-index-xter-shb.json',
                  'original-client/ew-territories/served-index-ew.json', 'territories/served-index-dt.json'):
         source = json.loads((ROOT / 'data' / name).read_text('utf-8'))['territories']
         for bg, row in source.items():
-            if bg not in MAPS.values():
+            if bg not in table.values():
                 continue
             if bg in meta:
                 require(all(meta[bg][key] == row[key] for key in ('territoryId','bgPath')),
@@ -205,7 +257,7 @@ def run():
                 bg = row['Column1'].split('/level/')[0].split('/')[-1]
                 out.writerow([key, row['Column1'], meta.get(bg, {}).get('placeName', '')])
     for zone in zones:
-        bg = MAPS[zone]
+        bg = table[zone]
         path, name, ids = pcb.resolve_territory(str(zone))
         require(name == bg and zone in ids and common.resolve_territory(str(zone)) == (path, bg, ids),
                 f'territory mismatch for {zone}')
@@ -218,7 +270,11 @@ def run():
             require(placements['territory'] == zone and zone in placements['territoryTypes']
                     and path == 'bg/ffxiv/wil_w1/evt/' + bg, 'activity map mismatch')
         else:
-            require(meta[bg]['territoryId'] == zone and path == 'bg/' + meta[bg]['bgPath'],
+            expected = MSQ_SIBLINGS.get(zone, zone)
+            if zone in MSQ_SIBLINGS:
+                require(meta[bg]['siblingUses'][str(zone)] == 15 and meta[bg]['intendedUse'] == 3,
+                        'unverified event sibling')
+            require(meta[bg]['territoryId'] == expected and path == 'bg/' + meta[bg]['bgPath'],
                     f'indexed territory mismatch for {zone}')
     binaries = scratch / 'bin'
     build(binaries)
@@ -228,12 +284,12 @@ def run():
     pcb.RAW = scratch / 'raw'
     pcb.TERRITORIES = common.TERRITORIES = scratch / 'travel/cache'
     print('Bridges ready', flush=True)
-    def stage(zone):
+    def stage(zone, staging):
         begin = time.monotonic()
-        bg = MAPS[zone]
+        bg = table[zone]
         folder = pcb.TERRITORIES / bg
         print('Baking', zone, bg, flush=True)
-        counts = markers.bake(scratch, bg)
+        counts = markers.bake(staging, bg)
         print('Markers', zone, counts, flush=True)
         decode, standard = pcb.decode_list, pcb.decode
         exceptions = []
@@ -245,15 +301,27 @@ def run():
                     return observed_mesh(raw, standard)
                 return standard(raw)
             pcb.decode = decode_mesh
+        if zone == 400:
+            def decode_wall(raw):
+                if len(raw)==2160 and hashlib.sha256(raw).hexdigest()==WALL_HASH:
+                    exceptions.append({'file': WALL_MESH, 'sourceSha256': WALL_HASH,
+                                       'headerFaces': 135, 'indexedFaces': 134})
+                    return observed_wall(raw, standard)
+                return standard(raw)
+            pcb.decode = decode_wall
         if zone == 281:
             pcb.decode_list = lambda raw: [] if raw == EMPTY_LIST else decode(raw)
         try:
             collision = bake_collision.bake(str(zone))
         finally:
             pcb.decode_list, pcb.decode = decode, standard
-        if exceptions:
-            require(len(exceptions) == 1 and collision['sources'][TABLE_MESH]['sha256'] == TABLE_HASH,
+        if zone in (400, 1187):
+            mesh, digest = (WALL_MESH, WALL_HASH) if zone==400 else (TABLE_MESH, TABLE_HASH)
+            require(len(exceptions) == 1 and collision['sources'][mesh]['sha256'] == digest,
                     'unexpected mesh substitution')
+        if zone == 400:
+            require(collision['counts']['triangles'] == 1070128 + 8*134,
+                    'the wall instances are not the only change')
         scene = folder / 'scene/markers.json'
         pack = folder / 'collision/collision.rcol'
         doc = json.loads(scene.read_text('utf-8'))
@@ -276,18 +344,29 @@ def run():
                 doc['markers']['popRanges'] = []
                 counts['popRanges'] = doc['counts']['popRanges'] = 0
                 scene.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')
-        require('exits' in counts and 'popRanges' in counts, 'required marker categories')
+        if zone in MSQ:
+            n = sum(1 for key in ('eventNpcs', 'eventObjects') if counts.get(key))
+            require(n > 0, 'missing interaction markers')
+        require('exits' in counts and 'popRanges' in counts, 'required marker categories ' + str(counts)[:390])
         require(counts['popRanges'] or zone in (1067, 377), 'missing arrival markers')
         require(sha(pack) == collision['pack']['sha256'] and collision['counts']['triangles'] > 0,
                 'invalid pack')
         require(not checks['decodeErrors'] and checks['allBytesConsumed'] and
                 collision['counts']['tiles'] == collision['counts']['listEntries'] and
-                not collision['excluded'].get('tileMissingOrUndecodable'), 'invalid or missing tile/PCB')
+                not collision['excluded'].get('tileMissingOrUndecodable'), 'invalid or missing tile/PCB: ' + str(checks['decodeErrors'])[:220])
         require(not checks['bridgeErrors'] and not checks['tileVerticesOutsideListBounds']
                 and not checks['floatVerticesOutsideNodeBounds'], 'collision geometry validation')
+        # Some small interiors are entirely placed meshes. A missing tile
+        # list alone is admissible there. Missing geometry is never ignored.
+        missing_list = doc['bg'] + '/collision/list.pcb'
+        indoor = zone in MSQ and meta[bg].get('siblingUses', {}).get(str(zone)) == 15
+        if not indoor and zone in MSQ and meta[bg]['territoryId'] == zone:
+            indoor = meta[bg]['intendedUse'] == 15
         require(not checks['bridgeMissing'] or
-                zone == 844 and checks['bridgeMissing'] == [doc['bg'] + '/collision/list.pcb']
-                and collision['counts']['tiles'] == 0, 'unresolved native collision source')
+                (zone == 844 or indoor) and checks['bridgeMissing'] == [missing_list] and
+                collision['excluded'].get('noTerrainTilesListPcbAbsent') == {'count':1, 'ids':[missing_list]} and
+                collision['counts']['tiles'] == 0 and collision['counts']['trianglesByKind'].get('mesh-instance', 0)>0,
+                'unresolved native collision source: ' + str(checks['bridgeMissing'])[:180])
         record = {'territoryId': zone, 'bgName': bg, 'bgPath': doc['bg'], 'markers': counts,
                   'exceptions': exceptions,
                   'markerSha256': sha(scene), 'collisionSha256': sha(pack),
@@ -300,10 +379,33 @@ def run():
               record['unresolvedSources'], flush=True)
         return record
 
+
+    def compact(zone):
+        # Use one private scratch per territory. Only the two runtime files
+        # and the small verification reports survive a successful conversion.
+        require(shutil.disk_usage(scratch).free >= 30 * 1024**3, 'low space')
+        target = scratch / 'travel/cache' / MSQ[zone]
+        require(not target.exists() and target.resolve() == target, 'unsafe output')
+        with tempfile.TemporaryDirectory(dir=scratch, prefix='work-') as tmp:
+            isolated = Path(tmp)
+            require(isolated.resolve() == isolated and isolated.parent == scratch, 'unsafe staging')
+            pcb.RAW = isolated / 'raw'
+            pcb.TERRITORIES = common.TERRITORIES = isolated / 'travel/cache'
+            record = stage(zone, isolated)
+            output = pcb.TERRITORIES / MSQ[zone]
+            for rel in ('stage.json', 'collision/manifest.json', 'collision/collision.rcol', 'scene/markers.json'):
+                src = output / rel
+                dst = target / rel
+                require(src.is_file() and src.resolve() == src and dst.resolve() == dst and not dst.exists(),
+                        'unexpected intermediate')
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                src.rename(dst)
+            return record
+
     report = {'staged': [], 'failed': []}
     for zone in zones:
         try:
-            report['staged'].append(stage(zone))
+            report['staged'].append(compact(zone) if options.msq else stage(zone, scratch))
         except (Exception, SystemExit) as exc:
             report['failed'].append(zone)
             print('FAILED', zone, type(exc).__name__, str(exc)[:550], flush=True)

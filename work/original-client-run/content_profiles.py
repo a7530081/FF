@@ -61,6 +61,7 @@ _EXTENSIONS = {
                                    "DUTY_ULTIMA_TRIAL", "QB5061")),
     "dawn": (((69410, "trial-scene"), (69411, "base"), (69412, "base"), (69413, "base"),
               (66725, "base")), ("DAWN", "CHASE")),
+    "escort": (((66726, "trial-scene"),), ("MOOGLE_ESCORT",)),
 }
 _CONTEST_BASE = {f"{city}-{stage}": f"{city}-coast"
                  for stage in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return", *_EXTENSIONS) for city in continuation.CITIES}
@@ -98,7 +99,7 @@ for _stage, (_quests, _flags) in _EXTENSIONS.items():
     _SEGMENTS[_stage] = _SEGMENTS[_previous] + _quests
     _STAGE_FLAGS[_stage] = _STAGE_FLAGS[_previous].union("OF_" + f for f in _flags)
     _previous = _stage
-_LATE_FLAGS = _STAGE_FLAGS["dawn"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES"}
+_LATE_FLAGS = _STAGE_FLAGS["escort"] | {"OF_DUTY_THUNDER_TRIAL", "OF_THUNDER_PHASES"}
 _THUNDER = ("thunder-check", "thunder-phases-check")
 # An explicit observation profile for the first city convergence. Do not
 # change normal progression, grant an unlock or auto-confirm duty entry.
@@ -163,7 +164,7 @@ def _options(env):
                 raise ValueError("Conflicting content setting")
             options[key] = value
         elif (key.startswith(arr_profile._SCOPED) or key in arr_profile._OTHER
-              or key in continuation._EXTRAS):
+              or key in continuation._EXTRAS or name.endswith("-escort") and key.startswith("OF_MOOGLE_")):
             raise ValueError("Unsupported content setting")
     return options
 
@@ -428,6 +429,79 @@ def _check_dawn(q, scene):
         raise ValueError("Missing Dawn chase enemy")
 
 
+def _check_escort(q, scene):
+    """Only the approach to CFC 66 is selected. There is no duty result or reward path."""
+    trial = q["trial"]
+    steps = {step["seq"]: step for step in q["steps"]}
+    tail = (7, 8, 255)
+    if (q["nativeId"] != "GaiUse116_01190" or q["level"] != 50 or q["questBattles"]
+            or trial["switch"] != "OF_QUEST_TRIAL + OF_MOOGLE_ESCORT" or trial["stopAt"] != 7
+            or trial["blocked"] != ["CFC 66", "report", "reward"]
+            or [(i["cfcId"], i["territoryId"]) for i in q["instances"]] != [(66, 1067)]
+            or [s["seq"] for s in q["steps"]] != [*range(9), 255]
+            or [s["type"] for s in q["steps"]] != ["accept", "talk", "enter-area", "talk", "escort",
+                                                       "talk", "interact-eobj", "instance-entry", "instance-entry", "report"]
+            or any(s.get("dutyClearCfcId") is not None or s.get("arrivalTerritory") is not None for s in q["steps"])
+            or any(steps[seq]["scenes"] or steps[seq]["interactions"] for seq in tail)
+            or any(i["sequence"] not in range(7) for i in scene["interactions"])):
+        raise ValueError("Invalid escort boundary before CFC 66")
+    # The three host responses at step four cannot be chained into a win.
+    expected = [(0, 1000692, [0, 1], None), (1, 1008275, [2], None), (2, 5000000, [3], None),
+                (3, 1008276, [8], None), (4, 2003347, [9], "arrived"),
+                (4, 2003347, [10], "waiting-or-lost"), (4, 1008276, [17], "retry"),
+                (5, 1008277, [20], None), (6, 2003046, [24, 25], None)]
+    actions = [(s["seq"], i["actorId"], i) for s in q["steps"] for i in s["interactions"]]
+    mapped = [(i["sequence"], i["actor"]["id"], i) for i in scene["interactions"]]
+    for rows in (actions, mapped):
+        if ([(seq, actor, [a["scene"] for a in row["playPlan"]], row.get("hostBranch"))
+             for seq, actor, row in rows] != expected or
+                any(row["headScene"] != scenes[0] or row["completesStep"] is not (seq != 4)
+                    for (seq, _, row), (_, _, scenes, _) in zip(rows, expected))):
+            raise ValueError("Mismatched escort scene or outcome")
+    if (_scene_rows(scene, range(7)) != [r[:3] for r in expected] or steps[4]["scenes"]
+            or steps[2]["rangeLevelRow"] != 4500856):
+        raise ValueError("Unexpected automatic escort progression")
+    guard = trial["escort"]
+    if (guard["rangeProgress"] is not False or
+            (guard["territoryId"], guard["guardLevelRow"], guard["arrivalLevelRow"], guard["wardLevelRow"])
+            != (152, 4515258, 4550125, 4516242)):
+        raise ValueError("Unconfirmed escort actor or destination")
+    # The range listener is a counter at sequence 2. The six range hints at
+    # sequence 4 cannot prove arrival, combat credit or a duty registration.
+    ranges = json.loads(_dependency("quests/range-triggers.json", 256*1024))["rows"]
+    active = [(r["seq"], r["territory"], r["eventType"], r["levelRow"], r["counter"], r["serverEffect"])
+              for r in ranges if r["questId"] == 66726 and r["serverEffect"] != "none"]
+    hints = [r["levelRow"] for r in ranges if r["questId"] == 66726 and r["seq"] == 4 and r["territory"] == 152]
+    if (active != [(2, 152, 10, 4500856, "UI8AL", "set-counter")]
+            or hints != guard["rangeLevelRows"] or len(set(hints)) != 6):
+        raise ValueError("Unexpected escort trigger")
+    variables = json.loads(_dependency("quests/quest-vars.json", 2*1024*1024))["quests"]
+    rows = [r for r in variables if r["questId"] == 66726]
+    targets = [(s["seq"], t["kind"], t["id"], t["var"])
+               for r in rows for s in r["seqs"] for t in s.get("targets", [])]
+    if (len(rows) != 1 or rows[0]["nativeId"] != q["nativeId"] or targets != [
+            (2, "eventrange", 4500856, "UI8AL"), (4, "eobj", 2003347, "UI8AL"),
+            (5, "enpc", 1008277, "UI8AL"), (6, "eobj", 2003046, "UI8AL")]):
+        raise ValueError("Mismatched escort counters")
+    # The report actor in 153 is metadata only. Bind live interactions to
+    # their exact placements in 133 and 152, including the retry at step 4.
+    people = [(s["seq"], t["territoryId"], t["enpcBaseId"], t["levelRow"])
+              for s in q["steps"] if s["seq"] != 255 for t in s["targetEnpc"]]
+    objects = [(s["seq"], t["territoryId"], t["eobjId"], t["levelRow"])
+               for s in q["steps"] for t in s["targetEobj"]]
+    if (people != [(0, 133, 1000692, 1170796), (1, 133, 1008275, 4491746), (3, 152, 1008276, 4491855),
+                   (4, 152, 1008276, 4491855), (5, 152, 1008277, 4491865)] or
+            objects != [(4, 152, 2003347, 4550125), (6, 152, 2003046, 4516242)]):
+        raise ValueError("Mismatched escort targets")
+    for zone in (133, 152):
+        doc = json.loads(_dependency(f"npcs/{zone}.json", 1024*1024))
+        npcs = [(n["enpcBaseId"], n["instanceId"]) for n in doc["npcs"]]
+        eobjs = [(o["eobjBaseId"], o["instanceId"]) for o in doc["eobjs"]]
+        if (doc["territory"] != zone or any(npcs.count(p[2:]) != 1 for p in people if p[1] == zone)
+                or any(eobjs.count(p[2:]) != 1 for p in objects if p[1] == zone)):
+            raise ValueError(f"Missing or ambiguous escort placement in {zone}")
+
+
 def _check_extension(q, scene):
     qid = q["questId"]
     battles = [(s["seq"], s["questBattleId"]) for s in q["steps"] if s.get("questBattleId")]
@@ -444,6 +518,8 @@ def _check_extension(q, scene):
         raise ValueError(f"Unexpected quest battle for {qid}")
     if qid in _DAWN_TARGETS:
         _check_dawn(q, scene)
+    if qid == 66726:
+        _check_escort(q, scene)
     if qid != 66055:
         return
     doc = json.loads(_dependency("duties/cfc-58.json", 1024*1024))
@@ -576,9 +652,9 @@ def _banquet_trials(base, phase):
     """Check the entire next stage before adding any trial to the requested list."""
     try:
         additions = _checked_trials(base, _SEGMENTS[phase], 66347)
-        if phase in ("finale", "dawn"):
+        if phase in ("finale", "dawn", "escort"):
             _check_late_duties(15, 16, 830)
-        if phase == "dawn":
+        if phase in ("dawn", "escort"):
             _check_dawn_placements()
         _check_bray()
         if phase != "banquet":
@@ -747,11 +823,15 @@ def _arr(env):
                 overlay[_TITAN] = "1"
             if phase in _STAGE_FLAGS:
                 overlay.update(dict.fromkeys(_STAGE_FLAGS[phase], "1"))
-            if phase == "dawn":
+            if phase in ("dawn", "escort"):
                 required = ("OF_SCENES_NEW", "OF_QUEST_ALLOW_HANDOVER", "OF_QUEST_EVENT_ENEMIES",
                             "OF_QUEST_VARS", "OF_QUEST_VARS_SEED", "OF_QUEST_RANGE", "OF_QUEST_RANGE_FALLBACK")
                 if any(merged.get(key) != "1" for key in required):
                     raise ValueError("Incomplete Dawn route")
+                if phase == "escort" and (merged.get("OF_QUEST_EOBJ") != "1" or
+                                          merged.get("OF_QUEST_EOBJ_SPAWN") != "1" or
+                                          merged.get("OF_DUTY_WIRE") != "spawnid,acs-late"):
+                    raise ValueError("Incomplete escort route or unexpected duty selection")
     if not overlay.keys() <= KEYS:
         raise ValueError("Unapproved ARR setting")
     overlay[_LOCK] = "0"
@@ -760,17 +840,47 @@ def _arr(env):
 
 # Chapters share the same launch boundary. They never grant their own prerequisites.
 CONTENT = "OF_CONTENT_PROFILE"
-CHAPTER_PROFILES = ("chapters", "chapters-scenes")
+_BATCH_PROFILE = "chapters-batch"
+_BATCH_SWITCH = "OF_MSQ_BATCH"
+CHAPTER_PROFILES = ("chapters", "chapters-scenes", _BATCH_PROFILE)
 _CHAPTER_BASE = dict.fromkeys(("OF_" + name for name in """
 EXPANSION_ROUTES EXPANSION_TERRAIN SCENES_NEW E27_EXPANSION_NPCS E27_HW_398
 QUEST_ALLOW_HANDOVER QUEST_ITEM_RECEIPTS QUEST_VARS QUEST_REPORT_TRADE QUEST_EMOTE
 HW_SUPPLY_397 HW_PATROL_401 QUEST_EOBJ QUEST_EOBJ_SPAWN QUEST_EVENT_ENEMIES
 """.split()), "1")
 _CHAPTER_BASE[_LOCK] = "0"
-CHAPTER_KEYS = frozenset(_CHAPTER_BASE) | {"OF_EXPANSION_QUEST_TRIAL", "OF_EXPANSION_SCENE_PROOF"}
+_CHAPTER_KEYS = frozenset(_CHAPTER_BASE) | {"OF_EXPANSION_QUEST_TRIAL", "OF_EXPANSION_SCENE_PROOF"}
+CHAPTER_KEYS = _CHAPTER_KEYS | {_BATCH_SWITCH}
+
+
+def _check_batch_manifest():
+    # The actual launcher must verify the pinned volumes before either child
+    # starts. Keep selector enumeration and in-process overlay resolution pure.
+    sys.path.insert(0, str(_HERE))
+    try:
+        import msq_runtime
+        import compiled_routes
+    except ImportError:
+        raise ValueError("Missing chapter batch runtime") from None
+    finally:
+        del sys.path[0]
+    # The ordinary reserved_ids() consults the process environment. The
+    # overlay is not applied yet, so check the compiled catalog directly.
+    raw = _dependency("quests/expansion-routes.json", 2_000_000).replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw).hexdigest() != compiled_routes.MANIFEST_SHA256:
+        raise ValueError("Unreviewed compiled chapter routes")
+    reserved = set(expansion_quests.ALLOWED) | {r["questId"] for r in json.loads(raw)["quests"]}
+    rows = msq_runtime.load_manifest(_DATA / "quests/msq-batch")
+    steps = rows.get(66726, {}).get("steps", [])
+    if (len(rows) != 724 or [s["seq"] for s in steps] != [*range(9), 255]
+            or any(s["op"] != "blocked" or s["sites"] or s["block"] != "reserved-escort" for s in steps)
+            or rows.keys() & reserved):
+        raise ValueError("Unexpected batch coverage or dedicated route collision")
 
 
 def _chapters(env):
+    if any(key.upper() == _BATCH_SWITCH for key in env):
+        raise ValueError("The batch switch must come from a named profile")
     selectors = [k for k in env if k.upper() == CONTENT]
     if len(selectors) > 1:
         raise ValueError("Duplicate content selector")
@@ -781,12 +891,16 @@ def _chapters(env):
         raise ValueError("Unknown chapter profile")
     wanted = dict(_CHAPTER_BASE)
     # Reuse the reviewed selection. The scene gate owns the extra routes in both catalogs.
-    proof = mode == "chapters-scenes"
+    proof = mode in ("chapters-scenes", _BATCH_PROFILE)
     wanted[expansion_quests.SWITCH] = ",".join(str(i) for i in expansion_quests.ALLOWED
                                                 if proof or i not in expansion_quests.proof.QUESTS)
     wanted[expansion_quests.proof.SWITCH] = str(int(proof))
-    if wanted.keys() != CHAPTER_KEYS or not _exists("quests/expansion-routes.json"):
+    if wanted.keys() != _CHAPTER_KEYS or not _exists("quests/expansion-routes.json"):
         raise ValueError("Chapter index is unavailable")
+    if mode == _BATCH_PROFILE:
+        if any(wanted.get(key) != "1" for key in ("OF_SCENES_NEW", "OF_E27_EXPANSION_NPCS", "OF_EXPANSION_TERRAIN")):
+            raise ValueError("Incomplete chapter batch")
+        wanted[_BATCH_SWITCH] = "1"
     guarded = {}
     for raw in env:
         k = raw.upper()
@@ -802,6 +916,9 @@ def _chapters(env):
             if k in guarded or k in wanted and env[raw] not in (wanted[k], ""):
                 raise ValueError("Conflicting chapter setting")
             guarded[k] = env[raw]
+        elif mode == _BATCH_PROFILE and (k.startswith(("OF_MSQ_", "OF_MOOGLE_", "OF_HW_"))
+                                         or k in _LATE_FLAGS or k in (_TITAN, _BRAY)):
+            raise ValueError("Unsupported manual batch setting")
         elif k.startswith(("OF_TEST_", "OF_SELFTEST_", "OF_EXPANSION_")):
             raise ValueError("Unreviewed chapter setting")
     local_services.resolve(guarded)
@@ -822,6 +939,8 @@ def main(argv):
     try:
         if not argv:
             result = resolve(os.environ)
+            if _BATCH_SWITCH in result:
+                _check_batch_manifest()
         elif argv == ["--keys"]:
             result = sorted(KEYS | CHAPTER_KEYS)
         elif argv == ["--chapters"]:

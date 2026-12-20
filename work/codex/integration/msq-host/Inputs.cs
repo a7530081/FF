@@ -1,0 +1,178 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Numerics;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Reimagined.Combat;
+using Reimagined.OriginalFront;
+using Reimagined.Runs;
+using Reimagined.Server;
+
+internal static partial class Probe
+{
+    const int Reserved = 66726;
+    const string Profile = "chapters-batch";
+    static readonly string Root = Directory.GetCurrentDirectory();
+    static readonly string Output = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../.."));
+    static readonly string Inputs = Path.Combine(Root, "data/original-client/quests/msq-batch");
+    static readonly TextWriter Progress = Console.Out;
+    static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web);
+    static readonly string[] Versions = ["2x","3x","4x","5x","6x","7x"];
+    static string release = "source", catalogHash = "", profileHash = "";
+    static Dictionary<string,string> modules = [];
+    static readonly Dictionary<int,string> versionOf = [];
+    static int[] smoke = [];
+
+    sealed record Index(int Schema, int Count, Part[] Versions);
+    sealed record Part(string Version, int Count, string Sha256);
+    sealed record Page(int Schema, string Version, Row[] Quests);
+    sealed record Row(int Id, int Order, int Level, int Category, int[] Previous,
+        int[] Checks, int[] Clears, Stage[] Steps, Reward Rewards);
+    sealed record Stage(int Seq, string Op, Site[] Sites, string Block);
+    sealed record Site(string Kind, int Actor, int Instance, int Territory, float[] Position,
+        int[] Scenes, int[] Clips, bool Fade)
+    {
+        internal Vector3 Point => new(Position[0], Position[1], Position[2]);
+    }
+    sealed record Reward(long Gil, int ExpFactor, Item[] Items, Item[] Optional, string Block);
+    sealed record Item(int Id, int Count, bool Hq);
+
+    static void Require(bool ok, string label)
+    {
+        if (!ok) throw new InvalidDataException(label);
+    }
+
+    static string Hash(byte[] b) => Convert.ToHexString(SHA256.HashData(b)).ToLowerInvariant();
+    static byte[] CanonicalBytes(string path)
+    {
+        var info = new FileInfo(path);
+        Require(info.Exists && !info.Attributes.HasFlag(FileAttributes.ReparsePoint) &&
+            info.Length is >0 and <=4_000_000, "invalid MSQ manifest");
+        return Encoding.UTF8.GetBytes(File.ReadAllText(path, new UTF8Encoding(false,true))
+            .Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
+    static void CheckRoot()
+    {
+        var dir = new DirectoryInfo(Output);
+        Require(dir.Parent?.FullName == Path.GetFullPath(Path.Combine(Root,"work/e27/suite/results")) &&
+            Regex.IsMatch(dir.Name, @"\Amsq-host-[0-9a-f]{32}\z"), "unexpected test root");
+        for (var cursor = dir; cursor != null; cursor = cursor.Parent)
+            Require(!cursor.Attributes.HasFlag(FileAttributes.ReparsePoint), "output redirected");
+        Require(Environment.GetEnvironmentVariable("REIMAGINED_SAVE_VERIFY") == "1",
+            "save verification must stay enabled");
+    }
+
+    static void CheckModules(string stage)
+    {
+        var current = new[] {typeof(Bridge), typeof(RunService), typeof(FieldWorlds), typeof(CombatWorld),
+            typeof(Reimagined.Geometry.CharacterMover)}.ToDictionary(t => t.Assembly.GetName().Name! + ".dll",
+            t => Hash(File.ReadAllBytes(t.Assembly.Location)));
+        Require(modules.Count==0 || modules.Count==current.Count && current.All(kv=>
+            modules.TryGetValue(kv.Key, out var old) && kv.Value==old), "host changed");
+        modules = current;
+        if (stage=="source") return;
+        Require(Regex.IsMatch(stage, @"\Av2-[a-z0-9_-]{6,40}\z"), "invalid stage");
+        var path = Path.Combine(Root, "work/e27/suite", stage, "package");
+        using var meta = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(path, "manifest.json")));
+        var manifest = meta.RootElement;
+        var label = manifest.GetProperty("release").GetString()!;
+        Require(Regex.IsMatch(label, @"\Av2-[a-f0-9]{16}\z") &&
+            (release=="source" || label==release), "release changed");
+        foreach(var (file, digest) in current)
+            Require(manifest.GetProperty("sha256").GetProperty(file).GetString()==digest &&
+                Hash(File.ReadAllBytes(Path.Combine(path,file)))==digest, "loaded assembly mismatch " + file);
+        release = label;
+    }
+
+    static void Configure()
+    {
+        foreach (var k in Environment.GetEnvironmentVariables().Keys.OfType<string>()
+            .Where(n=>n.StartsWith("OF_",StringComparison.OrdinalIgnoreCase)).ToArray())
+            Environment.SetEnvironmentVariable(k,null);
+        Environment.SetEnvironmentVariable("OF_CONTENT_PROFILE",Profile);
+        Environment.SetEnvironmentVariable("OF_LOCAL_SERVICES","systems");
+        var resolve = new ProcessStartInfo(Path.Combine(Root,"work/original-client-study/venv/Scripts/python.exe"))
+        {
+            UseShellExecute=false, CreateNoWindow=true, RedirectStandardOutput=true, WorkingDirectory=Root
+        };
+        foreach (var arg in new[] {"-I","-S","-B","-X","utf8",Path.Combine(Root,"work/original-client-run/content_profiles.py")})
+            resolve.ArgumentList.Add(arg);
+        using var proc = Process.Start(resolve) ?? throw new InvalidOperationException("profile resolver");
+        var settings = proc.StandardOutput.ReadToEnd();
+        proc.WaitForExit();
+        Require(proc.ExitCode==0, "profile refused");
+        profileHash = Hash(Encoding.UTF8.GetBytes(settings));
+        var flags = JsonSerializer.Deserialize<Dictionary<string,string>>(settings)!;
+        foreach (var (key,value) in flags)
+        {
+            Require(Regex.IsMatch(key, @"\AOF_[0-9A-Z_]+\z") &&
+                key is not ("OF_LOCAL_SERVICES" or "OF_CONTENT_PROFILE" or "OF_ARR_PROFILE" or "OF_PREGRANT") &&
+                !key.Contains("_TEST_") && !key.Contains("_REPLAY") && !key.Contains("_GRANT") &&
+                value.Length<=4096, "unexpected profile option");
+            Environment.SetEnvironmentVariable(key,value);
+        }
+        // This uses the launcher and host profile selectors, without invoking either network entry point.
+        var local=typeof(Bridge).Assembly.GetType("Reimagined.OriginalFront.LocalServiceProfile",true)!;
+        Require((bool)local.GetMethod("Apply",BindingFlags.Static|BindingFlags.NonPublic)!.Invoke(null,null)!,
+            "systems profile refused");
+        foreach(var key in new[]{"MSQ_BATCH","EXPANSION_TERRAIN","E27_EXPANSION_NPCS","SCENES_NEW"})
+            Require(Environment.GetEnvironmentVariable("OF_"+key)=="1", "missing "+key);
+        Require(Environment.GetEnvironmentVariable("OF_MOOGLE_ESCORT")!="1" &&
+            string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OF_PREGRANT")), "conflicting trial profile");
+    }
+
+    static Row[] ReadRows()
+    {
+        var bytes = CanonicalBytes(Path.Combine(Inputs,"index.json"));
+        catalogHash=Hash(bytes);
+        var index = JsonSerializer.Deserialize<Index>(bytes,Wire)!;
+        Require(index is { Schema:1, Count:724 } && index.Versions.Select(x=>x.Version).SequenceEqual(Versions), "unexpected index");
+        var all=new List<Row>();
+        foreach(var part in index.Versions)
+        {
+            bytes = CanonicalBytes(Path.Combine(Inputs,part.Version+".json"));
+            Require(Hash(bytes)==part.Sha256, "page hash "+part.Version);
+            var page=JsonSerializer.Deserialize<Page>(bytes,Wire)!;
+            Require(page.Schema==1 && page.Version==part.Version && page.Quests.Length==part.Count, "version row count");
+            foreach(var q in page.Quests)
+            {
+                Require(versionOf.TryAdd(q.Id,part.Version) && q is {Level:>=50 and <=100,Category:142} &&
+                    q.Previous.Length>0 && !q.Previous.Contains(q.Id), "inconsistent row "+q.Id);
+                if(q.Id==Reserved) continue;
+                var seq=q.Steps.Select(s=>s.Seq).ToArray();
+                Require(seq.Length>=2 && seq[0]==0 && seq[^1]==255 && seq.SequenceEqual(seq.Distinct().Order()), "stage order "+q.Id);
+                foreach(var step in q.Steps)
+                    Require(step.Op=="blocked" ? step.Block.Length>0 && step.Sites.Length==0 :
+                        step.Block=="" && step.Sites is [{Scenes.Length:>0, Position.Length:3}], "invalid step "+q.Id+"/"+step.Seq);
+                all.Add(q);
+            }
+        }
+        Require(all.Count==723 && versionOf.Count==724 && versionOf.ContainsKey(Reserved), "unexpected batch count");
+        smoke=Versions.Select(v=>all.Where(r=>versionOf[r.Id]==v && r.Steps[0].Op=="accept")
+            .OrderBy(r=>r.Steps.Any(s=>s.Op=="blocked")).ThenBy(r=>r.Steps.Length).ThenBy(r=>r.Id).First().Id).ToArray();
+        return all.ToArray();
+    }
+
+    static Row[] SelectRows(Row[] all, string mode, string selection)
+    {
+        Require((mode=="selected")==(selection!="-"),"invalid selection");
+        var ids=mode switch
+        {
+            "selected"=>selection.Split(',').Select(x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray(),
+            "all"=>all.Select(q=>q.Id).ToArray(),
+            "smoke"=>smoke,
+            "remaining"=>all.Select(q=>q.Id).Except(smoke).ToArray(),
+            _=>throw new InvalidDataException("unknown mode")
+        };
+        var requested=ids.ToHashSet();
+        var result=all.Where(q=>requested.Contains(q.Id)).OrderBy(q=>q.Steps[0].Sites.FirstOrDefault()?.Territory)
+            .ThenBy(q=>q.Order).ToArray();
+        Require(ids.Length>0 && ids.Length==requested.Count && result.Length==requested.Count,"unknown or duplicate IDs");
+        return result;
+    }
+}

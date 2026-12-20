@@ -1,0 +1,363 @@
+"""Build the 724-entry main-story delta from the local TC tables (ef63ec79 baseline).
+
+Use the repository Python with -I -S -B -X utf8. The default is read-only.
+A row is an inventory entry. Only individual, reviewed operations can be open.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from functools import lru_cache
+import hashlib
+import importlib
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+QUESTS = Path("data/original-client/quests")
+STORY = Path("data/story")
+REVIEW = Path("work/codex/integration")
+OUTPUT = QUESTS / "msq-batch"
+VERSIONS = dict(arr="2x", hw="3x", sb="4x", shb="5x", ew="6x", dt="7x")
+COUNTS = dict(zip(VERSIONS.values(), (22, 126, 148, 152, 152, 124)))
+# Matches QuestCatalog.OfflineContinuation.cs, including the data variant of 66992.
+ARR_FILES = {66726: "e27-gap-data-1", 66897: "e27-gap-cap-2", 66992: "e27-gap-data-4"}
+BUILD = "2026.11.05.0000.0000"
+# Frozen (id, story order, source lane, predecessors), independent of later host registrations.
+BASELINE = "bcde7767365b43989d33dde084bc6de1e7e93a58dc1de119c5cab32cd2c9dac2"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def data_bytes(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def read(root, relative, limit=2_000_000):
+    path = root / relative
+    require(path.resolve(strict=True) == path and path.is_relative_to(root) and
+            0 < path.stat().st_size <= limit, f"unexpected input: {relative}")
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def indexed(rows, key):
+    result = {}
+    for row in rows:
+        q = row[key]
+        require(type(q) is int and q > 0 and q not in result, f"bad or duplicate {key}: {q}")
+        result[q] = row
+    return result
+
+
+@lru_cache(maxsize=2)
+def inventory(root):
+    """Get IDs from the original partition, never by counting newly added trial files."""
+    root = Path(root).resolve()
+    chain = read(root, STORY / "msq/chain.json")
+    counts = read(root, REVIEW / "story-coverage/counts.json")
+    gaps = read(root, REVIEW / "expansion-gaps/quests.json")
+    compiled = read(root, QUESTS / "expansion-routes.json")
+    require(chain["schemaVersion"] == counts["schema"] == compiled["schema"] == 1 and
+            chain["installedBuild"] == BUILD and gaps["schema"] == 3, "source version mismatch")
+    rows = indexed(chain["quests"], "id")
+    xdefs = indexed(gaps["rows"], "id")
+    routes = set(indexed(compiled["quests"], "questId"))
+    pending = {q for q, row in xdefs.items() if row["status"] == "unregistered"}
+    denied = set(counts["ids"]["host_deny"])
+    require(len(rows) == 1035 and len(xdefs) == 737 and len(denied) == 23 and
+            len(pending) == 717 and len(routes) == 19 and routes <= pending and
+            denied & xdefs.keys() == {q for q, row in xdefs.items() if row["status"] == "excluded"}
+            and set(ARR_FILES) == set(counts["ids"]["arr_no_source"]) - {69421, 70057},
+            "inconsistent MSQ partition")
+    gaps = (pending - routes) | denied | set(ARR_FILES)
+    require(len(gaps) == 724 and gaps <= rows.keys(), "invalid MSQ gap count")
+    lanes = {q: xdefs[q]["lane"] if q in xdefs else "arr" for q in gaps}
+    signature = [[q, rows[q]["order"], lanes[q], rows[q]["prev"]] for q in sorted(gaps)]
+    require(digest(data_bytes(signature)) == BASELINE, "MSQ baseline changed")
+    require(all(xdefs[q]["previous"] == rows[q]["prev"] for q in gaps & xdefs.keys()),
+            "XDEF prerequisite mismatch")
+    return {q: (lanes[q], rows[q]) for q in sorted(gaps, key=lambda n: rows[n]["order"])}
+
+
+@lru_cache(maxsize=2)
+def item_index(root):
+    table = read(root, "data/original-client/items/items.json", 12_000_000)
+    require(table["schema"] == "original-client-items/1", "unexpected item schema")
+    return indexed(table["rows"], "id")
+
+
+def context(root, id):
+    """Read one baseline quest. Shared item data is read-only by convention."""
+    root = Path(root).resolve()
+    require(type(id) is int and id in inventory(root), f"not a baseline gap: {id}")
+    lane, chain = inventory(root)[id]
+    filename = f"{id}.json"
+    directory = QUESTS / (ARR_FILES.get(id, "trial") if lane == "arr" else f"e28-xdef-{lane}")
+    # The 19 trials carry reviewed dispatch overlays, including 65963's third offer scene.
+    mapping = (QUESTS if id in ARR_FILES else directory) / "scenes" / filename
+    story = read(root, STORY / "msq/quests" / filename)
+    raw = read(root, STORY / "scenes" / filename)
+    definition = read(root, directory / filename)
+    if lane == "arr":
+        require(definition["sceneMapFile"] == mapping.relative_to(QUESTS).as_posix(),
+                f"unexpected ARR dispatch source: {id}")
+    dispatch = read(root, mapping) if (root / mapping).is_file() else {}
+    require(story["id"] == raw["questId"] == definition["questId"] == id and
+            story["nativeId"] == raw["nativeId"] == definition["nativeId"] and
+            story["order"] == chain["order"] and story["name"] == chain["name"] and
+            story["requirements"]["classJobLevel"] == definition["level"] == chain["level"] and
+            definition["requirements"]["previous"] == chain["prev"] and
+            [p["id"] for p in story["requirements"]["previousQuests"]] == chain["prev"],
+            f"quest identity or prerequisites changed: {id}")
+    require(not dispatch or (dispatch["questId"] == id and dispatch["nativeId"] == story["nativeId"]),
+            f"scene identity mismatch: {id}")
+    return dict(root=root, id=id, story=story, raw=raw, definition=definition, dispatch=dispatch,
+                lane=lane, items=item_index(root))
+
+
+# Digest over the four parsed source records of every row in narrative order.
+# No file-system timestamps, Git metadata or user configuration participate.
+SOURCE_PIN = "4c296ea37a72442f0f14d3ccc4e8748b5edc4f9c907e9158d382c3f7d0bade4d"
+CHECKS = {66992: [66990, 66991], 70127: [65955]}
+CLEARS = {65899: [59, 60, 61]}
+REQUIREMENT_FIELDS = {"previousQuests", "previousQuestJoin", "previousQuestJoinMeaning",
+                      "classJobCategory", "classJobLevel", "acceptChecks"}
+OTHER_GATES = {"questLock", "classJobLevel2", "classJobCategory1", "classJobRequired",
+               "grandCompany", "grandCompanyRank", "startClassVariant"}
+
+
+def criteria(ctx):
+    q, story, definition = ctx["id"], ctx["story"], ctx["definition"]
+    req, other = story["requirements"], definition["requirements"]
+    require(set(req) == REQUIREMENT_FIELDS | OTHER_GATES and
+            not any(req[k] or other.get(k) for k in OTHER_GATES) and not other.get("startClassJobId"),
+            f"unsupported eligibility: {q}")
+    prev = [e["id"] for e in req["previousQuests"]]
+    category = req["classJobCategory"]["id"]
+    require(type(req["previousQuestJoin"]) is int and req["previousQuestJoin"] == 1 and
+            req["previousQuestJoinMeaning"] == other["previousJoin"] == "all" and
+            1 <= len(prev) <= 3 and len(set(prev)) == len(prev) and q not in prev and
+            all(p["isMsq"] is True and integer(p["id"], 65536, 99999) for p in req["previousQuests"])
+            and prev == other["previous"] and
+            category == other.get("categoryId", (other.get("classJobCategory") or {}).get("id")) == 142 and
+            type(req["classJobLevel"]) is int and 50 <= req["classJobLevel"] <= 100,
+            f"unsupported prerequisite: {q}")
+    checks = sorted(e["questId"] for e in req["acceptChecks"])
+    clears = sorted(e["cfcId"] for e in story["content"]["instanceContent"]
+                    if e["instruction"] == "Quest.InstanceContent")
+    require(checks == CHECKS.get(q, []) and clears == CLEARS.get(q, []) and
+            (not clears or sorted(e["cfcId"] for e in definition["instances"]) == clears),
+            f"unverified eligibility checks: {q}")
+    return dict(id=q, order=story["order"], name=story["name"], level=req["classJobLevel"],
+                category=category, previous=sorted(prev), checks=checks, clears=clears)
+
+
+def blocked(seq, reason):
+    return dict(seq=seq, op="blocked", sites=[], block=reason)
+
+
+def integer(n, minimum=1, maximum=2_147_483_647):
+    return type(n) is int and minimum <= n <= maximum
+
+
+def code(value):
+    return type(value) is str and (not value or re.fullmatch(r"[a-z0-9][A-Za-z0-9_-]{0,79}", value))
+
+
+def validate_rewards(ctx, rewards):
+    require(set(rewards) == {"gil", "expFactor", "items", "optional", "block"} and
+            integer(rewards["gil"], 0, 10_000) and integer(rewards["expFactor"], 0, 400) and
+            code(rewards["block"]),
+            "invalid rewards")
+    require(not rewards["block"] or not any(rewards[k] for k in ("gil", "expFactor", "items", "optional")),
+            "blocked reward still carries payment")
+    for key, cap in (("items", 4), ("optional", 5)):
+        require(type(rewards[key]) is list and len(rewards[key]) <= cap and
+                len({r["id"] for r in rewards[key]}) == len(rewards[key]), "invalid item list")
+        for prize in rewards[key]:
+            require(set(prize) == {"id", "count", "hq"} and integer(prize["id"]) and
+                    integer(prize["count"]) and type(prize["hq"]) is bool, "invalid prize")
+            item = ctx["items"].get(prize["id"])
+            require(item and (not prize["hq"] or item.get("canHq")), "unknown or invalid HQ prize")
+
+
+def validate_stage(source, stage, script):
+    seq = source["seq"]
+    require(set(stage) == {"seq", "op", "sites", "block"} and integer(stage["seq"], 0, 255) and
+            stage["seq"] == seq and type(stage["sites"]) is list and code(stage["block"]),
+            f"invalid step contract: {seq}")
+    op = stage["op"]
+    if op == "blocked":
+        require(stage["block"] and not stage["sites"], f"unsafe closed step: {seq}")
+        return
+    expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact", "report": "complete"}
+    require(op == expected.get(source["type"]) and (op == "accept") == (seq == 0) and
+            (op == "complete") == (seq == 255) and not stage["block"] and len(stage["sites"]) == 1,
+            f"unverified operation: {seq}")
+    site, = stage["sites"]
+    require(set(site) == {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
+            and site["kind"] in ("npc", "eobj") and
+            (op != "talk" or site["kind"] == "npc") and (op != "interact" or site["kind"] == "eobj")
+            and all(integer(site[k]) for k in ("actor", "instance", "territory"))
+            and site["actor"] // 1_000_000 == (1 if site["kind"] == "npc" else 2)
+            and type(site["fade"]) is bool, f"invalid site: {seq}")
+    pos, scenes, clips = site["position"], site["scenes"], site["clips"]
+    require(type(pos) is list and len(pos) == 3 and
+            all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100_000 for v in pos),
+            f"invalid location: {seq}")
+    require(type(scenes) is list and scenes and type(clips) is list and
+            (scenes == list(range(len(scenes))) and len(scenes) <= 3 if seq == 0 else 0 not in scenes) and
+            all(integer(n, 0, 65535) and script[n] == 1 for n in scenes + clips) and
+            len(set(scenes)) == len(scenes) and clips == [n for n in scenes if n in clips],
+            f"invalid scene binding: {seq}")
+
+
+def movie_scenes(ctx):
+    return {s["scene"] for s in ctx["raw"]["scenes"]
+            if any(call["method"] == "PlayCutScene" for call in s["steps"])}
+
+
+def unbound_content(ctx, stages):
+    """Do not call a linear route complete if its script still has a missing outcome."""
+    content = ctx["story"]["content"]
+    if content["questBattles"]:
+        return "unbound-battle"
+    if any(e["instruction"] != "Quest.InstanceContent" for e in content["instanceContent"]):
+        return "unbound-duty"
+    # Some cutscenes sit outside dispatch.unusedScenes, including scenes assigned
+    # to a separate optional interaction. Do not guess that they are skippable.
+    projected = {n for s in stages for site in s["sites"] for n in site["clips"]}
+    return "unbound-clip" if movie_scenes(ctx) - projected else ""
+
+
+def compile_row(ctx, adapters):
+    sites, middle, pay = adapters
+    q, source = ctx["id"], ctx["definition"]["steps"]
+    entry = criteria(ctx)
+    seqs = [s["seq"] for s in source]
+    require(2 <= len(seqs) <= 256 and seqs == [*range(len(seqs) - 1), 255] and
+            all(integer(n, 0, 255) for n in seqs), f"missing or duplicate stage: {q}")
+    rewards = pay.make_rewards(ctx)
+    validate_rewards(ctx, rewards)
+    if q == 66726:
+        stages = [blocked(seq, "reserved-escort") for seq in seqs]
+    else:
+        stages = [sites.make_offer(ctx), *middle.make_steps(ctx), sites.make_report(ctx)]
+        require([s["seq"] for s in stages] == seqs, f"stage projection mismatch: {q}")
+        # Nine definitions have a non-report objective at 255. A report would skip that work.
+        if source[-1]["type"] != "report":
+            stages[-1] = blocked(255, "final-objective")
+        if rewards["block"]:
+            stages[-1] = blocked(255, rewards["block"])
+    script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
+    movies = movie_scenes(ctx)
+    for original, stage in zip(source, stages, strict=True):
+        validate_stage(original, stage, script)
+        for site in stage["sites"]:
+            require(site["clips"] == [n for n in site["scenes"] if n in movies],
+                    f"missing scene acknowledgement: {q}/{stage['seq']}")
+    if all(not s["block"] for s in stages):
+        reason = unbound_content(ctx, stages)
+        if reason:
+            stages[-1] = blocked(255, reason)
+    return dict(entry, steps=stages, rewards=rewards)
+
+
+
+def providers():
+    # -I omits sibling modules. Only make this directory visible during the imports.
+    directory = Path(__file__).resolve().parent
+    names = ("msq_sites", "msq_steps", "msq_rewards")
+    sys.path.insert(0, str(directory))
+    try:
+        modules = []
+        for name in names:
+            path = directory / f"{name}.py"
+            require(path.resolve(strict=True) == path, f"linked adapter: {name}")
+            module = importlib.import_module(name)
+            require(Path(module.__file__).resolve() == path, f"unexpected adapter: {name}")
+            modules.append(module)
+        return tuple(modules)
+    finally:
+        sys.path.pop(0)
+
+
+def build(root=ROOT):
+    """Validate the entire input and stage projection in memory before publishing the index."""
+    root = Path(root).resolve()
+    adapters = providers()
+    groups = {version: [] for version in COUNTS}
+    source = hashlib.sha256()
+    for q, (lane, _) in inventory(root).items():
+        ctx = context(root, q)
+        for key in ("story", "raw", "definition", "dispatch"):
+            source.update(data_bytes(ctx[key]))
+            source.update(b"\0")
+        try:
+            entry = compile_row(ctx, adapters)
+        except (ValueError, TypeError, KeyError, IndexError) as exc:
+            raise ValueError(f"MSQ {q}: {exc}") from exc
+        groups[VERSIONS[lane.split("-")[0]]].append(entry)
+    require(source.hexdigest() == SOURCE_PIN, "local quest inputs changed: review sources first")
+    rows = [row for group in groups.values() for row in group]
+    require([r["id"] for r in rows] == list(inventory(root)) and
+            sum(len(r["steps"]) for r in rows) == 4066 and
+            all(a["order"] < b["order"] for a, b in zip(rows, rows[1:])), "incomplete MSQ projection")
+    files, versions = {}, []
+    for version, group in groups.items():
+        require(len(group) == COUNTS[version], f"unexpected count: {version}")
+        content = data_bytes(dict(schema=1, version=version, quests=group)) + b"\n"
+        require(len(content) <= 2_000_000, f"oversized volume: {version}")
+        files[f"{version}.json"] = content
+        versions.append(dict(version=version, count=len(group), sha256=digest(content)))
+    files["index.json"] = data_bytes(dict(schema=1, count=len(rows), versions=versions)) + b"\n"
+    return files
+
+
+def publish(files, *, write=False):
+    """Check by default. Only refresh managed files, with the authorizing index last."""
+    folder = ROOT / OUTPUT
+    require(folder.resolve() == folder and list(files) == [f"{v}.json" for v in COUNTS] + ["index.json"],
+            "unexpected batch destination")
+    if write:
+        folder.mkdir(exist_ok=True)
+    paths = {folder / name: data for name, data in files.items()}
+    require(all(path.resolve() == path and not path.is_symlink() for path in paths), "linked output")
+    for path, data in paths.items():
+        if write and (not path.exists() or path.read_bytes() != data):
+            path.write_bytes(data)
+        require(path.is_file() and path.read_bytes().replace(b"\r\n", b"\n") == data,
+                f"missing or stale output: {path.name}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="publish six verified volumes and index")
+    mode.add_argument("--id", type=int, help="inspect a single unregistered ID without writing")
+    args = parser.parse_args()
+    if args.id is not None:
+        print(data_bytes(compile_row(context(ROOT, args.id), providers())).decode("utf-8"))
+        return
+    files = build()
+    publish(files, write=args.write)
+    for version in COUNTS:
+        rows = json.loads(files[f"{version}.json"])["quests"]
+        counts = Counter(s["op"] for row in rows for s in row["steps"])
+        complete = sum(all(s["op"] != "blocked" for s in r["steps"]) for r in rows)
+        print(version, len(rows), "rows", complete, "fully mapped", dict(sorted(counts.items())))
+    print("index.json SHA-256", digest(files["index.json"]))
+
+
+if __name__ == "__main__":
+    main()

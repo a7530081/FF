@@ -1,0 +1,108 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Reimagined.Server;
+
+internal static class DeltaLauncher
+{
+    public static int Main(string[] args)=>Probe.DeltaMain(args);
+}
+
+internal static partial class Probe
+{
+    sealed record SceneStatus(int Id,string Hash,string? Blocker,int? Stop,int? Zone,bool Accepted,bool Paid);
+    sealed record Saved(int Schema,string Stage,string Release,Dictionary<string,string> Modules,string ProfileHash,string CatalogHash,string EvidenceHash,int[] Served,SceneStatus[] Rows);
+    static string Prior(string id,string file)
+    {
+        Require(Regex.IsMatch(id,@"\Amsq-host-[a-f0-9]{32}\z"),"bad prior name");
+        var dir=new DirectoryInfo(Path.Combine(Directory.GetParent(Output)!.FullName,id));
+        Require(dir.Exists && dir.LinkTarget==null && !dir.Attributes.HasFlag(FileAttributes.ReparsePoint),"prior redirected");
+        var summary=new FileInfo(Path.Combine(dir.FullName,file));
+        Require(summary.Exists && summary.LinkTarget==null && !summary.Attributes.HasFlag(FileAttributes.ReparsePoint)
+            && summary.Length is >0 and <64_000_000,"missing or invalid prior result");
+        return summary.FullName;
+    }
+
+    // Include every property in the pinned row, including unprojected identity fields.
+    static Dictionary<int,string> Digests()
+    {
+        var hashes=new Dictionary<int,string>();
+        var index=JsonSerializer.Deserialize<Index>(CanonicalBytes(Path.Combine(Inputs,"index.json")),Wire)!;
+        foreach(var part in index.Versions)
+        {
+            var page=CanonicalBytes(Path.Combine(Inputs,part.Version+".json"));
+            Require(Hash(page)==part.Sha256,"snapshot page changed");
+            using var doc=JsonDocument.Parse(page);
+            foreach(var r in doc.RootElement.GetProperty("quests").EnumerateArray())
+            {
+                int id=r.GetProperty("id").GetInt32();
+                if(id!=Reserved) hashes.Add(id,Hash(Encoding.UTF8.GetBytes(part.Version+"\n"+r.GetRawText())));
+            }
+        }
+        Require(Hash(CanonicalBytes(Path.Combine(Inputs,"index.json")))==catalogHash,"snapshot index changed");
+        return hashes;
+    }
+
+    static int[] Served()
+    {
+        var map=TerritoryCatalog.Load(Root);
+        return map.AllMaps.Select(m=>m.TerritoryId).Distinct().Order().ToArray();
+    }
+
+    static int Baseline(string stage,string prior,Row[] catalog)
+    {
+        var bytes=File.ReadAllBytes(Prior(prior,"summary.json"));
+        using var doc=JsonDocument.Parse(bytes);
+        var root=doc.RootElement;
+        string? Value(string key)=>root.GetProperty(key).GetString();
+        var dll=root.GetProperty("modules").Deserialize<Dictionary<string,string>>(Wire)!;
+        Require(root.GetProperty("schema").GetInt32()==1 && Value("mode") is "combined" or "all"
+            && stage!="source" && Value("stage")==stage && Value("release")==release
+            && Value("catalogHash")==catalogHash && Value("profileHash")==profileHash &&
+            dll.Count==modules.Count && dll.All(kv=>modules.GetValueOrDefault(kv.Key)==kv.Value),"baseline input mismatch");
+        var evidence=root.GetProperty("rows").Deserialize<Evidence[]>(Wire)!.OrderBy(e=>e.Id).ToArray();
+        Require(evidence.Select(e=>e.Id).SequenceEqual(catalog.Select(q=>q.Id).Order()) &&
+            evidence.All(e=>e.Registered && e.Fault==null && e.Paid==e.ClaimReplayRejected),"incomplete prior result");
+        var hashes=Digests();
+        var maps=Served();
+        var facts=evidence.Select(e=>new SceneStatus(e.Id,hashes[e.Id],e.Blocker,e.StoppedAt,e.StoppedZone,e.Accepted,e.Paid)).ToArray();
+        var summary=new Saved(1,stage,release,modules,profileHash,catalogHash,Hash(bytes),maps,facts);
+        CheckModules(stage);
+        WriteNew("baseline.json",summary);
+        Progress.WriteLine($"BASELINE {release} entries={facts.Length} servedMaps={maps.Length} prior={prior} questsExecuted=0");
+        return 0;
+    }
+
+    public static int DeltaMain(string[] args)
+    {
+        try
+        {
+            CheckRoot();
+            Require(args.Length==5,"invalid arguments");
+            var stage=args[1];
+            CheckModules(stage);
+            Configure();
+            var catalog=ReadRows();
+            using var log=new StreamWriter(new FileStream(PathFor("focused.log"),FileMode.CreateNew,FileAccess.Write,FileShare.Read)){AutoFlush=true};
+            Console.SetOut(log);
+            try
+            {
+                return args[0] switch
+                {
+                    "baseline"=>Baseline(stage,args[2],catalog),
+                    "handoff"=>Handoff(stage,args[4],catalog),
+                    "delta"=>Changed(stage,args[2],args[3],catalog),
+                    _=>throw new InvalidDataException("unknown command")
+                };
+            }
+            catch(Exception ex){Console.WriteLine(ex);throw;}
+            finally {Console.SetOut(Progress);}
+        }
+        catch(Exception ex)
+        {
+            var failed=ex.GetBaseException();
+            Console.Error.WriteLine("Focused MSQ test failed. "+(failed is InvalidDataException ? failed.Message : failed.GetType().Name));
+            return 1;
+        }
+    }
+}

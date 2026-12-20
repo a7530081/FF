@@ -158,7 +158,8 @@ internal static class LocalIntegrationCheck
                 chapterRegistered = (int?)story["registered"] ?? 0,
                 terrain398 = host.IntegrationTerrain398, contest = host.IntegrationContest,
                 archonBound = host.IntegrationArchon, archonReturn = host.IntegrationArchonReturn,
-                dawnRoute = host.IntegrationDawnRoute(),
+                dawnRoute = host.IntegrationDawnRoute(), moogleEscort = host.IntegrationMoogleEscort(),
+                msqBatch = host.IntegrationMsqBatch,
                 serviceProfile = LocalServiceProfile.Selected, battlefields = host.IntegrationFields(),
                 difficultyRows = (int?)difficulty["total"] ?? 0, expansionRows = (expansions["availability"] as JsonArray)?.Count ?? 0
             }));
@@ -182,6 +183,13 @@ public sealed partial class Bridge
         qbInstance is { ArchonDestination.Territory:140, TakeArchonReceipt:not null } && archonDestination==qbInstance.ArchonDestination;
     internal object? IntegrationArchonReturn => IntegrationArchon
         ? new { territory = archonDestination!.Territory, pop = ArchonReturnPop } : null;
+
+    internal object? IntegrationMsqBatch => questHost?.Batch?.Report();
+    internal object? IntegrationMoogleEscort() =>
+        questHost?.MoogleEscortReady == true && IntegrationDawnRoute() != null &&
+        (dutyHost == null || !dutyHost.Catalog.Duties.TryGetValue(66, out var duty) || !dutyHost.CanEnterField(duty))
+            ? new { quest = 66726, territory = 152, guard = 4515258, arrival = 4550125, ward = 4516242, stopAt = 7 }
+            : null;
 
     internal int[]? IntegrationDawnRoute()
     {

@@ -41,8 +41,8 @@ class ContentProfiles(unittest.TestCase):
                 self.assertEqual(profiles.resolve(untouched), {})
 
     def test_all_profiles_against_existing_resolvers_and_actual_files(self):
-        self.assertEqual(len(profiles.PROFILES), 95)
-        self.assertEqual(len(set(profiles.PROFILES)), 95)
+        self.assertEqual(len(profiles.PROFILES), 98)
+        self.assertEqual(len(set(profiles.PROFILES)), 98)
         keys = set()
         all_quests = set()
         for provider in (profiles.arr_profile, profiles.continuation):
@@ -77,7 +77,7 @@ class ContentProfiles(unittest.TestCase):
             "OF_QB86", "OF_DUTY_GARUDA_TRIAL", "OF_SPARK_REPORT", "OF_QB62", "OF_QB63",
             "OF_QB64", "OF_QB65", "OF_WORKSHOP_TRIAL", "OF_QB5060", "OF_QB5061", "OF_DUTY_CASTRUM_TRIAL",
             "OF_DUTY_PRAETORIUM_TRIAL", "OF_DUTY_ULTIMA_TRIAL", "OF_DUTY_THUNDER_TRIAL",
-            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_THUNDER_PHASES"}, profiles.KEYS)
+            "OF_EXPANSION_TERRAIN", "OF_DAWN", "OF_CHASE", "OF_MOOGLE_ESCORT", "OF_THUNDER_PHASES"}, profiles.KEYS)
         self.assertEqual(len(keys), 61)
         self.assertEqual(len(all_quests), 69)
         self.assertTrue(all_quests.isdisjoint({66347, 70057, 69409, 70058}))
@@ -209,6 +209,68 @@ class ContentProfiles(unittest.TestCase):
                            ("OF_QUEST_VARS_COMPLETE", "first"), ("OF_QUEST_VARS_SEED", "off"), (IDS, "69410,66726")):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "uldah-dawn", key: value})
+
+    def test_escort_only_adds_66726_before_registration(self):
+        for city in ("uldah", "gridania", "limsa"):
+            for defaults in ({}, {**DEFAULTS, **SYSTEMS}):
+                with self.subTest(city=city, systems=bool(defaults)):
+                    previous = profiles.resolve({SELECT: city + "-dawn", **defaults})
+                    escort = profiles.resolve({SELECT: city + "-escort", **defaults})
+                    self.assertEqual(escort, {**previous, IDS: previous[IDS] + ",66726", "OF_MOOGLE_ESCORT": "1"})
+                    self.assertEqual(escort[IDS].split(",")[-2:], ["69410", "66726"])
+                    self.assertEqual(escort[IDS].split(",").count("66726"), 1)
+                    self.assertTrue(set(escort[IDS].split(",")).isdisjoint({"66727", "66728"}))
+                    effective = {**defaults, **escort}
+                    for name in ("OF_DAWN", "OF_CHASE", "OF_QUEST_RANGE", "OF_QUEST_EOBJ", "OF_QUEST_EOBJ_SPAWN",
+                                 "OF_QUEST_VARS", "OF_QUEST_RANGE_FALLBACK", "OF_SCENES_NEW"):
+                        self.assertEqual(effective[name], "1")
+                    self.assertEqual(effective["OF_DUTY_WIRE"], DEFAULTS["OF_DUTY_WIRE"])
+        self.assertEqual(profiles._SEGMENTS["escort"], profiles._SEGMENTS["dawn"] + ((66726, "trial-scene"),))
+        for key, value in (("OF_MOOGLE_ESCORT", "1"), ("OF_MOOGLE_REPLAY", "1"), ("OF_QUEST_EOBJ", "0"),
+                           ("OF_QUEST_RANGE", "0"), ("OF_DUTY_WIRE", "finder"), ("OF_DUTY_MOOGLE_TRIAL", "1"),
+                           ("OF_DUTY_AUTOWALK", "bosses"), ("OF_PREGRANT", "1"), (IDS, "66726,66727")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                profiles.resolve({SELECT: "limsa-escort", key: value})
+        with self.assertRaises(ValueError):
+            profiles.resolve({SELECT: "gridania-dawn", "OF_MOOGLE_ESCORT": "1"})
+
+    def test_escort_rejects_bad_evidence_and_late_progression(self):
+        read = profiles._dependency
+        qfile = "quests/trial/66726.json"
+        sfile = "quests/trial/scenes/66726.json"
+        base = json.loads(read("quests/playable.json", 4*1024*1024))["quests"]
+        def check():
+            return profiles._checked_trials(base, ((66726, "trial-scene"),), 66725)
+        self.assertEqual(check(), ["66726"])
+        for path, mutate in (
+                (qfile, lambda d: d["trial"].update(stopAt=8)),
+                (qfile, lambda d: d["trial"].update(blocked=[])),
+                (qfile, lambda d: d["trial"]["escort"].update(rangeProgress=True)),
+                (qfile, lambda d: d["trial"]["escort"].update(guardLevelRow=4491855)),
+                (qfile, lambda d: d["steps"][4]["interactions"][0].update(completesStep=True)),
+                (qfile, lambda d: d["steps"][4]["targetEnpc"][0].update(levelRow=4491865)),
+                (qfile, lambda d: d["steps"][6]["targetEobj"][0].update(levelRow=4550125)),
+                (sfile, lambda d: d["interactions"][4].update(hostBranch="retry")),
+                (sfile, lambda d: d["interactions"][-1].update(playPlan=[{"scene": 24}])),
+                (qfile, lambda d: d["requirements"].update(previous=[69413])),
+                (qfile, lambda d: d["instances"][0].update(cfcId=77)),
+                (qfile, lambda d: d["steps"][7].update(dutyClearCfcId=66)),
+                (qfile, lambda d: d["steps"][8].update(scenes=[{"scene": 25}])),
+                (qfile, lambda d: d["steps"][-1].update(interactions=[{"actorId": 1007862}])),
+                (sfile, lambda d: d["interactions"].append({"sequence": 255, "headScene": 35})),
+                ("npcs/133.json", lambda d: d.update(npcs=[])),
+                ("npcs/152.json", lambda d: d.update(eobjs=[])),
+                ("quests/range-triggers.json", lambda d: d.update(rows=[])),
+                ("quests/quest-vars.json", lambda d: d.update(quests=[]))):
+            def changed(key, limit):
+                raw = read(key, limit)
+                if key != path:
+                    return raw
+                doc = json.loads(raw)
+                mutate(doc)
+                return json.dumps(doc).encode()
+            with self.subTest(path=path), patch.object(profiles, "_dependency", changed), self.assertRaises(ValueError):
+                check()
 
     def test_thunder_separate_finder_and_no_replay(self):
         expected = {IDS: "69421", LOCK: "0", "OF_DUTY_THUNDER_TRIAL": "1", "OF_DUTY_COMBAT": "1",
@@ -606,6 +668,83 @@ class ContentProfiles(unittest.TestCase):
             with self.assertRaises(ValueError):
                 profiles.resolve({SELECT: "uldah-envoy"})
 
+    def test_chapters_batch_named_profile(self):
+        expected = dict.fromkeys(("OF_" + name for name in """
+            EXPANSION_ROUTES EXPANSION_TERRAIN SCENES_NEW E27_EXPANSION_NPCS E27_HW_398
+            QUEST_ALLOW_HANDOVER QUEST_ITEM_RECEIPTS QUEST_VARS QUEST_REPORT_TRADE QUEST_EMOTE
+            HW_SUPPLY_397 HW_PATROL_401 QUEST_EOBJ QUEST_EOBJ_SPAWN QUEST_EVENT_ENEMIES
+            EXPANSION_SCENE_PROOF MSQ_BATCH
+        """.split()), "1")
+        expected[LOCK] = "0"
+        expected["OF_EXPANSION_QUEST_TRIAL"] = (
+            "67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,70062,67122,67129,67121,67128")
+        self.assertEqual(set(expected), profiles.CHAPTER_KEYS)
+        self.assertEqual(profiles.CHAPTER_PROFILES.count("chapters-batch"), 1)
+        for extra in ({}, SYSTEMS, {**SYSTEMS, **DEFAULTS}):
+            env = Guarded({**extra, profiles.CONTENT: "chapters-batch"}, OTHER_PRIVATE="unused")
+            delta = profiles.resolve(env)
+            self.assertEqual(delta, {k: v for k, v in expected.items() if extra.get(k) != v})
+            self.assertNotIn(IDS, delta)
+            self.assertFalse(delta.keys() & profiles._LATE_FLAGS)
+
+    def test_chapters_batch_with_escort(self):
+        for city in ("uldah", "gridania", "limsa"):
+            with self.subTest(city=city):
+                env = {**DEFAULTS, **SYSTEMS, SELECT: city + "-escort", profiles.CONTENT: "chapters-batch"}
+                delta = profiles.resolve(env)
+                self.assertFalse(delta.keys() & env.keys())
+                self.assertEqual(delta[IDS].split(",")[-2:], ["69410", "66726"])
+                self.assertEqual(delta[IDS].split(",").count("66726"), 1)
+                self.assertNotIn("66726", delta["OF_EXPANSION_QUEST_TRIAL"].split(","))
+                self.assertFalse({"66727", "66728", "69421"}.intersection(delta[IDS].split(",")))
+                for key in ("OF_MOOGLE_ESCORT", "OF_DAWN", "OF_CHASE", "OF_E27_EXPANSION_NPCS",
+                            "OF_EXPANSION_TERRAIN", "OF_SCENES_NEW", "OF_MSQ_BATCH",
+                            "OF_QUEST_EOBJ", "OF_QUEST_EOBJ_SPAWN", "OF_EXPANSION_SCENE_PROOF"):
+                    self.assertEqual({**env, **delta}[key], "1")
+                self.assertNotIn("OF_DUTY_THUNDER_TRIAL", delta)
+
+    def test_chapters_batch_refuses_manual_overrides(self):
+        base = {profiles.CONTENT: "chapters-batch"}
+        for key, value in (("OF_MSQ_BATCH", "1"), ("of_msq_batch", "0"), ("OF_MSQ_SKIP", "1"),
+                           ("OF_MOOGLE_ESCORT", "1"), ("OF_QB5060", "1"), ("OF_THUNDER_PHASES", "1"),
+                           ("OF_QUEST_TRIAL", "66726"), ("OF_EXPANSION_QUEST_TRIAL", "67125"),
+                           ("OF_EXPANSION_SCENE_PROOF", "0"), ("OF_E27_EXPANSION_NPCS", "0"),
+                           ("OF_EXPANSION_TERRAIN", "0"), ("OF_SCENES_NEW", "0"), (LOCK, "1"),
+                           ("OF_HW_UNKNOWN", "1"), ("OF_PREGRANT", "1"), ("OF_TEST_TERRITORY", "123"),
+                           ("of_content_profile", "chapters-batch"), (SELECT, "thunder-check")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                profiles.resolve({**base, key: value})
+        with patch.dict(profiles._CHAPTER_BASE, OF_EXPANSION_TERRAIN="0"), self.assertRaises(ValueError):
+            profiles.resolve(base)
+        with patch.object(profiles, "_exists", return_value=False), self.assertRaises(ValueError):
+            profiles.resolve(base)
+
+    def test_chapters_batch_pinned_cli(self):
+        requested = {**DEFAULTS, **SYSTEMS, profiles.CONTENT: "chapters-batch"}
+        result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", profiles.__file__],
+                                env=requested, text=True, capture_output=True, timeout=25, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), profiles.resolve(requested))
+        import msq_runtime
+        rows = msq_runtime.load_manifest(profiles._DATA / "quests/msq-batch")
+        self.assertEqual(len(rows), 724)
+        self.assertTrue(all(s["op"] == "blocked" and not s["sites"] and s["block"] == "reserved-escort"
+                            for s in rows[66726]["steps"]))
+        with patch.dict(profiles.os.environ, {**requested, **profiles.resolve(requested)}, clear=True):
+            self.assertFalse(rows.keys() & set(profiles.expansion_quests.reserved_ids()))
+            self.assertTrue(msq_runtime.enabled())
+        with patch.object(msq_runtime, "INDEX_SHA256", "0" * 64), self.assertRaises(ValueError):
+            profiles._check_batch_manifest()
+        with patch.object(msq_runtime, "load_manifest", return_value=rows):
+            with patch.dict(rows[66726]["steps"][0], block=""), self.assertRaises(ValueError):
+                profiles._check_batch_manifest()
+            with patch.dict(rows[66726]["steps"][8], seq=9), self.assertRaises(ValueError):
+                profiles._check_batch_manifest()
+            moved = dict(rows)
+            moved[67125] = moved.pop(next(q for q in moved if q != 66726))
+            with patch.object(msq_runtime, "load_manifest", return_value=moved), self.assertRaises(ValueError):
+                profiles._check_batch_manifest()
+
     def test_chapters_and_shared_city(self):
         for mode, n in (("chapters", 14), ("chapters-scenes", 16)):
             for extra in ({}, SYSTEMS, {SELECT: "limsa-banquet", **SYSTEMS, **DEFAULTS}):
@@ -661,6 +800,8 @@ class ContentProfiles(unittest.TestCase):
                                      profiles.resolve({SELECT: "thunder-check", **DEFAULTS})),
                                     ([], {SELECT: "thunder-phases-check", **DEFAULTS},
                                      profiles.resolve({SELECT: "thunder-phases-check", **DEFAULTS})),
+                                    ([], {SELECT: "gridania-escort", **DEFAULTS},
+                                     profiles.resolve({SELECT: "gridania-escort", **DEFAULTS})),
                                     ([], {SELECT: "limsa-dawn", **DEFAULTS},
                                      profiles.resolve({SELECT: "limsa-dawn", **DEFAULTS})),
                                     ([], {SELECT: "uldah-finale", **DEFAULTS, **SYSTEMS},

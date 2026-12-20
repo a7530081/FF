@@ -651,6 +651,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66728 requires the white trail trial, scenes, ranges and event enemies");
                 continue;
             }
+            if (id==66726 && (!QuestRules.MoogleEnabled || !ids.Contains(69410) ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66726.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/range-triggers.json")) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/npcs/152.json"))))
+            {
+                say("QUEST TRIAL: 66726 requires the dedicated escort, previous route, area and placement tables");
+                continue;
+            }
             if (id==69410 && (!RunService.ChaseEnabled ||
                 !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69410.json")) ||
                 !File.Exists(Path.Combine(projectRoot,QuestRangeTable.RelativePath))))

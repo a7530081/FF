@@ -294,6 +294,9 @@ class QuestMirror:
             self.apply_entry(e)
         self.completed = {int(x) for x in m.get('completed', [])}
         self.attuned = {int(x) for x in m.get('attuned', [])}
+        clears = m.get('dutyClears')
+        self.duty_clears = (frozenset(clears) if isinstance(clears, list)
+                            and all(type(x) is int and x > 0 for x in clears) else frozenset())
         self.level = int(m.get('level', self.level))
         self.class_filter_expected |= 'classBlocked' in m
         raw_job = m.get('jobId', self.job_id)
@@ -510,6 +513,12 @@ class NpcTable:
             return None
         # These placements have no confirmed standalone served map. Keep the pre-import missing-file behaviour.
         if territory in (144, 250, 339, 340, 341, 388) and env.get('OF_BLK_TERRITORIES_ARR') != '1':
+            if territory == 144 and env.get('OF_MSQ_BATCH') == '1':
+                # The host already serves this map via expansion terrain. Leave the
+                # other closed zones and the independent Saucer routes untouched.
+                import msq_runtime
+                if msq_runtime.enabled(env):
+                    return os.path.join(data, 'npcs', '144.json')
             if territory not in (144, 388) or not _saucer_desks(env):
                 return None
         return os.path.join(data, 'npcs', '%d.json' % territory)
@@ -545,7 +554,7 @@ class NpcTable:
                 if (self.territory == 139 and n.get('instanceId') == 4250526 and 69397 not in qs
                         and _wine_actor(self, n, mirror, plans)):
                     qs = [*qs, 69397]
-                for prop in ('unlock_routes', 'artisan_routes'):
+                for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime'):
                     routes = getattr(plans, prop, None)
                     if routes is not None:
                         qs = routes.visible_ids(self, n, qs, mirror)
@@ -678,7 +687,7 @@ def unsupported_capabilities(q):
 
 
 def _trial_route(plans, qid):
-    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes'):
+    for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime'):
         routes = getattr(plans, name, None)
         if routes is not None and qid in routes:
             return routes
@@ -695,6 +704,9 @@ def _available(plans, mirror, qid):
     # Guild dialogues complete immediately and never consume an active journal slot.
     if len(mirror.active) >= ep.QUEST_SLOTS and not (len(q['steps']) == 1 and q['steps'][0]['type'] == GUILD_JOIN_STEP):
         return False
+    batch = getattr(plans, 'msq_runtime', None)
+    if batch is not None and qid in batch:
+        return batch.eligible(mirror, qid)
     for prop in ('unlock_routes', 'artisan_routes'):
         routes = getattr(plans, prop, None)
         if routes is not None and qid in routes and not routes.eligible(mirror, qid):
@@ -719,6 +731,8 @@ def _available(plans, mirror, qid):
     if qid==69395 and os.environ.get('OF_TAVERN')=='1':
         if 66262 in mirror.active or not _tavern_ready(plans):
             return False
+    if qid == 66726 and not _moogle_enabled(plans):
+        return False
     if qid == 70057 and (not q.get('trial') or qbp is None or not qbp.quest_served(qid)
                          or 66572 in mirror.active or 66058 not in mirror.completed
                          or not any(mount in mirror.completed for mount in (66236, 66237, 66238))):
@@ -1534,6 +1548,194 @@ _PILLARS_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010844,5580789,[3]),255:(14
 _MARSHAL_OFFLINE_ONLY=True
 _MARSHAL_NPCS={0:(351,1008969,4725177,[0,1]),1:(351,1010045,5041832,[2]),
                2:(147,1010533,5110417,[5]),3:(147,1010046,5041818,[6]),255:(147,1010063,5041822,[11,12])}
+# 66726 is deliberately partial. The two EObjs nearly coincide, so neither
+# nearest-target selection nor a raw client range event identifies the step.
+# Each row is (actor, instance, op, final scene sent to the host, next seq).
+_MOOGLE_SITES = {
+    (0, 'npc'): (1000692, 1170796, 'accept', 0, 1),
+    (1, 'npc'): (1008275, 4491746, 'talk', 2, 2),
+    (2, 'range'): (5000000, 4500856, 'range', 3, 3),
+    (3, 'npc'): (1008276, 4491855, 'talk', 8, 4),
+    (4, 'npc'): (1008276, 4491855, 'escort-retry', 17, 4),
+    (4, 'eobj'): (2003347, 4550125, 'interact', 0, 5),   # host selects scene 9 or 10
+    (5, 'npc'): (1008277, 4491865, 'talk', 20, 6),
+    (6, 'eobj'): (2003046, 4516242, 'interact', 25, 7),
+}
+
+
+def _moogle_enabled(plans):
+    return (bool(getattr(plans, 'moogle_enabled', None)) and plans.moogle_enabled() and _dawn_enabled(plans)
+            and bool((plans.get(66726) or {}).get('trial')))
+
+
+def _moogle_placed(flow, s, closing=False):
+    seq, kind = s.ctx['seq'], s.ctx['moogleKind']
+    row = _MOOGLE_SITES.get((seq, kind))
+    if (not row or not _moogle_enabled(flow.plans) or 66726 in flow.mirror.completed or not flow.scene_docs):
+        return False
+    actor, site = row[:2]
+    if kind == 'npc':
+        return _dawn_placed(flow, s, 133 if seq < 2 else 152, actor, site)
+    front = getattr(flow, 'station_front', None)
+    if (flow.table.territory != 152 or getattr(front, 'evflow', None) is not flow
+            or getattr(getattr(front, 'a', None), 'territory', None) != 152
+            or not getattr(front, 'in_world', False) or getattr(front, 'zoning', True)):
+        return False
+    pos = getattr(front, 'pos', None)
+    try:
+        if len(pos) != 3 or not all(math.isfinite(x) for x in pos):
+            return False
+        if kind == 'range':
+            import range_flow as rg
+            point = s.ctx['mooglePoint']
+            return (s.target == flow.player_id and s.arg == site and rg.on() and rg.fallback_on()
+                    and rg.key_of(point) == (66726, 2, site) and point['territory'] == 152
+                    and point['eventType'] == rg.TYPE_WITHIN and point['shape'] == 'box'
+                    and point.get('_inv') and rg.contains(point, pos) and not rg._counter_done(flow.mirror, point))
+        obj = s.ctx['moogleObj']
+        fixed = next((o for o in flow.table.doc.get('eobjs', []) if o['instanceId'] == site), None)
+        return (fixed is not None and obj.get('instanceId') == site and obj.get('eobjBaseId') == fixed['eobjBaseId'] == actor
+                # The host retires the arrival marker before the scene-9 return.
+                # Its bound session may finish but cannot issue another request.
+                and ((closing and s.ctx.get('moogleFeedback') == 9) or s.target == (1 << 32) | site
+                     or (s.target == flow.table.entity_of.get(('eobj', site))
+                     and flow.table.spawned.get(s.target) == ('eobj', obj)))
+                and math.dist(pos, fixed['position']) <= 6.0)
+    except (KeyError, IndexError, TypeError, ValueError, OverflowError):
+        return False
+
+
+def _moogle_ready(flow, s):
+    if not _moogle_placed(flow, s):
+        return False
+    seq = s.ctx['seq']
+    if not seq:
+        return _available(flow.plans, flow.mirror, 66726)
+    active = flow.mirror.active.get(66726) or {}
+    values = active.get('vars')
+    return (66725 in flow.mirror.completed and active.get('seq') == seq
+            and isinstance(values, list) and len(values) == 6
+            and all(type(v) is int and 0 <= v <= 255 for v in values) and not (values[0] & 15))
+
+
+def _moogle_interaction(flow, s, head):
+    seq, kind = s.ctx['seq'], s.ctx['moogleKind']
+    actor = _MOOGLE_SITES[seq, kind][0]
+    doc = flow.scene_docs.get(66726) or {}
+    chosen = [it for it in doc.get('interactions', ()) if it['sequence'] == seq
+              and it['actor']['id'] == actor and it.get('headScene') == head]
+    chain = {0: [0, 1], 24: [24, 25]}.get(head, [head])
+    if len(chosen) != 1 or any([r['scene'] for r in chosen[0][k]] != chain for k in ('scenes', 'playPlan')):
+        return None
+    # Never let generic talk inference grant progress or duty credit.
+    return dict(chosen[0], completesStep=False)
+
+
+def _moogle_request(s):
+    seq, kind = s.ctx['seq'], s.ctx['moogleKind']
+    actor, site, action, scene, _ = _MOOGLE_SITES[seq, kind]
+    message = dict(type='quest-op', op=action, questId=66726, seq=seq, scene=scene, result=1,
+                   npc=actor if kind == 'npc' else 0, eobj=actor if kind == 'eobj' else 0, instance=site)
+    if kind == 'range':
+        message.update(levelRow=site, listener=actor, territory=152, source='server-pos')
+    return message
+
+
+def _moogle_talk(flow, s, step):
+    seq = (flow.mirror.active.get(66726) or {}).get('seq', 0)
+    kind = 'eobj' if s.ctx.get('moogleObj') else 'npc'
+    s.ctx.update(quest=66726, seq=seq, moogleKind=kind)
+    if _moogle_ready(flow, s):
+        if seq == 4:
+            # Retry and arrival both require a field decision before any feedback.
+            flow._rules(s, step, _moogle_request(s))
+            return
+        head = 24 if seq == 6 else _MOOGLE_SITES[seq, kind][3]
+        it = _moogle_interaction(flow, s, head)
+        if it:
+            flow._scene_begin(s, step, it, 'moogle')
+            return
+    flow._finish(s, step, result=0)
+
+
+def _moogle_return(flow, s, scene, params):
+    if (len(params) < 2 or any(type(x) is not int or not 0 <= x <= 0xffffffff for x in params)
+            or list(params[:-2]) != ([1] if scene == 0 else [])):
+        return False
+    if scene == 1 or s.ctx['seq'] == 4:
+        # The host already decided these. They can only close the current event.
+        expected = {1: 1, 9: 5, 10: 4, 17: 4}.get(scene)
+        return (expected is not None and (scene == 1 or s.ctx.get('moogleFeedback') == scene)
+                and _moogle_placed(flow, s, closing=True)
+                and (flow.mirror.active.get(66726) or {}).get('seq') == expected)
+    return _moogle_ready(flow, s)
+
+
+def _moogle_actions(flow, s, sst):
+    run = s.ctx['run']
+    if run.cur in (3, 25):
+        s.ctx['moogleFade'] = True
+    seq, kind = s.ctx['seq'], s.ctx['moogleKind']
+    returned = s.ctx.pop('moogleReturned', None)
+    if sst.rules:
+        if (seq != 0 or run.cur != 1 or run.done or returned != 0 or not run.outcome.get('offerAccepted')
+                or [op['op'] for op in sst.rules] != ['accept'] or not _moogle_ready(flow, s)):
+            return False
+        sst.rules[:] = [_moogle_request(s)]
+    elif run.done and seq not in (0, 4):
+        if not sst.finished or returned != _MOOGLE_SITES[seq, kind][3] or not _moogle_ready(flow, s):
+            return False
+        sst.rules.append(_moogle_request(s))
+    return True
+
+
+def _moogle_reply(flow, s, msg):
+    if (not s or s.handler != 66726 or s.waiting != 'rules' or type(msg.get('ctx')) is not int
+            or msg.get('type') != 'quest-result' or msg.get('questId') != 66726 or type(msg.get('accepted')) is not bool
+            or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward') or msg.get('updated')):
+        return False
+    seq = s.ctx['seq']
+    row = _MOOGLE_SITES[seq, s.ctx['moogleKind']]
+    active = flow.mirror.active.get(66726) or {}
+    if (msg.get('op') != row[2] or active.get('seq', 0) != seq or 66726 in flow.mirror.completed):
+        return False
+    entry = msg.get('entry')
+    if not msg['accepted']:
+        return entry is None
+    values = entry.get('vars') if isinstance(entry, dict) else None
+    return (isinstance(values, list) and len(values) == 6 and all(type(v) is int and 0 <= v <= 255 for v in values)
+            and entry.get('quest') == 66726 and type(entry.get('seq')) is int and entry['seq'] == row[4]
+            and type(entry.get('slot')) is int and 0 <= entry['slot'] < ep.QUEST_SLOTS
+            and msg.get('slot', -1) in (-1, entry['slot']) and (not seq or entry['slot'] == active['slot']))
+
+
+def _moogle_feedback(flow, s, step, msg):
+    head = None
+    if msg['accepted']:
+        head = 17 if msg['op'] == 'escort-retry' else 9
+    elif msg['op'] == 'interact' and msg.get('reason') in ('escort-waiting', 'escort-lost'):
+        head = 10
+    it = _moogle_interaction(flow, s, head) if head and _moogle_placed(flow, s) else None
+    if it:
+        s.ctx['moogleFeedback'] = head
+        flow._scene_begin(s, step, it, 'moogle-feedback')
+    else:
+        flow._finish(s, step, result=0)
+
+
+def _moogle_restore(flow, s, step):
+    # Both exits fade without an in-scene restore. Reuse the existing no-VFX
+    # finish path after EventFinish; a real zone transition owns its own fade.
+    if not s.ctx.pop('moogleFade', False):
+        return
+    front = getattr(flow, 'station_front', None)
+    if (flow.table.territory == 152 and getattr(getattr(front, 'a', None), 'territory', None) == 152
+            and getattr(front, 'in_world', False) and not getattr(front, 'zoning', True)):
+        from travel_flow import after_finish_steps
+        fade, = after_finish_steps('scene', 152, discover=False)
+        step.packets.append((fade.name, fade.opcode, fade.payload))
+
+
 def _thunder_ready(flow, seq):
     active = flow.mirror.active.get(69421) or {}
     if (not getattr(flow.plans, 'thunder_enabled', None) or not flow.plans.thunder_enabled()
@@ -2308,6 +2510,8 @@ class EventFlow:
             run.done = True       # the SceneRun must never send its own EventFinish after this one
         step.packets.append(pk('EventFinish', ep.event_finish(s.handler, s.ev_type, result, s.arg)))
         step.finished.append(s.handler)
+        if s.handler == 66726:
+            _moogle_restore(self, s, step)
         self.open.pop(s.handler, None)
         parent = s.ctx.get('parent')      # E20: a nested event (SwitchTalk -> DefaultTalk) closes its outer event right after itself
         if parent is not None and self.open.get(parent.handler) is parent:
@@ -3134,6 +3338,9 @@ class EventFlow:
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
+        if s.handler == 66726 and not _moogle_actions(self, s, sst):
+            self._finish(s, step, result=0)
+            return
         if s.handler == 69421 and s.ctx.get('seq') in (4, 6) and run.done:
             seq = s.ctx['seq']
             if sst.rules or not sst.finished or not _thunder_ready(self, seq):
@@ -3158,6 +3365,8 @@ class EventFlow:
         step.packets += packets
         step.finished += finished
         if run.done:
+            if s.handler == 66726:
+                _moogle_restore(self, s, step)
             self.open.pop(s.handler, None)
         else:
             s.waiting = 'return'
@@ -3169,6 +3378,9 @@ class EventFlow:
             step.notes.append('quest %s %s refused: %s' % (msg.get('questId'), msg.get('op', ''), msg.get('reason')))
             s.ctx['deferred'] = None
             s.ctx['ruleQueue'] = []
+            self._finish(s, step, result=0)
+            return
+        if s.handler == 66726 and not run.done and not _moogle_placed(self, s):
             self._finish(s, step, result=0)
             return
         if s.handler in _DAWN_QUESTS and not run.done:
@@ -3422,6 +3634,8 @@ class EventFlow:
     def on_talk(self, target, handler):
         """C->S 766 {target u64, handler u32}. Always answers with exactly one 721 and, eventually, one 177."""
         step = Step()
+        if handler in self.open and handler in getattr(self.plans, 'msq_runtime', ()):
+            return step
         if (handler in self.open and _trial_route(self.plans, handler) is not None
                 and self.open[handler].waiting == 'rules'):
             return step
@@ -3431,7 +3645,7 @@ class EventFlow:
             return step  # Keep a trade or offer pending through repeated clicks.
         if handler in _FINALE_QUESTS and handler in self.open and self.open[handler].waiting == 'rules':
             return step
-        if handler == 69421 and handler in self.open:
+        if handler in (66726, 69421) and handler in self.open:
             return step
         if handler == 70057 and handler in self.open:
             return step  # A second click cannot replace an in-flight prompt or arrival.
@@ -3484,7 +3698,9 @@ class EventFlow:
             route = self._route_SwitchTalk
         if route is None and kind in self.default_scene_kinds:
             route = self._route_DefaultTalk
-        if stn is not None and resolved is not None and resolved[0] == 'eobj' and stn.on('eobj'):   # E26-stations
+        if handler == 66726:
+            s.ctx['moogleObj'] = resolved[1] if resolved and resolved[0] == 'eobj' else None
+        elif stn is not None and resolved is not None and resolved[0] == 'eobj' and stn.on('eobj'):   # E26-stations
             route = stn.eobj_route(self, kind, resolved[1], route)
         if route is None:
             if e27lv.on() and kind == 'GuildleveAssignment':
@@ -3510,6 +3726,14 @@ class EventFlow:
             step.notes.append('return for handler %#x with no open session ignored (already finished)' % handler)
             return step
         try:
+            if handler == 66726:
+                run = s.ctx.get('run')
+                if s.waiting != 'return' or not run or run.cur != scene:
+                    return step
+                if status or not _moogle_return(self, s, scene, params):
+                    self._finish(s, step, result=0)
+                    return step
+                s.ctx['moogleReturned'] = scene
             if handler == 69421:
                 run = s.ctx.get('run')
                 if s.waiting != 'return' or not run or run.cur != scene:
@@ -3878,7 +4102,7 @@ class EventFlow:
         """Rules host answers: quest-result, shop-result, aetheryte-result, quest-update (unsolicited)."""
         step = Step()
         t = msg.get('type')
-        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes'):
+        for name in ('expansion_quests', 'unlock_routes', 'artisan_routes', 'msq_runtime'):
             routes = getattr(self.plans, name, None)
             if routes is not None and not routes.matches_reply(self, msg):
                 step.ignored_reply = True
@@ -3900,6 +4124,14 @@ class EventFlow:
             return step
         s = next((x for x in self.open.values() if x.pending_ctx == msg.get('ctx')), None)
         entry = msg.get('entry')
+        if ((s and s.handler == 66726 and s.pending_ctx is not None or t == 'quest-result' and
+                (msg.get('questId') == 66726 or isinstance(entry, dict) and entry.get('quest') == 66726)
+                and (entry is not None or msg.get('cleared') or msg.get('completeFlag') or msg.get('reward')
+                     or msg.get('op') in ('accept', 'talk', 'interact', 'range', 'escort-retry', 'complete', 'scene-finished')))
+                and not _moogle_reply(self, s, msg)):
+            step.ignored_reply = True
+            step.notes.append('66726 stale or inconsistent quest reply ignored')
+            return step
         if (t == 'quest-result' and ((s and s.handler in _DAWN_QUESTS) or
                 ((msg.get('questId') in _DAWN_QUESTS or isinstance(entry, dict) and entry.get('quest') in _DAWN_QUESTS)
                  and msg.get('op') in ('accept', 'talk', 'hand-over', 'complete')))
@@ -4066,6 +4298,9 @@ class EventFlow:
             return step
         s.pending_ctx = None
         try:
+            if s.handler == 66726 and s.ctx.get('seq') == 4:
+                _moogle_feedback(self, s, step, msg)
+                return step
             if intro is not None and s.ctx.get('mode') == intro.MODE:   # E26-intro: exclusive branch
                 intro.on_rules(self, s, step, msg)
             elif 'shipNotice' in s.ctx:
@@ -4280,6 +4515,8 @@ class EventFlow:
             step.notes.append('quest %d already completed' % qid)
             self._finish(s, step)
             return
+        if qid == 66726:
+            return _moogle_talk(self, s, step)
         if qid in _DAWN_QUESTS:
             # These quests are in playable.json already. Never fall back to generic talk or rewards.
             seq = (self.mirror.active.get(qid) or {}).get('seq', 0)
@@ -5975,7 +6212,7 @@ class EventFlow:
                 return step
             if d['emote']!=11 and _contact_feedback(self,step,6,d['emote']):
                 return step
-        if (d.get('handler') == 69421 and 69421 in self.open and
+        if (d.get('handler') in (66726, 69421) and d['handler'] in self.open and
                 k in ('WithinRange?', 'OutsideRange?', 'EnterTerritory?')):
             return Step()  # The matching server-initiated scene already owns this event and its finish.
         if k in ep.CLIENT_START_KINDS:
@@ -6012,6 +6249,21 @@ class EventFlow:
         self._start(s, step)
         s.scenes = [dict(scene=scene if scene is not None else {66255:7,69410:8}.get(qid,2))]
         self._play_next(s, step)
+        return step
+
+    def moogle_range(self, point):
+        if self.open:
+            return None
+        s = Session('Quest', 66726, self.player_id, ev_type=ep.EVENT_TYPE['WithinRange'], arg=4500856)
+        s.ctx.update(quest=66726, seq=2, base=0, moogleKind='range', mooglePoint=point)
+        if not _moogle_ready(self, s):
+            return None
+        it = _moogle_interaction(self, s, 3)
+        if not it:
+            return None
+        step = Step()
+        self._start(s, step)
+        self._scene_begin(s, step, it, 'moogle-range')
         return step
 
     def thunder_range(self):

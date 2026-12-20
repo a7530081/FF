@@ -1126,6 +1126,8 @@ class BridgeConn(e3.E3):
         return flow
 
     def _events_spawn(self):
+        if self.__dict__.get('_escort'):
+            self._escort_view()
         f = self.evflow
         if f is not None and stn is not None and stn.eobj_spawn_on():      # E26-stations: OF_QUEST_EOBJ=1 + OF_QUEST_EOBJ_SPAWN=1 only (current-step quest objects)
             stn.spawn_objects(self)
@@ -1342,7 +1344,7 @@ class BridgeConn(e3.E3):
         if step.ignored_reply:
             return
         if m.get('type') == 'quest-result' and m.get('op') == 'complete' and m.get('accepted') is True:
-            for prop in ('unlock_routes', 'artisan_routes'):
+            for prop in ('unlock_routes', 'artisan_routes', 'msq_runtime'):
                 routes = getattr(self.evflow.plans, prop, None)
                 if routes is not None and m.get('questId') in routes:
                     routes.sync_inventory(self.evflow, m)
@@ -1357,6 +1359,8 @@ class BridgeConn(e3.E3):
                 self.link.send(type='flight-sync')  # E17: a milestone quest may open flight here (answer -> r_flight_state, ACS 165)
 
     def _events_reset(self):
+        self.__dict__.pop('_escort', None)
+        self.__dict__.pop('_escort_retired', None)
         self.evflow = None                 # zone change: actors are deleted by the caller; the next after_spawn builds a new flow
 
     def command(self, cmd, why):
@@ -2756,7 +2760,7 @@ class BridgeConn(e3.E3):
     def rules_id(self, actor_id):
         for rid, a in self.actors.items():
             if a['id'] == actor_id:
-                return rid
+                return None if a.get('kind') == 'escort' else rid
         return None
 
     def actor_id(self, rid):
@@ -2787,6 +2791,8 @@ class BridgeConn(e3.E3):
             with self.lock:
                 player = m.get('characterId', self.rules_player)
                 if player != self.rules_player:
+                    if self.__dict__.get('_escort'):
+                        self.r_despawn(self._escort)
                     self._reset_travel_sync()
                 self.rules_player = player
             if m.get('hpMax'):
@@ -4114,7 +4120,72 @@ class BridgeConn(e3.E3):
             self.L('DUTY InitZone extra flags %#x (OF_DUTY_INITZONE_EXTRA, duty-name experiment)' % extra)
         return dict(territory=terr, x=pos[0], y=pos[1], z=pos[2], rot=float(m.get('rot', 0.0)), _initZone=init, _duty=cfc)
 
+    # The escort is a friendly field actor, independent of both the static
+    # quest NPC and the recruited party. Only a live server attempt can show it.
+    def _escort_origin(self):
+        flow = self.evflow
+        if (os.environ.get('OF_MOOGLE_ESCORT') != '1' or os.environ.get('OF_DAWN') != '1'
+                or '66726' not in (q.strip() for q in os.environ.get('OF_QUEST_TRIAL', '').split(','))
+                or self.a.territory != 152 or flow is None or flow.table.territory != 152
+                or not (flow.plans.get(66726) or {}).get('trial')
+                or (flow.mirror.active.get(66726) or {}).get('seq') != 4):
+            return None
+        start = flow.table.by_instance.get(4491855)
+        if start and start['enpcBaseId'] == 1008276:
+            return start['position']
+
+    @staticmethod
+    def _escort_position(m):
+        return all(type(m.get(k)) in (float, int) and -10000 <= m[k] <= 10000 for k in ('x', 'y', 'z', 'rot'))
+
+    def _escort_view(self):
+        # The client can own the stationary NPC. Never delete or move it.
+        # A 1.25 m visual separation is a local choice, not a quest condition.
+        entry = self._escort
+        rid = entry['id']
+        origin = self._escort_origin()
+        if origin is None:
+            self.r_despawn(entry)
+        elif math.dist((entry['x'], entry['y'], entry['z']), origin) <= 1.25:
+            if rid in self.actors:
+                self._remove_actor(rid)
+        elif rid not in self.actors:
+            self._spawn_actor(entry)
+        else:
+            return True
+        return False
+
     def r_spawn(self, m):
+        rid = m.get('id')
+        if m.get('kind') == 'escort':
+            identity = dict(quest=66726, territory=152, placement=4515258, bnpcBase=2482, bnpcName=2358, level=50)
+            if (not isinstance(rid, str) or not rid.startswith('escort-') or len(rid) != 39
+                    or any(c not in '0123456789abcdef' for c in rid[7:])
+                    or rid in self.__dict__.get('_escort_retired', ()) or rid in self.actors
+                    or any(type(m.get(k)) is not int or m[k] != v for k, v in identity.items())
+                    or not self._escort_position(m) or not isinstance(m.get('name'), str)
+                    or not m['name'].strip() or '\x00' in m['name']
+                    or type(m.get('hp')) is not int or type(m.get('hpMax')) is not int
+                    or not 0 < m['hp'] <= m['hpMax'] <= 0x7fffffff or self._escort_origin() is None):
+                return
+            model = self.models.get(2482)
+            if (not model or model.get('modelChara') != 8 or model.get('npcEquip') != 466
+                    or model.get('gear') != [0, 65537, 0, 0, 0, 0, 0, 0, 0, 0]):
+                self.L('ESCORT 66726 omitted: model 2482 mismatch')
+                return
+            old = self.__dict__.get('_escort')
+            if old:
+                if old['id'] == rid:
+                    return
+                self.r_despawn(old)
+            self._escort = dict(m)
+            self._escort_view()
+            return
+        if isinstance(rid, str) and len(rid) == 39 and rid.startswith('escort-'):
+            return
+        self._spawn_actor(m)
+
+    def _spawn_actor(self, m):
         rid = m['id']
         if rid in self.actors or not self.free:
             return
@@ -4131,7 +4202,16 @@ class BridgeConn(e3.E3):
         a = dict(rid=rid, id=aid, index=idx, kind=m['kind'], pos=pos, rot=rot, name=m['name'], job=m.get('jobId'), hp=m['hp'], hp_max=m['hpMax'],
                  mp=m.get('mp', 0), mp_max=m.get('mpMax', 0), level=m.get('level', 1), t_spawn=time.time())
         self.actors[rid] = a
-        if m['kind'] == 'enemy':
+        if m['kind'] == 'escort':
+            model = self.models[2482]
+            payload = bytearray(e3.p_npc_spawn(aid, idx, 2, ALLY_SUBKIND_NAMED, pos, rot, m['name'], m['hpMax'], m['level'],
+                                               model_chara=model['modelChara'], bnpc_base=2482, bnpc_name=2358,
+                                               battalion=0, aggression=0))
+            struct.pack_into('<I', payload, 0x10 + 0x50, m['hp'])
+            dress(memoryview(payload)[0x10:0x10 + 626], gear=model['gear'])
+            self.send('NpcSpawn', bytes(payload), src=aid)
+            self.L('SPAWN escort %s 66726/4515258 BNpcName 2358 BNpcBase 2482 idx %d id %#x' % (rid, idx, aid))
+        elif m['kind'] == 'enemy':
             info = self.models.get(m.get('bnpcBase', 0), {})
             if not info and getattr(self, 'field_models', None) is not None:
                 info = self.field_models.lookup(self.models, int(self.a.territory), m.get('bnpcBase'), m.get('bnpcName'))
@@ -4163,7 +4243,14 @@ class BridgeConn(e3.E3):
             self.L('SPAWN ally %s %r job %s Lv%s subkind %d look %s idx %d id %#x' % (rid, m['name'], m.get('jobId'), m.get('level'), subkind, src, idx, aid))
 
     def r_despawn(self, m):
-        a = self.actors.pop(m['id'], None)
+        rid = m['id']
+        if (self.__dict__.get('_escort') or {}).get('id') == rid:
+            self.__dict__.pop('_escort', None)
+            self.__dict__.setdefault('_escort_retired', set()).add(rid)
+        self._remove_actor(rid)
+
+    def _remove_actor(self, rid):
+        a = self.actors.pop(rid, None)
         if not a:
             return
         self.send('DeleteActor', e3.p_delete_actor(a['index'], a['id']), src=a['id'])
@@ -4171,12 +4258,19 @@ class BridgeConn(e3.E3):
         self._change_hate(a, False)
         if not hasattr(self, 'freed_at'): self.freed_at = {}
         self.freed_at[a['index']] = time.time()
-        self.status_lists.pop(m['id'], None); self.status_sent.pop(m['id'], None)
+        self.status_lists.pop(rid, None); self.status_sent.pop(rid, None)
         for k in ('hp_q', 'death_q', 'hit_at'):      # E24 timing: nothing held for a removed actor
-            self.__dict__.get(k, {}).pop(m['id'], None)
-        self.__dict__.get('ht', {}).pop(m['id'], None)      # E26-hittiming state (absent when off); own line, outside the context of Codex's pending fifo-gauge hunk
+            self.__dict__.get(k, {}).pop(rid, None)
+        self.__dict__.get('ht', {}).pop(rid, None)      # E26-hittiming state (absent when off); own line, outside the context of Codex's pending fifo-gauge hunk
 
     def r_move(self, m):
+        entry = self.__dict__.get('_escort')
+        if entry and entry['id'] == m['id']:
+            if not self._escort_position(m):
+                return
+            entry.update({k: m[k] for k in ('x', 'y', 'z', 'rot')})
+            if not self._escort_view():
+                return
         a = self.actors.get(m['id'])
         if not a:
             return
@@ -4220,6 +4314,16 @@ class BridgeConn(e3.E3):
         HIT_DELAY_S later; a later hp for the same actor never overtakes a held one. MP is not held (intents need MP first):
         the player's and allies' MP go out now with the HP still shown. StatusEffectList keeps using the shown HP (a['hp'])."""
         rid = m['id']; now = time.time()
+        entry = self.__dict__.get('_escort')
+        if entry and entry['id'] == rid:
+            if type(m.get('hp')) is not int or not 0 <= m['hp'] <= entry['hpMax']:
+                return
+            entry['hp'] = m['hp']
+            if not m['hp']:
+                self.r_despawn(m)
+                return
+            if rid not in self.actors:
+                return
         q = self.__dict__.setdefault('hp_q', {})
         held = q.get(rid)
         if HIT_DELAY_S > 0 and (m.get('reason') == 'effect' or held):
@@ -4861,6 +4965,9 @@ class BridgeConn(e3.E3):
     def r_death(self, m):
         """E24 timing audit item 2: the fall waits for the lethal hit's HP (held by r_hp); released by _hp_release."""
         rid = m['id']; now = time.time()
+        if (self.__dict__.get('_escort') or {}).get('id') == rid:
+            self.r_despawn(m)
+            return
         # a monster killed this diff is no longer in the view, so no hp message precedes its death: the hold is also time based
         # (last Effect with an amount to it + HIT_DELAY_S; a pending auto-attack retry counts through _push_hp/_hp_held_until)
         due = max(self._hp_held_until(rid), ht.fall_due(self, rid, HIT_DELAY_S) if ht.ON else self.__dict__.get('hit_at', {}).get(rid, 0.0) + HIT_DELAY_S) if HIT_DELAY_S > 0 else 0.0
@@ -5007,6 +5114,8 @@ class BridgeConn(e3.E3):
         ActorControl 14 and no revive packet for NPCs is measured on this route, so the actor is deleted and spawned again
         (same rules id, new actor id) standing with the rules' HP; the party rows are rebuilt with it."""
         a = self.actors.get(m.get('id'))
+        if a and a['kind'] == 'escort':
+            return  # Only a new attempt can replace a lost escort.
         order = self._native_raise_order()
         if m.get('offer') and m.get('id') == self.rules_player:
             # E23: rules-side prompt (default on): the rules hold the raise until the client answers

@@ -14,15 +14,18 @@ function Assert-ProjectStoryRoute {
         }
         if ($env:OF_THUNDER_REPLAY -eq '1' -or $Overlay.ContainsKey('OF_THUNDER_REPLAY') -or
             $Overlay.ContainsKey('OF_EXPANSION_QUEST_TRIAL')) { throw 'Mixed Thunder profile.' }
-    } elseif ($Selector -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn)$') {
+    } elseif ($Selector -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort)$') {
         $first = @{uldah='66207'; gridania='65981'; limsa='65643'}[$Matches[1]]
-        $dawn = $Matches[2] -ceq 'dawn'
+        $escort = $Matches[2] -ceq 'escort'
+        $dawn = $escort -or $Matches[2] -ceq 'dawn'
         $finale = $dawn -or $Matches[2] -ceq 'finale'
         $tail = if ($finale) { ',66058,70057,69408,69409,70058' } else { ',66058,70057' }
         if ($dawn) { $tail += ',69410' }
+        if ($escort) { $tail += ',66726' }
         $trials = $Overlay['OF_QUEST_TRIAL']
         if (-not $trials -or -not $trials.StartsWith("$first,") -or -not $trials.EndsWith($tail) -or
-            $trials -match '(^|,)(66573|66711|69411|69412|69413|66725|66726|69421)(,|$)' -or
+            $trials -match '(^|,)(66573|66711|69411|69412|69413|66725|66727|66728|69421)(,|$)' -or
+            @($trials.Split(',') | Where-Object { $_ -ceq '66726' }).Count -ne [int]$escort -or
             (-not $dawn -and $trials -match '(^|,)69410(,|$)') -or
             (-not $finale -and $trials -match '(^|,)(69408|69409|70058)(,|$)')) {
             throw 'Incorrect city or ARR story order.'
@@ -37,6 +40,11 @@ function Assert-ProjectStoryRoute {
             $required += @{OF_DAWN='1'; OF_CHASE='1'; OF_QUEST_ALLOW_HANDOVER='1'; OF_QUEST_EVENT_ENEMIES='1'
                            OF_QUEST_RANGE='1'; OF_QUEST_RANGE_FALLBACK='1'; OF_QUEST_VARS_SEED='1'}
         }
+        if ($escort) {
+            $required['OF_MOOGLE_ESCORT'] = '1'
+        } elseif ($Overlay.ContainsKey('OF_MOOGLE_ESCORT')) {
+            throw 'Unexpected escort trial.'
+        }
     } else { throw 'Unknown ARR story check.' }
     foreach ($key in $required.Keys) {
         $effective = if ($Overlay.ContainsKey($key)) { $Overlay[$key] }
@@ -45,9 +53,28 @@ function Assert-ProjectStoryRoute {
     }
 }
 
+# The general batch inherits the reviewed chapter menu. The dedicated escort
+# must remain in the ARR trial selector, never the general chapter selector.
+function Assert-ProjectChapterBatch {
+    param([Parameter(Mandatory)][hashtable]$Overlay)
+    if ($Overlay['OF_MSQ_BATCH'] -cne '1' -or
+        $Overlay['OF_EXPANSION_QUEST_TRIAL'] -cne '67125,67127,67132,67136,67149,67178,67778,67891,69546,69549,69550,70062,67122,67129,67121,67128') {
+        throw 'Unexpected chapter batch or trial list.'
+    }
+    foreach ($key in 'OF_SCENES_NEW','OF_EXPANSION_TERRAIN','OF_E27_EXPANSION_NPCS','OF_EXPANSION_ROUTES','OF_EXPANSION_SCENE_PROOF') {
+        $effective = if ($Overlay.ContainsKey($key)) { $Overlay[$key] }
+                     else { [Environment]::GetEnvironmentVariable($key,'Process') }
+        if ($effective -cne '1') { throw "Incomplete chapter option: $key" }
+    }
+    if (-not $env:OF_ARR_PROFILE -and ($Overlay.ContainsKey('OF_QUEST_TRIAL') -or $Overlay.ContainsKey('OF_MOOGLE_ESCORT'))) {
+        throw 'Unexpected ARR selection in standalone chapters.'
+    }
+}
+
 # Called once before startup. No services or player data are opened here.
 function Get-ProjectContentOverlay {
     param([Parameter(Mandatory)][string]$Python)
+    if (Test-Path -LiteralPath 'Env:OF_MSQ_BATCH') { throw 'Use the named chapter profile for the batch.' }
     if (-not $env:OF_ARR_PROFILE -and -not $env:OF_CONTENT_PROFILE -and -not $env:OF_QB59_CONTEST) { return @{} }
 
     $resolver = Join-Path $PSScriptRoot 'content_profiles.py'
@@ -62,7 +89,7 @@ function Get-ProjectContentOverlay {
         $condition = if ($env:OF_ARR_PROFILE.EndsWith('-tamtara-check')) { 2 } else { 3 }
         $specific = @{OF_CITY_FLIGHT='1'; OF_CITY_FLIGHT_CONFIRM='1'; OF_DUTY_WIRE="spawnid,acs-late,finder,finder-929,finder-only-$condition"}
     }
-    $story = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn)$'
+    $story = $env:OF_ARR_PROFILE -cmatch '^(uldah|limsa|gridania)-(archon|finale|dawn|escort)$'
     $thunder = $env:OF_ARR_PROFILE -cin 'thunder-check','thunder-phases-check'
     if ($thunder) {
         $specific = @{OF_QUEST_TRIAL='69421'; OF_DUTY_THUNDER_TRIAL='1'; OF_DUTY_WIRE='spawnid,acs-late,finder,finder-929,finder-only-77'}
@@ -70,8 +97,9 @@ function Get-ProjectContentOverlay {
     }
     if ($story) {
         $specific = @{OF_QB5060='1'}
-        if ($env:OF_ARR_PROFILE.EndsWith('-dawn')) { $specific += @{OF_DAWN='1'; OF_CHASE='1'} }
-        if ($env:OF_ARR_PROFILE -cmatch '-(finale|dawn)$') {
+        if ($env:OF_ARR_PROFILE.EndsWith('-escort')) { $specific['OF_MOOGLE_ESCORT'] = '1' }
+        if ($env:OF_ARR_PROFILE -cmatch '-(dawn|escort)$') { $specific += @{OF_DAWN='1'; OF_CHASE='1'} }
+        if ($env:OF_ARR_PROFILE -cmatch '-(finale|dawn|escort)$') {
             $specific += @{OF_DUTY_CASTRUM_TRIAL='1'; OF_DUTY_PRAETORIUM_TRIAL='1'; OF_DUTY_ULTIMA_TRIAL='1'; OF_QB5061='1'}
         }
     }
@@ -82,7 +110,7 @@ function Get-ProjectContentOverlay {
             $overlay.Add($entry.Name,$entry.Value)
             continue
         }
-        if ($entry.Name -in 'OF_DAWN','OF_CHASE','OF_QB5060','OF_QB5061','OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL',
+        if ($entry.Name -in 'OF_MOOGLE_ESCORT','OF_DAWN','OF_CHASE','OF_QB5060','OF_QB5061','OF_DUTY_CASTRUM_TRIAL','OF_DUTY_PRAETORIUM_TRIAL',
             'OF_DUTY_ULTIMA_TRIAL','OF_DUTY_THUNDER_TRIAL','OF_THUNDER_PHASES','OF_THUNDER_REPLAY') { throw 'Unexpected story option.' }
         if ($entry.Name -in 'OF_CITY_FLIGHT','OF_CITY_FLIGHT_CONFIRM','OF_DUTY_SASTASHA_GATE','OF_SASTASHA_PRESENCE','OF_E27_LOOT_COFFERS','OF_DUTY_EOBJ_HANDLER','OF_DUTY_ENTER_ARG') { throw 'Unexpected duty probe.' }
         if ($entry.Name -cnotmatch '^OF_[A-Z0-9_]+$' -or $entry.Value -isnot [string] -or
@@ -104,6 +132,10 @@ function Get-ProjectContentOverlay {
         elseif ($followup) { Write-Host "Selected follow-up duty check $($env:OF_ARR_PROFILE)" }
         else { Write-Host "Selected first duty check $($env:OF_ARR_PROFILE)" }
     }
+    if ($env:OF_CONTENT_PROFILE -ceq 'chapters-batch') {
+        Assert-ProjectChapterBatch -Overlay $overlay
+        Write-Host 'Selected chapter profile chapters-batch'
+    } elseif ($overlay.ContainsKey('OF_MSQ_BATCH')) { throw 'Unexpected chapter batch.' }
     return $overlay
 }
 

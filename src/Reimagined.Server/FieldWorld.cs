@@ -326,6 +326,7 @@ public sealed partial class FieldWorlds
         public required Monster[] Monsters;
         public SastashaEncounter? Sastasha;
         public ThunderEncounter? Thunder;
+        public MoogleGuard? Guard;
         public required Dictionary<string, Monster> ById;
         /// <summary>Quest-layer monsters placed for the current quest steps (FieldWorld.QuestSpawns.cs).</summary>
         public readonly Dictionary<string, Monster> QuestMonsters = new(StringComparer.Ordinal);
@@ -742,6 +743,7 @@ public sealed partial class FieldWorlds
     {
         if (!sessions.Remove(characterId, out var session)) return;
         session.Battle?.Contest?.Cancel();
+        RemoveMoogle(session);
         if (destination is null) Persist(session, tick, force: true);
         foreach (var companion in session.Companions) EndRun(companion.Owner, companion.Id, "companion-" + reason);
         EndRun(session.Owner, session.Id, reason);
@@ -753,6 +755,7 @@ public sealed partial class FieldWorlds
     {
         if (!sessions.Remove(characterId, out var session)) return;
         session.Battle?.Contest?.Cancel();
+        RemoveMoogle(session);
         Persist(session, tick, force: true);
         foreach (var companion in session.Companions) EndRun(companion.Owner, companion.Id, "companion-suspend");
     }
@@ -1187,6 +1190,7 @@ public sealed partial class FieldWorlds
         }
         else if (!humanDown) w.SetMoveInput(s.Id, s.Dx, s.Dz);
         SteerCompanions(s, tick);
+        if (s.Guard != null) SteerMoogle(s);
         var before = s.Feet;
         w.Advance();
         s.Thunder?.Update(this, s, tick);
@@ -1197,6 +1201,7 @@ public sealed partial class FieldWorlds
             if (MathF.Abs(feet.X - before.X) + MathF.Abs(feet.Z - before.Z) > 1e-5f) { s.Moved = true; s.Facing = Math.Atan2(feet.X - before.X, feet.Z - before.Z); }
             s.Feet = feet;
         }
+        if (s.Guard != null) ObserveMoogle(s, out _, out _);
         if (s.Moved) s.Unsaved = true;
         UpdateMonsters(s, tick);
         UpdateCombatState(s, tick);
@@ -2081,6 +2086,37 @@ public sealed partial class FieldWorlds
         return true;
     }
 
+    // The incremental host feed only consumes combatants. Keep position rounding,
+    // ordering and generation semantics identical to a full view.
+    private static (FieldCompanionView[],FieldMonsterView[]) VisibleActors(Session s)
+    {
+        static double R(double value) => Math.Round(value, 3);
+        var w = s.World;
+        var companions = s.Companions.Select(c =>
+        {
+            w.TryGetActor(c.Id, out var p, out var h, out var max);
+            var f = ToWorld(p);
+            return new FieldCompanionView(c.Id, c.Name, c.JobId, R(f.X), R(f.Y), R(f.Z), Math.Round(c.Facing, 4), h, max, s.Mount != 0, c.Fighting, s.Mount);
+        }).ToArray();
+        var monsters = s.Visible.Select(m => new FieldMonsterView(m.Spawn.Id, m.Spawn.BNpcNameId, m.Spawn.Name, m.Spawn.Level, m.Spawn.BNpcBaseId,
+            m.Spawn.ModelPath, m.Spawn.Variant, m.Spawn.ModelScale, R(m.Position.X), R(m.Position.Y), R(m.Position.Z), Math.Round(m.Facing, 3),
+            m.State switch { MonsterState.Engaged => "engaged", MonsterState.Returning => "returning", _ => m.RoamTo is null ? "idle" : "roaming" },
+            m.Moving, m.Health, m.Spawn.Template.MaxHealth, m.Spawn.Aggro, m.State == MonsterState.Engaged ? w.EnemyTarget(m.Spawn.Id) : null, m.Generation, m.QuestKey, m.NameStatus)).ToArray();
+        return (companions,monsters);
+    }
+
+    internal sealed record FieldActorFrame(int TerritoryId, long ServerTick, long CombatTick,
+        FieldCompanionView[] Companions, FieldMonsterView[] Monsters, bool InCombat);
+
+    internal FieldActorFrame? ActorFrame(string characterId, string displayName, long tick)
+    {
+        if (!sessions.TryGetValue(characterId, out var s)) return null;
+        s.LastSeen = tick;
+        s.Name = displayName;
+        var (companions,monsters) = VisibleActors(s);
+        return new(s.Territory.Map.TerritoryId,tick,s.World.Tick,companions,monsters,s.InCombat);
+    }
+
     public FieldWorldView? View(Career career, long tick)
     {
         if (!sessions.TryGetValue(career.CharacterId, out var s)) return null;
@@ -2096,16 +2132,7 @@ public sealed partial class FieldWorlds
             health, maxHealth, health <= 0, speed, s.InputUntil, !ArtisanField.Supports(s.JobId) && career.AutoBattle,
             !ArtisanField.Supports(s.JobId) && (career.FieldCompanions || s.FullDutyParty != null), s.AggroImmuneUntil, null, s.LoadingUntil, tick < s.LoadingUntil,
             s.MountCall is { } call ? new FieldMountCallView(s.Id, call.MountId, call.StartedAt, call.CompletesAt, s.Companions.Select(c => c.Id).Prepend(s.Id).ToArray()) : null);
-        var companions = s.Companions.Select(c =>
-        {
-            w.TryGetActor(c.Id, out var p, out var h, out var max);
-            var f = ToWorld(p);
-            return new FieldCompanionView(c.Id, c.Name, c.JobId, R(f.X), R(f.Y), R(f.Z), Math.Round(c.Facing, 4), h, max, s.Mount != 0, c.Fighting, s.Mount);
-        }).ToArray();
-        var monsters = s.Visible.Select(m => new FieldMonsterView(m.Spawn.Id, m.Spawn.BNpcNameId, m.Spawn.Name, m.Spawn.Level, m.Spawn.BNpcBaseId,
-            m.Spawn.ModelPath, m.Spawn.Variant, m.Spawn.ModelScale, R(m.Position.X), R(m.Position.Y), R(m.Position.Z), Math.Round(m.Facing, 3),
-            m.State switch { MonsterState.Engaged => "engaged", MonsterState.Returning => "returning", _ => m.RoamTo is null ? "idle" : "roaming" },
-            m.Moving, m.Health, m.Spawn.Template.MaxHealth, m.Spawn.Aggro, m.State == MonsterState.Engaged ? w.EnemyTarget(m.Spawn.Id) : null, m.Generation, m.QuestKey, m.NameStatus)).ToArray();
+        var (companions,monsters) = VisibleActors(s);
         var exits = s.Territory.Map.Exits.Select(exit =>
         {
             var centre = exit.Centre;
@@ -2190,6 +2217,7 @@ public sealed partial class FieldWorlds
     internal void Teleport(string characterId, Vector3 feet)
     {
         var s = sessions[characterId];
+        RemoveMoogle(s);
         s.Feet = feet;
         s.World.PlaceActor(s.Id, ToCombat(feet));
         foreach (var companion in s.Companions)
@@ -2216,6 +2244,7 @@ public sealed partial class FieldWorlds
         if (s.Battle?.Archon != null && s.World.EncounterBound(s.Id, ArchonRun.ReturnId)) return false;
         s.Feet = feet;
         s.World.PlaceActor(s.Id, ToCombat(feet));
+        if (s.Guard != null) ObserveMoogle(s, out _, out _);
         s.Unsaved = true;
         return true;
     }
@@ -2291,6 +2320,7 @@ public sealed partial class FieldWorlds
         if (s.Battle?.Archon != null && s.World.EncounterBound(s.Id, ArchonRun.ReturnId)) return false;
         s.Feet = feet;
         s.World.NoteClientWalk(s.Id, ToCombat(feet), holdSeconds);
+        if (s.Guard != null) ObserveMoogle(s, out _, out _);
         s.Unsaved = true;
         return true;
     }

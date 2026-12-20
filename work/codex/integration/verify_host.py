@@ -85,7 +85,9 @@ COMPILED = (67984,67985,67988,67990,67992,67998,68007,68053,68057,68063,
 PROOF = frozenset((*COMPILED,69546,69550))
 MIGRATED = {city + "-" + phase: (city + "-" + phase, None)
             for city in continuation.CITIES for phase in ("contest", "banquet", "titan", "aftermath", "highlands", "vigil", "return", "campfire", "wind", "breakout", "council")}
+BATCH = "chapters-batch"
 MIGRATED.update({mode: (None, mode) for mode in content_profiles.CHAPTER_PROFILES})
+MIGRATED.setdefault(BATCH, (None, BATCH))
 MIGRATED.update({city + "-all-routes": (city + "-banquet", "chapters-scenes")
                  for city in continuation.CITIES})
 # The first nine checks are selected independently of the broad systems preset.
@@ -96,6 +98,7 @@ DAWN_ROUTE = (69410, 69411, 69412, 69413, 66725)
 TERMINAL = {"archon": (70057,), "finale": (70057, 69408, 69409, 70058)}
 # The last four definitions are already part of the main catalog.
 TERMINAL["dawn"] = TERMINAL["finale"] + DAWN_ROUTE[:1]
+TERMINAL["escort"] = TERMINAL["dawn"] + (66726,)
 MIGRATED.update({f"{city}-{phase}": (f"{city}-{phase}", None)
                  for city in continuation.CITIES for phase in TERMINAL})
 THUNDER = "thunder-check"
@@ -153,8 +156,24 @@ def settings(name):
         if chapters:
             selection[content_profiles.CONTENT] = chapters
         selected = {**selection, **content_profiles.resolve(selection)}
+        if name == BATCH:
+            prior = settings("chapters-scenes")
+            if (selected != {**prior, content_profiles.CONTENT: BATCH, "OF_MSQ_BATCH": "1"} or
+                    any(selected.get(k) != "1" for k in ("OF_EXPANSION_TERRAIN", "OF_SCENES_NEW",
+                                                         "OF_E27_EXPANSION_NPCS"))):
+                raise ValueError("Batch route changed existing chapter prerequisites")
+        elif selected.get("OF_MSQ_BATCH"):
+            raise ValueError("Batch route enabled by another selection")
         if city and city.partition("-")[2] in TERMINAL:
             origin, _, phase = city.partition("-")
+            if phase == "escort":
+                dawn = settings(origin + "-dawn")
+                if selected != {**dawn, content_profiles.SELECTOR: city, "OF_MOOGLE_ESCORT": "1",
+                                "OF_QUEST_TRIAL": dawn["OF_QUEST_TRIAL"] + ",66726"}:
+                    raise ValueError("Escort must add only quest 66726 and its own gate to Dawn")
+                return selected
+            if selected.get("OF_MOOGLE_ESCORT"):
+                raise ValueError("Escort enabled before its route")
             prior = settings(origin + "-council")
             additions = TERMINAL[phase]
             required = ("OF_QB5060", "OF_QUEST_EOBJ", "OF_QUEST_EOBJ_SPAWN", "OF_QUEST_VARS",
@@ -205,6 +224,51 @@ def settings(name):
     return env
 
 
+def batch_catalog():
+    """Compare the pinned data to the pre-migration ID set, independently of the host."""
+    import msq_runtime
+    rows = msq_runtime.load_manifest(ROOT / "data/original-client/quests/msq-batch")
+    # SHA-256 of ascending decimal IDs joined by commas. The original gap
+    # inventory excludes all already registered routes, including compiled ones.
+    if (len(rows) != 724 or 66726 not in rows or
+            hashlib.sha256(csv(sorted(rows)).encode("ascii")).hexdigest() !=
+            "53035985e1628edcbf6dcfdc3db666beae0bc920a68eb3351f139be9dc31ff8c"):
+        raise ValueError("changed MSQ batch identity")
+    return {qid: row for qid, row in rows.items() if qid != 66726}
+
+
+def check_batch(evidence, rows, available_maps, require):
+    """Count offer candidates separately from live maps, accepts, progress and payouts."""
+    if not isinstance(evidence, dict):
+        require(False, "missing MSQ batch report")
+        return
+    require(type(evidence.get("loaded")) is int and evidence["loaded"] == len(rows) == 723
+            and evidence.get("held") == [66726], "MSQ batch coverage or reserved escort")
+    slots, missing = evidence.get("slots"), evidence.get("missingTerrain")
+    for ids in (slots, missing):
+        if (not isinstance(ids, list) or any(type(q) is not int for q in ids) or
+                ids != sorted(set(ids))):
+            require(False, "MSQ batch IDs not unique and ordered")
+            return
+    offers = {}
+    for qid, row in rows.items():
+        first = row["steps"][0]
+        if first["seq"] == 0 and first["op"] == "accept" and len(first["sites"]) == 1:
+            site = first["sites"][0]
+            if site["scenes"] and len(site["position"]) == 3:
+                offers[qid] = site["territory"]
+    require(type(evidence.get("served")) is int and evidence["served"] == len(slots) > 0,
+            "MSQ served count or no usable offers")
+    active, outside = set(slots), set(missing)
+    require(active.isdisjoint(outside) and active | outside == offers.keys(),
+            "MSQ blocked offer, unavailable map or missing entry counted incorrectly")
+    # Every candidate in a territory must agree about map availability. Cross-check
+    # maps already observed by the same host probe without assuming a full install.
+    visible = {offers[q] for q in active if q in offers} | available_maps
+    require(all(offers.get(q) not in visible for q in outside),
+            "MSQ same territory reported as both mounted and missing")
+
+
 def validate(name, result):
     state = result["attached"]
     checks = result["checks"]
@@ -238,7 +302,13 @@ def validate(name, result):
     require(result["contest"] is bool(city), "contest gate did not match profile")
     coast = bool(city) or name.split("+")[-1] in continuation.CORE
     terminal = city.partition("-")[2] if city else ""
-    dawn = terminal == "dawn"
+    escort = terminal == "escort"
+    dawn = escort or terminal == "dawn"
+    # This report describes the host's admitted route, not an unlock or clear.
+    expected_escort = dict(quest=66726, territory=152, guard=4515258, arrival=4550125,
+                           ward=4516242, stopAt=7)
+    require(result.get("moogleEscort") == (expected_escort if escort else None),
+            "escort field, placement, or stop boundary")
     finale = dawn or terminal == "finale"
     require(result.get("dawnRoute") == (list(DAWN_ROUTE) if dawn else None),
             "Dawn host chain, event enemies or service gate")
@@ -254,6 +324,8 @@ def validate(name, result):
     banquet = titan or bool(city and city.endswith("-banquet"))
     fields = {b["cfc"]: b for b in result["battlefields"]}
     require(len(fields) == len(result["battlefields"]), "duplicate field")
+    if name != BATCH:
+        require(result.get("msqBatch") is None, "unexpected MSQ batch activation")
     if name == "disabled":
         require(not fields, "unexpected duty maps")
     else:
@@ -408,6 +480,16 @@ def validate(name, result):
                 if chapters == "chapters":
                     selections.difference_update(PROOF)
                 extra.update(selections)
+                if name == BATCH:
+                    rows = batch_catalog()
+                    mounted = {f.get("territory") for f in fields.values()}
+                    if result["terrain398"]:
+                        mounted.add(398)
+                    check_batch(result.get("msqBatch"), rows, mounted, require)
+                    require(not result["requested"] and len(state["trialIds"]) == len(set(state["trialIds"]))
+                            and set(rows).isdisjoint(set(ARTISAN_INTROS) | extra),
+                            "duplicate trial, explicit injection or route collision")
+                    extra.update(rows)
             if city:
                 trial = {int(s) for s in settings(name)["OF_QUEST_TRIAL"].split(",")}
                 require(set(result["requested"]) == trial, "city trial selection")
@@ -420,6 +502,9 @@ def validate(name, result):
             require(len(result["requested"]) == len(extra) and len(state["trialIds"]) == len(trial_ids)
                     and not trial_ids.intersection((66573, 66711, 69421, *DAWN_ROUTE[1:])),
                     "duplicate or misplaced terminal trial")
+        if escort:
+            require(result["requested"][-1:] == [66726] and 66726 in trial_ids and 66 not in fields,
+                    "escort not attached or unverified Thornmarch enabled")
         require(state["artisanDelivery"] == bool(approved), "hand-in host mismatch")
         require(state["questDefinitions"] == 189 + len(trial_ids), "unexpected loaded definitions")
         if system_mode:

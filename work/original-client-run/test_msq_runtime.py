@@ -1,0 +1,361 @@
+"""No sockets or saves. Exercise the installed event path with independent journal mirrors."""
+from collections import Counter, defaultdict
+import os
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+
+import event_flow as ev
+import msq_runtime as rt
+import quest_trial
+import station_flow
+
+
+SWITCHES = dict.fromkeys((*rt.GATES, 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_SPAWN'), '1')
+NPC_DIR = rt.DIRECTORY.parents[1] / 'npcs'
+
+
+def plans_for_test():
+    plans = ev.QuestPlans({'quests': []}, scenes_new=True)
+    quest_trial.apply(plans)
+    return plans
+
+
+def stage_flow(plans, table, q, seq=0):
+    row = plans.msq_runtime.routes[q]
+    done = set(row['previous'])
+    if q in (67199, 69307):
+        done.add(66236)
+    if q == 69307:
+        done.add(66031)
+    if q == 69186 and seq == 255:
+        done.add(68784)
+    mirror = ev.QuestMirror()
+    active = [dict(quest=q, seq=seq, slot=1, vars=[0]*6)] if seq else []
+    mirror.apply_sync(dict(jobId=19, level=row['level'], classBlocked=[], completed=sorted(done),
+                           active=active, dutyClears=row['clears']))
+    flow = ev.EventFlow(table, plans, mirror, scene_docs=object())
+    stage = plans.msq_runtime.stages[q, seq]
+    if stage['sites']:
+        flow.attune_position = tuple(stage['sites'][0]['position'])
+    return flow
+
+
+def click(flow, q, site):
+    return flow.on_talk((1 << 32) | site['instance'], q)
+
+
+def reply_args(op, i):
+    if op == 'accept' and i == 0:
+        return [1, 0, 0]
+    if op == 'complete':
+        return [1, 0, 0, 0]
+    return [0, 0]
+
+
+def placement(territory):
+    return ev.NpcTable.load(str(NPC_DIR / ('%d.json' % territory)))
+
+
+def answered(flow, req):
+    """Isolated host-shaped fixture. This is a response check, not proof of a host grant."""
+    q = req['questId']
+    result = dict(type='quest-result', questId=q, ctx=req['ctx'], op=req['op'], accepted=True,
+                  entry=None, slot=1, cleared=False, completeFlag=False, updated=[], reward=None)
+    if req['op'] != 'complete':
+        result['entry'] = dict(quest=q, slot=1, seq=flow.plans.next_seq(q, req['seq']), vars=[0]*6)
+        return result
+    pay = flow.plans.msq_runtime.routes[q]['rewards']
+    grants = list(pay['items'])
+    if pay['optional']:
+        grants.append(pay['optional'][req['choice']])
+    drops = [dict(item=r['id'], qty=r['count']) for r in grants]
+    changes = [dict(c=0, s=i, item=r['id'], qty=r['count'], hq=r['hq']) for i, r in enumerate(grants)]
+    balance = 500 + pay['gil']
+    if pay['gil']:
+        changes.append(dict(c=2000, s=0, item=1, qty=balance, hq=False))
+    loot = dict(type='inv-loot', source='quest', accepted=True, drops=drops, changed=changes, gil=balance)
+    result.update(cleared=True, completeFlag=True, reward=dict(exp=0, gil=pay['gil'], items=drops, loot=loot))
+    return result
+
+
+class MsqBatchTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        env = mock.patch.dict(os.environ, SWITCHES, clear=True)
+        env.start()
+        cls.addClassCleanup(env.stop)
+        cls.plans = plans_for_test()
+        cls.batch = cls.plans.msq_runtime
+
+    def start(self, q=67146, seq=0):
+        stage = self.batch.stages[q, seq]
+        site, = stage['sites']
+        flow = stage_flow(self.plans, placement(site['territory']), q, seq)
+        return flow, site
+
+    def play(self, flow, q, site, op, answers=None):
+        started = click(flow, q, site)
+        self.assertEqual([p[0] for p in started.packets], ['EventStart', 'EventPlay'], (q, started.notes))
+        self.assertFalse(started.rules)
+        for i, scene in enumerate(site['scenes']):
+            args = answers[i] if answers else reply_args(op, i)
+            result = flow.on_scene_return(q, scene, 0, args)
+            if i + 1 < len(site['scenes']):
+                self.assertEqual([p[0] for p in result.packets], ['EventPlay'], (q, result.notes))
+                self.assertFalse(result.rules)
+                if op == 'complete':
+                    import struct
+                    data = result.packets[0][2]
+                    self.assertEqual(data[0x18], 2)
+                    self.assertEqual(struct.unpack_from('<II', data, 0x1c), tuple(args[:2]))
+        self.assertFalse(result.packets, (q, result.notes))
+        self.assertEqual(len(result.rules), 1, (q, result.notes))
+        return result.rules[0]
+
+    def test_manifest_and_gates(self):
+        rows = rt.load_manifest(rt.DIRECTORY)
+        self.assertEqual(len(rows), 724)
+        self.assertEqual(set(rows) - {66726}, self.plans.quests.keys())
+        self.assertNotIn(66726, self.batch)
+        self.assertFalse(rt.apply(self.plans))
+        with mock.patch.object(rt, 'INDEX_SHA256', '0'*64), self.assertRaises(ValueError):
+            rt.load_manifest(rt.DIRECTORY)
+        for key in rt.GATES:
+            with mock.patch.dict(os.environ, {key: '0'}):
+                self.assertFalse(rt.apply(ev.QuestPlans({'quests': []}, scenes_new=True)))
+                self.assertFalse(rt.enabled())
+        with mock.patch.dict(os.environ, {'OF_QUEST_TRIAL': '69312,67146,66726'}):
+            self.assertNotIn(69312, quest_trial.ids())
+            self.assertNotIn(67146, quest_trial.ids())
+
+    def test_map_144_served_for_batch_only(self):
+        data = str(NPC_DIR.parent)
+        table = ev.NpcTable.load_runtime(data, 144)
+        for q, seq in ((68504, 3), (68504, 255), (68505, 0)):
+            site, = self.batch.stages[q, seq]['sites']
+            self.assertEqual(site['territory'], 144)
+            self.assertIn(site['instance'], table.by_instance)
+        for gate in rt.GATES:
+            self.assertIsNone(ev.NpcTable.runtime_path(data, 144, env={**SWITCHES, gate: '0'}))
+        for zone in (250, 339, 340, 341, 388):
+            self.assertIsNone(ev.NpcTable.runtime_path(data, zone, env=SWITCHES))
+
+    def test_pinned_placements_and_actions(self):
+        # Group by zone to load each table once. Each stage uses its own new mirror.
+        zones, stats = defaultdict(list), Counter()
+        for (q, seq), st in self.batch.stages.items():
+            if st['op'] == 'blocked':
+                self.assertTrue(st['block'])
+                self.assertFalse(st['sites'])
+                continue
+            site, = st['sites']
+            zones[site['territory']].append((q, seq, st['op'], site))
+        for zone, cases in zones.items():
+            table = placement(zone)
+            for q, seq, op, site in cases:
+                with self.subTest(q=q, seq=seq, zone=zone):
+                    flow = stage_flow(self.plans, table, q, seq)
+                    if site['kind'] == 'npc':
+                        npc = table.by_instance[site['instance']]
+                        self.assertIn(npc, table.visible(flow.mirror, self.plans))
+                    request = self.play(flow, q, site, op)
+                    expected = dict(type='quest-op', questId=q, op=op, seq=seq, result=1, ctx=1,
+                                    npc=0, instance=site['instance'], scenes=site['scenes'], scene=site['scenes'][-1])
+                    expected[site['kind']] = site['actor']
+                    if op == 'complete':
+                        expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1
+                    if site['clips']:
+                        expected['cutsceneDone'] = site['clips']
+                    self.assertEqual(request, expected)
+                    answer = flow.on_rules(answered(flow, request))
+                    self.assertEqual(answer.finished, [q], answer.notes)
+                    self.assertFalse(answer.ignored_reply)
+                    self.assertFalse(flow.open)
+                    if op == 'complete':
+                        self.assertIn(q, flow.mirror.completed)
+                        self.assertNotIn(q, flow.mirror.active)
+                    else:
+                        self.assertEqual(flow.mirror.active[q]['seq'], self.plans.next_seq(q, seq))
+                    stats[op] += 1
+        self.assertEqual(stats, Counter(accept=723, talk=769, interact=24, complete=544))
+
+    def test_offer_requirements_and_locked_report(self):
+        gate = self.batch.eligible
+        for q, key in ((66992, 66991), (66992, 66990), (70127, 65955),
+                       (70401, 70407), (70407, 70401)):
+            f, _ = self.start(q)
+            m = f.mirror
+            m.active[key] = dict(seq=1, slot=0)
+            self.assertFalse(gate(m, q))
+            m.active.clear()
+            m.completed.add(key)
+            if q in (70401, 70407):
+                self.assertFalse(gate(m, q))
+                m.completed.add(70413 if q == 70401 else 70406)
+            self.assertTrue(gate(m, q))
+        for q, must in ((67199, 66236), (69307, 66236), (69307, 66031)):
+            f, site = self.start(q)
+            f.mirror.completed.remove(must)
+            self.assertFalse(gate(f.mirror, q))
+            self.assertEqual(click(f, q, site).finished, [q])
+        f, site = self.start(65899)
+        for bad in ([59, 60], [59, 60, True], '59,60,61', None):
+            f.mirror.apply_sync(dict(dutyClears=bad, completed=[65625], classBlocked=[], jobId=19))
+            self.assertFalse(gate(f.mirror, 65899))
+        f, site = self.start(69186, 255)
+        f.mirror.completed.remove(68784)
+        self.assertEqual(click(f, 69186, site).finished, [69186])
+        self.assertNotIn(69186, f.mirror.completed)
+        f, _ = self.start(69186)
+        self.assertTrue(gate(f.mirror, 69186))
+        for kw in [dict(level=51), dict(job_id=36), dict(job_id=8), dict(job_id=0),
+                   dict(job_id=True), dict(completed=set()), dict(class_blocked={67146}),
+                   dict(active={100+i: dict(slot=i) for i in range(30)})]:
+            f, site = self.start()
+            f.mirror.__dict__.update(kw)
+            self.assertFalse(gate(f.mirror, 67146))
+            self.assertEqual(click(f, 67146, site).finished, [67146])
+
+    def test_blocked_and_wrong_actor(self):
+        f, site = self.start()
+        q = 67146
+        f.mirror.active[q] = dict(seq=2, slot=0, vars=[0]*6)
+        reply = click(f, q, site)
+        self.assertTrue(any('blocked: kill' in note for note in reply.notes))
+        self.assertFalse(reply.rules)
+        self.assertEqual(reply.finished, [q])
+        f, site = self.start()
+        for bad in [site['instance'], site['actor'], (1 << 32) | site['actor'], (1 << 32) | (site['instance']+1)]:
+            self.assertEqual(f.on_talk(bad, q).finished, [q])
+        for pos in (None, [0, 0, float('nan')], [0, float('inf'), 0], [10000, 10000, 10000]):
+            f.attune_position = pos
+            self.assertEqual(click(f, q, site).finished, [q])
+        f, site = self.start()
+        f.table.territory += 1
+        self.assertEqual(click(f, q, site).finished, [q])
+
+    def test_offer_cancel_invalid_duplicate_and_stale(self):
+        q = 70446
+        for scene, status, args in [(0, 1, [1, 0, 0]), (0, 0, [0, 0, 0]), (0, 0, [1, 0]),
+                                    (0, 0, [1, 2, 0, 0]), (0, 0, [True, 0, 0]), (2, 0, [1, 0, 0])]:
+            f, site = self.start(q)
+            click(f, q, site)
+            step = f.on_scene_return(q, scene, status, args)
+            self.assertEqual(step.finished, [q])
+            self.assertFalse(step.rules)
+            self.assertFalse(f.mirror.active)
+        for problem in ('position', 'late', 'cancel', 'owner', 'job', 'switched', 'clip', 'overlap'):
+            f, site = self.start(q)
+            click(f, q, site)
+            self.assertFalse(click(f, q, site).packets)
+            self.assertFalse(f.on_scene_return(q, 0, 0, [1, 0, 0]).rules)
+            self.assertFalse(f.on_scene_return(q, 1, 0, [0, 0]).rules)
+            if problem == 'position':
+                f.attune_position = None
+            elif problem == 'owner':
+                f.open[q].target += 1
+            elif problem == 'job':
+                f.mirror.job_id = 36
+            elif problem == 'clip':
+                f.open[q].ctx['run'].by_scene[2]['isCutscene'] = False
+            elif problem == 'overlap':
+                f.mirror.active[q] = dict(slot=0, seq=1, vars=[0]*6)
+            with mock.patch.dict(os.environ, {'OF_MSQ_BATCH': '0' if problem == 'switched' else '1'}):
+                step = f.on_scene_return(q, 1 if problem == 'late' else 2, 0,
+                                         [1, 0, 0] if problem == 'cancel' else [0, 0])
+            self.assertEqual(step.finished, [q])
+            self.assertFalse(step.rules)
+            self.assertFalse(f.open)
+
+    def test_pending_result_is_correlated(self):
+        q = 67146
+        f, site = self.start(q)
+        req = self.play(f, q, site, 'accept')
+        self.assertFalse(click(f, q, site).packets)
+        self.assertFalse(f.on_scene_return(q, 1, 0, [0, 0]).rules)
+        msg = answered(f, req)
+        for change in (dict(type='quest-update'), dict(ctx=req['ctx']+1), dict(op='complete'),
+                       dict(questId=67147), dict(accepted=1), dict(slot=True), dict(completeFlag=True),
+                       dict(entry=dict(msg['entry'], seq=255)), dict(entry=dict(msg['entry'], vars=[1]*6))):
+            self.assertTrue(f.on_rules(dict(msg, **change)).ignored_reply, change)
+            self.assertFalse(f.mirror.active)
+        self.assertEqual(f.on_rules(msg).finished, [q])
+        self.assertTrue(f.on_rules(msg).ignored_reply)
+        self.assertEqual(f.mirror.active[q]['seq'], 1)
+        f, site = self.start(q)
+        req = self.play(f, q, site, 'accept')
+        msg = dict(type='quest-result', questId=q, ctx=req['ctx'], op='accept', accepted=False)
+        self.assertEqual(f.on_rules(msg).finished, [q])
+        self.assertFalse(f.mirror.active)
+
+    def test_reward_round_trip_and_inventory_once(self):
+        q = 67699
+        for first, last in (([], []), ([1, 0], []), ([1, 0], [1, 1]), ([1, 99], None), ([0, 0], None)):
+            f, site = self.start(q, 255)
+            click(f, q, site)
+            a, b = site['scenes']
+            step = f.on_scene_return(q, a, 0, first + [0, 0])
+            if f.open:
+                step = f.on_scene_return(q, b, 0, last + [0, 0])
+            self.assertFalse(step.rules)
+            self.assertEqual(step.finished, [q])
+        f, site = self.start(q, 255)
+        inv = mock.Mock()
+        f.unlock_inventory = lambda: inv
+        item = self.batch.routes[q]['rewards']['optional'][0]['id']
+        req = self.play(f, q, site, 'complete', [[1, item, 0, 0]]*2)
+        self.assertEqual(req['choice'], 0)
+        msg = answered(f, req)
+        rw = msg['reward']
+        loot = rw['loot']
+        for bad in (dict(rw, gil=1), dict(rw, items=[]), dict(rw, loot=dict(loot, changed=[])),
+                    dict(rw, loot=dict(loot, changed=loot['changed']*2))):
+            self.assertTrue(f.on_rules(dict(msg, reward=bad)).ignored_reply)
+            self.assertFalse(self.batch.sync_inventory(f, msg))
+            inv.apply.assert_not_called()
+        self.assertEqual(f.on_rules(msg).finished, [q])
+        self.assertTrue(self.batch.sync_inventory(f, msg))
+        self.assertFalse(self.batch.sync_inventory(f, msg))
+        self.assertTrue(f.on_rules(msg).ignored_reply)
+        inv.apply.assert_called_once_with(loot['changed'])
+
+    def test_object_spawn_and_retire(self):
+        q = 69312
+        f, site = self.start(q)
+        front = SimpleNamespace(evflow=f, a=SimpleNamespace(territory=f.table.territory), in_world=True,
+                                zoning=False, next_id=0x40000030, free=[17], c=mock.Mock(), L=mock.Mock(), send=mock.Mock())
+        self.assertEqual(station_flow.spawn_objects(front), 1, front.L.call_args_list)
+        self.assertEqual(station_flow.spawn_objects(front), 0)
+        front.c.ipc.assert_called_once()
+        aid = f.table.entity_of['eobj', site['instance']]
+        self.assertFalse(f.on_talk(aid, q).finished)
+        self.assertFalse(f.on_scene_return(q, 0, 0, [1, 0, 0]).rules)
+        req, = f.on_scene_return(q, 1, 0, [0, 0]).rules
+        self.assertEqual((req['npc'], req['eobj']), (0, site['actor']))
+        f.on_rules(answered(f, req))
+        station_flow.spawn_objects(front)
+        self.assertNotIn(aid, f.table.spawned)
+        self.assertNotIn(('eobj', site['instance']), f.table.entity_of)
+        front.send.assert_called_once()
+        for key in ('OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_SPAWN'):
+            f, site = self.start(q)
+            with mock.patch.dict(os.environ, {key: '0'}):
+                self.assertFalse(self.batch.eligible(f.mirror, q))
+                self.assertEqual(click(f, q, site).finished, [q])
+
+    def test_single_issuer_projection(self):
+        q = 67189
+        f, site = self.start(q)
+        npc = f.table.by_instance[site['instance']]
+        self.assertIn(npc, f.table.visible(f.mirror, self.plans))
+        f.mirror.completed.clear()
+        self.assertNotIn(npc, f.table.visible(f.mirror, self.plans))
+        f.mirror.completed.add(67188)
+        npc['handlers'] = []
+        self.assertNotIn(npc, f.table.visible(f.mirror, self.plans))
+        self.assertEqual(click(f, q, site).finished, [q])
+
+
+if __name__ == '__main__':
+    unittest.main()

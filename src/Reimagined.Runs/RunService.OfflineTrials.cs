@@ -14,6 +14,7 @@ public sealed partial class RunService
             var log = LogOf(Own(state,op));
             int seq=id==66726 ? 7 : 1;
             if (QRules().Catalog.Find(id) is not {IsTrial:true} q ||
+                id==66726 && (!q.OfflineMoogle || log.Active.GetValueOrDefault(id)?.MoogleRoute==true) ||
                 !q.InstanceCfcIds.SequenceEqual([session.Duty.Cfc]) ||
                 q.Step(seq)?.Type!="instance-entry" || q.NextSeq(seq)!=(id==66726?8:255) ||
                 log.Completed.Contains(id) || log.Active.GetValueOrDefault(id) is not {PendingDutyReturn:null} p ||
@@ -37,7 +38,8 @@ public sealed partial class RunService
             var log=LogOf(Own(state,op));
             var catalog=QRules().Catalog;
             int id=session.Duty.UnlockQuest;
-            if (!MatchesTrial(session) || session.Phase!=DutyPhase.Cleared || session.Instance!=instance ||
+            if (id==66726 && (catalog.Find(id)?.OfflineMoogle!=true || log.Active.GetValueOrDefault(id)?.MoogleRoute==true) ||
+                !MatchesTrial(session) || session.Phase!=DutyPhase.Cleared || session.Instance!=instance ||
                 territory!=session.Duty.Territory || catalog.Find(id) is not {IsTrial:true} || log.Completed.Contains(id) ||
                 log.Active.GetValueOrDefault(id) is not {TrialRegistration:not null} p || p.Seq!=(id==66726?7:1) ||
                 p.TrialRegistration!=session.TrialRegistration || p.TrialInstance!=instance)
@@ -54,7 +56,8 @@ public sealed partial class RunService
         {
             var log=LogOf(Own(state,op));
             var catalog=QRules().Catalog;
-            if (catalog.Find(66726) is not {IsTrial:true} || territory!=152 ||
+            if (catalog.Find(66726) is not {IsTrial:true,OfflineMoogle:true} || territory!=152 ||
+                log.Active.GetValueOrDefault(66726)?.MoogleRoute==true ||
                 results.ArrivedAfterDuty(catalog,log,66726,instance,territory) is not {} entry)
                 return Refuse("return",66726,"missing-return");
             return new QuestOutcome("return",66726,true,null,entry,false,false,null,[entry]);
@@ -65,13 +68,14 @@ public sealed partial class RunService
     public MoogleEscort.Attempt? BindEscort(Operation op,MoogleEscort escort,FieldStation station,
         int npc,int placement,int guard,string actor)
     {
-        if (op.OwnerId!=station.Owner || op.CharacterId!=station.Character) return null;
+        if (op.OwnerId!=station.Owner || op.CharacterId!=station.Character ||
+            questRules?.Catalog.Find(66726)?.OfflineMoogle!=true) return null;
         var attempt=store.Read(state=>escort.Begin(station,LogOf(Own(state,op)),npc,placement,guard,actor,true));
         if (attempt==null) return null;
         bool bound=store.Mutate(op,new { kind="bind-escort",op.CharacterId,attempt.Id },state=>
         {
             var log=LogOf(Own(state,op));
-            if (!escort.Owns(attempt,station,log)) return false;
+            if (!escort.Owns(attempt,station,log) || log.Active[66726].MoogleRoute) return false;
             log.Active[66726].EscortAttempt=attempt.Id;
             return true;
         });
@@ -87,8 +91,8 @@ public sealed partial class RunService
             var log=LogOf(Own(state,op));
             var station=attempt.Station;
             if (station.Owner!=op.OwnerId || station.Character!=op.CharacterId ||
-                QRules().Catalog.Find(66726) is not {IsTrial:true} q ||
-                log.Active.GetValueOrDefault(66726) is not {Seq:4} p || p.EscortAttempt!=attempt.Id ||
+                QRules().Catalog.Find(66726) is not {IsTrial:true,OfflineMoogle:true} q ||
+                log.Active.GetValueOrDefault(66726) is not {Seq:4,MoogleRoute:false} p || p.EscortAttempt!=attempt.Id ||
                 (obj,placement)!=(2003347,4550125) || !escort.Owns(attempt,station,log))
                 return Refuse("escort",66726,"invalid-attempt");
             if (arrived && alive) escort.ObserveArrival(attempt,station,log);

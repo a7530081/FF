@@ -174,7 +174,8 @@ public sealed partial class RunService
         if (questId==66726 && q.IsTrial)
         {
             // Local EVENTRANGE0 is an axis-aligned box. Never use its wide journal marker.
-            if (p.Seq!=2 || territory!=152 || levelRow!=4500856 ||
+            if ((q.OfflineMoogle ? p.MoogleRoute : !p.MoogleRoute || !MoogleRouteReady) ||
+                p.Seq!=2 || territory!=152 || levelRow!=4500856 ||
                 atSeq is not [{EventType:10,Territory:152,Counter:"UI8AL",Threshold:1,ServerEffect:"set-counter"}] ||
                 p.Counters.GetValueOrDefault("UI8AL")!=0 || feet is not {} pos ||
                 !(Math.Abs(pos.X+544.0504)<=6.154797 && Math.Abs(pos.Y-12.72082)<=2.106479 &&
