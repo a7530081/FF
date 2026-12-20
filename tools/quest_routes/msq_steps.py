@@ -29,6 +29,9 @@ import msq_choice_stages
 import msq_contact_recovery
 import msq_report_films
 import msq_target_flags
+import msq_object_evidence
+import msq_room_routes
+import msq_sequence_contacts
 
 
 def recover_single(ctx, stages):
@@ -42,7 +45,7 @@ def recover_single(ctx, stages):
         "objective-unknown": (msq_arrival,),
         "content-result": (msq_arrival,),
         "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact, msq_branch_dialogue,
-                              msq_choice_stages, msq_target_flags),
+                              msq_choice_stages, msq_target_flags, msq_object_evidence),
         "objective-count": (msq_target_flags,),
         "objective-quantity": (msq_target_flags,),
         "scene-action": (msq_scene_actions, msq_branch_dialogue, msq_contact_recovery),

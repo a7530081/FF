@@ -162,14 +162,37 @@ internal static partial class Probe
     static bool ContactStage(Stage step)
     {
         var sites=step.Sites;
+        if(step.Op=="wait" && sites.Any(s=>s.Kind!="eobj" || s.Instance<=0 ||
+            MsqWaitTicket.DurationSeconds(s.EventAction)<=0)) return false;
         if(step.Counter==null) return sites is [{Flag:null}];
-        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver") ||
-            step.Departure!=null || sites.Length is <2 or >5 || sites.Any(s=>s.Move!=null) ||
+        if(step.Counter is not ("" or "UI8AL" or "UI8AH") || step.Op is not ("talk" or "interact" or "deliver" or "wait") ||
+            step.Departure!=null || sites.Length is <2 or >5 || sites.Any(s=>s.Move!=null || s.Territory!=sites[0].Territory) ||
+            sites.Select(s=>s.Actor).Distinct().Count()!=sites.Length ||
             sites.Select(s=>s.Instance).Distinct().Count()!=sites.Length) return false;
         if(sites.All(s=>s.Flag==null)) return step.Counter.Length>0;
-        return step.Op=="talk" && sites.All(s=>s.Kind=="npc" && s.Flag is {} flag &&
-            ContactFields.Contains(flag) && flag!=step.Counter) &&
+        return step.Op is "talk" or "wait" && sites.All(s=>s.Kind==(step.Op=="wait" ? "eobj" : "npc") &&
+            s.Flag is {} flag && ContactFields.Contains(flag) && flag!=step.Counter) &&
             sites.Select(s=>s.Flag).Distinct().Count()==sites.Length;
+    }
+
+    // The payable manifest contains item choices but no animation links.
+    // Read the original quest reward and its matching TC emote independently.
+    static (int Id,int Link)? ExpectedEmote(Row row)
+    {
+        var name=row.Id.ToString(CultureInfo.InvariantCulture)+".json";
+        using var sheet=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"data/story/msq/quests",name)));
+        var quest=sheet.RootElement;
+        Require(quest.GetProperty("id").GetInt32()==row.Id && quest.GetProperty("order").GetInt32()==row.Order,
+            "wrong quest reward source");
+        var reward=quest.GetProperty("rewards").GetProperty("emote");
+        if(reward.ValueKind==JsonValueKind.Null) return null;
+        int id=reward.GetProperty("id").GetInt32();
+        using var table=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"data/original-client/e27-sys-emotes/emotes.json")));
+        var emote=table.RootElement.GetProperty("emotes").GetProperty(id.ToString(CultureInfo.InvariantCulture));
+        int link=emote.GetProperty("unlockLink").GetInt32();
+        Require(id>0 && link>0 && emote.GetProperty("timeline0").GetInt32()>0 &&
+            emote.GetProperty("name").GetString()==reward.GetProperty("name").GetString(),"invalid quest emote");
+        return (id,link);
     }
 
     static Row[] ReadRows()

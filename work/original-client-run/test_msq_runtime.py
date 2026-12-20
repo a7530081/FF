@@ -117,7 +117,7 @@ class MsqBatchTests(unittest.TestCase):
         flow = stage_flow(self.plans, placement(site['territory']), q, seq)
         return flow, site
 
-    def play(self, flow, q, site, op, answers=None):
+    def play(self, flow, q, site, op, answers=None, ordinal=1):
         if op == 'arrival':
             flow.player_id = 0x10000001
             started = flow.plans.msq_runtime.arrival(flow)
@@ -127,10 +127,10 @@ class MsqBatchTests(unittest.TestCase):
         if op == 'wait':
             self.assertEqual([p[0] for p in started.packets], ['EventStart'])
             begin, = started.rules
-            self.assertEqual(begin, dict(type='quest-op', ctx=1, op='wait-begin', questId=q, npc=0,
+            self.assertEqual(begin, dict(type='quest-op', ctx=2*ordinal-1, op='wait-begin', questId=q, npc=0,
                                          seq=flow.mirror.active[q]['seq'], eobj=site['actor'],
                                          instance=site['instance'], eventAction=site['eventAction']))
-            cast = flow.on_rules(dict(type='quest-result', ctx=1, questId=q, op='wait-begin',
+            cast = flow.on_rules(dict(type='quest-result', ctx=2*ordinal-1, questId=q, op='wait-begin',
                                       accepted=True, waitNonce='a'*32))
             self.assertEqual([p[0] for p in cast.packets], ['ActorControl'])
             session = flow.open[q]
@@ -200,7 +200,55 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1038, interact=57, complete=604, wait=14, arrival=22, deliver=12))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1040, interact=57, complete=611, wait=21, arrival=22, deliver=12))
+
+    def test_timed_objects_and_room_reports(self):
+        # Exercise changed rows only. Some now have verified reward data but
+        # remain blocked upstream. A single-stage replay cannot prove payout.
+        ids = {65957, 67154, 67177, 67775, 67777, 67887, 67995, 68016,
+               68498, 68558, 68612, 68684, 69602, 70134}
+        self.assertEqual(self._replay(only=ids), Counter(accept=14, talk=20, complete=12, wait=7))
+        self._guide_checks(((67177, 255), (68684, 3)))
+
+    def test_timed_site_cannot_be_swapped(self):
+        q, seq = 67154, 2
+        stage = self.batch.stages[q, seq]
+        one, two, _ = stage['sites']
+        self.assertEqual([rt.WAIT_SECONDS[k] for k in (21, 41, 50)], [2, 10, 5])
+        for invalid in ('instance', 'position', 'early'):
+            f = stage_flow(self.plans, placement(one['territory']), q, seq)
+            f.attune_position = tuple(one['position'])
+            begin, = click(f, q, one).rules
+            f.on_rules(dict(type='quest-result', ctx=begin['ctx'], questId=q, op='wait-begin',
+                            accepted=True, waitNonce='a'*32))
+            s = f.open[q]
+            if invalid == 'instance':
+                s.ctx['msq_site'] = two
+            elif invalid == 'position':
+                f.attune_position = tuple(two['position'])
+            with mock.patch.object(rt.time, 'monotonic', return_value=s.ctx['msq_due'] - (.1 if invalid == 'early' else 0)):
+                reply = station_flow.cast_finish(f, s)
+            self.assertFalse(reply.rules)
+            self.assertNotIn('EventPlay', (p[0] for p in reply.packets))
+            self.assertEqual(f.mirror.active[q]['seq'], seq)
+            self.assertNotIn('batchSeen', f.mirror.active[q])
+
+    def test_room_prompt_cancellation(self):
+        for q, seq in ((70134, 2), (70134, 255), (68684, 5)):
+            f, site = self.start(q, seq)
+            self.assertEqual(site['prompt'], 'normal')
+            self.assertFalse(click(f, q, site).rules)
+            self.assertIn(q, f.open)
+            self.assertFalse(f.on_scene_return(q, site['scenes'][0], 0x32, [0, 0]).rules)
+            self.assertNotIn(q, f.open)
+            self.assertEqual(f.mirror.active[q]['seq'], seq)
+            self.assertNotIn(q, f.mirror.completed)
+        for q in (67177, 70134):
+            st = self.batch.stages[q, 255]
+            site, = st['sites']
+            for bad in (dict(clips=[]), dict(scenes=site['scenes'][1:]), dict(fade=False)):
+                with self.assertRaises(ValueError):
+                    rt._validate_stage(q, dict(st, sites=[dict(site, **bad)]))
 
     def test_contact_and_passage_routes(self):
         ids = {65963, 67172, 67186, 67697, 67770, 67895, 68029, 68079, 68087, 68559, 68817,
@@ -500,12 +548,12 @@ class MsqBatchTests(unittest.TestCase):
         if site['kind'] == 'npc':
             npc = flow.table.by_instance[site['instance']]
             self.assertIn(npc, flow.table.visible(flow.mirror, self.plans))
-        request = self.play(flow, q, site, op)
+        request = self.play(flow, q, site, op, ordinal=ctx)
         expected = dict(type='quest-op', questId=q, op=op, seq=seq, result=1, ctx=ctx,
                         npc=0, instance=site['instance'], scenes=site['scenes'], scene=site['scenes'][-1])
         expected[site['kind']] = site['actor']
         if op == 'wait':
-            expected.update(ctx=2, eventAction=site['eventAction'], waitNonce='a'*32)
+            expected.update(ctx=2*ctx, eventAction=site['eventAction'], waitNonce='a'*32)
         if 'eventItem' in site:
             expected.update(eventItem=site['eventItem'], tradeResult=1)
         if op == 'complete':

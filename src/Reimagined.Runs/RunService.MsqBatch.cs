@@ -27,11 +27,18 @@ public sealed class MsqWaitTicket
     private readonly long started = System.Diagnostics.Stopwatch.GetTimestamp();
     private readonly string owner, character, job;
     private readonly int id, seq;
+    private readonly MsqBatchSite site;
     private readonly MsqBatchCatalog catalog;
     private int spent;
     public string Nonce { get; } = Guid.NewGuid().ToString("N");
 
-    internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq)
+    // TC EventAction.CastTime, allow only rows used by a verified interaction.
+    public static int DurationSeconds(int eventAction) => eventAction switch
+    {
+        11 or 21 => 2, 12 or 50 => 5, 13 or 41 => 10, _ => 0
+    };
+
+    internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)
     {
         owner = op.OwnerId;
         character = op.CharacterId;
@@ -39,16 +46,18 @@ public sealed class MsqWaitTicket
         this.catalog = catalog;
         this.id = id;
         this.seq = seq;
+        this.site = site;
     }
 
     internal string? Consume(Operation op, string currentJob, MsqBatchCatalog attached, int quest,
-                             int sequence, int eventAction)
+                             int sequence, MsqBatchSite target)
     {
         if (Interlocked.Exchange(ref spent,1) != 0 || owner != op.OwnerId || character != op.CharacterId ||
-            job != currentJob || id != quest || seq != sequence || !ReferenceEquals(catalog,attached))
+            job != currentJob || id != quest || seq != sequence || !ReferenceEquals(catalog,attached) ||
+            !ReferenceEquals(site,target))
             return "batch-wait-stale";
         var seconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds;
-        var required = eventAction switch { 11 => 2, 12 => 5, 13 => 10, _ => 0 };
+        var required = DurationSeconds(site.EventAction);
         if (seconds > 600 || required == 0) return "batch-wait-stale";
         return seconds < required ? "batch-wait-early" : null;
     }
@@ -57,20 +66,20 @@ public sealed class MsqWaitTicket
 public sealed partial class QuestRules
 {
     // Use the same actor + placement key, persisted credits and nibble counter as other objectives.
+    internal static long BatchKey(MsqBatchSite site) => ((long)site.Actor << 32) | (uint)site.Instance;
     internal static (bool Ok, string? Reason, QuestEntry? Entry) CreditBatch(QuestDef q, QuestProgress p,
         MsqBatchStage stage, MsqBatchSite target)
     {
-        static long Key(MsqBatchSite s) => ((long)s.Actor << 32) | (uint)s.Instance;
         var count=p.Credited?.Count ?? 0;
         if (!q.BatchRoute || p.BatchVersion!=1 || p.Seq!=stage.Seq || stage.Counter==null ||
             q.Step(p.Seq) is not {} st || st.Qty!=stage.Sites.Count || st.Qty<2 ||
             st.TodoCounter!=(stage.Counter.Length==0 ? null : stage.Counter) ||
             (stage.Counter.Length>0 && p.Counters.GetValueOrDefault(stage.Counter)!=count) ||
             (target.Flag!=null && (QuestVars.Rule8(q,p.Seq)==null || stage.Sites.Any(s =>
-                p.Counters.GetValueOrDefault(s.Flag!)!=(p.Credited?.Contains(Key(s))==true ? 1 : 0)))) ||
-            count>=st.Qty || (p.Credited!=null && !p.Credited.IsSubsetOf(stage.Sites.Select(Key))) ||
+                p.Counters.GetValueOrDefault(s.Flag!)!=(p.Credited?.Contains(BatchKey(s))==true ? 1 : 0)))) ||
+            count>=st.Qty || (p.Credited!=null && !p.Credited.IsSubsetOf(stage.Sites.Select(BatchKey))) ||
             !stage.Sites.Contains(target)) return (false,"batch-invalid-credits",null);
-        return Credit(q,p,st,Key(target),st.Qty,countInstances:true);
+        return Credit(q,p,st,BatchKey(target),st.Qty,countInstances:true);
     }
 }
 
@@ -94,22 +103,32 @@ public sealed partial class RunService
         return entry;
     }
 
-    public MsqWaitTicket? BeginMsqWait(Operation operation, MsqBatchCatalog catalog, int id, int seq)
+    private sealed record WaitApproval(string Job, bool Credited);
+
+    public MsqWaitTicket? BeginMsqWait(Operation operation, MsqBatchCatalog catalog, int id, int seq,
+                                       int instance, out string refusal)
     {
+        refusal = "batch-stage-invalid";
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
             !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
             !ReferenceEquals(catalog.Catalog.Find(id), route.Definition) ||
-            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"", Sites.Count:1 })
+            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"" } stage ||
+            stage.Sites.SingleOrDefault(s => s.Instance==instance) is not {Kind:"eobj"} site ||
+            MsqWaitTicket.DurationSeconds(site.EventAction)==0)
             return null;
-        // SaveStore clones read results. Only the job key crosses that boundary.
-        // The session ticket retains the exact live catalogue and is never serialized.
-        var job = store.Read<string?>(state =>
+        // The session ticket retains the exact live catalogue and site, never a serialized copy.
+        var check = store.Read<WaitApproval?>(state =>
         {
             var career = Own(state,operation);
             RequireOutsideRunOrField(state,career);
-            return BatchProgressBlock(career,route.Definition,seq) == null ? career.SelectedJobId : null;
+            if (BatchProgressBlock(career,route.Definition,seq) != null) return null;
+            var p = LogOf(career).Active[id];
+            return new WaitApproval(career.SelectedJobId,
+                stage.Counter != null && p.Credited?.Contains(QuestRules.BatchKey(site)) == true);
         });
-        return job == null ? null : new MsqWaitTicket(operation,job,catalog,id,seq);
+        if (check == null) return null;
+        if (check.Credited) { refusal = "already-credited"; return null; }
+        return new MsqWaitTicket(operation,check.Job,catalog,id,seq,site);
     }
 
     public bool RestoreMsqMove(Operation operation, MsqBatchCatalog catalog, MsqStepCheckpoint checkpoint)
@@ -194,8 +213,10 @@ public sealed partial class RunService
             if (BatchProgressBlock(career,def,seq) is {} block) return Refuse(action,id,block);
             if (action == "wait")
             {
+                if (step.Counter != null && log.Active[id].Credited?.Contains(QuestRules.BatchKey(site)) == true)
+                    return Refuse(action,id,"already-credited");
                 if (ticket == null) return Refuse(action,id,"batch-wait-stale");
-                if (ticket.Consume(operation,career.SelectedJobId,catalog,id,seq,step.Sites[0].EventAction) is {} issue)
+                if (ticket.Consume(operation,career.SelectedJobId,catalog,id,seq,site) is {} issue)
                     return Refuse(action,id,issue);
             }
             var current = log.Active[id];

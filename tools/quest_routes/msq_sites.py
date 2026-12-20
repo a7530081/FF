@@ -137,7 +137,8 @@ def _check_clip(ctx, number, call):
                   [p['value'] for p in ctx['story']['questParams'] if p['instruction'] == key] == ids,
                   'site-clip-unbound')
             return
-        unused_id = {(68719, 13, 'LOC_NCUT_03'): 2122, (68685, 12, 'LOC_NCUT_02'): 1820}.get(
+        unused_id = {(68719, 13, 'LOC_NCUT_03'): 2122, (68685, 12, 'LOC_NCUT_02'): 1820,
+                     (68684, 4, 'LOC_NCUT_01'): 1816}.get(
             (ctx['id'], number, key))
         if unused_id:
             # This reviewed continuation is explicitly unassigned. Instead

@@ -31,7 +31,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "ed4efeca94ddb0e3661dd93c28d477e80e8933001a5618e6f7b34ab6dc5e4c16";
+    public const string IndexHash = "750a3c175b0279e8869ba4372e8366813f32d301a95a8b8bc34b3ddf16e03c02";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -204,16 +204,16 @@ public sealed class MsqBatchCatalog
         }
         var counter = counted ? Text(value,"counter") : null;
         Need(block.Length == 0 && (counted ? sites.GetArrayLength() is >= 2 and <= 5 &&
-            counter is "" or "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" : sites.GetArrayLength() == 1) &&
+            counter is "" or "UI8AL" or "UI8AH" && op is "talk" or "interact" or "deliver" or "wait" : sites.GetArrayLength() == 1) &&
             (seq switch { 0 => op == "accept", 255 => op == "complete", _ => op is "talk" or "interact" or "wait" or "arrival" or "deliver" }),
             "unsupported stage");
-        var all = sites.EnumerateArray().Select(site => Site(site,op,seq)).ToArray();
+        var all = sites.EnumerateArray().Select(site => Site(site,op,seq,passage)).ToArray();
         if (counted)
             Need(all.Select(s => s.Actor).Distinct().Count() == all.Length &&
                 all.Select(s => s.Instance).Distinct().Count() == all.Length &&
                 all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
         if (counter == "" || all.Any(t => t.Flag != null))
-            Need(counted && op == "talk" && all.All(t => t.Flag != null && t.Flag != counter) &&
+            Need(counted && op is "talk" or "wait" && all.All(t => t.Flag != null && t.Flag != counter) &&
                 all.Select(t => t.Flag).Distinct().Count() == all.Length, "invalid target flags");
         if (counted && op == "deliver")
             Need(all.Select(s => s.EventItem).Distinct().Count() == 1 &&
@@ -228,7 +228,9 @@ public sealed class MsqBatchCatalog
                 (op == "arrival" ? from.Scenes[0] == to.Scenes[^1] + 1 &&
                     (to.Move == null || to.Move.Territory == from.Territory) &&
                     (!to.Fade || to.Move != null || to.Scenes.Length == 2)
-                : to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
+                : op == "complete" && to.Scenes.Length == 3 && to.Clips is [var film] && film == to.Scenes[0] &&
+                    from.Scenes[0] > to.Scenes[^1] && to.Move?.Territory == from.Territory ||
+                  to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
                     (to.Move == null && (from.Fade || op == "talk" && from.Scenes[0] >= to.Scenes[0] + 2) ||
                      from.Scenes[0] == to.Scenes[0] + 1 && to.Clips.SequenceEqual(to.Scenes) &&
                         (op == "complete" && to.Move == null || op == "talk" && to.Move?.Territory == from.Territory))),
@@ -279,7 +281,7 @@ public sealed class MsqBatchCatalog
         return new(seq,"kill",group.AsReadOnly(),"");
     }
 
-    private static MsqBatchSite Site(JsonElement valueSite, string op, int seq)
+    private static MsqBatchSite Site(JsonElement valueSite, string op, int seq, bool passage = false)
     {
         string[] keys = ["kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"];
         MsqBatchLanding? move = null;
@@ -302,7 +304,7 @@ public sealed class MsqBatchCatalog
         {
             keys = [..keys, "flag"];
             flag = marker.GetString();
-            Need(op == "talk" && flag is "UI8AL" or "UI8AH" or "UI8BL" or "UI8BH" or "UI8CL" or "UI8CH",
+            Need(op is "talk" or "wait" && flag is "UI8AL" or "UI8AH" or "UI8BL" or "UI8BH" or "UI8CL" or "UI8CH",
                 "invalid target flag");
         }
         bool prompted = valueSite.TryGetProperty("prompt", out var prompt);
@@ -315,7 +317,7 @@ public sealed class MsqBatchCatalog
         var eventItem = op == "deliver" || trade ? Number(valueSite, "eventItem") : 0;
         var heldFrom = trade ? Number(valueSite, "heldFrom") : 0;
         var eventAction = op == "wait" ? Number(valueSite, "eventAction") : 0;
-        Need(op != "wait" || eventAction is 11 or 12 or 13, "invalid wait");
+        Need(op != "wait" || MsqWaitTicket.DurationSeconds(eventAction)>0, "invalid wait");
         var kind = Text(valueSite, "kind");
         var actor = Number(valueSite, "actor");
         var instance = Number(valueSite, "instance");
@@ -336,6 +338,11 @@ public sealed class MsqBatchCatalog
             valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move, heldFrom, Flag:flag);
         bool pair = scenes is [> 0, _] && scenes[1] == scenes[0]+1;
         bool lastFilm = clips.Length == 1 && clips[0] == scenes[^1];
+        bool three = scenes is [>0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1;
+        bool reportReturn = passage && op == "complete" && prelude && three && site.Fade && !prompted &&
+            !trade && move != null && clips.Length == 1 && clips[0] == scenes[0];
+        bool reportTravel = prelude && three && site.Fade && move != null && prompted &&
+            clips.Length == 1 && clips[0] == scenes[1];
         if (move != null && op is "accept" or "deliver")
             Need(kind == "npc" && lastFilm, "invalid movement after movie");
         if (prompted)
@@ -343,11 +350,12 @@ public sealed class MsqBatchCatalog
             bool normal = prompt.GetString() == "normal";
             Need(op switch {
                 "talk" => kind == "npc" && (pair && lastFilm && (normal || prompt.GetString() == "flag") ||
+                          normal && three && lastFilm && site.Fade && move != null ||
                           normal && clips.Length == 0 && site.Fade &&
                           (scenes is [> 0] && move != null || pair && move == null)),
                 "wait" => normal && eventAction == 12 && site.Fade && scenes.Length is 2 or 3 &&
                           scenes.SequenceEqual(scenes.Order()) && (clips.Length == 0 || lastFilm),
-                "complete" => normal && prelude && pair && lastFilm,
+                "complete" => normal && prelude && (pair && lastFilm || reportTravel),
                 _ => false
             }, "invalid scene confirmation");
         }
@@ -355,16 +363,16 @@ public sealed class MsqBatchCatalog
             Need(prelude && !prompted && pair && eventItem is >= 2_000_000 and < 3_000_000 &&
                 heldFrom is >= 1 and <= 255, "invalid report item");
         if (prelude)
-            Need(op == "complete" && kind == "npc" && (move == null || prompted) &&
+            Need(op == "complete" && kind == "npc" && (move == null || prompted || reportReturn ||
+                 !trade && pair && site.Fade && clips.Length == 0) &&
                 reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm ||
                     !trade && !prompted && !site.Fade && clips.Length==1 && clips[0]==scenes[0]) ||
-                scenes is [> 0, _, _] && scenes[1] == scenes[0]+1 && scenes[2] == scenes[1]+1 &&
-                clips.Length == 1 && clips[0] == scenes[1]), "invalid report prelude");
+                reportReturn || three && clips.Length == 1 && clips[0] == scenes[1]), "invalid report prelude");
         else if (op == "complete")
             Need(scenes is [> 0] || scenes is [> 0, _] && scenes[1] == scenes[0] + 1 &&
                 clips.Contains(scenes[1]), "invalid reward continuation");
         if (op == "complete" && move != null)
-            Need(kind == "npc" && move.Territory == territory, "invalid post-reward landing");
+            Need(kind == "npc" && (move.Territory == territory || reportTravel || reportReturn), "invalid post-reward landing");
         if (op == "depart")
             Need(kind == "npc" && move != null && scenes is [> 0] && clips.Length == 0, "invalid departure");
         if (op == "deliver")

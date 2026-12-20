@@ -93,24 +93,88 @@ internal static partial class Probe
             return reply;
         }
 
-        JsonObject SendStage(Row q,Stage s,Evidence? ev=null)
+        static JsonObject WaitRequest(Row q,Stage s)
         {
+            var site=s.Sites.Single();
+            Require(s.Op=="wait" && site.Kind=="eobj","bad wait start");
+            return new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
+                ["seq"]=s.Seq,["npc"]=0,["eobj"]=site.Actor,["instance"]=site.Instance,["eventAction"]=site.EventAction};
+        }
+
+        string BeginWait(Row q,Stage s)
+        {
+            var reply=Send(WaitRequest(q,s));
+            Require((bool?)reply["accepted"]==true && reply["entry"]==null && reply["reward"]==null &&
+                (string?)reply["waitNonce"] is { Length:32 },"missing challenge "+Reason(reply));
+            return (string)reply["waitNonce"]!;
+        }
+
+        string? SwitchWait(Row q,Stage first,Stage other,Evidence ev)
+        {
+            var source=first.Sites.Single();
+            var target=other.Sites.Single();
+            Require(first.Seq==other.Seq && source.Instance!=target.Instance && source.Actor!=target.Actor,
+                "wait switch needs distinct placements");
+            Deny(q,first,ev,"mixed-wait-target",m=>m["instance"]=target.Instance,begin:true);
+            var before=Ledger(Read());
+            var nonce=BeginWait(q,first);
+            // A fully valid request in range of a different EObj must fail on
+            // the original ticket, independently of the position range check.
+            if(Place(target) is {} issue) return issue;
+            Deny(q,other,ev,"switched-wait",m=>m["waitNonce"]=nonce);
+            if(Place(source) is {} problem) return problem;
+            Deny(q,first,ev,"spent-wait",m=>m["waitNonce"]=nonce);
+            Require(Ledger(Read())==before,"wait switch changed credit");
+            return null;
+        }
+
+        JsonObject SendReport(Row q,JsonObject request)
+        {
+            var expected=ExpectedEmote(q);
+            var before=runs.ReadCollection(Operation());
+            Require(before.RewardEmotes.Count==0 && (expected==null || !before.UnlockLinks.Contains(expected.Value.Link)),
+                "emote available before payment");
+            var reply=Send(request);
+            var after=runs.ReadCollection(Operation());
+            if(expected is {} emote && (bool?)reply["accepted"]==true)
+            {
+                Require((bool?)reply["completeFlag"]==true && after.RewardEmotes.Count==1 &&
+                    after.RewardEmotes.GetValueOrDefault(emote.Id)==emote.Link &&
+                    after.UnlockLinks.SetEquals(before.UnlockLinks),"wrong paid quest emote or global unlock");
+                Console.WriteLine($"MSQ EMOTE quest={q.Id} emote={emote.Id} link={emote.Link}");
+            }
+            else Require(after.RewardEmotes.Count==0,"unexpected quest emote");
+            return reply;
+        }
+
+        JsonObject SendStage(Row q,Stage s,Evidence? ev=null) => SendStage(q,s,ev,out _);
+
+        JsonObject SendStage(Row q,Stage s,Evidence? ev,out string? waitNonce)
+        {
+            waitNonce=null;
             var request=Request(q,s);
+            if(s.Op=="complete") return SendReport(q,request);
             if(s.Op!="wait") return Send(request);
             var site=s.Sites.Single();
-            Require(site.Kind=="eobj" && site.EventAction is 11 or 12 or 13,"bad wait fixture");
+            int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
+            // The parameter lookup omits action 21. Its two-second TC EXD
+            // evidence is recorded separately in msq_object_evidence.py.
+            if(site.EventAction==21) Require(seconds==2,"clue duration differs from EventAction");
+            else
+            {
+                using var data=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"work/codex/lookups/05-event-actions.json")));
+                var action=data.RootElement.GetProperty("declared_parameter_ids").EnumerateArray()
+                    .Single(a=>a.GetProperty("id").GetInt32()==site.EventAction);
+                Require(seconds>0 && seconds==action.GetProperty("row").GetProperty("CastTime").GetInt32(),
+                    "wait duration differs from EventAction");
+            }
+            Require(site.Kind=="eobj" &&
+                quests.Find(q.Id)?.Step(s.Seq)?.TargetEobjPlacements.Contains((site.Actor,site.Instance))==true,
+                "bad wait fixture");
             if(site.Prompt!=null)
                 Require(site.Prompt=="normal" && site.EventAction==12 && site.Fade &&
                     site.Scenes.Length is 2 or 3 && site.Scenes.SequenceEqual(site.Scenes.Distinct().Order()) &&
                     (site.Clips.Length==0 || site.Clips.SequenceEqual(site.Scenes[^1..])),"bad wait confirmation");
-            string Begin()
-            {
-                var reply=Send(new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
-                    ["seq"]=s.Seq,["npc"]=0,["eobj"]=site.Actor,["instance"]=site.Instance,["eventAction"]=site.EventAction});
-                Require((bool?)reply["accepted"]==true && reply["entry"]==null && reply["reward"]==null &&
-                    (string?)reply["waitNonce"] is { Length:32 },"missing challenge "+Reason(reply));
-                return (string)reply["waitNonce"]!;
-            }
             var before=Ledger(Read());
             if(ev!=null)
             {
@@ -118,31 +182,36 @@ internal static partial class Probe
                 Deny(q,s,ev,"wrong-action",m=>m["eventAction"]=site.EventAction+1);
                 if(site.Prompt!=null)
                 {
-                    var cancelled=Begin();
+                    var cancelled=BeginWait(q,s);
                     Deny(q,s,ev,"cancelled",m=>{m["waitNonce"]=cancelled; m["result"]=0;});
                     Deny(q,s,ev,"spent-wait",m=>m["waitNonce"]=cancelled);
-                    var incomplete=Begin();
+                    var incomplete=BeginWait(q,s);
                     Deny(q,s,ev,"short-prompt",m=>{
                         m["waitNonce"]=incomplete;
                         m["scenes"]=JsonSerializer.SerializeToNode(site.Scenes[1..]);
                     });
                 }
-                var early=Begin();
+                var early=BeginWait(q,s);
                 Deny(q,s,ev,"early-wait",m=>m["waitNonce"]=early);
                 Deny(q,s,ev,"spent-wait",m=>m["waitNonce"]=early);
-                var stale=Begin();
-                Require(Begin()!=stale,"duplicate wait nonce");
+                var stale=BeginWait(q,s);
+                Require(BeginWait(q,s)!=stale,"duplicate wait nonce");
                 Deny(q,s,ev,"replaced-wait",m=>m["waitNonce"]=stale);
             }
-            request["waitNonce"]=Begin();
+            waitNonce=BeginWait(q,s);
+            request["waitNonce"]=waitNonce;
             Require(Ledger(Read())==before,"challenge advanced journal");
-            Thread.Sleep(site.EventAction switch { 11=>2030,12=>5030,13=>10030,_=>throw new InvalidDataException("unknown wait") });
+            var elapsed=System.Diagnostics.Stopwatch.StartNew();
+            Thread.Sleep(checked(1000*seconds+30));
+            elapsed.Stop();
+            Require(elapsed.Elapsed.TotalSeconds>=seconds,"wait ended before required duration");
+            Console.WriteLine($"MSQ WAIT quest={q.Id} seq={s.Seq} instance={site.Instance} action={site.EventAction} ms={elapsed.ElapsedMilliseconds}");
             return Send(request);
         }
 
-        void Deny(Row q,Stage s,Evidence ev,string test,Action<JsonObject>? alter=null)
+        void Deny(Row q,Stage s,Evidence ev,string test,Action<JsonObject>? alter=null,bool begin=false)
         {
-            var m=Request(q,s);
+            var m=begin ? WaitRequest(q,s) : Request(q,s);
             alter?.Invoke(m);
             var before=Ledger(Read());
             var zone=Zone;
@@ -150,6 +219,7 @@ internal static partial class Probe
             var reply=Send(m,test=="failed-landing");
             Require((bool?)reply["accepted"]==false && (bool?)reply["completeFlag"]!=true
                 && reply["reward"]==null && Ledger(Read())==before,"unsafe "+test);
+            if(begin) Require(reply["waitNonce"]==null && reply["entry"]==null,"refused wait start issued credit or ticket");
             Require(Zone==zone && Feet==feet &&
                 !lastFrames.Any(r=>(string?)r["type"] is "zone" or "warp" or "travel-failed"),"travel on refusal "+test);
             if(test=="failed-landing")
@@ -167,17 +237,17 @@ internal static partial class Probe
                 "missing-extra-66236" => "personal-chocobo-required",
                 "missing-extra-66031" => "crystal-tower-required",
                 "missing-role" => "role-quest-required",
-                "wrong-instance" or "wrong-listener" or "fake-object" or "wrong-action" => "batch-wrong-target",
+                "wrong-instance" or "wrong-listener" or "fake-object" or "wrong-action" or "mixed-wait-target" => "batch-wrong-target",
                 "wrong-territory" => "batch-wrong-site",
                 "outside-range" => "batch-wrong-site",
                 "cancelled" => "batch-cancelled",
-                "missing-wait" or "spent-wait" or "replaced-wait" => "batch-wait-stale",
+                "missing-wait" or "spent-wait" or "replaced-wait" or "switched-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
                 "missing-clip" or "short-handover" or "short-prompt" => "batch-scene-incomplete",
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
-                "repeat-contact" or "repeat-after-login" => "already-credited",
+                "repeat-contact" or "repeat-after-login" or "repeat-wait-begin" or "repeat-begin-after-login" => "already-credited",
                 "fabricated-count" or "forged-flag" or "client-landing" or "forged-holding" or "departure-choice" => "batch-invalid-frame",
                 "failed-landing" => "batch-move-failed",
                 "replayed-move" => "batch-wrong-site",
@@ -367,7 +437,7 @@ internal static partial class Probe
             else
             {
                 Require(!entry.ContainsKey("batchSeen") && sync.BatchSeen==null && progress.Credited==null,"credits survived advance");
-                if(row.Steps[index+1] is {Op:"talk" or "interact",Counter:{Length:>0} nextCounter}) Expect(nextCounter,0);
+                if(row.Steps[index+1] is {Op:"talk" or "interact" or "wait",Counter:{Length:>0} nextCounter}) Expect(nextCounter,0);
             }
             Require(progress.VarBytes().SequenceEqual(expected) && progress.Counters.SequenceEqual(counts),"stored counter drift");
             // Held items appear only in the projected entry, never in the stored counters.
@@ -380,12 +450,11 @@ internal static partial class Probe
                 sync.Vars.SequenceEqual(expected),"counter drift");
         }
 
-        void RelogContact(Row row,Stage step,JsonObject result,Evidence ev)
+        void RelogFixture()
         {
             // Select another isolated role so the host actually drops the old
             // field session and clears its pending interactions before login.
             var actor=Id;
-            var before=Ledger(Read());
             void SelectExisting(string id)
             {
                 var frames=Act(new JsonObject {["type"]="select",["careerId"]=id});
@@ -398,6 +467,12 @@ internal static partial class Probe
             Require(other!=actor,"missing alternate fixture");
             SelectExisting(other);
             SelectExisting(actor);
+        }
+
+        void RelogContact(Row row,Stage step,JsonObject result,Evidence ev)
+        {
+            var before=Ledger(Read());
+            RelogFixture();
             var state=Act(new JsonObject {["type"]="quest-sync"}).Single(f=>(string?)f["type"]=="quest-state");
             var entry=state["active"]!.AsArray().Single(e=>(int?)e!["quest"]==row.Id);
             Require(Ledger(Read())==before && JsonNode.DeepEquals(entry,result["entry"]),"contact credit lost on login");
@@ -405,6 +480,7 @@ internal static partial class Probe
             if(Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,site.Point)<=36))
                 Require(Place(site)==null,"cannot revisit contact after login");
             Deny(row,step,ev,"repeat-after-login");
+            if(step.Op=="wait") Deny(row,step,ev,"repeat-begin-after-login",begin:true);
         }
 
         void VerifyHandover(int id, JsonObject reply, Career before, Career after, int expected)
@@ -482,6 +558,8 @@ internal static partial class Probe
                     var flags=def?.Vars?.At(group.Seq);
                     Require(stage!=null && stage.Qty==group.Sites.Length &&
                         stage.TodoCounter==(group.Counter=="" ? null : group.Counter) &&
+                        (group.Op!="wait" || stage.Type=="wait-at-location" &&
+                            stage.TargetEobjPlacements.SetEquals(group.Sites.Select(t=>(t.Actor,t.Instance)))) &&
                         (group.Sites[0].Flag==null ? flags==null :
                             flags is {Actionable:true} && flags.Targets.Count==group.Sites.Length &&
                             group.Sites.All(t=>flags.Target(t.Actor) is {Threshold:1} markerForSite &&
@@ -558,6 +636,11 @@ internal static partial class Probe
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
                     if(site.Flag!=null) Deny(q,s,ev,"forged-flag",m=>m["flag"]=site.Flag);
+                    if(s.Op=="wait" && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
+                    {
+                        ev.Blocker=SwitchWait(q,s,q.Steps[i+1],ev);
+                        if(ev.Blocker!=null) return ev;
+                    }
                     if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
                     {
                         Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
@@ -598,7 +681,7 @@ internal static partial class Probe
                         Require(before is { SetRow:7, VerifiedMainQuests:0 } && !before.VerifiedQuestIds.Contains(q.Id),
                             "current before payment");
                     }
-                    var result=SendStage(q,s,ev);
+                    var result=SendStage(q,s,ev,out var waitNonce);
                     var fresh=Read();
                     if((bool?)result["accepted"]!=true)
                     {
@@ -637,10 +720,24 @@ internal static partial class Probe
                             Deny(q,s,ev,"replayed-move");
                         Require(Place(site)==null,"unable to revisit original site");
                     }
-                    Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage");
+                    Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage",
+                        waitNonce==null ? null : m=>m["waitNonce"]=waitNonce);
+                    if(s.Op=="wait" && next==s.Seq) Deny(q,s,ev,"repeat-wait-begin",begin:true);
                     if(next==s.Seq && s.Counter!=null && q.Steps[i-1].Seq!=s.Seq)
                         RelogContact(q,s,result,ev);
-                    if(next==null) ev.ClaimReplayRejected=true;
+                    if(next==null)
+                    {
+                        ev.ClaimReplayRejected=true;
+                        if(ExpectedEmote(q) is {} reward)
+                        {
+                            var before=Ledger(Read());
+                            RelogFixture();
+                            var owned=runs.ReadCollection(Operation()).RewardEmotes;
+                            Require(Ledger(Read())==before && owned.Count==1 && owned.GetValueOrDefault(reward.Id)==reward.Link,
+                                "reward emote or settlement lost on login");
+                            Console.WriteLine($"MSQ RELOGIN quest={q.Id} emote={reward.Id} ledger=unchanged");
+                        }
+                    }
                 }
                 ev.StoppedAt=null;
                 ev.StoppedZone=null;

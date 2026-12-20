@@ -52,12 +52,12 @@ _FLIGHT_INDEX = "0a944a515fc4c8f641eebe3c0f63b6237b57f88d6f0e39fb10eeb869ff6e63e
 _EXPANSIONS = {"hw": 1, "sb": 2, "shb": 3, "ew": 4, "dt": 5}
 
 
-def _flight_file(root, relative, digest):
+def _reviewed_json(root, relative, digest, error="reward-current-source"):
     path = root / relative
     _need(path.resolve(strict=True) == path and 0 < path.stat().st_size <= 131_072,
-          "reward-current-source")
+          error)
     raw = path.read_bytes().replace(b"\r\n", b"\n")
-    _need(hashlib.sha256(raw).hexdigest() == digest, "reward-current-source")
+    _need(hashlib.sha256(raw).hexdigest() == digest, error)
     return json.loads(raw)
 
 
@@ -65,8 +65,8 @@ def _current_route(ctx):
     """Check the host's exact quest, expansion, set, territory and current."""
     root = ctx["root"]
     try:
-        index = _flight_file(root, "work/codex/integration/flight-progress/main.json", _FLIGHT_INDEX)
-        sheet = _flight_file(root, "data/original-client/travel/flight.json", index["sourceSha256"])
+        index = _reviewed_json(root, "work/codex/integration/flight-progress/main.json", _FLIGHT_INDEX)
+        sheet = _reviewed_json(root, "data/original-client/travel/flight.json", index["sourceSha256"])
     except (OSError, ValueError, RuntimeError) as exc:
         raise _Rejected("reward-current-source") from exc
     q = ctx["id"]
@@ -82,11 +82,64 @@ def _current_route(ctx):
           "reward-current-route")
 
 
+# CollectionActivityView.QuestEmotes awards only a registered, completed and
+# paid quest's exact emote. A link alone can represent multiple animations.
+# quest -> (source lane, emote, unlockLink)
+_EMOTE_ROUTES = {
+    67775: ("hw-4", 122, 306),
+    67777: ("hw-4", 121, 305),
+    68016: ("sb-1", 154, 68016),
+    68498: ("sb-4", 166, 68498),
+    68558: ("sb-4", 172, 68558),
+    68612: ("sb-4", 183, 68612),
+    68684: ("sb-4", 190, 68684),
+    69602: ("shb-4", 231, 69602),
+}
+_EMOTE_SOURCE = "18112167458641a9ca692ffdf718f2911d50c42f7fd938799827e3418bef26f2"
+_EMOTE_MIRROR = _BASE | {"currency", "emote", "action", "generalActions", "systemReward",
+                         "instanceContentUnlock", "unlocks", "evidence"}
+
+
+def _emote_block(ctx, sheet, mirror):
+    story, definition = ctx["story"], ctx["definition"]
+    lane, emote, link = _EMOTE_ROUTES[ctx["id"]]
+    ex = story["expansion"]["id"]
+    _need(type(story["id"]) is type(definition["questId"]) is int and
+          ctx["lane"] == lane and definition["lane"] == "xdef-" + lane and
+          type(ex) is int and ex == _EXPANSIONS[lane.partition("-")[0]], "reward-emote-route")
+    _need(story["unlockParams"] == definition.get("unlockParams", []) == [] and
+          not any(p["instruction"].startswith(("UNLOCK", "SCREENIMAGE"))
+                  for p in story["questParams"]), "reward-unlocks")
+    _need(definition["items"].get("rewards") is mirror and mirror.get("evidence") == "client-sheet",
+          "reward-emote-projection")
+    try:
+        source = _reviewed_json(ctx["root"], "data/original-client/e27-sys-emotes/emotes.json",
+                                _EMOTE_SOURCE, "reward-emote-source")
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise _Rejected("reward-emote-source") from exc
+    row = source["emotes"][str(emote)]
+    _need(type(row["unlockLink"]) is int and row["unlockLink"] == link and
+          type(row["timeline0"]) is int and row["timeline0"] > 0 and
+          type(row["name"]) is str and row["name"], "reward-emote-source")
+    expected = {"id": emote, "name": row["name"]}
+    unlock = [{"kind": "emote", "name": row["name"], "basis": "local-sheet Quest reward column"}]
+    for view in (sheet, mirror):
+        _need(view.get("emote") == expected and type(view["emote"]["id"]) is int, "reward-emote")
+        _need(view.get("unlocks") == unlock, "reward-unlocks")
+        reason = _special({k: v for k, v in view.items() if k not in ("emote", "unlocks")})
+        if reason:
+            return reason
+    _need(mirror.keys() == _EMOTE_MIRROR, "reward-emote-projection")
+    return ""
+
+
 def _special_block(ctx, sheet, mirror):
     """A quest current is recorded by QuestCompleteCore's paid + completed pair.
     ReadFlightProgress counts that pair exactly once. Never award a ground
     current, flight permission, compass, duty unlock or invented item here.
     """
+    if ctx["id"] in _EMOTE_ROUTES:
+        return _emote_block(ctx, sheet, mirror)
     reason = _special(sheet) or _special(mirror)
     reward = sheet["otherReward"]
     if (reason != "reward-otherReward" or reward != {"id": 2, "name": "風脈泉"}

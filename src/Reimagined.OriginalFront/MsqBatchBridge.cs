@@ -50,17 +50,18 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
                 "instance" or "eventAction"))) return No("batch-invalid-frame");
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id,out var route) ||
             Number(m["seq"]) is not int seq ||
-            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"", Sites.Count:1 } step)
+            route.Steps.FirstOrDefault(s => s.Seq == seq) is not { Op:"wait", Block:"", Sites.Count:>0 } step)
             return No("batch-stage-blocked");
-        var site = step.Sites[0];
-        if (site.Kind != "eobj" || Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor ||
-            Number(m["instance"]) != site.Instance || Number(m["eventAction"]) != site.EventAction)
+        if (Number(m["instance"]) is not int instance ||
+            step.Sites.SingleOrDefault(s => s.Instance==instance) is not {Kind:"eobj"} site ||
+            Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor ||
+            Number(m["eventAction"]) != site.EventAction)
             return No("batch-wrong-target");
         var (zone,feet) = locate();
         if (site.Territory != zone || !served(zone) || feet is not Vector3 here ||
             !(Vector3.DistanceSquared(site.Position,here) <= 36f)) return No("batch-wrong-site");
-        var ticket = runs.BeginMsqWait(op("batch-wait-begin"),catalog,id,seq);
-        if (ticket == null) return No("batch-stage-invalid");
+        var ticket = runs.BeginMsqWait(op("batch-wait-begin"),catalog,id,seq,instance,out var refusal);
+        if (ticket == null) return No(refusal);
         pending = new(ticket,site,here);
         return new { type="quest-result", ctx, op="wait-begin", questId=id, accepted=true, waitNonce=ticket.Nonce };
     }
@@ -138,7 +139,9 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
         if (site.Move is {} target)
         {
             if (step.Counter != null || step.Sites.Count != 1 || (complete
-                ? seq != 255 || site.Kind != "npc" || target.Territory != zone
+                ? seq != 255 || site.Kind != "npc" || target.Territory != zone &&
+                    !(site.Fade && site.Scenes.Length == 3 && site.Clips is [var clip] &&
+                        (clip == site.Scenes[1] || clip == site.Scenes[0] && step.Departure?.Territory == target.Territory))
                 : offer ? seq != 0 || site.Kind != "npc"
                 : seq <= 0 || (!depart && (seq >= 255 || action is not ("talk" or "interact" or "wait" or "arrival" or "deliver")))))
                 return No("batch-stage-blocked");

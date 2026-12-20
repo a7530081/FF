@@ -5,13 +5,14 @@ start a service, or regenerate the batch.
 """
 import json
 from pathlib import Path
+import re
 import sys
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msq_batch import ROOT, context
-from msq_rewards import make_rewards
+from msq_rewards import _EMOTE_ROUTES, make_rewards
 
 
 def fixture(qid):
@@ -178,14 +179,116 @@ class RewardChecks(unittest.TestCase):
         c["story"]["questParams"].append({"instruction": "UNLOCK_NEW", "value": 1})
         self.blocked(c, "reward-unlocks")
 
-    def test_separate_duty_compass_emote_and_attunement_stay_closed(self):
+    def test_separate_duty_compass_and_attunement_stay_closed(self):
         for qid in (66726, 66897, 65611, 65620, 65902, 65905, 67183, 67196, 68043, 68816):
             with self.subTest(qid=qid):
                 self.blocked(fixture(qid), "reward-unlocks")
         self.blocked(fixture(67133), "reward-otherReward")
-        for qid in (67775, 67777, 68016, 68498, 68558, 68612, 68684, 69602):
+
+    def test_emote_host_bindings_match_all_eight_quests(self):
+        host = (ROOT / "src/Reimagined.Runs/CollectionActivityView.cs").read_text(encoding="utf-8")
+        table = host.split("CollectionQuestEmotes =", 1)[1].split("];", 1)[0]
+        triples = [tuple(map(int, row)) for row in
+                   re.findall(r"^\s*\((\d+), (\d+), (\d+)\),\s*$", table, re.M)]
+        self.assertEqual(set(_EMOTE_ROUTES), {67775, 67777, 68016, 68498, 68558, 68612, 68684, 69602})
+        for qid, (_, emote, link) in _EMOTE_ROUTES.items():
             with self.subTest(qid=qid):
-                self.blocked(fixture(qid), "reward-emote")
+                self.assertEqual([t for t in triples if t[0] == qid or t[1] == emote],
+                                 [(qid, emote, link)])
+
+    def test_emote_payments_keep_the_existing_host_schema(self):
+        for qid, gil in ((68498, 752), (68558, 969), (68612, 2000), (68684, 2490), (69602, 0)):
+            with self.subTest(qid=qid):
+                self.assertEqual(make_rewards(fixture(qid)), {
+                    "gil": gil, "expFactor": 20, "items": [], "optional": [], "block": ""})
+
+    def test_emote_choices_keep_order_hq_and_missing_item_gate(self):
+        for qid, gil, factor, ids, hq in (
+                (67777, 1200, 20, [20601, 20602, 20603, 20605, 5826], False),
+                (68016, 829, 400, [18207, 18213, 18219, 18231, 5673], True)):
+            with self.subTest(qid=qid):
+                c = fixture(qid)
+                expected = [{"id": k, "count": 1, "hq": hq} for k in ids[:-1]]
+                expected.append({"id": ids[-1], "count": 3, "hq": False})
+                self.assertEqual(make_rewards(c), {
+                    "gil": gil, "expFactor": factor, "items": [], "optional": expected, "block": ""})
+                del c["items"][ids[0]]
+                self.blocked(c, "reward-item-unavailable")
+        # 67775 has the verified emote but lacks four selectable weapons.
+        self.blocked(fixture(67775), "reward-item-unavailable")
+
+    def test_emote_requires_exact_route_and_both_views(self):
+        c = fixture(68498)
+        c["lane"] = "sb-1"
+        self.blocked(c, "reward-emote-route")
+        c = fixture(68498)
+        c["story"]["expansion"]["id"] = 2.0
+        self.blocked(c, "reward-emote-route")
+        for qid in (68558, 68499):
+            c = fixture(68498)
+            c["id"] = c["story"]["id"] = c["definition"]["questId"] = qid
+            self.blocked(c, "reward-emote")
+        for side in ("sheet", "mirror", "both"):
+            for key, value in (("id", 166.0), ("id", 172), ("name", "打招呼"), ("link", 68498)):
+                with self.subTest(side=side, key=key, value=value):
+                    c = fixture(68498)
+                    if side != "mirror":
+                        c["story"]["rewards"]["emote"][key] = value
+                    if side != "sheet":
+                        c["definition"]["items"]["rewards"]["emote"][key] = value
+                    self.blocked(c, "reward-emote")
+        c = fixture(68498)
+        for view in (c["story"]["rewards"], c["definition"]["items"]["rewards"]):
+            view.update(emote=None, unlocks=[])
+        self.blocked(c, "reward-emote")
+        c = fixture(68498)
+        del c["definition"]["items"]["rewards"]["evidence"]
+        self.blocked(c, "reward-emote-projection")
+
+    def test_emote_source_is_required_and_link_is_not_inferred(self):
+        c = fixture(68498)
+        path = ROOT / "data/original-client/e27-sys-emotes/emotes.json"
+        raw = path.read_bytes()
+        with patch.object(Path, "read_bytes", return_value=raw + b" "):
+            self.blocked(c, "reward-emote-source")
+        with patch.object(Path, "read_bytes", side_effect=FileNotFoundError):
+            self.blocked(c, "reward-emote-source")
+        for key, value in (("unlockLink", 166), ("unlockLink", 68498.0), ("timeline0", 0)):
+            with self.subTest(key=key, value=value):
+                source = json.loads(raw)
+                source["emotes"]["166"][key] = value
+                with patch("msq_rewards._reviewed_json", return_value=source):
+                    self.blocked(c, "reward-emote-source")
+
+    def test_emote_rejects_other_unlocks_and_parameters(self):
+        for side in ("story", "definition"):
+            c = fixture(68498)
+            c[side]["unlockParams"] = [{"instruction": "UNLOCK_NEW", "value": 1}]
+            self.blocked(c, "reward-unlocks")
+        for instruction in ("UNLOCK_NEW", "SCREENIMAGE0"):
+            c = fixture(68498)
+            c["story"]["questParams"].append({"instruction": instruction, "value": 1})
+            self.blocked(c, "reward-unlocks")
+        for mirror in (False, True):
+            for value in ([], [{"kind": "emote", "name": "練拳"}]):
+                c = fixture(68498)
+                row = c["definition"]["items"] if mirror else c["story"]
+                row["rewards"]["unlocks"] = value
+                self.blocked(c, "reward-unlocks")
+
+    def test_emote_rejects_extra_special_rewards_on_either_side(self):
+        for mirror in (False, True):
+            for field in ("currency", "action", "otherReward", "instanceContentUnlock",
+                          "gcTypeReward", "expAmount", "generalActions", "systemReward"):
+                with self.subTest(mirror=mirror, field=field):
+                    c = fixture(68498)
+                    row = c["definition"]["items"] if mirror else c["story"]
+                    row["rewards"][field] = 1
+                    self.blocked(c, "reward-" + field)
+        for field, value in (("sheetSpecialColumns", {"Emote": 166}), ("systemRewards", [1])):
+            c = fixture(68498)
+            c["definition"]["items"]["rewards"][field] = value
+            self.blocked(c)
 
     def test_missing_optional_rewards_are_never_skipped(self):
         for qid in (67773, 67774, 67776, 70282):
@@ -194,7 +297,6 @@ class RewardChecks(unittest.TestCase):
 
     def test_metadata_is_not_a_paid_reward(self):
         self.blocked(fixture(67133), "reward-otherReward")
-        self.blocked(fixture(67775), "reward-emote")
         self.blocked(fixture(65611), "reward-unlocks")
         c = fixture(67155)
         c["definition"]["rewards"]["sheetSpecialColumns"] = {"OtherReward": 2}
