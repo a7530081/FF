@@ -47,7 +47,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed partial class MsqBatchCatalog
 {
-    public const string IndexHash = "f6f6347edfe08b3eca73352b0fd2612709d9fd3b83d755df5c2830c0a72adb98";
+    public const string IndexHash = "be825a8834b854abc897b57aaf48ce44ea8bc3f336362758a5d2c96def194d41";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -171,6 +171,9 @@ public sealed partial class MsqBatchCatalog
         int n = entries.GetArrayLength();
         Need(n is >= 2 and <= 256, $"stage count {id}");
         var stages = entries.EnumerateArray().Select((value, i) => Stage(value, i == n - 1 ? 255 : i)).ToArray();
+        foreach (var step in stages.Where(s=>s.Op=="arrival" && s.Departure==null && s.Sites[0].Move!=null))
+            Need(step.Seq==1 && stages[0].Sites.SingleOrDefault()?.Territory==step.Sites[0].Move!.Territory,
+                "entry must return to the origin");
         var deliveries=DeliveryBalances(stages);
         var issuer = stages[0].Sites.SingleOrDefault();
         var receiver = stages[^1].Sites.SingleOrDefault();
@@ -374,6 +377,8 @@ public sealed partial class MsqBatchCatalog
                 : op == "talk" && to.Fade && to.Scenes.Length == 2 && to.Scenes[1] == to.Scenes[0]+1 &&
                     from.Scenes[0] == to.Scenes[1]+1 && to.Clips is [var last] && last == to.Scenes[1] &&
                     to.Move?.Territory == from.Territory ||
+                  op == "complete" && to is {Fade:false, Move:null, Scenes:[_,_], Clips:[var end]} &&
+                    end == to.Scenes[1] && from.Scenes[0] > end ||
                   op == "complete" && to.Scenes.Length == 3 && to.Clips is [var film] && film == to.Scenes[0] &&
                     from.Scenes[0] > to.Scenes[^1] && to.Move?.Territory == from.Territory ||
                   to.Scenes.Length == 1 && from.Scenes[0] > to.Scenes[0] &&
@@ -387,7 +392,8 @@ public sealed partial class MsqBatchCatalog
                 "departure and arrival disagree");
         }
         else if (op == "arrival")
-            Need(all[0].Move == null && all[0].Scenes.Length == 1, "passage without guide");
+            Need(all[0].Scenes.Length == 1 && (all[0].Move == null ||
+                seq == 1 && all[0].Fade && all[0].Move!.Territory!=all[0].Territory), "passage without guide");
         return new(seq,op,all,block,counter,from);
     }
 
@@ -562,6 +568,8 @@ public sealed partial class MsqBatchCatalog
                 "talk" => kind == "npc" && (pair && lastFilm && (normal || prompt.GetString() == "flag") ||
                           normal && three && site.Fade && move != null &&
                               (lastFilm || clips.Length == 0 && move.Territory == territory) ||
+                          scenes is [> 0] && !site.Fade && clips.Length == 0 &&
+                              (normal && move == null || prompt.GetString()=="direct" && move != null) ||
                           normal && clips.Length == 0 && site.Fade &&
                           (scenes is [> 0] && move != null || pair && move == null)),
                 "wait" => normal && eventAction == 12 && (site.Fade || pair && lastFilm && move!=null) && scenes.Length is 2 or 3 &&
@@ -575,11 +583,13 @@ public sealed partial class MsqBatchCatalog
             Need(prelude && !prompted && (pair || three && lastFilm && !site.Fade && pickup==null)
                 && eventItem is >= 2_000_000 and < 3_000_000 &&
                 heldFrom is >= 1 and <= 255, "invalid report item");
+        bool previewLanding = prelude && !prompted && !trade && pair && site.Fade &&
+            clips.Length == 1 && clips[0] == scenes[0] && move?.Territory == territory;
         if (prelude)
-            Need(op == "complete" && kind == "npc" && (move == null || prompted || reportReturn ||
+            Need(op == "complete" && kind == "npc" && (move == null || prompted || reportReturn || previewLanding ||
                  !trade && pair && (site.Fade && clips.Length == 0 ||
                     !site.Fade && lastFilm && move.Territory==territory)) &&
-                reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm ||
+                reward.GetInt32() == scenes[^1] && (pair && (clips.Length == 0 || lastFilm || previewLanding ||
                     !trade && !prompted && !site.Fade && clips.Length==1 && clips[0]==scenes[0]) ||
                 reportReturn || three && (clips.Length == 1 && clips[0] == scenes[1] ||
                     trade && lastFilm && !site.Fade || tradeItems!=null && clips.Length==0)), "invalid report prelude");

@@ -342,7 +342,8 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 and (site["clips"] == site["scenes"][-1:] or op == "deliver" and site.get("tradeCount") and
                      verified_delivery == stage and site["fade"] and not site["clips"] or op == "accept" and site["scenes"] == [0, 1]
                      and site["fade"] and not site["clips"] and site["move"]["territory"] != site["territory"]))
-                or (op == "arrival" and "departure" in stage
+                or (op == "arrival" and seq == 1 and "departure" not in stage and verified_contact == stage
+                and site["territory"] != site["move"]["territory"] or op == "arrival" and "departure" in stage
                 and site["move"]["territory"] == stage["departure"]["territory"]) or (op == "complete" and site["kind"] == "npc"
                 and (report_return or site["move"]["territory"] == site["territory"] or
                  "rewardScene" not in site and not site["fade"] and len(site["scenes"]) == 2 and
@@ -359,6 +360,10 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
                 contact["clips"] == [] and len(contact["scenes"]) == 1 and
                 (contact["scenes"] == [site["scenes"][-1] + 1] if op == "arrival" else
                  report_return and contact["scenes"][0] > site["scenes"][-1] or
+                 op == "complete" and verified_contact == stage and "move" not in site and
+                 site.get("rewardScene") == site["scenes"][-1] and len(site["scenes"]) == 2 and
+                 not site["fade"] and site["clips"] == site["scenes"][-1:]
+                 and contact["scenes"][0] > site["scenes"][-1] or
                  op == "talk" and len(site["scenes"]) == 2 and site["fade"] and
                  contact["scenes"][0] == site["scenes"][1] + 1 == site["scenes"][0] + 2 and
                  site["clips"] == site["scenes"][1:] and site.get("move", {}).get("territory") == contact["territory"] or
@@ -381,8 +386,12 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         normal = site["prompt"] == "normal"
         movie = len(order) == 2 and order[1] == order[0] + 1 and site["clips"] == order[1:]
         require((op == "talk" and site["kind"] == "npc" and
-                 (movie and site["prompt"] in ("normal", "flag") or normal and len(order) == 1 and
-                  not site["clips"] and site["fade"] and "move" in site or normal and len(order) == 2 and
+                 (movie and site["prompt"] in ("normal", "flag")
+                  or len(order) == 1 and not site["clips"] and (
+                      normal and site["fade"] and "move" in site or
+                      verified_contact == stage and not site["fade"] and (
+                         normal and "move" not in site or site["prompt"] == "direct" and "move" in site))
+                  or normal and len(order) == 2 and
                    order[1] == order[0] + 1 and not site["clips"] and site["fade"] and "move" not in site
                   or normal and "move" in site and site["fade"] and order == list(range(order[0], order[0]+3))
                   and (site["clips"] == order[-1:] or not site["clips"] and
@@ -398,12 +407,15 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         reward = site["rewardScene"]
         final_movie = (verified_contact == stage and "eventItem" in site and not site["fade"]
                        and site["scenes"] == [reward-2, reward-1, reward] and site["clips"] == [reward])
+        opening_film = (verified_contact == stage and "eventItem" not in site and site["fade"]
+                        and site.get("move", {}).get("territory") == site["territory"]
+                        and site["scenes"] == [reward-1, reward] and site["clips"] == [reward-1])
         pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
         require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site
-                or report_return or pair and "eventItem" not in site and
+                or report_return or opening_film or pair and "eventItem" not in site and
                 (site["fade"] and not site["clips"] or not site["fade"] and site["clips"] == [reward]
                  and site["move"]["territory"] == site["territory"]))
-                and integer(reward, 2, 65535) and (pair or final_movie or
+                and integer(reward, 2, 65535) and (pair or opening_film or final_movie or
                     site["scenes"] == [reward - 1, reward] and site["clips"] == [reward - 1] and not site["fade"] or
                     site["scenes"] == [reward - 2, reward - 1, reward] and (report_return or site["clips"] == [reward - 1]
                     or "tradeItems" in site and not site["clips"])),
@@ -505,7 +517,7 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         fields.add("eventAction")
         require(integer(site.get("eventAction")) and
                 (site.get("kind") == "eobj" and (site["eventAction"] in (2, 11, 12, 13, 21, 31, 41, 50, 54, 60)
-                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23) or site["eventAction"]==53 and len(site["scenes"])==3))
+                 or verified_contact == stage and (site["eventAction"] in (1, 3, 7, 23, 55) or site["eventAction"]==53 and len(site["scenes"])==3))
                  or verified_contact == stage and site["kind"] == "npc" and site["eventAction"] in (26,35,53,72)
                  and (site["eventAction"] == 35 or site["fade"] == (site["eventAction"] == 53))
                  and not site["clips"] and "move" not in site and
@@ -526,7 +538,11 @@ def validate_stage(source, stage, script, *, verified_delivery=None, verified_hu
         inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
             (212, 6446152, 15), (639, 6994561, 6), (433, 5912488, 14)}
         key = (site["territory"], site["instance"])
-        if "departure" in stage and key in ((198, 9033359), (198, 5866511)):
+        if "departure" not in stage and "move" in site:
+            require(seq == 1 and verified_contact == stage and site["fade"] and not clips
+                    and len(scenes) == 1 and site["territory"] != site["move"]["territory"],
+                    "unverified return from entry")
+        elif "departure" in stage and key in ((198, 9033359), (198, 5866511)):
             expected = ([9], [], True) if key[1] == 9033359 else ([3, 4], [3], False)
             require(site["fade"] and (scenes, clips, "move" in site) == expected, "invalid passage")
         else:
@@ -592,12 +608,7 @@ def compile_row(ctx, adapters):
         candidate = middle.msq_followup_objects.bind(ctx, candidate) or candidate
         candidate = middle.msq_rescue_wait.bind(ctx, candidate) or candidate
         candidate = middle.msq_sight.resolve(ctx, candidate) or candidate
-        reviewed = (middle.msq_collection_chain.bind(ctx, stages) or middle.msq_ishgard_passage.bind(ctx, stages)
-                    or middle.msq_submerged_scenes.bind(ctx, stages)
-                    or middle.msq_grouped_flags.bind(ctx, stages) or middle.msq_split_delivery.bind(ctx, stages)
-                    or middle.msq_item_select.bind(ctx, stages) or middle.msq_hunt_sequence.bind(ctx, stages)
-                    or middle.msq_reviewed_passages.bind(ctx, stages) or middle.msq_reviewed_contacts.bind(ctx, stages)
-                    or middle.msq_courier_film.bind(ctx, stages) or middle.msq_scene_routes.bind(ctx, candidate))
+        reviewed = middle.reviewed_route(ctx, stages, candidate)
         if reviewed is not None:
             candidate = reviewed
         # Keep the hunt, its optional opening and its inventory-aware

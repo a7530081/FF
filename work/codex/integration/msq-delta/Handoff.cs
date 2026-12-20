@@ -10,6 +10,35 @@ internal static partial class Probe
 
     sealed partial class Session
     {
+        // The chapter index lists each complete branch consecutively. Require
+        // unbroken order and explicit previous IDs up to a single shared join.
+        static bool ParallelPaths(IReadOnlyCollection<Row> rows, int parent, int? branch, int? merge)
+        {
+            var source=rows.SingleOrDefault(r=>r.Id==parent);
+            if(source==null) return false;
+            var heads=rows.Where(r=>r.Previous.Length==1 && r.Previous[0]==parent).Select(r=>r.Id).ToHashSet();
+            if(heads.Count<2 || branch.HasValue && !heads.Contains(branch.Value)) return false;
+            var ends=new HashSet<int>();
+            int order=source.Order, last=0;
+            foreach(var row in rows.Where(r=>r.Order>source.Order).OrderBy(r=>r.Order))
+            {
+                if(row.Order!=++order || row.Previous.Length==0) return false;
+                if(row.Previous.Length>1)
+                {
+                    if(last==0 || !ends.Add(last)) return false;
+                    return heads.Count==0 && (!merge.HasValue || row.Id==merge.Value) &&
+                        row.Previous.Length==ends.Count && ends.SetEquals(row.Previous);
+                }
+                if(row.Previous[0]==parent)
+                {
+                    if(!heads.Remove(row.Id) || last!=0 && !ends.Add(last)) return false;
+                }
+                else if(last==0 || row.Previous[0]!=last) return false;
+                last=row.Id;
+            }
+            return false;
+        }
+
         public PairResult Link(Row first,Row next,IReadOnlyCollection<Row> rows)
         {
             // A split chapter linearizes one branch before the other. Verify the
@@ -19,28 +48,20 @@ internal static partial class Probe
                 rows.Any(r=>r.Order==first.Order+1 && r.Previous.SequenceEqual(next.Previous) &&
                     r.Steps[0] is { Op:"accept", Sites:[{ Kind:"npc" } other] } &&
                     other.Territory==issuer.Territory && other.Actor==issuer.Actor && other.Instance==issuer.Instance);
-            // A branch can have multiple distinct issuers. Verify the entire
-            // consecutive branch and its common join, not geographic proximity.
-            bool parallel=false;
-            if (!sibling && next.Order>first.Order+1 && next.Previous.SequenceEqual(new[]{first.Id}))
-            {
-                var branches=rows.Where(r=>r.Previous.SequenceEqual(next.Previous)).OrderBy(r=>r.Order).ToArray();
-                var ids=branches.Select(r=>r.Id).Order().ToArray();
-                parallel=branches.Length>=2 && ids.Distinct().Count()==ids.Length &&
-                    branches.Select(r=>r.Order).SequenceEqual(Enumerable.Range(first.Order+1,branches.Length)) &&
-                    rows.Count(r=>r.Order==first.Order+branches.Length+1 && r.Previous.Order().SequenceEqual(ids))==1;
-            }
-            // Validate the other direction of a fork. All sibling branches must
-            // share one parent and fill the exact contiguous range before the join.
+            bool parallel=!sibling && next.Order>first.Order+1 && next.Previous.SequenceEqual(new[]{first.Id}) &&
+                ParallelPaths(rows,first.Id,next.Id,null);
             bool join=false;
-            if (next.Previous.Length>1 && first.Previous.Length==1 && next.Previous.Contains(first.Id))
+            if(next.Previous.Length>1 && next.Previous.Contains(first.Id) && first.Order+1!=next.Order)
             {
-                var siblings=rows.Where(r=>next.Previous.Contains(r.Id)).OrderBy(r=>r.Order).ToArray();
-                int start=next.Order-next.Previous.Length;
-                join=siblings.Length==next.Previous.Length &&
-                    siblings.Select(r=>r.Order).SequenceEqual(Enumerable.Range(start,next.Previous.Length)) &&
-                    siblings.All(r=>r.Previous.SequenceEqual(first.Previous)) &&
-                    rows.Count(r=>r.Id==first.Previous[0] && r.Order==start-1)==1;
+                // Follow only single-parent edges back to a possible fork.
+                for(var ancestor=first; ancestor.Previous.Length==1;)
+                {
+                    int id=ancestor.Previous[0];
+                    var prior=rows.SingleOrDefault(r=>r.Id==id);
+                    if(prior==null || prior.Order>=ancestor.Order) break;
+                    if(ParallelPaths(rows,id,null,next.Id)) { join=true; break; }
+                    ancestor=prior;
+                }
             }
             Require((first.Order+1==next.Order || sibling || parallel || join) && next.Previous.Contains(first.Id)
                 && first.Steps.All(s=>s.Op!="blocked") && first.Steps[^1].Op=="complete" &&

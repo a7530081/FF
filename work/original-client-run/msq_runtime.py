@@ -12,14 +12,14 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = 'f6f6347edfe08b3eca73352b0fd2612709d9fd3b83d755df5c2830c0a72adb98'
+INDEX_SHA256 = 'be825a8834b854abc897b57aaf48ce44ea8bc3f336362758a5d2c96def194d41'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
 ESCORT = 66726
 ARRIVAL_LISTENER = 5020000
 # TC EventAction.CastTime, work/codex/lookups/05-event-actions.json.
-WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 60: 5, 72: 5}
+WAIT_SECONDS = {1: 2, 2: 2, 3: 5, 7: 5, 11: 2, 12: 5, 13: 10, 21: 2, 23: 1, 26: 2, 31: 2, 35: 5, 41: 10, 50: 5, 53: 2, 54: 5, 55: 10, 60: 5, 72: 5}
 BATTLE_JOBS = frozenset((*range(1, 8), *range(19, 36), *range(37, 43)))
 
 
@@ -236,6 +236,8 @@ def _validate_stage(qid, stage):
                      arrival['scenes'] == [departure['scenes'][0]-2, departure['scenes'][0]-1] and
                      arrival['clips'] == arrival['scenes'][1:] and
                      arrival.get('move', {}).get('territory') == departure['territory'] or
+                     op == 'complete' and not arrival['fade'] and 'move' not in arrival and
+                     len(arrival['scenes']) == 2 and gap > 1 and arrival['clips'] == arrival['scenes'][-1:] or
                      op == 'complete' and len(arrival['scenes']) == 3 and
                      departure['scenes'][0] > arrival['scenes'][-1] and arrival['clips'] == arrival['scenes'][:1]
                      and arrival.get('move', {}).get('territory') == departure['territory'] or
@@ -250,7 +252,9 @@ def _validate_stage(qid, stage):
                          arrival.get('move', {}).get('territory') == departure['territory'])),
                      'invalid MSQ return trip')
     elif op == 'arrival':
-        _require('move' not in sites[0] and len(sites[0]['scenes']) == 1, 'missing MSQ departure')
+        _require(len(sites[0]['scenes']) == 1 and ('move' not in sites[0] or
+                 stage['seq'] == 1 and sites[0]['fade'] and sites[0]['move']['territory'] != sites[0]['territory']),
+                 'missing MSQ departure')
     if multi:
         _require(len({s['actor'] for s in sites}) == len({s['instance'] for s in sites}) == len(sites)
                  and len({s['territory'] for s in sites}) == 1, 'duplicate or mixed MSQ targets')
@@ -300,12 +304,15 @@ def _validate_site(qid, op, site, departure=None):
         _require((op in ('talk', 'wait') or op == 'deliver' and 'tradeCount' in site or op == 'interact' and 'selectItem' in site) and site['flag'] in _TARGET_FIELDS, 'invalid MSQ flag')
         keys += ' flag'
     if isinstance(site, dict) and 'prompt' in site:
-        _require((op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'))
+        _require((op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal', 'direct'))
                  or (op in ('wait', 'complete') and site['prompt'] == 'normal'),
                  'invalid MSQ prompt')
         keys += ' prompt'
     if isinstance(site, dict) and 'rewardScene' in site:
-        _require(op == 'complete' and site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site or returning or report_film or
+        opening_film = (site.get('fade') is True and len(site.get('scenes', [])) == 2
+                        and site.get('clips') == site['scenes'][:1] and 'eventItem' not in site
+                        and 'prompt' not in site and site.get('move', {}).get('territory') == site['territory'])
+        _require(op == 'complete' and site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site or returning or report_film or opening_film or
                  site.get('fade') is True and not site.get('clips') and 'eventItem' not in site)
                  and _ident(site['rewardScene']), 'invalid report prelude')
         keys += ' rewardScene'
@@ -403,6 +410,8 @@ def _validate_site(qid, op, site, departure=None):
                   and scenes == list(range(scenes[0], scenes[0]+3)))
         _require(op == 'talk' and (movie or travel and (clips == scenes[-1:]
                  or not clips and site['move']['territory'] == site['territory'])
+                 or not clips and not site['fade'] and len(scenes) == 1
+                 and site['prompt'] == ('direct' if 'move' in site else 'normal')
                  or site['prompt'] == 'normal' and not clips and site['fade']
                  and (len(scenes) == 1 and 'move' in site or
                       scenes == [scenes[0], scenes[0]+1] and 'move' not in site))
@@ -414,7 +423,7 @@ def _validate_site(qid, op, site, departure=None):
                  'invalid MSQ prompt order')
     if 'rewardScene' in site:
         reward = site['rewardScene']
-        _require(scenes == [reward-1, reward] and (clips in ([], [reward]) or
+        _require(scenes == [reward-1, reward] and (clips in ([], [reward]) or opening_film or
                  'eventItem' not in site and 'prompt' not in site and not site['fade'] and clips == [reward-1])
                  or 'eventItem' not in site and scenes == [reward-2, reward-1, reward]
                  and (returning or clips == [reward-1] or 'tradeItems' in site and not clips)
@@ -475,6 +484,11 @@ def _validate_row(row):
         _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
     seqs = [s['seq'] for s in steps]
     _require(seqs[0] == 0 and seqs[-1] == 255 and seqs == sorted(set(seqs)), 'MSQ stage order')
+    for step in steps:
+        if step['op'] == 'arrival' and 'departure' not in step and 'move' in step['sites'][0]:
+            _require(step['seq'] == 1 and steps[0]['sites'] and
+                     step['sites'][0]['move']['territory'] == steps[0]['sites'][0]['territory'],
+                     'entry must return to the origin')
     wild = [st for st in steps if st['op'] == 'wild']
     trades = [site['tradeItems'] for st in steps for site in st['sites'] if 'tradeItems' in site]
     if wild or trades:

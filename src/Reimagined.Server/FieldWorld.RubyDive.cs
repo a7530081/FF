@@ -122,8 +122,11 @@ public sealed partial class FieldWorlds
             default: return No("ruby-water-transition");
         }
         var result=runs.Water(op,mode,diveAllowed:true,fromFlight:false,releasePartyMounts:release);
-        if (result.Accepted) PlaceInWater(s,destination,mode,s.Facing);
-        return result;
+        if (!result.Accepted) return result;
+        PlaceInWater(s,destination,mode,s.Facing);
+        // Water() fills its reply from TownLocation before this field step.
+        // Report the applied projection, including the combat coordinate conversion.
+        return result with { Territory=map.TerritoryId, X=s.Feet.X, Y=s.Feet.Y, Z=s.Feet.Z, Facing=s.Facing };
     }
 
     private static bool SameRubyPoint(Session s,RubyVisit visit) =>

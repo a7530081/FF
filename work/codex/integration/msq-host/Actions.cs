@@ -188,8 +188,8 @@ internal static partial class Probe
             int seconds=MsqWaitTicket.DurationSeconds(site.EventAction);
             // The older parameter subset omits these actions. Cross-checked
             // against the TC EventAction sheet (CastTime, column 2).
-            if(site.EventAction is 7 or 21 or 23 or 54 or 60 or 72)
-                Require(seconds==(site.EventAction==21 ? 2 : site.EventAction==23 ? 1 : 5),"duration differs from EventAction");
+            if(site.EventAction is 7 or 21 or 23 or 54 or 55 or 60 or 72)
+                Require(seconds==(site.EventAction==21 ? 2 : site.EventAction==23 ? 1 : site.EventAction==55 ? 10 : 5),"duration differs from EventAction");
             else
             {
                 using var data=JsonDocument.Parse(CanonicalBytes(Path.Combine(Root,"work/codex/lookups/05-event-actions.json")));

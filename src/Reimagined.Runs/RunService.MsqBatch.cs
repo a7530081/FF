@@ -35,7 +35,7 @@ public sealed class MsqWaitTicket
     // TC EventAction.CastTime, allow only rows used by a verified interaction.
     public static int DurationSeconds(int eventAction) => eventAction switch
     {
-        23 => 1, 1 or 2 or 11 or 21 or 26 or 31 or 53 => 2, 3 or 7 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 => 10, _ => 0
+        23 => 1, 1 or 2 or 11 or 21 or 26 or 31 or 53 => 2, 3 or 7 or 12 or 35 or 50 or 54 or 60 or 72 => 5, 13 or 41 or 55 => 10, _ => 0
     };
 
     internal MsqWaitTicket(Operation op, string job, MsqBatchCatalog catalog, int id, int seq, MsqBatchSite site)

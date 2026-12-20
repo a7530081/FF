@@ -227,7 +227,29 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1101, interact=66, complete=632, wait=67, arrival=26, deliver=23))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1125, interact=66, complete=633, wait=70, arrival=34, deliver=23))
+
+    def test_entry_choices_and_reentry(self):
+        ids = {67130, 67772, 67893, 68012, 68083, 68681, 69182, 69988, 70286, 70400, 70448, 70489, 70780, 70903}
+        self.assertEqual(self._replay(only=ids), Counter(
+            accept=14, complete=14, talk=39, interact=1, arrival=8, wait=3))
+        self._guide_checks((q, s) for (q, s), st in self.batch.stages.items()
+                           if q in ids and 'departure' in st)
+        self.assertEqual(rt.WAIT_SECONDS[55], 10)
+        for q, seq in ((67130, 2), (67893, 2), (68012, 2), (69988, 2), (70286, 1), (70780, 3)):
+            f, site = self.start(q, seq)
+            self.assertEqual(site['prompt'], 'direct' if not site['fade'] and 'move' in site else 'normal')
+            self.assertFalse(click(f, q, site).rules)
+            self.assertIn(q, f.open)
+            self.assertFalse(f.on_scene_return(q, site['scenes'][0], 0x32, [0, 0]).rules)
+            self.assertNotIn(q, f.open)
+            self.assertEqual(f.mirror.active[q]['seq'], seq)
+        step = self.batch.stages[68012, 1]
+        entry, = step['sites']
+        self.assertEqual((entry['territory'], entry['move']['territory']), (639, 628))
+        with self.assertRaises(ValueError):
+            rt._validate_stage(68012, dict(step, sites=[dict(entry, move=dict(entry['move'], territory=639))]))
+        self.assertEqual(self.batch.stages[68681, 255]['sites'][0]['rewardScene'], 22)
 
     def test_gather_and_report(self):
         ids = {67138, 67141, 68000, 68001, 68058, 68171, 68172, 68842, 68870, 69303, 69304}

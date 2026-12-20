@@ -15,6 +15,9 @@ import msq_grouped_flags
 import msq_ishgard_passage
 import msq_collection_chain
 import msq_submerged_scenes
+import msq_seek_contacts
+import msq_verified_visits
+import msq_choice_visits
 import msq_split_delivery
 import msq_hunt
 import msq_multi
@@ -54,6 +57,26 @@ import msq_hunt_sequence
 import msq_reviewed_contacts
 import msq_reviewed_passages
 import msq_courier_film
+
+
+# Reviewed providers reconstruct a complete route from the original stops. A
+# successful route is atomic. Do not combine its pickup with another report.
+REVIEWED_BINDERS = (
+    msq_seek_contacts.bind, msq_verified_visits.bind, msq_choice_visits.bind, msq_choice_visits.bind_transfer,
+    msq_collection_chain.bind, msq_ishgard_passage.bind, msq_submerged_scenes.bind,
+    msq_grouped_flags.bind, msq_split_delivery.bind, msq_item_select.bind,
+    msq_hunt_sequence.bind, msq_reviewed_passages.bind, msq_reviewed_contacts.bind,
+    msq_courier_film.bind,
+)
+
+
+def reviewed_route(ctx, original, candidate):
+    for bind in REVIEWED_BINDERS:
+        result = bind(ctx, original)
+        if result:
+            return result
+    # This provider consumes the previously resolved intermediate stops.
+    return msq_scene_routes.bind(ctx, candidate)
 
 
 def recover_single(ctx, stages):

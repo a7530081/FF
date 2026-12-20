@@ -236,6 +236,9 @@ def report(name, folder):
                        and to.get("move", {}).get("territory") == gate["territory"] or
                        st["op"] == "complete" and len(to["scenes"]) == 3 and gate["scenes"][0] > to["scenes"][-1]
                        and to["clips"] == to["scenes"][:1] and to["move"]["territory"] == gate["territory"]
+                       or st["op"] == "complete" and gap > 1 and "move" not in to and not to["fade"]
+                       and len(to["scenes"]) == 2 and to["clips"] == to["scenes"][-1:]
+                       and to.get("rewardScene") == to["scenes"][1]
                        or len(to["scenes"]) == 1 and gap > 0 and
                        ("move" not in to and (gate["fade"] or st["op"] == "talk" and gap >= 2)
                         or gap == 1 and (to["clips"] == to["scenes"] or fade_return) and

@@ -47,8 +47,8 @@ internal static partial class Probe
             {
                 for(int i=0;i<count;i++){host.Tick();host.Drain();}
             }
-            void Report(Vector3 p)=>Act(new JsonObject {["type"]="pos",["x"]=(double)p.X,
-                ["y"]=(double)p.Y,["z"]=(double)p.Z,["rot"]=0d});
+            void Report(Vector3 p,double facing=0d)=>Act(new JsonObject {["type"]="pos",["x"]=(double)p.X,
+                ["y"]=(double)p.Y,["z"]=(double)p.Z,["rot"]=facing});
             string? Water(string mode,bool expectBlocked=false)
             {
                 var before=Feet;
@@ -67,6 +67,15 @@ internal static partial class Probe
                 }
                 if(!accepted) return prefix+mode+"/"+Reason(replies[0]);
                 if((bool?)replies[0]["diving"]!=(mode=="dive")) return prefix+"wrong-mode/"+mode;
+                // FieldWorlds.View rounds feet to three decimals and heading to four.
+                // Compare before the next tick so a stale town position cannot pass.
+                bool Matches(string key,double expected,int digits=3) =>
+                    (double?)replies[0][key] is double value && double.IsFinite(value) &&
+                    Math.Round(value,digits)==expected;
+                if((int?)replies[0]["territory"]!=zone ||
+                    fields.View(Read(),Field<long>(host,"tick"))?.Self is not {} actual ||
+                    !Matches("x",actual.X) || !Matches("y",actual.Y) || !Matches("z",actual.Z) ||
+                    !Matches("rot",actual.Facing,4)) return prefix+"reply-position/"+mode;
                 Tick(1);
                 if(!Mode(mode=="dive",mode!="shore")) return prefix+"unconfirmed/"+mode;
                 return null;
@@ -87,13 +96,14 @@ internal static partial class Probe
                     int count=(int)Math.Ceiling(delta.Length()/step);
                     if(count<=0 || !Mode(below)) return prefix+"invalid-leg";
                     var direction=Vector3.Normalize(delta);
+                    var facing=Math.Atan2(direction.X,direction.Z);
                     var previous=start;
                     for(int i=1;i<=count;i++)
                     {
                         Tick(ticks);
                         if(!At(previous,.001f)) return prefix+$"drift/{i}";
                         var next=i==count ? goal : start+direction*(step*i);
-                        Report(next);
+                        Report(next,facing);
                         Tick(1);
                         var actual=Feet;
                         var distance=Vector3.Distance(previous,actual);
