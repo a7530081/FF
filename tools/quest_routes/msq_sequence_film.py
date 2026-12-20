@@ -3,6 +3,7 @@ import json
 import math
 
 import msq_landing
+from msq_loose_film import bind_remaining
 from msq_area_evidence import _check, _npc, _one
 from msq_single_contact import _announce
 from msq_sites import _zone_file, make_offer, make_report, validate_site

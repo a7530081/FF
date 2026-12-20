@@ -154,8 +154,11 @@ def report(name, folder):
         for st in q["steps"]:
             if "departure" in st:
                 gate = st["departure"]
-                check(st["op"] == "arrival" and gate["move"]["territory"] == st["sites"][0]["territory"]
-                      and gate["territory"] != gate["move"]["territory"], f"{qid}: invalid departure")
+                check(st["op"] in ("arrival", "talk", "complete") and len(st["sites"]) == 1 and
+                      gate["kind"] == "npc" and len(gate["scenes"]) == 1 and not gate["clips"] and
+                      gate["move"]["territory"] == st["sites"][0]["territory"] != gate["territory"] and
+                      (st["op"] == "arrival" or gate["fade"] and len(st["sites"][0]["scenes"]) == 1 and
+                       gate["scenes"][0] > st["sites"][0]["scenes"][0]), f"{qid}: invalid departure")
                 steps.append(dict(seq=st["seq"],op="depart",sites=[gate],block=""))
             if len(st["sites"]) <= 1:
                 steps.append(st)

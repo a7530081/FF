@@ -18,6 +18,94 @@ def witness(q):
 
 
 class PassageTests(unittest.TestCase):
+    def test_harbour_prompts_and_arrival_receipts(self):
+        for q, seq, gate, pop, marker, scenes, clips, finish in (
+            (67135, 1, 5, 5866506, 5866511, [3, 4], [3], None),
+            (69917, 2, 10, 4081378, 9033359, [9], [], 8538503),
+            (69893, 2, 14, 8927135, 8927140, [13], [13], None),
+        ):
+            with self.subTest(q=q):
+                ctx, stages = witness(q)
+                original = deepcopy(stages)
+                route = passage.resolve(ctx, stages, seq)
+                self.assertEqual(stages, original)
+                self.assertIsNotNone(route)
+                stage = route[seq]
+                dep, dest = stage["departure"], stage["sites"][0]
+                port = (1038570, 8927037) if q == 69893 else (1001029, 4054953)
+                self.assertEqual((dep["actor"], dep["instance"], dep["territory"]), (*port, 129))
+                self.assertEqual((dep["scenes"], dep["clips"], dep["fade"]), ([gate], [], q != 67135))
+                self.assertEqual((dep["move"]["pop"], dep["move"]["territory"]), (pop, dest["territory"]))
+                self.assertEqual((dest["actor"], dest["instance"], dest["territory"]),
+                                 (5020000, marker, 962 if q == 69893 else 198))
+                self.assertEqual((dest["scenes"], dest["clips"], dest["fade"]), (scenes, clips, q != 69893))
+                self.assertEqual(dest.get("move", {}).get("pop"), finish)
+                if finish:
+                    self.assertEqual(dest["move"]["territory"], 129)
+                compiled = batch.compile_row(ctx, batch.providers())["steps"]
+                self.assertEqual(compiled[seq], stage)
+                self.assertFalse(any(x["block"] for x in compiled))
+                self.assertFalse(batch.unbound_content(ctx, compiled))
+                if q == 69893:
+                    self.assertEqual(compiled[1]["sites"][0]["scenes"], [3, 4])
+                    self.assertEqual(compiled[1]["sites"][0]["clips"], [4])
+
+    def test_ferry_requires_the_first_movie(self):
+        ctx, _ = witness(69893)
+        film, = (v for v in ctx["raw"]["scenes"] if v["scene"] == 4)
+        next(v for v in film["steps"] if v["method"] == "PlayCutScene")["cutsceneIds"] = [999]
+        row = batch.compile_row(ctx, batch.providers())
+        self.assertEqual(row["steps"][2]["block"], "objective-unknown")
+
+    def test_harbour_ambiguity_keeps_objective_closed(self):
+        for q, seq, n in ((67135, 1, 4), (69917, 2, 9), (69893, 2, 13)):
+            ctx, stages = witness(q)
+            changes = [
+                lambda c, s, h: s[seq-1]["sites"][0].update(territory=198),
+                lambda c, s, h: s[-1]["sites"][0].update(actor=1001029),
+                lambda c, s, h: c["definition"]["steps"][seq]["targetEnpc"][0].update(levelRow=1),
+                lambda c, s, h: c["definition"]["steps"][seq]["areaRows"][0].update(levelRow=1),
+                lambda c, s, h: c["definition"]["steps"][seq]["counters"][0].update(var="UI8CH"),
+                lambda c, s, h: c["raw"]["hooks"]["IsAnnounce"].update(steps=[]),
+                lambda c, s, h: c["raw"]["hooks"]["IsAcceptEvent"].update(steps=[]),
+                lambda c, s, h: c["raw"]["hooks"]["GetTodoArgs"].update(steps=[]),
+                lambda c, s, h: c["dispatch"]["e28"]["crossCheck"].update(conflicts=[{}]),
+                lambda c, s, h: c["dispatch"]["interactions"].append(dict(
+                    sequence=255, actor={"id": 1}, playPlan=[{"scene": n+1}])),
+                lambda c, s, h: h[n][-1].update(args=[1]),
+                lambda c, s, h: h[n+1][-2].update(args=[True]),
+                lambda c, s, h: next(x for x in h[n+1] if x["method"] == "YesNo").update(method="Talk"),
+            ]
+            if q == 67135:
+                changes += [
+                    lambda c, s, h: c["raw"]["defines"]["Ncut_heavna20110"].update(value=800),
+                    lambda c, s, h: h[3][1].update(cutsceneIds=[800]),
+                    lambda c, s, h: h[7][0].update(method="Warp"),
+                    lambda c, s, h: c["dispatch"].update(unusedScenes=[]),
+                ]
+            elif q == 69917:
+                changes += [
+                    lambda c, s, h: h[9][442].update(actor="target"),
+                    lambda c, s, h: h[9][351].update(method="YesNo"),
+                    lambda c, s, h: h[10][8].update(condition="ret#7 == false"),
+                    lambda c, s, h: c["story"]["content"]["popRanges"].pop(),
+                    lambda c, s, h: c["story"]["objectives"]["sequences"][-1]["listeners"].pop(),
+                ]
+            else:
+                changes += [
+                    lambda c, s, h: c["dispatch"].update(noScene=[]),
+                    lambda c, s, h: h[13][4].update(cutsceneIds=[2594]),
+                    lambda c, s, h: h[14][2].update(condition="ret#0 == false"),
+                    lambda c, s, h: c["story"]["objectives"]["todos"][1]["levelDetails"][1].update(object=1001029),
+                ]
+            for change in changes:
+                with self.subTest(q=q, line=change.__code__.co_firstlineno):
+                    alt = dict(ctx, **{k: deepcopy(ctx[k]) for k in ("story", "definition", "raw", "dispatch")})
+                    test = deepcopy(stages)
+                    handlers = {x["scene"]:x["steps"] for x in alt["raw"]["scenes"]}
+                    change(alt, test, handlers)
+                    self.assertIsNone(passage.resolve(alt, test, seq))
+
     def test_five_contacts(self):
         for q, gate, movie, pop, end in [
                 (68008, 14, 13, 6843443, None),

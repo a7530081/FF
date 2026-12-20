@@ -75,8 +75,11 @@ internal static partial class Probe
                 if(landed)
                 {
                     lastWalk=0;
-                    Require(Zone==site.Territory && Vector3.DistanceSquared(feet,site.Point)<=36,
-                        "next issuer not at the reward landing");
+                    if(ApproachLanding(site) is {} issue)
+                        throw new InvalidDataException($"handoff {q.Id} after reward: {issue}");
+                    feet=Feet;
+                    Require(Id==actor && Zone==site.Territory && Vector3.DistanceSquared(feet,site.Point)<=36,
+                        "next issuer out of range after walking from the reward landing");
                 }
                 if(s.Departure!=null) Require(Zone==site.Territory,"wrong arrival zone");
                 var before=Read();

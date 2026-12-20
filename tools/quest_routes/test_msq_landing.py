@@ -18,7 +18,7 @@ def source(q):
 
 
 def hints(c):
-    if c["id"] in (68717, 68826):
+    if c["id"] in (68501, 68608, 68717, 68826):
         return dict(target=c["definition"]["steps"][2]["targetEnpc"][0]["position"])
     if c["id"] == 70207:
         return dict(target=c["definition"]["steps"][4]["targetEnpc"][0]["position"])
@@ -352,7 +352,8 @@ class ExtendedLandingTests(unittest.TestCase):
         # Other providers must prove the actual trigger and all scene results.
         for q, seq, zone, pop in ((68835, 1, 819, 7926816), (70413, 1, 1187, 10273297),
                                   (70786, 4, 1207, 11041791), (70901, 4, 1186, 11859478),
-                                  (70906, 2, 1186, 12084590)):
+                                  (70906, 2, 1186, 12084590), (69902, 2, 962, 8912364),
+                                  (70453, 2, 1190, 10439793)):
             with self.subTest(quest=q):
                 c = source(q)
                 steps = c["definition"]["steps"]
@@ -363,6 +364,32 @@ class ExtendedLandingTests(unittest.TestCase):
                 c["raw"]["defines"]["POPRANGE0"]["value"] += 1
                 with self.assertRaises(ValueError):
                     moves.landing(c, zone)
+
+    def test_shared_background_keeps_the_exact_indoor_map(self):
+        c = source(70070)
+        self.assertEqual(moves.landing(c, 1056)["pop"], 9159691)
+        with self.assertRaises(ValueError):
+            moves.landing(c, 1050)
+        for fault in ("actor", "source", "zone", "territory", "kind", "missing"):
+            with self.subTest(fault=fault):
+                data = deepcopy(c)
+                d = data["definition"]
+                if fault == "actor":
+                    d["steps"][2]["targetEnpc"][0]["enpcBaseId"] += 1
+                elif fault == "source":
+                    d["steps"][1]["targetEnpc"][0]["territoryId"] += 1
+                elif fault == "zone":
+                    d["zone"]["popRanges"][0]["territoryId"] = 1050
+                elif fault == "territory":
+                    data["raw"]["defines"]["TERRITORYTYPE0"]["value"] = 1050
+                table = batch.read(batch.ROOT, "work/codex/integration/terrain-runtime/msq-packs.json")
+                pack, = (p for p in table["packs"] if p["territoryId"] == 1056)
+                if fault == "kind":
+                    pack["kind"] = "field"
+                if fault == "missing":
+                    pack["pops"].remove(9159691)
+                with patch.object(batch, "read", return_value=table), self.assertRaises(ValueError):
+                    moves.landing(data, 1056)
 
     def test_shared_and_multi_map_points_only_with_source_evidence(self):
         for q, seq, zone, pop in ((67169, 3, 418, 5827491), (67769, 1, 418, 5827491),
@@ -398,6 +425,27 @@ class ExtendedLandingTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     moves.landing(c, zone, **kw)
 
+    def test_nearby_pair_and_shared_room_entrance(self):
+        for q, zone, pop in ((68501, 621, 7074648), (68608, 744, 7244810)):
+            with self.subTest(quest=q):
+                c = source(q)
+                self.assertEqual(moves.landing(c, zone, **hints(c))["pop"], pop)
+                with self.assertRaises(ValueError):
+                    moves.landing(c, zone)
+                if q == 68501:
+                    self.assertEqual(moves.exit_landing(c, zone)["pop"], 7074650)
+                    row = moves._MARKERS[q]
+                    flipped = tuple((n, pos, yaw + math.pi) for n, pos, yaw in row[-1])
+                    with patch.dict(moves._MARKERS, {q: (*row[:-1], flipped)}):
+                        with self.assertRaises(ValueError):
+                            moves.exit_landing(c, zone)
+                else:
+                    with self.assertRaises(ValueError):
+                        moves.exit_landing(c, zone)
+                c["definition"]["steps"][-1]["targetEnpc"][0]["levelRow"] += 1
+                with self.assertRaises(ValueError):
+                    moves.landing(c, zone, **hints(c))
+
     def test_two_intermediate_points_need_both_objectives(self):
         c = source(70207)
         first = c["definition"]["steps"][1]["targetEnpc"][0]
@@ -408,6 +456,92 @@ class ExtendedLandingTests(unittest.TestCase):
             moves.exit_landing(c, 958)
         first["levelRow"] += 1
         self.assertIsNone(moves.resolve(c, c["definition"]["steps"][3], 4, "scene-movement"))
+
+
+class PassageLocationTests(unittest.TestCase):
+    cases = ((67135, 1, 198, 5866506), (69917, 2, 198, 4081378), (69893, 2, 962, 8927135))
+
+    @staticmethod
+    def marker(c, seq):
+        todo, = (t for t in c["story"]["objectives"]["todos"] if t["completesSeq"] == seq)
+        detail, = (v for v in todo["levelDetails"] if v["levelType"] == 51)
+        return detail
+
+    def test_entry_and_return_are_not_interchangeable(self):
+        for q, seq, zone, pop in self.cases:
+            with self.subTest(quest=q):
+                c = source(q)
+                marker = self.marker(c, seq)
+                move = moves.landing(c, zone, marker=marker)
+                self.assertEqual((move["territory"], move["pop"]), (zone, pop))
+                self.assertNotEqual(move["position"], marker["position"])
+                with self.assertRaises(ValueError):
+                    moves.landing(c, zone)
+                with self.assertRaises(ValueError):
+                    moves.landing(c, 129, marker=marker)
+                with self.assertRaises(ValueError):
+                    moves.exit_landing(c, zone)
+                if q == 69917:
+                    self.assertEqual(moves.exit_landing(c, 129)["pop"], 8538503)
+                else:
+                    with self.assertRaises(ValueError):
+                        moves.exit_landing(c, 129)
+                if q == 69893:
+                    with self.assertRaises(ValueError):
+                        moves.landing(c, 351, marker=marker)
+
+    def test_reject_inconsistent_sources(self):
+        for q, seq, zone, _ in self.cases:
+            original = source(q)
+            for fault in ("actor", "layout", "hint", "territory", "level", "position", "raw", "extra", "param"):
+                with self.subTest(quest=q, fault=fault):
+                    c = deepcopy(original)
+                    step = c["definition"]["steps"][seq]
+                    rows = c["definition"]["zone"]["popRanges"]
+                    if fault == "actor":
+                        step["targetEnpc"][0]["enpcBaseId"] += 1
+                    elif fault == "layout":
+                        step["targetEnpc"][0]["levelRow"] += 1
+                    elif fault == "hint":
+                        step["areaRows"][0]["levelRow"] += 1
+                    elif fault == "territory":
+                        rows[-1]["territoryId"] += 1
+                    elif fault == "level":
+                        c["story"]["content"]["popRanges"][0]["levelRow"]["levelType"] = 51
+                    elif fault == "position":
+                        rows[-1]["position"][0] += .1
+                    elif fault == "raw":
+                        c["raw"]["defines"]["POPRANGE0"]["value"] += 1
+                    elif fault == "extra":
+                        rows.append(dict(rows[0]))
+                    else:
+                        c["raw"]["defines"]["TERRITORYTYPE0"]["value"] += 1
+                    with self.assertRaises(ValueError):
+                        moves.landing(c, zone, marker=self.marker(c, seq))
+                    if q == 69917:
+                        with self.assertRaises(ValueError):
+                            moves.exit_landing(c, 129)
+
+    def test_known_pop_lookup_and_manifest_pins(self):
+        for q, _, _, pop in self.cases:
+            with self.subTest(quest=q):
+                c = source(q)
+                with self.assertRaises(ValueError):
+                    moves.review_pops(c, pop + 999)
+                try:
+                    rows = moves.review_pops(c)
+                except FileNotFoundError:
+                    self.skipTest("local conversion not provided")
+                self.assertEqual(tuple(v["pin"] for v in rows.values()), moves._PORTS[q][-1])
+                for number, result in rows.items():
+                    self.assertEqual(result["marker"]["InstanceId"], number)
+                    self.assertEqual(result["terrain"], moves._PORT_MAPS[result["pin"][0]])
+                one = moves.review_pops(c, pop)
+                self.assertEqual(list(one), [pop])
+                self.assertEqual(one[pop], rows[pop])
+                one[pop]["level"]["position"][0] = None
+                self.assertTrue(all(v["levelRow"]["position"][0] is not None
+                                    for v in c["story"]["content"]["popRanges"]))
 
 
 if __name__ == "__main__":

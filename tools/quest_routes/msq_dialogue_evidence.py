@@ -548,7 +548,12 @@ def _movie_tail(ctx, stages):
                       for src in (ctx["story"], ctx["definition"])), why)
     else:
         _one(plays, why)
-    _need(all((v["method"] in _CINEMATIC or v["method"] == "PlayBGMWithVolume" and
+    carry_bgm = (ctx["id"], seq, n, target[0]) == (69893, 1, 4, 1038570) and methods == [
+        "BeginCutScene", "PlayCutScene", "DisableSceneSkip", "LastingBGM", "PlayBGM",
+        "EnableSceneSkip", "EndCutScene", "Skip", "return"] and plays[0]["cutsceneIds"] == [2593] and (
+        plays[0]["args"] == [{"define": "CUTSCENE0"}] and film[4]["args"] == [{"define": "BGM_MUSIC_NO_MUSIC"}])
+    _need(all((v["method"] in _CINEMATIC or carry_bgm and v["method"] == "LastingBGM" and not v["args"]
+               or v["method"] == "PlayBGMWithVolume" and
                v["args"] == [{"define": "BGM_MUSIC_NO_MUSIC"}, {"define": "BGMVOLUME_TYPE_NO_MUSIC"}, False])
               and not v.get("condition") for v in film)
           and methods.count("BeginCutScene") == methods.count("EndCutScene") == 1

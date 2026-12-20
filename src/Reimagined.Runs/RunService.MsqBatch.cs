@@ -80,7 +80,8 @@ public sealed partial class RunService
     {
         var entry = prepared ?? QuestRules.View(id,p);
         if (p.BatchVersion == 1 && MsqBatchCatalog.Enabled &&
-            questRules?.Catalog.Find(id) is { BatchRoute:true } def && def.Step(p.Seq)?.Type == "deliver")
+            questRules?.Catalog.Find(id) is { BatchRoute:true } def &&
+            (def.Step(p.Seq)?.Type == "deliver" || def.BatchItemFrom > 0 && p.Seq >= def.BatchItemFrom))
         {
             entry.Counters["UI8BH"] = 1;
             entry.Vars[1] = (entry.Vars[1] & 15) | 16;
@@ -138,9 +139,8 @@ public sealed partial class RunService
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
         if (action == "depart")
         {
-            // A departure is transportation only. Arrival in the destination
-            // map and the subsequent scene acknowledgement own the advance.
-            if (step is not { Block:"", Op:"arrival", Departure:{ Move:not null } from } ||
+            // A gate never advances the journal, including a return trip to a report site.
+            if (step is not { Block:"", Op:"arrival" or "talk" or "complete", Departure:{ Move:not null } from } ||
                 instance != from.Instance || choice != -1 || eventItem != 0 || tradeResult != 0 || ticket != null)
                 return Refuse(action,id,"batch-wrong-target");
             return store.Read(state =>
@@ -158,7 +158,7 @@ public sealed partial class RunService
             return Refuse(action,id,"batch-wrong-target");
         if (site.Move != null && action != "complete" && checkpoint is not { Captured:false })
             return Refuse(action,id,"batch-movement-unavailable");
-        if (action == "deliver")
+        if (site.EventItem > 0)
         {
             if (eventItem <= 0 || eventItem != site.EventItem) return Refuse(action,id,"batch-wrong-item");
             if (tradeResult != 1) return Refuse(action,id,"batch-handover-required");

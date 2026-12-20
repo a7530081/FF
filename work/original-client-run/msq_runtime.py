@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import time
 
-INDEX_SHA256 = '9e22b4522d4ef4fe657753038b71ff9a21fe6277ad347e83dd3f52497e44f3e0'
+INDEX_SHA256 = '2a11a33025a1514fb5489048571ac94df82f6b36f87299e7189cfe5c4a2e7d5a'
 DIRECTORY = Path(__file__).resolve().parents[2] / 'data/original-client/quests/msq-batch'
 GATES = ('OF_MSQ_BATCH', 'OF_EXPANSION_TERRAIN', 'OF_SCENES_NEW', 'OF_E27_EXPANSION_NPCS')
 COUNTS = {'2x': 22, '3x': 126, '4x': 148, '5x': 152, '6x': 152, '7x': 124}
@@ -65,7 +65,7 @@ def _validate_stage(qid, stage):
              and 0 <= stage['seq'] <= 255 and isinstance(stage['sites'], list)
              and isinstance(stage['block'], str), 'invalid MSQ stage')
     op, seq, sites = stage['op'], stage['seq'], stage['sites']
-    _require(not passage or op == 'arrival', 'unexpected MSQ departure')
+    _require(not passage or op in ('arrival', 'talk', 'complete'), 'unexpected MSQ departure')
     if op == 'blocked':
         _require(not multi and stage['block'] and not sites, 'open action on blocked stage')
         return
@@ -84,9 +84,18 @@ def _validate_stage(qid, stage):
     if passage:
         departure, arrival = stage['departure'], sites[0]
         _validate_site(qid, 'depart', departure)
-        _require(not arrival['fade'] and departure['move']['territory'] == arrival['territory']
-                 and departure['territory'] != arrival['territory']
-                 and departure['scenes'] == [arrival['scenes'][0] + 1], 'invalid MSQ departure')
+        _require(departure['move']['territory'] == arrival['territory']
+                 and departure['territory'] != arrival['territory'], 'invalid MSQ destination')
+        if op == 'arrival':
+            _require(departure['scenes'] == [arrival['scenes'][-1] + 1] and (
+                     not arrival['fade'] or 'move' in arrival or len(arrival['scenes']) == 2)
+                     and ('move' not in arrival or arrival['move']['territory'] == departure['territory']),
+                     'invalid MSQ departure')
+        else:
+            _require(departure['fade'] and 'move' not in arrival and len(arrival['scenes']) == 1
+                     and departure['scenes'][0] > arrival['scenes'][0], 'invalid MSQ return trip')
+    elif op == 'arrival':
+        _require('move' not in sites[0] and len(sites[0]['scenes']) == 1, 'missing MSQ departure')
     if multi:
         _require(len({s['actor'] for s in sites}) == len({s['instance'] for s in sites}) == len(sites)
                  and len({s['territory'] for s in sites}) == 1, 'duplicate or mixed MSQ targets')
@@ -95,17 +104,23 @@ def _validate_stage(qid, stage):
 def _validate_site(qid, op, site):
     keys = 'kind actor instance territory position scenes clips fade'
     if isinstance(site, dict) and 'prompt' in site:
-        _require(op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'),
+        _require((op == 'talk' and site.get('kind') == 'npc' and site['prompt'] in ('flag', 'normal'))
+                 or (op in ('wait', 'complete') and site['prompt'] == 'normal'),
                  'invalid MSQ prompt')
         keys += ' prompt'
     if isinstance(site, dict) and 'rewardScene' in site:
-        _require(op == 'complete' and site.get('kind') == 'npc' and 'move' not in site
+        _require(op == 'complete' and site.get('kind') == 'npc' and ('move' not in site or 'prompt' in site)
                  and _ident(site['rewardScene']), 'invalid report prelude')
         keys += ' rewardScene'
+        if 'eventItem' in site:
+            keys += ' eventItem heldFrom'
+            _require(_ident(site['eventItem']) and 2_000_000 <= site['eventItem'] < 3_000_000 and
+                     _ident(site.get('heldFrom')) and site['heldFrom'] <= 255 and 'prompt' not in site,
+                     'invalid MSQ report item')
     if isinstance(site, dict) and 'move' in site:
         move = site['move']
         _require(_keys(move, 'territory pop position yaw')
-                 and (op in ('talk', 'interact', 'wait', 'depart')
+                 and (op in ('talk', 'interact', 'wait', 'depart', 'arrival')
                       or op == 'complete' and site.get('kind') == 'npc' and move['territory'] == site.get('territory'))
                  and _ident(move['territory']) and _ident(move['pop'])
                  and isinstance(move['position'], list) and len(move['position']) == 3
@@ -121,7 +136,7 @@ def _validate_site(qid, op, site):
              and type(site['fade']) is bool and (site['kind'] == 'eobj') ==
              (op in ('interact', 'wait') or op == 'accept' and qid == 69312
               or op == 'complete' and qid in (68498, 68607, 69991, 70070)), 'invalid MSQ actor')
-    if 'move' in site:
+    if 'move' in site and op != 'arrival':
         first_id = 1_000_000 if site['kind'] == 'npc' else 2_000_000
         _require(first_id <= site['actor'] < first_id + 1_000_000, 'invalid MSQ movement actor')
     scenes, clips = site['scenes'], site['clips']
@@ -132,7 +147,10 @@ def _validate_site(qid, op, site):
              and [s for s in scenes if s in clips] == clips
              and ((scenes[0] == 0) if op == 'accept' else 0 not in scenes), 'invalid MSQ scenes')
     if op == 'arrival':
-        _require(len(scenes) == 1 and clips == ([] if site['fade'] else scenes), 'invalid MSQ arrival')
+        _require(len(scenes) == 1 and clips == ([] if site['fade'] else scenes)
+                 and (site['fade'] or 'move' not in site)
+                 or site['fade'] and 'move' not in site and scenes == [scenes[0], scenes[0]+1]
+                 and clips == scenes[:1], 'invalid MSQ arrival')
     if op == 'depart':
         _require(site['kind'] == 'npc' and 'move' in site and len(scenes) == 1 and not clips, 'invalid MSQ guide')
     if op == 'deliver':
@@ -141,10 +159,17 @@ def _validate_site(qid, op, site):
                  and not site['fade'] and (scenes == [first, first+1] and not clips
                  or scenes == [first, first+1, first+2] and clips == [first+2]), 'invalid MSQ delivery')
     if 'prompt' in site:
-        _require(scenes == [scenes[0], scenes[0]+1] and clips == scenes[1:], 'invalid MSQ prompt order')
+        movie = scenes == [scenes[0], scenes[0]+1] and clips == scenes[1:]
+        _require(op == 'talk' and (movie or site['prompt'] == 'normal' and len(scenes) == 1
+                 and not clips and site['fade'] and 'move' in site)
+                 or op == 'wait' and site['eventAction'] == 12 and site['fade'] and len(scenes) in (2, 3)
+                 and scenes == sorted(scenes) and clips in ([], scenes[-1:])
+                 or op == 'complete' and 'rewardScene' in site and movie, 'invalid MSQ prompt order')
     if 'rewardScene' in site:
         reward = site['rewardScene']
-        _require(scenes == [reward-1, reward] and clips in ([], [reward]), 'invalid MSQ report prelude')
+        _require(scenes == [reward-1, reward] and clips in ([], [reward])
+                 or 'eventItem' not in site and scenes == [reward-2, reward-1, reward]
+                 and clips == [reward-1], 'invalid MSQ report prelude')
     elif op == 'complete':
         _require(len(scenes) == 1 or (scenes == [scenes[0], scenes[0] + 1]
                  and scenes[-1] in clips), 'invalid MSQ report order')
@@ -170,6 +195,13 @@ def _validate_row(row):
         _require(all(s['op'] == 'blocked' for s in steps), 'escort must stay dedicated')
     seqs = [s['seq'] for s in steps]
     _require(seqs[0] == 0 and seqs[-1] == 255 and seqs == sorted(set(seqs)), 'MSQ stage order')
+    items = [site for st in steps for site in st['sites'] if 'eventItem' in site]
+    _require(len(items) <= 1, 'ambiguous MSQ item')
+    if items and 'heldFrom' in items[0]:
+        start = items[0]['heldFrom']
+        _require(start in seqs and all(st['op'] != 'blocked' and
+                 (st['seq'] < start or 'counter' not in st and 'departure' not in st)
+                 for st in steps), 'ambiguous MSQ possession')
     _require(_keys(pay, 'gil expFactor items optional block')
              and all(type(pay[k]) is int and pay[k] >= 0 for k in ('gil', 'expFactor'))
              and all(isinstance(pay[k], list) for k in ('items', 'optional'))
@@ -228,20 +260,20 @@ def _plan(row):
             target = dict(territoryId=site['territory'], levelRow=site['instance'], position=site['position'])
             if site['kind'] == 'npc':
                 s['targetEnpc'].append(dict(target, enpcBaseId=site['actor']))
-                if st['op'] == 'deliver':
+                if 'eventItem' in site:
                     s['eventItemId'] = site['eventItem']
             elif site['kind'] == 'arrival':
                 s.update(listener=site['actor'], arrivalTerritory=site['territory'], **target)
-                # The guide is an optional talk target, never another arrival scene.
-                if 'departure' in st:
-                    guide = st['departure']
-                    s['targetEnpc'].append(dict(territoryId=guide['territory'], levelRow=guide['instance'],
-                                                position=guide['position'], enpcBaseId=guide['actor']))
             else:
                 s['targetEobj'].append(dict(target, eobjId=site['actor']))
                 if st['op'] == 'wait':
                     s['eventActionId'] = site['eventAction']
             s['scenes'].extend(site['scenes'])
+        if 'departure' in st:
+            # Re-entry from another map shares the current slot, never the completion scene.
+            guide = st['departure']
+            s['targetEnpc'].append(dict(territoryId=guide['territory'], levelRow=guide['instance'],
+                                        position=guide['position'], enpcBaseId=guide['actor']))
         steps.append(s)
     pay = row['rewards']
 
@@ -340,8 +372,8 @@ def _interaction(stage, site=None):
         role = ('offer' if not i and op == 'accept'
                 else 'reward' if op == 'complete' and n == site.get('rewardScene', order[0])
                 else 'cutscene' if n in clips else 'accepted' if op == 'accept' else 'talk')
-        trade = op == 'deliver' and i == 0
-        explicit = op == 'deliver' or site.get('prompt') == 'flag'
+        trade = 'eventItem' in site and i == 0
+        explicit = 'eventItem' in site or site.get('prompt') == 'flag'
         when = dict(returnIndex=0, op='==', value=1) if explicit and i == 1 else None
         plan.append(dict(scene=n, playAfter=order[i-1] if i else None, when=when))
         scenes.append(dict(scene=n, role='item-hand-over' if trade else role, isCutscene=n in clips,
@@ -349,7 +381,7 @@ def _interaction(stage, site=None):
                            fadeOutWithoutFadeIn=site['fade'] and n == order[-1]))
     interaction = dict(sequence=stage['seq'], stepType=op, actor=dict(id=site['actor'], kind=site['kind']),
                        headScene=order[0], playPlan=plan, scenes=scenes, completesStep=False)
-    if op == 'deliver':
+    if 'eventItem' in site:
         interaction.update(handsOverItems=True, tradeItems=[dict(eventItemId=site['eventItem'])])
     return interaction
 
@@ -374,7 +406,7 @@ def _progress(stage, entry, *, reply=False):
         if not isinstance(counters, dict):
             return None
         held = counters.get('UI8BH', 0)
-    delivery = stage and stage['op'] == 'deliver'
+    delivery = stage and (stage.get('batchItem') or any('eventItem' in s for s in stage['sites']))
     if type(held) is not int or held != (1 if delivery else 0):
         return None
     if delivery:
@@ -405,6 +437,13 @@ class MsqRuntime:
         _require(ESCORT not in routes, 'escort collision')
         self.routes = routes
         self.stages = {(q, st['seq']): st for q, r in routes.items() for st in r['steps']}
+        # Keep derived journal state out of the signed route and the player's regular inventory.
+        for q, row in routes.items():
+            for receiver in row['steps'][-1]['sites']:
+                if 'heldFrom' in receiver:
+                    for st in row['steps']:
+                        if receiver['heldFrom'] <= st['seq'] < 255:
+                            self.stages[q, st['seq']] = dict(st, batchItem=receiver['eventItem'])
         self.multi_objects = frozenset((q, s['instance']) for (q, _), st in self.stages.items()
                                        if 'counter' in st and st['op'] == 'interact' for s in st['sites'])
 
@@ -502,10 +541,10 @@ class MsqRuntime:
                 or stage['seq'] != s.ctx.get('seq')
                 or s.ctx.get('slot') != flow.mirror.active.get(q, {}).get('slot')):
             return None
-        if stage['op'] == 'arrival':
+        if stage['op'] == 'arrival' or ('departure' in stage and table.territory == stage['departure']['territory']):
             from event_packets import EVENT_TYPE
             site, = stage['sites']
-            if (s.ctx.get('msq_stage') is stage and s.ev_type == EVENT_TYPE['EnterTerritory']
+            if (stage['op'] == 'arrival' and s.ctx.get('msq_stage') is stage and s.ev_type == EVENT_TYPE['EnterTerritory']
                     and _ident(flow.player_id) and s.target == flow.player_id and s.arg == site['territory']
                     and self._arrival_candidate(flow) == (q, stage)):
                 return site
@@ -643,15 +682,13 @@ class MsqRuntime:
             return stop('out of order')
         # The final two uints are the quest tail, never consent or an item choice.
         args, op = list(params[:-2]), _action(stage, site)
-        if 'prompt' in site:
-            # Cancellation exits via the status check above or no return. A
-            # successful empty return starts the film but grants no progress.
-            if i == 0:
-                if args != ([1] if site['prompt'] == 'flag' else []):
-                    return stop('invalid prompt response')
-                s.ctx['msq_prompt'] = scene
-            elif args or s.ctx.get('msq_prompt') != order[0]:
-                return stop('unconfirmed prompt movie')
+        if 'prompt' in site and i and s.ctx.get('msq_prompt') != order[0]:
+            return stop('unconfirmed prompt')
+        if 'prompt' in site and i == 0:
+            # Only the first scene answers the question. Later scenes can include a reward choice.
+            if args != ([1] if site['prompt'] == 'flag' else []):
+                return stop('invalid prompt response')
+            s.ctx['msq_prompt'] = scene
         elif op == 'accept' and i == 0:
             if args != [1]:
                 return stop('offer not confirmed')
@@ -659,13 +696,13 @@ class MsqRuntime:
         elif op == 'depart':
             if args != [1]:
                 return stop('departure not confirmed')
-        elif op == 'deliver' and i == 0:
+        elif 'eventItem' in site and i == 0:
             if args != [1]:
                 return stop('delivery not confirmed')
             run.outcome['tradeConfirmed'] = True
-        elif op == 'deliver' and run.outcome.get('tradeConfirmed') is not True:
+        elif 'eventItem' in site and run.outcome.get('tradeConfirmed') is not True:
             return stop('missing delivery confirmation')
-        elif op == 'complete' and i == 0 and 'rewardScene' in site:
+        elif op == 'complete' and 'rewardScene' in site and scene != site['rewardScene']:
             if args:
                 return stop('prelude is not a reward')
         elif op == 'complete':
@@ -705,7 +742,7 @@ class MsqRuntime:
             request['cutsceneDone'] = list(returned)
         if op == 'complete':
             request['choice'] = s.ctx['msq_choice']
-        if op == 'deliver':
+        if 'eventItem' in site:
             request.update(eventItem=site['eventItem'], tradeResult=1)
         if op == 'wait':
             if s.ctx.get('msq_cast_done') != site['eventAction'] or not s.ctx.get('msq_nonce'):
@@ -747,7 +784,7 @@ class MsqRuntime:
                 return False
         elif (not old or old.get('seq') != req['seq'] or old.get('slot') != slot or s.ctx['slot'] != slot):
             return False
-        if req['op'] == 'deliver' and ('tradeDone' in msg or _progress(stage, old) is None):
+        if 'eventItem' in req and ('tradeDone' in msg or _progress(stage, old) is None):
             return False
         if req['op'] == 'complete':
             return (msg.get('cleared') is True and msg.get('completeFlag') is True and entry is None

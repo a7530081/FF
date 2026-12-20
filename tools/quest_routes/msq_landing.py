@@ -29,6 +29,14 @@ _MARKERS = {
     68054: ('StmBda419_02518', 614, 'e3f2', 'QST_StmBda419', 'packs',
             '2324c9bbe08ca99b277ddd8b2105113cf9e300744b5869f921437c19e018e092',
             ((6903562, (175.031, 5.17, -419.36), -0.58031473),)),
+    68501: ('StmBdb104_02965', 621, 'g3f3', 'QST_StmBdb104', 'packs',
+            'f1136949757431e5f39e2c610126f32163a80bbe2640d6e81d8f2701642e3942',
+            ((7074648, (784.73, 70.0, 639.9), 2.28778772),
+             (7074650, (783.227, 70.0, 637.365), -1.25648046))),
+    68608: ('StmBdd103_03072', 744, 'e3e7', 'QST_StmBdd103', 'msq-packs',
+            '2f951a11b4035a36de119f58c9fd5c405c9046d1d5bb1abf525efcc8e7b732eb',
+            ((7244810, (-0.005, 0.021, 5.994), 3.14008738),
+             (7226900, (-0.156, 0.0, 16.242), 3.14159265))),
     68717: ('StmBdf103_03181', 744, 'e3e7', 'QST_StmBdf103', 'msq-packs',
             '2f951a11b4035a36de119f58c9fd5c405c9046d1d5bb1abf525efcc8e7b732eb',
             ((7226900, (-0.156, 0.0, 16.242), 3.14159265),
@@ -45,12 +53,18 @@ _MARKERS = {
     69595: ('LucKmk102_04059', 402, 'a2f2', 'QST_LucKmk102_004', 'msq-packs',
             '8e10655e6436ea343057d17303e9e282758294fdad00764218dba76a34502783',
             ((8659079, (-519.131, -104.109, 142.463), -1.14554285),)),
+    69902: ('AktKma110_04366', 962, 'k5t1', 'QST_AktKma110', 'packs',
+            '5e77c5dbd06480531375dc3c48e17133e42717d8ffc6fb2216d706b3abeff5ff',
+            ((8912364, (-0.013, 41.376, -144.875), 0.0),)),
     69904: ('AktKma112_04368', 957, 'm5f1', 'QST_AktKma112', 'msq-packs',
             'a0d65a7d3f1360d070addfa91869f907fc4d5515b3e3053a7ff9faa1407de75d',
             ((8949590, (193.792, 9.974, 591.596), 2.33759386),)),
     69944: ('AktKmc110_04408', 962, 'k5t1', 'QST_AktKmc110_004', 'packs',
             '5e77c5dbd06480531375dc3c48e17133e42717d8ffc6fb2216d706b3abeff5ff',
             ((8951429, (0.429, 2.511, -78.139), 0.0),)),
+    70070: ('AktKmh109_04534', 1056, 'm5d4', 'QST_AktKmh104', 'msq-packs',
+            '6ba8a3635d4970b96308cf16f0694146b20b592ec08f4ad004e31035f0d63642',
+            ((9159691, (110.247, -350.0, -72.528), 3.07393959),)),
     70207: ('AktKmj102_04671', 958, 'm5f2', 'QST_AktKmj102', 'msq-packs',
             'f18889ae852e67332706f0e13dc3496832f79116e38a619071744030da2c3c74',
             ((9723265, (530.543, -36.65, -183.367), 2.55253337),
@@ -73,6 +87,9 @@ _MARKERS = {
     70432: ('KinGmb117_04896', 1185, 'y6t1', 'QST_KinGmb117', 'packs',
             'ef28ac06c884e58189a6d3a1e2f245ece0594fe2ff22349fb16f7c9149789a34',
             ((10306272, (-200.654, -14.999, 302.36), -0.00084934),)),
+    70453: ('KinGmd106_04917', 1190, 'x6f1', 'QST_KinGmd106', 'packs',
+            'ff0818839e2d52ae532d529a1b4cb321ba36b6f7e7567f556683686114963be6',
+            ((10439793, (-362.382, 20.162, -90.346), 2.16598625),)),
     70454: ('KinGmd107_04918', 1190, 'x6f1', 'QST_KinGmd107', 'packs',
             'ff0818839e2d52ae532d529a1b4cb321ba36b6f7e7567f556683686114963be6',
             ((10501579, (287.808, -16.837, -538.715), 0.61882152),)),
@@ -112,6 +129,7 @@ _FIRST = {
 
 # Next quest, native name, issuer, layout and Level sheet location.
 _NEXT = {
+    68501: (68502, "StmBdb105_02966", 1024125, 7074672, [775.62, 70.0, 639.454]),
     68860: (68861, "LucKmc104_03325", 1029194, 7926658, [-37.194, -18.92, 336.645]),
     70407: (70408, "KinGma113_04872", 1046552, 10265412, [374.502, -156.359, -389.212]),
     70469: (70470, "KinGme103_04934", 1048062, 10413051, [-136.407, 0.323, -44.216]),
@@ -128,6 +146,17 @@ def _digest(calls):
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
+def _facing(points, target):
+    # 68501: both positions are within 6 m of the first actor. Their facing
+    # directions disambiguate them. This check never changes talk range.
+    matches = []
+    for i, (_, p, yaw) in enumerate(points):
+        bearing = math.atan2(target[0] - p[0], target[2] - p[2])
+        if math.dist(p, target) <= 8 and math.cos(yaw - bearing) >= math.cos(math.radians(7)):
+            matches.append(i)
+    return matches
+
+
 def _next_issuer(ctx, zone, points):
     following, native, actor, instance, position = _NEXT[ctx["id"]]
     filename = f"{following}.json"
@@ -142,8 +171,10 @@ def _next_issuer(ctx, zone, points):
              and story["issuer"]["id"] == place["object"] == issuer["enpcBaseId"] == actor
              and place["levelId"] == issuer["levelRow"] == instance
              and place["territoryId"] == issuer["territoryId"] == zone
-             and place["position"] == issuer["position"] == position
-             and [i for i, (_, p, _) in enumerate(points) if math.dist(position, p) <= 6] == [1])
+             and place["position"] == issuer["position"] == position)
+    matches = (_facing(points, position) if ctx["id"] == 68501 else
+               [i for i, (_, p, _) in enumerate(points) if math.dist(position, p) <= 6])
+    _require(matches == [1])
 
 
 def _pair(ctx, zone, points, target, marker, closing):
@@ -203,6 +234,7 @@ _OTHER_MAPS = {
 _SHARED = {
     67169: ("QST_WARP_01", 3, 1011223, 5820725),
     67769: ("QST_WARP_01", 1, 1011223, 5820725),
+    70070: ("QST_AktKmh104", 2, 1039632, 9160642),
     70214: ("QST_AktKmi109", 1, 1039649, 9228722),
 }
 
@@ -214,12 +246,181 @@ def _shared_entrance(ctx, zone, layer, position):
     step = ctx["definition"]["steps"][seq]
     actor, instance, territory, pos = _target(ctx, step, "npc")
     _require(layer == expected and step["seq"] == seq and step["type"] == "talk"
-             and (actor, instance, territory) == (npc, layout, zone) and math.dist(pos, position) <= 6)
+             and (actor, instance, territory) == (npc, layout, zone))
+    if ctx["id"] == 70070:
+        # 1050 and 1056 share this background. Only the indoor 1056 row
+        # follows the conversation in 957. The player walks to the next NPC.
+        depart = ctx["definition"]["steps"][1]
+        _require(depart["seq"] == 1 and depart["type"] == "talk"
+                 and _target(ctx, depart, "npc")[:3] == (1039627, 9160609, 957)
+                 and pos == [106.622, -350.0, -78.543])
+    else:
+        _require(math.dist(pos, position) <= 6)
+
+
+# A map is pinned once even when several quests reuse its gates. Full marker
+# data is local-only. review_pops(ctx) reconstructs the pins from the conversion.
+_PORT_MAPS = {
+    129: ("s1t2", "bg/ffxiv/sea_s1/twn/s1t2", "town", "served-index",
+          "5aa76e4a15fb87a784823010a12e681c801db73a94312791382cf2f44100b54b"),
+    198: ("s1e4", "bg/ffxiv/sea_s1/evt/s1e4", "indoor", "served-index",
+          "36c26106888b6d2bf27406353a56ef04b4466f5ace41b0d79690c73abb2aa3bb"),
+    351: ("l1e1", "bg/ffxiv/lak_l1/evt/l1e1", "indoor", "served-index",
+          "dac79cb835c3a7b7324a117809ddc253797bced662790efccaa04e3d03334a10"),
+    962: ("k5t1", "bg/ex4/03_kld_k5/twn/k5t1", "town", "packs",
+          "5e77c5dbd06480531375dc3c48e17133e42717d8ffc6fb2216d706b3abeff5ff"),
+}
+
+# Native ID, objective, arrival territory, journal Level, hint, radius, all
+# quest PopRanges in sheet order. The hint and the landing are distinct.
+_PORTS = {
+    67135: ("HeaVna201_01599", 1, 198, 5866511, [-0.361, 1.604, -2.037], 3,
+            ((198, 5866506, "QST_HeaVna201", (0.048, 1.604, 1.957), -3.11964179),)),
+    69917: ("AktKmb102_04381", 2, 198, 9033359, [-1.171, 1.008, 4.684], 3,
+            ((198, 4081378, "QST_ENPC_001", (0.011, 1.0, 5.42), -3.10136177),
+             (129, 8538503, "QST_LucKmj109", (9.402, 21.0, -11.032), -0.67688322))),
+    69893: ("AktKma101_04357", 2, 962, 8927140, [49.728, -16.247, 146.213], 1,
+            ((351, 8928839, "QST_AktKma101", (0.039, 0.0, 2.916), 0.00056495),
+             (962, 8927135, "QST_AktKma101", (51.416, -16.247, 146.285), -1.52259516))),
+}
+
+
+def _terrain(root, zone):
+    """Return one playable map, excluding duty-only siblings of the same background."""
+    _require(type(zone) is int and zone > 0)
+    index = batch.read(root, "data/territories/served-index.json")
+    _require(index["schema"] == 1)
+    candidates = []
+    for bg, city in index["territories"].items():
+        if city["territoryId"] != zone or city["served"] not in ("town", "indoor", "field"):
+            continue
+        _require(city["collision"] is city["markers"] is True and zone in city["siblings"]
+                 and city["siblingUses"][str(zone)] == city["intendedUse"])
+        candidates.append((bg, "bg/" + city["bgPath"], city["served"], "served-index", None, "existing"))
+    for table in ("packs", "msq-packs"):
+        doc = batch.read(root, Path("work/codex/integration/terrain-runtime") / (table + ".json"))
+        for p in doc["packs"]:
+            if p["territoryId"] == zone and p["kind"] in ("town", "indoor", "field"):
+                candidates.append((p["bgName"], p["bgPath"], p["kind"], table, p["markerSha256"],
+                                   p.get("cache", "expansion")))
+    result, = candidates
+    bg, path, _, _, _, cache = result
+    _require(cache in ("existing", "expansion") and bg.isascii() and bg.isalnum() and path.endswith("/" + bg))
+    return result
+
+
+def _pop_rows(ctx):
+    definition, story, raw = ctx["definition"], ctx["story"], ctx["raw"]
+    _require(type(ctx["id"]) is int and ctx["id"] == story["id"] == raw["questId"] == definition["questId"]
+             and story["nativeId"] == raw["nativeId"] == definition["nativeId"])
+    rows = definition.get("zone", definition)["popRanges"]
+    sheet = story["content"]["popRanges"]
+    _require(len(rows) == len(sheet) > 0)
+    seen = {}
+    for i, (row, record) in enumerate(zip(rows, sheet)):
+        level = record["levelRow"]
+        key, pop = f"POPRANGE{i}", record["id"]
+        _require(type(pop) is int and pop > 0 and pop not in seen.values()
+                 and row.get("instruction", row.get("define")) == record["instruction"] == key
+                 and raw["defines"][key] == dict(define=key, value=pop)
+                 and row["levelRow"] == level["levelId"] == pop and level["object"] == 0
+                 and row.get("levelType", 40) == level["levelType"] == 40
+                 and row["territoryId"] == level["territoryId"] and type(row["territoryId"]) is int
+                 and row["position"] == level["position"] and len(row["position"]) == 3
+                 and all(type(v) in (int, float) and math.isfinite(v) for v in row["position"] + level["position"]))
+        seen[key] = pop
+    params = [(p["instruction"], p["value"]) for p in story["questParams"] if p["instruction"].startswith("POPRANGE")]
+    _require(len(params) == len(seen) and dict(params) == seen
+             and {k for k in raw["defines"] if k.startswith("POPRANGE")} == seen.keys())
+    return [r["levelRow"] for r in sheet]
+
+
+def review_pops(ctx, pop=None):
+    """Inspect known Level IDs without enabling a move. Pass batch.context(ROOT, q).
+
+    Return the original marker and Level, plus map and point pins suitable for
+    review. Read at most one local marker file per requested map, never glob.
+    """
+    root = ctx["root"]
+    _require(root == batch.ROOT and (pop is None or type(pop) is int and pop > 0))
+    result, maps = {}, {}
+    for level in _pop_rows(ctx):
+        row, zone = level["levelId"], level["territoryId"]
+        if pop is not None and row != pop:
+            continue
+        if zone not in maps:
+            bg, path, kind, table, sha, cache = _terrain(root, zone)
+            folder = "state/conversion-cache/territories" if cache == "existing" else "work/codex/cache/territories"
+            filename = root / folder / bg / "scene/markers.json"
+            _require(filename.resolve(strict=True) == filename and 0 < filename.stat().st_size <= 32 << 20)
+            data = filename.read_bytes()
+            checksum = hashlib.sha256(data).hexdigest()
+            _require(table == "served-index" or checksum == sha)
+            doc = json.loads(data)
+            _require(doc["bg"] == path and zone in doc["territoryTypes"])
+            maps[zone] = ((bg, path, kind, table, checksum), doc["markers"]["popRanges"])
+        terrain, markers = maps[zone]
+        point, = (v for v in markers if v["InstanceId"] == row)
+        matrix, position = point["matrix"], level["position"]
+        _require(point["type"] == "PopRange" and point["layerFile"] == "planevent" and point["layer"]
+                 and point["effectiveTemporary"] is False and point["effectiveFestivalId"] == 0
+                 and len(matrix) == 16 and all(type(v) in (int, float) and math.isfinite(v) for v in matrix)
+                 and math.dist(matrix[12:15], position) < .001 and math.dist(point["position"], position) < .001
+                 and math.hypot(matrix[8], matrix[10]) > 0)
+        yaw = round(math.atan2(matrix[8], matrix[10]), 8)
+        result[row] = dict(level=dict(level, position=list(position)), marker=point, terrain=terrain,
+                           pin=(zone, row, point["layer"], tuple(position), yaw))
+    _require(result)
+    return result
+
+
+def _port(ctx, zone, marker, closing):
+    q, d, story, raw = ctx["id"], ctx["definition"], ctx["story"], ctx["raw"]
+    native, seq, dest, hint, center, radius, pins = _PORTS[q]
+    _require(type(zone) is int and zone == (129 if closing else dest)
+             and (not closing or q == 69917) and story["nativeId"] == ctx["dispatch"]["nativeId"] == native
+             and ctx["dispatch"]["questId"] == q)
+    for level, (tid, pop, _, pos, _) in zip(_pop_rows(ctx), pins, strict=True):
+        _require((level["territoryId"], level["levelId"], level["position"]) == (tid, pop, list(pos)))
+        bg, path, kind, table, sha, _ = _terrain(ctx["root"], tid)
+        pin = _PORT_MAPS[tid]
+        _require((bg, path, kind, table) == pin[:4] and (table == "served-index" or sha == pin[4]))
+    param, = story["content"]["territoryParams"]
+    _require([k for k in raw["defines"] if k.startswith("TERRITORYTYPE")] == ["TERRITORYTYPE0"]
+             and [v["instruction"] for v in story["questParams"] if v["instruction"].startswith("TERRITORYTYPE")]
+             == ["TERRITORYTYPE0"] and d["zone"]["territoryParams"] == [param] and param["territoryId"] == dest
+             and param["instruction"] == "TERRITORYTYPE0" and param["bg"].split("/")[-1] == _PORT_MAPS[dest][0]
+             and [v["value"] for v in story["questParams"] if v["instruction"] == "TERRITORYTYPE0"] == [dest]
+             and raw["defines"]["TERRITORYTYPE0"] == dict(define="TERRITORYTYPE0", value=dest))
+    step = d["steps"][seq]
+    todo, = (v for v in story["objectives"]["todos"] if v["completesSeq"] == seq)
+    area, = step["areaRows"]
+    detail, = (v for v in todo["levelDetails"] if v["levelType"] == 51)
+    gate, = step["targetEnpc"]
+    actor, layout, position = ((1038570, 8927037, [-374.682, 7.98, 45.829]) if q == 69893
+                               else (1001029, 4054953, [9.193, 20.981, -15.184]))
+    place, = (p for a in story["scriptActors"] if a["id"] == actor for p in a["placementCandidates"])
+    _require(step["seq"] == seq and step["type"] == "unknown" and step["kinds"] == ["talk", "zone-arrival"]
+             and gate["enpcBaseId"] == place["object"] == actor and place["levelType"] == 8
+             and gate["levelRow"] == place["levelId"] == layout and gate["territoryId"] == place["territoryId"] == 129
+             and gate["position"] == place["position"] == position and todo["qty"] == 1
+             and todo["index"] == area["todoIndex"] == gate["todoIndex"]
+             and todo["levels"] == ([hint, layout] if q == 69893 else [hint])
+             and (closing or marker == detail) and area["levelType"] == 51 and detail["object"] == 0
+             and area["levelRow"] == detail["levelId"] == hint and area["territoryId"] == detail["territoryId"] == dest
+             and area["position"] == detail["position"] == center and area["radius"] == detail["radius"] == radius)
+    # Each trip has an explicit destination. Neither proximity nor a caller
+    # requesting a different map can select a return or an unrelated point.
+    (_, pop, _, coords, yaw), = (p for p in pins if p[0] == zone)
+    _require(math.dist(coords, position if closing else center) <= 6)
+    return dict(territory=zone, pop=pop, position=list(coords), yaw=yaw)
 
 
 def _landing(ctx, zone, *, target=None, marker=None, closing=False):
     try:
         q, raw, story, definition = ctx["id"], ctx["raw"], ctx["story"], ctx["definition"]
+        if q in _PORTS:
+            return _port(ctx, zone, marker, closing)
         native, dest, bg, layer, manifest, checksum, points = _MARKERS[q]
         _require(type(q) is int and type(zone) is int and zone == dest
                  and q == story["id"] == raw["questId"] == definition["questId"]
@@ -244,6 +445,8 @@ def _landing(ctx, zone, *, target=None, marker=None, closing=False):
                      if v["territoryId"] == zone)
             _require(pack["bgName"] == bg and pack["markerSha256"] == checksum
                      and pack["kind"] in ("field", "town", "indoor"))
+            if q == 70070:
+                _require(pack["kind"] == "indoor" and pack["pops"].count(9159691) == 1)
         if q == 67169:
             # This HW revision stores Level rows directly on the definition.
             # Do not generalize the fallback to other schemas.
@@ -266,7 +469,7 @@ def _landing(ctx, zone, *, target=None, marker=None, closing=False):
         refs = {f"POPRANGE{i}": row for i, (_, (row, _, _)) in enumerate(locations)}
         territories = source["territoryParams"]
         _require(territories == story["content"]["territoryParams"])
-        if q in (68008, 68717, 68860, 69904, 70401, 70407, 70469):
+        if q in (68008, 68608, 68717, 68860, 69904, 70070, 70401, 70407, 70469):
             refs["TERRITORYTYPE0"] = zone
             territory, = territories
             _require(territory["instruction"] == "TERRITORYTYPE0" and territory["territoryId"] == zone
@@ -301,6 +504,28 @@ def _landing(ctx, zone, *, target=None, marker=None, closing=False):
                      and _target(ctx, arrive, "npc") == (1029839, 7929717, zone, target)
                      and target == [5.738, -5.105, -106.1]
                      and [i for i, (tid, _) in enumerate(locations) if tid == zone] == [0])
+        elif q == 68501:
+            from msq_steps import _target
+            _, depart, arrive, report = definition["steps"]
+            _require([depart["seq"], arrive["seq"], report["seq"]] == [1, 2, 255]
+                     and _target(ctx, depart, "npc")[:3] == (1024105, 7074635, zone)
+                     and _target(ctx, report, "npc")[:3] == (1024112, 7074646, zone))
+            actor, layout, territory, pos = _target(ctx, arrive, "npc")
+            _require((actor, layout, territory) == (1024107, 7074640, zone)
+                     and pos == [788.418, 69.993, 637.385] and (closing or target == pos)
+                     and _facing(points, pos) == [0])
+            _next_issuer(ctx, zone, points)
+        elif q == 68608:
+            # The other marker is the shared entrance 7226900, also used in
+            # 68717. Both following contacts use the same room actor.
+            from msq_steps import _target
+            _, depart, arrive, report = definition["steps"]
+            _require([depart["seq"], arrive["seq"], report["seq"]] == [1, 2, 255]
+                     and _target(ctx, depart, "npc")[:3] == (1025104, 7235782, 614)
+                     and _target(ctx, arrive, "npc") == _target(ctx, report, "npc")
+                     == (1024999, 7227008, zone, target) and target == [0.218, 0.0, -3.096]
+                     and [i for i, (pop, _, _) in enumerate(points) if pop != 7226900] == [0]
+                     and math.dist(points[0][1], target) < math.dist(points[1][1], target))
         elif q == 68717:
             # POPRANGE0 is the shared QST_WARP room entrance. Only the
             # quest-layer POPRANGE1 falls within talk range of the report.
@@ -337,7 +562,7 @@ def landing(ctx, zone, *, target=None, marker=None):
 
 
 def exit_landing(ctx, zone):
-    """Get a distinct closing destination corroborated by the next quest issuer."""
+    """Get the reviewed return point or closing destination by the next issuer."""
     return _landing(ctx, zone, closing=True)
 
 

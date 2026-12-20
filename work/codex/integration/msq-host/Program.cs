@@ -125,11 +125,15 @@ internal static partial class Probe
         foreach(var (ev,q) in all.Zip(rows.Select(Visits)))
         {
             if(ev.Fault!=null) continue;
+            var actions=q.Steps.SelectMany(s=>s.Departure==null
+                ? new[]{(s.Seq,s.Op)} : new[]{(s.Seq,Op:"depart"),(s.Seq,s.Op)}).ToArray();
+            var done=ev.Progress.Count;
             Require(ev.Registered && (ev.Paid==(ev.Blocker==null)) && ev.ClaimReplayRejected==ev.Paid &&
                 ev.Accepted==ev.Progress.Any() && (!ev.Accepted || (ev.CharacterReady &&
                 ev.Refusals.Any(t=>t.Test=="outside-range") && ev.Refusals.Any(t=>t.Test=="missing-prerequisite"))) &&
-                !ev.Seeded.Contains(ev.Id) && ev.Progress.Select(p=>p.Seq).SequenceEqual(q.Steps.Take(ev.Progress.Count).Select(s=>s.Seq)) &&
-                (ev.Paid ? ev.Progress.Count==q.Steps.Length : ev.StoppedAt==q.Steps[ev.Progress.Count].Seq),
+                !ev.Seeded.Contains(ev.Id) && ev.Progress.Select(p=>(p.Seq,p.Op)).SequenceEqual(actions.Take(done)) &&
+                ev.Progress.All(p=>p.Op!="depart" || p.Next==p.Seq) &&
+                (ev.Paid ? done==actions.Length : done<actions.Length && ev.StoppedAt==actions[done].Seq),
                 "inconsistent outcome "+ev.Id);
         }
         CheckModules(stage);

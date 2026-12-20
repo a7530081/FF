@@ -163,10 +163,84 @@ class BranchDialogue(unittest.TestCase):
         self.assertIsNone(branch.bind_report_intro(c, before))
         self.assertTrue(batch.compile_row(c, batch.providers())["steps"][1]["block"])
 
+    def test_search_contact_acknowledges_both_films_before_travel(self):
+        c = batch.context(batch.ROOT, 69902)
+        stages = batch.compile_row(c, batch.providers())["steps"]
+        self.assertFalse(any(s["block"] for s in stages))
+        self.assertEqual([s["sites"][0]["scenes"] for s in stages], [[0, 1], [4], [7], [8]])
+        site, = stages[2]["sites"]
+        self.assertEqual((site["actor"], site["instance"], site["territory"], site["clips"]),
+                         (1038744, 8912071, 956, [7]))
+        self.assertEqual((site["move"]["territory"], site["move"]["pop"]), (962, 8912364))
+        self.assertEqual(stages[-1]["sites"][0]["instance"], 8912334)
+        self.assertEqual(batch.unbound_content(c, stages), "")
+
+    def test_search_hint_and_a_partial_film_are_not_contacts(self):
+        c = context(69902)
+        step = c["definition"]["steps"][2]
+        site = branch.resolve(c, step, 255, "special-objective")["sites"][0]
+        self.assertNotEqual(site["position"], step["areaRows"][0]["position"])
+        self.assertIsNone(branch.resolve(c, step, 3, "special-objective"))
+        for data, key in ((step["targetEnpc"][0], "levelRow"), (step["areaRows"][0], "levelRow"),
+                          (c["definition"]["zone"]["popRanges"][0], "levelRow"),
+                          (c["story"]["cutscenes"][1], "cutsceneId")):
+            data[key] += 1
+            self.assertIsNone(branch.resolve(c, step, 255, "special-objective"))
+            data[key] -= 1
+        calls = handler(c, 7)["steps"]
+        calls.pop(3)
+        self.assertIsNone(branch.resolve(c, step, 255, "special-objective"))
+
+    def test_initial_boat_and_two_reentries_keep_the_objectives(self):
+        c = batch.context(batch.ROOT, 70070)
+        stages = batch.compile_row(c, batch.providers())["steps"]
+        self.assertFalse(any(s["block"] for s in stages))
+        self.assertEqual([s["sites"][0]["scenes"] for s in stages], [[0, 1], [5], [10], [16]])
+        boat, = stages[1]["sites"]
+        self.assertEqual((boat["instance"], boat["prompt"], boat["clips"], boat["fade"]),
+                         (9160609, "normal", [], True))
+        self.assertEqual((boat["move"]["territory"], boat["move"]["pop"]), (1056, 9159691))
+        for stage, n, target in zip(stages[2:], (14, 21), (9160642, 9162891), strict=True):
+            site, = stage["sites"]
+            self.assertEqual(site["instance"], target)
+            self.assertEqual(site["clips"], site["scenes"])
+            contact = stage["departure"]
+            self.assertEqual(contact, dict({k: v for k, v in boat.items() if k != "prompt"}, scenes=[n]))
+        self.assertEqual(stages[-1]["op"], "complete")
+        self.assertEqual(batch.unbound_content(c, stages), "")
+
+    def test_boat_requires_cancel_bound_companions_and_a_noncredit_return(self):
+        c = context(70070)
+        sites, middle, _ = batch.providers()
+        base = [sites.make_offer(c), *middle.make_steps(c), sites.make_report(c)]
+        steps = c["definition"]["steps"]
+        stages = middle.recover_single(c, base)
+        before = deepcopy(stages)
+        self.assertIsNotNone(branch.bind_return(c, stages))
+        self.assertEqual(stages, before)
+        self.assertIsNone(branch.bind_return(c, stages[:-1]))
+        helper, = (i for i in steps[2]["interactions"] if i["headScene"] == 14)
+        helper["completesStep"] = True
+        self.assertIsNone(branch.bind_return(c, stages))
+        helper["completesStep"] = False
+        for scene in (14, 21):
+            calls = handler(c, scene)["steps"]
+            saved = calls[-2]["args"]
+            calls[-2]["args"] = []
+            self.assertIsNone(branch.bind_return(c, stages))
+            calls[-2]["args"] = saved
+        companion, = (a for a in c["story"]["scriptActors"] if a["id"] == 1039628)
+        point, = companion["placementCandidates"]
+        point["levelId"] += 1
+        self.assertIsNone(branch.resolve(c, steps[1], 2, "scene-choice"))
+        point["levelId"] -= 1
+        cancel, = (v for v in handler(c, 5)["steps"] if v["method"] == "CancelEventScene")
+        cancel["condition"] = "ret#34 == true"
+        self.assertIsNone(branch.resolve(c, steps[1], 2, "scene-choice"))
+
     def test_cancel_travel_and_unresolved_films_stay_closed(self):
         for q, seq, reason in ((65963, 1, "scene-choice"), (68817, 5, "scene-choice"),
-                               (69911, 2, "scene-choice"), (70070, 1, "scene-choice"),
-                               (67895, 3, "scene-action")):
+                               (69911, 2, "scene-choice"), (67895, 3, "scene-action")):
             with self.subTest(q=q):
                 c = context(q)
                 steps = c["definition"]["steps"]

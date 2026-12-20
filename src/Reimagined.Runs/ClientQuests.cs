@@ -83,6 +83,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public bool IsTrial { get; init; }
     internal bool CompiledRoute { get; init; }
     internal bool BatchRoute { get; init; }
+    internal int BatchItemFrom { get; init; }
     internal bool HwJobRoute { get; init; }
     // The legacy replay is separate from the opt-in field route and its duty registration.
     internal bool OfflineLeviathan { get; init; }

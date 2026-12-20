@@ -2,10 +2,17 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from msq_batch import ROOT, compile_row, context, providers
 from msq_wait_evidence import resolve
+
+PROMPTS = {
+    69944: (987, 2012188, 8951430, [23, 24, 25]),
+    69955: (819, 2012123, 8960031, [8, 9]),
+    69986: (962, 2012347, 8958982, [28, 30, 31]),
+}
 
 
 def source(q):
@@ -40,10 +47,61 @@ class TimedWaitEvidence(unittest.TestCase):
                 self.assertIsNone(resolve(ctx, step, nxt, "qualification"))
                 self.assertIsNone(resolve(ctx, step, 99, "wait-at-location"))
 
-    def test_unverified_area_branch_movement_or_clip(self):
-        for q in (67887, 69944, 69955, 69986):
+    def test_timed_prompt_requires_all_scenes(self):
+        for q, (zone, actor, instance, order) in PROMPTS.items():
             with self.subTest(quest=q):
-                self.assertIsNone(resolve(*source(q), "wait-at-location"))
+                ctx, step, following = source(q)
+                stage = resolve(ctx, step, following, "wait-at-location")
+                self.assertEqual((stage["seq"], stage["op"], stage["block"]), (step["seq"], "wait", ""))
+                site, = stage["sites"]
+                self.assertEqual((site["actor"], site["instance"], site["territory"], site["scenes"],
+                                  site["eventAction"], site["prompt"], site["fade"], site["clips"]),
+                                 (actor, instance, zone, order, 12, "normal", True, [25] if q == 69944 else []))
+                if q == 69944:
+                    self.assertEqual(site["move"], dict(territory=962, pop=8951429,
+                                     position=[0.429, 2.511, -78.139], yaw=0.0))
+                else:
+                    self.assertNotIn("move", site)
+                row = compile_row(ctx, providers())
+                self.assertFalse(any(s["block"] for s in row["steps"]))
+                self.assertEqual(row["steps"][-2], stage)
+                self.assertEqual(row["steps"][-1]["op"], "complete")
+
+    def test_prompt_cannot_skip_timer_or_cancel(self):
+        for q, (_, _, _, order) in PROMPTS.items():
+            ctx, step, following = source(q)
+            raw, dispatch = ctx["raw"], ctx["dispatch"]
+            calls = raw["scenes"][order[0]]["steps"]
+            cancel = next(v for v in calls if v["method"] == "CancelEventScene")
+            entry = next(v for v in dispatch["interactions"] if v["sequence"] == step["seq"])
+            for obj, key, bad in (
+                (cancel, "condition", "ret#0 == true"), (cancel, "method", "Wait"),
+                (calls[-1], "args", [1]), (raw["scenes"][order[-1]]["steps"][-1], "args", [1]),
+                (entry, "completesStep", True), (entry["actor"], "condition", [1, 0]),
+                (raw["hooks"]["IsAcceptEvent"], "steps", []), (dispatch, "unusedScenes", []),
+                (step["interactions"][0], "scenes", [order[0], order[-1]]),
+                (raw["defines"]["EVENTACTION0"], "value", 11),
+                (step["targetEobj"][0]["levelRows"][0], "levelRow", 1),
+            ):
+                with self.subTest(quest=q, field=key), patch.dict(obj, {key: bad}):
+                    self.assertIsNone(resolve(ctx, step, following, "wait-at-location"))
+
+    def test_wait_movement_and_clip_are_not_interchangeable(self):
+        ctx, step, following = source(69944)
+        ctx["story"]["content"]["popRanges"][0]["id"] += 1
+        self.assertIsNone(resolve(ctx, step, following, "wait-at-location"))
+        ctx, step, following = source(69944)
+        ctx["definition"]["cutscenes"][0]["cutsceneId"] += 1
+        self.assertIsNone(resolve(ctx, step, following, "wait-at-location"))
+        ctx, step, following = source(69986)
+        ctx["raw"]["defines"]["LOC_MARKER_00"]["value"] += 1
+        self.assertIsNone(resolve(ctx, step, following, "wait-at-location"))
+        ctx, step, following = source(69986)
+        ctx["raw"]["scenes"][29]["steps"] = ctx["raw"]["scenes"][28]["steps"]
+        self.assertIsNone(resolve(ctx, step, following, "wait-at-location"))
+
+    def test_unresolved_multiple_landings(self):
+        self.assertIsNone(resolve(*source(67887), "wait-at-location"))
 
     def test_transfer_does_not_consume_the_arrival_or_its_movie(self):
         ctx, step, nxt = source(69904)

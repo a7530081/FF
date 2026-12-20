@@ -26,7 +26,8 @@ def plans_for_test():
 
 def stage_entry(plans, q, seq):
     entry = dict(quest=q, seq=seq, slot=1, vars=[0]*6)
-    if plans.msq_runtime.stages[q, seq]['op'] == 'deliver':
+    stage = plans.msq_runtime.stages[q, seq]
+    if stage.get('batchItem') or any('eventItem' in v for v in stage['sites']):
         entry.update(counters={'UI8BH': 1}, vars=[0, 16, 0, 0, 0, 0])
     return entry
 
@@ -137,11 +138,11 @@ class MsqBatchTests(unittest.TestCase):
             self.assertFalse(started.rules)
         for i, scene in enumerate(site['scenes']):
             args = answers[i] if answers else reply_args(op, i)
-            if not answers and i == 0:
-                if 'rewardScene' in site:
-                    args = [0, 0]
-                elif site.get('prompt') == 'flag':
+            if not answers:
+                if i == 0 and ('eventItem' in site or site.get('prompt') == 'flag' or op == 'depart'):
                     args = [1, 0, 0]
+                elif 'rewardScene' in site and scene != site['rewardScene']:
+                    args = [0, 0]
             result = flow.on_scene_return(q, scene, 0, args)
             if i + 1 < len(site['scenes']):
                 self.assertEqual([p[0] for p in result.packets], ['EventPlay'], (q, result.notes))
@@ -194,7 +195,7 @@ class MsqBatchTests(unittest.TestCase):
                 self.assertFalse(rt._same_actor(table, n, site))
 
     def test_pinned_placements_and_actions(self):
-        self.assertEqual(self._replay(), Counter(accept=723, talk=1001, interact=55, complete=592, wait=11, arrival=17, deliver=7))
+        self.assertEqual(self._replay(), Counter(accept=723, talk=1003, interact=57, complete=600, wait=14, arrival=20, deliver=7))
 
     def test_gate_scene_paths(self):
         ids = {67155, 67169, 67769, 67882, 67886, 68054, 68062, 68504, 68606, 68685, 68717,
@@ -237,10 +238,67 @@ class MsqBatchTests(unittest.TestCase):
                     self.assertNotIn(q, f.mirror.completed)
                     self.assertEqual(f.mirror.active[q]['seq'], 255)
 
+    def test_report_and_return_paths(self):
+        ids = {67135, 67171, 68174, 68491, 68501, 68608, 68833, 68855,
+               69893, 69902, 69917, 69944, 69955, 69986, 70070, 70453}
+        self.assertEqual(self._replay(only=ids),
+                         Counter(accept=16, talk=27, interact=3, wait=3, arrival=3, complete=16))
+
+    def test_trade_cancel_stale_journal_and_reward(self):
+        for q in (68174, 68491, 68833, 68855):
+            for status, confirm, reward in ((1, [1], [1, 0]), (0, [], [1, 0]), (0, [0], [1, 0]),
+                                            (0, [1], [0, 0]), (0, [1], [])):
+                with self.subTest(q=q, status=status, confirm=confirm, reward=reward):
+                    f, site = self.start(q, 255)
+                    trade, final = site['scenes']
+                    self.assertEqual(f.mirror.active[q]['batchHeld'], 1)
+                    self.assertFalse(click(f, q, site).rules)
+                    self.assertFalse(f.on_scene_return(q, trade, status, confirm+[1, 0]).rules)
+                    self.assertFalse(f.on_scene_return(q, final, 0, reward+[1, 0]).rules)
+                    self.assertNotIn(q, f.mirror.completed)
+                    self.assertEqual(f.mirror.active[q]['batchHeld'], 1)
+            f, site = self.start(q, 255)
+            request = self.play(f, q, site, 'complete')
+            invalid = answered(f, request)
+            invalid['tradeDone'] = True
+            self.assertTrue(f.on_rules(invalid).ignored_reply)
+            self.assertNotIn(q, f.mirror.completed)
+        for seq in (5, 6, 7, 255):
+            f, site = self.start(68833, seq)
+            entry = f.mirror.active[68833]
+            self.assertEqual(entry.get('batchHeld', 0), int(seq >= 6))
+            entry['batchHeld'] = int(seq < 6)
+            self.assertFalse(click(f, 68833, site).rules)
+            self.assertNotIn(68833, f.open)
+
+    def test_guide_cannot_advance_or_pay(self):
+        from test_msq_passage import echo
+        for q, seq in ((70070, 2), (70070, 255), (67135, 1), (69893, 2), (69917, 2)):
+            with self.subTest(q=q, seq=seq):
+                stage = self.batch.stages[q, seq]
+                guide = stage['departure']
+                f = stage_flow(self.plans, placement(guide['territory']), q, seq)
+                f.attune_position = tuple(guide['position'])
+                self.assertIn(f.table.by_instance[guide['instance']], f.table.visible(f.mirror, f.plans))
+                self.assertIsNone(self.batch.arrival(f))
+                req = self.play(f, q, guide, 'depart')
+                self.assertEqual(req['op'], 'depart')
+                self.assertNotIn('choice', req)
+                result = f.on_rules(echo(f, req))
+                self.assertFalse(result.ignored_reply)
+                self.assertEqual(f.mirror.active[q]['seq'], seq)
+                self.assertNotIn(q, f.mirror.completed)
+                self.assertFalse(click(f, q, guide).rules)
+                self.assertFalse(f.open)
+
     def test_bad_gate_declarations(self):
         samples = [(68606, 255, [dict(rewardScene=10), dict(rewardScene=True), dict(clips=[10])]),
                    (68717, 1, [dict(prompt=True), dict(clips=[]), dict(scenes=[14, 18])]),
-                   (68062, 1, [dict(fade=False), dict(clips=[6])])]
+                   (68062, 1, [dict(fade=False), dict(clips=[6])]),
+                   (68833, 255, [dict(eventItem=1), dict(heldFrom=0), dict(prompt='normal')]),
+                   (69917, 2, [dict(fade=False), dict(clips=[9])]),
+                   (69944, 4, [dict(prompt='flag'), dict(eventAction=11), dict(clips=[24])]),
+                   (70070, 1, [dict(prompt='flag'), dict(fade=False)])]
         for q, seq, changes in samples:
             stage = self.batch.stages[q, seq]
             for bad in changes:
@@ -288,7 +346,7 @@ class MsqBatchTests(unittest.TestCase):
         expected[site['kind']] = site['actor']
         if op == 'wait':
             expected.update(ctx=2, eventAction=site['eventAction'], waitNonce='a'*32)
-        if op == 'deliver':
+        if 'eventItem' in site:
             expected.update(eventItem=site['eventItem'], tradeResult=1)
         if op == 'complete':
             expected['choice'] = 0 if self.batch.routes[q]['rewards']['optional'] else -1

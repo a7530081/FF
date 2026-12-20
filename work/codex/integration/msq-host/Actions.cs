@@ -34,7 +34,7 @@ internal static partial class Probe
             };
             if(site.Kind is "eobj" or "arrival") m[site.Kind]=site.Actor;
             if(s.Op=="wait") m["eventAction"]=site.EventAction;
-            if(s.Op=="deliver")
+            if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
             {
                 m["eventItem"]=site.EventItem;
                 m["tradeResult"]=1;
@@ -64,6 +64,11 @@ internal static partial class Probe
             var request=Request(q,s);
             if(s.Op!="wait") return Send(request);
             var site=s.Sites.Single();
+            Require(site.Kind=="eobj" && site.EventAction is 11 or 12 or 13,"bad wait fixture");
+            if(site.Prompt!=null)
+                Require(site.Prompt=="normal" && site.EventAction==12 && site.Fade &&
+                    site.Scenes.Length is 2 or 3 && site.Scenes.SequenceEqual(site.Scenes.Distinct().Order()) &&
+                    (site.Clips.Length==0 || site.Clips.SequenceEqual(site.Scenes[^1..])),"bad wait confirmation");
             string Begin()
             {
                 var reply=Send(new JsonObject {["type"]="quest-op",["op"]="wait-begin",["questId"]=q.Id,
@@ -76,6 +81,18 @@ internal static partial class Probe
             if(ev!=null)
             {
                 Deny(q,s,ev,"missing-wait");
+                Deny(q,s,ev,"wrong-action",m=>m["eventAction"]=site.EventAction+1);
+                if(site.Prompt!=null)
+                {
+                    var cancelled=Begin();
+                    Deny(q,s,ev,"cancelled",m=>{m["waitNonce"]=cancelled; m["result"]=0;});
+                    Deny(q,s,ev,"spent-wait",m=>m["waitNonce"]=cancelled);
+                    var incomplete=Begin();
+                    Deny(q,s,ev,"short-prompt",m=>{
+                        m["waitNonce"]=incomplete;
+                        m["scenes"]=JsonSerializer.SerializeToNode(site.Scenes[1..]);
+                    });
+                }
                 var early=Begin();
                 Deny(q,s,ev,"early-wait",m=>m["waitNonce"]=early);
                 Deny(q,s,ev,"spent-wait",m=>m["waitNonce"]=early);
@@ -94,9 +111,13 @@ internal static partial class Probe
             var m=Request(q,s);
             alter?.Invoke(m);
             var before=Ledger(Read());
+            var zone=Zone;
+            var feet=Feet;
             var reply=Send(m);
             Require((bool?)reply["accepted"]==false && (bool?)reply["completeFlag"]!=true
                 && reply["reward"]==null && Ledger(Read())==before,"unsafe "+test);
+            Require(Zone==zone && Feet==feet &&
+                !lastFrames.Any(r=>(string?)r["type"] is "zone" or "warp"),"travel on refusal "+test);
             var reason=Reason(reply);
             var expected=test switch
             {
@@ -105,22 +126,22 @@ internal static partial class Probe
                 "missing-extra-66236" => "personal-chocobo-required",
                 "missing-extra-66031" => "crystal-tower-required",
                 "missing-role" => "role-quest-required",
-                "wrong-instance" or "wrong-listener" or "fake-object" => "batch-wrong-target",
+                "wrong-instance" or "wrong-listener" or "fake-object" or "wrong-action" => "batch-wrong-target",
                 "wrong-territory" => "batch-wrong-site",
                 "outside-range" => "batch-wrong-site",
                 "cancelled" => "batch-cancelled",
                 "missing-wait" or "spent-wait" or "replaced-wait" => "batch-wait-stale",
                 "early-wait" => "batch-wait-early",
-                "missing-clip" or "short-handover" => "batch-scene-incomplete",
+                "missing-clip" or "short-handover" or "short-prompt" => "batch-scene-incomplete",
                 "wrong-recipient" => "batch-wrong-target",
                 "missing-item" or "wrong-item" => "batch-wrong-item",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
                 "repeat-contact" => "already-credited",
-                "fabricated-count" or "client-landing" => "batch-invalid-frame",
+                "fabricated-count" or "client-landing" or "forged-holding" or "departure-choice" => "batch-invalid-frame",
                 "replayed-move" => "batch-wrong-site",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
-                "repeat-stage" or "repeat-claim" => "batch-stage-invalid",
+                "repeat-stage" or "repeat-claim" or "inactive-gate" => "batch-stage-invalid",
                 _=>throw new InvalidDataException("unknown negative fixture")
             };
             ev.Refusals.Add(new(test,s.Seq,reason,
@@ -147,16 +168,48 @@ internal static partial class Probe
             ev.Travel.Add(new(stage.Seq,stage.Op,site.Territory,Zone,target.Pop,kind,Math.Round(point.Y-expected[1],4)));
         }
 
+        // The indoor NPC and the final object can both be outside talk range.
+        // Follow the mover from the verified landing without staging a new position.
+        string? ApproachLanding(Site site)
+        {
+            if(Zone!=site.Territory || world.Map(Zone) is not {} map) return "wrong-landing";
+            var actor=Id;
+            var mover=map.Collision.Mover;
+            for(int i=0;i<12 && Vector3.DistanceSquared(Feet,site.Point)>36;i++)
+            {
+                var start=Feet;
+                var delta=site.Point-start;
+                delta.Y=0;
+                if(delta.LengthSquared()<.01f) return "approach-height";
+                var end=mover.Move(start,Vector3.Normalize(delta)*Math.Min(1.65f,delta.Length())).Position;
+                if(!mover.CanStandAt(end) || Vector3.DistanceSquared(start,end)<.01f) return "approach-blocked";
+                Act(new JsonObject {["type"]="pos",["x"]=(double)end.X,["y"]=(double)end.Y,
+                    ["z"]=(double)end.Z,["rot"]=0d});
+                if(actor!=Id || Zone!=site.Territory || !(Vector3.DistanceSquared(Feet,end)<.09f))
+                    return "approach-refused";
+                lastWalk+=Math.Round(Vector3.Distance(start,Feet),3);
+            }
+            return Vector3.DistanceSquared(Feet,site.Point)<=36 ? null : "position-unverified";
+        }
+
         string? FromContact(Row q,Stage step,Evidence ev)
         {
             // Never place the character into the destination to prove transport.
             var gate=step.Departure!;
+            var site=step.Sites.Single();
+            Require(step.Seq>0 && gate.Kind=="npc" && gate.Territory!=site.Territory &&
+                gate.Move?.Territory==site.Territory && gate.Scenes.Length==1 && gate.Clips.Length==0,
+                "invalid departure");
             var from=new Stage(step.Seq,"depart",[gate],"");
             if(Place(gate) is {} error) return error;
+            Deny(q,step,ev,"wrong-territory");
+            foreach(var other in q.Steps.Where(s=>s.Seq!=step.Seq && s.Departure?.Instance==gate.Instance))
+                Deny(q,new Stage(other.Seq,"depart",[other.Departure!],""),ev,"inactive-gate");
             Deny(q,from,ev,"cancelled",m=>m["result"]=0);
             Deny(q,from,ev,"wrong-instance",m=>m["instance"]=int.MaxValue);
             Deny(q,from,ev,"client-landing",m=>m["move"]=gate.Move!.Pop);
             Deny(q,from,ev,"missing-clip",m=>m["scene"]=gate.Scenes[0]-1);
+            if(step.Op=="complete") Deny(q,from,ev,"departure-choice",m=>m["choice"]=-1);
             var old=Ledger(Read());
             var here=Feet;
             var result=SendStage(q,from,ev);
@@ -168,11 +221,16 @@ internal static partial class Probe
             Require((int?)result["entry"]?["seq"]==step.Seq && result["reward"]==null &&
                 (bool?)result["completeFlag"]!=true && Ledger(Read())==old,"premature departure credit");
             VerifyLanding(from,ev);
+            Require(Zone==site.Territory && Ledger(Read())==old &&
+                runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id).Seq==step.Seq,
+                "departure altered journal after arrival");
             ev.Progress.Add(new(step.Seq,"depart",gate.Territory,gate.Instance,step.Seq,
                 Math.Round(Vector3.Distance(gate.Point,here),3),gate.Scenes,[here.X,here.Y,here.Z],lastWalk));
             Deny(q,from,ev,"replayed-move");
             lastWalk=0;
-            return null;
+            if(step.Op=="arrival") return null;
+            if(Vector3.DistanceSquared(Feet,site.Point)>36) Deny(q,step,ev,"outside-range");
+            return ApproachLanding(site);
         }
 
         long Lifetime(Career c)
@@ -255,6 +313,49 @@ internal static partial class Probe
                 "quest item changed physical inventory");
         }
 
+        static int CheckRoute(Row q)
+        {
+            if(q.Steps.Any(s=>s.Op=="blocked")) return 0;
+            var report=q.Steps[^1].Sites.Single();
+            if(q.Id is 68174 or 68491 or 68833 or 68855)
+            {
+                var (item,trade,held)=q.Id switch {
+                    68174 => (2002334,5,255),
+                    68491 => (2002393,10,255),
+                    68833 => (2002452,34,6),
+                    _ => (2002578,15,255)
+                };
+                Require(report.EventItem==item && report.HeldFrom==held && report.Scenes[0]==trade &&
+                    report.Clips.SequenceEqual(q.Id==68855 ? new[]{trade+1} : Array.Empty<int>()),
+                    "wrong report trade or acquisition");
+            }
+            if(report.EventItem>0)
+                Require(report.HeldFrom>0 && q.Steps.Any(s=>s.Seq==report.HeldFrom) &&
+                    q.Steps[^1].Op=="complete" && report.Scenes.Length==2 && report.RewardScene==report.Scenes[1] &&
+                    report.RewardScene==report.Scenes[0]+1 && report.Prompt==null && report.Move==null &&
+                    (report.Clips.Length==0 || report.Clips.SequenceEqual(new[]{report.RewardScene})),
+                    "bad report handover");
+            else Require(report.HeldFrom==0,"held item without handover");
+            if(q.Id==69917)
+                Require(q.Steps[2] is {Seq:2,Op:"arrival",Departure:{Territory:129,Scenes:[10],Move:{Territory:198,Pop:4081378}},
+                    Sites:[{Kind:"arrival",Territory:198,Scenes:[9],Clips:[],Fade:true,Move:{Territory:129,Pop:8538503}}]},
+                    "missing arrival round trip");
+            if(q.Id==70070)
+            {
+                Require(q.Steps is [{Seq:0,Op:"accept"},{Seq:1,Op:"talk",Sites:[{Territory:957,Scenes:[5],
+                        Prompt:"normal",Fade:true,Move:{Territory:1056,Pop:9159691}}]},
+                    {Seq:2,Op:"talk",Departure:{Scenes:[14]},Sites:[{Kind:"npc",Scenes:[10],Clips:[10]}]},
+                    {Seq:255,Op:"complete",Departure:{Scenes:[21]},Sites:[{Kind:"eobj",Scenes:[16],Clips:[16]}]}],
+                    "missing indoor return");
+                var source=q.Steps[1].Sites.Single();
+                Require(q.Steps.Skip(2).All(s=>s.Departure is {Fade:true} gate && gate.Actor==source.Actor &&
+                    gate.Instance==source.Instance && gate.Territory==source.Territory &&
+                    gate.Move?.Pop==source.Move!.Pop && s.Sites.Single().Territory==source.Move!.Territory),
+                    "changed return gate");
+            }
+            return report.HeldFrom;
+        }
+
         public Evidence Run(Row q)
         {
             var ev=new Evidence(q);
@@ -266,6 +367,7 @@ internal static partial class Probe
                     def.Previous.SequenceEqual(q.Previous) && def.Steps.Select(a=>a.Seq).SequenceEqual(q.Steps.Select(s=>s.Seq)),
                     "unregistered or inconsistent definition");
                 ev.Registered=true;
+                var heldFrom=CheckRoute(q);
                 q=Visits(q);
                 ev.OfferMapServed=q.Steps[0].Sites.SingleOrDefault() is {} offer && world.Map(offer.Territory)!=null;
 
@@ -287,7 +389,7 @@ internal static partial class Probe
                         Fresh(q);
                         foreach(int cfc in q.Clears) runs.AwardDutyClear(Operation(),cfc,0,0);
                     }
-                    if(s.Op=="arrival")
+                    if(s.Op=="arrival" && s.Departure==null)
                     {
                         Require(i>0 && site.Territory!=Zone,"arrival must follow a zone change");
                         Deny(q,s,ev,"wrong-territory");
@@ -327,10 +429,12 @@ internal static partial class Probe
                         Deny(q,s,ev,"client-landing",m=>m["move"]=site.Move.Pop);
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
-                    if(s.Op=="deliver")
+                    if(s.Op=="deliver" || s.Op=="complete" && site.EventItem>0)
                     {
-                        Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
-                            site.Scenes.Length is 2 or 3 && site.Clips.SequenceEqual(site.Scenes.Skip(2)) && !site.Fade,"bad trade fixture");
+                        Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" && !site.Fade &&
+                            (s.Op=="complete" ? s.Seq==255 && heldFrom>0 :
+                                site.Scenes.Length is 2 or 3 && site.Clips.SequenceEqual(site.Scenes.Skip(2))),
+                            "bad trade fixture");
                         Deny(q,s,ev,"wrong-recipient",m=>m["npc"]=site.Actor+1);
                         Deny(q,s,ev,"short-handover",m=>m["scenes"]=new JsonArray(site.Scenes[1]));
                         Deny(q,s,ev,"missing-item",m=>m.Remove("eventItem"));
@@ -338,6 +442,11 @@ internal static partial class Probe
                         Deny(q,s,ev,"missing-confirm",m=>m.Remove("tradeResult"));
                         Deny(q,s,ev,"trade-cancel",m=>m["tradeResult"]=0);
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=2);
+                        if(s.Op=="complete")
+                        {
+                            Deny(q,s,ev,"forged-holding",m=>m["heldFrom"]=site.HeldFrom);
+                            Deny(q,s,ev,"invalid-choice",m=>m.Remove("choice"));
+                        }
                         Require(runs.GetQuestSnapshot(Operation()).Active.Single(e=>e.Quest==q.Id)
                             .Counters.GetValueOrDefault("UI8BH")==1,"trade refusal lost item");
                     }
@@ -377,6 +486,13 @@ internal static partial class Probe
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
                     if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
                         VerifyHandover(q.Id,result,old,fresh,s.Op!="deliver");
+                    if(heldFrom>0)
+                    {
+                        if(next is int seq) VerifyHandover(q.Id,result,old,fresh,seq>=heldFrom);
+                        else Require(!runs.GetQuestSnapshot(Operation()).Active.Any(e=>e.Quest==q.Id) &&
+                            fresh.ClientInventory?.All().Any(e=>e.Stack.ItemId==site.EventItem)!=true,
+                            "report item survived completion");
+                    }
                     // Replay from the original source too. A distance refusal
                     // alone does not prove protection against double payment.
                     if(site.Move!=null)

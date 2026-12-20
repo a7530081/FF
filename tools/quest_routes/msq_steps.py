@@ -14,6 +14,7 @@ import msq_delivery
 import msq_multi
 import msq_dialogue_evidence
 import msq_wait_evidence
+import msq_report_trade
 import msq_scene_actions
 import msq_single_contact
 import msq_search_contact
@@ -34,7 +35,7 @@ def recover_single(ctx, stages):
     reason = stages[i]["block"]
     providers = {
         "objective-unknown": (msq_arrival,),
-        "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact),
+        "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact, msq_branch_dialogue),
         "scene-action": (msq_scene_actions, msq_branch_dialogue),
         "scene-movement": (msq_scene_actions, msq_landing),
         "scene-unbound": (msq_dialogue_evidence, msq_scene_contact),

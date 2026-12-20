@@ -14,16 +14,29 @@ _WAITS = {
     (68867, 2): (255, 2009878, 7927467, 9, 12),
     (68878, 2): (3, 2009894, 7928439, 16, 12),
     (69904, 2): (3, 2011947, 8949692, 6, 12),
+    (69944, 4): (255, 2012188, 8951430, 23, 12),
     (69953, 5): (255, 2012209, 8953434, 21, 12),
+    (69955, 2): (255, 2012123, 8960031, 9, 12),
+    (69986, 4): (255, 2012347, 8958982, 31, 12),
     (70210, 1): (2, 2013224, 9553476, 6, 12),
     (70212, 1): (2, 2013239, 9553522, 6, 12),
     (70436, 3): (255, 2013649, 10310227, 11, 12),
     (70482, 1): (2, 2013767, 10392620, 4, 12),
 }
 
+# Territory, ordered native scenes, destination and digest of hooks plus the
+# full handler window (including empty handlers). The EObj head in _WAITS
+# may be either the prompt or its continuation, never a completion signal.
+_PROMPTS = {
+    69944: (987, (23, 24, 25), 962, "62984e08f17bc94a40887858709b9415417ae6640d6f525337e88830434a80f1"),
+    69955: (819, (8, 9), None, "5466add11382140cd482a5e5f10206f9692025ce0ef763d757589a7958013390"),
+    69986: (962, (28, 30, 31), None, "b0fefa12150b239dda3756dff77f69f071a6083bc1f2cd9dcf5152168003687c"),
+}
+
 _MOVIES = {
     67694: (("CUT_SCENE_N_01", 1047),),
     69904: (("CUTSCENE0", 2605),),
+    69944: (("CUT_SCENE_N_01", 2652),),
     69953: (("CUT_SCENE_N_01", 2663),),
     70210: (),
     70212: (("CUT_SCENE_01", 2980), ("CUT_SCENE_02", 2981)),
@@ -225,6 +238,87 @@ def _meal_pin(ctx, seq, entry, source):
              and entry["scenes"][0]["cutscenes"] == [{"define": key, "id": 3311}], why)
 
 
+def _prompt_wait(ctx, step, target, assigned, action, listeners, entries):
+    """CancelEventScene aborts locally. A normal empty reply opens only the next scene."""
+    import msq_steps as st
+    from msq_area_evidence import _check
+    from msq_landing import _digest, landing
+    from msq_single_contact import _announce
+
+    raw, d, definition = ctx["raw"], ctx["dispatch"], ctx["definition"]
+    seq, q = step["seq"], ctx["id"]
+    zone, scenes, destination, digest = _PROMPTS[q]
+    first, last = scenes[0], scenes[-1]
+    report = definition["steps"][-1]
+    receiver, _, end_zone, _ = st._target(ctx, report, "npc")
+    _check(definition["steps"][-2] is step and report["seq"] == 255 and report["type"] == "report"
+           and target[2] == zone and end_zone == (destination or zone)
+           and raw["questId"] == d["questId"] == definition["questId"] == ctx["story"]["id"] == q
+           and raw["nativeId"] == d["nativeId"] == definition["nativeId"] == ctx["story"]["nativeId"]
+           and not d["noScene"] and not ctx["story"]["itemsUsed"]
+           and definition["sceneDispatch"]["crossCheck"] == d["e28"]["crossCheck"]
+           and definition["sceneDispatch"]["unusedScenes"] == d["unusedScenes"])
+    # The sheet has just one listener at 69955's wait. Its pinned hooks omit
+    # the entire sequence. In other cases verify all actor conditions as well.
+    names = [v["actorDefine"] for v in d["e28"]["crossCheck"]["listenerOrder"] if v["sequence"] == seq]
+    if names:
+        st._verify_hook(raw, seq, names)
+        _announce(raw, seq, names)
+    _check((not names) == (len(listeners) == 1) and entries[0]["stepType"] == step["type"])
+    for j, (link, owner, row) in enumerate(zip(step["interactions"], entries, listeners, strict=True)):
+        actor = owner["actor"]
+        n = last + j if j else assigned
+        slot, = owner["scenes"]
+        _check(actor["id"] == link["actorId"] == row["id"] and actor["condition"] == [0, 0]
+               and actor["define"] == link["actorDefine"] == (names[j] if names else "EOBJECT0")
+               and actor["listenerKind"] == link["listenerKind"] == ("npc" if j else "eobj")
+               and owner["trigger"] == link["trigger"] == ("talk" if j else "interact-eobj")
+               and owner["confidence"] == link["confidence"] == ("join" if j else "order-dp")
+               and link["pinned"] is bool(j) and link["scenes"] == [n]
+               and slot["scene"] == link["headScene"] == owner["headScene"] == n
+               and slot["returns"] == [dict(cond=None, args="[]")]
+               and link["playPlan"] == owner["playPlan"] == [dict(scene=n, playAfter=None, when=None)]
+               and not any(v.get(k) for v in (owner, link, slot) for k in ("isAcceptConflict", "hasCutscene",
+                   "handsOverItems", "tradeItems", "startsQuestBattle", "nextSequenceOnComplete"))
+               and (not j or st._hw_speaks(raw, raw["scenes"][n], row["name"])))
+    edges = [(v["sequence"], x["scene"], v["actor"]["id"]) for v in d["interactions"]
+             for x in v["scenes"] if first-1 <= x["scene"] <= last + len(entries)]
+    _check(edges[0][:2] == (seq-1, first-1) and edges[-1] == (255, last + len(entries), receiver)
+           and edges[1:-1] == [(seq, v["headScene"], v["actor"]["id"]) for v in entries])
+    window = raw["scenes"][first:last+1]
+    _check(_digest([raw["hooks"], window]) == digest)
+    question, *continuation = [v["steps"] for v in window if v["scene"] in scenes]
+    ask, = (v for v in question if v["method"] == "YesNo")
+    cancel, = (v for v in question if v["method"] == "CancelEventScene")
+    flag = f"ret#{ask['id']}"
+    _check(cancel["condition"] in (flag+" == false", "not "+flag+" == true")
+           and all([v for v in body if v["method"] == "return"] == [body[-1]]
+                   and body[-1]["args"] == [] and not body[-1].get("condition")
+                   for body in [question, *continuation]))
+    gaps = [dict(scene=v["scene"], role="empty-handler" if v["scene"] not in scenes else
+                 "cutscene" if destination and v["scene"] == last else "talk")
+            for v in window if v["scene"] != assigned]
+    _check([v for v in d["unusedScenes"] if first <= v["scene"] <= last] == gaps)
+    # Only the local cast moves in the shop. Neither menus nor a layout
+    # marker grant progress or request a player transfer.
+    for op in (v for body in continuation for v in body if v["method"] == "Move"):
+        name = op["actor"].split(" (")[-1].rstrip(")")
+        marker = op["args"][0]["define"]
+        _check(name.startswith("LOC_ACTOR") and marker.startswith("LOC_MARKER_")
+               and all([v["value"] for v in ctx["story"]["questParams"] if v["instruction"] == k] ==
+                       [raw["defines"][k]["value"]] for k in (name, marker)))
+    site = st.validate_site(ctx, "eobj", *target, list(scenes))
+    _check(site["scenes"] == list(scenes) and site["fade"] is True
+           and site["clips"] == ([last] if destination else []))
+    if destination:
+        _check(_movies(ctx, last))
+        site["move"] = landing(ctx, destination)
+    else:
+        _check(not definition["zone"]["popRanges"] and not ctx["story"]["content"]["popRanges"])
+    site.update(eventAction=action, prompt="normal")
+    return dict(seq=seq, op="wait", sites=[site], block="")
+
+
 def _wait(ctx, step, following):
     # Imported here because this adapter runs from msq_steps._compile.
     import msq_steps as st
@@ -237,7 +331,8 @@ def _wait(ctx, step, following):
                    "eventItem", "dutyClearCfcId", "standingBy", "special"))):
         return None
     st._qualification(ctx, seq)
-    if ctx["id"] in _MOVIES and not _movies(ctx, scene):
+    prompted = ctx["id"] in _PROMPTS
+    if not prompted and ctx["id"] in _MOVIES and not _movies(ctx, scene):
         return None
     hw = ctx["id"] == 67694
     obj, = story["scriptEventObjects"]
@@ -275,8 +370,8 @@ def _wait(ctx, step, following):
     names = [v["actorDefine"] for v in cross["listenerOrder"] if v["sequence"] == seq]
     listeners = st._objective_listeners(ctx, seq, entry)
     transfer = ctx["id"] == 70212
-    if transfer:
-        if names or len(listeners) != 1 or source["pinned"] or zone != 963:
+    if transfer or (prompted and not names):
+        if names or len(listeners) != 1 or source["pinned"] or (transfer and zone != 963):
             return None
         names = [entry["actor"]["define"]]
     if (not cross["readable"] or not cross["orderConsistent"] or cross["violations"]
@@ -292,6 +387,8 @@ def _wait(ctx, step, following):
                     or source["pinned"] is False and entry["confidence"] == "order-dp")
             or any(v.get(k) for v in entry["scenes"] for k in ("offer", "accepted", "reward", "completed"))):
         return None
+    if prompted:
+        return _prompt_wait(ctx, step, (actor, instance, zone, pos), scene, action, listeners, entries)
     if not transfer:
         st._verify_hook(raw, seq, names)
     # Match by actor because XDEF does not mark timed actions completesStep.

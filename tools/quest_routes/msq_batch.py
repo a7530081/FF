@@ -218,7 +218,8 @@ def validate_stage(source, stage, script):
         return
     if "departure" in stage:
         fields.add("departure")
-        require(stage["op"] == "arrival" and source.get("kinds") == ["talk", "zone-arrival"],
+        require((stage["op"] == "arrival" and source.get("kinds") == ["talk", "zone-arrival"])
+                or (stage["op"] in ("talk", "complete") and seq > 0),
                 "unexpected travel contact")
     require(set(stage) == fields and integer(stage["seq"], 0, 255) and
             stage["seq"] == seq and type(stage["sites"]) is list and code(stage["block"]),
@@ -237,7 +238,8 @@ def validate_stage(source, stage, script):
     site, = stage["sites"]
     fields = {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
     if "move" in site:
-        require(op in ("talk", "interact", "wait") or (op == "complete" and site["kind"] == "npc"
+        require(op in ("talk", "interact", "wait") or (op == "arrival" and "departure" in stage
+                and site["move"]["territory"] == stage["departure"]["territory"]) or (op == "complete" and site["kind"] == "npc"
                 and site["move"]["territory"] == site["territory"]), "unexpected movement objective")
         fields.add("move")
         _validate_move(site["move"], seq)
@@ -246,21 +248,39 @@ def validate_stage(source, stage, script):
         require(type(contact) is dict and set(contact) == fields | {"move"} and
                 contact["kind"] == "npc" and contact["territory"] != site["territory"] and
                 contact["move"]["territory"] == site["territory"] and
-                contact["scenes"] == [site["scenes"][0] + 1] and contact["clips"] == [],
-                "invalid departure contact")
-        validate_stage(dict(source, type="talk"), dict(seq=seq, op="talk", block="", sites=[contact]), script)
+                contact["clips"] == [] and len(contact["scenes"]) == 1 and
+                (contact["scenes"] == [site["scenes"][-1] + 1] if op == "arrival" else
+                 contact["scenes"][0] > site["scenes"][-1] and contact["fade"] is True and
+                 len(site["scenes"]) == 1 and "move" not in site), "invalid departure contact")
+        # Travel through a gate never claims a reward, even at the report step.
+        travel_seq = min(seq, 254)
+        validate_stage(dict(source, type="talk", seq=travel_seq),
+                       dict(seq=travel_seq, op="talk", block="", sites=[contact]), script)
     if "prompt" in site:
         fields.add("prompt")
         order = site["scenes"]
-        require(op == "talk" and site["kind"] == "npc" and site["prompt"] in ("normal", "flag")
-                and len(order) == 2 and order[1] == order[0] + 1 and site["clips"] == order[1:],
+        normal = site["prompt"] == "normal"
+        movie = len(order) == 2 and order[1] == order[0] + 1 and site["clips"] == order[1:]
+        require((op == "talk" and site["kind"] == "npc" and
+                 (movie and site["prompt"] in ("normal", "flag") or normal and len(order) == 1 and
+                  not site["clips"] and site["fade"] and "move" in site))
+                or (op == "wait" and normal and site.get("eventAction") == 12 and site["fade"] and
+                    len(order) in (2, 3) and order == sorted(order) and site["clips"] in ([], order[-1:]))
+                or (op == "complete" and normal and movie and "rewardScene" in site),
                 "invalid prompt and movie")
     if "rewardScene" in site:
         fields.add("rewardScene")
         reward = site["rewardScene"]
-        require(op == "complete" and site["kind"] == "npc" and "move" not in site
-                and integer(reward, 2, 65535) and site["scenes"] == [reward - 1, reward]
-                and site["clips"] in ([], [reward]), "invalid report prelude")
+        pair = site["scenes"] == [reward - 1, reward] and site["clips"] in ([], [reward])
+        require(op == "complete" and site["kind"] == "npc" and ("move" not in site or "prompt" in site)
+                and integer(reward, 2, 65535) and (pair or
+                    site["scenes"] == [reward - 2, reward - 1, reward] and site["clips"] == [reward - 1]),
+                "invalid report prelude")
+        if "eventItem" in site:
+            fields.update(("eventItem", "heldFrom"))
+            require(pair and integer(site["eventItem"], 2000000, 2999999)
+                    and integer(site.get("heldFrom"), 1, 255) and "prompt" not in site
+                    and "departure" not in stage, "invalid report item")
     if op == "deliver":
         fields.add("eventItem")
         scenes = site.get("scenes")
@@ -301,8 +321,13 @@ def validate_stage(source, stage, script):
     if op == "arrival":
         inline = (site["territory"], site["instance"], scenes[0] if scenes else None) in {
             (212, 6446152, 15), (639, 6994561, 6)}
-        require(len(scenes) == 1 and site["fade"] is inline and clips == ([] if inline else scenes)
-                and (not inline or "departure" not in stage), "invalid arrival")
+        key = (site["territory"], site["instance"])
+        if "departure" in stage and key in ((198, 9033359), (198, 5866511)):
+            expected = ([9], [], True) if key[1] == 9033359 else ([3, 4], [3], False)
+            require(site["fade"] and (scenes, clips, "move" in site) == expected, "invalid passage")
+        else:
+            require(len(scenes) == 1 and site["fade"] is inline and clips == ([] if inline else scenes)
+                    and (not inline or "departure" not in stage) and "move" not in site, "invalid arrival")
     require(type(scenes) is list and scenes and type(clips) is list and
             (scenes == list(range(len(scenes))) and len(scenes) <= 3 if seq == 0 else 0 not in scenes) and
             all(integer(n, 0, 65535) and script[n] == 1 for n in scenes + clips) and
@@ -347,7 +372,12 @@ def compile_row(ctx, adapters):
             stages[-1] = blocked(255, "final-objective")
         if rewards["block"]:
             stages[-1] = blocked(255, rewards["block"])
-        candidate = middle.recover_single(ctx, stages) or stages
+        candidate = stages
+        if stages[-1]["block"] == "site-report-handover":
+            candidate = middle.msq_report_trade.bind(ctx, stages) or stages
+        candidate = middle.recover_single(ctx, candidate) or candidate
+        if q == 70070 and all(not s["block"] for s in candidate):
+            candidate = middle.msq_branch_dialogue.bind_return(ctx, candidate) or stages
         # These recoveries also require a distinct report prelude. Never
         # enable the recovered route unless that binding succeeds as a unit.
         if q in (68504, 68606, 69209) and all(not s["block"] for s in candidate):
@@ -356,6 +386,8 @@ def compile_row(ctx, adapters):
         if all(not s["block"] for s in candidate):
             if unbound_content(ctx, candidate) == "unbound-clip":
                 candidate = middle.msq_dialogue_evidence.bind_movie_tail(ctx, candidate) or candidate
+            if unbound_content(ctx, candidate) == "unbound-clip":
+                candidate = middle.msq_sequence_film.bind_remaining(ctx, candidate) or candidate
             if not unbound_content(ctx, candidate):
                 stages = candidate
     script = Counter(s["scene"] for s in ctx["raw"]["scenes"])
@@ -365,6 +397,11 @@ def compile_row(ctx, adapters):
         for site in stage["sites"] + ([stage["departure"]] if "departure" in stage else []):
             require(site["clips"] == [n for n in site["scenes"] if n in movies],
                     f"missing scene acknowledgement: {q}/{stage['seq']}")
+    if stages[-1]["sites"] and "heldFrom" in stages[-1]["sites"][0]:
+        start = stages[-1]["sites"][0]["heldFrom"]
+        require(start in seqs and all(s["op"] not in ("blocked", "deliver") and
+                (s["seq"] < start or ("counter" not in s and "departure" not in s))
+                for s in stages), "ambiguous inventory during handover")
     if all(not s["block"] for s in stages):
         reason = unbound_content(ctx, stages)
         if reason:

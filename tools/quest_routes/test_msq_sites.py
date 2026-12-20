@@ -415,14 +415,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(msq_steps.make_steps(ctx)[2]['op'], 'blocked')
 
     def test_full_candidate_coverage_still_requires_closed_gaps(self):
-        for q in (67184, 67185, 67779, 67886, 68505, 68685, 69601, 70441):
+        for q in (67171, 67184, 67185, 67779, 67886, 68501, 68505, 68608, 68685, 69601, 70441, 70453):
             with self.subTest(q=q):
                 ctx = context(q)
                 row = batch.compile_row(ctx, (sites, msq_steps, msq_rewards))
                 self.assertFalse(any(stage['block'] for stage in row['steps']))
                 self.assertEqual({n for st in row['steps'] for a in st['sites'] for n in a['clips']},
                                  batch.movie_scenes(ctx))
-        for q, unresolved in ((67171, 3), (67172, 2), (67776, 26), (68501, 4), (68608, 9)):
+        for q, unresolved in ((67172, 2), (67776, 26)):
             with self.subTest(q=q):
                 ctx = context(q)
                 row = batch.compile_row(ctx, (sites, msq_steps, msq_rewards))
