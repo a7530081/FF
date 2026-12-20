@@ -32,7 +32,12 @@ function Invoke-WithProjectContent {
         }
         $result = & $Action
         # Retain each handle before rollback, even if cleanup of a later setting fails.
-        if ($null -ne $Started -and $null -ne $result) { [void]$Started.Add($result) }
+        if ($null -ne $Started -and $null -ne $result) {
+            [void]$Started.Add($result)
+            # Windows PowerShell 5.1 can lose ExitCode with redirected streams
+            # unless we open the native handle while the child is still alive.
+            if ($result -is [System.Diagnostics.Process]) { [void]$result.Handle }
+        }
         $result
     } finally {
         foreach ($name in $prior.Keys) {
@@ -60,7 +65,14 @@ function Stop-ProjectHosts {
         try {
             if ($paired -and $i -eq 0) {
                 if ($child.HasExited -or $child.WaitForExit(10000)) {
-                    if ($child.ExitCode -ne 0) { Write-Warning 'Rules host exited with an error. Check the rules log before resuming.' }
+                    $code = $child.ExitCode
+                    if ($null -eq $code) {
+                        Write-Warning 'Rules host exit code unavailable. Check the rules log before resuming.'
+                    } elseif ($code -ne 0) {
+                        Write-Warning "Rules host exited with code $code. Check the rules log before resuming."
+                    } else {
+                        Write-Host 'Rules host exited with code 0.'
+                    }
                     continue
                 }
                 Write-Warning 'Rules host timed out while closing. Pending changes may not have been saved.'

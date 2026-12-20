@@ -69,7 +69,7 @@ Stop-ProjectHosts $started
 if ($fake.Calls -ne 1) { throw 'Repeated cleanup was not idempotent.' }
 # A launched pair must give the rules host time to flush. The fake front
 # reports a closed connection when killed. These checks never create processes.
-foreach ($mode in 'graceful','timeout','error','preclosed') {
+foreach ($mode in 'graceful','timeout','error','preclosed','unknown') {
     $front = [pscustomobject]@{ HasExited = $false; Calls = 0 }
     $front | Add-Member -MemberType ScriptMethod -Name Kill -Value { $this.Calls++; $this.HasExited = $true }
     $front | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($TimeoutMs) $this.HasExited }
@@ -84,11 +84,32 @@ foreach ($mode in 'graceful','timeout','error','preclosed') {
         }
         $this.HasExited
     }
+    if ($mode -eq 'unknown') { $rules.ExitCode = $null }
     $started.Add($rules)
     $started.Add($front)
     $warnings = @(Stop-ProjectHosts $started 3>&1)
     if ($started.Count -or $front.Calls -ne 1 -or -not $rules.HasExited -or
         $rules.Waits -ne [int]($mode -ne 'preclosed') -or $rules.Calls -ne [int]($mode -eq 'timeout') -or
-        $warnings.Count -ne [int]($mode -in 'timeout','error')) { throw "Incorrect rules shutdown ($mode)." }
+        $warnings.Count -ne [int]($mode -in 'timeout','error','unknown')) { throw "Incorrect rules shutdown ($mode)." }
+    if ($mode -eq 'unknown' -and "$warnings" -notmatch 'exit code unavailable') { throw 'Missing code was misclassified.' }
 }
+
+# Exercise redirected child handles on Windows, independently of the game.
+if ($env:OS -eq 'Windows_NT') {
+    foreach ($expected in 0,7) {
+        try {
+            $child = Invoke-WithProjectContent @{} {
+                Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -PassThru -RedirectStandardOutput 'NUL' -ArgumentList "-NoProfile -NonInteractive -Command Start-Sleep -Milliseconds 80; exit $expected"
+            } $started
+            if (-not $child.WaitForExit(8000)) { throw 'Exit probe timed out.' }
+            $started.Add([pscustomobject]@{ HasExited = $true })
+            $messages = @(Stop-ProjectHosts $started 3>&1 6>&1)
+            if ($messages.Count -ne 1 -or "$messages" -notmatch "exited with code $expected\." -or
+                ($messages[0] -is [System.Management.Automation.WarningRecord]) -ne ($expected -ne 0)) {
+                throw "Incorrect redirected exit status ($expected): $messages"
+            }
+        } finally { Stop-ProjectHosts $started }
+    }
+}
+'PASS redirected exit codes 0 and 7, unavailable code, timeout and normal shutdown'
 'PASS offline launch profile, paired settings, chapter selection, failed startup rollback, deferred shutdown and syntax'

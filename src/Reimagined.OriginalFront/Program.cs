@@ -41,6 +41,7 @@ public sealed record Args(string ProjectRoot, string StateDir, int Port, int Ter
     string CharacterName, bool StartNearMonster, bool SpawnDataset = true, long StartNearInstance = 0, int TestCareerLevel = 0,
     bool ClientTimed = true, bool AutoAttacks = true, bool LevelHp = true, bool Roam = false, bool NativeMove = true)
 {
+    public bool ExplicitTerritory { get; init; }
     public static Args Parse(string[] argv)
     {
         string Get(string key, string fallback)
@@ -60,7 +61,7 @@ public sealed record Args(string ProjectRoot, string StateDir, int Port, int Ter
             // E10 item 2: opt-in automatic roaming to the next pack (Play-Original.ps1 -Roam)
             argv.Contains("--roam"),
             // E10 stutter fix: the client walks the player itself (launch_mem E10_AUTOMOVE, ACS 0x751); --warp-move keeps the snaps
-            !argv.Contains("--warp-move") && !argv.Contains("--self-test"));
+            !argv.Contains("--warp-move") && !argv.Contains("--self-test")) { ExplicitTerritory = argv.Contains("--territory") };
     }
 }
 
@@ -84,6 +85,7 @@ public sealed partial class Bridge : IDisposable
     private readonly Dictionary<string, Shown> shown = new(StringComparer.Ordinal);
     private long eventCursor;
     private int territory;
+    private string? townPositionOwner;
     private Vector3 townFeet; private double townFacing; private bool townArmed = true;
     private bool inCombat;
     private long nextEngageTick;
@@ -679,7 +681,14 @@ public sealed partial class Bridge : IDisposable
         if (runs.GetCharacter(Owner, CharacterId).Run is null) GrantTestLevel();      // in a field run: EnterTerritory does it
         var profile = runs.GetCharacter(Owner, CharacterId);
         if (profile.Run is { } run && run.Mode != RunMode.Field) throw new InvalidOperationException("character is in a non-field run: " + run.Id);
-        EnterTerritory(a.Territory);
+        // Bootstrapping the first character in a field would overwrite its saved city
+        // before the lobby can select it. Keep explicit field/test starts intact.
+        var start = a.Territory;
+        if (!a.ExplicitTerritory && start == 140 && !a.StartNearMonster && a.StartNearInstance == 0 &&
+            profile.Run is null && profile.Career.TownLocation is { TerritoryId: >= 128 and <= 133 } city &&
+            territories.Maps.ContainsKey(city.TerritoryId))
+            start = city.TerritoryId;
+        EnterTerritory(start);
         if (a.StartNearInstance != 0) MoveNearInstance(a.StartNearInstance);
         else if (a.StartNearMonster) MoveNearMonster();
         RememberStart();
@@ -984,6 +993,7 @@ public sealed partial class Bridge : IDisposable
 
     private void EnterTerritory(int id)
     {
+        townPositionOwner = null;
         if (fields.Present(CharacterId) && fields.TerritoryOf(CharacterId) == id) { territory = id; return; }
         var beforeResume = runs.GetCharacter(Owner, CharacterId);
         var profile = fields.DropStaleQuestBattle(beforeResume);
@@ -1191,7 +1201,12 @@ public sealed partial class Bridge : IDisposable
                     if (hostMove || afterSnap || !a.ClientTimed) fields.SyncClientPosition(CharacterId, feet, rot);
                     else if (fields.SyncClientWalk(CharacterId, feet, rot, ManualHoldSeconds)) NoteManualWalk(feet);
                 }
-                else { townFeet = feet; townFacing = rot; }
+                else if (float.IsFinite(feet.X) && float.IsFinite(feet.Y) && float.IsFinite(feet.Z) && double.IsFinite(rot))
+                {
+                    townFeet = feet; townFacing = rot;
+                    townPositionOwner = clientReady && !InDuty && qbInstance?.Current is null &&
+                        territory is >= 128 and <= 133 ? CharacterId : null;
+                }
                 break;
             }
             case "mail-op": Emit(mailHost is not null ? mailHost.Handle(m) : new { type = "mail-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? "", accepted = false, reason = "mail-disabled" }); break;   // adapt-mail HOOK
@@ -4406,6 +4421,18 @@ public sealed partial class Bridge : IDisposable
         }
     }
 
+    // City walks have no field world to flush. Never replace an instance return point
+    // or a pending transfer with coordinates from the previous zone.
+    private void FlushCityPosition()
+    {
+        var owner = townPositionOwner;
+        townPositionOwner = null;
+        if (owner is null || owner != CharacterId || !clientReady || InDuty || qbInstance?.Current is not null ||
+            fields.Present(CharacterId) || Career().TownLocation?.TerritoryId != territory) return;
+        runs.SaveTownLocation(Owner, CharacterId, new TownLocation(territory,
+            Math.Round(townFeet.X, 3), Math.Round(townFeet.Y, 3), Math.Round(townFeet.Z, 3), Math.Round(townFacing, 4)));
+    }
+
     // One exit path for EOF, explicit close and failed sends. No instance can
     // keep earning progress after its controlling connection has gone away.
     internal bool CloseFrontSession()
@@ -4414,6 +4441,7 @@ public sealed partial class Bridge : IDisposable
         {
             questHost?.ArtisanHandIns?.Invalidate();
             activities.ResetSession();
+            FlushCityPosition();
             clientReady = false;
             outbox.Clear();
             bool stop = a.Seconds <= 0 || dutyHost?.Active is not null || qbInstance?.Current is not null ||
@@ -4508,7 +4536,8 @@ public sealed partial class Bridge : IDisposable
         questHost?.ArtisanHandIns?.Invalidate();
         DiscardQuestContest();
         try { fields?.PersistAll(tick); } catch (Exception) { }
-        runs?.Dispose();
+        try { FlushCityPosition(); }
+        finally { runs?.Dispose(); }
     }
 }
 
