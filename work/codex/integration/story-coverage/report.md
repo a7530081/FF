@@ -2,7 +2,7 @@
 
 在 1,035 個主線 ID 中，有登錄或可選來源的任務由 290 增至 **309**，仍有 726 筆缺入口。其中 143 筆在預設目錄、131 筆有 ARR 試驗來源且未遭主機直接排除，16 筆屬原資料片指定試驗。新增的 19 筆編譯路線都只在 `chapters-scenes` 設定中選用。`chapters` 可選 14 筆資料片試驗，`chapters-scenes` 可選 35 筆。
 
-三城從海岸設定換到宴會設定，前置可串的主線各多 **17 筆**。角色條件、地形、事件、戰鬥與場景仍須逐項通過。可選來源數與前置圖都不能當成實機通關率。詳見[本輪摘要](current.json)。[既有數表](counts.json)保留給舊索引核對。
+三城從海岸設定換到議會設定，前置可串的主線各多 **69 筆**。角色條件、地形、事件、戰鬥與場景仍須逐項通過。可選來源數與前置圖都不能當成實機通關率。詳見[本輪摘要](current.json)。[既有數表](counts.json)保留給舊索引核對。
 
 ## 各版本的互斥分類
 
@@ -21,25 +21,36 @@
 
 - playable.json 共 189 筆，其中 46 筆在主線之外。主線試驗檔 147 筆加上 7 筆特殊載入來源，已扣除主機明確排除的 23 筆才計入 ARR 試驗。
 - 65902、65905 同時受前端 quest_trial.py 與主機 Program.cs 排除，各計一次。65620 的前端與規則載入器均核對副本 79。第 4 段才接受 377 區通關，第 5 段要回到 155 區。結果表仍標為未登錄，主機也排除此任務。三筆均在表內的主機排除欄。
-- Play-Trial.cmd 一般路徑開啟新場景，沒有直接選取 ARR 設定組或資料片試驗。統一選擇器 `OF_ARR_PROFILE` 實際可解析 48 組，合併去重涵蓋 78 個試驗 ID。原有 12 組與接續的 30 組涵蓋 69 個試驗 ID。三城各加競賽與宴會選項。競賽沿用已登錄的 66347，後續 16 筆到 66392，其中另需 9 個試驗 ID。其他來源另需逐筆檢查 OF_QUEST_TRIAL、戰鬥、地形和事件條件。
+- Play-Trial.cmd 一般路徑開啟新場景，沒有直接選取 ARR 設定組或資料片試驗。統一選擇器 `OF_ARR_PROFILE` 實際可解析 84 組，合併去重涵蓋 108 個試驗 ID。原有 12 組與接續的 30 組涵蓋 69 個試驗 ID。每城另有 11 組從競賽延伸至議會，依次加入 39 個試驗 ID。三城合計 9 組副本觀察設定沿用原有任務。另計 `OF_CONTENT_PROFILE` 的 2 組，兩個選單共 86 組。其他來源另需逐筆檢查 OF_QUEST_TRIAL、戰鬥、地形和事件條件。
 - 若完全不帶開關，依 event_flow.py 的舊場景與能力篩選，57 個預設主線 ID 通過兩項靜態條件。此情境與 Play-Trial.cmd 的設定不同。
 
-## 三城設定換到宴會後可多串哪些任務
+## 三城設定的主線前置條件
 
-使用同一預設目錄，逐城改變設定。海岸組關閉競賽，排除 66347。競賽組允許 66347，宴會組再加入後段所需的試驗 ID。下表只檢查任務前置與競賽開關。
+使用同一預設目錄，依序套用每城的設定。海岸組關閉競賽，排除 66347。以下數字只檢查任務前置與競賽開關，新增欄相對於上一列。三城新增的任務相同，只計一次。
 
-| 起始城設定 | 海岸 coast | 競賽 contest | 宴會 banquet |
-|---|---:|---:|---:|
-| 烏爾達哈 | 100 | 101 | 117 |
-| 格里達尼亞 | 98 | 99 | 115 |
-| 利姆薩 | 103 | 104 | 120 |
+| 設定 | 最後納入任務 | 烏爾達哈 | 格里達尼亞 | 利姆薩 | 每城新增可串數 |
+|---|---:|---:|---:|---:|---:|
+| `coast` | 66346 | 100 | 98 | 103 | — |
+| `contest` | 66347 | 101 | 99 | 104 | 1 |
+| `banquet` | 66392 | 117 | 115 | 120 | 16 |
+| `titan` | 66393 | 118 | 116 | 121 | 1 |
+| `aftermath` | 66414 | 122 | 120 | 125 | 4 |
+| `highlands` | 66447 | 132 | 130 | 135 | 10 |
+| `vigil` | 66488 | 144 | 142 | 147 | 12 |
+| `return` | 66499 | 150 | 148 | 153 | 6 |
+| `campfire` | 66511 | 153 | 151 | 156 | 3 |
+| `wind` | 66516 | 157 | 155 | 160 | 4 |
+| `breakout` | 69407 | 165 | 163 | 168 | 8 |
+| `council` | 66058 | 169 | 167 | 172 | 4 |
 
-三組設定增加的是同一批 17 個節點，應只計一次。依序為 66347、66348、66350、69401、66357、66358、66367、66368、69402、66376、66379、66381、66382、66384、66386、66391、66392。
+從競賽 66347 到議會 66058 共 69 筆。石衛塔後的 66489、66491 已在預設目錄，故 `vigil` 能多串這兩筆，`return` 才加入 66492。66522 後分成兩路，66540 要求 66537 與 69407 都完成。
+
+三城的 `*-sastasha-check`、`*-tamtara-check` 和 `*-copperbell-check` 逐一與同城對應設定比對。只容許指定的觀察、報名及交通開關改變，任務 ID 和順序須完全相同。這些設定不會補發使節資格。詳見[交通與隔離驗證](../arr-profile/README.md)。
 
 ## 主線斷點與優先順序
 
 - 依 chain.json 的 all / any、playable.json 的別名逐輪合併。只算預設 ID 可串 11 筆。若忽略單一設定的限制，合併全部未排除的試驗及編譯來源，依賴圖可串 213 筆。相對既有聯集增加 0 筆。不同起始城、互斥分支與設定組合併計算，僅檢查前置 ID，未代入角色、職業或通關結果。
-- 66347 使用 `*-contest` 或 `*-banquet` 啟用 QB59。試驗路徑要求勝利後返回 135 區，再到 137 區交件。[離線主機驗證](../route-qb59/host/README.md)涵蓋敗北、重試、勝利返回及拒絕重複領獎。關閉時只允許放棄。從前置圖排除它後只剩 144 筆可能串起。此數仍未扣除其他執行條件。後段用預置進度重播，不能當作自然連續通關。
+- 66347 從 `*-contest` 至 `*-council` 皆啟用 QB59。試驗路徑要求勝利後返回 135 區，再到 137 區交件。[離線主機驗證](../route-qb59/host/README.md)涵蓋敗北、重試、勝利返回及拒絕重複領獎。關閉時只允許放棄。從前置圖排除它後只剩 144 筆可能串起。此數仍未扣除其他執行條件。後段用預置進度重播，不能當作自然連續通關。
 - 第一批缺入口的 ID 為 70057。2.0 未串起的 ID 為 66573、69408、69409、70057、70058。
 - ARR 缺入口的 5 筆為 66726、66897、66992、69421、70057。皆有場景索引，仍缺正式登錄或一般試驗載入入口。不能單憑場景檔推定任務條件已完成。
 - 若 70057 經驗收並正式接入，僅按前置圖可多串 11 筆，含該任務本身。這是記憶體內的圖計算，沒有授予任務或更動進度。
@@ -104,6 +115,6 @@
 
 ## 重跑
 
-在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對固定的 counts.json、新的 current.json 與本報告。反例只在記憶體替換設定、來源摘要、場景順序、回覆值與副本條件，確認錯誤資料會被拒絕。更新快照時加 `--write`，只會更新 current.json 與 report.md。使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。
+在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對固定的 counts.json、新的 current.json 與本報告。反例只在記憶體替換設定、來源摘要、場景順序、回覆值與副本條件，確認錯誤資料會被拒絕。更新快照時用 `--write` 取代 `--check`，只會更新 current.json 與 report.md。使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。
 
 索引以 data/story/msq/chain.json 為母表。2.x 採 work/codex/arr-post/scope.json，資料片採 data/original-client/quests/e28-xdef-*/register.json。接入核對依據為 Program.cs 的 QuestTrialIds 過濾、QuestTrial.cs、quest_trial.py、QuestHost.cs、arr-continuation/continuation.py、ExpansionQuestTrials.cs、Territories.ReviewedField.cs、ExpansionInteractions.cs、ExpansionFieldObjectives.cs、FieldWorld.Supply397.cs、ExpansionQuestBridge.cs、ExpansionFieldBridge.cs、expansion_quests.py、expansion_fields.py、expansion_scene_proof.py、scene-review-5x/verify.py、expansion-sites/sites.json 與 expansion-quest/verify_plans.py。新增項目核對 content_profiles.py、QuestContest.cs、compiled_routes.py、ExpansionQuestTrials.Compiled.cs 與 Territories.Expansion.cs。

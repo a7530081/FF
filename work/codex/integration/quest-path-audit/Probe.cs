@@ -14,7 +14,18 @@ if (Environment.GetEnvironmentVariable("OF_DOH") == "1") skills.AttachArtisans(r
 var zones = TerritoryCatalog.Load(root, eager: false);
 bool Map(int id) => zones.Map(id) is not null;
 var original = QuestCatalog.Load(Path.Combine(source, "quests", "playable.json"));
-var expansion = ExpansionQuestBridge.Attach(original, root, Map, Console.Error.WriteLine, items);
+// Match the host's spawn-dataset preflight. The reviewed homes are candidates,
+// not proof that the player visited the zone or defeated anything.
+var supplySites = new List<FieldSpawn>();
+if (ExpansionQuestTrials.RequestsSupply(Environment.GetEnvironmentVariable("OF_EXPANSION_QUEST_TRIAL")) &&
+    zones.FieldMaps.TryGetValue(397,out var map397) && FieldWorlds.ReviewedSupplyDataset(root) is {} file397)
+{
+    supplySites = FieldTerritory.ReadDatasetSpawns(map397, file397,
+        new Dictionary<int,Reimagined.Combat.EnemyDefinition>(), []);
+}
+bool supplyReady = supplySites.Count==14 && supplySites.Select(s=>s.InstanceId).Distinct().Count()==14 &&
+    supplySites.All(s=>FieldWorlds.SupplySite(s.InstanceId) && s.BNpcBaseId==4803 && s.BNpcNameId==3471 && s.Level==50);
+var expansion = ExpansionQuestBridge.Attach(original, root, Map, Console.Error.WriteLine, items, supplyReady);
 var unlock = UnlockRouteBridge.Attach(expansion.Catalog, root, Map, Console.Error.WriteLine, items);
 var artisan = ArtisanRouteGate.Attach(unlock.Catalog, skills.Artisans, root, zones, Console.Error.WriteLine);
 var catalog = artisan.Catalog;
@@ -67,6 +78,69 @@ foreach (var node in request["placements"]!.AsArray())
         actor = zones.Npcs.Find(territory, npc, instance) != null });
 }
 
+// Server-only objective. A synthetic direct request must fail even at a valid
+// site. Real one-use field credits are exercised in integration/field-objectives.
+var field = new List<object>();
+var emotes = new List<object>();
+var fieldRows = request["field"]!.AsArray();
+var emoteRows = request["emotes"]!.AsArray();
+if (fieldRows.Count != (catalog.Find(67121)==null ? 0 : 1) ||
+    emoteRows.Count != (catalog.Find(67129)==null ? 0 : 3))
+    throw new InvalidDataException("Missing or unexpected non-dialogue objectives");
+
+foreach (var node in fieldRows)
+{
+    var row = node!.AsObject();
+    int id=(int)row["questId"]!, seq=(int)row["seq"]!, zone=(int)row["zone"]!;
+    int baseId=(int)row["base"]!, nameId=(int)row["nameId"]!, quantity=(int)row["quantity"]!, item=(int)row["item"]!;
+    var def=catalog.Find(id) ?? throw new InvalidDataException("Supply route not loaded");
+    if (!supplyReady || (id,seq,zone,baseId,nameId,quantity,item)!=(67121,2,397,4803,3471,3,2001572) ||
+        def.Step(seq) is not {Type:"kill",Kills:[{BNpcNameId:3471, Qty:3, Counter:"UI8BH"}]})
+        throw new InvalidDataException("Unreviewed supply objective");
+    QuestSnapshot Snapshot() => new([new QuestEntry(0,id,seq,0,7,new int[6],new())],
+        def.Previous.ToList(),[],def.Level,"THM",7);
+    var site = supplySites[0];
+    var attempt = new JsonObject { ["type"]="quest-op", ["op"]="field-kill", ["questId"]=id, ["seq"]=seq,
+        ["instance"]=site.InstanceId, ["base"]=baseId, ["nameId"]=nameId, ["result"]=1 };
+    bool Denied(int territory) => !expansion.Allow(id,"field-kill",attempt,territory,site.Home,Snapshot);
+    bool denied=Denied(zone), wrongZoneDenied=Denied(401);
+    var noSupply=ExpansionQuestBridge.Attach(original,root,Map,_=>{},items,supplyReady:false);
+    bool missingDataDenied=noSupply.Catalog.Find(id)==null;
+    if (!denied || !wrongZoneDenied || !missingDataDenied)
+        throw new InvalidDataException("Supply objective accepted an unverified route");
+    field.Add(new {id,seq,zone,baseId,nameId,quantity,item,sites=supplySites.Count,denied,wrongZoneDenied,missingDataDenied});
+}
+
+// Targeted emotes come from the field command, never quest-op or NPC dialogue.
+var emoteSites=new HashSet<(int,int)>();
+foreach (var node in emoteRows)
+{
+    var row = node!.AsObject();
+    int id=(int)row["questId"]!, seq=(int)row["seq"]!, zone=(int)row["zone"]!, job=(int)row["job"]!;
+    int npc=(int)row["npc"]!, instance=(int)row["instance"]!, emote=(int)row["emote"]!;
+    var pos=row["position"]!.AsArray();
+    var feet=new Vector3((float)pos[0]!, (float)pos[1]!, (float)pos[2]!);
+    var def=catalog.Find(id) ?? throw new InvalidDataException("Emote route not loaded");
+    if ((id,seq,zone,emote)!=(67129,1,401,30) || !emoteSites.Add((npc,instance)) ||
+        def.Step(seq) is not {Type:"use-emote",Qty:3,EmoteIds:[30]})
+        throw new InvalidDataException("Unexpected or repeated emote site");
+    QuestSnapshot Snapshot() => new([new QuestEntry(0,id,seq,0,job,new int[6],new())],
+        def.Previous.ToList(),[],def.Level,jobs.Single(p=>p.Value==job).Key,job);
+    var target=$"placed:{npc}:{instance}";
+    var site=expansion.EmoteTarget(emote,target,zone,feet,Snapshot);
+    bool ok=site?.Npc==npc && site.Instance==instance;
+    bool wrongZoneRejected=expansion.EmoteTarget(emote,target,397,feet,Snapshot)==null;
+    bool wrongTargetRejected=expansion.EmoteTarget(emote,$"placed:{npc}:9999999",zone,feet,Snapshot)==null;
+    bool wrongEmoteRejected=expansion.EmoteTarget(emote+1,target,zone,feet,Snapshot)==null;
+    bool outOfRangeRejected=expansion.EmoteTarget(emote,target,zone,feet+Vector3.UnitX*7,Snapshot)==null;
+    var attempted=new JsonObject { ["type"]="quest-op", ["op"]="emote", ["questId"]=id, ["seq"]=seq,
+        ["emote"]=emote, ["npc"]=npc, ["instance"]=instance, ["result"]=1 };
+    bool directOpRejected=!expansion.Allow(id,"emote",attempted,zone,feet,Snapshot);
+    if (!(ok && wrongZoneRejected && wrongTargetRejected && wrongEmoteRejected && outOfRangeRejected && directOpRejected))
+        throw new InvalidDataException($"Incorrect emote gate for {instance}");
+    emotes.Add(new {id,seq,npc,instance,ok,wrongZoneRejected,wrongTargetRejected,wrongEmoteRejected,outOfRangeRejected,directOpRejected});
+}
+
 foreach (var node in request["operations"]!.AsArray())
 {
     var row = node!.AsObject();
@@ -80,7 +154,13 @@ foreach (var node in request["operations"]!.AsArray())
     var feet = new Vector3((float)pos[0]!, (float)pos[1]!, (float)pos[2]!);
     var def = catalog.Find(id) ?? throw new InvalidDataException($"Not registered {id}");
     var vars = row["vars"]!.AsArray().Select(x => (int)x!).ToArray();
-    QuestSnapshot Snapshot() => new(seq == 0 ? [] : [new QuestEntry(0, id, seq, 0, job, vars, new())],
+    int patrolMask=(int?)row["patrolMask"] ?? 0;
+    if (patrolMask!=(id==67128 && seq==255 ? 7 : 0))
+        throw new InvalidDataException("Unexpected patrol fixture");
+    if (id==67128 && seq==2 && (action!="interact" || (int?)command["npc"]!=0 ||
+        !def.Step(seq)!.TargetEobjPlacements.Contains(((int)command["eobj"]!, (int)command["instance"]!))))
+        throw new InvalidDataException("Invalid patrol interaction");
+    QuestSnapshot Snapshot() => new(seq == 0 ? [] : [new QuestEntry(0, id, seq, 0, job, vars, new()) { PatrolMask=patrolMask }],
         def.Previous.ToList(), [], def.Level, jobs.Single(p=>p.Value==job).Key, job);
     bool Authorize(JsonObject msg, int territory) =>
         (expansion.Contains(id) || unlock.Contains(id) || artisan.Contains(id)) &&
@@ -155,4 +235,4 @@ var openingControl = OpeningData.Load(root).OrderBy(t => t.OpeningTerritory).Sel
     zone = t.OpeningTerritory, city = t.CityTerritory,
     registered = zones.RegisterOpening(t.OpeningTerritory, t.CityTerritory) && Map(t.OpeningTerritory)
 }).ToArray();
-Console.WriteLine("QUEST_AUDIT " + JsonSerializer.Serialize(new { rows, placements, results, sessions, openingControl }, options));
+Console.WriteLine("QUEST_AUDIT " + JsonSerializer.Serialize(new { rows, placements, results, sessions, openingControl, field, emotes }, options));

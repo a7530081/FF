@@ -711,6 +711,76 @@ def interaction_screen(routes, lanes, simple, complete, scenes, banned, availabl
     return reviewed_ids, field_ids, selection_tests, scene_counts(front, routes, available)
 
 
+# Cross-check the actual resolver against the MSQ ordering and the per-stage
+# switches. These are milestones, not alternate sources for the quest data.
+ARR_STAGES = (
+    ('contest', 66347, ('QB59_CONTEST',)),
+    ('banquet', 66392, ('DUTY_BRAY_TRIAL',)),
+    ('titan', 66393, ('DUTY_TITAN_TRIAL',)),
+    ('aftermath', 66414, ()),
+    ('highlands', 66447, ()),
+    ('vigil', 66488, ('DUTY_VIGIL_TRIAL', 'QB60', 'QB61')),
+    ('return', 66499, ()),
+    ('campfire', 66511, ('QB86',)),
+    ('wind', 66516, ('DUTY_GARUDA_TRIAL', 'SPARK_REPORT')),
+    ('breakout', 69407, ('QB62',)),
+    ('council', 66058, ('QB63', 'QB64', 'QB65', 'WORKSHOP_TRIAL')),
+)
+DUTY_CHECKS = {
+    'sastasha': dict(OF_DUTY_SASTASHA_GATE='1', OF_DUTY_EOBJ_HANDLER='coral',
+                     OF_DUTY_ENTER_ARG='1', OF_SASTASHA_PRESENCE='1', OF_E27_LOOT_COFFERS='1',
+                     OF_DUTY_WIRE='spawnid,acs-late,finder'),
+    **{name: dict(OF_CITY_FLIGHT='1', OF_CITY_FLIGHT_CONFIRM='1',
+                  OF_DUTY_WIRE=f'spawnid,acs-late,finder,finder-929,finder-only-{cfc}')
+       for name, cfc in (('tamtara', 2), ('copperbell', 3))}
+}
+
+
+def route_stages(chain, default):
+    # The two branches split after 66522 and must BOTH finish before 66540.
+    ordered = [qid for qid, row in chain.items() if 144 <= row['order'] <= 212]
+    ordered.sort(key=lambda q: chain[q]['order'])
+    require([chain[q]['order'] for q in ordered] == list(range(144, 213)) and
+            ordered[0] == 66347 and ordered[-1] == 66058 and 66347 in default,
+            'Review ARR continuation order')
+    previous = 66346
+    for q in ordered:
+        parents = {66538: [66522], 66540: [66537, 69407]}.get(q, [previous])
+        require(chain[q]['prev'] == parents and chain[q]['prevJoin'] == 'all',
+                f'Review ARR prerequisite {q}')
+        previous = q
+    return ordered
+
+
+def check_arr_overlays(overlays, cities, known, ordered, default):
+    stages = {f'{city}-{phase}' for city in cities for phase, _, _ in ARR_STAGES}
+    probes = {f'{city}-{duty}-check' for city in cities for duty in DUTY_CHECKS}
+    require(set(overlays) == set(known) | stages | probes and
+            len(overlays) == len(known) + len(stages) + len(probes), 'Review named selections')
+    controlled = {'OF_' + key for _, _, keys in ARR_STAGES for key in keys}
+    controlled.update(set().union(*DUTY_CHECKS.values()) - {'OF_DUTY_WIRE'})
+    for name in known:
+        require(not (overlays[name].keys() & controlled), f'Named switch leaked into {name}')
+    for city in cities:
+        for duty, changes in DUTY_CHECKS.items():
+            base = f'{city}-{duty}'
+            require(overlays[base + '-check'] == overlays[base] | changes,
+                    f'Review observation profile {base}')
+        expected = overlays[city + '-coast'].copy()
+        begin = 0
+        for phase, through, switches in ARR_STAGES:
+            require(through in ordered[begin:], f'Review ARR milestone {phase}')
+            end = ordered.index(through) + 1
+            for q in ordered[begin:end]:
+                if q not in default:
+                    expected['OF_QUEST_TRIAL'] += f',{q}'
+            expected.update({'OF_' + key: '1' for key in switches})
+            name = f'{city}-{phase}'
+            require(overlays[name] == expected, f'Review named profile {name}')
+            begin = end
+    return sorted(probes)
+
+
 def joint_profiles(trial, presets, continuation, default, chain, aliases):
     """Resolve the current dispatcher with synthetic switches, never a real shell or character."""
     profiles = read_module(PY / 'content_profiles.py')
@@ -719,45 +789,41 @@ def joint_profiles(trial, presets, continuation, default, chain, aliases):
             Path(profiles.local_services.__file__).resolve() == PY / 'local_services.py' and
             Path(profiles.arr_profile.__file__).resolve() == PY / 'arr_profile.py', 'Unexpected profile source')
     known = profiles.arr_profile.PROFILES + stages.PROFILES
-    names = {c + '-' + phase for c in stages.CITIES for phase in ('contest', 'banquet')}
-    require(set(profiles.PROFILES) == set(known) | names and
-            len(profiles.PROFILES) == len(set(profiles.PROFILES)), 'Review named selections')
+    require(tuple(stages.CITIES) == ('uldah', 'gridania', 'limsa') and
+            len(profiles.PROFILES) == len(set(profiles.PROFILES)), 'Review profile names')
+    overlays = {name: profiles.resolve({profiles.SELECTOR: name}) for name in profiles.PROFILES}
+    ordered = route_stages(chain, default)
+    probes = check_arr_overlays(overlays, stages.CITIES, known, ordered, default)
     plans = {}
-    for name in profiles.PROFILES:
-        overlay = profiles.resolve({profiles.SELECTOR: name})
+    for name, overlay in overlays.items():
         selected = tuple(map(int, overlay['OF_QUEST_TRIAL'].split(',')))
         require(len(set(selected)) == len(selected) and set(selected) <= trial and
-                overlay.get('OF_QUEST_LOCK_INTERIM') == '0' and
-                (overlay.get('OF_QB59_CONTEST') == '1') == (name in names) and
-                (overlay.get('OF_DUTY_BRAY_TRIAL') == '1') == name.endswith('-banquet'),
-                f'Review named profile {name}')
+                overlay.get('OF_QUEST_LOCK_INTERIM') == '0', f'Review named profile {name}')
         plans[name] = set(selected)
     require(set().union(*(plans[n] for n in known)) == presets | continuation, 'Legacy preset union drift')
-    prev, extra = 66347, set()
-    require(prev in default and chain[prev]['prev'] == [66346], 'Contest base registration changed')
-    for q, origin in profiles.BANQUET:
-        require(chain[q]['prev'] == [prev] and (origin == 'base') == (q in default),
-                f'Banquet prerequisite or source {q}')
-        if origin != 'base':
-            extra.add(q)
-        prev = q
-    require(not extra & (presets | continuation), 'Repeated banquet trial')
+    require([q for q, _ in profiles.BANQUET] == ordered[1:17] and
+            all((origin == 'base') == (q in default) for q, origin in profiles.BANQUET),
+            'Review banquet sources')
+    extra = set(ordered) - default
+    require(not extra & (presets | continuation) and extra <= trial, 'Repeated or unavailable ARR trial')
     by_city = {}
     for city in stages.CITIES:
-        coast = plans[city + '-coast']
-        require(plans[city + '-contest'] == coast and plans[city + '-banquet'] == coast | extra,
-                f'Named selection drift {city}')
-        # Same static graph for each setting. Only the host's proven QB59 gate is modeled.
-        prior = possible((default | coast) - {66347}, chain, aliases)
-        contest = possible(default | coast, chain, aliases)
-        banquet = possible(default | coast | extra, chain, aliases)
-        require(66346 in prior and 66347 not in prior and contest == prior | {66347} and
-                banquet - contest == {q for q, _ in profiles.BANQUET}, f'Profile reachability drift {city}')
-        by_city[city] = dict(coast=len(prior), contest=len(contest), banquet=len(banquet))
+        prior = possible((default | plans[city + '-coast']) - {66347}, chain, aliases)
+        require(66346 in prior and not prior.intersection(ordered), f'Coast prerequisites {city}')
+        counts = {'coast': len(prior)}
+        for phase, through, _ in ARR_STAGES:
+            actual = possible(default | plans[f'{city}-{phase}'], chain, aliases)
+            # Two base quests following Vigil are already reachable before
+            # the return preset adds the next trial (66492).
+            end = 66491 if phase == 'vigil' else through
+            require(actual == prior | set(ordered[:ordered.index(end) + 1]),
+                    f'Profile reachability drift {city}-{phase}')
+            counts[phase] = len(actual)
+        by_city[city] = counts
     return dict(count=len(plans), named_trial_ids=sorted(set().union(*plans.values())),
-                city_id_closure=by_city, shared_gain=[66347] + [q for q, _ in profiles.BANQUET],
-                extensions=sorted(extra), banquet_steps=len(profiles.BANQUET), through=prev,
-                trial_counts={k: len(plans[k]) for k in sorted(names)})
+                city_id_closure=by_city, shared_gain=ordered, extensions=sorted(extra),
+                banquet_steps=len(profiles.BANQUET), through=ordered[-1], observation_profiles=probes,
+                trial_counts={k: len(plans[k]) for k in sorted(plans)})
 
 
 def compiled_contract():
@@ -1114,7 +1180,7 @@ def render(report, current):
         f"`chapters` 可選 {filters['combined_without_proof']} 筆資料片試驗，"
         f"`chapters-scenes` 可選 {filters['combined']} 筆。",
         '',
-        f"三城從海岸設定換到宴會設定，前置可串的主線各多 **{len(named['shared_gain'])} 筆**。"
+        f"三城從海岸設定換到議會設定，前置可串的主線各多 **{len(named['shared_gain'])} 筆**。"
         "角色條件、地形、事件、戰鬥與場景仍須逐項通過。"
         "可選來源數與前置圖都不能當成實機通關率。"
         "詳見[本輪摘要](current.json)。[既有數表](counts.json)保留給舊索引核對。",
@@ -1141,26 +1207,38 @@ def render(report, current):
         f"統一選擇器 `OF_ARR_PROFILE` 實際可解析 {named['count']} 組，合併去重涵蓋 {len(named['named_trial_ids'])} 個試驗 ID。"
         f"原有 {report['profiles']} 組與接續的 {report['continuation_profiles']} 組涵蓋 "
         f"{total['preset_union'] + total['continuation_added']} 個試驗 ID。"
-        f"三城各加競賽與宴會選項。競賽沿用已登錄的 66347，後續 {named['banquet_steps']} 筆到 "
-        f"{named['through']}，其中另需 {len(named['extensions'])} 個試驗 ID。"
+        f"每城另有 {len(ARR_STAGES)} 組從競賽延伸至議會，"
+        f"依次加入 {len(named['extensions'])} 個試驗 ID。"
+        f"三城合計 {len(named['observation_profiles'])} 組副本觀察設定沿用原有任務。"
+        f"另計 `OF_CONTENT_PROFILE` 的 {len(filters['profiles'])} 組，兩個選單共 "
+        f"{named['count'] + len(filters['profiles'])} 組。"
         "其他來源另需逐筆檢查 OF_QUEST_TRIAL、戰鬥、地形和事件條件。",
         f"- 若完全不帶開關，依 event_flow.py 的舊場景與能力篩選，{total['no_flag_scene_cap_pass']} 個預設主線 ID 通過兩項靜態條件。"
         "此情境與 Play-Trial.cmd 的設定不同。",
         '',
-        '## 三城設定換到宴會後可多串哪些任務',
+        '## 三城設定的主線前置條件',
         '',
-        '使用同一預設目錄，逐城改變設定。海岸組關閉競賽，排除 66347。'
-        '競賽組允許 66347，宴會組再加入後段所需的試驗 ID。下表只檢查任務前置與競賽開關。',
+        '使用同一預設目錄，依序套用每城的設定。海岸組關閉競賽，排除 66347。'
+        '以下數字只檢查任務前置與競賽開關，新增欄相對於上一列。三城新增的任務相同，只計一次。',
         '',
-        '| 起始城設定 | 海岸 coast | 競賽 contest | 宴會 banquet |',
-        '|---|---:|---:|---:|',
+        '| 設定 | 最後納入任務 | 烏爾達哈 | 格里達尼亞 | 利姆薩 | 每城新增可串數 |',
+        '|---|---:|---:|---:|---:|---:|',
     ]
-    for key, values in named['city_id_closure'].items():
-        lines.append(f"| {cities[key]} | {values['coast']} | {values['contest']} | {values['banquet']} |")
+    previous = None
+    for phase, last, _ in (('coast', 66346, ()), *ARR_STAGES):
+        values = [named['city_id_closure'][key][phase] for key in cities]
+        gain = '—' if previous is None else str(values[0] - previous)
+        previous = values[0]
+        lines.append(f"| `{phase}` | {last} | {values[0]} | {values[1]} | {values[2]} | {gain} |")
     lines += [
         '',
-        f"三組設定增加的是同一批 {len(named['shared_gain'])} 個節點，應只計一次。"
-        f"依序為 {ids(named['shared_gain'])}。",
+        f"從競賽 66347 到議會 {named['through']} 共 {len(named['shared_gain'])} 筆。"
+        "石衛塔後的 66489、66491 已在預設目錄，故 `vigil` 能多串這兩筆，`return` 才加入 66492。"
+        "66522 後分成兩路，66540 要求 66537 與 69407 都完成。",
+        '',
+        '三城的 `*-sastasha-check`、`*-tamtara-check` 和 `*-copperbell-check` '
+        '逐一與同城對應設定比對。只容許指定的觀察、報名及交通開關改變，任務 ID 和順序須完全相同。'
+        '這些設定不會補發使節資格。詳見[交通與隔離驗證](../arr-profile/README.md)。',
         '',
         '## 主線斷點與優先順序',
         '',
@@ -1168,7 +1246,7 @@ def render(report, current):
         f"若忽略單一設定的限制，合併全部未排除的試驗及編譯來源，依賴圖可串 {updated['source_id_closure']} 筆。"
         f"相對既有聯集增加 {len(current['closure_gain'])} 筆。"
         "不同起始城、互斥分支與設定組合併計算，僅檢查前置 ID，未代入角色、職業或通關結果。",
-        "- 66347 使用 `*-contest` 或 `*-banquet` 啟用 QB59。"
+        "- 66347 從 `*-contest` 至 `*-council` 皆啟用 QB59。"
         "試驗路徑要求勝利後返回 135 區，再到 137 區交件。"
         "[離線主機驗證](../route-qb59/host/README.md)涵蓋敗北、重試、勝利返回及拒絕重複領獎。"
         "關閉時只允許放棄。從前置圖排除它後只剩 "
@@ -1286,7 +1364,7 @@ def render(report, current):
         '',
         '在本目錄執行 `python -I -S -B -X utf8 scan.py --check --self-test`。預設只讀，比對固定的 counts.json、新的 current.json 與本報告。'
         '反例只在記憶體替換設定、來源摘要、場景順序、回覆值與副本條件，確認錯誤資料會被拒絕。'
-        '更新快照時加 `--write`，只會更新 current.json 與 report.md。'
+        '更新快照時用 `--write` 取代 `--check`，只會更新 current.json 與 report.md。'
         '使用專案現有 Python 3.10 以上版本，保留斷言。沒有啟動客戶端或服務，也不讀存檔。',
         '',
         '索引以 data/story/msq/chain.json 為母表。2.x 採 work/codex/arr-post/scope.json，'
@@ -1406,6 +1484,47 @@ def self_test():
             refused += 1
         else:
             raise ValueError(f'Terminal fade mutation escaped {q}')
+    # Reuse a single resolver pass for negative tests. Keep real dispatch,
+    # files and the process environment untouched.
+    profiles = read_module(PY / 'content_profiles.py')
+    cities = profiles.continuation.CITIES
+    known = profiles.arr_profile.PROFILES + profiles.continuation.PROFILES
+    chain = rows(doc(MSQ / 'chain.json')['quests'])
+    default = set(rows(doc(Q / 'playable.json')['quests'], 'questId'))
+    ordered = route_stages(chain, default)
+    overlays = {name: profiles.resolve({profiles.SELECTOR: name}) for name in profiles.PROFILES}
+    check_arr_overlays(overlays, cities, known, ordered, default)
+    for name, change, error_text in (
+        ('uldah-council', None, 'Review named selections'),
+        ('limsa-coast', {'OF_QB59_CONTEST': '1'}, 'Named switch leaked into limsa-coast'),
+        ('gridania-vigil', {'OF_DUTY_VIGIL_TRIAL': '0'}, 'Review named profile gridania-vigil'),
+        ('uldah-council', {'OF_QUEST_TRIAL': overlays['uldah-breakout']['OF_QUEST_TRIAL']},
+         'Review named profile uldah-council'),
+        ('gridania-sastasha-check', {'OF_QUEST_TRIAL': '65781'}, 'Review observation profile gridania-sastasha'),
+        ('limsa-tamtara-check', {'OF_CITY_FLIGHT_CONFIRM': '0'}, 'Review observation profile limsa-tamtara'),
+        ('uldah-copperbell-check', {'OF_DUTY_WIRE': DUTY_CHECKS['tamtara']['OF_DUTY_WIRE']},
+         'Review observation profile uldah-copperbell'),
+    ):
+        mutated = overlays.copy()
+        if change is None:
+            del mutated[name]
+        else:
+            mutated[name] = overlays[name] | change
+        try:
+            check_arr_overlays(mutated, cities, known, ordered, default)
+        except ValueError as error:
+            require(str(error) == error_text, f'Unexpected profile refusal {error}')
+            refused += 1
+        else:
+            raise ValueError(f'Unexpected profile acceptance {name}')
+    for q, change in ((66538, dict(prev=[66537])), (66540, dict(prevJoin='any'))):
+        try:
+            route_stages(chain | {q: chain[q] | change}, default)
+        except ValueError as error:
+            require(str(error) == f'Review ARR prerequisite {q}', f'Unexpected prerequisite refusal {error}')
+            refused += 1
+        else:
+            raise ValueError(f'Unexpected prerequisite acceptance {q}')
     print(f'Offline coverage refusals: {refused} passed.')
 
 
