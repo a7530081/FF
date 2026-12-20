@@ -395,7 +395,8 @@ public sealed partial class Bridge : IDisposable
                 Batch = batch.Routes.Count == 0 ? null : new MsqBatchBridge(batch, zone => territories.Map(zone) != null,
                     () => (territory, !clientReady || InDuty || deathReturning || fields.InCombat(CharacterId) ||
                         !fields.RubySiteReady(CharacterId)
-                        ? null : StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null))),
+                        ? null : StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null)),
+                    PrepareMsqTravel),
                 ExpansionPatrol = quests.Find(67128)?.IsTrial==true,
                 ArtisanHandIns = artisan.CreateHandIns(runs, () => CharacterId, () => territory,
                     () => StudyPlayerFeet() ?? (!fields.Present(CharacterId) && territories.Maps.ContainsKey(territory) ? townFeet : null),
@@ -596,14 +597,7 @@ public sealed partial class Bridge : IDisposable
             // a charge, a return, or a free shard transfer, not every map at startup.
             runs.ChapterLandingReady = aether =>
                 territories.Map(aether.Territory) is { Kind: "town" or "field" } map &&
-                aether.Arrival is { Length: 3 } p && ExactChapterLanding(map,p);
-            static bool ExactChapterLanding(TerritoryMap map, double[] point)
-            {
-                var mover = map.Collision.Mover;
-                float x = (float)point[0], y = (float)point[1], z = (float)point[2];
-                return mover.World.TryGetGround(x,z,y+1,y-1,mover.Settings.MinStandNormalY,out var floor,out _) &&
-                    Math.Abs(floor-point[1]) < 1 && mover.CanStandAt(new Vector3(x,floor,z));
-            }
+                aether.Arrival is { Length: 3 } p && ExactLanding(map,p[0],p[1],p[2]) != null;
             runs.AttachTravel(travelCatalog);
             travelHost = new TravelHost(runs, Op, Say, () => (territory, !deathReturning && fields.Present(CharacterId) && fields.InCombat(CharacterId), false), () => InDuty,
                 openingOn ? t => territories.Maps.TryGetValue(t, out var om) && om.Kind == "opening" : null) {
@@ -1230,6 +1224,8 @@ public sealed partial class Bridge : IDisposable
         }
         if (type is "hello" or "select" or "event-abort" or "bye" or "zonejump")
             questHost?.ArtisanHandIns?.Invalidate();
+        if (type is "hello" or "select" or "event-abort" or "bye" or "zonejump" or "city-logout")
+            questHost?.Batch?.Reset();
         if (HandleActivity(type, m)) return;
         switch (type)
         {
@@ -1330,6 +1326,7 @@ public sealed partial class Bridge : IDisposable
                     townPositionOwner = clientReady && !InDuty && qbInstance?.Current is null &&
                         territory is >= 128 and <= 133 ? CharacterId : null;
                 }
+                questHost?.Batch?.CheckPending();
                 break;
             }
             case "mail-op": Emit(mailHost is not null ? mailHost.Handle(m) : new { type = "mail-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? "", accepted = false, reason = "mail-disabled" }); break;   // adapt-mail HOOK
@@ -1362,7 +1359,9 @@ public sealed partial class Bridge : IDisposable
                     (string?)m["op"] is "range" or "abandon" && Career().ClientTravel?.Mounted==14;
                 if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer)
                 {
-                    Emit(questAnswer);
+                    if (questHost?.Batch?.TakeTravel(m) is {} trip)
+                        questAnswer = EmitMsqTravel(questAnswer,trip);
+                    else Emit(questAnswer);
                     if (wasWorkshopRide && Career().ClientTravel?.Mounted==0)
                         Emit(new {type="travel-update",reason="workshop",mounted=0,released=Array.Empty<string>()});
                     if (type == "quest-op" && e27Tribes?.AfterQuest(m, questAnswer, DateTimeOffset.UtcNow) is { } tribeResult) Emit(tribeResult);   // E27 c5-sys-beast-tribes: ledger after the quest host
@@ -2761,6 +2760,15 @@ public sealed partial class Bridge : IDisposable
     }
 
     // ------------------------------------------------------------------------------------------------ travel lane (E14 merge)
+    private static Vector3? ExactLanding(TerritoryMap map, double x, double y, double z)
+    {
+        var mover = map.Collision.Mover;
+        if (!mover.World.TryGetGround((float)x,(float)z,(float)y+1,(float)y-1,
+                mover.Settings.MinStandNormalY,out var floor,out _) || !(Math.Abs(floor-y) < 1)) return null;
+        var feet = new Vector3((float)x,floor,(float)z);
+        return mover.CanStandAt(feet) ? feet : null;
+    }
+
     private static readonly HashSet<string> MovingTravelOps = new(StringComparer.Ordinal) { "zone-line", "teleport-commit", "aethernet", "return", "city-flight" };
 
     /// <summary>After an accepted travel-result that moved the character (zone line, teleport commit, aethernet, return commit): arrive there.</summary>
@@ -2853,10 +2861,15 @@ public sealed partial class Bridge : IDisposable
     {
         double x = Math.Round(r.Dest.X, 3), y = Math.Round(r.Dest.Y, 3), z = Math.Round(r.Dest.Z, 3), rot = Math.Round(r.DestFacing, 4);
         if (fields.Present(CharacterId)) { ArriveTravel(r.DestTerritory, x, y, z, rot, "room warp " + r.WarpRow); return; }
+        WarpInsideTown(x,y,z,rot,"room warp " + r.WarpRow);
+    }
+
+    private void WarpInsideTown(double x,double y,double z,double rot,string reason)
+    {
+        runs.SaveTownLocation(Owner, CharacterId, new TownLocation(territory, x, y, z, rot));
         townFeet = new((float)x, (float)y, (float)z); townFacing = rot;
         townArmed = !territories.Maps.TryGetValue(territory, out var room) || room.Exits.All(e => !e.Contains(townFeet + new Vector3(0, 0.9f, 0)));
-        runs.SaveTownLocation(Owner, CharacterId, new TownLocation(territory, x, y, z, rot));
-        Emit(new { type = "warp", x, y, z, rot, reason = "room warp " + r.WarpRow });
+        Emit(new { type = "warp", x, y, z, rot, reason });
     }
 
     /// <summary>E26-fix (only with OF_QUEST_TRIAL ids): the front's "trial move &lt;quest&gt;" after an accepted trial talk. The point comes from the trial
@@ -3602,6 +3615,7 @@ public sealed partial class Bridge : IDisposable
         dutyHost?.CancelPendingFieldTrial();
         activities.ResetSession();
         questHost?.ArtisanHandIns?.Invalidate();
+        questHost?.Batch?.Reset();
         shown.Clear(); shownStatus.Clear(); lastParty = []; shownGauge = NoGauge; clientReady = false; RememberStart();
         eventCursor = fields.Present(CharacterId) ? fields.WorldOf(CharacterId).LastEventSequence : 0;
         EmitEntered("zone");
@@ -4728,6 +4742,7 @@ public sealed partial class Bridge : IDisposable
         {
             questHost?.ResetMoogleEscort();
             questHost?.ArtisanHandIns?.Invalidate();
+            questHost?.Batch?.Reset();
             activities.ResetSession();
             FlushCityPosition();
             clientReady = false;

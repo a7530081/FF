@@ -88,6 +88,24 @@ def _check_clip(ctx, number, call):
         for choice in args[2:]:
             _need(isinstance(choice, dict) and isinstance(choice.get('select'), dict), 'site-clip-options')
             test = choice['select']
+            # The supplied scene selects only a cosmetic movie parameter. The
+            # client evaluates its own level, never a value from the server.
+            if ((ctx['id'], number) == (70436, 11) and call.get('cutsceneIds') == [3311]
+                    and args == [{'define': 'NCUT_EVENT_KINGMC104_01'}, None, {'select': {
+                        'if': '50 <= p1:GetClassLevel(CLASS_JOB_CULINARIAN)', 'then': 1, 'else': 0}}]
+                    and type(test['then']) is type(test['else']) is int):
+                continue
+            # In this movie only, a conjunction of three completed quests
+            # changes one presentation argument, never the selected clip.
+            if (ctx["id"],number) == (69154,8) and call.get("cutsceneIds") == [2028]:
+                expected = 1
+                for symbol, qid in (("QUEST_STMBDR304",68693), ("QUEST_HEAVNR305",67875), ("QUEST_GAIUSD602",66031)):
+                    _need(ctx["raw"]["defines"][symbol]["value"] == qid and
+                          [v["value"] for v in ctx["story"]["questParams"] if v["instruction"] == symbol] == [qid],
+                          "site-clip-options")
+                    expected = {"select":{"if":f"p1:IsQuestCompleted({symbol}) == true","then":expected,"else":0}}
+                _need(args == [{"define":"NCUT_EVENT_LUCKMD113_02"},None,expected],"site-clip-options")
+                continue
             opt = re.fullmatch(r'p1:IsQuestCompleted\(([A-Z_0-9]+)\) == true', test.get('if', ''))
             _need(opt and test.get('then') == 1 and test.get('else') == 0 and
                   _positive(ctx['raw']['defines'].get(opt.group(1), {}).get('value')), 'site-clip-options')

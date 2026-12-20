@@ -1,4 +1,24 @@
+using System.Text.Json;
+
 namespace Reimagined.Runs;
+
+// A single bridge dispatch may undo its exact, still-current advance if the
+// host refuses the subsequent relocation. No ticket is serialized or exposed.
+public sealed class MsqStepCheckpoint
+{
+    internal sealed record State(string Owner, string Character, MsqBatchCatalog Catalog,
+        int Quest, byte[] Before, byte[] After);
+    private State? captured;
+    public bool Captured => captured != null;
+    internal void Capture(Operation operation, MsqBatchCatalog catalog, int id, byte[] before, QuestProgress after)
+    {
+        if (Interlocked.CompareExchange(ref captured, new State(operation.OwnerId,operation.CharacterId,
+                catalog,id,before,Snapshot(after)), null) != null)
+            throw new InvalidOperationException("Batch move checkpoint already active");
+    }
+    internal State? Take() => Interlocked.Exchange(ref captured,null);
+    internal static byte[] Snapshot(QuestProgress state) => JsonSerializer.SerializeToUtf8Bytes(state,Json.Options);
+}
 
 // This short-lived handle is owned by a single connected bridge. Never persist a
 // timer or accept a duration, a job or the start time from the wire.
@@ -86,20 +106,58 @@ public sealed partial class RunService
         return job == null ? null : new MsqWaitTicket(operation,job,catalog,id,seq);
     }
 
+    public bool RestoreMsqMove(Operation operation, MsqBatchCatalog catalog, MsqStepCheckpoint checkpoint)
+    {
+        var saved = checkpoint.Take();
+        if (saved == null || saved.Owner != operation.OwnerId || saved.Character != operation.CharacterId ||
+            !ReferenceEquals(catalog,saved.Catalog) || !ReferenceEquals(catalog.Catalog,QRules().Catalog) ||
+            !catalog.Routes.TryGetValue(saved.Quest,out var route)) return false;
+        var before = JsonSerializer.Deserialize<QuestProgress>(saved.Before,Json.Options);
+        if (before == null || before.BatchVersion != 1 ||
+            !route.Steps.Any(s => s.Seq == before.Seq && s.Sites is [{Move:not null}])) return false;
+        return store.Mutate(operation,new {kind="batch-move-undo",operation.CharacterId,saved.Quest,before.Seq}, state =>
+        {
+            var log = LogOf(Own(state,operation));
+            if (log.Completed.Contains(saved.Quest) || !log.Active.TryGetValue(saved.Quest,out var current) ||
+                !MsqStepCheckpoint.Snapshot(current).AsSpan().SequenceEqual(saved.After)) return false;
+            log.Active[saved.Quest] = before;
+            return true;
+        });
+    }
+
     // The bridge has already validated the interaction and the server's current position.
     // Resolve the step from the attached catalogue again, never from a client-supplied target.
     public QuestOutcome ApplyMsqBatch(Operation operation, MsqBatchCatalog catalog, int id, int seq, string action, int choice,
-                                      int instance, MsqWaitTicket? ticket = null, int eventItem = 0, int tradeResult = 0)
+                                      int instance, MsqWaitTicket? ticket = null, int eventItem = 0, int tradeResult = 0,
+                                      MsqStepCheckpoint? checkpoint = null)
     {
         if (!MsqBatchCatalog.Enabled || !catalog.Routes.TryGetValue(id, out var route) ||
             !ReferenceEquals(catalog.Catalog, QRules().Catalog) ||
             !ReferenceEquals(catalog.Catalog.Find(id), route.Definition) || !route.Definition.BatchRoute)
             return Refuse(action,id,"batch-unavailable");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
+        if (action == "depart")
+        {
+            // A departure is transportation only. Arrival in the destination
+            // map and the subsequent scene acknowledgement own the advance.
+            if (step is not { Block:"", Op:"arrival", Departure:{ Move:not null } from } ||
+                instance != from.Instance || choice != -1 || eventItem != 0 || tradeResult != 0 || ticket != null)
+                return Refuse(action,id,"batch-wrong-target");
+            return store.Read(state =>
+            {
+                var career = Own(state,operation);
+                RequireOutsideRunOrField(state,career);
+                if (BatchProgressBlock(career,route.Definition,seq) is {} error) return Refuse(action,id,error);
+                var current = LogOf(career).Active[id];
+                return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
+            });
+        }
         if (step is not { Block:"", Sites.Count:>0 } || step.Op != action)
             return Refuse(action,id,"batch-stage-blocked");
         if (step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site)
             return Refuse(action,id,"batch-wrong-target");
+        if (site.Move != null && action != "complete" && checkpoint is not { Captured:false })
+            return Refuse(action,id,"batch-movement-unavailable");
         if (action == "deliver")
         {
             if (eventItem <= 0 || eventItem != site.EventItem) return Refuse(action,id,"batch-wrong-item");
@@ -139,7 +197,9 @@ public sealed partial class RunService
                     ? new QuestOutcome(action,id,true,null,JournalView(id,current,result.Entry),false,false,null,[],current.Slot)
                     : Refuse(action,id,result.Reason!);
             }
+            var previous = site.Move != null ? MsqStepCheckpoint.Snapshot(current) : null;
             QuestRules.Advance(def,current);
+            if (previous != null) checkpoint!.Capture(operation,catalog,id,previous,current);
             return new QuestOutcome(action,id,true,null,JournalView(id,current),false,false,null,[],current.Slot);
         });
     }

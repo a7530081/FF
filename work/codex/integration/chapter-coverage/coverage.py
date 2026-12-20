@@ -152,6 +152,11 @@ def report(name, folder):
         # answer must keep the same sequence until the last target is visited.
         steps = []
         for st in q["steps"]:
+            if "departure" in st:
+                gate = st["departure"]
+                check(st["op"] == "arrival" and gate["move"]["territory"] == st["sites"][0]["territory"]
+                      and gate["territory"] != gate["move"]["territory"], f"{qid}: invalid departure")
+                steps.append(dict(seq=st["seq"],op="depart",sites=[gate],block=""))
             if len(st["sites"]) <= 1:
                 steps.append(st)
                 continue

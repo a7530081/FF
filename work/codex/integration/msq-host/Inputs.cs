@@ -32,7 +32,10 @@ internal static partial class Probe
     sealed record Page(int Schema, string Version, Row[] Quests);
     sealed record Row(int Id, int Order, int Level, int Category, int[] Previous,
         int[] Checks, int[] Clears, Stage[] Steps, Reward Rewards);
-    sealed record Stage(int Seq, string Op, Site[] Sites, string Block, string? Counter=null);
+    sealed record Stage(int Seq, string Op, Site[] Sites, string Block, string? Counter=null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Site? Departure=null);
+    sealed record Landing(int Territory, int Pop, float[] Position, float Yaw);
 
     // Reverse multi-target groups to verify that the manifest is a set, not a required order.
     // A repeated sequence records a real accepted intermediate operation.
@@ -44,7 +47,9 @@ internal static partial class Probe
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         int EventAction=0,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-        int EventItem=0)
+        int EventItem=0,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        Landing? Move=null)
     {
         internal Vector3 Point => new(Position[0], Position[1], Position[2]);
     }

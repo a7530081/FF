@@ -44,11 +44,14 @@ internal static partial class Probe
             return m;
         }
 
+        JsonObject[] lastFrames = [];
+
         JsonObject Send(JsonObject m)
         {
             long ctx=++serial;
             m["ctx"]=ctx;
-            var results=Act(m).Where(r=>(string?)r["type"]=="quest-result" && (long?)r["ctx"]==ctx).ToArray();
+            lastFrames=Act(m);
+            var results=lastFrames.Where(r=>(string?)r["type"]=="quest-result" && (long?)r["ctx"]==ctx).ToArray();
             Require(results.Length==1,"missing or duplicate reply");
             var reply=results[0];
             Require((int?)reply["questId"]==(int?)m["questId"] && (string?)reply["op"]==(string?)m["op"],
@@ -113,7 +116,8 @@ internal static partial class Probe
                 "missing-item" or "wrong-item" => "batch-wrong-item",
                 "trade-cancel" or "missing-confirm" => "batch-handover-required",
                 "repeat-contact" => "already-credited",
-                "fabricated-count" => "batch-invalid-frame",
+                "fabricated-count" or "client-landing" => "batch-invalid-frame",
+                "replayed-move" => "batch-wrong-site",
                 "invalid-choice" => "bad-reward-choice",
                 "repeat-stage" when s.Seq==0 => "already-active",
                 "repeat-stage" or "repeat-claim" => "batch-stage-invalid",
@@ -122,6 +126,53 @@ internal static partial class Probe
             ev.Refusals.Add(new(test,s.Seq,reason,
                 test=="outside-range"?Math.Round(Vector3.Distance(Feet,s.Sites.Single().Point),3):null));
             Require(reason==expected,"wrong "+test+" refusal "+reason);
+        }
+
+        void VerifyLanding(Stage stage,Evidence ev)
+        {
+            var site=stage.Sites.Single();
+            var target=site.Move!;
+            int reply=Array.FindIndex(lastFrames,r=>(string?)r["type"]=="quest-result");
+            int[] positions=lastFrames.Select((r,i)=>(r,i)).Where(v=>(string?)v.r["type"] is "zone" or "warp")
+                .Select(v=>v.i).ToArray();
+            Require(reply>=0 && positions.Length==1 && positions[0]>reply &&
+                !lastFrames.Any(r=>(string?)r["type"]=="travel-failed"),"travel response or order");
+            var kind=(string)lastFrames[positions[0]]["type"]!;
+            if(kind=="zone") Ready();
+            var point=Feet;
+            var expected=target.Position;
+            Require(Zone==target.Territory && Math.Abs(point.X-expected[0])<.01f &&
+                Math.Abs(point.Z-expected[2])<.01f && Math.Abs(point.Y-expected[1])<1,
+                "arrival differs from host landing");
+            ev.Travel.Add(new(stage.Seq,stage.Op,site.Territory,Zone,target.Pop,kind,Math.Round(point.Y-expected[1],4)));
+        }
+
+        string? FromContact(Row q,Stage step,Evidence ev)
+        {
+            // Never place the character into the destination to prove transport.
+            var gate=step.Departure!;
+            var from=new Stage(step.Seq,"depart",[gate],"");
+            if(Place(gate) is {} error) return error;
+            Deny(q,from,ev,"cancelled",m=>m["result"]=0);
+            Deny(q,from,ev,"wrong-instance",m=>m["instance"]=int.MaxValue);
+            Deny(q,from,ev,"client-landing",m=>m["move"]=gate.Move!.Pop);
+            Deny(q,from,ev,"missing-clip",m=>m["scene"]=gate.Scenes[0]-1);
+            var old=Ledger(Read());
+            var here=Feet;
+            var result=SendStage(q,from,ev);
+            if((bool?)result["accepted"]!=true)
+            {
+                Require(old==Ledger(Read()),"failed departure altered progress");
+                return "host/"+Reason(result);
+            }
+            Require((int?)result["entry"]?["seq"]==step.Seq && result["reward"]==null &&
+                (bool?)result["completeFlag"]!=true && Ledger(Read())==old,"premature departure credit");
+            VerifyLanding(from,ev);
+            ev.Progress.Add(new(step.Seq,"depart",gate.Territory,gate.Instance,step.Seq,
+                Math.Round(Vector3.Distance(gate.Point,here),3),gate.Scenes,[here.X,here.Y,here.Z],lastWalk));
+            Deny(q,from,ev,"replayed-move");
+            lastWalk=0;
+            return null;
         }
 
         long Lifetime(Career c)
@@ -241,7 +292,7 @@ internal static partial class Probe
                         Require(i>0 && site.Territory!=Zone,"arrival must follow a zone change");
                         Deny(q,s,ev,"wrong-territory");
                     }
-                    ev.Blocker=Place(site);
+                    ev.Blocker=s.Departure!=null ? FromContact(q,s,ev) : Place(site);
                     if(ev.Blocker!=null) return ev;
                     if(s.Op=="arrival")
                     {
@@ -272,12 +323,14 @@ internal static partial class Probe
                     if(site.Clips.Length>0) Deny(q,s,ev,"missing-clip",m=>m.Remove("cutsceneDone"));
                     if(s.Op=="complete" && q.Rewards.Optional.Length>0)
                         Deny(q,s,ev,"invalid-choice",m=>m["choice"]=q.Rewards.Optional.Length);
+                    if(site.Move!=null)
+                        Deny(q,s,ev,"client-landing",m=>m["move"]=site.Move.Pop);
                     if(s.Counter!=null)
                         Deny(q,s,ev,"fabricated-count",m=>m["count"]=5);
                     if(s.Op=="deliver")
                     {
                         Require(site.EventItem is >=2_000_000 and <3_000_000 && site.Kind=="npc" &&
-                            site.Scenes.Length==2 && site.Clips.Length==0 && !site.Fade,"bad trade fixture");
+                            site.Scenes.Length is 2 or 3 && site.Clips.SequenceEqual(site.Scenes.Skip(2)) && !site.Fade,"bad trade fixture");
                         Deny(q,s,ev,"wrong-recipient",m=>m["npc"]=site.Actor+1);
                         Deny(q,s,ev,"short-handover",m=>m["scenes"]=new JsonArray(site.Scenes[1]));
                         Deny(q,s,ev,"missing-item",m=>m.Remove("eventItem"));
@@ -309,6 +362,7 @@ internal static partial class Probe
                         ev.Blocker="host/"+Reason(result);
                         return ev;
                     }
+                    if(site.Move!=null) VerifyLanding(s,ev);
                     if(i==0) ev.Accepted=true;
                     int? next=i+1<q.Steps.Length?q.Steps[i+1].Seq:null;
                     if(next!=null)
@@ -323,6 +377,14 @@ internal static partial class Probe
                     if(s.Counter!=null) VerifyContacts(q,s,i,result,fresh,next==s.Seq);
                     if(s.Op=="deliver" || (next!=null && q.Steps[i+1].Op=="deliver"))
                         VerifyHandover(q.Id,result,old,fresh,s.Op!="deliver");
+                    // Replay from the original source too. A distance refusal
+                    // alone does not prove protection against double payment.
+                    if(site.Move!=null)
+                    {
+                        if(Zone!=site.Territory || Vector3.DistanceSquared(Feet,site.Point)>36)
+                            Deny(q,s,ev,"replayed-move");
+                        Require(Place(site)==null,"unable to revisit original site");
+                    }
                     Deny(q,s,ev,next==null?"repeat-claim":next==s.Seq?"repeat-contact":"repeat-stage");
                     if(next==null) ev.ClaimReplayRejected=true;
                 }

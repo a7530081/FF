@@ -54,13 +54,29 @@ internal static partial class Probe
             {
                 var s=q.Steps[i];
                 var site=s.Sites.Single();
-                var feet=At(s);
+                if(s.Departure!=null)
+                {
+                    var issue=FromContact(q,s,ev);
+                    Require(issue==null,$"handoff {q.Id}/{s.Seq} could not depart {issue}");
+                }
+                // After a post-reward warp, approach the next issuer directly
+                // from the actual landing. Do not stage a replacement position.
+                bool landed=i==0 && q.Id==next.Id && first.Steps[^1].Sites.Single().Move!=null;
+                var feet=landed || s.Departure!=null ? Feet : At(s);
+                if(landed)
+                {
+                    lastWalk=0;
+                    Require(Zone==site.Territory && Vector3.DistanceSquared(feet,site.Point)<=36,
+                        "next issuer not at the reward landing");
+                }
+                if(s.Departure!=null) Require(Zone==site.Territory,"wrong arrival zone");
                 var before=Read();
                 Require(!before.ClientQuests!.Completed.Contains(q.Id) && !before.RewardedQuestIds.Contains(q.Id) &&
                     before.ClientQuests.Active.GetValueOrDefault(q.Id)?.Seq==(i==0?null:(int?)s.Seq),
                     "unexpected handoff state");
                 var result=SendStage(q,s);
                 Require((bool?)result["accepted"]==true,$"handoff {q.Id}/{s.Seq} refused {Reason(result)}");
+                if(site.Move!=null) VerifyLanding(s,ev);
                 var after=Read();
                 int? seq=i+1<q.Steps.Length?q.Steps[i+1].Seq:null;
                 if(seq!=null)
@@ -74,7 +90,8 @@ internal static partial class Probe
                 else
                 {
                     Payout(q,ev,result,before,after);
-                    Deny(q,s,ev,"repeat-claim");
+                    Deny(q,s,ev,site.Move!=null && Vector3.DistanceSquared(Feet,site.Point)>36
+                        ? "replayed-move" : "repeat-claim");
                     ev.ClaimReplayRejected=true;
                 }
                 ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,seq,Math.Round(Vector3.Distance(site.Point,feet),3),

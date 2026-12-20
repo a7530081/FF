@@ -12,6 +12,7 @@ internal static partial class Probe
 {
     sealed record Rejection(string Test, int Seq, string Reason, double? Distance);
     sealed record Milestone(int Seq, string Op, int Zone, int Instance, int? Next, double Distance, int[] Scenes, float[] Feet, double WalkMetres=0);
+    sealed record Passage(int Seq,string Operation,int From,int To,int Pop,string Message,double FloorOffset);
     sealed class Evidence
     {
         public Evidence() { }
@@ -34,6 +35,7 @@ internal static partial class Probe
         public bool Paid { get; set; }
         public bool ClaimReplayRejected { get; set; }
         public List<Milestone> Progress { get; init; } = [];
+        public List<Passage> Travel { get; init; } = [];
         public List<Rejection> Refusals { get; init; } = [];
         public int? StoppedAt { get; set; }
         public string? Blocker { get; set; }

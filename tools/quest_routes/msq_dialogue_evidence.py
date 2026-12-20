@@ -451,6 +451,9 @@ def _joined_talk(ctx, item, source, listener, scene, completes):
               op["textKey"].startswith(f"TEXT_{raw['nativeId'].upper()}_{op['speakerKey']}_") and
               op["args"][2] == {"define": op["textKey"]}, why)
         if op["actor"] != "target":
+            from msq_branch_dialogue import guard_line
+            if completes and guard_line(ctx, n, op):
+                continue
             _need(completes and any(v["method"] == "CreateCharacter" and v["i"] < op["i"]
                   and op["actor"] == f"${v['id']} ({v['args'][0]['define']})" for v in calls), why)
     # Existing dialogue can stage relative walks around local actors. Do not
@@ -528,7 +531,9 @@ def _movie_tail(ctx, stages):
         _joined_talk(ctx, group[j], step["interactions"][j], listeners[j], scenes[k], j == 0)
     film = scenes[n]["steps"]
     methods = [v["method"] for v in film]
-    _need(all(v["method"] in _CINEMATIC and not v.get("condition") for v in film)
+    _need(all((v["method"] in _CINEMATIC or v["method"] == "PlayBGMWithVolume" and
+               v["args"] == [{"define": "BGM_MUSIC_NO_MUSIC"}, {"define": "BGMVOLUME_TYPE_NO_MUSIC"}, False])
+              and not v.get("condition") for v in film)
           and methods.count("BeginCutScene") == methods.count("PlayCutScene") == methods.count("EndCutScene") == 1
           and methods.index("BeginCutScene") < methods.index("PlayCutScene") < methods.index("EndCutScene"), why)
     play = film[methods.index("PlayCutScene")]
@@ -542,10 +547,90 @@ def _movie_tail(ctx, stages):
     return [*stages[:i], dict(stage, sites=[site]), *stages[i+1:]]
 
 
+# An unassigned movie between a confirmed objective and the next NPC's
+# independently named dialogue. Each tuple ties the receipt to the source
+# handler, the two actors and ordered sheet movies, never just adjacency.
+_FOLLOWUPS = {
+    # phase, operation, receiver, next speaker, movie scene, end voice, next voice, films
+    69154: (2, "deliver", 1029761, 1029647, 8, "URIANGER", "THANCRED", [2027, 2028]),
+    69310: (2, "deliver", 1033819, 1033818, 7, "MYSTERYVOICE", "TATARU", [2319]),
+    70432: (4, "talk", 1046930, 1046931, 22, "WUKLAMAT", "PESHIWA", [3307, 3518]),
+}
+
+
+def _followup(ctx, stages):
+    from msq_steps import _need, _one
+
+    seq, op, actor, other, n, before, after, ids = _FOLLOWUPS[ctx["id"]]
+    why = "unbound-clip"
+    d, raw = ctx["dispatch"], ctx["raw"]
+    stage = stages[seq]
+    site, = stage["sites"]
+    _need(stage["seq"] == seq and stage["op"] == op and site["actor"] == actor
+          and site["scenes"] == ([n-2,n-1] if op == "deliver" else [n-1]) and not site["clips"]
+          and all(not st["block"] for st in stages) and not stage.get("counter")
+          and not d.get("override") and not d.get("previousBuildDisagreements")
+          and [r["role"] for r in d["unusedScenes"] if r["scene"] == n] == ["cutscene"], why)
+    seqs = ctx["story"]["objectives"]["sequences"]
+    actors = _one((r["listeners"] for r in seqs if r["seq"] == seq), why)
+    left, right = [e for e in d["interactions"] if e["sequence"] == seq][:2]
+    cross = d["e28"]["crossCheck"]
+    names = [r["actorDefine"] for r in cross["listenerOrder"] if r["sequence"] == seq]
+    _need(cross["readable"] and cross["orderConsistent"] and not cross["violations"]
+          and not cross.get("conflicts") and [(a["id"],a["role"]) for a in actors[:2]]
+          == [(actor,"target"),(other,"present")] and left["completesStep"] and not right["completesStep"]
+          and left["confidence"] == "join" and right["confidence"] in ("join","order-dp")
+          and left["actor"]["listenerRow"]+1 == right["actor"]["listenerRow"]
+          and [v["actor"]["define"] for v in (left,right)] == names[:2]
+          and [raw["defines"][k]["value"] for k in names[:2]] == [actor,other], why)
+    owners = [(v["sequence"], v["actor"]["id"], p["scene"]) for v in d["interactions"]
+              for p in v.get("playPlan",()) if n-1 <= p["scene"] <= n+1]
+    _need(owners == [(seq, actor, n-1), (seq, other, n+1)], why)
+
+    def calls(k):
+        row = _one((r for r in raw["scenes"] if r["scene"] == k), why)
+        _need(row["handler"] == f"OnScene{k:05d}", why)
+        return row["steps"]
+
+    for k, voice in ((n-1,before),(n+1,after)):
+        lines = calls(k)
+        _need([c["args"] for c in lines if c["method"] == "return"] == [[]]
+              and not any(c["method"] in ("YesNo","Menu","CancelEventScene","PlayCutScene",
+                          "ContinueEventBGMUntilWarp","QuestReward","QuestCompleted") for c in lines), why)
+        from msq_branch_dialogue import guard_line
+        talk = [c for c in lines if c["method"] == "Talk"]
+        row = _one((r for r in (left if k == n-1 else right)["scenes"] if r["scene"] == k), why)
+        _need(len(talk) == row["talkLines"] and talk[-1]["actor"] == "target" and
+              sorted({c["speakerKey"] for c in talk}) == row["speakers"], why)
+        for line in talk:
+            key = line["speakerKey"]
+            _need(line["text"].strip() and line["textKey"].startswith(f"TEXT_{raw['nativeId'].upper()}_{key}_")
+                  and line["args"][2] == {"define":line["textKey"]} and
+                  (key == voice if line["actor"] == "target" else
+                   k == n-1 and key == after and guard_line(ctx,k,line)), why)
+    film = calls(n)
+    allowed = {"BeginCutScene", "PlayCutScene", "EndCutScene", "Skip", "DisableSceneSkip",
+               "EnableSceneSkip", "StopEventBGM", "ContinueEventBGM", "PlayBGM", "PlayBGMWithVolume", "return"}
+    _need(all(c["method"] in allowed and not c.get("condition") for c in film) and film[-1]["args"] == []
+          and [c["method"] for c in film if c["method"] in ("BeginCutScene","PlayCutScene","EndCutScene","return")]
+          == ["BeginCutScene", *(["PlayCutScene"]*len(ids)), "EndCutScene", "return"], why)
+    for c, clip in zip((c for c in film if c["method"] == "PlayCutScene"), ids, strict=True):
+        key = c["args"][0]["define"]
+        _need(c["cutsceneIds"] == [clip] and c["cutsceneFiles"] == [f"data/story/cutscenes/{clip}.json"]
+              and raw["defines"][key]["value"] == clip and all(
+                  [r["cutsceneId"] for r in src["cutscenes"] if r["instruction"] == key] == [clip]
+                  for src in (ctx["story"],ctx["definition"])), why)
+    bound = validate_site(ctx, "npc", actor, site["instance"], site["territory"], site["position"], [*site["scenes"],n])
+    if op == "deliver":
+        _need(not bound["fade"], why)
+        bound["eventItem"] = site["eventItem"]
+    return [*stages[:seq], dict(stage, sites=[bound]), *stages[seq+1:]]
+
+
 def bind_movie_tail(ctx, stages):
     """Attach one unclaimed film to a witnessed talk without mutating the route."""
     try:
-        return _movie_tail(ctx, stages)
+        return _followup(ctx, stages) if ctx["id"] in _FOLLOWUPS else _movie_tail(ctx, stages)
     except (ValueError, TypeError, KeyError, AttributeError, OSError, IndexError, OverflowError):
         return None
 

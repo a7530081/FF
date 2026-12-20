@@ -23,6 +23,7 @@ CASES = {
     69310: (2, 844, 1033819, 8370922, 5, 2003003),
 }
 HELD = [0, 16, 0, 0, 0, 0]
+FINAL_CLIPS = {69154: 8, 69310: 7}
 
 
 @lru_cache(maxsize=len(CASES))
@@ -30,7 +31,7 @@ def rows(zone):
     return placement(zone).doc
 
 
-def fixture(q=67531, before=False):
+def fixture(q=67531, before=False, *, with_clip=False):
     seq, zone, actor, instance, scene, item = CASES[q]
     table = ev.NpcTable(rows(zone))
 
@@ -40,6 +41,9 @@ def fixture(q=67531, before=False):
                     position=list(row['position']), scenes=scenes, clips=[], fade=False)
 
     site = dict(npc(actor, instance, [scene, scene + 1]), eventItem=item)
+    if with_clip:
+        site['scenes'].append(FINAL_CLIPS[q])
+        site['clips'] = [FINAL_CLIPS[q]]
     stage = dict(seq=seq, op='deliver', sites=[site], block='')
     rt._validate_stage(q, stage)
     final = dict(seq=255, op='blocked', sites=[], block='fixture')
@@ -81,12 +85,24 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<QIH', second.packets[0][2]), (target, q, first+1))
         self.assertFalse(second.rules)
         result = flow.on_client(710, struct.pack('<IHBBII', q, first+1, 0, 2, 0, 0))
+        expected = dict(type='quest-op', op='deliver', questId=q, seq=seq, npc=actor,
+                        instance=instance, scene=first+1, scenes=[first, first+1], result=1,
+                        eventItem=item, tradeResult=1)
+        if site['clips']:
+            clip = FINAL_CLIPS[q]
+            self.assertEqual([p[0] for p in result.packets], ['EventPlay'], result.notes)
+            self.assertEqual(struct.unpack_from('<QIH', result.packets[0][2]), (target, q, clip))
+            self.assertTrue(run.by_scene[clip]['isCutscene'])
+            self.assertFalse(run.by_scene[clip]['handsOverItems'])
+            self.assertFalse(result.rules or result.finished)
+            self.assertEqual(flow.mirror.active, before)
+            self.assertTrue(flow.using_cutscene_hold())
+            result = flow.on_client(710, struct.pack('<IHBBII', q, clip, 0, 2, 0, 0))
+            expected.update(scene=clip, scenes=[first, first+1, clip], cutsceneDone=[clip])
         self.assertFalse(result.packets)
         req, = result.rules
-        self.assertEqual(req, dict(type='quest-op', op='deliver', questId=q, seq=seq, npc=actor,
-                                   instance=instance, scene=first+1, scenes=[first, first+1], result=1,
-                                   ctx=req['ctx'], eventItem=item, tradeResult=1))
-        self.assertFalse(flow.on_scene_return(q, first+1, 0, [0, 0]).rules)
+        self.assertEqual(req, dict(expected, ctx=req['ctx']))
+        self.assertFalse(flow.on_scene_return(q, expected['scene'], 0, [0, 0]).rules)
         self.assertEqual(flow.mirror.active, before)
         return req
 
@@ -105,6 +121,42 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(flow.mirror.login_packets()[0][2][26:32], bytes(6))
                 self.assertTrue(flow.on_rules(msg).ignored_reply)
                 self.assertFalse(click(flow, q, site).rules or flow.open)
+
+    def test_final_clip_before_delivery_and_host_authorization(self):
+        for q in FINAL_CLIPS:
+            with self.subTest(q=q):
+                flow, site = fixture(q, with_clip=True)
+                first = answered(flow, self.request(flow, q, site))
+                self.assertEqual(flow.on_rules(dict(first, accepted=False, entry=None)).finished, [q])
+                self.assertEqual(flow.mirror.active[q]['vars'], HELD)
+                msg = answered(flow, self.request(flow, q, site))
+                self.assertTrue(flow.on_rules(first).ignored_reply)
+                self.assertEqual(flow.mirror.active[q]['vars'], HELD)
+                self.assertEqual(flow.on_rules(msg).finished, [q])
+                self.assertEqual(flow.mirror.active[q]['vars'], [0]*6)
+                self.assertTrue(flow.on_rules(msg).ignored_reply)
+
+    def test_delivery_clip_cancellation_skip_replay_and_extra_choices(self):
+        for q, clip in FINAL_CLIPS.items():
+            first = CASES[q][4]
+            for played, scene, status, args in (
+                    (0, first, 0, [0, 0, 0]), (0, first, 0, [1, 0]), (0, clip, 0, [0, 0]),
+                    (1, first+1, 0, [1, 0, 0]), (1, first+1, 1, [0, 0]), (1, clip, 0, [0, 0]),
+                    (2, first+1, 0, [0, 0]), (2, clip, 0, [1, 0, 0]), (2, clip, 1, [0, 0]),
+                    (2, clip, 0, [0]), (2, clip, 0, [0, 0, 0, 0])):
+                with self.subTest(q=q, played=played, scene=scene, status=status, args=args):
+                    flow, site = fixture(q, with_clip=True)
+                    before = deepcopy(flow.mirror.active)
+                    click(flow, q, site)
+                    if played:
+                        self.assertFalse(flow.on_scene_return(q, first, 0, [1, 0, 0]).rules)
+                    if played == 2:
+                        self.assertFalse(flow.on_scene_return(q, first+1, 0, [0, 0]).rules)
+                    result = flow.on_scene_return(q, scene, status, args)
+                    self.assertEqual(result.finished, [q])
+                    self.assertFalse(result.rules or flow.open)
+                    self.assertFalse(flow.on_scene_return(q, clip, 0, [0, 0]).rules)
+                    self.assertEqual(flow.mirror.active, before)
 
     def test_accept_or_talk_enters_delivery(self):
         for q in (67531, 68217):
@@ -214,7 +266,10 @@ class DeliveryTests(unittest.TestCase):
                 rt._validate_stage(67531, dict(stage, **bad))
         for bad in (dict(eventItem=True), dict(eventItem=2001593.0), dict(eventItem=1999999),
                     dict(eventItem=3000000), dict(kind='eobj'), dict(fade=True), dict(clips=[3]),
-                    dict(scenes=[2, 4]), dict(scenes=[2]), dict(scenes=[2, 3, 4]), dict(count=1)):
+                    dict(scenes=[2, 4]), dict(scenes=[2]), dict(scenes=[2, 3, 4]), dict(count=1),
+                    dict(scenes=[2, 3, 4], clips=[4], fade=True), dict(scenes=[2, 3, 4], clips=[3]),
+                    dict(scenes=[2, 3, 4], clips=[3, 4]), dict(scenes=[2, 3, 5], clips=[5]),
+                    dict(scenes=[2, 3, 4, 5], clips=[5])):
             with self.assertRaises(ValueError):
                 rt._validate_stage(67531, dict(stage, sites=[dict(site, **bad)]))
 

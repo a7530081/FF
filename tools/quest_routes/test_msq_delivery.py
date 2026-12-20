@@ -27,9 +27,9 @@ class DeliveryTests(unittest.TestCase):
             (67530, 1, 1011222, 5583561, 2, 2001592, []),
             (67531, 1, 1012169, 5839396, 2, 2001593, []),
             (68217, 2, 1022959, 6948422, 4, 2002283, []),
-            (69154, 2, 1029761, 8051944, 6, 2002565, [(255, "unbound-clip")]),
+            (69154, 2, 1029761, 8051944, 6, 2002565, []),
             (69302, 3, 1032513, 8260011, 15, 2002970, [(255, "unbound-clip")]),
-            (69310, 2, 1033819, 8370922, 5, 2003003, [(255, "unbound-clip")]),
+            (69310, 2, 1033819, 8370922, 5, 2003003, []),
             (69911, 1, 1038631, 8951244, 2, 2003182, [(2, "scene-choice")]),
         ):
             with self.subTest(q=q):
@@ -42,8 +42,9 @@ class DeliveryTests(unittest.TestCase):
                 self.assertEqual(delivery, dict(seq=seq, op="deliver", sites=[site], block=""))
                 self.assertEqual((site["actor"], site["instance"], site["eventItem"]),
                                  (actor, instance, item))
+                tail = {69154: [8], 69310: [7]}.get(q, [])
                 self.assertEqual((site["kind"], site["scenes"], site["clips"], site["fade"]),
-                                 ("npc", [scene, scene+1], [], False))
+                                 ("npc", [scene, scene+1, *tail], tail, False))
                 self.assertEqual(saved, {k: ctx[k] for k in saved})
 
     def test_other_delivery_patterns_stay_closed(self):

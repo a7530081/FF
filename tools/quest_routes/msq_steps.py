@@ -16,6 +16,11 @@ import msq_dialogue_evidence
 import msq_wait_evidence
 import msq_scene_actions
 import msq_single_contact
+import msq_search_contact
+import msq_branch_dialogue
+import msq_scene_contact
+import msq_landing
+import msq_passage
 
 
 def recover_single(ctx, stages):
@@ -25,27 +30,28 @@ def recover_single(ctx, stages):
         return None
     i, = missing
     reason = stages[i]["block"]
-    if reason == "objective-unknown":
-        provider = msq_arrival
-    elif reason == "special-objective":
-        provider = msq_area_evidence
-    elif reason == "wait-at-location":
-        provider = msq_wait_evidence
-    elif reason in ("scene-action", "scene-movement"):
-        provider = msq_scene_actions
-    elif reason in ("scene-unbound", "scene-index", "scene-gap"):
-        provider = msq_dialogue_evidence
-    else:
-        return None
+    providers = {
+        "objective-unknown": (msq_arrival,),
+        "special-objective": (msq_area_evidence, msq_single_contact, msq_search_contact),
+        "scene-action": (msq_scene_actions, msq_branch_dialogue),
+        "scene-movement": (msq_scene_actions, msq_landing),
+        "scene-unbound": (msq_dialogue_evidence, msq_scene_contact),
+        "scene-index": (msq_dialogue_evidence, msq_scene_contact),
+        "scene-gap": (msq_dialogue_evidence,),
+        "scene-choice": (msq_branch_dialogue,),
+        "scene-branch": (msq_branch_dialogue,),
+    }
     step = ctx["definition"]["steps"][i]
     following = stages[i + 1]["seq"]
-    found = provider.resolve(ctx, step, following, reason)
-    if found is None and reason == "special-objective":
-        found = msq_single_contact.resolve(ctx, step, following, reason)
-    if found is not None:
+    for provider in providers.get(reason, ()):
+        found = provider.resolve(ctx, step, following, reason)
+        if found is None:
+            continue
         if found["op"] == "arrival" and stages[i - 1]["sites"][0]["territory"] == found["sites"][0]["territory"]:
             return None
         return [*stages[:i], found, *stages[i + 1:]]
+    if reason == "objective-unknown":
+        return msq_passage.resolve(ctx, stages, i)
     return None
 
 
@@ -624,6 +630,10 @@ def _compile(ctx, step, following):
     if ctx["id"] == 65965:
         raise _Stop("oath-object")
     _qualification(ctx, seq)
+    if typ == "wait-at-location":
+        wait = msq_wait_evidence.resolve(ctx, step, following, typ)
+        if wait is not None:
+            return wait
     if typ not in ("talk", "interact-eobj"):
         raise _Stop(typ if typ in {
             "instance-entry", "kill", "wait-at-location", "deliver-item", "quest-battle",

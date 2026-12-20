@@ -23,7 +23,10 @@ internal static partial class Probe
             else if(prior.Hash!=current[q.Id]) reasons.Add("row-changed");
             // A later map beyond an unresolved objective cannot change the current prefix.
             // Changed data for the objective itself is already covered by row-changed.
-            foreach(var zone in q.Steps.TakeWhile(s=>s.Op!="blocked").SelectMany(s=>s.Sites).Select(s=>s.Territory).Distinct())
+            var contacts=q.Steps.TakeWhile(s=>s.Op!="blocked").SelectMany(s=>
+                s.Departure is {} gate ? s.Sites.Append(gate) : s.Sites);
+            foreach(var zone in contacts.SelectMany(s=>s.Move is {} p ?
+                new[]{s.Territory,p.Territory} : new[]{s.Territory}).Distinct())
             {
                 if(added.Contains(zone) && (prior==null || prior is {Blocker:"territory-unavailable"} && prior.Zone==zone))
                     reasons.Add("map-added-"+zone);

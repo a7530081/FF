@@ -6,7 +6,8 @@ namespace Reimagined.OriginalFront;
 
 /// <summary>The interaction identifies a precompiled site. Only the host supplies
 /// the character, location, equipment, quest journal and cleared duties.</summary>
-internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> served, Func<(int Zone, Vector3? Feet)> locate)
+internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> served, Func<(int Zone, Vector3? Feet)> locate,
+    Func<Career, MsqBatchLanding, MsqBatchLanding?> prepareTravel)
 {
     private readonly HashSet<int> protectedIds = catalog.Routes.Values
         .SelectMany(r => r.Definition.Previous.Append(r.Definition.Id).Concat(r.Checks))
@@ -16,7 +17,18 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
 
     private sealed record Pending(MsqWaitTicket Ticket, MsqBatchSite Site, Vector3 Origin);
     private Pending? pending;
-    public void Reset() => pending = null;
+    internal sealed record Travel(JsonObject Frame, Operation Actor, int Source, Vector3 Origin,
+        MsqBatchLanding Landing, Func<bool>? Restore);
+    private Travel? accepted;
+    public void Reset() { pending = null; accepted = null; }
+
+    // Only the synchronous Bridge.Handle call which supplied this frame can spend the move.
+    internal Travel? TakeTravel(JsonObject frame)
+    {
+        var move = accepted;
+        accepted = null;
+        return move != null && ReferenceEquals(move.Frame,frame) ? move : null;
+    }
 
     // Invalidate when movement, combat, death or a transfer interrupts the cast.
     // Returning to the same spot later cannot revive a previous challenge.
@@ -79,8 +91,16 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             return No("batch-invalid-frame");
         if (Number(m["seq"]) is not int seq || Number(m["result"]) != 1) return No("batch-cancelled");
         var step = route.Steps.FirstOrDefault(s => s.Seq == seq);
-        if (step is not { Block:"", Sites.Count:>0 } || step.Op != action) return No("batch-stage-blocked");
-        if (Number(m["instance"]) is not int instance || step.Sites.SingleOrDefault(s => s.Instance==instance) is not {} site ||
+        bool depart = action == "depart";
+        if (step is not { Block:"", Sites.Count:>0 } || step.Op != (depart ? "arrival" : action))
+            return No("batch-stage-blocked");
+        if (depart && (step.Sites is not [{ Kind:"arrival" } arrival] ||
+            step.Departure is not { Kind:"npc", Scenes.Length:1, Clips.Length:0, Move:{} destination } departure ||
+            destination.Territory != arrival.Territory || destination.Territory == departure.Territory))
+            return No("batch-stage-blocked");
+        if (Number(m["instance"]) is not int instance ||
+            (depart ? step.Departure : step.Sites.SingleOrDefault(s => s.Instance==instance)) is not {} site ||
+            site.Instance != instance ||
             (site.Kind == "npc" ? Number(m["npc"]) != site.Actor || m.ContainsKey("eobj")
              : site.Kind == "arrival" ? Number(m["npc"]) != 0 || Number(m["arrival"]) != site.Actor || m.ContainsKey("eobj")
              : Number(m["npc"]) != 0 || Number(m["eobj"]) != site.Actor))
@@ -108,8 +128,36 @@ internal sealed class MsqBatchBridge(MsqBatchCatalog catalog, Func<int,bool> ser
             if (challenge != null && ReferenceEquals(site,challenge.Site) && m["waitNonce"] is JsonValue token &&
                 token.TryGetValue<string>(out var value) && value == challenge.Ticket.Nonce) ticket = challenge.Ticket;
         }
-        return runs.ApplyMsqBatch(op("batch-"+action),catalog,id,seq,action,choice,instance,ticket,
-            Number(m["eventItem"]) ?? 0, Number(m["tradeResult"]) ?? 0);
+        var operation = op("batch-"+action);
+        bool complete = action == "complete";
+        MsqBatchLanding? landing = null;
+        MsqStepCheckpoint? checkpoint = null;
+        if (site.Move is {} target)
+        {
+            if (step.Counter != null || step.Sites.Count != 1 || (complete
+                ? seq != 255 || site.Kind != "npc" || target.Territory != zone
+                : seq is <=0 or >=255 || action is not ("talk" or "interact" or "wait" or "depart")))
+                return No("batch-stage-blocked");
+            // Discard stale clicks before loading the destination's terrain.
+            // ApplyMsqBatch rechecks the journal inside its own operation.
+            var before = runs.GetCharacter(operation.OwnerId,operation.CharacterId).Career;
+            if (before.ClientQuests?.Active.GetValueOrDefault(id) is not { BatchVersion:1 } current ||
+                current.Seq != seq || complete && before.RewardedQuestIds.Contains(id))
+                return No("batch-stage-invalid");
+            landing = prepareTravel(before,target);
+            if (landing == null) return No("batch-move-unavailable");
+            if (!depart && !complete) checkpoint = new();
+        }
+        var result = runs.ApplyMsqBatch(operation,catalog,id,seq,action,choice,instance,ticket,
+            Number(m["eventItem"]) ?? 0, Number(m["tradeResult"]) ?? 0, checkpoint);
+        // A stored reply from an earlier transaction has no fresh checkpoint.
+        // Departure changes no journal state. Only the destination's arrival does.
+        if (landing != null && result.Accepted && (depart || checkpoint is { Captured:true } ||
+            complete && result is { Cleared:true, CompleteFlag:true, Reward:not null } &&
+            runs.GetCharacter(operation.OwnerId,operation.CharacterId).Career.RewardedQuestIds.Contains(id)))
+            accepted = new(m,operation,zone,here,landing,checkpoint == null ? null :
+                () => runs.RestoreMsqMove(op("batch-move-undo"),catalog,checkpoint));
+        return result;
     }
 
     private static int? Number(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out int i) ? i : null;

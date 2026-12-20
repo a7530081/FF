@@ -1,0 +1,100 @@
+"""Offline TC scene checks, including evidence changes that must close the route."""
+
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import msq_batch as batch
+from msq_scene_contact import resolve
+
+
+CASES = {
+    67194: (1, 1012419, 5864038, 478, [4], [4], False),
+    67197: (2, 1012380, 5853388, 418, [7], [], True),
+    69597: (3, 1036351, 8659260, 402, [18, 19], [19], False),
+}
+
+
+def sample(q):
+    ctx = batch.context(batch.ROOT, q)
+    return ctx, ctx["definition"]["steps"][-2], "scene-unbound" if ctx["dispatch"] else "scene-index"
+
+
+class SceneContact(unittest.TestCase):
+    def test_exact_handler_sequence(self):
+        sites, steps, pay = batch.providers()
+        for q, expected in CASES.items():
+            with self.subTest(q=q):
+                ctx, step, reason = sample(q)
+                initial = repr((ctx["definition"], ctx["raw"], ctx["dispatch"]))
+                result = resolve(ctx, step, 255, reason)
+                self.assertEqual((result["op"], result["block"]), ("talk", ""))
+                site, = result["sites"]
+                self.assertEqual((result["seq"], site["actor"], site["instance"], site["territory"],
+                                  site["scenes"], site["clips"], site["fade"]), expected)
+                self.assertEqual(initial, repr((ctx["definition"], ctx["raw"], ctx["dispatch"])))
+                stages = [sites.make_offer(ctx), *steps.make_steps(ctx), sites.make_report(ctx)]
+                self.assertEqual([s["block"] for s in stages if s["block"]], [reason])
+                stages[-2] = result
+                self.assertFalse(batch.unbound_content(ctx, stages))
+                self.assertFalse(pay.make_rewards(ctx)["block"])
+                self.assertIsNone(resolve(ctx, step, 3, reason))
+                self.assertIsNone(resolve(ctx, step, 255, "scene-choice"))
+
+    def test_no_gate_or_branch_can_be_dropped(self):
+        for q, expected in CASES.items():
+            for change in ("IsAcceptEvent", "IsAnnounce", "amount", "qualification", "mixed", "instance",
+                           "speaker", "reply", "condition", "branch"):
+                with self.subTest(q=q, change=change):
+                    ctx, step, reason = sample(q)
+                    raw = ctx["raw"]
+                    calls = raw["scenes"][expected[4][0]]["steps"]
+                    if change.startswith("Is"):
+                        raw["hooks"][change]["steps"] = []
+                    elif change == "amount":
+                        step["todos"][0]["qty"] += 1
+                    elif change == "qualification":
+                        raw["hooks"]["IsQualified"] = {"steps": [{"method": "return", "args": [False]}]}
+                    elif change == "mixed":
+                        step["eventItem"] = 1
+                    elif change == "instance":
+                        step["targetEnpc"][0]["levelRow"] += 1
+                    elif change == "speaker":
+                        scene = raw["scenes"][5 if q == 67194 else expected[4][0]]
+                        next(v for v in scene["steps"] if v.get("actor") == "target"
+                             and v["kind"] == "talk")["speaker"] = "?"
+                    elif change == "reply":
+                        calls[-1]["args"] = [1]
+                    elif change == "condition":
+                        calls[0]["condition"] = "p1:GetRace() == RACE_LALAFELL"
+                    else:
+                        calls.insert(-1, {"kind": "menu", "method": "AskList", "args": []})
+                    self.assertIsNone(resolve(ctx, step, 255, reason))
+
+    def test_movie_and_listener_conflicts(self):
+        for q in (67194, 69597):
+            ctx, step, reason = sample(q)
+            ctx["raw"]["scenes"][CASES[q][5][0]]["steps"][1]["cutsceneIds"] = [1]
+            self.assertIsNone(resolve(ctx, step, 255, reason))
+        for change in ("ambient", "pinned", "counter", "missing", "anchor", "line"):
+            with self.subTest(change=change):
+                ctx, step, reason = sample(69597)
+                d = ctx["dispatch"]
+                if change == "ambient":
+                    next(v for v in d["interactions"] if v["headScene"] == 18)["completesStep"] = True
+                elif change == "pinned":
+                    step["interactions"][0]["pinned"] = True
+                elif change == "counter":
+                    step["counters"][0]["max"] = 2
+                elif change == "missing":
+                    d["noScene"] = []
+                elif change == "anchor":
+                    next(v for v in d["interactions"] if v["headScene"] == 21)["confidence"] = "order-dp"
+                else:
+                    ctx["raw"]["scenes"][18]["steps"].pop(7)
+                self.assertIsNone(resolve(ctx, step, 255, reason))
+
+
+if __name__ == "__main__":
+    unittest.main()

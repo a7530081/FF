@@ -191,6 +191,15 @@ def validate_rewards(ctx, rewards):
             require(item and (not prize["hq"] or item.get("canHq")), "unknown or invalid HQ prize")
 
 
+def _validate_move(move, seq):
+    require(isinstance(move, dict) and set(move) == {"territory", "pop", "position", "yaw"}
+            and integer(move["territory"]) and integer(move["pop"]) and 0 < seq <= 255
+            and type(move["position"]) is list and len(move["position"]) == 3
+            and all(type(v) in (int, float) and math.isfinite(v) and abs(v) < 100000 for v in move["position"])
+            and type(move["yaw"]) in (int, float) and abs(move["yaw"]) <= math.tau,
+            f"invalid travel destination: {seq}")
+
+
 def validate_stage(source, stage, script):
     seq = source["seq"]
     fields = {"seq", "op", "sites", "block"}
@@ -204,8 +213,13 @@ def validate_stage(source, stage, script):
                 len({s["territory"] for s in sites}) == 1, f"invalid counted objective: {seq}")
         shared = {k: stage[k] for k in fields}
         for site in sites:
+            require("move" not in site, "movement on counted objective")
             validate_stage(source, dict(shared, sites=[site]), script)
         return
+    if "departure" in stage:
+        fields.add("departure")
+        require(stage["op"] == "arrival" and source.get("kinds") == ["talk", "zone-arrival"],
+                "unexpected travel contact")
     require(set(stage) == fields and integer(stage["seq"], 0, 255) and
             stage["seq"] == seq and type(stage["sites"]) is list and code(stage["block"]),
             f"invalid step contract: {seq}")
@@ -215,22 +229,36 @@ def validate_stage(source, stage, script):
         return
     expected = {"accept": "accept", "talk": "talk", "interact-eobj": "interact",
                 "wait-at-location": "wait", "deliver-item": "deliver", "report": "complete"}
-    if source["type"] == "unknown" and source.get("kinds") == ["zone-arrival"]:
+    if source["type"] == "unknown" and (source.get("kinds") == ["zone-arrival"] or "departure" in stage):
         expected["unknown"] = "arrival"
     require(op == expected.get(source["type"]) and (op == "accept") == (seq == 0) and
             (op == "complete") == (seq == 255) and not stage["block"] and len(stage["sites"]) == 1,
             f"unverified operation: {seq}")
     site, = stage["sites"]
     fields = {"kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"}
+    if "move" in site:
+        require(op in ("talk", "interact", "wait") or (op == "complete" and site["kind"] == "npc"
+                and site["move"]["territory"] == site["territory"]), "unexpected movement objective")
+        fields.add("move")
+        _validate_move(site["move"], seq)
+    if "departure" in stage:
+        contact = stage["departure"]
+        require(type(contact) is dict and set(contact) == fields | {"move"} and
+                contact["kind"] == "npc" and contact["territory"] != site["territory"] and
+                contact["move"]["territory"] == site["territory"] and
+                contact["scenes"] == [site["scenes"][0] + 1] and contact["clips"] == [],
+                "invalid departure contact")
+        validate_stage(dict(source, type="talk"), dict(seq=seq, op="talk", block="", sites=[contact]), script)
     if op == "deliver":
         fields.add("eventItem")
         scenes = site.get("scenes")
         targets = source.get("targetEnpc", ())
         trades = [v for v in source.get("interactions", ()) if v.get("completesStep") is True]
         require(site.get("kind") == "npc" and integer(site.get("eventItem"), 2000000, 2999999)
-                and site.get("fade") is False and site.get("clips") == []
-                and type(scenes) is list and len(scenes) == 2 and integer(scenes[0], 1, 65534)
-                and scenes[1] == scenes[0] + 1 and len(source.get("todos", ())) == 1
+                and site.get("fade") is False and type(scenes) is list and len(scenes) in (2, 3)
+                and integer(scenes[0], 1, 65536-len(scenes))
+                and scenes == list(range(scenes[0], scenes[0]+len(scenes)))
+                and site.get("clips") == scenes[2:] and len(source.get("todos", ())) == 1
                 and integer(source["todos"][0].get("qty"), 1, 1)
                 and len(targets) == 1 and not source.get("targetEobj")
                 and targets[0].get("enpcBaseId") == site.get("actor")
@@ -314,7 +342,7 @@ def compile_row(ctx, adapters):
     movies = movie_scenes(ctx)
     for original, stage in zip(source, stages, strict=True):
         validate_stage(original, stage, script)
-        for site in stage["sites"]:
+        for site in stage["sites"] + ([stage["departure"]] if "departure" in stage else []):
             require(site["clips"] == [n for n in site["scenes"] if n in movies],
                     f"missing scene acknowledgement: {q}/{stage['seq']}")
     if all(not s["block"] for s in stages):

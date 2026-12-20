@@ -90,7 +90,9 @@ internal static partial class Probe
                     "unexpected-sequence");
                 if(s.Op=="blocked") {status.Stop("open","manifest",s.Block);return;}
                 if(site==null) {status.Stop("open","manifest","missing-site");return;}
-                if(Place(site) is {} issue) {status.Stop("open","placement",issue);return;}
+                // A passage must be observed from its real host-selected landing.
+                if((s.Departure!=null ? FromContact(row,s,ev) : Place(site)) is {} issue)
+                {status.Stop("open","placement",issue);return;}
                 var feet=Feet;
                 status.Distance=Math.Round(Vector3.Distance(site.Point,feet),3);
                 if(s.Op=="complete" && id==69186)
@@ -138,6 +140,7 @@ internal static partial class Probe
                     Require(s is {Seq:255,Op:"complete"} && target==null,"unexpected-report");
                     Payout(row,ev,answer,before,after);
                 }
+                if(site.Move!=null) VerifyLanding(s,ev);
                 status.LastSuccess=s.Seq;
                 ev.Progress.Add(new(s.Seq,s.Op,site.Territory,site.Instance,next,status.Distance.Value,site.Scenes,
                     [feet.X,feet.Y,feet.Z]));

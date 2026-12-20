@@ -7,9 +7,12 @@ using System.Text.Json;
 
 namespace Reimagined.Runs;
 
+public sealed record MsqBatchLanding(int Territory, int Pop, Vector3 Position, float Yaw);
 public sealed record MsqBatchSite(string Kind, int Actor, int Instance, int Territory,
-    Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0);
-public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null);
+    Vector3 Position, int[] Scenes, int[] Clips, bool Fade, int EventAction = 0, int EventItem = 0,
+    MsqBatchLanding? Move = null);
+public sealed record MsqBatchStage(int Seq, string Op, IReadOnlyList<MsqBatchSite> Sites, string Block, string? Counter=null,
+    MsqBatchSite? Departure = null);
 public sealed record MsqBatchRoute(QuestDef Definition, int[] Checks, int[] Clears, IReadOnlyList<MsqBatchStage> Steps);
 
 public sealed partial class ExpansionQuestTrials
@@ -26,7 +29,7 @@ public sealed partial class ExpansionQuestTrials
 /// </summary>
 public sealed class MsqBatchCatalog
 {
-    public const string IndexHash = "01d8dc82498a0a0018815697e2ae48ada69d0c3c81d6061e2879e99473d69bb9";
+    public const string IndexHash = "21f9238f8caea040f994ee65f2245609ffedc37fa96c9635624d8ccf82130e0a";
     // Independent of the compiler. Comma-separated IDs in the published MSQ order
     // for the 724 remaining entries at ef63ec79. A replacement cannot expand the set.
     private const string MembershipHash = "742a1c659d8b3c56f438b0ba5b1dc0188ff70b8867e625132d60d8d4eca085ba";
@@ -168,12 +171,15 @@ public sealed class MsqBatchCatalog
     private static MsqBatchStage Stage(JsonElement value, int seq)
     {
         bool counted = value.TryGetProperty("counter", out _);
-        if (counted) Shape(value, "seq", "op", "sites", "block", "counter");
+        bool passage = value.TryGetProperty("departure", out var departure);
+        if (passage) Shape(value, "seq", "op", "sites", "block", "departure");
+        else if (counted) Shape(value, "seq", "op", "sites", "block", "counter");
         else Shape(value, "seq", "op", "sites", "block");
         var op = Text(value, "op");
         var sites = value.GetProperty("sites");
         var block = Text(value, "block");
         Need(Number(value, "seq") == seq, "missing or duplicate stage");
+        Need(!passage || op == "arrival", "departure without arrival");
         if (op == "blocked")
         {
             Need(!counted && !string.IsNullOrWhiteSpace(block) && sites.GetArrayLength() == 0, "invalid closed stage");
@@ -188,13 +194,31 @@ public sealed class MsqBatchCatalog
         if (counted)
             Need(all.Select(s => s.Actor).Distinct().Count() == all.Length &&
                 all.Select(s => s.Instance).Distinct().Count() == all.Length &&
-                all.All(s => s.Territory == all[0].Territory), "ambiguous objective targets");
-        return new(seq,op,all,block,counter);
+                all.All(s => s.Territory == all[0].Territory && s.Move == null), "ambiguous objective targets");
+        var from = passage ? Site(departure, "depart", seq) : null;
+        if (from != null)
+            Need(from.Territory != all[0].Territory && from.Move?.Territory == all[0].Territory &&
+                from.Scenes[0] == all[0].Scenes[0] + 1, "departure and arrival disagree");
+        return new(seq,op,all,block,counter,from);
     }
 
     private static MsqBatchSite Site(JsonElement valueSite, string op, int seq)
     {
         string[] keys = ["kind", "actor", "instance", "territory", "position", "scenes", "clips", "fade"];
+        MsqBatchLanding? move = null;
+        if (valueSite.TryGetProperty("move", out var landing))
+        {
+            Need(seq > 0 && op is "talk" or "interact" or "wait" or "depart" or "complete", "invalid movement stage");
+            keys = [..keys, "move"];
+            Shape(landing,"territory","pop","position","yaw");
+            var point3 = landing.GetProperty("position");
+            Need(point3.GetArrayLength() == 3, "invalid landing position");
+            var feet = new Vector3(point3[0].GetSingle(), point3[1].GetSingle(), point3[2].GetSingle());
+            move = new(Number(landing,"territory"),Number(landing,"pop"),feet,landing.GetProperty("yaw").GetSingle());
+            Need(move.Pop > 0 && move.Territory > 0 && Math.Abs(move.Yaw) <= Math.Tau &&
+                Math.Abs(feet.X) < 100_000 && Math.Abs(feet.Y) < 100_000 && Math.Abs(feet.Z) < 100_000,
+                "invalid landing");
+        }
         Shape(valueSite, op == "wait" ? [..keys, "eventAction"] : op == "deliver" ? [..keys, "eventItem"] : keys);
         var eventItem = op == "deliver" ? Number(valueSite, "eventItem") : 0;
         var eventAction = op == "wait" ? Number(valueSite, "eventAction") : 0;
@@ -215,10 +239,16 @@ public sealed class MsqBatchCatalog
         var clips = Ints(valueSite, "clips");
         Need(scenes.Length > 0 && scenes.All(n => n is >= 0 and <= ushort.MaxValue) &&
             (seq != 0 || scenes[0] == 0) && scenes.Where(clips.Contains).SequenceEqual(clips), "invalid scene plan");
-        var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem);
+        var site = new MsqBatchSite(kind, actor, instance, territory, pos, scenes, clips, valueSite.GetProperty("fade").GetBoolean(), eventAction, eventItem, move);
+        if (op == "complete" && move != null)
+            Need(kind == "npc" && move.Territory == territory, "invalid post-reward landing");
+        if (op == "depart")
+            Need(kind == "npc" && move != null && scenes is [> 0] && clips.Length == 0, "invalid departure");
         if (op == "deliver")
             Need(kind == "npc" && eventItem is >= 2_000_000 and < 3_000_000 && !site.Fade &&
-                clips.Length == 0 && scenes is [> 0, _] && scenes[1] == scenes[0] + 1, "invalid single handover");
+                scenes.Length is 2 or 3 && scenes[0] > 0 && scenes[1] == scenes[0] + 1 &&
+                (scenes.Length == 2 ? clips.Length == 0 :
+                    scenes[2] == scenes[1] + 1 && clips is [var film] && film == scenes[2]), "invalid single handover");
         if (op == "arrival")
             Need(scenes is [> 0] && clips.SequenceEqual(scenes) && !site.Fade, "invalid arrival");
         return site;
